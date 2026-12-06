@@ -1,5 +1,6 @@
 // Armies: recruitment, composition management, pathfinding & movement, battles on contact, sieges, occupation,
 // pillage, garrisons, supply & attrition, and generals.
+import { moveSeason, winterAttrition } from '../world/seasons.js';
 import { UNITS, TRAIN_BUILDING, trainBuildingOf, ARSENAL, gunpowderSlots, fortressStats } from '../data/units.js';
 import { TERRAIN } from '../data/terrain.js';
 import { BUILDINGS } from '../data/buildings.js';
@@ -174,7 +175,7 @@ export const armySpeed = (state, a) => {
   let s = Infinity; for (const t in a.units) if (a.units[t] > 0) s = Math.min(s, UNITS[t].speed);
   if (s === Infinity) s = 3;
   const k = state.kingdoms[a.owner];
-  return s * (1 + (k?.mods.speed || 0)) * (0.6 + 0.4 * a.supply);
+  return s * (1 + (k?.mods.speed || 0)) * (0.6 + 0.4 * a.supply) * moveSeason(state, state.provinces[a.loc]); // 1.1 seasons: snow, thaw, mud
 };
 
 // ---------------- pathfinding
@@ -326,6 +327,7 @@ function supplyTick(state, a) {
   else if (n > forage) a.supply = Math.max(0, a.supply - 0.01 * Math.min(3, n / Math.max(1, forage)));
   else a.supply = Math.min(1, a.supply + 0.01);
   if (k && k.res.food <= 0) a.supply = Math.max(0, a.supply - 0.02);
+  if (!friendly) a.supply = Math.max(0, a.supply - winterAttrition(state, p)); // 1.1 seasons: winter campaigning in hostile land
   if (a.supply < 0.4) { // attrition
     const loss = (0.4 - a.supply) * 0.01;
     for (const t in a.units) a.units[t] = Math.floor(a.units[t] * (1 - loss));

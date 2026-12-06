@@ -1,6 +1,7 @@
 // Canvas world map. Reads the live simulation state every frame: ownership, armies, sieges, camps and treaties are
 // never faked. Layers: baked terrain (once per world) -> mode overlay (rebuilt when ownership/data change) ->
 // borders (Path2D in world coordinates) -> markers & labels in screen space.
+import { seasonOf } from '../world/seasons.js';
 import { TERRAIN_BY_ID } from '../world/generator.js';
 import { TERRAIN } from '../data/terrain.js';
 import { RELIGIONS, SPECIAL_RESOURCES } from '../data/politics.js';
@@ -149,7 +150,7 @@ export class MapView {
     sig += acc;
     if (['economic', 'population', 'unrest', 'military', 'resource', 'religion'].includes(this.mode)) sig += ':' + Math.floor(s.day / 15);
     if (this.mode === 'diplomatic') sig += ':' + s.treaties.length + ':' + s.wars.filter((w) => w.active).length + ':' + Math.floor(s.day / 30);
-    sig += ':f' + visionSig(s);
+    sig += ':f' + visionSig(s) + ':' + seasonOf(s.day);
     return sig;
   }
   provinceColor(p) {
@@ -224,6 +225,14 @@ export class MapView {
       let sx = 0, sy = 0, n = 0; s.provinces.forEach((p, pid) => { if (own[pid] !== k.id) return; sx += p.cx * p.cells; sy += p.cy * p.cells; n += p.cells; });
       return n ? { k, x: sx / n + 0.5, y: sy / n + 0.5, size: Math.sqrt(n) } : null;
     }).filter(Boolean);
+    // 1.1 seasons: snow lies on the north in winter
+    this.snowOv = null;
+    if (seasonOf(s.day) === 'winter') {
+      const sc2 = document.createElement('canvas'); sc2.width = w; sc2.height = h; const sg = sc2.getContext('2d'); const si = sg.createImageData(w, h); const sd = si.data;
+      const snow = s.provinces.map((p) => ({ arctic: 0.55, cold: 0.38, temperate: 0.12 }[p.climate] || 0));
+      for (let i = 0; i < w * h; i++) { const pid = owner[i]; if (pid < 0 || !snow[pid]) continue; sd[i * 4] = 246; sd[i * 4 + 1] = 248; sd[i * 4 + 2] = 252; sd[i * 4 + 3] = snow[pid] * 255; }
+      sg.putImageData(si, 0, 0); this.snowOv = sc2;
+    }
     // fog veil: darker where never seen, lighter where only remembered
     this.fogOv = null;
     if (fogOn(s)) {
@@ -242,6 +251,7 @@ export class MapView {
     g.setTransform(v.s * dpr, 0, 0, v.s * dpr, -v.x * v.s * dpr, -v.y * v.s * dpr);
     g.imageSmoothingEnabled = true;
     g.drawImage(this.base, 0, 0, s.map.w, s.map.h);
+    if (this.snowOv) g.drawImage(this.snowOv, 0, 0, s.map.w, s.map.h);
     if (this.mode !== 'terrain') g.drawImage(this.ov, 0, 0, s.map.w, s.map.h);
     if (this.fogOv) { g.imageSmoothingEnabled = true; g.drawImage(this.fogOv, 0, 0, s.map.w, s.map.h); }
     g.lineJoin = 'round';

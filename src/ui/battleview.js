@@ -1,6 +1,7 @@
 // Battle prompt and real-time tactical battle view (patch 1.1).
 // When a battle involving the player starts, the game pauses and asks: Auto-resolve or Manual. Manual opens a
 // top-down battlefield built from the actual province (terrain, river, coast, castle walls for sieges).
+import { seasonOf, SEASONS } from '../world/seasons.js';
 import { h, modal, toast } from './dom.js';
 import { withRng, kchip, flagEl } from './common.js';
 import { UNIT_GLYPH } from './icons.js';
@@ -99,7 +100,7 @@ export function openBattleView(app, info, onFinish) {
   const b = createBattle(
     { ...info.attacker, name: sideName(s, info.aK), flag: fa },
     { ...info.defender, name: sideName(s, info.dK), flag: fd },
-    { province: info.p, seed: s.seed + ':' + s.day, siege: info.siege ? { level: Math.max(1, info.fortLevel), wallRatio: info.wallRatio } : null, playerSide: info.playerSide });
+    { province: info.p, season: seasonOf(s.day), seed: s.seed + ':' + s.day, siege: info.siege ? { level: Math.max(1, info.fortLevel), wallRatio: info.wallRatio } : null, playerSide: info.playerSide });
   const me = info.playerSide;
   const root = h('div', { class: 'battle-overlay' });
   const cv = h('canvas', { class: 'battle-canvas' });
@@ -144,7 +145,7 @@ export function openBattleView(app, info, onFinish) {
     top.innerHTML = '';
     const sp = (v, label) => h('button', { class: 'btn small' + (speed === v && !paused ? ' active' : ''), onclick: () => { speed = v; paused = false; renderTop(); } }, label);
     top.append(heads[0].el,
-      h('div', { class: 'bt-center' }, h('div', null, h('b', null, info.siege ? `Assault on ${info.p.name}` : `Battle at ${info.p.name}`)), h('div', { class: 'small muted' }, b.field.label + (b.weather === 'rain' ? ' · rain: wet powder, handguns cannot fire' : '')),
+      h('div', { class: 'bt-center' }, h('div', null, h('b', null, info.siege ? `Assault on ${info.p.name}` : `Battle at ${info.p.name}`)), h('div', { class: 'small muted' }, b.field.label + (b.weather === 'rain' ? ' · rain: wet powder, handguns cannot fire' : b.weather === 'snow' ? ' · snow: slow going, wet powder' : '') + ` · ${SEASONS[seasonOf(s.day)].name.toLowerCase()}`),
         b.phase === 'deploy' ? h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => { startBattle(b); renderTop(); renderBottom(); } }, 'Begin the battle'), h('button', { class: 'btn small', tip: 'Let both sides fight it out on their own and see the result.', onclick: finishAuto }, 'Auto-finish'))
           : h('div', { class: 'row' }, clock, h('button', { class: 'btn small' + (paused ? ' active' : ''), onclick: () => { paused = !paused; renderTop(); } }, paused ? '▶' : '❚❚'), sp(1, '1×'), sp(2, '2×'), sp(4, '4×'),
             h('button', { class: 'btn small', tip: 'Let the AI finish the battle for both sides.', onclick: finishAuto }, 'Auto-finish'),
@@ -203,6 +204,7 @@ export function openBattleView(app, info, onFinish) {
       if (f.kind === 'flash') { g.fillStyle = `rgba(255,220,120,${f.life * 3.2})`; g.beginPath(); g.arc(f.x, f.y, 5, 0, 7); g.fill(); }
       else if (f.kind === 'impact') { const r = (0.6 - f.life) * 70; g.strokeStyle = `rgba(255,240,200,${f.life * 1.4})`; g.lineWidth = 2; g.beginPath(); g.arc(f.x, f.y, r, 0, 7); g.stroke(); for (let i = 0; i < 8; i++) { const a = i * 0.785; g.beginPath(); g.moveTo(f.x + Math.cos(a) * r * 0.5, f.y + Math.sin(a) * r * 0.5); g.lineTo(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r); g.stroke(); } }
     }
+    if (b.weather === 'snow') { g.fillStyle = 'rgba(235,240,250,.12)'; g.fillRect(0, 0, FW, FH); g.fillStyle = 'rgba(250,252,255,.8)'; for (let i = 0; i < 140; i++) { const rx = (hash(i, 7) * FW + b.t * 18 + Math.sin(b.t + i) * 6) % FW, ry = (hash(i, 3) * FH + b.t * 50) % FH; g.fillRect(rx, ry, 2, 2); } }
     if (b.weather === 'rain') { g.strokeStyle = 'rgba(190,205,225,.25)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 160; i++) { const rx = (hash(i, 7) * FW + b.t * 60) % FW, ry = (hash(i, 3) * FH + b.t * 420) % FH; g.moveTo(rx, ry); g.lineTo(rx - 3, ry + 9); } g.stroke(); }
     if (drag?.box) { g.strokeStyle = '#ffe9a0'; g.lineWidth = 1 / scale; g.strokeRect(drag.x0, drag.y0, drag.x1 - drag.x0, drag.y1 - drag.y0); }
     g.restore();

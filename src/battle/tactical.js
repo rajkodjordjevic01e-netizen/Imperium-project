@@ -2,6 +2,7 @@
 // browser view (ui/battleview.js). Armies are split into blocks (150 men infantry/ranged, 80 cavalry, 3 engines);
 // blocks move, face, fight in melee, shoot, charge, flank, waver and rout. A general rides with a bodyguard block:
 // if it is destroyed the general falls and the whole army breaks. Sieges add walls that must be breached.
+import { SEASON_FX } from '../world/seasons.js';
 import { UNITS, GUARD_SIZE } from '../data/units.js';
 import { Rng, hashString } from '../core/rng.js';
 import { makeField, FW, FH, CELL, GW, K, PASSABLE, cellAt, findPath } from './field.js';
@@ -57,7 +58,10 @@ export function createBattle(a, d, opts = {}) {
     aiTimer: [0, 0], wallDamage: 0, smoke: [], fx: [], surrendered: [0, 0], shake: 0,
     weather: opts.weather || null,
   };
-  if (!b.weather) { const wet = { arctic: 0.1, cold: 0.2, temperate: 0.18, warm: 0.1, hot: 0.04 }[opts.province?.climate] ?? 0.15; b.weather = b.rng.chance(wet) ? 'rain' : 'clear'; }
+  if (!b.weather) { // 1.1 seasons: rain by climate and season; snow in northern winters
+    const cl = opts.province?.climate; const wet = ({ arctic: 0.1, cold: 0.2, temperate: 0.18, warm: 0.1, hot: 0.04 }[cl] ?? 0.15) * (SEASON_FX.rain[opts.season] ?? 1);
+    b.weather = opts.season === 'winter' && (cl === 'arctic' || cl === 'cold') && b.rng.chance(0.55) ? 'snow' : b.rng.chance(Math.min(0.8, wet)) ? 'rain' : 'clear';
+  }
   [a, d].forEach((s, i) => {
     const gen = generalEffects(s.general);
     const side = { idx: i, name: s.name || (i ? 'Defender' : 'Attacker'), flag: s.flag, mods: s.mods || {}, gen, general: s.general || null, generalSlain: false,
@@ -251,7 +255,7 @@ function moveBlock(b, x, dt, alive) {
   if (tx === null && x.path && x.path.length) { [tx, ty] = x.path[0]; if (Math.hypot(tx - x.x, ty - x.y) < 6) { x.path.shift(); if (!x.path.length) { x.path = null; if (x.order === 'move') x.order = null; } return; } }
   if (tx === null) { x.moveT = 0; if (x.state !== 'routing') x.state = x.contact ? 'fighting' : 'idle'; return; }
   const kind = terrainAt(b, x);
-  let sp = u.bspeed * T.speed * (x.state === 'routing' ? 1.25 : 1) * (x.run ? 1.15 : 1);
+  let sp = u.bspeed * T.speed * (x.state === 'routing' ? 1.25 : 1) * (x.run ? 1.15 : 1) * (b.weather === 'snow' ? 0.85 : 1);
   if (kind === K.forest) sp *= u.cls === 'cavalry' ? 0.45 : 0.65;
   else if (kind === K.ford) sp *= 0.45;
   else if (kind === K.road) sp *= 1.1;
@@ -319,7 +323,7 @@ function meleeHit(b, x, tgt, dt) {
 }
 function shoot(b, x, dt, alive) {
   x.reload -= dt; if (x.reload > 0) return;
-  if (x.type === 'handgunner' && (b.weather === 'rain' || terrainAt(b, x) === K.ford)) return; // wet powder
+  if (x.type === 'handgunner' && (b.weather === 'rain' || b.weather === 'snow' || terrainAt(b, x) === K.ford)) return; // wet powder
   if (x.type === 'cannon' && (x.setup || 0) < 3) return; // not yet unlimbered
   if (x.caracole > 0) return;
   const R = RANGE[x.type] * (1 + Math.max(0, elevAt(b, x)) * 0.25) * (x.onWall ? 1.25 : 1);

@@ -1,5 +1,6 @@
 // Fleets (1.1): ships built in harbors, admirals and flagships, sailing over a sea graph of coastal provinces,
 // carrying armies across water (armies can no longer march over sea lanes), naval battles, drowning, repairs.
+import { seasonOf, SEASON_FX } from '../world/seasons.js';
 import { SHIPS, SHIP_TYPES, NAVAL, WATER_NAMES } from '../data/ships.js';
 import { hasRes, payRes, scaleRes } from '../core/util.js';
 import { lvl } from '../economy/economy.js';
@@ -76,7 +77,7 @@ export function flagshipType(f) { for (const t of ['heavy', 'medium', 'light']) 
 export function fleetSpeed(state, f) {
   let s = Infinity; for (const t of SHIP_TYPES) if ((f.ships[t] || 0) > 0) s = Math.min(s, SHIPS[t].speed);
   if (s === Infinity) s = 5;
-  const k = state.kingdoms[f.owner]; return s * (1 + (k?.mods?.navalSpeed || 0)) * (0.7 + 0.3 * Math.min(1, f.morale / 100));
+  const k = state.kingdoms[f.owner]; return s * (1 + (k?.mods?.navalSpeed || 0)) * (0.7 + 0.3 * Math.min(1, f.morale / 100)) * (seasonOf(state.day) === 'winter' ? SEASON_FX.sea.winterSpeed : 1);
 }
 export function fleetPower(state, f, water) {
   const adm = f.admiral != null ? state.chars[f.admiral] : null;
@@ -339,6 +340,13 @@ export function fleetTick(state, rng) {
         if (fleetsAt(state, f.loc).some((g) => g !== f && navalHostile(state, f.owner, g.owner))) { f.path = []; break; } // contact: stop and fight
       }
       if (!f.path.length) { f.progress = 0; if (f.task?.type === 'retreat') f.task = null; }
+      // winter storms on the open ocean batter ships under way
+      if (seasonOf(state.day) === 'winter' && state.provinces[f.loc].seaWater === 'ocean' && rng.chance(SEASON_FX.sea.stormChance)) {
+        for (const t of SHIP_TYPES) if (f.ships[t] > 0) f.dmg[t] = (f.dmg[t] || 0) + f.ships[t] * SHIPS[t].hull * SEASON_FX.sea.stormDamage;
+        for (const t of SHIP_TYPES) while (f.ships[t] > 0 && f.dmg[t] >= SHIPS[t].hull) { f.ships[t]--; f.dmg[t] -= SHIPS[t].hull; }
+        f.morale = Math.max(10, f.morale - 5);
+        if (state.kingdoms[f.owner]?.isPlayer) notify(state, `${f.name} was caught in a winter storm off ${state.provinces[f.loc].name}.`, 'warning', 'fleet', { pid: f.loc });
+      }
     } else {
       // at anchor: repairs in an own harbor, morale recovers slowly anywhere
       const p = state.provinces[f.loc];

@@ -1,5 +1,6 @@
 // Economy: production, employment, taxation, consumption, upkeep, population, happiness and stability.
 // All economic formulas live in this file + data tables. ECON holds the tunable constants.
+import { foodSeason } from '../world/seasons.js';
 import { fleetUpkeepDaily } from '../naval/fleets.js';
 import { TERRAIN, RIVER_MODS, COAST_MODS } from '../data/terrain.js';
 import { BUILDINGS } from '../data/buildings.js';
@@ -73,7 +74,7 @@ export function provinceEconomy(state, p, k) {
   const general = (1 + lvl(p, 'guildhall') * 0.04 + lvl(p, 'fortress') * 0.02 + gov.prod + (isCapital(state, p) ? 0.1 : 0)) * happyEff * (1 - p.devastation * 0.7) * Math.max(0.3, 1 - ox) * colonyEff * (state.preset.resourceMult || 1) * (rebellion || occupied ? 0 : 1);
   const prod = { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 };
   const W = WORK.out;
-  prod.food = ((workers.farm || 0) * W.farm.food * sectorMult(p, 'farm') + (workers.harbor || 0) * W.harbor.food) * (1 + (m.food || 0)) * general;
+  prod.food = ((workers.farm || 0) * W.farm.food * sectorMult(p, 'farm') * foodSeason(state, p) + (workers.harbor || 0) * W.harbor.food) * (1 + (m.food || 0)) * general; // 1.1 seasons: harvests by climate
   prod.wood = (workers.lumber_mill || 0) * W.lumber_mill.wood * sectorMult(p, 'lumber_mill') * (1 + (m.wood || 0)) * general;
   prod.stone = (workers.quarry || 0) * W.quarry.stone * sectorMult(p, 'quarry') * (1 + (m.stone || 0)) * general;
   prod.iron = (workers.iron_mine || 0) * W.iron_mine.iron * sectorMult(p, 'iron_mine') * (1 + (m.iron || 0)) * general;

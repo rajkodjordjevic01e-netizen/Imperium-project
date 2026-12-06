@@ -5,6 +5,7 @@
 //   diplomatic layer -> treaties, marriages, coalitions, federations, vassalisation, espionage
 //   internal layer   -> governors, generals, stability management
 // It uses exactly the same action functions and rules as the player. Difficulty changes decision quality only.
+import { seasonOf } from '../world/seasons.js';
 import { perceivedPower, perceivedBloc, hasFreshIntel } from './intel.js';
 import { navalAI, transportTick, planSeaInvasion } from './naval.js';
 import { recruitPool, isNobleUnit } from '../economy/strata.js';
@@ -530,6 +531,8 @@ function warPreparation(state, k, ctx, dp, rng) {
     if (q > 100) { const r = trade(state, k, g, q, rng); if (r.ok) { room -= q; if (rng.chance(0.4)) activity(state, k.id, `Bought ${q} ${g} for the coming campaign.`, 'War preparations.'); } }
   }
   if (state.day < plan.day) return;
+  // 1.1 seasons: northern realms do not open a campaign in winter
+  if (seasonOf(state.day) === 'winter' && ['arctic', 'cold'].includes(state.provinces[k.capital]?.climate)) { plan.day = state.day + 30; return; }
   k.warPlan = null;
   const goal = W(k).diplomacy > 1.4 && T.provinces.length <= 4 ? 'subjugation' : 'conquest';
   const r = declareWar(state, k.id, plan.target, goal);

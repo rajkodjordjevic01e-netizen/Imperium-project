@@ -1,4 +1,5 @@
 // Application controller: menus, game shell, simulation clock, selection, side panel, notifications, decisions.
+import { seasonOf, SEASONS } from '../world/seasons.js';
 import { fogged, seenOwner } from '../intel/fog.js';
 import { h, modal, toast, setToastBox, confirmDialog, hideTip } from './dom.js';
 import { icon, setPortraitDay } from './icons.js';
@@ -118,7 +119,7 @@ export class App {
     } else top.append(h('div', { class: 'realm-badge' }, h('span', { class: 'name' }, 'Observer mode')));
     const clock = h('div', { class: 'clock' });
     if (this.speed === 0) clock.append(h('span', { class: 'paused-flag' }, 'PAUSED'));
-    clock.append(h('span', { class: 'date' }, fmtDate(s.day)));
+    { const se = SEASONS[seasonOf(s.day)]; clock.append(h('span', { class: 'date', tip: `${se.name}: ${se.desc}` }, `${se.icon} ${fmtDate(s.day)}`)); }
     const sp = h('div', { class: 'speed' });
     sp.append(h('button', { class: 'btn' + (this.speed === 0 ? ' active' : ''), tip: 'Pause (Space)', onclick: () => this.togglePause() }, icon('pause')));
     for (let i = 1; i < SPEEDS.length; i++) sp.append(h('button', { class: 'btn' + (this.speed === i ? ' active' : ''), tip: `Speed ${i}: ${SPEEDS[i]} days per second (key ${i})`, onclick: () => this.setSpeed(i) }, '▶'.repeat(Math.min(i, 3)) + (i === 4 ? '+' : '')));

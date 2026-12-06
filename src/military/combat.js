@@ -57,15 +57,15 @@ function attackDamage(side, zone, targetZone, mult, rng, ranged = false) {
   // total damage from zone against targetZone, accounting for class bonuses vs target composition
   const tn = zoneCount(targetZone); if (!tn) return 0;
   const comp = {}; for (const t in targetZone) { const c = UNITS[t].cls; comp[c] = (comp[c] || 0) + targetZone[t] / tn; }
-  let dmg = 0;
+  let dmg = 0; const zd = zoneDef(targetZone) / COMBAT.defenseScale;
   for (const t in zone) {
     const n = zone[t]; if (!n) continue; const d = UNITS[t];
     let bonus = 0; for (const c in comp) bonus += comp[c] * (d.bonus?.[c] || 1) * (c === 'cavalry' && side.mods.antiCav && d.bonus?.cavalry ? 1 + side.mods.antiCav : 1);
     let a = d.att * n * bonus * classMult(side, d.cls);
     if (ranged && d.volleys) a *= 1; else if (ranged) a = 0;
-    dmg += a;
+    dmg += d.pierce ? a * (1 + zd) / (1 + zd * (1 - d.pierce)) : a; // gunpowder ignores part of the armour
   }
-  return dmg * mult * (1 + side.gen.att) * COMBAT.damageScale * (0.9 + 0.2 * rng.next()) / (1 + zoneDef(targetZone) / COMBAT.defenseScale);
+  return dmg * mult * (1 + side.gen.att) * COMBAT.damageScale * (0.9 + 0.2 * rng.next()) / (1 + zd);
 }
 function applyDamage(side, zone, dmg, losses) {
   const hpm = 1 + (side.mods.unitHp || 0);

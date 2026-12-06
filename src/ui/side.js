@@ -1,6 +1,7 @@
 // Right-hand context panel: selected army, or selected province (with build/recruit/garrison tabs for own provinces).
 import { h, confirmDialog, promptDialog } from './dom.js';
 import { icon, portrait, UNIT_GLYPH } from './icons.js';
+import { unitThumb } from './unitcard.js';
 import { kchip, costList, bar, tabs, kv, unitsLine, withRng, nice } from './common.js';
 import { fmtNum, fmtDate } from '../core/util.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
@@ -159,8 +160,9 @@ function recruitTab(app, p) {
     const inp = h('input', { type: 'number', value: n, min: 1, step: 10, style: { width: '64px' }, oninput: () => { recruitAmount[u] = Math.max(1, +inp.value | 0); } });
     const go = (dest) => { recruitAmount[u] = Math.max(1, +inp.value | 0); app.act(recruit(s, me, p, u, recruitAmount[u], dest), `${recruitAmount[u]} ${d.name} in training.`); };
     el.append(h('div', { class: 'card tight', style: { opacity: locked ? 0.55 : 1 } },
-      h('div', { class: 'row' }, h('b', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}<br>Attack ${d.att} · Defence ${d.def} · HP ${d.hp} · Speed ${d.speed}${d.bonus ? '<br>Bonus: ' + Object.entries(d.bonus).map(([k2, v]) => `×${v} vs ${k2}`).join(', ') : ''}<br>Upkeep per 100/day: ${(d.upkeep.gold * 100).toFixed(1)} gold, ${(d.upkeep.food * 100).toFixed(1)} food` }, (UNIT_GLYPH[u] || '') + ' ' + d.name), h('span', { class: 'small muted' }, `${d.att}/${d.def}/${d.hp} · ${c.days || '?'}d`)),
-      h('div', { class: 'small' }, 'per unit: ', costList(d.cost, null)),
+      h('div', { class: 'row', style: { alignItems: 'flex-start' } }, unitThumb(u, me.flag),
+        h('div', { class: 'grow' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, d.name), h('span', { class: 'small muted' }, `${d.att}/${d.def}/${d.hp} · ${c.days || '?'}d`)),
+          h('div', { class: 'small' }, 'per unit: ', costList(d.cost, null)))),
       locked ? h('div', { class: 'small bad' }, c.reason) : h('div', { class: 'row', style: { marginTop: '3px' } }, inp,
         h('button', { class: 'btn small primary', disabled: !c.ok, tip: c.ok ? 'Total: ' + Object.entries(c.cost).map(([r, v]) => `${fmtNum(v)} ${r}`).join(', ') : c.reason, onclick: () => go('army') }, 'To army'),
         h('button', { class: 'btn small', disabled: !c.ok, tip: c.ok ? 'Troops join the province garrison.' : c.reason, onclick: () => go('garrison') }, 'To garrison')),

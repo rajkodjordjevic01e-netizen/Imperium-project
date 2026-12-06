@@ -270,7 +270,7 @@ function expansionAI(state, k, ctx, dp, rng) {
 
 // ---------------------------------------------------------------- military layer
 function bestUnit(state, k, p, cls) {
-  const order = { infantry: ['man_at_arms', 'swordsman', 'pikeman', 'spearman', 'militia'], ranged: ['crossbowman', 'archer'], cavalry: ['knight', 'light_cavalry'], siege: ['trebuchet', 'catapult', 'ram'] }[cls];
+  const order = { infantry: ['man_at_arms', 'swordsman', 'pikeman', 'spearman', 'militia'], ranged: ['handgunner', 'crossbowman', 'archer'], cavalry: ['knight', 'pistoleer', 'light_cavalry'], siege: ['cannon', 'trebuchet', 'catapult', 'ram'] }[cls];
   for (const u of order) { const c = canRecruit(state, k, p, u, 1); if (c.ok || (c.reason && c.reason.startsWith('Not enough resources'))) return u; }
   return null;
 }

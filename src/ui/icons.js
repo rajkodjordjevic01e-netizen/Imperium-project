@@ -50,4 +50,4 @@ export function portrait(c, size = 34) {
 }
 let _day = 0; export function setPortraitDay(d) { _day = d; }
 const ageOf = (c) => Math.floor(((c.alive ? _day : c.died) - c.born) / 360);
-export const UNIT_GLYPH = { militia: '⚒', spearman: '↑', swordsman: '⚔', pikeman: '⇈', man_at_arms: '⛨', archer: '➶', crossbowman: '⤞', light_cavalry: '♘', knight: '♞', ram: '⊓', catapult: '☄', trebuchet: '⛬' };
+export const UNIT_GLYPH = { militia: '⚒', spearman: '↑', swordsman: '⚔', pikeman: '⇈', man_at_arms: '⛨', archer: '➶', crossbowman: '⤞', light_cavalry: '♘', knight: '♞', ram: '⊓', catapult: '☄', trebuchet: '⛬', handgunner: '⌐', pistoleer: '♘', cannon: '◉' };

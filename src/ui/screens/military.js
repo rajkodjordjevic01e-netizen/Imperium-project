@@ -1,4 +1,5 @@
 // Military overview, battle reports list and single battle report.
+import { unitCard } from '../unitcard.js';
 import { h } from '../dom.js';
 import { portrait, UNIT_GLYPH } from '../icons.js';
 import { kchip, section, bar, unitsLine, kv, nice } from '../common.js';
@@ -37,9 +38,8 @@ export const military = {
         section('Upkeep', kv('Gold per day', fmtNum(ups.gold), 'Food per day', fmtNum(ups.food), 'Share of income', Math.round(ups.gold / Math.max(1, k.stats.prod.gold) * 100) + '%'), h('div', { class: 'small muted' }, 'If the treasury runs dry, troops desert.')),
         section('Wars', warsOf(s, k.id).length ? warsOf(s, k.id).map((w) => h('div', { class: 'row card tight', style: { cursor: 'pointer' }, onclick: () => app.openScreen('war', w.id) }, h('span', { class: 'grow' }, w.name), h('span', { class: (w.att.includes(k.id) ? w.score : -w.score) >= 0 ? 'good' : 'bad' }, `score ${Math.round(w.att.includes(k.id) ? w.score : -w.score)}`))) : h('div', { class: 'muted' }, 'At peace.')),
         section('Formations', Object.values(FORMATIONS).map((f) => h('div', { class: 'small' + ((k.techs.tactics || 0) < f.tactics ? ' muted' : '') }, h('b', null, f.name), ` — ${f.desc}${f.tactics ? ` (Tactics ${f.tactics})` : ''}`))))));
-    const ut = h('table', { class: 'tbl' }, h('tr', null, ['Unit', 'Class', 'Att', 'Def', 'HP', 'Speed', 'Bonus', 'Upkeep/100/day'].map((t) => h('th', null, t))));
-    for (const u of UNIT_IDS) { const d = UNITS[u]; ut.append(h('tr', { tip: d.desc }, h('td', null, (UNIT_GLYPH[u] || '') + ' ' + d.name), h('td', null, d.cls), h('td', null, d.att), h('td', null, d.def), h('td', null, d.hp), h('td', null, d.speed), h('td', { class: 'small' }, d.bonus ? Object.entries(d.bonus).map(([c, v]) => `×${v} vs ${c}`).join(', ') : ''), h('td', { class: 'small' }, `${(d.upkeep.gold * 100).toFixed(1)}g ${(d.upkeep.food * 100).toFixed(1)}f`))); }
-    root.append(section('Unit roster', ut, h('div', { class: 'small muted' }, 'Battles are fought in zones: ranged volleys first, then the centre and flanks clash while reserves refill broken lines. Cavalry flanks, spears and pikes counter cavalry, siege engines break walls. Morale breaks armies before they are destroyed.')));
+    const ut = h('div', { class: 'ucards' }, UNIT_IDS.map((u) => unitCard(u, { flag: k.flag, have: k.res })));
+    root.append(section('Unit cards', ut, h('div', { class: 'small muted' }, 'Battles are fought in zones: ranged volleys first, then the centre and flanks clash while reserves refill broken lines. Cavalry flanks, spears and pikes counter cavalry, siege engines break walls. Morale breaks armies before they are destroyed.')));
     return root;
   },
 };

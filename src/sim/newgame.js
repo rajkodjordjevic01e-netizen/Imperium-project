@@ -10,8 +10,9 @@ import { chronicle } from '../events/history.js';
 import { initMarket } from '../economy/market.js';
 import { recomputeKingdom } from '../economy/economy.js';
 import { TERRAIN } from '../data/terrain.js';
+import { generateFlag, sanitizeFlag, flagKey } from '../data/flags.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const DEFAULT_SETTINGS = {
   seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
   startingConditions: 'balanced', preset: 'balanced', speed: 1,
@@ -73,6 +74,9 @@ export function createGame(userSettings = {}) {
   // pick player capital among the more central ones for a fair start (not on the very edge)
   // ---- kingdoms
   const used = new Set();
+  const takenFlags = new Set();
+  const playerFlag = sanitizeFlag(settings.playerFlag);
+  if (playerFlag) takenFlags.add(flagKey(playerFlag));
   const hueStep = 137.508;
   const START_SIZE = settings.size === 'small' ? 3 : 4;
   caps.forEach((cap, i) => {
@@ -89,6 +93,7 @@ export function createGame(userSettings = {}) {
       stats: {}, founded: 0, knownKingdoms: {}, marketTrades: { buy: 0, sell: 0 }, wars: 0, battlesWon: 0, battlesLost: 0, rebelOf: null,
       autoManage: false, armyCounter: 1, foodShortageDays: 0, lastStats: null,
     };
+    k.flag = i === 0 && playerFlag ? playerFlag : generateFlag(seed, i, takenFlags);
     if (i === 0) k.personality = 'diplomat';
     state.kingdoms.push(k);
     claim(state, k, cap, true);

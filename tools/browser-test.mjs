@@ -17,10 +17,16 @@ const step = async (name, fn) => { try { await fn(); } catch (e) { errors.push(`
 await page.goto(URL); await page.waitForSelector('.menu .panel'); await shot('01-main-menu');
 await page.click('text=New Campaign'); await page.waitForSelector('.setup'); await page.waitForTimeout(500); await shot('02-setup');
 await page.fill('.setup input >> nth=0', 'browser-test');
+// 1.1 flag editor: pick a crimson field and the star symbol
+await page.click('.flag-editor .swatches >> nth=0 >> [data-color=red]');
+await page.click('.flag-editor .opts >> nth=1 >> .opt >> nth=2');
+await page.evaluate(() => document.querySelector('.flag-editor').scrollIntoView()); await shot('02b-flag-editor');
 await page.click('text=Begin the Campaign');
 await page.waitForSelector('.game', { timeout: 20000 }); await page.waitForTimeout(800); await shot('03-start-help');
 await step('close help', () => page.click('.screen .close'));
 await shot('04-map');
+{ const f = await page.evaluate(() => window.imperium.state.kingdoms[0].flag); console.log('player flag:', JSON.stringify(f)); if (f.colors[0] !== 'red' || f.sym !== 'star') throw new Error('flag editor choice not applied'); }
+await page.evaluate(() => { const a = window.imperium; a.focusProvince(a.me.capital); }); await page.mouse.move(700, 400); for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, -300); await page.waitForTimeout(80); } await shot('04b-map-flags');
 const screens = ['help', 'realm', 'economy', 'build', 'research', 'military', 'battles', 'diplomacy', 'vassals', 'market', 'espionage', 'dynasty', 'government', 'rankings', 'history', 'log', 'saves', 'settings'];
 for (const [i, id] of screens.entries()) await step(id, async () => { await page.evaluate((x) => window.imperium.openScreen(x), id); await page.waitForTimeout(200); await shot(String(10 + i).padStart(2, '0') + '-' + id); });
 await step('kingdom', async () => { await page.evaluate(() => window.imperium.openScreen('kingdom', 1)); await shot('30-kingdom'); });

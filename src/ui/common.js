@@ -4,6 +4,12 @@ import { icon } from './icons.js';
 import { fmtNum, clamp } from '../core/util.js';
 import { rngFromState } from '../core/rng.js';
 import { BARBARIAN } from '../military/armies.js';
+import { flagSVG } from '../data/flags.js';
+/** small flag element for a kingdom (falls back to its colour dot) */
+export function flagEl(k, w = 15, hgt = 10) {
+  if (!k?.flag) return h('span', { class: 'dot', style: { background: k?.color || '#777' } });
+  return h('span', { class: 'flagbox', html: flagSVG(k.flag, w, hgt) });
+}
 
 export function kchip(app, kid, opts = {}) {
   const s = app.state;
@@ -11,7 +17,7 @@ export function kchip(app, kid, opts = {}) {
   if (kid == null) return h('span', { class: 'kchip muted' }, opts.none || '—');
   const k = s.kingdoms[kid]; if (!k) return h('span', null, '?');
   return h('span', { class: 'kchip', onclick: (e) => { e.stopPropagation(); app.openScreen('kingdom', kid); }, tip: `${k.name}${k.alive ? '' : ' (fallen)'}` },
-    h('span', { class: 'dot', style: { background: k.color } }), h('span', { style: { textDecoration: k.alive ? 'none' : 'line-through' } }, opts.short ? k.short : k.name), kid === s.playerId ? h('span', { class: 'pill' }, 'you') : null);
+    flagEl(k), h('span', { style: { textDecoration: k.alive ? 'none' : 'line-through' } }, opts.short ? k.short : k.name), kid === s.playerId ? h('span', { class: 'pill' }, 'you') : null);
 }
 /** cost list with red marks for what the player can't afford */
 export function costList(cost, have) {

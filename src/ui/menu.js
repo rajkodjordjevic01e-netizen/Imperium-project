@@ -7,6 +7,27 @@ import { VICTORIES } from '../sim/victory.js';
 import { listSlots, loadSlot, deleteSlot, importFile } from './storage.js';
 import { TCOL } from './map.js';
 import { fmtDate } from '../core/util.js';
+import { FLAG_COLORS, DIVISIONS, SYMBOLS, SYMBOL_IDS, flagSVG, generateFlag } from '../data/flags.js';
+
+/** Flag designer: field colours, division, symbol and its colour. Mutates st.playerFlag. */
+export function flagEditor(st) {
+  const box = h('div', { class: 'flag-editor' });
+  const big = h('div', { class: 'flag-preview' });
+  const draw = () => {
+    const f = st.playerFlag; box.innerHTML = ''; big.innerHTML = '';
+    big.append(h('span', { class: 'flagbox', html: flagSVG(f, 120, 80) }), h('button', { class: 'btn small', onclick: () => { st.playerFlag = generateFlag(String(Math.random()), 0); draw(); } }, 'Random flag'));
+    const swatches = (get, set) => h('div', { class: 'swatches' }, FLAG_COLORS.map((c) => h('span', { class: 'sw' + (get() === c.id ? ' on' : ''), tip: c.name, 'data-color': c.id, style: { background: c.hex }, onclick: () => { set(c.id); draw(); } })));
+    const opt = (on, flag, tip, onclick) => h('span', { class: 'opt' + (on ? ' on' : ''), tip, onclick, html: flagSVG(flag, 36, 24) });
+    box.append(
+      h('label', null, 'Field'), swatches(() => f.colors[0], (c) => { f.colors[0] = c; }),
+      h('label', null, 'Second colour'), swatches(() => f.colors[1], (c) => { f.colors[1] = c; }),
+      h('label', null, 'Pattern'), h('div', { class: 'opts' }, DIVISIONS.map((d) => opt(f.div === d.id, { ...f, div: d.id, sym: 'none' }, d.name, () => { f.div = d.id; draw(); }))),
+      h('label', null, 'Symbol'), h('div', { class: 'opts' }, SYMBOL_IDS.map((id) => opt(f.sym === id, { ...f, div: 'plain', sym: id }, SYMBOLS[id].name, () => { f.sym = id; draw(); }))),
+      h('label', null, 'Symbol colour'), swatches(() => f.symColor, (c) => { f.symColor = c; }));
+  };
+  draw();
+  return h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '14px' } }, big, box);
+}
 
 /** Draw a generated geography into a canvas (terrain colours, coast shading, province borders). */
 export function drawGeo(cv, map, opts = {}) {
@@ -56,6 +77,7 @@ function startGame(app, settings) {
 function showSetup(app) {
   const root = app.root; root.innerHTML = '';
   const st = JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, seed: 'realm-' + Math.floor(Math.random() * 1e6) }));
+  st.playerFlag = { colors: ['blue', 'gold'], div: 'chief', sym: 'crown', symColor: 'gold' };
   const prev = h('canvas', { class: 'preview' });
   const info = h('div', { class: 'small muted' });
   let timer = null;
@@ -112,6 +134,7 @@ function showSetup(app) {
         field('Victory conditions', vict),
         field('Observer mode', h('label', { class: 'row', style: { color: 'var(--text)' } }, obs, 'Watch only (no player realm)')),
       )),
+    field('Your flag', flagEditor(st), 'Shown on the map at your capital, on your army banners and everywhere your realm is named.'),
     h('div', { class: 'row', style: { marginTop: '10px' } },
       h('button', { class: 'btn', onclick: () => app.menu() }, '← Back'),
       h('button', { class: 'btn primary', style: { padding: '9px 22px', fontSize: '15px' }, onclick: () => startGame(app, st) }, 'Begin the Campaign')));

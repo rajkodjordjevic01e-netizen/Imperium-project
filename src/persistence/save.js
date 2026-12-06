@@ -2,11 +2,18 @@
 // stores them in IndexedDB (gzip-compressed when CompressionStream exists) with slot rotation and atomic writes.
 import { SAVE_VERSION } from '../sim/newgame.js';
 import { hashString } from '../core/rng.js';
+import { generateFlag, flagKey } from '../data/flags.js';
 
 export const MIGRATIONS = {
   // example: 0 -> 1 (pre-release saves without colonyMissions/coalitions)
   0: (s) => { s.colonyMissions = s.colonyMissions || []; s.coalitions = s.coalitions || []; s.version = 1; return s; },
+  // 1 -> 2 (patch 1.1): kingdom flags and the new 1.1 state fields
+  1: (s) => { migrate1to2(s); s.version = 2; return s; },
 };
+export function migrate1to2(s) {
+  const taken = new Set();
+  for (const k of s.kingdoms) { if (!k.flag) k.flag = generateFlag(s.seed, k.id, taken); else taken.add(flagKey(k.flag)); }
+}
 export function serialize(state) {
   const { diffParams, _cache, _ncache, ...rest } = state; // derived caches, not saved
   const body = JSON.stringify(rest);

@@ -11,6 +11,7 @@ import { overlordOf, vassalsOf } from '../diplomacy/treaties.js';
 import { strength } from '../military/combat.js';
 import { kingdomName } from '../world/names.js';
 import { PERSONALITY_IDS } from '../data/politics.js';
+import { generateFlag, flagKey } from '../data/flags.js';
 
 export const MAX_KINGDOMS = 90;
 
@@ -28,6 +29,7 @@ export function newKingdom(state, rng, { culture, religion, provinces, ruler, na
     rulerId: null, dynasty: null, regent: null, modifiers: [], mods: {}, activity: [], aiMemory: { goals: [], lastEval: -1 }, stats: {}, founded: state.day,
     knownKingdoms: {}, marketTrades: { buy: 0, sell: 0 }, wars: 0, battlesWon: 0, battlesLost: 0, rebelOf: parent ?? null, autoManage: false, armyCounter: 1, foodShortageDays: 0,
   };
+  k.flag = generateFlag(state.seed, id, new Set(state.kingdoms.map((o) => o.flag && flagKey(o.flag))));
   state.kingdoms.push(k);
   const leader = ruler || createNoble(state, rng, k);
   leader.kingdomId = id; leader.post = { type: 'ruler' };

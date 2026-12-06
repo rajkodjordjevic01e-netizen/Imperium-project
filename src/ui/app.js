@@ -11,6 +11,7 @@ import { showMainMenu } from './menu.js';
 import { pendingDialog } from './decisions.js';
 import { orderMove } from '../military/armies.js';
 import { TAX_LEVELS } from '../data/politics.js';
+import { flagEl } from './common.js';
 
 export const SPEEDS = [0, 1, 3, 8, 20]; // days per second
 
@@ -97,7 +98,7 @@ export class App {
     const s = this.state, k = this.me, top = this.el.top; top.innerHTML = '';
     if (k) {
       top.append(h('div', { class: 'realm-badge', onclick: () => this.toggleScreen('realm'), tip: () => `<h4>${k.name}</h4>Ruled by ${s.chars[k.rulerId]?.name || '?'} of ${k.dynasty}.<br>Stability ${Math.round(k.stability)} · Legitimacy ${Math.round(k.legitimacy)} · War exhaustion ${Math.round(k.warExhaustion)}` },
-        h('span', { class: 'kchip' }, h('span', { class: 'dot', style: { background: k.color, width: '16px', height: '16px' } })), h('span', { class: 'name' }, k.name)));
+        h('span', { class: 'kchip' }, flagEl(k, 27, 18)), h('span', { class: 'name' }, k.name)));
       const net = k.lastNet || {};
       const res = (r, v, d, tip) => h('div', { class: 'res', tip }, icon(r), h('span', { class: 'v' }, fmtNum(v)), d !== undefined ? h('span', { class: 'd ' + (d >= 0 ? 'good' : 'bad') }, (d >= 0 ? '+' : '') + fmtNum(d)) : null);
       const st = k.stats;

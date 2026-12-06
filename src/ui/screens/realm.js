@@ -1,7 +1,9 @@
 // Realm overview, economy & population, government & religion screens.
-import { h } from '../dom.js';
+import { h, modal } from '../dom.js';
+import { flagEditor } from '../menu.js';
+import { sanitizeFlag } from '../../data/flags.js';
 import { icon, portrait } from '../icons.js';
-import { kchip, bar, kv, section, costList, nice, pct } from '../common.js';
+import { flagEl, kchip, bar, kv, section, costList, nice, pct } from '../common.js';
 import { fmtNum, fmtDate, DAYS_PER_YEAR } from '../../core/util.js';
 import { TAX_LEVELS, GOVERNMENTS, GOV_CHANGE, RELIGIONS, SPECIAL_RESOURCES } from '../../data/politics.js';
 import { stabilityBreakdown, overextension, lvl, isCapital } from '../../economy/economy.js';
@@ -23,7 +25,7 @@ export const realm = {
     const root = h('div', { class: 'cols' });
     const left = h('div');
     left.append(h('div', { class: 'card row' }, ruler ? portrait(ruler, 64) : null, h('div', { class: 'grow' },
-      h('h3', null, k.name), h('div', null, ruler ? `${ruler.name} of ${k.dynasty}, age ${age(s, ruler)}` : 'Interregnum', k.regent ? h('span', { class: 'pill' }, 'regency') : null),
+      h('h3', null, flagEl(k, 36, 24), k.name, k.isPlayer && h('button', { class: 'btn small', style: { marginLeft: '8px' }, tip: 'Redesign your flag (purely cosmetic).', onclick: () => editFlag(app, k) }, 'Change flag')), h('div', null, ruler ? `${ruler.name} of ${k.dynasty}, age ${age(s, ruler)}` : 'Interregnum', k.regent ? h('span', { class: 'pill' }, 'regency') : null),
       h('div', { class: 'small muted' }, `${GOVERNMENTS[k.government].name} · ${RELIGIONS[k.religion].name} · capital ${s.provinces[k.capital].name}`),
       h('div', { class: 'small muted' }, `Heir: ${heir ? heir.name + ' (age ' + age(s, heir) + ', ' + heirClaim + ')' : 'none — a succession crisis looms!'}`))));
     const sb = stabilityBreakdown(s, k);
@@ -139,3 +141,12 @@ export const government = {
     return root;
   },
 };
+
+function editFlag(app, k) {
+  const st = { playerFlag: JSON.parse(JSON.stringify(k.flag || { colors: ['blue', 'gold'], div: 'plain', sym: 'crown', symColor: 'gold' })) };
+  let m;
+  m = modal(h('div', null, h('h2', null, 'Your flag'), flagEditor(st),
+    h('div', { class: 'row', style: { marginTop: '10px', justifyContent: 'flex-end' } },
+      h('button', { class: 'btn', onclick: () => m.close() }, 'Cancel'),
+      h('button', { class: 'btn primary', onclick: () => { const f = sanitizeFlag(st.playerFlag); if (f) k.flag = f; m.close(); app.refreshAll(); } }, 'Raise this flag'))));
+}

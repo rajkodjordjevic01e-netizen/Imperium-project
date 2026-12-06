@@ -2,7 +2,7 @@
 // vassals/federations/coalitions, espionage.
 import { h, confirmDialog } from '../dom.js';
 import { portrait } from '../icons.js';
-import { kchip, section, bar, kv, withRng, costList, nice, unitsLine } from '../common.js';
+import { flagEl, kchip, section, bar, kv, withRng, costList, nice, unitsLine } from '../common.js';
 import { fmtNum, fmtDate, DAYS_PER_YEAR } from '../../core/util.js';
 import { GOVERNMENTS, RELIGIONS, PERSONALITIES } from '../../data/politics.js';
 import { TREATY_TYPES, treatiesOf, vassalsOf, overlordOf, federationOf, leaveFederation, coalitionsOf, alliesOf } from '../../diplomacy/treaties.js';
@@ -65,7 +65,7 @@ export const kingdom = {
     const left = h('div');
     const r = s.chars[K.rulerId];
     const observer = s.playerId == null;
-    left.append(h('div', { class: 'card row' }, r ? portrait(r, 64) : null, h('div', { class: 'grow' }, h('h3', null, K.name, K.alive ? '' : ' (fallen)'), h('div', null, r ? `${r.name} of ${K.dynasty}, age ${age(s, r)}` : '—'),
+    left.append(h('div', { class: 'card row' }, r ? portrait(r, 64) : null, h('div', { class: 'grow' }, h('h3', null, flagEl(K, 36, 24), K.name, K.alive ? '' : ' (fallen)'), h('div', null, r ? `${r.name} of ${K.dynasty}, age ${age(s, r)}` : '—'),
       h('div', { class: 'small muted' }, `${GOVERNMENTS[K.government].name} · ${RELIGIONS[K.religion].name} · ${nice(K.culture)} culture · ${K.provinces.length} provinces · capital ${s.provinces[K.capital]?.name}`),
       h('div', null, statusPills(app, kid)),
       h('button', { class: 'btn small', onclick: () => { app.closeScreen(); app.focusProvince(K.capital); } }, 'Show on map'))));

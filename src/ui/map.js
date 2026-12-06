@@ -10,6 +10,7 @@ import { isAtWar } from '../diplomacy/wars.js';
 import { alliesOf, hasTreaty, overlordOf } from '../diplomacy/treaties.js';
 import { opinion } from '../diplomacy/relations.js';
 import { BARBARIAN } from '../military/armies.js';
+import { drawFlag } from '../data/flags.js';
 
 const CS = 6; // base terrain pixels per cell
 export const MAP_MODES = {
@@ -276,7 +277,15 @@ export class MapView {
       const [x, y] = this.w2s(p.cx + 0.5, p.cy + 0.5);
       if (x < -30 || y < -30 || x > this.cv.width / this.dpr + 30 || y > this.cv.height / this.dpr + 30) continue;
       const isCap = p.owner !== null && s.kingdoms[p.owner].capital === p.id;
-      if (isCap) this.crown(g, x, y - 2, 7 * sc, p.owner === s.playerId);
+      if (isCap) {
+        this.crown(g, x, y - 2, 7 * sc, p.owner === s.playerId);
+        const k = s.kingdoms[p.owner];
+        if (k.flag && v.s >= 2.2) { // flag on a pole beside the capital crown
+          const fw = 15 * sc, fh = 10 * sc, px = x + 6 * sc, py = y - 20 * sc;
+          g.strokeStyle = '#2a1d10'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(px, y + 2 * sc); g.lineTo(px, py); g.stroke();
+          drawFlag(g, px, py, fw, fh, k.flag);
+        }
+      }
       else if (p.type === 'independent') { g.fillStyle = '#efe6d0'; g.strokeStyle = '#2a2016'; g.lineWidth = 1.2; g.beginPath(); g.rect(x - 4 * sc, y - 4 * sc, 8 * sc, 8 * sc); g.fill(); g.stroke(); }
       else if (p.type === 'barbarian' && p.camp) this.skull(g, x, y, 6 * sc);
       else if (v.s > 4.5 && lvl(p, 'fortress') >= 3 && p.owner !== null) { g.fillStyle = 'rgba(40,30,20,.85)'; g.fillRect(x - 3, y - 3, 6, 6); }
@@ -312,13 +321,18 @@ export class MapView {
   banner(g, x, y, a, sc) {
     const s = this.state; const col = a.owner === BARBARIAN ? [90, 20, 15] : this.kc(a.owner);
     const n = unitCount(a.units); const label = n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(n);
-    const w = Math.max(18, label.length * 6 + 8) * sc, h = 13 * sc;
+    const flag = a.owner >= 0 ? s.kingdoms[a.owner]?.flag : null;
+    const h = 13 * sc, fw = flag ? Math.round(h * 1.4) : 0;
+    const w = Math.max(18, label.length * 6 + 8) * sc + fw;
     g.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; g.strokeStyle = a.id === this.app.selectedArmy ? '#fff2b0' : a.owner === s.playerId ? '#ffd860' : '#1a120a'; g.lineWidth = a.id === this.app.selectedArmy ? 2.5 : 1.4;
-    g.beginPath(); g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.stroke();
+    g.beginPath(); g.rect(x - w / 2, y - h / 2, w, h); g.fill();
+    if (flag) drawFlag(g, x - w / 2, y - h / 2, fw, h, flag);
+    g.beginPath(); g.rect(x - w / 2, y - h / 2, w, h); g.stroke();
     g.beginPath(); g.moveTo(x - w / 2, y - h / 2); g.lineTo(x - w / 2, y + h / 2 + 7 * sc); g.stroke();
+    if (a.siegeOf != null) this.swords(g, x + w / 2 + 5, y, 4);
+    x += fw / 2;
     g.font = `bold ${10 * sc}px sans-serif`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.lineWidth = 2.5; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(label, x, y + 0.5); g.fillText(label, x, y + 0.5);
-    if (a.siegeOf != null) this.swords(g, x + w / 2 + 5, y, 4);
   }
   // ---------------------------------------------------------------- interaction
   pick(sx, sy) {

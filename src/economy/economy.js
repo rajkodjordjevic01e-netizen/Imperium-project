@@ -8,11 +8,14 @@ import { paidGarrison } from '../military/freegarrison.js';
 import { strataTaxMult, nobleTick, nobles, peasants } from './strata.js';
 import { TRAITS } from '../data/characters.js';
 import { computeMods } from '../core/modifiers.js';
+import { restlessness } from './monthly.js';
+import { WORK, SECTORS, sectorMult, slotsOf, workforceOf, ensureWork, workforceTick } from './workforce.js';
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
 
 export const ECON = {
   laborShare: 0.6,          // share of population that works
-  treasuryDays: 90, treasuryMin: 6000, treasuryLeak: 0.01, // treasury soft cap (balance pass 2)
+  treasuryMin: 6000, corruption: 0.01, // 1.1: corruption 1%/month of the treasury above 12 months of income
+  foodSpoil: 0.02,          // 1.1: share of stored food that rots each month
   output: { food: 0.042, wood: 0.025, stone: 0.02, iron: 0.015, gold: 0.035 }, // per employed worker per day
   foodPerPop: 0.01,         // food eaten per person per day
   baseHousing: 2600,        // per standard (44-cell) province before terrain
@@ -53,18 +56,13 @@ export function provinceEconomy(state, p, k) {
   const m = k.mods;
   const gov = governorBonus(governorOf(state, p));
   const occupied = p.controller !== p.owner;
-  const labor = p.pop * ECON.laborShare;
-  const jobs = {};
-  for (const b of ['farm', 'harbor', 'lumber_mill', 'quarry', 'iron_mine', 'market']) { const L = lvl(p, b); if (L) jobs[b] = L * BUILDINGS[b].jobs; }
-  const totalJobs = Object.values(jobs).reduce((a, b) => a + b, 0);
-  const employed = Math.min(labor, totalJobs);
-  // food jobs filled first, the rest proportionally
-  // workforce allocation: when the realm is short of food, farms are staffed first; otherwise all jobs share labor
-  const workers = {}; let left = labor;
-  if (k.foodPriority) for (const b of ['farm', 'harbor']) if (jobs[b]) { workers[b] = Math.min(left, jobs[b]); left -= workers[b]; }
-  const other = (k.foodPriority ? ['lumber_mill', 'quarry', 'iron_mine', 'market'] : ['farm', 'harbor', 'lumber_mill', 'quarry', 'iron_mine', 'market']).filter((b) => jobs[b]);
-  const otherJobs = other.reduce((s, b) => s + jobs[b], 0);
-  for (const b of other) workers[b] = otherJobs > 0 ? Math.min(jobs[b], left * jobs[b] / otherJobs) : 0;
+  // 1.1 workforce sliders (economy/workforce.js): 60% of peasants work; nobles never do
+  ensureWork(p, k);
+  const labor = workforceOf(p);
+  const workers = p.workers;
+  const slots = slotsOf(p);
+  const totalJobs = SECTORS.reduce((a, s2) => a + (s2 === 'construction' ? 0 : slots[s2]), 0); // permanent jobs (construction crews are temporary)
+  const employed = Math.min(labor, SECTORS.reduce((a, s2) => a + (workers[s2] || 0), 0));
   const unemployed = Math.max(0, labor - employed);
   const happyEff = p.happiness >= 50 ? 1 : p.happiness >= 25 ? 0.75 + (p.happiness - 25) / 100 : 0.5;
   const riot = p.happiness < 25, rebellion = p.happiness < 10 && p.unrest > 50;
@@ -72,15 +70,15 @@ export function provinceEconomy(state, p, k) {
   const colonyEff = p.colony ? clamp(ECON.colonyBaseEff + (m.colonyEff || 0), 0.3, 1) : 1;
   const general = (1 + lvl(p, 'guildhall') * 0.04 + lvl(p, 'fortress') * 0.02 + gov.prod + (isCapital(state, p) ? 0.1 : 0)) * happyEff * (1 - p.devastation * 0.7) * Math.max(0.3, 1 - ox) * colonyEff * (state.preset.resourceMult || 1) * (rebellion || occupied ? 0 : 1);
   const prod = { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 };
-  const riverF = p.river ? RIVER_MODS.food : 1, coastF = p.coastal ? COAST_MODS.food : 1;
-  prod.food = ((workers.farm || 0) * ECON.output.food * t.food * riverF + (workers.harbor || 0) * ECON.output.food * 1.1) * coastF * (1 + (m.food || 0)) * general;
-  prod.wood = (workers.lumber_mill || 0) * ECON.output.wood * t.wood * (1 + (m.wood || 0)) * general;
-  prod.stone = (workers.quarry || 0) * ECON.output.stone * t.stone * (1 + (m.stone || 0)) * general;
-  prod.iron = (workers.iron_mine || 0) * ECON.output.iron * t.iron * (1 + (m.iron || 0)) * general;
-  const tradeMult = (1 + (m.trade || 0) + lvl(p, 'roads') * 0.03 + lvl(p, 'harbor') * 0.06) * (p.river ? RIVER_MODS.trade : 1) * (p.coastal ? COAST_MODS.trade : 1);
-  prod.gold += (workers.market || 0) * ECON.output.gold * tradeMult * general;
+  const W = WORK.out;
+  prod.food = ((workers.farm || 0) * W.farm.food * sectorMult(p, 'farm') + (workers.harbor || 0) * W.harbor.food) * (1 + (m.food || 0)) * general;
+  prod.wood = (workers.lumber_mill || 0) * W.lumber_mill.wood * sectorMult(p, 'lumber_mill') * (1 + (m.wood || 0)) * general;
+  prod.stone = (workers.quarry || 0) * W.quarry.stone * sectorMult(p, 'quarry') * (1 + (m.stone || 0)) * general;
+  prod.iron = (workers.iron_mine || 0) * W.iron_mine.iron * sectorMult(p, 'iron_mine') * (1 + (m.iron || 0)) * general;
+  const tradeMult = (1 + (m.trade || 0) + lvl(p, 'roads') * 0.03 + lvl(p, 'harbor') * 0.06) * (p.coastal ? COAST_MODS.trade : 1);
+  prod.gold += ((workers.market || 0) * W.market.gold * sectorMult(p, 'market') + (workers.harbor || 0) * W.harbor.gold) * tradeMult * general;
   const taxLevel = p.taxOverride ?? k.taxLevel;
-  const tax = riot || occupied ? 0 : employed * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * 0.05 + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p);
+  const tax = riot || occupied ? 0 : (employed + unemployed * WORK.idleTax) * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * 0.05 + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p);
   prod.gold += tax;
   const consumption = { food: p.pop * ECON.foodPerPop };
   return { labor, jobs: totalJobs, employed, unemployed, workers, prod, tax, consumption, housing: housingOf(state, p, k), riot, rebellion, gov, happyEff, taxLevel, ox };
@@ -93,7 +91,7 @@ export function storageCap(state, k) {
 
 export function unitUpkeep(state, k, units, mult = 1) {
   const u = { gold: 0, food: 0 }; const um = (1 + (k.mods.upkeep || 0)) * mult;
-  for (const t in units) { const d = UNITS[t]; if (!d || !units[t]) continue; u.gold += d.upkeep.gold * units[t] * um; u.food += d.upkeep.food * units[t] * um; }
+  for (const t in units) { const d = UNITS[t]; if (!d || !units[t]) continue; u.gold += d.upkeep.gold * units[t] * um * (d.gunpowder ? 1 - (k.arsenalCut || 0) : 1); u.food += d.upkeep.food * units[t] * um; }
   return u;
 }
 
@@ -102,6 +100,7 @@ export function recomputeKingdom(state, k) {
   // modifiers are recomputed every 5 days, or immediately when something marked them dirty
   if (k.modsDirty || !k.mods || k.mods.adminCapTotal === undefined || (state.day + k.id) % 5 === 0) { k.mods = computeMods(state, k); k.modsDirty = false; }
   k.storage = storageCap(state, k);
+  { let L = 0; for (const pid of k.provinces) L = Math.max(L, lvl(state.provinces[pid], 'arsenal')); k.arsenalCut = Math.min(0.3, L * 0.03); } // Arsenal: -3% gunpowder gold upkeep per level
   const s = { pop: 0, prod: { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 }, tax: 0, foodUse: 0, armyUpkeep: { gold: 0, food: 0 }, employed: 0, unemployed: 0, labor: 0, happiness: 0, soldiers: 0, garrison: 0, provinces: k.provinces.length };
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
@@ -109,7 +108,8 @@ export function recomputeKingdom(state, k) {
     s.pop += p.pop; s.employed += e.employed; s.unemployed += e.unemployed; s.labor += e.labor; s.tax += e.tax; s.foodUse += e.consumption.food;
     for (const r in e.prod) s.prod[r] += e.prod[r];
     s.happiness += p.happiness * p.pop;
-    const gu = unitUpkeep(state, k, paidGarrison(k, p), ECON.garrisonUpkeepMult); // building-provided garrison is free (1.1) s.armyUpkeep.gold += gu.gold; s.armyUpkeep.food += gu.food;
+    // building-provided garrison is free (1.1); only the paid part costs upkeep
+    const gu = unitUpkeep(state, k, paidGarrison(k, p), ECON.garrisonUpkeepMult); s.armyUpkeep.gold += gu.gold; s.armyUpkeep.food += gu.food;
     for (const t in p.garrison) s.garrison += p.garrison[t] || 0;
   }
   for (const id in state.armies) {
@@ -126,17 +126,24 @@ export function recomputeKingdom(state, k) {
 
 /** Daily economic tick for one kingdom: produce, consume, pay upkeep, handle shortages. */
 export function economyTick(state, k, rng) {
+  for (const pid of k.provinces) workforceTick(state.provinces[pid], k);
   const s = recomputeKingdom(state, k);
   const cap = k.storage;
   for (const r of ['wood', 'stone', 'iron']) k.res[r] = Math.min(cap, k.res[r] + s.prod[r]);
-  k.res.gold += s.prod.gold - s.armyUpkeep.gold;
-  // Treasury upkeep: hoards far beyond present needs leak away to court spending, embezzlement and idle retainers.
-  // Soft cap = 90 days of gross gold income (min 6,000); 1% of the excess is lost per day. Shown in the UI.
-  const softCap = Math.max(ECON.treasuryMin, s.prod.gold * ECON.treasuryDays);
-  s.treasuryLoss = k.res.gold > softCap ? (k.res.gold - softCap) * ECON.treasuryLeak : 0;
-  k.res.gold -= s.treasuryLoss; s.treasuryCap = softCap;
+  // 1.1 (approved): income arrives daily, but every expense except food is charged once a month.
+  k.res.gold += s.prod.gold;
+  k.upkeepDue = (k.upkeepDue || 0) + s.armyUpkeep.gold;
+  // Corruption: a treasury above 12 months of income loses 1% of the excess each month (charged with upkeep).
+  const softCap = Math.max(ECON.treasuryMin, s.prod.gold * DAYS_PER_YEAR);
+  s.treasuryCap = softCap;
+  s.treasuryLoss = k.res.gold > softCap ? (k.res.gold - softCap) * ECON.corruption / 30 : 0; // daily equivalent, for display and AI
+  if (state.day % 30 === 0) {
+    k.res.gold -= k.upkeepDue + (k.res.gold > softCap ? (k.res.gold - softCap) * ECON.corruption : 0);
+    k.lastUpkeepPaid = Math.round(k.upkeepDue); k.upkeepDue = 0;
+  }
   const foodNet = s.prod.food - s.foodUse - s.armyUpkeep.food;
   k.res.food = Math.min(cap, k.res.food + foodNet);
+  if (state.day % 30 === 0 && k.res.food > 0) { s.foodSpoiled = k.res.food * ECON.foodSpoil; k.res.food -= s.foodSpoiled; k.lastSpoiled = Math.round(s.foodSpoiled); }
   k.foodPriority = k.res.food < (s.foodUse + s.armyUpkeep.food) * 30;
   k.lastNet = { food: foodNet, gold: s.prod.gold - s.armyUpkeep.gold - s.treasuryLoss, wood: s.prod.wood, stone: s.prod.stone, iron: s.prod.iron };
   // food shortage: progressive consequences
@@ -195,6 +202,8 @@ export function populationTick(state, p, k, rng) {
   // unrest accumulates when unhappy, decays otherwise
   if (p.happiness < 30) p.unrest = Math.min(150, p.unrest + (30 - p.happiness) * 0.04 * (1 + (m.rebellion || 0) + (e.gov.rebellion || 0)));
   else p.unrest = Math.max(0, p.unrest - 0.4);
+  // 1.1: provinces beyond administrative capacity slowly build unrest (non-core lands twice as fast)
+  if (e.ox > 0) p.unrest = Math.min(150, p.unrest + overextension(state, k) * 0.015 * (p.coreOf.includes(k.id) ? 1 : 2));
   // a weak crown lets local grievances grow even in content provinces (non-core and foreign lands first)
   if (k.stability < 35) p.unrest = Math.min(150, p.unrest + (35 - k.stability) * 0.012 * (p.coreOf.includes(k.id) ? 1 : 2) * (p.culture !== k.culture ? 1.5 : 1));
   if (p.devastation > 0) p.devastation = Math.max(0, p.devastation - 0.002);
@@ -206,8 +215,9 @@ export function happinessBreakdown(state, p, k) {
   const add = (label, v) => { if (Math.abs(v) >= 0.5) out.push([label, Math.round(v)]); };
   add('Base', 47);
   add('Taxes: ' + TAX_LEVELS[e.taxLevel].name, TAX_LEVELS[e.taxLevel].happy);
-  add('Temple', lvl(p, 'temple') * 3 * (1 + (m.templePower || 0)));
-  add('University', Math.min(10, lvl(p, 'university')));
+  // 1.1: Temple and University bonuses shrink at higher levels (each level gives 85% of the one before)
+  add('Temple', 3 * dimin(lvl(p, 'temple')) * (1 + (m.templePower || 0)));
+  add('University', dimin(lvl(p, 'university')));
   add('Fortress', lvl(p, 'fortress') * 1.2);
   add('Town hall', lvl(p, 'town_hall') * 2);
   add('Capital', isCapital(state, p) ? 10 : 0);
@@ -215,7 +225,8 @@ export function happinessBreakdown(state, p, k) {
   add('Governor', e.gov.happiness);
   add('Stability', (k.stability - 50) * 0.2);
   add(p.religion === k.religion ? 'State faith' : 'Foreign faith', p.religion === k.religion ? 4 : -10 + lvl(p, 'temple'));
-  add('Unemployment', -clamp(e.unemployed / Math.max(1, e.labor), 0, 1) * 35);
+  add('Idle workers', -clamp(e.unemployed / Math.max(1, e.labor) - 0.2, 0, 1) * 30); // 1.1: some idle hands are normal
+  add('Quarry and mine work', -((p.workers?.quarry || 0) * WORK.quarryUnhappy + (p.workers?.iron_mine || 0) * WORK.ironUnhappy) / 1000);
   add('Famine', -(p.famine || 0) * 40);
   add('Overcrowding', -clamp((p.pop / Math.max(1, e.housing) - 0.95) / 0.05, 0, 1) * 6 - clamp(p.pop / Math.max(1, e.housing) - 1, 0, 1) * 30);
   add('War exhaustion', -k.warExhaustion * 0.25);
@@ -228,9 +239,11 @@ export function happinessBreakdown(state, p, k) {
   add('Plague', p.plague ? -10 : 0);
   add('Garrison', Math.min(5, garrisonSize(p) / 300));
   add('Honor', clamp(k.honor / 20, -10, 5));
+  add('Restless nobles (long peace)', -restlessness(state, k));
   for (const ev of p.modifiers || []) add(ev.name, ev.happiness || 0);
   return out;
 }
+const dimin = (L) => (L <= 0 ? 0 : (1 - Math.pow(0.85, L)) / 0.15);
 export function happinessTarget(state, p, k) {
   return clamp(happinessBreakdown(state, p, k).reduce((s, [, v]) => s + v, 0), 0, isCapital(state, p) ? 120 : 100);
 }

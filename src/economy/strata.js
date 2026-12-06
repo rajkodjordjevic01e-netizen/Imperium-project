@@ -32,7 +32,12 @@ export function nobles(p) {
 export const peasants = (p) => Math.max(0, p.pop - nobles(p));
 /** How many recruits of this type the province can still provide. */
 export function recruitPool(p, type) {
-  return isNobleUnit(type) ? Math.max(0, Math.floor(nobles(p) - STRATA.keepNobles)) : Math.max(0, Math.floor(peasants(p) - STRATA.keepPeasants));
+  if (isNobleUnit(type)) return Math.max(0, Math.floor(nobles(p) - STRATA.keepNobles));
+  // 1.1 workforce: recruits come from idle hands, plus up to a quarter of the working crews (who leave their jobs)
+  const W = peasants(p) * 0.6;
+  let busy = 0; if (p.workers) for (const s in p.workers) busy += p.workers[s] || 0;
+  busy = Math.min(W, busy);
+  return Math.max(0, Math.floor(Math.min(peasants(p) - STRATA.keepPeasants, (W - busy) + busy * 0.25)));
 }
 /** Multiplier on a province's tax from its noble share (1 + share). */
 export function strataTaxMult(p) { return p.pop > 0 ? 1 + (STRATA.taxMult - 1) * nobles(p) / p.pop : 1; }

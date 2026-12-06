@@ -1,6 +1,6 @@
 // Armies: recruitment, composition management, pathfinding & movement, battles on contact, sieges, occupation,
 // pillage, garrisons, supply & attrition, and generals.
-import { UNITS, TRAIN_BUILDING, fortressStats } from '../data/units.js';
+import { UNITS, TRAIN_BUILDING, trainBuildingOf, ARSENAL, gunpowderSlots, fortressStats } from '../data/units.js';
 import { TERRAIN } from '../data/terrain.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { hasRes, payRes, scaleRes, clamp, addRes } from '../core/util.js';
@@ -13,6 +13,7 @@ import { chronicle, notify } from '../events/history.js';
 import { charLevel } from '../dynasty/characters.js';
 
 import { recruitPool, isNobleUnit, nobles, STRATA } from '../economy/strata.js';
+import { paidGarrison } from './freegarrison.js';
 export const BARBARIAN = -1;
 export const MAX_REPORTS = 200;
 
@@ -26,10 +27,11 @@ export function canRecruit(state, k, p, type, count) {
   if (p.owner !== k.id || p.controller !== k.id) return r('You must control this province.');
   for (const b in d.req?.b || {}) if (lvl(p, b) < d.req.b[b]) return r(`Requires ${BUILDINGS[b].name} level ${d.req.b[b]} in this province.`);
   for (const t in d.req?.t || {}) if ((k.techs[t] || 0) < d.req.t[t]) return r(`Requires technology ${t.replace(/_/g, ' ')} ${d.req.t[t]}.`);
-  const bld = TRAIN_BUILDING[d.cls];
+  const bld = trainBuildingOf(type);
   const capacity = trainingCapacity(p, bld);
-  const inQueue = p.recruitQueue.filter((q) => UNITS[q.type].cls === d.cls).reduce((s, q) => s + q.count, 0);
+  const inQueue = p.recruitQueue.filter((q) => trainBuildingOf(q.type) === bld).reduce((s, q) => s + q.count, 0);
   if (inQueue + count > capacity) return r(`${BUILDINGS[bld].name} can train ${capacity} at once (${capacity - inQueue} free).`);
+  if (d.gunpowder) { const cap = gunpowderCap(state, k), used = gunpowderUsed(state, k); if (used + gunpowderSlots(type, count) > cap) return r(`Your Arsenals support ${cap} gunpowder troops (2 cannon count as 300); ${Math.max(0, cap - used)} free.`); }
   const popNeed = count * d.pop;
   const pool = recruitPool(p, type);
   if (popNeed > pool) return r(isNobleUnit(type) ? `Recruited only from the nobility: ${pool} nobles available here (needs ${popNeed}).` : `Not enough peasants (needs ${popNeed}, ${pool} available after keeping ${STRATA.keepPeasants} villagers).`);
@@ -38,9 +40,19 @@ export function canRecruit(state, k, p, type, count) {
   if (!hasRes(k.res, cost)) return r('Not enough resources.');
   return { ok: true, cost, days: trainDays(state, k, p, type), popNeed };
 }
+/** Gunpowder troop slots supported by all Arsenals of the realm (1.1). */
+export function gunpowderCap(state, k) { let n = 0; for (const pid of k.provinces) n += lvl(state.provinces[pid], 'arsenal'); return n * ARSENAL.slotsPerLevel; }
+export function gunpowderUsed(state, k) {
+  let n = 0;
+  for (const id in state.armies) { const a = state.armies[id]; if (a.owner === k.id) for (const t in a.units) n += gunpowderSlots(t, a.units[t]); }
+  for (const pid of k.provinces) { const p = state.provinces[pid]; const paid = paidGarrison(k, p); for (const t in paid) n += gunpowderSlots(t, paid[t]); for (const q of p.recruitQueue) n += gunpowderSlots(q.type, q.count); }
+  return n;
+}
+/** Best Arsenal level in the realm: -3% gunpowder upkeep per level, max -30%. */
+export function arsenalUpkeepCut(state, k) { let L = 0; for (const pid of k.provinces) L = Math.max(L, lvl(state.provinces[pid], 'arsenal')); return Math.min(ARSENAL.upkeepCutMax, L * ARSENAL.upkeepCut); }
 export function trainingCapacity(p, bld) { const L = lvl(p, bld); return L ? Math.round(100 * L * (1 + L * 0.1)) : 0; }
 export function trainDays(state, k, p, type) {
-  const d = UNITS[type]; const L = lvl(p, TRAIN_BUILDING[d.cls]);
+  const d = UNITS[type]; const L = lvl(p, trainBuildingOf(type));
   return Math.max(1, Math.round(d.days * (1 - L * 0.02) * (1 - lvl(p, 'training_grounds') * 0.05) * Math.max(0.4, 1 + (k.mods.trainTime || 0))));
 }
 export function recruit(state, k, p, type, count, dest = 'army') {

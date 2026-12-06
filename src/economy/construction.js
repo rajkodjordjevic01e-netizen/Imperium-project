@@ -1,5 +1,6 @@
 // Construction queues (per province) and building prerequisites. Resources are paid when an order is queued;
 // cancelling refunds 100% of waiting orders and 60% of the order under construction.
+import { constructionBonus } from './workforce.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { hasRes, payRes, addRes, scaleRes } from '../core/util.js';
 import { lvl, isCapital, governorOf } from './economy.js';
@@ -29,6 +30,7 @@ export function canBuild(state, k, p, b) {
   if (d.coastal && !p.coastal) return r('Requires a coastal province.');
   if (p.queue.length >= MAX_QUEUE) return r(`Construction queue is full (${MAX_QUEUE}).`);
   if (d.req) for (const rb in d.req) if (plannedLevel(p, rb) < d.req[rb]) return r(`Requires ${BUILDINGS[rb].name} level ${d.req[rb]}.`);
+  if (d.reqTech) for (const t in d.reqTech) if ((k.techs[t] || 0) < d.reqTech[t]) return r(`Requires the ${t} technology level ${d.reqTech[t]}.`);
   if (p.happiness < 10 && p.unrest > 50) return r('The province is in open rebellion.');
   if (k.res.gold < 0) return r('The treasury is in debt: construction is suspended.');
   if (!hasRes(k.res, cost)) return r('Not enough resources.');
@@ -57,7 +59,7 @@ export function constructionTick(state, k) {
     if (!p.queue.length || p.controller !== k.id) continue;
     if (p.happiness < 10 && p.unrest > 50) continue; // rebellion halts construction
     const q = p.queue[0];
-    q.left -= 1;
+    q.left -= 1 + constructionBonus(p); // 1.1: construction workers speed up building (+5% per 100, max +50%)
     if (q.left <= 0) {
       p.queue.shift();
       p.buildings[q.b] = q.level;

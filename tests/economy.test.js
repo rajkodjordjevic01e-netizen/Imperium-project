@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { smallGame, player, capital } from './helpers.js';
 import { provinceEconomy, economyTick, populationTick, recomputeKingdom, happinessTarget, ECON } from '../src/economy/economy.js';
+import { autoShares, workforceTick, workforceOf, ensureWork, setShare, slotsOf, SECTORS } from '../src/economy/workforce.js';
 import { trade, quote, priceFor } from '../src/economy/market.js';
 import { Rng } from '../src/core/rng.js';
 
@@ -10,8 +11,28 @@ test('production scales with employed workers and buildings', () => {
   recomputeKingdom(s, k);
   const before = provinceEconomy(s, p, k).prod.wood;
   p.buildings.lumber_mill += 3; p.pop += 3000;
+  // 1.1 workforce sliders: crews move toward the new job slots over a few weeks
+  p.work = autoShares(p, k);
+  for (let i = 0; i < 40; i++) workforceTick(p, k);
   const after = provinceEconomy(s, p, k).prod.wood;
   assert.ok(after > before, `${after} > ${before}`);
+});
+test('workforce sliders: 60% of peasants work, slots cap crews, workers move 15% of the gap a day, idle pay half tax', () => {
+  const s = smallGame(); const k = player(s); const p = capital(s, k);
+  recomputeKingdom(s, k);
+  const W = workforceOf(p);
+  assert.ok(Math.abs(W - Math.floor((p.pop - p.nobles) * 0.6)) <= 1);
+  ensureWork(p, k);
+  setShare(p, 'farm', 1);
+  const before = p.workers.farm; const target = Math.min(slotsOf(p).farm, W);
+  workforceTick(p, k);
+  assert.ok(Math.abs(p.workers.farm - (before + (target - before) * 0.15)) < 1);
+  for (let i = 0; i < 200; i++) workforceTick(p, k);
+  assert.ok(p.workers.farm <= slotsOf(p).farm + 1);
+  setShare(p, 'farm', 0); for (const sct of SECTORS) setShare(p, sct, 0);
+  for (let i = 0; i < 200; i++) workforceTick(p, k);
+  const e = provinceEconomy(s, p, k);
+  assert.ok(e.unemployed > W * 0.9 && e.tax > 0, 'idle workers still pay (half) tax');
 });
 test('food is consumed by population and armies; shortages cause starvation', () => {
   const s = smallGame(); const k = player(s); const rng = new Rng(1);

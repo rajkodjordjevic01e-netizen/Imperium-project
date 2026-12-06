@@ -85,14 +85,15 @@ export const economy = {
       ['Trade agreements', 0, 0, 0, 0, (k.tradeIncome || 0) / 30],
       ['Population eats', -st.foodUse, 0, 0, 0, 0],
       ['Army & garrison upkeep', -st.armyUpkeep.food, 0, 0, 0, -st.armyUpkeep.gold],
-      ['Treasury waste (hoarding above ' + fmtNum(st.treasuryCap || 0) + ')', 0, 0, 0, 0, -(st.treasuryLoss || 0)],
-    ];
-    const tbl = h('table', { class: 'tbl' }, h('tr', null, h('th', null, 'Per day'), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('th', { class: 'right' }, icon(r), ' ', nice(r)))));
+      ['Corruption (1%/month above ' + fmtNum(st.treasuryCap || 0) + ')', 0, 0, 0, 0, -(st.treasuryLoss || 0)],
+      ['Food spoilage (2% of stores a month)', -(k.res.food * 0.02) / 30, 0, 0, 0, 0],
+    ].map((r) => [r[0], ...r.slice(1).map((v) => v * 30)]); // 1.1: the economy is shown per month
+    const tbl = h('table', { class: 'tbl' }, h('tr', null, h('th', null, 'Per month'), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('th', { class: 'right' }, icon(r), ' ', nice(r)))));
     for (const r of rows) tbl.append(h('tr', null, h('td', null, r[0]), r.slice(1).map((v) => h('td', { class: 'right ' + (v < 0 ? 'bad' : v > 0 ? 'good' : 'muted') }, v ? fmtNum(v) : '—'))));
-    tbl.append(h('tr', null, h('td', null, h('b', null, 'Net')), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('td', { class: 'right' }, h('b', { class: (net[r] || 0) < 0 ? 'bad' : 'good' }, fmtNum(net[r] || 0))))));
+    tbl.append(h('tr', null, h('td', null, h('b', null, 'Net')), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('td', { class: 'right' }, h('b', { class: (net[r] || 0) < 0 ? 'bad' : 'good' }, fmtNum((net[r] || 0) * 30 - (r === 'food' ? k.res.food * 0.02 : 0)))))));
     tbl.append(h('tr', null, h('td', null, 'Stored'), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('td', { class: 'right' }, fmtNum(k.res[r]), r !== 'gold' ? h('span', { class: 'muted small' }, ' / ' + fmtNum(k.storage)) : null))));
     root.append(h('div', { class: 'cols' },
-      section('Daily balance', tbl, h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Resources above storage capacity are lost. Build Warehouses and research Storage. Sell surpluses on the market.')),
+      section('Monthly balance', tbl, h('div', { class: 'small muted' }, `Gold upkeep and corruption are paid on the 30th of each month (due so far: ${fmtNum(k.upkeepDue || 0)}). Food is eaten daily.`), h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Resources above storage capacity are lost. Build Warehouses and research Storage. Sell surpluses on the market.')),
       section('Population', kv('People', fmtNum(st.pop), 'Able to work', fmtNum(st.labor), 'Employed', fmtNum(st.employed), 'Unemployed', h('span', { class: st.unemployed > st.labor * 0.2 ? 'warn' : '' }, fmtNum(st.unemployed)), 'Average happiness', Math.round(st.happiness), 'Soldiers', fmtNum(st.soldiers + st.garrison)),
         h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Workers fill jobs in Farms, Lumber Mills, Quarries, Mines and Markets. Unemployed people produce nothing — build more workplaces or recruit them. Overcrowding (population above housing) causes emigration and unrest.'))));
     // per-province table

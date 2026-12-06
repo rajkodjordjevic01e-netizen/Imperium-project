@@ -3,6 +3,7 @@ import { h } from '../dom.js';
 import { kv, section, costList, bar, nice } from '../common.js';
 import { fmtNum } from '../../core/util.js';
 import { BUILDINGS, BUILDING_IDS } from '../../data/buildings.js';
+import { techLevelFactor, techTotal, MOD_CAPS } from '../../data/techs.js';
 import { TECHS, TECH_IDS } from '../../data/techs.js';
 import { canBuild, queueBuilding, cancelBuilding, MAX_QUEUE } from '../../economy/construction.js';
 import { canResearch, startResearch, cancelResearch, researchRates, nextLevel } from '../../economy/research.js';
@@ -67,6 +68,7 @@ export const research = {
       boxes[d.cat].append(h('div', { class: 'card tight' },
         h('div', { class: 'row' }, h('b', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}<br>Track: ${d.track}${req ? '<br>Requires: ' + req : ''}` }, d.name), h('span', { class: 'small muted' }, `${L} / ${d.max}`)),
         h('div', { class: 'small' }, d.desc),
+        h('div', { class: 'small muted' }, techEffectLine(t, L)),
         L < d.max ? h('div', { class: 'row small', style: { marginTop: '3px' } }, costList(c.cost, k.res), h('span', { class: 'muted grow' }, `${c.pts} pts`),
           busy ? h('button', { class: 'btn small', disabled: k.researchQueue.includes(t), onclick: () => { k.researchQueue.push(t); app.refreshAll(); } }, k.researchQueue.includes(t) ? 'Queued' : 'Queue')
             : h('button', { class: 'btn small' + (c.ok ? ' primary' : ''), disabled: !c.ok, tip: c.ok ? '' : c.reason, onclick: () => app.act(startResearch(s, k, t), `Research started: ${d.name} ${c.level}.`) }, `Research ${nextLevel(k, t)}`)) : h('div', { class: 'small good' }, 'Mastered'),
@@ -77,3 +79,16 @@ export const research = {
     return root;
   },
 };
+
+// 1.1: show the real per-level values under diminishing returns (approved research rebalance)
+const MOD_LABEL = { infAtt: 'infantry attack', rangedAtt: 'ranged attack', cavAtt: 'cavalry attack', unitHp: 'troop hit points', morale: 'morale', trainTime: 'training time', food: 'food', wood: 'wood', stone: 'stone', iron: 'iron', storage: 'storage', trade: 'trade', marketFee: 'market fee', speed: 'army speed', transport: 'transport', buildTime: 'build time', buildCost: 'build cost', popGrowth: 'births', mortality: 'mortality', antiCav: 'damage vs cavalry', siegeDmg: 'wall damage', fortHp: 'wall strength', upkeep: 'upkeep', supply: 'supply range', recover: 'casualty recovery', flank: 'flanking', tax: 'tax', overextension: 'overextension penalty', colonyEff: 'colony efficiency', stability: 'stability', rebellion: 'rebellion risk', housing: 'housing', tribute: 'tribute', relations: 'relation growth', acceptance: 'acceptance', peaceTerms: 'peace terms', intelDecay: 'intel decay', intelAccuracy: 'intel accuracy', colonyRange: 'colony range' };
+const FLAT = new Set(['morale', 'stability', 'acceptance', 'adminCap', 'colonies', 'vassals', 'spyAtt', 'spyDef', 'fleeThreshold']);
+const LINEAR = new Set(['adminCap', 'colonies', 'vassals', 'spyAtt', 'spyDef', 'fleeThreshold']);
+function techEffectLine(t, L) {
+  const d = TECHS[t]; if (L >= d.max) return `Total now: ${fmtPer(d, L)}.`;
+  const f = techLevelFactor(L + 1);
+  const next = Object.entries(d.per).map(([k, v]) => { const x = v * (LINEAR.has(k) ? 1 : f); return `${x > 0 ? '+' : ''}${FLAT.has(k) ? (Math.round(x * 10) / 10) : (Math.round(x * 1000) / 10) + '%'} ${MOD_LABEL[k] || k}`; }).join(', ');
+  const caps = Object.keys(d.per).filter((k) => MOD_CAPS[k]).map((k) => `${MOD_LABEL[k]} capped at ${Math.round((MOD_CAPS[k][0] < 0 && d.per[k] < 0 ? MOD_CAPS[k][0] : MOD_CAPS[k][1]) * 100)}% overall`);
+  return `Next level: ${next}.${L ? ' Total now: ' + fmtPer(d, L) + '.' : ''}${caps.length ? ' ' + caps.join('; ') + '.' : ''}`;
+}
+function fmtPer(d, L) { return Object.entries(d.per).map(([k, v]) => { const x = v * (LINEAR.has(k) ? L : techTotal(L)); return `${x > 0 ? '+' : ''}${FLAT.has(k) ? Math.round(x * 10) / 10 : Math.round(x * 1000) / 10 + '%'} ${MOD_LABEL[k] || k}`; }).join(', '); }

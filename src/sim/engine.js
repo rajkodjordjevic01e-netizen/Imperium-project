@@ -11,6 +11,8 @@ import { treatyTick } from '../diplomacy/treaties.js';
 import { driftRelations } from '../diplomacy/relations.js';
 import { espionageTick } from '../intel/espionage.js';
 import { colonyTick, independentsMonthly } from '../territory/expansion.js';
+import { autoWorkMonthly } from '../economy/workforce.js';
+import { economyMonthly } from '../economy/monthly.js';
 import { rebellionMonthly } from '../territory/rebellion.js';
 import { barbariansMonthly, barbarianArmiesTick } from '../territory/barbarians.js';
 import { lifecycleMonthly, processDeathQueue } from '../dynasty/lifecycle.js';
@@ -53,6 +55,8 @@ export function tick(state) {
   prof('ai', () => { for (const k of state.kingdoms) if (k.alive) aiTick(state, k, rng); });
   if (monthly) prof('monthly', () => {
     refillFreeGarrisons(state);
+    for (const k of state.kingdoms) if (k.alive) autoWorkMonthly(state, k);
+    economyMonthly(state, rng);
     lifecycleMonthly(state, rng);
     processDeathQueue(state, rng);
     rebellionMonthly(state, rng);

@@ -18,7 +18,7 @@ import { canResearch, startResearch } from '../economy/research.js';
 import { trade, priceFor, transportCap } from '../economy/market.js';
 import { canRecruit, recruit, armiesOf, mergeArmies, orderMove, findPath, pathHops, createArmy, assignGeneral, toGarrison, trainingCapacity, estimateDays, armiesAt, hostile } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
-import { fortressStats, TRAIN_BUILDING } from '../data/units.js';
+import { fortressStats, TRAIN_BUILDING, trainBuildingOf } from '../data/units.js';
 import { warsOf, isAtWar, declareWar, canDeclareWar, computeWarScore, sideOf, makePeace, evaluatePeace, enemiesOf, leaveWar, peaceCost } from '../diplomacy/wars.js';
 import { propose, militaryPower, blocPower, averagePower, evaluateProposal, threatsOf, canPropose, marriageCandidates } from '../diplomacy/actions.js';
 import { alliesOf, hasTreaty, findTreaty, overlordOf, vassalsOf, coalitionAgainst, federationOf, breakTreaty, treatiesOf } from '../diplomacy/treaties.js';
@@ -97,7 +97,10 @@ function strategic(state, k, ctx, dp, rng) {
 export const modeName = (m) => ({ develop: 'developing its economy', militarize: 'militarising', war: 'waging war', recover: 'recovering', expand: 'expanding its territory' }[m] || m);
 
 // ---------------------------------------------------------------- economic layer
-function goldReserve(k) { return Math.max(200, (k.stats.armyUpkeep?.gold || 0) * 30); }
+// 1.1: upkeep is charged monthly, so the working reserve covers what is already due plus next month
+function goldReserve(k) { return Math.max(200, (k.stats.armyUpkeep?.gold || 0) * 30 + (k.upkeepDue || 0)); }
+/** Approved spending rule: keep ~6 months of expenses, invest everything above it. */
+export function goldSurplus(k) { const monthly = (k.stats.armyUpkeep?.gold || 0) * 30; return k.res.gold - Math.max(3000, monthly * 6) - (k.upkeepDue || 0); }
 function economic(state, k, ctx, dp, rng) {
   const P = W(k);
   // taxes: protect happiness, fund the treasury
@@ -112,7 +115,8 @@ function economic(state, k, ctx, dp, rng) {
   // market: sell surplus near storage cap, buy critical shortages
   marketAI(state, k, ctx, rng);
   // construction
-  const builds = Math.min(3 * k.provinces.length, Math.round(1 + dp.econEfficiency * 2 + Math.floor(Math.max(0, k.res.gold) / 3000)));
+  const surplus = goldSurplus(k);
+  const builds = Math.min(3 * k.provinces.length, Math.round(1 + dp.econEfficiency * 2 + Math.floor(Math.max(0, k.res.gold) / 3000) + Math.max(0, surplus) / 15000));
   for (let i = 0; i < builds; i++) {
     const choice = chooseBuilding(state, k, ctx, dp, rng);
     if (!choice) break;
@@ -172,18 +176,27 @@ function marketAI(state, k, ctx, rng) {
     if (room <= 100) break;
     if (k.res[g] < Math.min(k.storage * 0.3, 4000)) { const q = Math.min(room, 1500, Math.round(k.storage * 0.4 - k.res[g])); if (q > 100) { const r = trade(state, k, g, q, rng); if (r.ok) room -= q; } }
   }
+  // 1.1 spending rule: gold above ~6 months of expenses buys building materials up to 60% of storage
+  const surplus = goldSurplus(k);
+  if (surplus > 0) for (const g of ['stone', 'wood', 'iron']) {
+    if (room <= 100) break;
+    const want = Math.round(k.storage * 0.6 - k.res[g]); if (want < 200) continue;
+    const price = state.market.goods[g].price;
+    const q = Math.min(room, want, Math.floor(surplus / 3 / Math.max(0.05, price * 1.15)));
+    if (q > 100) { const r = trade(state, k, g, q, rng); if (r.ok) room -= q; }
+  }
   // a war chest of iron for armies
   if (ctx.mode === 'militarize' || ctx.mode === 'war') if (k.res.iron < 300 && k.res.gold > 1500 && room > 300) trade(state, k, 'iron', 300, rng);
 }
 function chooseBuilding(state, k, ctx, dp, rng) {
-  const P = W(k); const reserve = goldReserve(k);
+  const P = W(k); const reserve = goldReserve(k); const rich = goldSurplus(k) > 0;
   const fortNeed = ctx.threat > 0.6 || P.defense > 1.4;
   const milBuild = ctx.mode === 'militarize' || ctx.mode === 'war' || P.military > 1.3;
   const storageTight = ['wood', 'stone', 'iron'].some((r) => k.res[r] > k.storage * 0.85);
   const scarce = (r) => (k.res[r] < 400 ? 1.6 : k.res[r] < 1500 ? 1.2 : 0.9);
   let best = null;
   for (const pid of k.provinces) {
-    const p = state.provinces[pid]; if (p.controller !== k.id || p.queue.length >= 2) continue;
+    const p = state.provinces[pid]; if (p.controller !== k.id || p.queue.length >= (rich ? 3 : 2)) continue;
     const e = p.stats; if (!e) continue;
     const cap = isCapital(state, p);
     const t = TERRAIN[p.terrain];
@@ -281,7 +294,9 @@ function military(state, k, ctx, dp, rng) {
   const P = W(k);
   // target size from an upkeep budget: share of gross gold that may go to the army
   let share = 0.18 + 0.14 * P.military + (ctx.mode === 'militarize' ? 0.15 : 0) + (ctx.mode === 'war' ? 0.2 : 0) - (ctx.mode === 'recover' ? 0.15 : 0);
-  share = clamp(share, 0.1, 0.7);
+  // rich realms keep bigger armies: the surplus above the 6-month reserve raises the budget (capped by army caps)
+  share += clamp(goldSurplus(k) / Math.max(1, ctx.grossGold * 360), 0, 0.15);
+  share = clamp(share, 0.1, 0.75);
   const perSoldier = 0.017 * (1 + (k.mods.upkeep || 0));
   const budgetSoldiers = (ctx.grossGold * share) / perSoldier;
   const popCap = (k.stats.pop || 0) * (0.07 + 0.035 * P.military);
@@ -296,8 +311,8 @@ function military(state, k, ctx, dp, rng) {
     for (const p of recruitProv) {
       for (const cls in mix) {
         const u = bestUnit(state, k, p, cls); if (!u) continue;
-        const cap = trainingCapacity(p, TRAIN_BUILDING[cls]);
-        const inQ = p.recruitQueue.filter((q) => UNITS[q.type].cls === cls).reduce((s, q) => s + q.count, 0);
+        const cap = trainingCapacity(p, trainBuildingOf(u));
+        const inQ = p.recruitQueue.filter((q) => trainBuildingOf(q.type) === trainBuildingOf(u)).reduce((s, q) => s + q.count, 0);
         let n = Math.floor(Math.min(cap - inQ, deficit * mix[cls] / Math.max(1, UNITS[u].pop), recruitPool(p, u) / Math.max(1, UNITS[u].pop)));
         // limit by resources
         while (n > 5 && !hasRes(k.res, Object.fromEntries(Object.entries(UNITS[u].cost).map(([r, v]) => [r, v * n * (1 + (k.mods.recruitCost || 0))])))) n = Math.floor(n / 2);

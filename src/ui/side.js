@@ -149,7 +149,7 @@ function buildTab(app, p) {
 const recruitAmount = {};
 function recruitTab(app, p) {
   const s = app.state, me = app.me; const el = h('div');
-  const caps = ['barracks', 'archery_range', 'stables', 'siege_workshop'].map((b) => `${BUILDINGS[b].name}: ${fmtNum(trainingCapacity(p, b))}`).join(' · ');
+  const caps = ['barracks', 'archery_range', 'stables', 'siege_workshop', 'arsenal'].filter((b) => b !== 'arsenal' || lvl(p, b)).map((b) => `${BUILDINGS[b].name}: ${fmtNum(trainingCapacity(p, b))}`).join(' · ');
   el.append(h('div', { class: 'small muted' }, 'Training capacity at once — ', caps));
   if (p.recruitQueue.length) {
     el.append(h('h4', { style: { marginTop: '8px' } }, 'In training'));

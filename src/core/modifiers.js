@@ -2,14 +2,17 @@
 // resources, ruler traits/skills, temporary event modifiers and explicit difficulty bonuses.
 // Multiplicative keys are stored as additive fractions (0.1 = +10%); flat keys (adminCap, stability, morale,
 // happiness, spyAtt, spyDef, colonies, vassals, acceptance, relations*) are plain numbers.
-import { TECHS } from '../data/techs.js';
+import { TECHS, techTotal, MOD_CAPS } from '../data/techs.js';
 import { GOVERNMENTS, SPECIAL_RESOURCES, DIFFICULTY } from '../data/politics.js';
 import { TRAITS } from '../data/characters.js';
 
+const LINEAR_KEYS = new Set(['adminCap', 'colonies', 'vassals', 'spyAtt', 'spyDef', 'fleeThreshold']);
 export function computeMods(state, k) {
   const m = Object.create(null);
   const add = (src, mult = 1) => { for (const key in src) m[key] = (m[key] || 0) + src[key] * mult; };
-  for (const t in k.techs) { const lvl = k.techs[t]; if (lvl && TECHS[t]) add(TECHS[t].per, lvl); }
+  // research: diminishing returns per level (1.1); all bonuses are summed, then applied to the base once
+  // counts (admin capacity, colonies, vassal slots, spy levels) stay linear
+  for (const t in k.techs) { const lvl = k.techs[t]; if (!lvl || !TECHS[t]) continue; for (const key in TECHS[t].per) m[key] = (m[key] || 0) + TECHS[t].per[key] * (LINEAR_KEYS.has(key) ? lvl : techTotal(lvl)); }
   const gov = GOVERNMENTS[k.government]; if (gov) add(gov.mods);
   // special resources (non-stacking per type)
   const specials = new Set();
@@ -27,6 +30,10 @@ export function computeMods(state, k) {
   }
   for (const mod of k.modifiers) add(mod.mods);
   if (!k.isPlayer) { const d = DIFFICULTY[state.settings.difficulty] || DIFFICULTY.normal; const b = state.settings.aiBonus || d.resourceBonus || 0; if (b) { m.food = (m.food || 0) + b; m.wood = (m.wood || 0) + b; m.stone = (m.stone || 0) + b; m.iron = (m.iron || 0) + b; m.tax = (m.tax || 0) + b; } }
+  // gunpowder corps get cheaper to keep with Arsenal levels (handled in unit upkeep); research caps (approved)
+  for (const key in MOD_CAPS) if (m[key] != null) m[key] = Math.min(MOD_CAPS[key][1], Math.max(MOD_CAPS[key][0], m[key]));
+  if (m.adminCap != null) m.adminCap = Math.round(m.adminCap);
+  if (m.morale != null) m.morale = Math.round(m.morale);
   // derived limits
   m.adminCapTotal = 4 + (m.adminCap || 0) + palaceAndHalls(state, k);
   return m;

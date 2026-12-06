@@ -1,0 +1,434 @@
+{
+ "seed": "sim-f",
+ "years": 5,
+ "numAI": 40,
+ "size": "medium",
+ "mode": "auto",
+ "difficulty": "normal",
+ "generationMs": 523,
+ "avgMsPerDay": 12.73,
+ "maxMsPerDay": 95,
+ "saveSizeKB": 2180,
+ "saveLoadDeterministic": true,
+ "invariantViolations": 0,
+ "violations": [],
+ "realmsStart": 41,
+ "realmsCreated": 41,
+ "realmsAlive": 41,
+ "events": {
+  "wars": 8,
+  "peaces": 7,
+  "battles": 113,
+  "rebellions": 0,
+  "successions": 1,
+  "deaths": 3,
+  "marriages": 21,
+  "treaties": 179,
+  "federations": 9,
+  "coalitions": 0,
+  "conquests": 1,
+  "annexations": 12,
+  "colonies": 32,
+  "governments": 5,
+  "victories": 0,
+  "fallen": 0
+ },
+ "historyTypes": {
+  "start": 1,
+  "founding": 41,
+  "treaty": 179,
+  "royal_marriage": 13,
+  "event": 338,
+  "federation": 9,
+  "marriage": 21,
+  "colony": 32,
+  "birth": 40,
+  "barbarian": 12,
+  "pillage": 4,
+  "siege": 62,
+  "battle": 113,
+  "war": 8,
+  "treaty_broken": 1,
+  "war_join": 20,
+  "occupation": 35,
+  "peace": 7,
+  "death": 3,
+  "conquest": 1,
+  "succession": 1,
+  "government": 5,
+  "annexation": 12,
+  "vassal": 1
+ },
+ "top5": [
+  {
+   "name": "March of Breanton",
+   "personality": "merchant",
+   "provinces": 12,
+   "gold": 75347,
+   "gov": "merchant_republic"
+  },
+  {
+   "name": "Dominion of Breeldale",
+   "personality": "diplomat",
+   "provinces": 9,
+   "gold": 15127,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Grand Duchy of Weniswick",
+   "personality": "defender",
+   "provinces": 6,
+   "gold": 4009,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Realm of Zorrany",
+   "personality": "diplomat",
+   "provinces": 6,
+   "gold": 3555,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Crown of Thorby",
+   "personality": "diplomat",
+   "provinces": 6,
+   "gold": 142,
+   "gov": "feudal_monarchy"
+  }
+ ],
+ "byPersonality": {
+  "conqueror": {
+   "start": 3,
+   "alive": 3,
+   "avgProv": 4.7
+  },
+  "merchant": {
+   "start": 5,
+   "alive": 5,
+   "avgProv": 6.2
+  },
+  "diplomat": {
+   "start": 12,
+   "alive": 12,
+   "avgProv": 5.5
+  },
+  "defender": {
+   "start": 10,
+   "alive": 10,
+   "avgProv": 4.9
+  },
+  "manipulator": {
+   "start": 7,
+   "alive": 7,
+   "avgProv": 3.7
+  },
+  "expansionist": {
+   "start": 4,
+   "alive": 4,
+   "avgProv": 5.8
+  }
+ },
+ "player": {
+  "alive": true,
+  "provinces": 5
+ },
+ "yearly": [
+  {
+   "year": 1,
+   "alive": 41,
+   "pop": 905299,
+   "gold": 4412,
+   "soldiers": 48356,
+   "activeWars": 0,
+   "totalWars": 0,
+   "treaties": 41,
+   "alliances": 16,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "March of Breanton",
+     "prov": 4,
+     "score": 498
+    },
+    {
+     "name": "Realm of Loronoro",
+     "prov": 4,
+     "score": 463
+    },
+    {
+     "name": "Crown of Thorby",
+     "prov": 4,
+     "score": 457
+    }
+   ],
+   "maxProv": 5,
+   "rebellions": 0,
+   "battles": 0,
+   "player": {
+    "prov": 4,
+    "alive": true
+   },
+   "medianGold": 1076,
+   "maxGold": 2103,
+   "medianIncome": 104.2,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.49,
+    "stone": 0.68,
+    "iron": 1.22
+   },
+   "armies": 43,
+   "avgArmy": 1125,
+   "gov": {
+    "feudal_monarchy": 33,
+    "tribal_confederation": 8
+   },
+   "chars": 362,
+   "historyLen": 207,
+   "msPerDay": 13.86
+  },
+  {
+   "year": 2,
+   "alive": 41,
+   "pop": 951215,
+   "gold": 5783,
+   "soldiers": 56981,
+   "activeWars": 2,
+   "totalWars": 5,
+   "treaties": 61,
+   "alliances": 27,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "March of Breham",
+     "prov": 4,
+     "score": 749
+    },
+    {
+     "name": "March of Breanton",
+     "prov": 4,
+     "score": 677
+    },
+    {
+     "name": "Realm of Loronoro",
+     "prov": 4,
+     "score": 662
+    }
+   ],
+   "maxProv": 6,
+   "rebellions": 0,
+   "battles": 37,
+   "player": {
+    "prov": 4,
+    "alive": true
+   },
+   "medianGold": 1424,
+   "maxGold": 3288,
+   "medianIncome": 134.4,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.4,
+    "stone": 0.93,
+    "iron": 1.38
+   },
+   "armies": 55,
+   "avgArmy": 1036,
+   "gov": {
+    "feudal_monarchy": 33,
+    "tribal_confederation": 8
+   },
+   "chars": 400,
+   "historyLen": 413,
+   "msPerDay": 16.06
+  },
+  {
+   "year": 3,
+   "alive": 41,
+   "pop": 1018455,
+   "gold": 7063,
+   "soldiers": 65593,
+   "activeWars": 0,
+   "totalWars": 5,
+   "treaties": 139,
+   "alliances": 27,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "March of Breham",
+     "prov": 4,
+     "score": 948
+    },
+    {
+     "name": "Realm of Loronoro",
+     "prov": 4,
+     "score": 942
+    },
+    {
+     "name": "March of Breanton",
+     "prov": 4,
+     "score": 877
+    }
+   ],
+   "maxProv": 6,
+   "rebellions": 0,
+   "battles": 52,
+   "player": {
+    "prov": 4,
+    "alive": true
+   },
+   "medianGold": 1764,
+   "maxGold": 4856,
+   "medianIncome": 158.6,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.41,
+    "stone": 0.75,
+    "iron": 1.42
+   },
+   "armies": 57,
+   "avgArmy": 1151,
+   "gov": {
+    "feudal_monarchy": 33,
+    "tribal_confederation": 8
+   },
+   "chars": 421,
+   "historyLen": 574,
+   "msPerDay": 15.24
+  },
+  {
+   "year": 4,
+   "alive": 41,
+   "pop": 1113540,
+   "gold": 9581,
+   "soldiers": 76290,
+   "activeWars": 0,
+   "totalWars": 7,
+   "treaties": 167,
+   "alliances": 30,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "March of Breanton",
+     "prov": 5,
+     "score": 1644
+    },
+    {
+     "name": "March of Breham",
+     "prov": 5,
+     "score": 1279
+    },
+    {
+     "name": "Dominion of Wenham",
+     "prov": 4,
+     "score": 1143
+    }
+   ],
+   "maxProv": 7,
+   "rebellions": 0,
+   "battles": 77,
+   "player": {
+    "prov": 4,
+    "alive": true
+   },
+   "medianGold": 2098,
+   "maxGold": 21802,
+   "medianIncome": 208.2,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.26,
+    "wood": 0.64,
+    "stone": 1.02,
+    "iron": 1.66
+   },
+   "armies": 61,
+   "avgArmy": 1251,
+   "gov": {
+    "feudal_monarchy": 29,
+    "merchant_republic": 4,
+    "tribal_confederation": 8
+   },
+   "chars": 448,
+   "historyLen": 737,
+   "msPerDay": 14.07
+  },
+  {
+   "year": 5,
+   "alive": 41,
+   "pop": 1315905,
+   "gold": 12991,
+   "soldiers": 83831,
+   "activeWars": 1,
+   "totalWars": 8,
+   "treaties": 212,
+   "alliances": 33,
+   "federations": 6,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "March of Breanton",
+     "prov": 11,
+     "score": 2961
+    },
+    {
+     "name": "Realm of Loronoro",
+     "prov": 5,
+     "score": 1731
+    },
+    {
+     "name": "March of Breham",
+     "prov": 5,
+     "score": 1712
+    }
+   ],
+   "maxProv": 11,
+   "rebellions": 0,
+   "battles": 104,
+   "player": {
+    "prov": 4,
+    "alive": true
+   },
+   "medianGold": 2703,
+   "maxGold": 55129,
+   "medianIncome": 294.5,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.95,
+    "stone": 1.21,
+    "iron": 1.3
+   },
+   "armies": 63,
+   "avgArmy": 1331,
+   "gov": {
+    "feudal_monarchy": 29,
+    "merchant_republic": 5,
+    "tribal_confederation": 7
+   },
+   "chars": 481,
+   "historyLen": 930,
+   "msPerDay": 12.73
+  }
+ ]
+}

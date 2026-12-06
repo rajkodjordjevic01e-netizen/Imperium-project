@@ -1,0 +1,70 @@
+# Implementation Status
+
+Last updated 2026-12-06. Categories:
+
+- **Verified:** implemented and checked by automated tests, the headless browser test or the long simulations (evidence column).
+- **Partial:** works, but simplified or only lightly verified (reason given).
+- **Deferred:** designed or planned, not built.
+- **Not implemented:** not started.
+
+## Verified
+
+| Feature | Evidence |
+|---|---|
+| Seeded procedural world (3 sizes, 5 presets), deterministic, fully connected | `world.test.js`; setup preview in browser test |
+| 30–60 independently simulated AI realms | Simulations with 30, 40, 45 and 50 AI realms |
+| Real-time clock with pause and 4 speeds; auto-pause on decisions and war | Browser test (240 days at top speed) |
+| Economy: workers, jobs, production, taxes, food, storage, debt | `economy.test.js`; simulations (no negative stocks in 9 runs) |
+| Population growth, housing, overcrowding, emigration, happiness breakdown | `economy.test.js`; UI tooltips in screenshots |
+| Market: finite stock, dynamic prices, fees, transport cap, no round-trip exploit | `economy.test.js`; market screen in browser test |
+| Construction: costs, times, queues, requirements, refunds | `construction_research.test.js`; build button in browser test |
+| Research: two tracks, prerequisites, effects, queue | `construction_research.test.js` |
+| Units, recruitment, training capacity, upkeep | `military.test.js` |
+| Army movement, pathfinding, borders, split and merge | `military.test.js`; march order in browser test |
+| Battles with zones, counters, terrain, forts, morale; battle reports | `military.test.js`; battle report in browser test |
+| Sieges, capture, occupation, peace transfer | `military.test.js`; simulations (900+ sieges in 20 years) |
+| Treaties, breaking consequences, alliances called to war | `diplomacy_ai.test.js` |
+| Wars, war score, negotiated peace, truces | `diplomacy_ai.test.js`; simulations (41 of 53 wars ended in peace in `sim-d`) |
+| Vassals and tribute, independence wars | `diplomacy_ai.test.js`; simulations (33 independence risings in `sim-d`) |
+| Federations and coalitions | Simulations (15 federations, 16 coalitions in `sim-d`; 86 coalitions in `sim-i`) |
+| AI: independent building, research, recruitment, diplomacy; personalities differ | `diplomacy_ai.test.js`; per-personality outcomes in simulations |
+| Explainable AI acceptance | `diplomacy_ai.test.js`; "likely/unlikely ⓘ" reasons on the realm page |
+| Rebellions creating new realms | Simulations (2 in `sim-d`, 10 in `sim-i`, rebel realms created) |
+| Realms falling, capitals relocating | Simulations (15 falls, 46 capital moves in `sim-d`) |
+| Dynasty: births, deaths, marriages, successions | Simulations (6 successions, 31 marriages in `sim-d`); dynasty screen in browser test |
+| Government reforms | Simulations (54 reforms in `sim-d`) |
+| Barbarian camps and raids; free cities and annexation | Simulations (164 barbarian entries, 74 annexations in `sim-d`) |
+| Colonisation | Simulations (125 colonies in `sim-d`) |
+| Events with choices for player and AI | Decision dialog in browser test; 1,113 events in `sim-d` |
+| Save/load: versioning, checksum, migration, validation, determinism | `persistence.test.js`; IndexedDB round trip in browser test; determinism check in all 9 simulations |
+| Autosave (3 rotating slots), manual slots, export/import | Autosave toasts in browser test; save screen screenshot |
+| World chronicle, notifications, event log | Screens in browser test |
+| Rankings and victory tracking | Rankings screen; victory progress bars on the Kingdom screen |
+| Map with 9 modes, borders, labels, army markers, occupation stripes | Screenshots of 6 modes |
+| All 21 management screens render without errors | Browser test |
+| No audio, no network, no external assets | Code review: no audio APIs, no fetch or XHR, no external URLs |
+
+## Partial
+
+| Feature | What is missing or simplified |
+|---|---|
+| Espionage | Missions, success chances, accuracy labels and false reports work; the UI was exercised in the browser test, but espionage has no dedicated unit test. The AI does not use its own spy reports to judge rivals (DECISION_LOG D-026). |
+| Victory conditions | Progress is tracked and shown, and the check code runs monthly. No simulation reached a victory (they are hard by design and are only checked for the human player). |
+| Player experience and balance | Judged from simulations and scripted sessions, not from human play-testing. See `KNOWN_ISSUES.md`. |
+| Fog of war | Foreign armies are hidden outside your sight and foreign numbers are estimates; borders and ownership are always visible. |
+| Governors and generals | Appointment, effects and experience work; there is no character screen beyond the court list and tooltips. |
+| Accessibility | Keyboard shortcuts and tooltips exist; no screen-reader labels or high-contrast theme. |
+
+## Deferred
+
+| Feature | Note |
+|---|---|
+| Fleets and naval battles | Armies cross sea lanes at a higher movement cost instead. |
+| Seasons and weather | Only weather-flavoured events exist. |
+| Trading posts and military posts | Not needed by any other system yet. |
+| Minimap | Zoom, fit-to-world and go-to-capital buttons instead. |
+| In-game tutorial or advisor | The help screen explains the systems. |
+
+## Not implemented (out of scope)
+
+Multiplayer, accounts, monetisation, audio (excluded by the specification), mobile layout.

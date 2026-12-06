@@ -1,0 +1,702 @@
+{
+ "seed": "sim-h",
+ "years": 10,
+ "numAI": 30,
+ "size": "small",
+ "mode": "observer",
+ "difficulty": "easy",
+ "generationMs": 254,
+ "avgMsPerDay": 7.92,
+ "maxMsPerDay": 120,
+ "saveSizeKB": 1829,
+ "saveLoadDeterministic": true,
+ "invariantViolations": 0,
+ "violations": [],
+ "realmsStart": 31,
+ "realmsCreated": 31,
+ "realmsAlive": 30,
+ "events": {
+  "wars": 13,
+  "peaces": 11,
+  "battles": 181,
+  "rebellions": 0,
+  "successions": 2,
+  "deaths": 4,
+  "marriages": 22,
+  "treaties": 237,
+  "federations": 5,
+  "coalitions": 6,
+  "conquests": 0,
+  "annexations": 51,
+  "colonies": 75,
+  "governments": 25,
+  "victories": 0,
+  "fallen": 1
+ },
+ "historyTypes": {
+  "start": 1,
+  "founding": 31,
+  "treaty": 237,
+  "royal_marriage": 5,
+  "marriage": 22,
+  "event": 469,
+  "federation": 5,
+  "colony": 75,
+  "birth": 39,
+  "barbarian": 8,
+  "government": 25,
+  "battle": 181,
+  "succession": 2,
+  "annexation": 51,
+  "war": 13,
+  "war_join": 28,
+  "siege": 117,
+  "occupation": 84,
+  "death": 4,
+  "peace": 11,
+  "vassal": 3,
+  "coalition": 6,
+  "independence": 8,
+  "pillage": 1,
+  "treaty_broken": 7,
+  "capital": 4,
+  "fall": 1
+ },
+ "top5": [
+  {
+   "name": "Kingdom of Bjorby",
+   "personality": "merchant",
+   "provinces": 18,
+   "gold": 682282,
+   "gov": "merchant_republic"
+  },
+  {
+   "name": "Duchy of Dunondale",
+   "personality": "merchant",
+   "provinces": 17,
+   "gold": 791205,
+   "gov": "merchant_republic"
+  },
+  {
+   "name": "Principality of Radnegrad",
+   "personality": "merchant",
+   "provinces": 11,
+   "gold": 388326,
+   "gov": "merchant_republic"
+  },
+  {
+   "name": "March of Radraograd",
+   "personality": "merchant",
+   "provinces": 11,
+   "gold": 387260,
+   "gov": "merchant_republic"
+  },
+  {
+   "name": "Realm of Dragmiice",
+   "personality": "merchant",
+   "provinces": 11,
+   "gold": 407240,
+   "gov": "merchant_republic"
+  }
+ ],
+ "byPersonality": {
+  "conqueror": {
+   "start": 6,
+   "alive": 6,
+   "avgProv": 5.3
+  },
+  "merchant": {
+   "start": 9,
+   "alive": 9,
+   "avgProv": 11
+  },
+  "diplomat": {
+   "start": 2,
+   "alive": 2,
+   "avgProv": 6
+  },
+  "defender": {
+   "start": 3,
+   "alive": 2,
+   "avgProv": 7.5
+  },
+  "manipulator": {
+   "start": 6,
+   "alive": 6,
+   "avgProv": 5.5
+  },
+  "expansionist": {
+   "start": 5,
+   "alive": 5,
+   "avgProv": 5.6
+  }
+ },
+ "player": null,
+ "yearly": [
+  {
+   "year": 1,
+   "alive": 31,
+   "pop": 577313,
+   "gold": 3074,
+   "soldiers": 32298,
+   "activeWars": 0,
+   "totalWars": 0,
+   "treaties": 82,
+   "alliances": 7,
+   "federations": 2,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Kingdom of Bjorby",
+     "prov": 3,
+     "score": 506
+    },
+    {
+     "name": "Crown of Wenanshire",
+     "prov": 3,
+     "score": 470
+    },
+    {
+     "name": "March of Radraograd",
+     "prov": 3,
+     "score": 468
+    }
+   ],
+   "maxProv": 4,
+   "rebellions": 0,
+   "battles": 0,
+   "player": null,
+   "medianGold": 1383,
+   "maxGold": 4700,
+   "medianIncome": 92.3,
+   "medianProv": 3,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.36,
+    "stone": 0.82,
+    "iron": 1.71
+   },
+   "armies": 31,
+   "avgArmy": 1042,
+   "gov": {
+    "feudal_monarchy": 31
+   },
+   "chars": 274,
+   "historyLen": 198,
+   "msPerDay": 9.85
+  },
+  {
+   "year": 2,
+   "alive": 31,
+   "pop": 636953,
+   "gold": 4813,
+   "soldiers": 42849,
+   "activeWars": 0,
+   "totalWars": 0,
+   "treaties": 123,
+   "alliances": 7,
+   "federations": 2,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Crown of Wenanshire",
+     "prov": 5,
+     "score": 1039
+    },
+    {
+     "name": "Kingdom of Bjorby",
+     "prov": 4,
+     "score": 974
+    },
+    {
+     "name": "Grand Duchy of Yarmiograd",
+     "prov": 3,
+     "score": 916
+    }
+   ],
+   "maxProv": 5,
+   "rebellions": 0,
+   "battles": 1,
+   "player": null,
+   "medianGold": 2195,
+   "maxGold": 14105,
+   "medianIncome": 122.8,
+   "medianProv": 3,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.43,
+    "stone": 1.79,
+    "iron": 1.45
+   },
+   "armies": 31,
+   "avgArmy": 1382,
+   "gov": {
+    "feudal_monarchy": 27,
+    "merchant_republic": 4
+   },
+   "chars": 295,
+   "historyLen": 306,
+   "msPerDay": 8.6
+  },
+  {
+   "year": 3,
+   "alive": 31,
+   "pop": 776840,
+   "gold": 6701,
+   "soldiers": 52035,
+   "activeWars": 0,
+   "totalWars": 0,
+   "treaties": 132,
+   "alliances": 7,
+   "federations": 2,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Kingdom of Bjorby",
+     "prov": 10,
+     "score": 1735
+    },
+    {
+     "name": "Duchy of Dunondale",
+     "prov": 9,
+     "score": 1486
+    },
+    {
+     "name": "Crown of Wenanshire",
+     "prov": 7,
+     "score": 1428
+    }
+   ],
+   "maxProv": 10,
+   "rebellions": 0,
+   "battles": 1,
+   "player": null,
+   "medianGold": 3676,
+   "maxGold": 50878,
+   "medianIncome": 175,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.17,
+    "wood": 0.52,
+    "stone": 3.6,
+    "iron": 1.86
+   },
+   "armies": 31,
+   "avgArmy": 1679,
+   "gov": {
+    "feudal_monarchy": 25,
+    "merchant_republic": 6
+   },
+   "chars": 327,
+   "historyLen": 397,
+   "msPerDay": 8.2
+  },
+  {
+   "year": 4,
+   "alive": 31,
+   "pop": 925904,
+   "gold": 9485,
+   "soldiers": 50518,
+   "activeWars": 2,
+   "totalWars": 3,
+   "treaties": 156,
+   "alliances": 17,
+   "federations": 2,
+   "coalitions": 1,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Kingdom of Bjorby",
+     "prov": 12,
+     "score": 2588
+    },
+    {
+     "name": "Duchy of Dunondale",
+     "prov": 11,
+     "score": 2287
+    },
+    {
+     "name": "Crown of Wenanshire",
+     "prov": 8,
+     "score": 2154
+    }
+   ],
+   "maxProv": 12,
+   "rebellions": 0,
+   "battles": 60,
+   "player": null,
+   "medianGold": 3573,
+   "maxGold": 145877,
+   "medianIncome": 231.2,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.42,
+    "stone": 3.6,
+    "iron": 1.91
+   },
+   "armies": 42,
+   "avgArmy": 1203,
+   "gov": {
+    "feudal_monarchy": 24,
+    "merchant_republic": 7
+   },
+   "chars": 351,
+   "historyLen": 617,
+   "msPerDay": 8.75
+  },
+  {
+   "year": 5,
+   "alive": 31,
+   "pop": 1097453,
+   "gold": 12512,
+   "soldiers": 61807,
+   "activeWars": 0,
+   "totalWars": 4,
+   "treaties": 193,
+   "alliances": 19,
+   "federations": 2,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Duchy of Dunondale",
+     "prov": 16,
+     "score": 3605
+    },
+    {
+     "name": "Kingdom of Bjorby",
+     "prov": 15,
+     "score": 3184
+    },
+    {
+     "name": "Crown of Wenanshire",
+     "prov": 8,
+     "score": 2964
+    }
+   ],
+   "maxProv": 16,
+   "rebellions": 0,
+   "battles": 93,
+   "player": null,
+   "medianGold": 5325,
+   "maxGold": 219737,
+   "medianIncome": 266.9,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.59,
+    "stone": 1.55,
+    "iron": 1.86
+   },
+   "armies": 49,
+   "avgArmy": 1261,
+   "gov": {
+    "feudal_monarchy": 22,
+    "merchant_republic": 8,
+    "absolute_monarchy": 1
+   },
+   "chars": 383,
+   "historyLen": 796,
+   "msPerDay": 8.58
+  },
+  {
+   "year": 6,
+   "alive": 31,
+   "pop": 1314691,
+   "gold": 16943,
+   "soldiers": 75657,
+   "activeWars": 1,
+   "totalWars": 5,
+   "treaties": 204,
+   "alliances": 20,
+   "federations": 2,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Duchy of Dunondale",
+     "prov": 16,
+     "score": 5188
+    },
+    {
+     "name": "Kingdom of Bjorby",
+     "prov": 18,
+     "score": 4251
+    },
+    {
+     "name": "Crown of Wenanshire",
+     "prov": 8,
+     "score": 3511
+    }
+   ],
+   "maxProv": 18,
+   "rebellions": 0,
+   "battles": 105,
+   "player": null,
+   "medianGold": 9595,
+   "maxGold": 370795,
+   "medianIncome": 397.8,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 71,
+   "prices": {
+    "food": 0.19,
+    "wood": 0.55,
+    "stone": 1.21,
+    "iron": 1.25
+   },
+   "armies": 52,
+   "avgArmy": 1455,
+   "gov": {
+    "feudal_monarchy": 21,
+    "merchant_republic": 9,
+    "absolute_monarchy": 1
+   },
+   "chars": 408,
+   "historyLen": 910,
+   "msPerDay": 8.26
+  },
+  {
+   "year": 7,
+   "alive": 31,
+   "pop": 1527650,
+   "gold": 21622,
+   "soldiers": 87994,
+   "activeWars": 1,
+   "totalWars": 7,
+   "treaties": 247,
+   "alliances": 20,
+   "federations": 2,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Duchy of Dunondale",
+     "prov": 16,
+     "score": 5851
+    },
+    {
+     "name": "Kingdom of Bjorby",
+     "prov": 19,
+     "score": 5548
+    },
+    {
+     "name": "Grand Duchy of Yarmiograd",
+     "prov": 12,
+     "score": 4516
+    }
+   ],
+   "maxProv": 19,
+   "rebellions": 0,
+   "battles": 117,
+   "player": null,
+   "medianGold": 17437,
+   "maxGold": 473766,
+   "medianIncome": 486,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 72,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.63,
+    "stone": 1.3,
+    "iron": 0.93
+   },
+   "armies": 52,
+   "avgArmy": 1692,
+   "gov": {
+    "feudal_monarchy": 20,
+    "merchant_republic": 9,
+    "absolute_monarchy": 2
+   },
+   "chars": 437,
+   "historyLen": 1062,
+   "msPerDay": 8.41
+  },
+  {
+   "year": 8,
+   "alive": 31,
+   "pop": 1726724,
+   "gold": 26591,
+   "soldiers": 91225,
+   "activeWars": 3,
+   "totalWars": 11,
+   "treaties": 237,
+   "alliances": 19,
+   "federations": 2,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Kingdom of Bjorby",
+     "prov": 18,
+     "score": 7702
+    },
+    {
+     "name": "Duchy of Dunondale",
+     "prov": 16,
+     "score": 6590
+    },
+    {
+     "name": "Crown of Wenanshire",
+     "prov": 10,
+     "score": 5016
+    }
+   ],
+   "maxProv": 18,
+   "rebellions": 0,
+   "battles": 168,
+   "player": null,
+   "medianGold": 74745,
+   "maxGold": 528344,
+   "medianIncome": 636.9,
+   "medianProv": 6,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.69,
+    "stone": 1.31,
+    "iron": 1.2
+   },
+   "armies": 55,
+   "avgArmy": 1659,
+   "gov": {
+    "feudal_monarchy": 12,
+    "merchant_republic": 9,
+    "absolute_monarchy": 10
+   },
+   "chars": 472,
+   "historyLen": 1255,
+   "msPerDay": 8.47
+  },
+  {
+   "year": 9,
+   "alive": 30,
+   "pop": 1955905,
+   "gold": 33112,
+   "soldiers": 99713,
+   "activeWars": 2,
+   "totalWars": 12,
+   "treaties": 240,
+   "alliances": 22,
+   "federations": 2,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Kingdom of Bjorby",
+     "prov": 18,
+     "score": 9051
+    },
+    {
+     "name": "Duchy of Dunondale",
+     "prov": 17,
+     "score": 7331
+    },
+    {
+     "name": "March of Radraograd",
+     "prov": 11,
+     "score": 6227
+    }
+   ],
+   "maxProv": 18,
+   "rebellions": 0,
+   "battles": 176,
+   "player": null,
+   "medianGold": 134328,
+   "maxGold": 701152,
+   "medianIncome": 835.7,
+   "medianProv": 6,
+   "debt": 0,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.65,
+    "stone": 1.25,
+    "iron": 0.79
+   },
+   "armies": 58,
+   "avgArmy": 1719,
+   "gov": {
+    "feudal_monarchy": 6,
+    "merchant_republic": 9,
+    "absolute_monarchy": 15
+   },
+   "chars": 506,
+   "historyLen": 1349,
+   "msPerDay": 8.33
+  },
+  {
+   "year": 10,
+   "alive": 30,
+   "pop": 2246205,
+   "gold": 40695,
+   "soldiers": 116675,
+   "activeWars": 1,
+   "totalWars": 12,
+   "treaties": 238,
+   "alliances": 22,
+   "federations": 2,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Kingdom of Bjorby",
+     "prov": 18,
+     "score": 11238
+    },
+    {
+     "name": "Duchy of Dunondale",
+     "prov": 17,
+     "score": 8107
+    },
+    {
+     "name": "March of Radraograd",
+     "prov": 11,
+     "score": 7567
+    }
+   ],
+   "maxProv": 18,
+   "rebellions": 0,
+   "battles": 179,
+   "player": null,
+   "medianGold": 202167,
+   "maxGold": 789233,
+   "medianIncome": 1034,
+   "medianProv": 6,
+   "debt": 0,
+   "medianStability": 77,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.62,
+    "stone": 1.01,
+    "iron": 0.75
+   },
+   "armies": 58,
+   "avgArmy": 2012,
+   "gov": {
+    "feudal_monarchy": 5,
+    "merchant_republic": 9,
+    "absolute_monarchy": 16
+   },
+   "chars": 537,
+   "historyLen": 1418,
+   "msPerDay": 7.92
+  }
+ ]
+}

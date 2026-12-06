@@ -1,0 +1,708 @@
+{
+ "seed": "sim-c",
+ "years": 10,
+ "numAI": 40,
+ "size": "medium",
+ "mode": "observer",
+ "difficulty": "normal",
+ "generationMs": 620,
+ "avgMsPerDay": 10.1,
+ "maxMsPerDay": 80,
+ "saveSizeKB": 2781,
+ "saveLoadDeterministic": true,
+ "invariantViolations": 0,
+ "violations": [],
+ "realmsStart": 41,
+ "realmsCreated": 41,
+ "realmsAlive": 31,
+ "events": {
+  "wars": 39,
+  "peaces": 29,
+  "battles": 694,
+  "rebellions": 0,
+  "successions": 2,
+  "deaths": 6,
+  "marriages": 29,
+  "treaties": 320,
+  "federations": 12,
+  "coalitions": 0,
+  "conquests": 1,
+  "annexations": 68,
+  "colonies": 92,
+  "governments": 28,
+  "victories": 0,
+  "fallen": 10
+ },
+ "historyTypes": {
+  "start": 1,
+  "founding": 41,
+  "treaty": 320,
+  "royal_marriage": 6,
+  "birth": 59,
+  "marriage": 29,
+  "event": 618,
+  "federation": 12,
+  "colony": 92,
+  "war": 39,
+  "war_join": 69,
+  "barbarian": 17,
+  "siege": 383,
+  "battle": 694,
+  "occupation": 394,
+  "pillage": 21,
+  "peace": 29,
+  "vassal": 10,
+  "death": 6,
+  "capital": 27,
+  "fall": 10,
+  "independence": 6,
+  "government": 28,
+  "succession": 2,
+  "annexation": 68,
+  "treaty_broken": 32,
+  "conquest": 1
+ },
+ "top5": [
+  {
+   "name": "Dominion of Veradezza",
+   "personality": "merchant",
+   "provinces": 24,
+   "gold": 607375,
+   "gov": "merchant_republic"
+  },
+  {
+   "name": "Grand Duchy of Batunkent",
+   "personality": "merchant",
+   "provinces": 23,
+   "gold": 1101670,
+   "gov": "merchant_republic"
+  },
+  {
+   "name": "Duchy of Tuultai",
+   "personality": "defender",
+   "provinces": 20,
+   "gold": 21228,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Dominion of Lubmiov",
+   "personality": "manipulator",
+   "provinces": 17,
+   "gold": 336724,
+   "gov": "absolute_monarchy"
+  },
+  {
+   "name": "Realm of Tuulgan",
+   "personality": "merchant",
+   "provinces": 17,
+   "gold": 1297792,
+   "gov": "merchant_republic"
+  }
+ ],
+ "byPersonality": {
+  "conqueror": {
+   "start": 6,
+   "alive": 3,
+   "avgProv": 9
+  },
+  "merchant": {
+   "start": 7,
+   "alive": 6,
+   "avgProv": 16
+  },
+  "diplomat": {
+   "start": 7,
+   "alive": 6,
+   "avgProv": 9.8
+  },
+  "defender": {
+   "start": 3,
+   "alive": 3,
+   "avgProv": 11.3
+  },
+  "manipulator": {
+   "start": 9,
+   "alive": 7,
+   "avgProv": 8.3
+  },
+  "expansionist": {
+   "start": 9,
+   "alive": 6,
+   "avgProv": 8.5
+  }
+ },
+ "player": null,
+ "yearly": [
+  {
+   "year": 1,
+   "alive": 41,
+   "pop": 897345,
+   "gold": 4309,
+   "soldiers": 46707,
+   "activeWars": 0,
+   "totalWars": 0,
+   "treaties": 30,
+   "alliances": 9,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Dominion of Veradezza",
+     "prov": 4,
+     "score": 492
+    },
+    {
+     "name": "Realm of Tuulgan",
+     "prov": 4,
+     "score": 465
+    },
+    {
+     "name": "March of Siggard",
+     "prov": 4,
+     "score": 449
+    }
+   ],
+   "maxProv": 5,
+   "rebellions": 0,
+   "battles": 0,
+   "player": null,
+   "medianGold": 1248,
+   "maxGold": 2295,
+   "medianIncome": 103.7,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.17,
+    "wood": 0.57,
+    "stone": 0.78,
+    "iron": 1.24
+   },
+   "armies": 41,
+   "avgArmy": 1139,
+   "gov": {
+    "feudal_monarchy": 32,
+    "tribal_confederation": 9
+   },
+   "chars": 359,
+   "historyLen": 198,
+   "msPerDay": 13.37
+  },
+  {
+   "year": 2,
+   "alive": 41,
+   "pop": 951695,
+   "gold": 5377,
+   "soldiers": 56536,
+   "activeWars": 1,
+   "totalWars": 5,
+   "treaties": 67,
+   "alliances": 13,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Realm of Tuulgan",
+     "prov": 4,
+     "score": 728
+    },
+    {
+     "name": "Dominion of Veradezza",
+     "prov": 4,
+     "score": 668
+    },
+    {
+     "name": "March of Siggard",
+     "prov": 4,
+     "score": 652
+    }
+   ],
+   "maxProv": 6,
+   "rebellions": 0,
+   "battles": 45,
+   "player": null,
+   "medianGold": 1259,
+   "maxGold": 4080,
+   "medianIncome": 129,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.53,
+    "stone": 0.85,
+    "iron": 1.32
+   },
+   "armies": 53,
+   "avgArmy": 1067,
+   "gov": {
+    "feudal_monarchy": 32,
+    "tribal_confederation": 9
+   },
+   "chars": 383,
+   "historyLen": 416,
+   "msPerDay": 13.69
+  },
+  {
+   "year": 3,
+   "alive": 40,
+   "pop": 1022756,
+   "gold": 7087,
+   "soldiers": 67970,
+   "activeWars": 0,
+   "totalWars": 6,
+   "treaties": 131,
+   "alliances": 11,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Realm of Tuulgan",
+     "prov": 5,
+     "score": 1208
+    },
+    {
+     "name": "Dominion of Veradezza",
+     "prov": 4,
+     "score": 983
+    },
+    {
+     "name": "March of Siggard",
+     "prov": 4,
+     "score": 946
+    }
+   ],
+   "maxProv": 8,
+   "rebellions": 0,
+   "battles": 56,
+   "player": null,
+   "medianGold": 1960,
+   "maxGold": 20532,
+   "medianIncome": 163.1,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.24,
+    "wood": 0.57,
+    "stone": 0.86,
+    "iron": 1.5
+   },
+   "armies": 53,
+   "avgArmy": 1282,
+   "gov": {
+    "feudal_monarchy": 30,
+    "tribal_confederation": 8,
+    "merchant_republic": 2
+   },
+   "chars": 416,
+   "historyLen": 585,
+   "msPerDay": 12.44
+  },
+  {
+   "year": 4,
+   "alive": 39,
+   "pop": 1178078,
+   "gold": 10035,
+   "soldiers": 79640,
+   "activeWars": 2,
+   "totalWars": 12,
+   "treaties": 151,
+   "alliances": 13,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Realm of Tuulgan",
+     "prov": 11,
+     "score": 2521
+    },
+    {
+     "name": "March of Siggard",
+     "prov": 5,
+     "score": 1624
+    },
+    {
+     "name": "Grand Duchy of Batunkent",
+     "prov": 7,
+     "score": 1570
+    }
+   ],
+   "maxProv": 11,
+   "rebellions": 0,
+   "battles": 101,
+   "player": null,
+   "medianGold": 2364,
+   "maxGold": 53638,
+   "medianIncome": 221.8,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.2,
+    "wood": 0.55,
+    "stone": 1.25,
+    "iron": 1.48
+   },
+   "armies": 59,
+   "avgArmy": 1350,
+   "gov": {
+    "feudal_monarchy": 29,
+    "tribal_confederation": 5,
+    "merchant_republic": 5
+   },
+   "chars": 446,
+   "historyLen": 807,
+   "msPerDay": 11.93
+  },
+  {
+   "year": 5,
+   "alive": 37,
+   "pop": 1480716,
+   "gold": 15966,
+   "soldiers": 88621,
+   "activeWars": 1,
+   "totalWars": 17,
+   "treaties": 177,
+   "alliances": 17,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Realm of Tuulgan",
+     "prov": 17,
+     "score": 5078
+    },
+    {
+     "name": "Grand Duchy of Batunkent",
+     "prov": 14,
+     "score": 3571
+    },
+    {
+     "name": "March of Siggard",
+     "prov": 13,
+     "score": 3478
+    }
+   ],
+   "maxProv": 17,
+   "rebellions": 0,
+   "battles": 175,
+   "player": null,
+   "medianGold": 2823,
+   "maxGold": 266977,
+   "medianIncome": 296.3,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.21,
+    "wood": 0.9,
+    "stone": 0.91,
+    "iron": 1.21
+   },
+   "armies": 67,
+   "avgArmy": 1323,
+   "gov": {
+    "feudal_monarchy": 27,
+    "tribal_confederation": 4,
+    "merchant_republic": 6
+   },
+   "chars": 474,
+   "historyLen": 1120,
+   "msPerDay": 11.69
+  },
+  {
+   "year": 6,
+   "alive": 36,
+   "pop": 1713688,
+   "gold": 20501,
+   "soldiers": 93734,
+   "activeWars": 2,
+   "totalWars": 23,
+   "treaties": 223,
+   "alliances": 26,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Realm of Tuulgan",
+     "prov": 17,
+     "score": 6330
+    },
+    {
+     "name": "March of Siggard",
+     "prov": 14,
+     "score": 5573
+    },
+    {
+     "name": "Grand Duchy of Batunkent",
+     "prov": 22,
+     "score": 5405
+    }
+   ],
+   "maxProv": 22,
+   "rebellions": 0,
+   "battles": 295,
+   "player": null,
+   "medianGold": 5175,
+   "maxGold": 570691,
+   "medianIncome": 408.7,
+   "medianProv": 6,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.2,
+    "wood": 0.79,
+    "stone": 1.3,
+    "iron": 1.6
+   },
+   "armies": 68,
+   "avgArmy": 1378,
+   "gov": {
+    "feudal_monarchy": 24,
+    "tribal_confederation": 4,
+    "merchant_republic": 7,
+    "absolute_monarchy": 1
+   },
+   "chars": 503,
+   "historyLen": 1624,
+   "msPerDay": 11.73
+  },
+  {
+   "year": 7,
+   "alive": 35,
+   "pop": 2005500,
+   "gold": 27345,
+   "soldiers": 104554,
+   "activeWars": 1,
+   "totalWars": 26,
+   "treaties": 236,
+   "alliances": 29,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Grand Duchy of Batunkent",
+     "prov": 22,
+     "score": 8737
+    },
+    {
+     "name": "Realm of Tuulgan",
+     "prov": 17,
+     "score": 7955
+    },
+    {
+     "name": "March of Siggard",
+     "prov": 15,
+     "score": 6710
+    }
+   ],
+   "maxProv": 22,
+   "rebellions": 0,
+   "battles": 356,
+   "player": null,
+   "medianGold": 6251,
+   "maxGold": 739389,
+   "medianIncome": 468.1,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.19,
+    "wood": 0.97,
+    "stone": 1.35,
+    "iron": 1.5
+   },
+   "armies": 76,
+   "avgArmy": 1376,
+   "gov": {
+    "feudal_monarchy": 19,
+    "tribal_confederation": 4,
+    "merchant_republic": 7,
+    "absolute_monarchy": 5
+   },
+   "chars": 531,
+   "historyLen": 1870,
+   "msPerDay": 11.18
+  },
+  {
+   "year": 8,
+   "alive": 34,
+   "pop": 2314211,
+   "gold": 35221,
+   "soldiers": 113112,
+   "activeWars": 0,
+   "totalWars": 29,
+   "treaties": 254,
+   "alliances": 30,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 4,
+   "top": [
+    {
+     "name": "Grand Duchy of Batunkent",
+     "prov": 22,
+     "score": 11299
+    },
+    {
+     "name": "Realm of Tuulgan",
+     "prov": 17,
+     "score": 9366
+    },
+    {
+     "name": "March of Siggard",
+     "prov": 15,
+     "score": 8365
+    }
+   ],
+   "maxProv": 22,
+   "rebellions": 0,
+   "battles": 437,
+   "player": null,
+   "medianGold": 9582,
+   "maxGold": 898737,
+   "medianIncome": 655.2,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.17,
+    "wood": 0.88,
+    "stone": 1.25,
+    "iron": 0.99
+   },
+   "armies": 81,
+   "avgArmy": 1396,
+   "gov": {
+    "absolute_monarchy": 9,
+    "feudal_monarchy": 17,
+    "merchant_republic": 6,
+    "tribal_confederation": 2
+   },
+   "chars": 572,
+   "historyLen": 2159,
+   "msPerDay": 10.73
+  },
+  {
+   "year": 9,
+   "alive": 33,
+   "pop": 2743504,
+   "gold": 44806,
+   "soldiers": 114758,
+   "activeWars": 1,
+   "totalWars": 33,
+   "treaties": 245,
+   "alliances": 33,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 5,
+   "top": [
+    {
+     "name": "Grand Duchy of Batunkent",
+     "prov": 23,
+     "score": 13999
+    },
+    {
+     "name": "Realm of Tuulgan",
+     "prov": 17,
+     "score": 11017
+    },
+    {
+     "name": "March of Siggard",
+     "prov": 15,
+     "score": 10066
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 0,
+   "battles": 488,
+   "player": null,
+   "medianGold": 11979,
+   "maxGold": 1153178,
+   "medianIncome": 861.7,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.18,
+    "wood": 1.02,
+    "stone": 0.9,
+    "iron": 0.68
+   },
+   "armies": 79,
+   "avgArmy": 1453,
+   "gov": {
+    "absolute_monarchy": 12,
+    "merchant_republic": 6,
+    "feudal_monarchy": 15
+   },
+   "chars": 601,
+   "historyLen": 2382,
+   "msPerDay": 10.18
+  },
+  {
+   "year": 10,
+   "alive": 33,
+   "pop": 3130345,
+   "gold": 52003,
+   "soldiers": 101370,
+   "activeWars": 5,
+   "totalWars": 39,
+   "treaties": 269,
+   "alliances": 51,
+   "federations": 6,
+   "coalitions": 0,
+   "vassals": 4,
+   "top": [
+    {
+     "name": "Grand Duchy of Batunkent",
+     "prov": 23,
+     "score": 15859
+    },
+    {
+     "name": "Realm of Tuulgan",
+     "prov": 17,
+     "score": 12497
+    },
+    {
+     "name": "March of Siggard",
+     "prov": 16,
+     "score": 11170
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 0,
+   "battles": 658,
+   "player": null,
+   "medianGold": 18518,
+   "maxGold": 1300779,
+   "medianIncome": 1061.2,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 71,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.74,
+    "stone": 0.96,
+    "iron": 0.6
+   },
+   "armies": 78,
+   "avgArmy": 1300,
+   "gov": {
+    "absolute_monarchy": 16,
+    "merchant_republic": 6,
+    "feudal_monarchy": 11
+   },
+   "chars": 629,
+   "historyLen": 2915,
+   "msPerDay": 10.1
+  }
+ ]
+}

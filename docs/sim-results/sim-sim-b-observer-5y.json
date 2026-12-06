@@ -1,0 +1,416 @@
+{
+ "seed": "sim-b",
+ "years": 5,
+ "numAI": 40,
+ "size": "medium",
+ "mode": "observer",
+ "difficulty": "normal",
+ "generationMs": 421,
+ "avgMsPerDay": 11.1,
+ "maxMsPerDay": 89,
+ "saveSizeKB": 2183,
+ "saveLoadDeterministic": true,
+ "invariantViolations": 0,
+ "violations": [],
+ "realmsStart": 41,
+ "realmsCreated": 43,
+ "realmsAlive": 41,
+ "events": {
+  "wars": 15,
+  "peaces": 13,
+  "battles": 166,
+  "rebellions": 2,
+  "successions": 1,
+  "deaths": 0,
+  "marriages": 24,
+  "treaties": 102,
+  "federations": 7,
+  "coalitions": 0,
+  "conquests": 0,
+  "annexations": 0,
+  "colonies": 29,
+  "governments": 1,
+  "victories": 0,
+  "fallen": 2
+ },
+ "historyTypes": {
+  "start": 1,
+  "founding": 41,
+  "royal_marriage": 6,
+  "treaty": 102,
+  "birth": 45,
+  "marriage": 24,
+  "event": 360,
+  "federation": 7,
+  "colony": 29,
+  "war": 15,
+  "war_join": 15,
+  "siege": 76,
+  "battle": 166,
+  "occupation": 66,
+  "barbarian": 3,
+  "peace": 13,
+  "pillage": 3,
+  "vassal": 3,
+  "succession": 1,
+  "treaty_broken": 4,
+  "independence": 1,
+  "government": 1,
+  "rebellion": 2,
+  "fall": 2,
+  "capital": 1
+ },
+ "top5": [
+  {
+   "name": "Kingdom of Agul",
+   "personality": "expansionist",
+   "provinces": 9,
+   "gold": 3792,
+   "gov": "tribal_confederation"
+  },
+  {
+   "name": "Duchy of Krasraava",
+   "personality": "diplomat",
+   "provinces": 7,
+   "gold": 6148,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Principality of Glenelham",
+   "personality": "expansionist",
+   "provinces": 7,
+   "gold": 4615,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Duchy of Dragagrad",
+   "personality": "conqueror",
+   "provinces": 6,
+   "gold": 1693,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Grand Duchy of Ulatash",
+   "personality": "diplomat",
+   "provinces": 6,
+   "gold": 2184,
+   "gov": "tribal_confederation"
+  }
+ ],
+ "byPersonality": {
+  "conqueror": {
+   "start": 9,
+   "alive": 9,
+   "avgProv": 4.8
+  },
+  "merchant": {
+   "start": 2,
+   "alive": 2,
+   "avgProv": 5
+  },
+  "diplomat": {
+   "start": 10,
+   "alive": 10,
+   "avgProv": 5.1
+  },
+  "defender": {
+   "start": 7,
+   "alive": 7,
+   "avgProv": 4.3
+  },
+  "manipulator": {
+   "start": 6,
+   "alive": 6,
+   "avgProv": 3.8
+  },
+  "expansionist": {
+   "start": 7,
+   "alive": 7,
+   "avgProv": 5.1
+  }
+ },
+ "player": null,
+ "yearly": [
+  {
+   "year": 1,
+   "alive": 41,
+   "pop": 911060,
+   "gold": 4178,
+   "soldiers": 49529,
+   "activeWars": 0,
+   "totalWars": 0,
+   "treaties": 24,
+   "alliances": 11,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Duchy of Krasraava",
+     "prov": 4,
+     "score": 469
+    },
+    {
+     "name": "Principality of Valdgavik",
+     "prov": 4,
+     "score": 448
+    },
+    {
+     "name": "Crown of Breshire",
+     "prov": 4,
+     "score": 445
+    }
+   ],
+   "maxProv": 5,
+   "rebellions": 0,
+   "battles": 0,
+   "player": null,
+   "medianGold": 1044,
+   "maxGold": 2124,
+   "medianIncome": 99.7,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.49,
+    "stone": 0.76,
+    "iron": 1.23
+   },
+   "armies": 41,
+   "avgArmy": 1208,
+   "gov": {
+    "tribal_confederation": 9,
+    "feudal_monarchy": 32
+   },
+   "chars": 371,
+   "historyLen": 198,
+   "msPerDay": 13.32
+  },
+  {
+   "year": 2,
+   "alive": 41,
+   "pop": 967649,
+   "gold": 5055,
+   "soldiers": 59011,
+   "activeWars": 1,
+   "totalWars": 7,
+   "treaties": 40,
+   "alliances": 13,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Duchy of Krasraava",
+     "prov": 4,
+     "score": 739
+    },
+    {
+     "name": "Principality of Valdgavik",
+     "prov": 4,
+     "score": 636
+    },
+    {
+     "name": "Grand Duchy of Mirov",
+     "prov": 4,
+     "score": 625
+    }
+   ],
+   "maxProv": 6,
+   "rebellions": 0,
+   "battles": 50,
+   "player": null,
+   "medianGold": 1499,
+   "maxGold": 3008,
+   "medianIncome": 123.3,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.5,
+    "stone": 0.77,
+    "iron": 1.37
+   },
+   "armies": 58,
+   "avgArmy": 1017,
+   "gov": {
+    "tribal_confederation": 9,
+    "feudal_monarchy": 32
+   },
+   "chars": 398,
+   "historyLen": 411,
+   "msPerDay": 13.64
+  },
+  {
+   "year": 3,
+   "alive": 41,
+   "pop": 1039505,
+   "gold": 6045,
+   "soldiers": 67001,
+   "activeWars": 0,
+   "totalWars": 9,
+   "treaties": 63,
+   "alliances": 13,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Duchy of Krasraava",
+     "prov": 6,
+     "score": 891
+    },
+    {
+     "name": "Duchy of Valdlogard",
+     "prov": 4,
+     "score": 857
+    },
+    {
+     "name": "Grand Duchy of Mirov",
+     "prov": 4,
+     "score": 812
+    }
+   ],
+   "maxProv": 6,
+   "rebellions": 0,
+   "battles": 66,
+   "player": null,
+   "medianGold": 1646,
+   "maxGold": 3739,
+   "medianIncome": 136.9,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.37,
+    "stone": 0.74,
+    "iron": 1.42
+   },
+   "armies": 61,
+   "avgArmy": 1098,
+   "gov": {
+    "tribal_confederation": 9,
+    "feudal_monarchy": 32
+   },
+   "chars": 422,
+   "historyLen": 524,
+   "msPerDay": 12.27
+  },
+  {
+   "year": 4,
+   "alive": 41,
+   "pop": 1157586,
+   "gold": 7746,
+   "soldiers": 72642,
+   "activeWars": 3,
+   "totalWars": 13,
+   "treaties": 85,
+   "alliances": 14,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Duchy of Krasraava",
+     "prov": 6,
+     "score": 1237
+    },
+    {
+     "name": "Principality of Valdgavik",
+     "prov": 4,
+     "score": 1053
+    },
+    {
+     "name": "March of Zorgoava",
+     "prov": 4,
+     "score": 1012
+    }
+   ],
+   "maxProv": 8,
+   "rebellions": 0,
+   "battles": 110,
+   "player": null,
+   "medianGold": 1772,
+   "maxGold": 6524,
+   "medianIncome": 179.5,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.24,
+    "wood": 0.31,
+    "stone": 0.59,
+    "iron": 1.45
+   },
+   "armies": 62,
+   "avgArmy": 1172,
+   "gov": {
+    "tribal_confederation": 9,
+    "feudal_monarchy": 32
+   },
+   "chars": 448,
+   "historyLen": 720,
+   "msPerDay": 11.25
+  },
+  {
+   "year": 5,
+   "alive": 42,
+   "pop": 1276223,
+   "gold": 9629,
+   "soldiers": 87114,
+   "activeWars": 1,
+   "totalWars": 15,
+   "treaties": 127,
+   "alliances": 14,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Duchy of Krasraava",
+     "prov": 7,
+     "score": 1564
+    },
+    {
+     "name": "March of Zorgoava",
+     "prov": 5,
+     "score": 1478
+    },
+    {
+     "name": "Crown of Breshire",
+     "prov": 5,
+     "score": 1270
+    }
+   ],
+   "maxProv": 9,
+   "rebellions": 2,
+   "battles": 164,
+   "player": null,
+   "medianGold": 2438,
+   "maxGold": 7369,
+   "medianIncome": 229.5,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.39,
+    "stone": 0.53,
+    "iron": 1.5
+   },
+   "armies": 67,
+   "avgArmy": 1300,
+   "gov": {
+    "tribal_confederation": 9,
+    "feudal_monarchy": 32,
+    "merchant_republic": 1
+   },
+   "chars": 475,
+   "historyLen": 969,
+   "msPerDay": 11.1
+  }
+ ]
+}

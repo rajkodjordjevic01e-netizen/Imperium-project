@@ -1,0 +1,1287 @@
+{
+ "seed": "sim-i",
+ "years": 20,
+ "numAI": 45,
+ "size": "large",
+ "mode": "observer",
+ "difficulty": "hard",
+ "generationMs": 814,
+ "avgMsPerDay": 41.97,
+ "maxMsPerDay": 587,
+ "saveSizeKB": 4136,
+ "saveLoadDeterministic": true,
+ "invariantViolations": 0,
+ "violations": [],
+ "realmsStart": 46,
+ "realmsCreated": 56,
+ "realmsAlive": 32,
+ "events": {
+  "wars": 83,
+  "peaces": 59,
+  "battles": 1622,
+  "rebellions": 10,
+  "successions": 10,
+  "deaths": 17,
+  "marriages": 11,
+  "treaties": 197,
+  "federations": 7,
+  "coalitions": 86,
+  "conquests": 0,
+  "annexations": 0,
+  "colonies": 3,
+  "governments": 74,
+  "victories": 0,
+  "fallen": 24
+ },
+ "historyTypes": {
+  "start": 1,
+  "royal_marriage": 11,
+  "treaty": 197,
+  "federation": 7,
+  "succession": 10,
+  "war": 83,
+  "battle": 1622,
+  "peace": 59,
+  "government": 74,
+  "vassal": 12,
+  "rebellion": 10,
+  "occupation": 959,
+  "fall": 24,
+  "treaty_broken": 93,
+  "coalition": 86,
+  "independence": 21,
+  "siege": 1020,
+  "death": 17,
+  "event": 301,
+  "capital": 17,
+  "barbarian": 16,
+  "pillage": 5,
+  "colony": 3,
+  "marriage": 11,
+  "war_join": 89,
+  "birth": 11,
+  "unrest": 1,
+  "regency": 1
+ },
+ "top5": [
+  {
+   "name": "Realm of Loradona",
+   "personality": "merchant",
+   "provinces": 39,
+   "gold": 1704291,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "March of Alardale",
+   "personality": "merchant",
+   "provinces": 33,
+   "gold": 2187286,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "Realm of Kurkatai",
+   "personality": "merchant",
+   "provinces": 25,
+   "gold": 2716774,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "Crown of Tolengan",
+   "personality": "merchant",
+   "provinces": 24,
+   "gold": 3220779,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "March of Yardol",
+   "personality": "manipulator",
+   "provinces": 23,
+   "gold": 1148318,
+   "gov": "imperial_administration"
+  }
+ ],
+ "byPersonality": {
+  "conqueror": {
+   "start": 8,
+   "alive": 3,
+   "avgProv": 10
+  },
+  "merchant": {
+   "start": 13,
+   "alive": 10,
+   "avgProv": 21.6
+  },
+  "diplomat": {
+   "start": 7,
+   "alive": 4,
+   "avgProv": 12
+  },
+  "defender": {
+   "start": 7,
+   "alive": 6,
+   "avgProv": 12.8
+  },
+  "manipulator": {
+   "start": 6,
+   "alive": 5,
+   "avgProv": 15.2
+  },
+  "expansionist": {
+   "start": 5,
+   "alive": 3,
+   "avgProv": 12.3
+  }
+ },
+ "player": null,
+ "yearly": [
+  {
+   "year": 1,
+   "alive": 46,
+   "pop": 1005801,
+   "gold": 4998,
+   "soldiers": 54468,
+   "activeWars": 0,
+   "totalWars": 0,
+   "treaties": 43,
+   "alliances": 7,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Grand Duchy of Seradona",
+     "prov": 4,
+     "score": 513
+    },
+    {
+     "name": "Kingdom of Fenganes",
+     "prov": 4,
+     "score": 505
+    },
+    {
+     "name": "Realm of Velaets",
+     "prov": 4,
+     "score": 489
+    }
+   ],
+   "maxProv": 5,
+   "rebellions": 0,
+   "battles": 2,
+   "player": null,
+   "medianGold": 1156,
+   "maxGold": 1723,
+   "medianIncome": 103,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.18,
+    "wood": 0.49,
+    "stone": 0.85,
+    "iron": 1.18
+   },
+   "armies": 49,
+   "avgArmy": 1112,
+   "gov": {
+    "feudal_monarchy": 38,
+    "tribal_confederation": 8
+   },
+   "chars": 392,
+   "historyLen": 234,
+   "msPerDay": 19.33
+  },
+  {
+   "year": 2,
+   "alive": 46,
+   "pop": 1077075,
+   "gold": 6021,
+   "soldiers": 66518,
+   "activeWars": 1,
+   "totalWars": 2,
+   "treaties": 103,
+   "alliances": 11,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Dominion of Carelford",
+     "prov": 4,
+     "score": 839
+    },
+    {
+     "name": "Duchy of Ravgastad",
+     "prov": 4,
+     "score": 720
+    },
+    {
+     "name": "Realm of Karthby",
+     "prov": 4,
+     "score": 695
+    }
+   ],
+   "maxProv": 6,
+   "rebellions": 0,
+   "battles": 37,
+   "player": null,
+   "medianGold": 1334,
+   "maxGold": 4071,
+   "medianIncome": 118.8,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.24,
+    "wood": 0.42,
+    "stone": 0.9,
+    "iron": 1.38
+   },
+   "armies": 68,
+   "avgArmy": 978,
+   "gov": {
+    "feudal_monarchy": 37,
+    "tribal_confederation": 8,
+    "merchant_republic": 1
+   },
+   "chars": 413,
+   "historyLen": 453,
+   "msPerDay": 17.46
+  },
+  {
+   "year": 3,
+   "alive": 47,
+   "pop": 1198721,
+   "gold": 8203,
+   "soldiers": 78771,
+   "activeWars": 2,
+   "totalWars": 6,
+   "treaties": 185,
+   "alliances": 13,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Dominion of Carelford",
+     "prov": 5,
+     "score": 1211
+    },
+    {
+     "name": "Duchy of Ravgastad",
+     "prov": 5,
+     "score": 1208
+    },
+    {
+     "name": "Duchy of Ulaaikar",
+     "prov": 7,
+     "score": 1189
+    }
+   ],
+   "maxProv": 7,
+   "rebellions": 1,
+   "battles": 73,
+   "player": null,
+   "medianGold": 1820,
+   "maxGold": 17445,
+   "medianIncome": 136,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.26,
+    "wood": 0.61,
+    "stone": 0.98,
+    "iron": 1.75
+   },
+   "armies": 71,
+   "avgArmy": 1109,
+   "gov": {
+    "feudal_monarchy": 37,
+    "tribal_confederation": 7,
+    "merchant_republic": 3
+   },
+   "chars": 440,
+   "historyLen": 712,
+   "msPerDay": 16.48
+  },
+  {
+   "year": 4,
+   "alive": 46,
+   "pop": 1397124,
+   "gold": 12645,
+   "soldiers": 96294,
+   "activeWars": 0,
+   "totalWars": 9,
+   "treaties": 335,
+   "alliances": 15,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 10,
+     "score": 1956
+    },
+    {
+     "name": "Dominion of Carelford",
+     "prov": 6,
+     "score": 1752
+    },
+    {
+     "name": "Duchy of Ulaaikar",
+     "prov": 7,
+     "score": 1746
+    }
+   ],
+   "maxProv": 10,
+   "rebellions": 2,
+   "battles": 118,
+   "player": null,
+   "medianGold": 2887,
+   "maxGold": 25076,
+   "medianIncome": 209.3,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.72,
+    "stone": 1.21,
+    "iron": 1.64
+   },
+   "armies": 81,
+   "avgArmy": 1189,
+   "gov": {
+    "feudal_monarchy": 32,
+    "merchant_republic": 9,
+    "tribal_confederation": 5
+   },
+   "chars": 481,
+   "historyLen": 1051,
+   "msPerDay": 16.03
+  },
+  {
+   "year": 5,
+   "alive": 45,
+   "pop": 1810982,
+   "gold": 20965,
+   "soldiers": 111849,
+   "activeWars": 2,
+   "totalWars": 18,
+   "treaties": 401,
+   "alliances": 20,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 4,
+   "top": [
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 18,
+     "score": 4977
+    },
+    {
+     "name": "Crown of Karnes",
+     "prov": 11,
+     "score": 3485
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 10,
+     "score": 2949
+    }
+   ],
+   "maxProv": 18,
+   "rebellions": 3,
+   "battles": 214,
+   "player": null,
+   "medianGold": 4832,
+   "maxGold": 306749,
+   "medianIncome": 324.2,
+   "medianProv": 6,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.17,
+    "wood": 0.96,
+    "stone": 1.2,
+    "iron": 1.94
+   },
+   "armies": 88,
+   "avgArmy": 1271,
+   "gov": {
+    "feudal_monarchy": 27,
+    "merchant_republic": 12,
+    "tribal_confederation": 5,
+    "absolute_monarchy": 1
+   },
+   "chars": 518,
+   "historyLen": 1522,
+   "msPerDay": 14.87
+  },
+  {
+   "year": 6,
+   "alive": 44,
+   "pop": 2186751,
+   "gold": 25977,
+   "soldiers": 104556,
+   "activeWars": 4,
+   "totalWars": 22,
+   "treaties": 489,
+   "alliances": 39,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 4,
+   "top": [
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 25,
+     "score": 8247
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 15,
+     "score": 4739
+    },
+    {
+     "name": "Principality of Lubava",
+     "prov": 8,
+     "score": 3859
+    }
+   ],
+   "maxProv": 25,
+   "rebellions": 3,
+   "battles": 448,
+   "player": null,
+   "medianGold": 3712,
+   "maxGold": 701624,
+   "medianIncome": 430.9,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.15,
+    "wood": 1.04,
+    "stone": 3.6,
+    "iron": 1.88
+   },
+   "armies": 107,
+   "avgArmy": 977,
+   "gov": {
+    "absolute_monarchy": 5,
+    "feudal_monarchy": 23,
+    "merchant_republic": 12,
+    "tribal_confederation": 4
+   },
+   "chars": 544,
+   "historyLen": 2217,
+   "msPerDay": 16.59
+  },
+  {
+   "year": 7,
+   "alive": 44,
+   "pop": 2698266,
+   "gold": 39168,
+   "soldiers": 133335,
+   "activeWars": 1,
+   "totalWars": 25,
+   "treaties": 509,
+   "alliances": 38,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 25,
+     "score": 10370
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 16,
+     "score": 7038
+    },
+    {
+     "name": "Crown of Karnes",
+     "prov": 17,
+     "score": 6926
+    }
+   ],
+   "maxProv": 25,
+   "rebellions": 5,
+   "battles": 489,
+   "player": null,
+   "medianGold": 8107,
+   "maxGold": 1239332,
+   "medianIncome": 548.8,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.99,
+    "stone": 3.21,
+    "iron": 1.85
+   },
+   "armies": 109,
+   "avgArmy": 1223,
+   "gov": {
+    "absolute_monarchy": 10,
+    "feudal_monarchy": 18,
+    "merchant_republic": 13,
+    "tribal_confederation": 3
+   },
+   "chars": 586,
+   "historyLen": 2469,
+   "msPerDay": 15.87
+  },
+  {
+   "year": 8,
+   "alive": 43,
+   "pop": 3203206,
+   "gold": 51168,
+   "soldiers": 124345,
+   "activeWars": 3,
+   "totalWars": 33,
+   "treaties": 536,
+   "alliances": 44,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 29,
+     "score": 13059
+    },
+    {
+     "name": "Crown of Karnes",
+     "prov": 17,
+     "score": 10033
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 16,
+     "score": 8463
+    }
+   ],
+   "maxProv": 29,
+   "rebellions": 6,
+   "battles": 679,
+   "player": null,
+   "medianGold": 9591,
+   "maxGold": 1393242,
+   "medianIncome": 760.3,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.15,
+    "wood": 1.01,
+    "stone": 1.65,
+    "iron": 1.89
+   },
+   "armies": 112,
+   "avgArmy": 1110,
+   "gov": {
+    "absolute_monarchy": 17,
+    "merchant_republic": 13,
+    "feudal_monarchy": 11,
+    "tribal_confederation": 2
+   },
+   "chars": 626,
+   "historyLen": 3047,
+   "msPerDay": 16.54
+  },
+  {
+   "year": 9,
+   "alive": 43,
+   "pop": 3734162,
+   "gold": 65235,
+   "soldiers": 162427,
+   "activeWars": 2,
+   "totalWars": 34,
+   "treaties": 554,
+   "alliances": 48,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 29,
+     "score": 15379
+    },
+    {
+     "name": "March of Alardale",
+     "prov": 30,
+     "score": 12864
+    },
+    {
+     "name": "Crown of Karnes",
+     "prov": 16,
+     "score": 10846
+    }
+   ],
+   "maxProv": 30,
+   "rebellions": 6,
+   "battles": 735,
+   "player": null,
+   "medianGold": 67489,
+   "maxGold": 1931395,
+   "medianIncome": 931.4,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 72,
+   "prices": {
+    "food": 0.15,
+    "wood": 1.01,
+    "stone": 1.3,
+    "iron": 1.95
+   },
+   "armies": 124,
+   "avgArmy": 1310,
+   "gov": {
+    "absolute_monarchy": 22,
+    "merchant_republic": 13,
+    "feudal_monarchy": 6,
+    "imperial_administration": 1,
+    "tribal_confederation": 1
+   },
+   "chars": 674,
+   "historyLen": 3292,
+   "msPerDay": 17.55
+  },
+  {
+   "year": 10,
+   "alive": 43,
+   "pop": 4324785,
+   "gold": 80783,
+   "soldiers": 173703,
+   "activeWars": 1,
+   "totalWars": 36,
+   "treaties": 568,
+   "alliances": 53,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 29,
+     "score": 17408
+    },
+    {
+     "name": "March of Alardale",
+     "prov": 30,
+     "score": 16556
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 17,
+     "score": 12548
+    }
+   ],
+   "maxProv": 30,
+   "rebellions": 6,
+   "battles": 857,
+   "player": null,
+   "medianGold": 183374,
+   "maxGold": 2179815,
+   "medianIncome": 1246.2,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 78,
+   "prices": {
+    "food": 0.16,
+    "wood": 1,
+    "stone": 1.02,
+    "iron": 1.45
+   },
+   "armies": 117,
+   "avgArmy": 1485,
+   "gov": {
+    "absolute_monarchy": 25,
+    "merchant_republic": 13,
+    "feudal_monarchy": 3,
+    "imperial_administration": 1,
+    "tribal_confederation": 1
+   },
+   "chars": 717,
+   "historyLen": 3632,
+   "msPerDay": 20.63
+  },
+  {
+   "year": 11,
+   "alive": 41,
+   "pop": 5025249,
+   "gold": 96431,
+   "soldiers": 189927,
+   "activeWars": 5,
+   "totalWars": 43,
+   "treaties": 512,
+   "alliances": 54,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 29,
+     "score": 20615
+    },
+    {
+     "name": "March of Alardale",
+     "prov": 30,
+     "score": 18908
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 18,
+     "score": 15020
+    }
+   ],
+   "maxProv": 30,
+   "rebellions": 6,
+   "battles": 971,
+   "player": null,
+   "medianGold": 334128,
+   "maxGold": 2738837,
+   "medianIncome": 1608.6,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 80,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.99,
+    "stone": 0.89,
+    "iron": 0.63
+   },
+   "armies": 127,
+   "avgArmy": 1495,
+   "gov": {
+    "absolute_monarchy": 25,
+    "merchant_republic": 13,
+    "feudal_monarchy": 2,
+    "imperial_administration": 1
+   },
+   "chars": 773,
+   "historyLen": 3990,
+   "msPerDay": 20.74
+  },
+  {
+   "year": 12,
+   "alive": 40,
+   "pop": 5766148,
+   "gold": 108182,
+   "soldiers": 228272,
+   "activeWars": 4,
+   "totalWars": 45,
+   "treaties": 498,
+   "alliances": 55,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 29,
+     "score": 23439
+    },
+    {
+     "name": "March of Alardale",
+     "prov": 33,
+     "score": 18172
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 18,
+     "score": 18112
+    }
+   ],
+   "maxProv": 33,
+   "rebellions": 6,
+   "battles": 1042,
+   "player": null,
+   "medianGold": 328402,
+   "maxGold": 3031378,
+   "medianIncome": 1847,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 81,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.93,
+    "stone": 0.73,
+    "iron": 0.57
+   },
+   "armies": 126,
+   "avgArmy": 1812,
+   "gov": {
+    "absolute_monarchy": 25,
+    "merchant_republic": 12,
+    "feudal_monarchy": 2,
+    "imperial_administration": 1
+   },
+   "chars": 799,
+   "historyLen": 4254,
+   "msPerDay": 27.4
+  },
+  {
+   "year": 13,
+   "alive": 41,
+   "pop": 6588303,
+   "gold": 131824,
+   "soldiers": 274821,
+   "activeWars": 6,
+   "totalWars": 51,
+   "treaties": 517,
+   "alliances": 56,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "March of Alardale",
+     "prov": 32,
+     "score": 25765
+    },
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 28,
+     "score": 25004
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 18,
+     "score": 21023
+    }
+   ],
+   "maxProv": 32,
+   "rebellions": 7,
+   "battles": 1078,
+   "player": null,
+   "medianGold": 511157,
+   "maxGold": 3266143,
+   "medianIncome": 2225.3,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 81,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.8,
+    "stone": 0.68,
+    "iron": 0.59
+   },
+   "armies": 130,
+   "avgArmy": 2114,
+   "gov": {
+    "absolute_monarchy": 27,
+    "merchant_republic": 9,
+    "imperial_administration": 4,
+    "feudal_monarchy": 1
+   },
+   "chars": 850,
+   "historyLen": 4476,
+   "msPerDay": 30.99
+  },
+  {
+   "year": 14,
+   "alive": 38,
+   "pop": 7498215,
+   "gold": 139067,
+   "soldiers": 242581,
+   "activeWars": 6,
+   "totalWars": 57,
+   "treaties": 439,
+   "alliances": 55,
+   "federations": 3,
+   "coalitions": 2,
+   "vassals": 5,
+   "top": [
+    {
+     "name": "March of Alardale",
+     "prov": 32,
+     "score": 29297
+    },
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 28,
+     "score": 26113
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 18,
+     "score": 22050
+    }
+   ],
+   "maxProv": 32,
+   "rebellions": 8,
+   "battles": 1321,
+   "player": null,
+   "medianGold": 516583,
+   "maxGold": 3044551,
+   "medianIncome": 2452.1,
+   "medianProv": 11,
+   "debt": 0,
+   "medianStability": 74,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.66,
+    "stone": 0.77,
+    "iron": 0.66
+   },
+   "armies": 129,
+   "avgArmy": 1880,
+   "gov": {
+    "absolute_monarchy": 25,
+    "imperial_administration": 9,
+    "merchant_republic": 3,
+    "feudal_monarchy": 1
+   },
+   "chars": 879,
+   "historyLen": 5153,
+   "msPerDay": 30.95
+  },
+  {
+   "year": 15,
+   "alive": 35,
+   "pop": 8422005,
+   "gold": 170198,
+   "soldiers": 239217,
+   "activeWars": 1,
+   "totalWars": 61,
+   "treaties": 424,
+   "alliances": 51,
+   "federations": 2,
+   "coalitions": 3,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "March of Alardale",
+     "prov": 33,
+     "score": 32019
+    },
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 27,
+     "score": 26193
+    },
+    {
+     "name": "Crown of Karnes",
+     "prov": 19,
+     "score": 23732
+    }
+   ],
+   "maxProv": 33,
+   "rebellions": 8,
+   "battles": 1584,
+   "player": null,
+   "medianGold": 733430,
+   "maxGold": 3235043,
+   "medianIncome": 3663.8,
+   "medianProv": 12,
+   "debt": 0,
+   "medianStability": 76,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.71,
+    "stone": 0.74,
+    "iron": 0.5
+   },
+   "armies": 117,
+   "avgArmy": 2045,
+   "gov": {
+    "absolute_monarchy": 23,
+    "imperial_administration": 10,
+    "merchant_republic": 2
+   },
+   "chars": 921,
+   "historyLen": 5897,
+   "msPerDay": 32.17
+  },
+  {
+   "year": 16,
+   "alive": 33,
+   "pop": 9512307,
+   "gold": 189323,
+   "soldiers": 284748,
+   "activeWars": 1,
+   "totalWars": 64,
+   "treaties": 400,
+   "alliances": 50,
+   "federations": 2,
+   "coalitions": 2,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "March of Alardale",
+     "prov": 33,
+     "score": 35752
+    },
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 27,
+     "score": 27710
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 19,
+     "score": 25836
+    }
+   ],
+   "maxProv": 33,
+   "rebellions": 8,
+   "battles": 1031,
+   "player": null,
+   "medianGold": 1169175,
+   "maxGold": 3755541,
+   "medianIncome": 4605.8,
+   "medianProv": 13,
+   "debt": 0,
+   "medianStability": 82,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.67,
+    "stone": 0.54,
+    "iron": 0.44
+   },
+   "armies": 125,
+   "avgArmy": 2278,
+   "gov": {
+    "absolute_monarchy": 19,
+    "imperial_administration": 14
+   },
+   "chars": 946,
+   "historyLen": 3397,
+   "msPerDay": 30.94
+  },
+  {
+   "year": 17,
+   "alive": 33,
+   "pop": 10408838,
+   "gold": 187708,
+   "soldiers": 183121,
+   "activeWars": 3,
+   "totalWars": 70,
+   "treaties": 453,
+   "alliances": 60,
+   "federations": 3,
+   "coalitions": 3,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "March of Alardale",
+     "prov": 33,
+     "score": 30015
+    },
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 27,
+     "score": 29520
+    },
+    {
+     "name": "Crown of Tolengan",
+     "prov": 23,
+     "score": 27766
+    }
+   ],
+   "maxProv": 33,
+   "rebellions": 8,
+   "battles": 1545,
+   "player": null,
+   "medianGold": 1069821,
+   "maxGold": 3291473,
+   "medianIncome": 5297.5,
+   "medianProv": 13,
+   "debt": 0,
+   "medianStability": 75,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.69,
+    "stone": 0.47,
+    "iron": 0.42
+   },
+   "armies": 114,
+   "avgArmy": 1606,
+   "gov": {
+    "absolute_monarchy": 16,
+    "imperial_administration": 17
+   },
+   "chars": 974,
+   "historyLen": 4712,
+   "msPerDay": 35.05
+  },
+  {
+   "year": 18,
+   "alive": 35,
+   "pop": 11374987,
+   "gold": 191916,
+   "soldiers": 172282,
+   "activeWars": 3,
+   "totalWars": 76,
+   "treaties": 476,
+   "alliances": 54,
+   "federations": 3,
+   "coalitions": 5,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 26,
+     "score": 29001
+    },
+    {
+     "name": "Crown of Tolengan",
+     "prov": 23,
+     "score": 28962
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 19,
+     "score": 27906
+    }
+   ],
+   "maxProv": 33,
+   "rebellions": 10,
+   "battles": 1920,
+   "player": null,
+   "medianGold": 979486,
+   "maxGold": 3355859,
+   "medianIncome": 4191.3,
+   "medianProv": 12,
+   "debt": 0,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.7,
+    "stone": 0.42,
+    "iron": 0.43
+   },
+   "armies": 112,
+   "avgArmy": 1538,
+   "gov": {
+    "absolute_monarchy": 10,
+    "feudal_monarchy": 3,
+    "imperial_administration": 22
+   },
+   "chars": 1007,
+   "historyLen": 5756,
+   "msPerDay": 40.04
+  },
+  {
+   "year": 19,
+   "alive": 33,
+   "pop": 12459184,
+   "gold": 218824,
+   "soldiers": 194633,
+   "activeWars": 1,
+   "totalWars": 78,
+   "treaties": 496,
+   "alliances": 50,
+   "federations": 3,
+   "coalitions": 3,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Crown of Tolengan",
+     "prov": 23,
+     "score": 32023
+    },
+    {
+     "name": "Realm of Kurkatai",
+     "prov": 27,
+     "score": 31438
+    },
+    {
+     "name": "Principality of Belriano",
+     "prov": 19,
+     "score": 29279
+    }
+   ],
+   "maxProv": 33,
+   "rebellions": 10,
+   "battles": 1361,
+   "player": null,
+   "medianGold": 1386270,
+   "maxGold": 4225180,
+   "medianIncome": 5952.7,
+   "medianProv": 13,
+   "debt": 0,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.69,
+    "stone": 0.47,
+    "iron": 0.39
+   },
+   "armies": 98,
+   "avgArmy": 1986,
+   "gov": {
+    "imperial_administration": 24,
+    "feudal_monarchy": 3,
+    "absolute_monarchy": 6
+   },
+   "chars": 1031,
+   "historyLen": 3931,
+   "msPerDay": 40.79
+  },
+  {
+   "year": 20,
+   "alive": 32,
+   "pop": 13483655,
+   "gold": 197359,
+   "soldiers": 222593,
+   "activeWars": 3,
+   "totalWars": 82,
+   "treaties": 440,
+   "alliances": 47,
+   "federations": 2,
+   "coalitions": 4,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Crown of Tolengan",
+     "prov": 24,
+     "score": 33396
+    },
+    {
+     "name": "Realm of Loradona",
+     "prov": 39,
+     "score": 32039
+    },
+    {
+     "name": "Crown of Karnes",
+     "prov": 19,
+     "score": 27190
+    }
+   ],
+   "maxProv": 39,
+   "rebellions": 10,
+   "battles": 1577,
+   "player": null,
+   "medianGold": 1424769,
+   "maxGold": 3490124,
+   "medianIncome": 5354,
+   "medianProv": 14,
+   "debt": 0,
+   "medianStability": 73,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.68,
+    "stone": 0.4,
+    "iron": 0.39
+   },
+   "armies": 106,
+   "avgArmy": 2100,
+   "gov": {
+    "imperial_administration": 25,
+    "feudal_monarchy": 5,
+    "absolute_monarchy": 2
+   },
+   "chars": 1055,
+   "historyLen": 4619,
+   "msPerDay": 41.97
+  }
+ ]
+}

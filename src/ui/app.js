@@ -14,6 +14,7 @@ import { showMainMenu } from './menu.js';
 import { pendingDialog } from './decisions.js';
 import { battlePrompt, prisonerPrompt } from './battleview.js';
 import { navalPrompt } from './navalview.js';
+import { openSettlement } from './settlement.js';
 import { orderMove } from '../military/armies.js';
 import { orderSail } from '../naval/fleets.js';
 import { TAX_LEVELS } from '../data/politics.js';
@@ -255,6 +256,7 @@ export class App {
     if (this.prefs.autosaveMonths > 0 && s.day % (30 * this.prefs.autosaveMonths) === 0) autosave(s).then(() => toast('Autosaved.', 'info')).catch((e) => toast('Autosave failed: ' + e.message, 'warning'));
     return false;
   }
+  openSettlement(pid) { if (this.state && this.state.provinces[pid]) openSettlement(this, pid); }
   showNavalPrompt() {
     if (this.dialogOpen || !this.state.pendingNaval) return;
     this.dialogOpen = true;

@@ -74,6 +74,21 @@ console.log((await page.evaluate(() => window.imperium.state.history.filter((e) 
 await step('report', async () => { const id = await page.evaluate(() => { const s = window.imperium.state; const r = s.reports.find((x) => x.attK === 0 || x.defK === 0) || s.reports[0]; return r?.id; }); if (id) { await page.evaluate((x) => window.imperium.openScreen('report', x), id); await shot('43-battle-report'); await page.evaluate(() => window.imperium.closeScreen()); } });
 for (const m of ['economic', 'diplomatic', 'military', 'unrest', 'terrain']) await step('mode ' + m, async () => { await page.evaluate((x) => window.imperium.setMapMode(x), m); await shot('41-map-' + m); });
 await step('pending', async () => { const n = await page.evaluate(() => window.imperium.state.pending.length); console.log('pending decisions:', n); if (n) { await page.evaluate(() => window.imperium.showPending()); await shot('42-decision'); } });
+// settlement scenes: capital (built up), a provincial town, an unclaimed province; plus a real double-click
+await step('settlement', async () => {
+  const close = () => page.evaluate(() => document.querySelectorAll('.modal-back').forEach((m) => m.remove()));
+  await page.evaluate(() => { const a = window.imperium; a.closeScreen(); a.openSettlement(a.me.capital); }); await page.waitForSelector('.settle-cv'); await shot('37-settlement-capital'); await close();
+  const other = await page.evaluate(() => { const a = window.imperium; const p = a.state.provinces.find((x) => x.owner === 0 && x.id !== a.me.capital); if (p) a.openSettlement(p.id); return p?.id; });
+  if (other != null) { await page.waitForSelector('.settle-cv'); await shot('37b-settlement-town'); await close(); }
+  const un = await page.evaluate(() => { const a = window.imperium; const p = a.state.provinces.find((x) => x.owner == null && !x.water && x.type === 'wild') || a.state.provinces.find((x) => x.owner == null && !x.water); if (p) a.openSettlement(p.id); return p?.id; });
+  if (un != null) { await page.waitForSelector('.settle-cv'); await shot('37c-settlement-unclaimed'); await close(); }
+  const forest = await page.evaluate(() => { const a = window.imperium; const p = a.state.provinces.find((x) => x.owner != null && x.owner !== 0 && ['hot', 'arctic', 'cold'].includes(x.climate)); if (p) a.openSettlement(p.id); return p?.id; });
+  if (forest != null) { await page.waitForSelector('.settle-cv'); await shot('37d-settlement-foreign'); await close(); }
+  await page.evaluate(() => { const a = window.imperium; a.focusProvince(a.me.capital); });
+  await page.waitForTimeout(300); const box = await page.locator('.mapwrap canvas').first().boundingBox();
+  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(400);
+  console.log('dblclick opened settlement:', await page.locator('.settle-cv').count()); await close();
+});
 // save & load round trip through IndexedDB
 await step('save', async () => {
   const r = await page.evaluate(async () => { const st = await import('/src/ui/storage.js'); const a = window.imperium; await st.saveToSlot(a.state, 'test', 'Test'); const loaded = await st.loadSlot('test'); return { a: a.state.day, b: loaded.day, k: loaded.kingdoms.length }; });

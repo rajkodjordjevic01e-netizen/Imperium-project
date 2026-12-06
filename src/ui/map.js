@@ -491,6 +491,11 @@ export class MapView {
       if (d.button === 2) this.app.onMapRightClick && this.app.onMapRightClick(hit);
       else this.app.onMapClick && this.app.onMapClick(hit);
     });
+    cv.addEventListener('dblclick', (e) => {
+      if (!this.state) return;
+      const r = cv.getBoundingClientRect(); const hit = this.pick(e.clientX - r.left, e.clientY - r.top);
+      if (hit && hit.province != null && !hit.army && !hit.fleet && this.app.openSettlement) this.app.openSettlement(hit.province);
+    });
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
     cv.addEventListener('mouseleave', () => { this.hover = null; this.dirty = true; this.app.onMapHover && this.app.onMapHover(null); });
     window.addEventListener('resize', () => { this.resize(); });

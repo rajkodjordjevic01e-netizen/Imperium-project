@@ -217,3 +217,7 @@ table.tbl tr.me td { background: #d4a94a18; }
 .mapsearch { width: 100%; box-sizing: border-box; font-size: 12px; padding: 4px 6px; background: #241d15ee; border: 1px solid var(--edge); color: var(--text); border-radius: 3px; }
 .mapsearch-results { display: flex; flex-direction: column; background: #241d15f2; border-radius: 3px; max-height: 200px; overflow-y: auto; }
 .mapsearch-hit { padding: 3px 7px; font-size: 12px; cursor: pointer; } .mapsearch-hit:hover { background: #3a2f22; }
+/* settlement scene (1.1) */
+.settle { max-width: 1020px; }
+.settle-cv { display: block; width: min(1000px, 88vw, calc((94vh - 120px) * 1.5625)); height: auto; margin: 8px 0 4px; border: 1px solid #8a6a3a; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,.35); cursor: default; }
+.settle-info { min-height: 1.4em; }

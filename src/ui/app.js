@@ -1,4 +1,5 @@
 // Application controller: menus, game shell, simulation clock, selection, side panel, notifications, decisions.
+import { knowsKingdom } from '../intel/fog.js';
 import { seasonOf, SEASONS } from '../world/seasons.js';
 import { fogged, seenOwner } from '../intel/fog.js';
 import { h, modal, toast, setToastBox, confirmDialog, hideTip } from './dom.js';
@@ -67,6 +68,12 @@ export class App {
       h('button', { class: 'btn icon', tip: 'Zoom out', onclick: () => this.zoom(1 / 1.4) }, '−'),
       h('button', { class: 'btn icon', tip: 'Show whole world', onclick: () => { this.map.fit(); this.map.dirty = true; } }, '⤢'),
       this.me ? h('button', { class: 'btn icon', tip: 'Go to your capital', onclick: () => this.focusProvince(this.me.capital) }, '♛') : null));
+    // 1.1 minimap with a province / realm search box
+    const mm = h('canvas', { class: 'minimap-cv', tip: 'Click or drag to move the view.' });
+    const search = h('input', { class: 'mapsearch', placeholder: 'Find province or realm…', oninput: () => this.searchMap(search, results), onkeydown: (e) => { if (e.key === 'Enter') results.firstChild?.click(); if (e.key === 'Escape') { search.value = ''; results.innerHTML = ''; search.blur(); } e.stopPropagation(); } });
+    const results = h('div', { class: 'mapsearch-results' });
+    mapwrap.append(h('div', { class: 'minimap' }, results, search, mm));
+    this.el.minimap = mm;
     const toasts = h('div', { class: 'toasts' }); mapwrap.append(toasts); setToastBox(toasts);
     this.el.screenHost = mapwrap;
     const game = h('div', { class: 'game' }, top, nav, mapwrap, side);
@@ -99,6 +106,13 @@ export class App {
     this.el.legend.innerHTML = this.map.legend();
   }
   setMapMode(m) { this.map.mode = m; this.map.dirty = true; this.buildModes(); }
+  searchMap(input, out) {
+    const q = input.value.trim().toLowerCase(); out.innerHTML = ''; if (q.length < 2) return;
+    const s = this.state; const hits = [];
+    for (const k of s.kingdoms) if (k.alive && knowsKingdom(s, k.id) && (k.name.toLowerCase().includes(q) || (k.short || '').toLowerCase().includes(q))) hits.push(['k', k]);
+    for (const p of s.provinces) if (p.name.toLowerCase().includes(q)) hits.push(['p', p]);
+    for (const [t, x] of hits.slice(0, 8)) out.append(h('div', { class: 'mapsearch-hit', onclick: () => { out.innerHTML = ''; input.value = ''; if (t === 'k') { this.selectedKingdom = x.id; this.focusProvince(x.capital); } else this.focusProvince(x.id); } }, t === 'k' ? '♛ ' + x.name : x.name, t === 'p' ? h('span', { class: 'muted small' }, ' · ' + x.terrain) : null));
+  }
   zoom(f) { const v = this.map.view; const W = this.map.cv.width / this.map.dpr / 2, H = this.map.cv.height / this.map.dpr / 2; const wx = W / v.s + v.x, wy = H / v.s + v.y; v.s = Math.min(40, Math.max(2, v.s * f)); v.x = wx - W / v.s; v.y = wy - H / v.s; this.map.dirty = true; }
   focusProvince(pid) { this.selectedProvince = pid; this.selectedArmy = null; this.map.centerOn(pid, 8); this.refreshSide(); }
 

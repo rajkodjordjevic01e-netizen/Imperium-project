@@ -210,3 +210,10 @@ table.tbl tr.me td { background: #d4a94a18; }
 .bt-help { margin-top: 3px; }
 .battle-end { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(#ece0c5, #dccba6); color: var(--ink); border: 3px double #6b5636; border-radius: 6px; padding: 18px 26px; text-align: center; z-index: 2; box-shadow: 0 12px 50px #000; }
 .battle-end.won h2 { color: #2f6a1e; } .battle-end.lost h2 { color: #8a1e1e; }
+
+/* 1.1 minimap + search */
+.minimap { position: absolute; right: 8px; bottom: 8px; z-index: 3; display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 202px; }
+.minimap-cv { position: static !important; width: 200px !important; height: auto; display: block; border: 1px solid var(--edge); border-radius: 3px; background: #1b2d38; cursor: crosshair; box-shadow: 0 2px 8px #0008; }
+.mapsearch { width: 100%; box-sizing: border-box; font-size: 12px; padding: 4px 6px; background: #241d15ee; border: 1px solid var(--edge); color: var(--text); border-radius: 3px; }
+.mapsearch-results { display: flex; flex-direction: column; background: #241d15f2; border-radius: 3px; max-height: 200px; overflow-y: auto; }
+.mapsearch-hit { padding: 3px 7px; font-size: 12px; cursor: pointer; } .mapsearch-hit:hover { background: #3a2f22; }

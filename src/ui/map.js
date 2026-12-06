@@ -269,7 +269,32 @@ export class MapView {
     // screen-space overlay
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.drawLabels(g); this.drawMarkers(g);
+    this.drawMinimap();
     this.dirty = false;
+  }
+  drawMinimap() {
+    const mm = this.app.el?.minimap; const s = this.state; if (!mm || !this.base) return;
+    const { w, h } = s.map; const W = 200, H = Math.round(200 * h / w); const dpr = this.dpr || 1;
+    if (mm.width !== W * dpr) { mm.width = W * dpr; mm.height = H * dpr; mm.style.width = W + 'px'; mm.style.height = H + 'px'; this.bindMinimap(mm); }
+    const g = mm.getContext('2d'); g.setTransform(dpr * W / w, 0, 0, dpr * H / h, 0, 0); g.imageSmoothingEnabled = true;
+    g.drawImage(this.base, 0, 0, w, h);
+    if (this.snowOv) g.drawImage(this.snowOv, 0, 0, w, h);
+    if (this.mode !== 'terrain' && this.ov) g.drawImage(this.ov, 0, 0, w, h);
+    if (this.fogOv) g.drawImage(this.fogOv, 0, 0, w, h);
+    // the player's own armies as dots
+    g.fillStyle = '#ffd860';
+    for (const id in s.armies) { const a = s.armies[id]; if (a.owner !== s.playerId || a.embarked != null) continue; const p = s.provinces[a.loc]; g.fillRect(p.cx - 0.8, p.cy - 0.8, 2.6, 2.6); }
+    const v = this.view, cw = this.cv.width / (this.dpr || 1), ch = this.cv.height / (this.dpr || 1);
+    g.strokeStyle = '#fff2b0'; g.lineWidth = 1.2 * w / W; g.strokeRect(v.x, v.y, cw / v.s, ch / v.s);
+  }
+  bindMinimap(mm) {
+    if (mm._bound) return; mm._bound = true;
+    const go = (e) => { const r = mm.getBoundingClientRect(); const { w, h } = this.state.map; const x = (e.clientX - r.left) / r.width * w, y = (e.clientY - r.top) / r.height * h;
+      const cw = this.cv.width / this.dpr, ch = this.cv.height / this.dpr; this.view.x = x - cw / 2 / this.view.s; this.view.y = y - ch / 2 / this.view.s; this.dirty = true; };
+    let down = false;
+    mm.addEventListener('mousedown', (e) => { down = true; go(e); e.stopPropagation(); });
+    window.addEventListener('mousemove', (e) => { if (down) go(e); });
+    window.addEventListener('mouseup', () => { down = false; });
   }
   outlineProvince(pid, color, width) {
     const s = this.state; const { w, h, owner } = s.map; const g = this.ctx;

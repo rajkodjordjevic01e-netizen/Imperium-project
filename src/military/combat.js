@@ -1,7 +1,7 @@
 // Field battle and assault resolution. Deterministic given the rng; outcomes derive from unit stats, counts,
 // technology, formation, generals, terrain, fortifications and morale. Structure inspired by line-based combat:
 // three front zones (left/centre/right), a reserve, an archer line and a siege line per side.
-import { UNITS, FORMATIONS } from '../data/units.js';
+import { GUARD_SIZE, UNITS, FORMATIONS } from '../data/units.js';
 import { TERRAIN } from '../data/terrain.js';
 import { TRAITS } from '../data/characters.js';
 import { clamp } from '../core/util.js';
@@ -37,9 +37,10 @@ export const unitCount = (units) => { let n = 0; for (const t in units) n += uni
 
 function deploy(side) {
   const f = FORMATIONS[side.formation] || FORMATIONS.balanced;
-  const z = { left: {}, centre: {}, right: {}, reserve: {}, ranged: {}, siege: {} };
+  const z = { left: {}, centre: {}, right: {}, reserve: {}, ranged: {}, siege: {}, guard: {} };
   for (const t in side.units) {
     const n = side.units[t]; if (!n) continue; const cls = UNITS[t].cls;
+    if (t === 'bodyguard') { z.guard[t] = n; continue; } // kept safe behind the lines
     if (cls === 'ranged') { z.ranged[t] = n; continue; }
     if (cls === 'siege') { z.siege[t] = n; continue; }
     // cavalry prefers the flanks
@@ -78,6 +79,8 @@ function applyDamage(side, zone, dmg, losses) {
   }
 }
 function moraleOf(side) { return side.morale; }
+/** Count-weighted base morale of an army's unit types (1.1). */
+export function avgUnitMorale(units) { let n = 0, m = 0; for (const t in units) { const c = units[t] || 0; n += c; m += c * (UNITS[t]?.morale || 65); } return n ? m / n : 65; }
 
 /**
  * Resolve a battle. sides: { attacker, defender } each { units, mods, formation, general, morale, kingdom, label }.
@@ -87,6 +90,7 @@ export function resolveBattle(a, d, ctx, rng) {
   const T = TERRAIN[ctx.terrain] || TERRAIN.plains;
   const sides = [a, d].map((s, i) => ({ ...s, units: { ...s.units }, z: null, losses: {}, gen: generalEffects(s.general), role: i === 0 ? 'attacker' : 'defender' }));
   const [A, D] = sides;
+  for (const s of sides) { if (s.general) s.units.bodyguard = GUARD_SIZE; s.unitMorale = avgUnitMorale(s.units); }
   for (const s of sides) { s.z = deploy(s); s.morale = clamp((s.morale ?? 100) + s.gen.morale + (s.mods.morale || 0), 10, 160); s.start = unitCount(s.units); s.startStr = strength(s.units, s.mods); }
   // terrain & fortification multipliers
   const defMult = T.defense * (ctx.river ? 1.15 : 1) * (ctx.pass ? 1.1 : 1);
@@ -145,7 +149,8 @@ export function resolveBattle(a, d, ctx, rng) {
       const alive = unitCount(Object.assign({}, ...Object.values(S.z).map((z) => z)));
       let cur = 0; for (const zz of Object.values(S.z)) cur += zoneCount(zz);
       const lossFrac = 1 - cur / Math.max(1, S.start);
-      S.morale -= COMBAT.fatigue + rng.int(-2, 2) + lossFrac * 9;
+      S.morale -= (COMBAT.fatigue + rng.int(-2, 2) + lossFrac * 9) * 65 / S.unitMorale; // steadier troops lose morale slower
+      if (S.general && zoneCount(S.z.guard)) S.morale += 1; // the general's presence steadies the line
       S.cur = cur; S.lossFrac = lossFrac; void alive;
     }
     // relative loss correction: the side losing more value loses more morale
@@ -154,6 +159,10 @@ export function resolveBattle(a, d, ctx, rng) {
     const melee = (S) => ['left', 'centre', 'right', 'reserve'].reduce((s2, f) => s2 + zoneCount(S.z[f]), 0);
     if (A.cur === 0 || (melee(A) === 0 && melee(D) > 0 && r > COMBAT.rangedRounds)) { winner = 'defender'; reason = 'Attacking army destroyed'; break; }
     if (D.cur === 0 || (melee(D) === 0 && melee(A) > 0 && r > COMBAT.rangedRounds)) { winner = 'attacker'; reason = 'Defending army destroyed'; break; }
+    // the general can fall when the army is badly mauled; then the whole army breaks (1.1)
+    let slain = null;
+    for (const S of sides) if (S.general && !slain && S.lossFrac > 0.35 && rng.chance(0.006 + (S.lossFrac - 0.35) * 0.02)) slain = S;
+    if (slain) { slain.generalSlain = true; slain.morale = 0; winner = slain === A ? 'defender' : 'attacker'; reason = `The ${slain === A ? 'attacking' : 'defending'} general fell; the army broke`; break; }
     const thrA = COMBAT.fleeThreshold + (A.mods.fleeThreshold || 0), thrD = COMBAT.fleeThreshold + (D.mods.fleeThreshold || 0) - (ctx.fort ? 15 : 0);
     const fleeA = A.morale < thrA && rng.chance((thrA - A.morale) * 0.06);
     const fleeD = D.morale < thrD && rng.chance((thrD - D.morale) * 0.06);
@@ -163,7 +172,8 @@ export function resolveBattle(a, d, ctx, rng) {
   }
   if (!winner) { winner = 'defender'; reason = 'The attack stalled; the defenders held their ground'; }
   // collect surviving units
-  const survivors = sides.map((S) => { const u = {}; for (const zz of Object.values(S.z)) for (const t in zz) u[t] = (u[t] || 0) + zz[t]; return u; });
+  const survivors = sides.map((S) => { const u = {}; for (const zz of Object.values(S.z)) for (const t in zz) if (t !== 'bodyguard') u[t] = (u[t] || 0) + zz[t]; return u; });
+  for (const S of sides) delete S.losses.bodyguard;
   // pursuit of the loser (cavalry of the winner makes it worse) — not for a defending garrison behind walls
   const li = winner === 'attacker' ? 1 : 0, wi = 1 - li;
   const W = sides[wi], L = sides[li];
@@ -178,6 +188,6 @@ export function resolveBattle(a, d, ctx, rng) {
     winner, reason, rounds, log, terrain: ctx.terrain, assault: !!ctx.assault, fort: ctx.fort ? { level: ctx.fort.level, wallRatio: Math.round(wallRatio * 100) / 100 } : null,
     attacker: { start: a.units, losses: A.losses, survivors: survivors[0], morale: Math.round(A.morale), strength: A.startStr },
     defender: { start: d.units, losses: D.losses, survivors: survivors[1], morale: Math.round(D.morale), strength: D.startStr },
-    recovered,
+    recovered, generalSlain: A.generalSlain ? 'attacker' : D.generalSlain ? 'defender' : null,
   };
 }

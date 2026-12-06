@@ -4,6 +4,7 @@ import { TERRAIN, RIVER_MODS, COAST_MODS } from '../data/terrain.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { UNITS } from '../data/units.js';
 import { TAX_LEVELS, GOVERNMENTS } from '../data/politics.js';
+import { strataTaxMult, nobleTick, nobles, peasants } from './strata.js';
 import { TRAITS } from '../data/characters.js';
 import { computeMods } from '../core/modifiers.js';
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
@@ -78,7 +79,7 @@ export function provinceEconomy(state, p, k) {
   const tradeMult = (1 + (m.trade || 0) + lvl(p, 'roads') * 0.03 + lvl(p, 'harbor') * 0.06) * (p.river ? RIVER_MODS.trade : 1) * (p.coastal ? COAST_MODS.trade : 1);
   prod.gold += (workers.market || 0) * ECON.output.gold * tradeMult * general;
   const taxLevel = p.taxOverride ?? k.taxLevel;
-  const tax = riot || occupied ? 0 : employed * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * 0.05 + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox);
+  const tax = riot || occupied ? 0 : employed * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * 0.05 + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p);
   prod.gold += tax;
   const consumption = { food: p.pop * ECON.foodPerPop };
   return { labor, jobs: totalJobs, employed, unemployed, workers, prod, tax, consumption, housing: housingOf(state, p, k), riot, rebellion, gov, happyEff, taxLevel, ox };
@@ -164,7 +165,7 @@ export function populationTick(state, p, k, rng) {
   const e = p.stats; if (!e) return;
   const m = k ? k.mods : {};
   const housing = e.housing;
-  const crowd = p.pop / Math.max(1, housing);
+  const crowd = peasants(p) / Math.max(1, housing); // housing is the peasant ceiling; nobles have their own (strata.js)
   const famine = p.famine || 0;
   const happyF = p.happiness >= 60 ? 1.1 : p.happiness >= 40 ? 1 : 0.8;
   const births = p.pop * (ECON.birthRate / DAYS_PER_YEAR) * (1 + (m.popGrowth || 0)) * happyF * (1 - famine * 0.8) * (crowd > 1 ? 0.3 : 1);
@@ -173,6 +174,13 @@ export function populationTick(state, p, k, rng) {
   if (crowd > 1) delta -= (p.pop - housing) * 0.01; // homeless leave or perish
   else if (p.happiness > 70 && crowd < 0.9) delta += Math.min(housing - p.pop, 3 + p.pop * 0.00004); // settlers drawn by prosperity
   if (p.happiness < 40) delta -= p.pop * ECON.emigrationRate / 30 * (40 - p.happiness) / 40;
+  if (p.pop > 0) { // strata: nobles and peasants grow separately; p.pop stays their sum
+    const n0 = nobles(p), pe0 = p.pop - n0, other = delta - (births - deaths);
+    const bonus = nobleTick(p, births / p.pop, deaths / p.pop, other, isCapital(state, p));
+    let pd = (births - deaths) * pe0 / p.pop + other * (1 - 0.5 * n0 / p.pop);
+    if (crowd < 1) pd += bonus * (1 - famine); // farms and houses: extra peasant growth while there is housing
+    delta = pd + (p.nobles - n0);
+  }
   p.pop = Math.max(50, p.pop + delta);
   // happiness target
   p.happyTarget = happinessTarget(state, p, k);

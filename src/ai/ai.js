@@ -5,6 +5,7 @@
 //   diplomatic layer -> treaties, marriages, coalitions, federations, vassalisation, espionage
 //   internal layer   -> governors, generals, stability management
 // It uses exactly the same action functions and rules as the player. Difficulty changes decision quality only.
+import { recruitPool, isNobleUnit } from '../economy/strata.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { TECHS, TECH_IDS } from '../data/techs.js';
 import { UNITS } from '../data/units.js';
@@ -271,7 +272,7 @@ function expansionAI(state, k, ctx, dp, rng) {
 // ---------------------------------------------------------------- military layer
 function bestUnit(state, k, p, cls) {
   const order = { infantry: ['man_at_arms', 'swordsman', 'pikeman', 'spearman', 'militia'], ranged: ['handgunner', 'crossbowman', 'archer'], cavalry: ['knight', 'pistoleer', 'light_cavalry'], siege: ['cannon', 'trebuchet', 'catapult', 'ram'] }[cls];
-  for (const u of order) { const c = canRecruit(state, k, p, u, 1); if (c.ok || (c.reason && c.reason.startsWith('Not enough resources'))) return u; }
+  for (const u of order) { if (isNobleUnit(u) && recruitPool(p, u) < 40) continue; const c = canRecruit(state, k, p, u, 1); if (c.ok || (c.reason && c.reason.startsWith('Not enough resources'))) return u; }
   return null;
 }
 function military(state, k, ctx, dp, rng) {
@@ -295,7 +296,7 @@ function military(state, k, ctx, dp, rng) {
         const u = bestUnit(state, k, p, cls); if (!u) continue;
         const cap = trainingCapacity(p, TRAIN_BUILDING[cls]);
         const inQ = p.recruitQueue.filter((q) => UNITS[q.type].cls === cls).reduce((s, q) => s + q.count, 0);
-        let n = Math.floor(Math.min(cap - inQ, deficit * mix[cls] / Math.max(1, UNITS[u].pop)));
+        let n = Math.floor(Math.min(cap - inQ, deficit * mix[cls] / Math.max(1, UNITS[u].pop), recruitPool(p, u) / Math.max(1, UNITS[u].pop)));
         // limit by resources
         while (n > 5 && !hasRes(k.res, Object.fromEntries(Object.entries(UNITS[u].cost).map(([r, v]) => [r, v * n * (1 + (k.mods.recruitCost || 0))])))) n = Math.floor(n / 2);
         if (n > 5) { const r = recruit(state, k, p, u, n); if (r.ok) made += n; }

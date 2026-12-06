@@ -49,7 +49,7 @@ test('recruitment needs buildings, resources and population, and takes time', ()
   for (let i = 0; i < r.days; i++) recruitmentTick(s, k);
   const after = armiesOf(s, k.id).reduce((n, a) => n + (a.units.spearman || 0), 0);
   assert.equal(after - before, 100);
-  p.pop = 500; assert.match(canRecruit(s, k, p, 'spearman', 10).reason, /population/);
+  p.pop = 500; assert.match(canRecruit(s, k, p, 'spearman', 10).reason, /peasants/);
 });
 test('upkeep is paid every day and grows with army size', () => {
   const s = smallGame(); const k = player(s); recomputeKingdom(s, k);
@@ -94,4 +94,18 @@ test('sieges reduce walls, then capture occupies the province; peace transfers i
   makePeace(s, w, { type: 'cede', provinces: [p.id], winner: 'att' });
   assert.equal(p.owner, k.id); assert.ok(!isAtWar(s, k.id, target.id));
   assert.ok(s.treaties.some((t) => t.type === 'truce'));
+});
+
+test('population strata: noble units come only from the nobility, nobles pay double tax', async () => {
+  const { nobles, recruitPool, strataTaxMult } = await import('../src/economy/strata.js');
+  const s = smallGame(); const k = player(s); const p = capital(s, k); recomputeKingdom(s, k);
+  k.res = { food: 1e6, wood: 1e6, stone: 1e6, iron: 1e6, gold: 1e6 }; k.techs.smithing = 1; p.buildings.barracks = 5;
+  const n0 = nobles(p); assert.ok(n0 > 0 && n0 < p.pop * 0.1, 'nobles are a small minority');
+  const pool = recruitPool(p, 'swordsman');
+  assert.match(canRecruit(s, k, p, 'swordsman', pool + 1).reason, /nobility/);
+  const pe0 = p.pop - n0;
+  const r = recruit(s, k, p, 'swordsman', Math.min(50, pool), 'army'); assert.ok(r.ok, r.reason);
+  assert.equal(Math.round(n0 - p.nobles), Math.min(50, pool), 'swordsmen are drawn from nobles');
+  assert.equal(Math.round(p.pop - p.nobles), Math.round(pe0), 'peasants untouched');
+  const m = strataTaxMult(p); assert.ok(Math.abs(m - (1 + p.nobles / p.pop)) < 1e-9, 'a noble pays twice a peasant');
 });

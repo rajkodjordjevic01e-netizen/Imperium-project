@@ -113,6 +113,7 @@ const ART = {
   handgunner: { kind: 'foot', p: { helmet: 'hat', armor: 'gambeson', weapon: 'gun' }, bg: 'smoke' },
   light_cavalry: { kind: 'horse', p: { helmet: 'cap', armor: 'none', weapon: 'spear', shield: 'round' }, h: { coat: '#9a6b3f' }, bg: 'field' },
   knight: { kind: 'horse', p: { helmet: 'great', armor: 'plate', weapon: 'lance', shield: 'heater' }, h: { barding: true, coat: '#4a3a30' }, bg: 'field' },
+  bodyguard: { kind: 'horse', p: { helmet: 'great', armor: 'plate', weapon: 'sword', shield: 'heater' }, h: { barding: true, coat: '#e8e2d6' }, bg: 'field', banner: true },
   pistoleer: { kind: 'horse', p: { helmet: 'hat', armor: 'mail', weapon: 'pistol' }, h: { coat: '#2f2722' }, bg: 'smoke' },
   ram: { kind: 'engine', e: 'ram', bg: 'wall' },
   catapult: { kind: 'engine', e: 'catapult', bg: 'wall' },
@@ -143,6 +144,7 @@ export function unitArt(id, flag, w = 160, h = 110) {
   } else if (a.kind === 'horse') {
     fig += `<g opacity=".55" transform="translate(38 -10) scale(.75)">${horse(120, gy + 20, a.h, c1, c2)}${rider(116, gy + 20, a.p, c1, c2)}</g>`;
     fig += horse(66, gy, a.h, c1, c2) + rider(62, gy, a.p, c1, c2);
+    if (a.banner) fig += `<line x1="40" y1="${gy - 20}" x2="40" y2="${gy - 78}" stroke="${WOOD}" stroke-width="2"/><path d="M40 ${gy - 78} h22 l-6 7 l6 7 h-22 Z" fill="${c1}" stroke="${DARK}" stroke-width=".6"/><path d="M40 ${gy - 71} h17" stroke="${c2}" stroke-width="3"/>`;
   } else fig += engine(a.e, 62, gy, c1, c2) + person(122, gy, { helmet: 'cap', armor: 'gambeson', weapon: 'none' }, c1, c2);
   const k = a.kind === 'engine' ? 1.15 : 1.3; // enlarge figures around the ground line
   return `<svg class="unit-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${h}">${backdrop(a.bg, W, H)}<g transform="translate(${80 * (1 - k)} ${gy * (1 - k)}) scale(${k})">${fig}</g></svg>`;

@@ -12,12 +12,13 @@ import { remember } from '../diplomacy/relations.js';
 import { chronicle, notify } from '../events/history.js';
 import { charLevel } from '../dynasty/characters.js';
 
+import { recruitPool, isNobleUnit, nobles, STRATA } from '../economy/strata.js';
 export const BARBARIAN = -1;
 export const MAX_REPORTS = 200;
 
 // ---------------- recruitment
 export function canRecruit(state, k, p, type, count) {
-  const d = UNITS[type]; if (!d) return { ok: false, reason: 'Unknown unit.' };
+  const d = UNITS[type]; if (!d || d.noRecruit) return { ok: false, reason: 'This unit cannot be recruited.' };
   count = Math.floor(count);
   const cost = scaleRes(d.cost, count * Math.max(0.5, 1 + (k.mods.recruitCost || 0)));
   const r = (reason) => ({ ok: false, reason, cost });
@@ -30,7 +31,8 @@ export function canRecruit(state, k, p, type, count) {
   const inQueue = p.recruitQueue.filter((q) => UNITS[q.type].cls === d.cls).reduce((s, q) => s + q.count, 0);
   if (inQueue + count > capacity) return r(`${BUILDINGS[bld].name} can train ${capacity} at once (${capacity - inQueue} free).`);
   const popNeed = count * d.pop;
-  if (p.pop - popNeed < 800) return r(`Not enough population (needs ${popNeed}, must keep 800 villagers).`);
+  const pool = recruitPool(p, type);
+  if (popNeed > pool) return r(isNobleUnit(type) ? `Recruited only from the nobility: ${pool} nobles available here (needs ${popNeed}).` : `Not enough peasants (needs ${popNeed}, ${pool} available after keeping ${STRATA.keepPeasants} villagers).`);
   if (k.res.gold < 0) return r('The treasury is in debt: recruitment is suspended.');
   if (p.happiness < 10 && p.unrest > 50) return r('The province is in open rebellion.');
   if (!hasRes(k.res, cost)) return r('Not enough resources.');
@@ -44,14 +46,14 @@ export function trainDays(state, k, p, type) {
 export function recruit(state, k, p, type, count, dest = 'army') {
   const c = canRecruit(state, k, p, type, count); if (!c.ok) return c;
   payRes(k.res, c.cost);
-  p.pop -= c.popNeed;
+  p.pop -= c.popNeed; if (isNobleUnit(type)) p.nobles = nobles(p) - c.popNeed;
   p.happiness = Math.max(0, p.happiness - Math.min(5, c.popNeed / Math.max(1, p.pop) * 100 * 0.3));
   p.recruitQueue.push({ type, count: Math.floor(count), left: c.days, days: c.days, dest, cost: c.cost, pop: c.popNeed });
   return c;
 }
 export function cancelRecruit(state, k, p, i) {
   const q = p.recruitQueue[i]; if (!q) return { ok: false };
-  addRes(k.res, q.cost, 0.75); p.pop += q.pop; p.recruitQueue.splice(i, 1); return { ok: true };
+  addRes(k.res, q.cost, 0.75); p.pop += q.pop; if (isNobleUnit(q.type)) p.nobles = nobles(p) + q.pop; p.recruitQueue.splice(i, 1); return { ok: true };
 }
 export function recruitmentTick(state, k) {
   for (const pid of k.provinces) {
@@ -104,7 +106,7 @@ export function splitArmy(state, a, units, name) {
   return { ok: true, army: b };
 }
 export function disband(state, a, toPop = true) {
-  if (toPop) { const p = state.provinces[a.loc]; if (p.owner === a.owner) for (const t in a.units) p.pop += a.units[t] * UNITS[t].pop * 0.9; }
+  if (toPop) { const p = state.provinces[a.loc]; if (p.owner === a.owner) for (const t in a.units) { const back = a.units[t] * UNITS[t].pop * 0.9; p.pop += back; if (isNobleUnit(t)) p.nobles = nobles(p) + back; } }
   releaseGeneral(state, a);
   delete state.armies[a.id];
 }
@@ -321,6 +323,11 @@ export function battle(state, p, att, def, rng, opts = {}) {
   for (const a of def) a.morale = Math.max(10, res.defender.morale * 0.8 + 10);
   // losers retreat to the nearest friendly province
   for (const l of losers) if (state.armies[l.id] && unitCount(l.units) > 0) retreat(state, l);
+  // a general slain in battle (the army broke because of it)
+  if (res.generalSlain) {
+    const side = res.generalSlain === 'attacker' ? att : def; const gc = bestGeneral(state, side);
+    if (gc?.alive) { killInBattle(state, gc, p); for (const a of side) if (a.general === gc.id) a.general = null; }
+  }
   // generals: experience and peril
   for (const g of [...att, ...def]) if (g.general != null) {
     const c = state.chars[g.general]; if (!c?.alive) continue;

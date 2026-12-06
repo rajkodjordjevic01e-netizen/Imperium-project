@@ -2,6 +2,7 @@
 import { h, confirmDialog, promptDialog } from './dom.js';
 import { icon, portrait, UNIT_GLYPH } from './icons.js';
 import { unitThumb } from './unitcard.js';
+import { nobles, peasants, recruitPool, isNobleUnit, courtLevels } from '../economy/strata.js';
 import { kchip, costList, bar, tabs, kv, unitsLine, withRng, nice } from './common.js';
 import { fmtNum, fmtDate } from '../core/util.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
@@ -67,6 +68,7 @@ function provinceOverview(app, p) {
   const housing = k ? housingOf(s, p, k) : null;
   el.append(kv(
     'Population', h('span', null, fmtNum(p.pop), housing ? h('span', { class: 'muted' }, ` / ${fmtNum(housing)} housing`) : null),
+    'Nobility · Peasants', h('span', { tip: 'Nobles pay twice the tax of a peasant but are few and have fewer children. Swordsmen, Pikemen and Knights can only be raised from the nobility. Palace, Fortress, University and War Academy levels here add +0.2% noble growth per day each (max 10% of the population).' }, `${fmtNum(nobles(p))} · ${fmtNum(peasants(p))}${courtLevels(p) ? ` (+${(courtLevels(p) * 0.2).toFixed(1)}%/day)` : ''}`),
     'Happiness', k ? h('div', { tip: () => happyTip(s, p, k) }, h('span', { class: p.happiness < 25 ? 'bad' : p.happiness > 60 ? 'good' : '' }, Math.round(p.happiness)), bar(p.happiness, 100, p.happiness < 25 ? 'red' : 'green')) : '—',
     'Unrest', k ? h('div', null, h('span', { class: p.unrest > 50 ? 'bad' : '' }, Math.round(p.unrest)), bar(p.unrest, 100, 'red')) : '—',
     'Faith', h('span', { style: { color: RELIGIONS[p.religion]?.color } }, RELIGIONS[p.religion]?.name || '—'),
@@ -154,7 +156,7 @@ function recruitTab(app, p) {
   }
   el.append(h('div', { class: 'sep' }));
   for (const u of UNIT_IDS) {
-    const d = UNITS[u]; const n = recruitAmount[u] ?? 100;
+    const d = UNITS[u]; if (d.noRecruit) continue; const n = recruitAmount[u] ?? 100;
     const c = canRecruit(s, me, p, u, n);
     const locked = !c.ok && /Requires/.test(c.reason);
     const inp = h('input', { type: 'number', value: n, min: 1, step: 10, style: { width: '64px' }, oninput: () => { recruitAmount[u] = Math.max(1, +inp.value | 0); } });
@@ -162,7 +164,8 @@ function recruitTab(app, p) {
     el.append(h('div', { class: 'card tight', style: { opacity: locked ? 0.55 : 1 } },
       h('div', { class: 'row', style: { alignItems: 'flex-start' } }, unitThumb(u, me.flag),
         h('div', { class: 'grow' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, d.name), h('span', { class: 'small muted' }, `${d.att}/${d.def}/${d.hp} · ${c.days || '?'}d`)),
-          h('div', { class: 'small' }, 'per unit: ', costList(d.cost, null)))),
+          h('div', { class: 'small' }, 'per unit: ', costList(d.cost, null)),
+          h('div', { class: 'small muted' }, isNobleUnit(u) ? `From the nobility: ${fmtNum(recruitPool(p, u))} available` : `From the peasantry: ${fmtNum(recruitPool(p, u))} available`))),
       locked ? h('div', { class: 'small bad' }, c.reason) : h('div', { class: 'row', style: { marginTop: '3px' } }, inp,
         h('button', { class: 'btn small primary', disabled: !c.ok, tip: c.ok ? 'Total: ' + Object.entries(c.cost).map(([r, v]) => `${fmtNum(v)} ${r}`).join(', ') : c.reason, onclick: () => go('army') }, 'To army'),
         h('button', { class: 'btn small', disabled: !c.ok, tip: c.ok ? 'Troops join the province garrison.' : c.reason, onclick: () => go('garrison') }, 'To garrison')),

@@ -13,6 +13,7 @@ export const MIGRATIONS = {
 export function migrate1to2(s) {
   const taken = new Set();
   for (const k of s.kingdoms) { if (!k.flag) k.flag = generateFlag(s.seed, k.id, taken); else taken.add(flagKey(k.flag)); }
+  for (const p of s.provinces) if (p.nobles == null) p.nobles = Math.round(p.pop * 0.03); // population strata
 }
 export function serialize(state) {
   const { diffParams, _cache, _ncache, ...rest } = state; // derived caches, not saved

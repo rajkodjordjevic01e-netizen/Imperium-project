@@ -5,7 +5,7 @@ import { unitArt } from './unitart.js';
 import { costList } from './common.js';
 import { fmtNum } from '../core/util.js';
 
-const MAX = {}; for (const k of ['att', 'def', 'hp', 'speed']) MAX[k] = Math.max(...UNIT_IDS.map((u) => UNITS[u][k]));
+const MAX = {}; for (const k of ['att', 'def', 'hp', 'speed', 'morale', 'bspeed']) MAX[k] = Math.max(...UNIT_IDS.map((u) => UNITS[u][k]));
 const CLS = { infantry: 'Infantry', ranged: 'Ranged', cavalry: 'Cavalry', siege: 'Siege' };
 const statBar = (label, v, max, cls) => h('div', { class: 'ustat' }, h('span', null, label), h('span', { class: 'ubar' }, h('i', { class: cls, style: { width: Math.max(4, Math.round(v / max * 100)) + '%' } })), h('b', null, v));
 
@@ -16,15 +16,16 @@ export function unitCard(id, opts = {}) {
   return h('div', { class: 'ucard cls-' + d.cls + (opts.locked ? ' locked' : '') + (d.tier >= 4 ? ' gunpowder' : '') },
     h('div', { class: 'uart', html: unitArt(id, opts.flag, 200, 137) }, opts.count != null ? h('span', { class: 'ucount' }, fmtNum(opts.count)) : null),
     h('div', { class: 'uhead' }, h('b', null, d.name), h('span', { class: 'pill' }, CLS[d.cls]), h('span', { class: 'utier', tip: `Tier ${d.tier}` }, tierStars)),
-    h('div', { class: 'ustats' }, statBar('Attack', d.att, MAX.att, 'red'), statBar('Defence', d.def, MAX.def, 'blue'), statBar('Health', d.hp, MAX.hp, 'green'), statBar('Speed', d.speed, MAX.speed, 'gold')),
+    h('div', { class: 'ustats' }, statBar('Attack', d.att, MAX.att, 'red'), statBar('Defence', d.def, MAX.def, 'blue'), statBar('Health', d.hp, MAX.hp, 'green'), statBar('Morale', d.morale, 100, 'purple'), statBar('March', d.speed, MAX.speed, 'gold'), statBar('Battle spd', d.bspeed, MAX.bspeed, 'gold')),
     h('div', { class: 'small utags' },
+      d.stratum === 'noble' ? h('span', { class: 'pill', style: { background: '#6a4a8a' }, tip: 'Raised only from the nobility' }, 'nobility') : null,
       d.volleys ? h('span', { class: 'pill' }, `${d.volleys} volleys`) : null,
       d.pierce ? h('span', { class: 'pill', tip: 'Ignores part of the target\'s armour' }, `pierces ${Math.round(d.pierce * 100)}% armour`) : null,
       d.wallDmg ? h('span', { class: 'pill' }, `walls ${d.wallDmg}`) : null,
       d.bonus ? Object.entries(d.bonus).map(([c, v]) => h('span', { class: 'pill good' }, `×${v} vs ${c}`)) : null),
     h('div', { class: 'small udesc' }, d.desc),
-    h('div', { class: 'small' }, 'Cost each: ', costList(d.cost, opts.have)),
-    h('div', { class: 'small muted' }, `Upkeep per 100/day: ${(d.upkeep.gold * 100).toFixed(1)} gold, ${(d.upkeep.food * 100).toFixed(1)} food · trains in ${d.days} days`),
+    d.noRecruit ? h('div', { class: 'small muted' }, 'Accompanies every army led by a general. Not recruited.') : h('div', { class: 'small' }, 'Cost each: ', costList(d.cost, opts.have)),
+    d.noRecruit ? null : h('div', { class: 'small muted' }, `Upkeep per 100/day: ${(d.upkeep.gold * 100).toFixed(1)} gold, ${(d.upkeep.food * 100).toFixed(1)} food · trains in ${d.days} days`),
     opts.locked ? h('div', { class: 'small bad' }, opts.locked) : null,
     opts.extra || null);
 }

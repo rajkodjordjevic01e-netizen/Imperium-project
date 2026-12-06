@@ -181,3 +181,5 @@ table.tbl tr.me td { background: #d4a94a18; }
 .udesc { font-style: italic; color: #cdbf9f; }
 .uthumb { display: inline-block; line-height: 0; border-radius: 3px; overflow: hidden; border: 1px solid #1a140e; flex: none; cursor: help; }
 .tooltip .ucard { margin: -4px; }
+.ubar i.purple { background: #9a6ac8; }
+.ustat { grid-template-columns: 62px 1fr 30px; }

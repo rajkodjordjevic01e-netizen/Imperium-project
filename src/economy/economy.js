@@ -168,18 +168,23 @@ export function populationTick(state, p, k, rng) {
   const housing = e.housing;
   const crowd = peasants(p) / Math.max(1, housing); // housing is the peasant ceiling; nobles have their own (strata.js)
   const famine = p.famine || 0;
-  const happyF = p.happiness >= 60 ? 1.1 : p.happiness >= 40 ? 1 : 0.8;
-  const births = p.pop * (ECON.birthRate / DAYS_PER_YEAR) * (1 + (m.popGrowth || 0)) * happyF * (1 - famine * 0.8) * (crowd > 1 ? 0.3 : 1);
+  // 1.1 growth model (approved): logistic near the housing cap; healthy growth needs food and contentment
+  const room = crowd <= 0.5 ? 1 : Math.pow(clamp((1 - crowd) / 0.5, 0, 1), 1.5); // full speed at half full, a trickle at 90%
+  const health = famine > 0 ? 0 : clamp((p.happiness - 35) / 35, -0.5, 1.15);     // content people raise families
+  const births = p.pop * (ECON.birthRate / DAYS_PER_YEAR) * (1 + (m.popGrowth || 0)) * (1 - famine * 0.8) * (crowd > 1 ? 0.3 : 1);
   const deaths = p.pop * (ECON.deathRate / DAYS_PER_YEAR) * (1 + (m.mortality || 0)) * (1 + famine * 2) * (p.plague ? 3 : 1);
-  let delta = births - deaths;
+  let natural = births - deaths;
+  natural = natural > 0 ? natural * room * Math.max(0, health) : natural;
+  let delta = natural;
   if (crowd > 1) delta -= (p.pop - housing) * 0.01; // homeless leave or perish
-  else if (p.happiness > 70 && crowd < 0.9) delta += Math.min(housing - p.pop, 3 + p.pop * 0.00004); // settlers drawn by prosperity
+  else if (p.happiness > 70 && crowd < 0.9) delta += Math.min(housing - p.pop, 3 + p.pop * 0.00004) * room; // settlers drawn by prosperity
   if (p.happiness < 40) delta -= p.pop * ECON.emigrationRate / 30 * (40 - p.happiness) / 40;
+  if (crowd > 0.95 && !p.plague && rng && rng.chance(0.0003)) p.plague = state.day + 60; // crowding breeds disease
   if (p.pop > 0) { // strata: nobles and peasants grow separately; p.pop stays their sum
-    const n0 = nobles(p), pe0 = p.pop - n0, other = delta - (births - deaths);
+    const n0 = nobles(p), pe0 = p.pop - n0, other = delta - natural;
     const bonus = nobleTick(p, births / p.pop, deaths / p.pop, other, isCapital(state, p));
-    let pd = (births - deaths) * pe0 / p.pop + other * (1 - 0.5 * n0 / p.pop);
-    if (crowd < 1) pd += bonus * (1 - famine); // farms and houses: extra peasant growth while there is housing
+    let pd = natural * pe0 / p.pop + other * (1 - 0.5 * n0 / p.pop);
+    if (crowd < 1 && health > 0) pd += bonus * room; // farms and houses: extra growth on top of a healthy base
     delta = pd + (p.nobles - n0);
   }
   p.pop = Math.max(50, p.pop + delta);
@@ -212,7 +217,7 @@ export function happinessBreakdown(state, p, k) {
   add(p.religion === k.religion ? 'State faith' : 'Foreign faith', p.religion === k.religion ? 4 : -10 + lvl(p, 'temple'));
   add('Unemployment', -clamp(e.unemployed / Math.max(1, e.labor), 0, 1) * 35);
   add('Famine', -(p.famine || 0) * 40);
-  add('Overcrowding', -clamp(p.pop / Math.max(1, e.housing) - 1, 0, 1) * 30);
+  add('Overcrowding', -clamp((p.pop / Math.max(1, e.housing) - 0.95) / 0.05, 0, 1) * 6 - clamp(p.pop / Math.max(1, e.housing) - 1, 0, 1) * 30);
   add('War exhaustion', -k.warExhaustion * 0.25);
   add('Overextension', -overextension(state, k) * ECON.overextensionHappy * (1 + (m.overextension || 0)));
   add('Occupied', p.controller !== p.owner ? -25 : 0);

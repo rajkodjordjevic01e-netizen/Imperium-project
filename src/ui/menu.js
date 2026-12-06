@@ -2,7 +2,7 @@
 import { h, toast, confirmDialog } from './dom.js';
 import { generateGeography, WORLD_SIZES, TERRAIN_BY_ID } from '../world/generator.js';
 import { createGame, DEFAULT_SETTINGS } from '../sim/newgame.js';
-import { DIFFICULTY, PRESETS, PERSONALITIES } from '../data/politics.js';
+import { DIFFICULTY, PRESETS, PERSONALITIES, RELIGIONS } from '../data/politics.js';
 import { VICTORIES } from '../sim/victory.js';
 import { listSlots, loadSlot, deleteSlot, importFile } from './storage.js';
 import { TCOL, drawRivers } from './map.js';
@@ -106,6 +106,9 @@ function showSetup(app) {
   };
   const seedIn = h('input', { value: st.seed, oninput: () => { st.seed = seedIn.value || 'imperium'; refreshPreview(); } });
   const nameIn = h('input', { placeholder: '(generated)', oninput: () => { st.playerName = nameIn.value.trim() || null; } });
+  const rulerIn = h('input', { placeholder: '(generated)', oninput: () => { st.rulerName = rulerIn.value.trim() || null; } });
+  const dynIn = h('input', { placeholder: '(generated)', oninput: () => { st.dynastyName = dynIn.value.trim() || null; } });
+  const relSel = h('select', { onchange: () => { st.playerReligion = relSel.value || null; } }, h('option', { value: '' }, 'Faith of your homeland'), Object.entries(RELIGIONS).map(([id, r]) => h('option', { value: id }, r.name)));
   const diffBox = h('div', { class: 'card small' });
   const showDiff = () => { const d = DIFFICULTY[st.difficulty]; diffBox.innerHTML = ''; diffBox.append(h('b', null, d.name + ': '), d.desc, h('div', { class: 'muted', style: { marginTop: '4px' } }, `AI re-plans every ${d.evalInterval} days · threat accuracy ${Math.round(d.threatAccuracy * 100)}% · ally coordination ${Math.round(d.coordination * 100)}% · economic efficiency ${Math.round(d.econEfficiency * 100)}% · decision noise ±${Math.round(d.noise * 100)}% · aggression ×${d.aggressionMult}. Resource bonus: none. The AI never sees hidden information or gets free resources.`)); };
   showDiff();
@@ -123,6 +126,8 @@ function showSetup(app) {
       h('div', null,
         field('World seed', h('div', { class: 'row' }, seedIn, h('button', { class: 'btn small', onclick: () => { st.seed = 'realm-' + Math.floor(Math.random() * 1e6); seedIn.value = st.seed; refreshPreview(); } }, 'Random'))),
         field('Your realm\'s name', nameIn),
+        field('Your ruler and dynasty', h('div', { class: 'row' }, rulerIn, dynIn), 'First name of your ruler, and the name of your house.'),
+        field('State religion', relSel, 'Your starting provinces follow the state faith.'),
         field('World size', choice('size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['extreme', 'Extreme', 'Twice the area of Large: about 1,000 provinces. Slower on older computers.']], refreshPreview)),
         field('World type', h('div', null, choice('preset', Object.entries(PRESETS).map(([id, p]) => [id, p.name, p.desc]), () => { showPreset(); refreshPreview(); }), presetBox)),
         field('AI kingdoms', range('numAI', 10, 80, 1, (v) => `${v} rivals`), 'The specification target is 30–50; more kingdoms are slower. Up to 80 suits the Extreme world.'),

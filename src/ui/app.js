@@ -9,6 +9,7 @@ import { renderSide } from './side.js';
 import { SCREENS } from './screens/index.js';
 import { showMainMenu } from './menu.js';
 import { pendingDialog } from './decisions.js';
+import { battlePrompt } from './battleview.js';
 import { orderMove } from '../military/armies.js';
 import { TAX_LEVELS } from '../data/politics.js';
 import { flagEl } from './common.js';
@@ -17,7 +18,7 @@ export const SPEEDS = [0, 1, 3, 8, 20]; // days per second
 
 export class App {
   constructor(root) {
-    this.root = root; this.prefs = { autosaveMonths: 6, pauseOnEvents: true, pauseOnWar: true, edgeLabels: true, ...loadPrefs() };
+    this.root = root; this.prefs = { autosaveMonths: 6, pauseOnEvents: true, pauseOnWar: true, edgeLabels: true, askBattles: true, ...loadPrefs() };
     this.state = null; this.speed = 0; this.lastSpeed = 2; this.screen = null; this.screenArg = null;
     this.selectedProvince = null; this.selectedKingdom = null; this.selectedArmy = null; this.sideTab = {};
     this.lastNote = 0; this.acc = 0; this.lastFrame = 0; this.lastUi = 0; this.dialogOpen = false;
@@ -30,6 +31,7 @@ export class App {
   // ------------------------------------------------------------- game shell
   start(state) {
     this.state = state; this.speed = 0; this.screen = null; this.selectedArmy = null;
+    state.manualBattles = state.playerId != null && this.prefs.askBattles !== false; // 1.1 battle prompt
     this.selectedProvince = state.playerId != null ? state.kingdoms[state.playerId].capital : null;
     this.selectedKingdom = state.playerId;
     this.lastNote = state.notes.length ? state.notes[state.notes.length - 1].id : 0;
@@ -40,6 +42,7 @@ export class App {
     this.running = true; this.lastFrame = performance.now();
     requestAnimationFrame((t) => this.frame(t));
     if (state.day === 0 && state.playerId != null) this.openScreen('help');
+    if (state.pendingBattle) setTimeout(() => this.showBattlePrompt(), 300);
   }
   stop() { this.running = false; }
   buildShell() {
@@ -212,11 +215,18 @@ export class App {
       for (const n of fresh.slice(-4)) toast(n.text, n.kind, () => n.data?.pid != null && this.focusProvince(n.data.pid));
       if (this.prefs.pauseOnWar && fresh.some((n) => n.type === 'war' && n.kind === 'major')) { this.setSpeed(0); }
     }
+    // 1.1: a battle involving the player -> pause and ask Auto-resolve or Manual
+    if (s.pendingBattle && !this.dialogOpen) { this.setSpeed(0); this.showBattlePrompt(); return true; }
     // pending decisions -> modal (auto-pause)
     if (s.pending.length && !this.dialogOpen && this.prefs.pauseOnEvents) { this.showPending(); return true; }
     // autosave
     if (this.prefs.autosaveMonths > 0 && s.day % (30 * this.prefs.autosaveMonths) === 0) autosave(s).then(() => toast('Autosaved.', 'info')).catch((e) => toast('Autosave failed: ' + e.message, 'warning'));
     return false;
+  }
+  showBattlePrompt() {
+    if (this.dialogOpen || !this.state.pendingBattle) return;
+    this.dialogOpen = true;
+    battlePrompt(this, () => { this.dialogOpen = false; this.map.dirty = true; this.refreshAll(); });
   }
   showPending() {
     const s = this.state; const p = s.pending[0]; if (!p) return;

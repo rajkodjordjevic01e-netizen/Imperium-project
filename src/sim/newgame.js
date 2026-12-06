@@ -86,7 +86,7 @@ export function createGame(userSettings = {}) {
     const personality = rng.pick(PERSONALITY_IDS);
     const k = {
       id: i, name: i === 0 && settings.playerName ? settings.playerName : nm.name, short: nm.short, isPlayer: i === 0 && !settings.observer,
-      alive: true, capital: cap.id, culture, religion: cap.religion, government: culture === 'steppe' ? 'tribal_confederation' : 'feudal_monarchy', govChanged: -99999,
+      alive: true, capital: cap.id, culture, religion: i === 0 && RELIGION_IDS.includes(settings.playerReligion) ? settings.playerReligion : cap.religion, government: culture === 'steppe' ? 'tribal_confederation' : 'feudal_monarchy', govChanged: -99999,
       personality, aiStrategy: null, color: `hsl(${Math.round((i * hueStep) % 360)}, ${55 + (i % 3) * 10}%, ${42 + (i % 4) * 6}%)`,
       res: { food: 1500, wood: 1200, stone: 900, iron: 500, gold: 1500 }, techs: {}, research: { civil: null, military: null }, researchQueue: [],
       taxLevel: 2, provinces: [], stability: 60, legitimacy: 70, warExhaustion: 0, prestige: 0, honor: 0, spies: 2, spyMissions: [],
@@ -149,6 +149,11 @@ export function createGame(userSettings = {}) {
   // ---- royal families, relations, initial techs
   for (const k of state.kingdoms) {
     createRoyalFamily(state, rng, k);
+    if (k.id === 0 && !settings.observer) { // 1.1: the player may name their ruler and dynasty
+      const r = state.chars[k.rulerId];
+      if (settings.rulerName) r.name = String(settings.rulerName).slice(0, 40);
+      if (settings.dynastyName) { const old = k.dynasty, nd = String(settings.dynastyName).slice(0, 40); for (const c of Object.values(state.chars)) if (c.dynasty === old && c.kingdomId === k.id) c.dynasty = nd; k.dynasty = nd; }
+    }
     k.techs = { agriculture: 1, forestry: rng.int(0, 1), mining: rng.int(0, 1), smithing: rng.int(0, 1), centralization: 1 };
     if (k.culture === 'steppe') k.techs.horsemanship = 1;
     const cap = P[k.capital];

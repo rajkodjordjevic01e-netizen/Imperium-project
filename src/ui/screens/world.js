@@ -98,11 +98,11 @@ export const settings = {
   title: 'Settings',
   render(app) {
     const s = app.state, p = app.prefs;
-    const chk = (key, label) => h('label', { class: 'row', style: { color: 'var(--text)' } }, h('input', { type: 'checkbox', checked: !!p[key], onchange: (e) => { p[key] = e.target.checked; app.savePrefs(); } }), label);
+    const chk = (key, label) => h('label', { class: 'row', style: { color: 'var(--text)' } }, h('input', { type: 'checkbox', checked: !!p[key], onchange: (e) => { p[key] = e.target.checked; app.savePrefs(); if (key === 'askBattles' && app.state) app.state.manualBattles = app.state.playerId != null && p.askBattles; } }), label);
     const auto = h('select', { onchange: (e) => { p.autosaveMonths = +e.target.value; app.savePrefs(); } }, [0, 1, 3, 6, 12].map((m) => h('option', { value: m, selected: p.autosaveMonths === m }, m ? `Every ${m} month${m > 1 ? 's' : ''}` : 'Off')));
     const me = app.me;
     return h('div', { class: 'cols' },
-      h('div', null, section('Game', h('div', { class: 'field' }, h('label', null, 'Autosave'), auto), chk('pauseOnEvents', 'Pause and show decisions when they arrive'), chk('pauseOnWar', 'Pause when war is declared'), chk('edgeLabels', 'Show province names when zoomed in')),
+      h('div', null, section('Game', h('div', { class: 'field' }, h('label', null, 'Autosave'), auto), chk('pauseOnEvents', 'Pause and show decisions when they arrive'), chk('pauseOnWar', 'Pause when war is declared'), chk('askBattles', 'Ask "Auto-resolve or Manual" before my battles'), chk('edgeLabels', 'Show province names when zoomed in')),
         me ? section('Delegation', h('label', { class: 'row', style: { color: 'var(--text)' } }, h('input', { type: 'checkbox', checked: !!me.autoManage, onchange: (e) => { me.autoManage = e.target.checked; app.refreshAll(); } }), 'Let advisors run the realm (the AI plays your kingdom; diplomatic proposals are answered automatically)')) : null,
         section('Controls', h('div', { class: 'small' }, 'Space: pause/resume · 1–4: speed · Esc: close panel · K/E/B/R/M/D/T/Y/L/H: screens · drag to pan · wheel to zoom · left-click to select · right-click to move the selected army.'))),
       h('div', null, section('This campaign', kv('Seed', s.seed, 'World', `${nice(s.settings.size)}, ${PRESETS[s.settings.preset]?.name || s.settings.preset}`, 'Realms at start', s.settings.numAI + 1, 'Difficulty', DIFFICULTY[s.settings.difficulty].name, 'AI aggression', '×' + s.settings.aggression, 'Save format version', s.version)),

@@ -316,13 +316,18 @@ function fieldBattles(state, pid, list, rng) {
     // defender is the side whose kingdom controls the province, else the one that was there first (no path)
     const bIsDef = sideB.some((x) => x.owner === p.controller) || (!sideA.some((x) => x.owner === p.controller) && sideB.some((x) => !x.path.length));
     const [att, def] = bIsDef ? [sideA, sideB] : [sideB, sideA];
-    battle(state, p, att, def, rng);
+    if (!battle(state, p, att, def, rng)) return; // waiting for the player's choice
   }
 }
 export function battle(state, p, att, def, rng, opts = {}) {
   const aK = att[0].owner, dK = def.length ? def[0].owner : (opts.defOwner ?? p.controller);
+  // 1.1: battles involving the player pause the game and ask "Auto-resolve or Manual" (browser only)
+  if (state.manualBattles && !opts.result && !opts.auto && state.playerId != null && (aK === state.playerId || dK === state.playerId || att.some((a) => a.owner === state.playerId) || def.some((a) => a.owner === state.playerId))) {
+    if (!state.pendingBattle) state.pendingBattle = { pid: p.id, att: att.map((a) => a.id), def: def.map((a) => a.id), kind: opts.fort ? 'siege' : 'field', defOwner: opts.defOwner ?? null, day: state.day };
+    return null;
+  }
   const au = sumUnits(att), du = opts.garrison ? { ...sumUnits(def), ...addUnits(sumUnits(def), opts.garrison) } : sumUnits(def);
-  const res = resolveBattle(
+  const res = opts.result || resolveBattle(
     { units: au, mods: sideMods(state, aK), formation: att[0].formation, general: bestGeneral(state, att), morale: avgMorale(att) },
     { units: du, mods: dK != null && dK >= 0 ? state.kingdoms[dK].mods : sideMods(state, BARBARIAN), formation: def[0]?.formation || 'balanced', general: bestGeneral(state, def), morale: def.length ? avgMorale(def) : 100 },
     { terrain: p.terrain, river: p.river, pass: p.pass, fort: opts.fort, assault: !!opts.fort }, rng);
@@ -364,6 +369,7 @@ export function battle(state, p, att, def, rng, opts = {}) {
   }
   if (aK >= 0) state.kingdoms[aK][res.winner === 'attacker' ? 'battlesWon' : 'battlesLost']++;
   if (dK != null && dK >= 0) state.kingdoms[dK][res.winner === 'defender' ? 'battlesWon' : 'battlesLost']++;
+  res.reportId = rep.id;
   return res;
 }
 const addUnits = (a, b) => { const o = { ...a }; for (const t in b) o[t] = (o[t] || 0) + b[t]; return o; };
@@ -473,6 +479,7 @@ function sieges(state, rng) {
     if ((breached && ratio > 1.2) || ratio > 6 || (days > 30 && ratio > 3) || gs === 0) {
       const fl = lvl(p, 'fortress');
       const res = battle(state, p, armies, [], rng, { garrison: p.garrison, fort: { level: fl, wallHp: p.wallHp, wallMax: s.wallMax, towers: s.towers, defBonus: fortressStats(fl).defBonus }, defOwner: p.controller ?? null });
+      if (!res) continue; // waiting for the player's choice
       // defending field armies of the owner in the province also fight (handled by fieldBattles earlier)
       if (res.winner === 'attacker' || garrisonSize(p) === 0) { capture(state, armies.find((a) => state.armies[a.id]) || armies[0], p, rng); }
     }
@@ -533,3 +540,36 @@ export function pillage(state, a, p, rng) {
   a.task = null;
 }
 export { strength, unitCount };
+
+// ---------------- 1.1 player battle choice (Auto-resolve or Manual)
+/** Everything the battle prompt and the tactical view need about the pending battle. */
+export function pendingBattleInfo(state) {
+  const pb = state.pendingBattle; if (!pb) return null;
+  const p = state.provinces[pb.pid];
+  const att = pb.att.map((id) => state.armies[id]).filter(Boolean), def = pb.def.map((id) => state.armies[id]).filter(Boolean);
+  if (!att.length) return null;
+  const aK = att[0].owner, dK = def.length ? def[0].owner : (pb.defOwner ?? p.controller);
+  const siege = pb.kind === 'siege';
+  const fl = lvl(p, 'fortress'), fs = fortressStats(fl);
+  const defUnits = siege ? addUnits(sumUnits(def), p.garrison) : sumUnits(def);
+  const sideOf = (kid, list) => ({ kid, units: list, mods: sideMods(state, kid), general: bestGeneral(state, kid === aK ? att : def), formation: (kid === aK ? att : def)[0]?.formation || 'balanced' });
+  return {
+    p, att, def, aK, dK, siege, fortLevel: fl, wallRatio: siege && p.siege ? clamp(p.wallHp / Math.max(1, p.siege.wallMax || fs.wallHp), 0, 1) : 1,
+    attacker: { ...sideOf(aK, sumUnits(att)), morale: avgMorale(att) }, defender: { ...sideOf(dK, defUnits), morale: def.length ? avgMorale(def) : 100 },
+    playerSide: aK === state.playerId || att.some((a) => a.owner === state.playerId) ? 0 : 1,
+  };
+}
+/** Resolve the pending battle: result = null for auto-resolve, or a tactical battle result (battle/tactical.js toResult). */
+export function resolvePendingBattle(state, rng, result = null) {
+  const info = pendingBattleInfo(state); const pb = state.pendingBattle; state.pendingBattle = null;
+  if (!info) return null;
+  const { p, att, def } = info;
+  if (info.siege) {
+    const fl = lvl(p, 'fortress'), s = p.siege || { wallMax: fortressStats(fl).wallHp, towers: fortressStats(fl).towers };
+    if (result?.wallDamage && result.wallTotal) p.wallHp = Math.max(0, p.wallHp - (s.wallMax || 0) * result.wallDamage / result.wallTotal);
+    const res = battle(state, p, att, [], rng, { garrison: p.garrison, fort: { level: fl, wallHp: p.wallHp, wallMax: s.wallMax, towers: s.towers, defBonus: fortressStats(fl).defBonus }, defOwner: pb.defOwner, auto: true, result });
+    if (res && (res.winner === 'attacker' || garrisonSize(p) === 0)) capture(state, att.find((a) => state.armies[a.id]) || att[0], p, rng);
+    return res;
+  }
+  return battle(state, p, att, def, rng, { auto: true, result });
+}

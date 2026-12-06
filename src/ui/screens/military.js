@@ -84,8 +84,9 @@ export const report = {
       const svg = h('svg:svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', style: { maxWidth: W + 'px' } });
       const path = (key, col) => h('svg:path', { d: r.roundLog.map((l, i) => `${i ? 'L' : 'M'}${(i / Math.max(1, n - 1) * (W - 10) + 5).toFixed(1)},${(H - 5 - l[key] / 100 * (H - 10)).toFixed(1)}`).join(''), fill: 'none', stroke: col, 'stroke-width': 2 });
       svg.append(path('a', '#e2a35a'), path('d', '#6aa0d8'));
-      root.append(section('Morale by round (orange: attacker, blue: defender)', svg));
+      root.append(section(r.manual ? 'Average morale every 15 seconds (orange: attacker, blue: defender)' : 'Morale by round (orange: attacker, blue: defender)', svg));
     }
+    if (r.manual) root.append(section(`Fought by your command · ${Math.floor((r.duration || 0) / 60)} min ${(r.duration || 0) % 60} s${r.generalSlain ? ` · the ${r.generalSlain} general fell` : ''}`, h('div', { class: 'small' }, (r.events || []).map((e) => h('div', null, e)))));
     if (r.recovered && Object.keys(r.recovered).length) root.append(h('div', { class: 'small good' }, 'Field surgeons saved: ' + unitsLine(r.recovered)));
     root.append(h('button', { class: 'btn', onclick: () => app.openScreen('battles') }, '← All reports'), ' ', h('button', { class: 'btn', onclick: () => { app.closeScreen(); app.focusProvince(r.pid); } }, 'Show on map'));
     return root;

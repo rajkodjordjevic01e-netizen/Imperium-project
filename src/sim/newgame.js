@@ -127,8 +127,8 @@ export function createGame(userSettings = {}) {
   let barbs = 0;
   const minHopsToCapital = (p) => { let m = 99; for (const c of capSet) m = Math.min(m, hop(p.id, c, 4)); return m; };
   for (const p of unowned) {
-    if (barbs < nBarb && ['mountains', 'hills', 'forest', 'steppe'].includes(p.terrain) && minHopsToCapital(p) >= 3) {
-      const kind = p.terrain === 'steppe' ? 'horde' : rng.pick(['raiders', 'tribe', 'raiders', 'slavers']);
+    if (barbs < nBarb && ['mountains', 'hills', 'forest', 'steppe', 'tundra', 'taiga', 'desert'].includes(p.terrain) && minHopsToCapital(p) >= 3) {
+      const kind = p.terrain === 'steppe' || p.terrain === 'desert' ? 'horde' : rng.pick(['raiders', 'tribe', 'raiders', 'slavers']);
       p.type = 'barbarian'; p.camp = { kind, name: barbarianName(rng, kind), level: rng.int(1, 4), army: null, threat: rng.int(0, 40), raidCooldown: rng.int(60, 240), loot: { gold: 0 } };
       p.pop = Math.round(p.pop * 0.6); barbs++;
       p.camp.units = campUnits(p.camp, rng, preset.startArmyMult || 1);

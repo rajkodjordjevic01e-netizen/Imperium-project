@@ -13,7 +13,7 @@ import { kingdomName } from '../world/names.js';
 import { PERSONALITY_IDS } from '../data/politics.js';
 import { generateFlag, flagKey } from '../data/flags.js';
 
-export const MAX_KINGDOMS = 90;
+export const MAX_KINGDOMS = 120;
 
 export function newKingdom(state, rng, { culture, religion, provinces, ruler, name, personality, parent }) {
   const id = state.kingdoms.length;

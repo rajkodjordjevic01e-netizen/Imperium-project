@@ -5,7 +5,7 @@ import { createGame, DEFAULT_SETTINGS } from '../sim/newgame.js';
 import { DIFFICULTY, PRESETS, PERSONALITIES } from '../data/politics.js';
 import { VICTORIES } from '../sim/victory.js';
 import { listSlots, loadSlot, deleteSlot, importFile } from './storage.js';
-import { TCOL } from './map.js';
+import { TCOL, drawRivers } from './map.js';
 import { fmtDate } from '../core/util.js';
 import { FLAG_COLORS, DIVISIONS, SYMBOLS, SYMBOL_IDS, flagSVG, generateFlag } from '../data/flags.js';
 
@@ -37,10 +37,11 @@ export function drawGeo(cv, map, opts = {}) {
   for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x; const t = TERRAIN_BY_ID[terr[i]]; let c = TCOL[t] || [0, 0, 0];
     if (opts.borders !== false && t !== 'ocean' && t !== 'lake' && x + 1 < w && y + 1 < H && (owner[i] !== owner[i + 1] || owner[i] !== owner[i + w])) c = c.map((v) => v * 0.72);
-    if (map.river?.[i] && t !== 'ocean') c = [70, 120, 160];
+    if (!map.rivers && map.river?.[i] && t !== 'ocean') c = [70, 120, 160];
     d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255;
   }
   g.putImageData(img, 0, 0);
+  if (map.rivers) drawRivers(g, map.rivers, 1, 'rgba(60,112,158,.95)', 2.2);
 }
 
 export function showMainMenu(app) {
@@ -122,9 +123,9 @@ function showSetup(app) {
       h('div', null,
         field('World seed', h('div', { class: 'row' }, seedIn, h('button', { class: 'btn small', onclick: () => { st.seed = 'realm-' + Math.floor(Math.random() * 1e6); seedIn.value = st.seed; refreshPreview(); } }, 'Random'))),
         field('Your realm\'s name', nameIn),
-        field('World size', choice('size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']], refreshPreview)),
+        field('World size', choice('size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['extreme', 'Extreme', 'Twice the area of Large: about 1,000 provinces. Slower on older computers.']], refreshPreview)),
         field('World type', h('div', null, choice('preset', Object.entries(PRESETS).map(([id, p]) => [id, p.name, p.desc]), () => { showPreset(); refreshPreview(); }), presetBox)),
-        field('AI kingdoms', range('numAI', 10, 60, 1, (v) => `${v} rivals`), 'The specification target is 30–50; more kingdoms are slower.'),
+        field('AI kingdoms', range('numAI', 10, 80, 1, (v) => `${v} rivals`), 'The specification target is 30–50; more kingdoms are slower. Up to 80 suits the Extreme world.'),
         field('AI aggression', range('aggression', 0.3, 2, 0.1, (v) => `×${v.toFixed(1)}`)),
       ),
       h('div', null,

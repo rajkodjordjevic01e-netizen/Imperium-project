@@ -17,7 +17,22 @@ export const MAP_MODES = {
   political: 'Political', terrain: 'Terrain', economic: 'Economy', resource: 'Resources', military: 'Military',
   diplomatic: 'Diplomacy', religion: 'Religion', population: 'Population', unrest: 'Unrest',
 };
-export const TCOL = { ocean: [44, 82, 108], lake: [62, 112, 140], plains: [176, 170, 104], fertile: [134, 168, 86], forest: [72, 112, 58], hills: [158, 136, 92], mountains: [132, 124, 114], steppe: [196, 178, 120] };
+export const TCOL = { ocean: [44, 82, 108], lake: [62, 112, 140], plains: [176, 170, 104], fertile: [134, 168, 86], forest: [72, 112, 58], hills: [158, 136, 92], mountains: [132, 124, 114], steppe: [196, 178, 120], tundra: [184, 188, 172], taiga: [66, 98, 80], desert: [222, 196, 138] };
+/** Smooth river polylines (generated in world/generator.js) drawn as tapered curves. scale = pixels per map cell. */
+export function drawRivers(g, rivers, scale, color = 'rgba(64,118,165,.95)', widthMul = 1) {
+  g.strokeStyle = color; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const r of rivers || []) {
+    if (r.length < 2) continue;
+    // quadratic curves through segment midpoints; width grows downstream
+    for (let k = 0; k < r.length - 1; k++) {
+      const [x0, y0] = k ? [(r[k - 1][0] + r[k][0]) / 2, (r[k - 1][1] + r[k][1]) / 2] : r[0];
+      const [cx, cy, wd] = r[k];
+      const [x1, y1] = k < r.length - 2 ? [(r[k][0] + r[k + 1][0]) / 2, (r[k][1] + r[k + 1][1]) / 2] : r[k + 1];
+      g.lineWidth = Math.max(0.6, wd * widthMul * scale / 6);
+      g.beginPath(); g.moveTo(x0 * scale, y0 * scale); g.quadraticCurveTo(cx * scale, cy * scale, x1 * scale, y1 * scale); g.stroke();
+    }
+  }
+}
 
 function parseColor(c) {
   if (c.startsWith('#')) { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -100,17 +115,27 @@ export class MapView {
         g.fillStyle = 'rgba(240,240,240,.8)'; g.beginPath(); g.moveTo(cx - 1.6, cy - 2.3); g.lineTo(cx, cy - 5); g.lineTo(cx + 1.6, cy - 2.3); g.fill();
       } else if (t === 'hills' && (x * 5 + y * 11) % 4 === 0) {
         g.strokeStyle = 'rgba(90,70,40,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy + 2, 3.5, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+      } else if (t === 'taiga' && (x * 3 + y * 7) % 2 === 0) {
+        g.fillStyle = 'rgba(24,48,36,.8)'; g.beginPath(); g.moveTo(cx - 2, cy + 2.5); g.lineTo(cx, cy - 4.5); g.lineTo(cx + 2, cy + 2.5); g.fill();
+        if (y < h * 0.25) { g.fillStyle = 'rgba(245,248,250,.7)'; g.fillRect(cx - 0.8, cy - 4, 1.6, 1.6); }
+      } else if (t === 'tundra' && (x * 5 + y * 3) % 5 === 0) {
+        g.fillStyle = 'rgba(250,252,255,.55)'; g.beginPath(); g.arc(cx + rnd() * 2 - 1, cy, 1.4, 0, 7); g.fill();
+      } else if (t === 'desert' && (x * 7 + y * 5) % 5 === 0) {
+        g.strokeStyle = 'rgba(160,120,60,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - 4, cy + 1); g.quadraticCurveTo(cx - 1, cy - 2.5, cx + 3, cy + 1); g.stroke();
       } else if (t === 'forest' && (x * 3 + y * 7) % 2 === 0) {
         g.fillStyle = 'rgba(38,66,32,.75)'; g.beginPath(); g.moveTo(cx - 2.5 + rnd(), cy + 2); g.lineTo(cx + rnd() - 0.5, cy - 3.5); g.lineTo(cx + 2.5, cy + 2); g.fill();
       }
     }
-    // rivers: connect river cells to river/water neighbours
-    g.strokeStyle = 'rgba(70,125,170,.95)'; g.lineCap = 'round';
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x; if (!river[i]) continue;
-      for (const [dx, dy] of [[1, 0], [0, 1]]) {
-        const j = (y + dy) * w + x + dx; if (x + dx >= w || y + dy >= h) continue;
-        if (river[j] || terr[j] <= 1) { g.lineWidth = 1.8; g.beginPath(); g.moveTo(x * CS + CS / 2, y * CS + CS / 2); g.lineTo((x + dx) * CS + CS / 2, (y + dy) * CS + CS / 2); g.stroke(); }
+    // rivers: smooth tapered curves (1.1); old v1 saves without polylines fall back to cell links
+    if (this.state.map.rivers) drawRivers(g, this.state.map.rivers, CS);
+    else {
+      g.strokeStyle = 'rgba(70,125,170,.95)'; g.lineCap = 'round';
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = y * w + x; if (!river[i]) continue;
+        for (const [dx, dy] of [[1, 0], [0, 1]]) {
+          const j = (y + dy) * w + x + dx; if (x + dx >= w || y + dy >= h) continue;
+          if (river[j] || terr[j] <= 1) { g.lineWidth = 1.8; g.beginPath(); g.moveTo(x * CS + CS / 2, y * CS + CS / 2); g.lineTo((x + dx) * CS + CS / 2, (y + dy) * CS + CS / 2); g.stroke(); }
+        }
       }
     }
     this.base = c;

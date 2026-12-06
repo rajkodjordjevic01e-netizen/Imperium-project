@@ -2,18 +2,20 @@
 // GEN_VERSION must be bumped whenever output for a given seed changes.
 import { Rng } from '../core/rng.js';
 import { makeNoise } from './noise.js';
-import { TERRAIN, LAND_TERRAINS } from '../data/terrain.js';
+import { TERRAIN, LAND_TERRAINS, climateOf } from '../data/terrain.js';
 import { PRESETS, PERSONALITY_IDS, SPECIAL_IDS, RELIGION_IDS } from '../data/politics.js';
 import { kingdomName, placeName, CULTURE_IDS, barbarianName } from './names.js';
 
-export const GEN_VERSION = 1;
+export const GEN_VERSION = 2; // 1.1: latitude climate, drainage-based rivers, extreme size
 export const WORLD_SIZES = {
   small:  { w: 180, h: 120, provCells: 40 },
   medium: { w: 240, h: 160, provCells: 44 },
   large:  { w: 300, h: 200, provCells: 50 },
+  extreme: { w: 424, h: 283, provCells: 52 }, // 2x the area of large
 };
-const TID = { ocean: 0, lake: 1, plains: 2, fertile: 3, forest: 4, hills: 5, mountains: 6, steppe: 7 };
-export const TERRAIN_BY_ID = ['ocean', 'lake', 'plains', 'fertile', 'forest', 'hills', 'mountains', 'steppe'];
+const TID = { ocean: 0, lake: 1, plains: 2, fertile: 3, forest: 4, hills: 5, mountains: 6, steppe: 7, tundra: 8, taiga: 9, desert: 10 };
+export const TERRAIN_BY_ID = ['ocean', 'lake', 'plains', 'fertile', 'forest', 'hills', 'mountains', 'steppe', 'tundra', 'taiga', 'desert'];
+const NT = TERRAIN_BY_ID.length;
 
 export function resolvePreset(name, rng) {
   if (name !== 'random') return { ...PRESETS[name] || PRESETS.balanced, id: name };
@@ -31,7 +33,8 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
   const centres = [];
   if (preset.continents <= 1) centres.push([0.5, 0.5, 0.62]);
   else for (let i = 0; i < preset.continents; i++) centres.push([rng.float(0.2, 0.8), rng.float(0.22, 0.78), rng.float(0.28, 0.42)]);
-  const height = new Float32Array(N), wet = new Float32Array(N);
+  const height = new Float32Array(N), wet = new Float32Array(N), temp = new Float32Array(N);
+  const tnoise = makeNoise('t' + seed);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const nx = x / w, ny = y / h;
     const wx = nx + (warp(nx * 3, ny * 3, 3) - 0.5) * 0.25, wy = ny + (warp(nx * 3 + 9, ny * 3 + 9, 3) - 0.5) * 0.25;
@@ -44,6 +47,8 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
     const ridge = 1 - Math.abs(elev(nx * 7 + 31, ny * 7 + 17, 4) - 0.5) * 2; // ridged component for ranges
     height[y * w + x] = mask * 0.75 + e * 0.55 + ridge * 0.12 - Math.max(0, 0.04 - Math.min(nx, ny, 1 - nx, 1 - ny)) * 8;
     wet[y * w + x] = moist(nx * 5 + 50, ny * 5 + 50, 4);
+    // latitude temperature: 0 in the far north, 1 in the far south, with wobble so bands are not ruler-straight
+    temp[y * w + x] = Math.max(0, Math.min(1, 0.02 + 0.96 * ny + (tnoise(nx * 3.5, ny * 3.5, 3) - 0.5) * 0.22));
   }
   // sea level by quantile
   const sorted = Array.from(height).sort((a, b) => a - b);
@@ -55,12 +60,18 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
   for (let i = 0; i < N; i++) {
     const v = height[i];
     if (v <= sea) { terr[i] = TID.ocean; continue; }
+    temp[i] = Math.max(0, temp[i] - Math.max(0, v - sea) * 0.18); // altitude is colder
+    const t = temp[i];
+    if (t > 0.72) wet[i] = Math.max(0, wet[i] - (t - 0.72) * 1.1); // the hot south is drier
     const m = wet[i];
     if (v >= mountainT) terr[i] = TID.mountains;
-    else if (v >= hillT) terr[i] = m > 0.58 ? TID.forest : TID.hills;
-    else if (m > 0.6) terr[i] = TID.forest;
+    else if (v >= hillT) terr[i] = m > 0.58 ? (t < 0.3 ? TID.taiga : TID.forest) : TID.hills;
+    else if (t < 0.16) terr[i] = TID.tundra;
+    else if (t < 0.3) terr[i] = m > 0.47 ? TID.taiga : m < 0.36 ? TID.tundra : TID.plains;
+    else if (t > 0.8 && m < 0.5) terr[i] = TID.desert;
+    else if (m > 0.6) terr[i] = t < 0.36 ? TID.taiga : TID.forest;
     else if (m > 0.5) terr[i] = TID.fertile;
-    else if (m < 0.4) terr[i] = TID.steppe;
+    else if (m < 0.4) terr[i] = t > 0.72 ? TID.desert : TID.steppe;
     else terr[i] = TID.plains;
   }
   const idx = (x, y) => y * w + x;
@@ -88,32 +99,7 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
     const r = rng.int(1, 2);
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + 1) { const j = idx(x + dx, y + dy); if (terr[j] >= 2) terr[j] = TID.lake; }
   }
-  // rivers: follow steepest descent from wet highlands to water
-  const river = new Uint8Array(N);
-  const sources = [];
-  for (let i = 0; i < N; i++) if ((terr[i] === TID.mountains || terr[i] === TID.hills) && wet[i] > 0.45) sources.push(i);
-  rng.shuffle(sources);
-  const nRivers = Math.round(N / 1500);
-  let made = 0;
-  for (const s of sources) {
-    if (made >= nRivers) break;
-    if (river[s]) continue;
-    const path = []; let c = s; const seen = new Set();
-    while (true) {
-      path.push(c); seen.add(c);
-      if (terr[c] <= 1) break;
-      let best = -1, bh = height[c] + 0.004;
-      for (const n of nb4(c)) if (!seen.has(n) && (height[n] < bh || terr[n] <= 1)) { if (terr[n] <= 1) { best = n; break; } if (best === -1 || height[n] < height[best]) best = n; }
-      if (best === -1) { // carve: pick lowest unseen neighbour, small tolerance
-        let lo = -1; for (const n of nb4(c)) if (!seen.has(n) && (lo === -1 || height[n] < height[lo])) lo = n;
-        if (lo === -1 || height[lo] > height[c] + 0.03 || path.length > 400) { path.length = 0; break; }
-        best = lo;
-      }
-      if (river[best]) { path.push(best); break; }
-      c = best;
-    }
-    if (path.length >= 12) { made++; for (const p of path) if (terr[p] >= 2) river[p] = 1; }
-  }
+  const { river, rivers } = makeRivers(w, h, terr, height, wet, temp, rng);
   // ---- provinces: seeded flood fill with terrain cost
   const land = []; for (let i = 0; i < N; i++) if (terr[i] >= 2) land.push(i);
   const minD = Math.sqrt(provCells) * 0.95;
@@ -124,7 +110,7 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
   const addSeed = (i) => { const x = i % w, y = (i / w) | 0; const k = Math.floor(x / gs) + ',' + Math.floor(y / gs); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(i); seeds.push(i); };
   const order = rng.shuffle(land.slice());
   for (const i of order) if (okSeed(i)) addSeed(i);
-  const cellCost = (i) => [99, 99, 1, 1, 1.4, 1.7, 3.2, 1][terr[i]] + (river[i] ? 1.2 : 0);
+  const cellCost = (i) => [99, 99, 1, 1, 1.4, 1.7, 3.2, 1, 1.2, 1.5, 1.3][terr[i]] + (river[i] ? 1.2 : 0);
   const owner = new Int32Array(N).fill(-1); const dist = new Float32Array(N).fill(Infinity);
   // binary heap
   const heap = []; const push = (d, i, p) => { heap.push([d, i, p]); let k = heap.length - 1; while (k > 0) { const pp = (k - 1) >> 1; if (heap[pp][0] <= heap[k][0]) break; [heap[pp], heap[k]] = [heap[k], heap[pp]]; k = pp; } };
@@ -153,10 +139,10 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
   for (let p = 0; p < seeds.length; p++) if (counts[p] > 0) remap[p] = np++;
   for (let i = 0; i < N; i++) if (owner[i] >= 0) owner[i] = remap[owner[i]];
   // province stats
-  const P = []; for (let p = 0; p < np; p++) P.push({ id: p, cells: 0, sx: 0, sy: 0, tcount: new Array(8).fill(0), river: 0, coastal: false, lakeside: false, nb: new Map(), hsum: 0, wsum: 0 });
+  const P = []; for (let p = 0; p < np; p++) P.push({ id: p, cells: 0, sx: 0, sy: 0, tcount: new Array(NT).fill(0), river: 0, coastal: false, lakeside: false, nb: new Map(), hsum: 0, wsum: 0, tsum: 0 });
   for (let i = 0; i < N; i++) {
     const p = owner[i]; if (p < 0) continue; const pr = P[p]; const x = i % w, y = (i / w) | 0;
-    pr.cells++; pr.sx += x; pr.sy += y; pr.tcount[terr[i]]++; if (river[i]) pr.river++; pr.hsum += height[i]; pr.wsum += wet[i];
+    pr.cells++; pr.sx += x; pr.sy += y; pr.tcount[terr[i]]++; if (river[i]) pr.river++; pr.hsum += height[i]; pr.wsum += wet[i]; pr.tsum += temp[i];
     for (const n of nb4(i)) {
       if (terr[n] === TID.ocean) pr.coastal = true; else if (terr[n] === TID.lake) pr.lakeside = true;
       const q2 = owner[n];
@@ -171,8 +157,8 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
       cx = best % w; cy = (best / w) | 0;
     }
     // dominant terrain (land only)
-    let tid = 2, tc = -1; for (let t = 2; t < 8; t++) if (pr.tcount[t] > tc) { tc = pr.tcount[t]; tid = t; }
-    return { id: pr.id, cells: pr.cells, cx: Math.round(cx * 10) / 10, cy: Math.round(cy * 10) / 10, terrain: TERRAIN_BY_ID[tid], river: pr.river >= 3, coastal: pr.coastal, lakeside: pr.lakeside,
+    let tid = 2, tc = -1; for (let t = 2; t < NT; t++) if (pr.tcount[t] > tc) { tc = pr.tcount[t]; tid = t; }
+    return { id: pr.id, cells: pr.cells, cx: Math.round(cx * 10) / 10, cy: Math.round(cy * 10) / 10, terrain: TERRAIN_BY_ID[tid], temp: Math.round(pr.tsum / pr.cells * 100) / 100, climate: climateOf(pr.tsum / pr.cells), river: pr.river >= 3, coastal: pr.coastal, lakeside: pr.lakeside,
       mix: Object.fromEntries(pr.tcount.map((c, t) => [TERRAIN_BY_ID[t], Math.round((c / pr.cells) * 100) / 100]).filter(([, v]) => v > 0)),
       neighbors: [...pr.nb.entries()].map(([id, e]) => ({ id, len: e.len, river: e.river >= 2 })) };
   });
@@ -200,7 +186,7 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
     }
     p.pass = lows.some((l) => !seen.has(l));
   }
-  const map = { w, h, terr: Array.from(terr), river: Array.from(river), owner: Array.from(owner), height: Array.from(height, (v) => Math.round(v * 1000) / 1000), seaLevel: sea };
+  const map = { w, h, terr: Array.from(terr), river: Array.from(river), rivers, owner: Array.from(owner), height: Array.from(height, (v) => Math.round(v * 1000) / 1000), seaLevel: sea };
   return { map, provinces, preset };
 }
 
@@ -233,5 +219,65 @@ function linkLandmasses(provinces, rng) {
     }
     if (alt && ad < bd * 1.6 && Math.hypot(alt[0].cx - best[0].cx, alt[0].cy - best[0].cy) > 12) link(alt[0], alt[1]);
   }
+}
+
+// ---- rivers (1.1) -----------------------------------------------------------------------------------------
+// Priority-flood from the sea gives every land cell a downhill path to water (depressions are filled), then rain
+// is accumulated down that drainage tree. Cells with enough flow are river; tracing them from their sources gives
+// polylines where tributaries end where they join a larger river. Rendering smooths the polylines into curves.
+function makeRivers(w, h, terr, height, wet, temp, rng) {
+  const N = w * h;
+  const parent = new Int32Array(N).fill(-1), done = new Uint8Array(N), order = [];
+  const heap = []; // [priority, cell]
+  const push = (d, i) => { heap.push([d, i]); let k = heap.length - 1; while (k > 0) { const pp = (k - 1) >> 1; if (heap[pp][0] <= heap[k][0]) break; [heap[pp], heap[k]] = [heap[k], heap[pp]]; k = pp; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+  const D8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  for (let i = 0; i < N; i++) if (terr[i] <= 1) {
+    done[i] = 1; const x = i % w, y = (i / w) | 0;
+    if (D8.some(([dx, dy]) => { const X = x + dx, Y = y + dy; return X >= 0 && Y >= 0 && X < w && Y < h && terr[Y * w + X] >= 2; })) push(height[i], i);
+  }
+  const jitter = new Float32Array(N); for (let i = 0; i < N; i++) jitter[i] = rng.next() * 0.002; // breaks ties so flats meander
+  while (heap.length) {
+    const [d, i] = pop(); const x = i % w, y = (i / w) | 0;
+    for (const [dx, dy] of D8) {
+      const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+      const n = Y * w + X; if (done[n]) continue;
+      done[n] = 1; parent[n] = i; order.push(n);
+      push(Math.max(height[n], d + 0.0005) + jitter[n], n);
+    }
+  }
+  // rain: wet and temperate regions feed big rivers; deserts and tundra little
+  const acc = new Float32Array(N);
+  for (const i of order) { const t = temp[i]; acc[i] = Math.max(0.05, wet[i] * 1.6 - 0.25) * (t > 0.78 ? 0.35 : t < 0.15 ? 0.6 : 1) * (terr[i] === 5 || terr[i] === 6 ? 1.4 : 1); }
+  for (let k = order.length - 1; k >= 0; k--) { const i = order[k], p = parent[i]; if (p >= 0 && terr[p] >= 2) acc[p] += acc[i]; }
+  // threshold: about 3% of land cells carry a river
+  const landAcc = order.map((i) => acc[i]).sort((a, b) => b - a);
+  const T = Math.max(6, landAcc[Math.floor(landAcc.length * 0.03)] || 6);
+  const isR = (i) => i >= 0 && terr[i] >= 2 && acc[i] >= T;
+  const hasChild = new Uint8Array(N);
+  for (const i of order) if (isR(i) && parent[i] >= 0) hasChild[parent[i]] = 1;
+  const sources = order.filter((i) => isR(i) && !hasChild[i]);
+  const traced = new Uint8Array(N), river = new Uint8Array(N), rivers = [];
+  const off = (i, k) => (((i * 2654435761 + k * 40503) >>> 0) % 1000) / 1000 - 0.5; // deterministic sub-cell offset
+  const pt = (i) => { const x = i % w, y = (i / w) | 0; return [Math.round((x + 0.5 + off(i, 1) * 0.55) * 10) / 10, Math.round((y + 0.5 + off(i, 2) * 0.55) * 10) / 10, Math.round(Math.min(4, 0.8 + Math.log2(acc[i] / T + 1) * 1.1) * 10) / 10]; };
+  // longest systems first so main stems are traced whole and tributaries stop at their confluence
+  sources.sort((a, b) => acc[b] - acc[a]);
+  for (const s of sources) {
+    const path = []; let c = s;
+    while (c >= 0) {
+      path.push(c);
+      if (terr[c] <= 1 || traced[c]) break;
+      traced[c] = 1; c = parent[c];
+    }
+    if (path.length < 4) { for (const i of path.slice(0, -1)) traced[i] = 0; continue; } // drop tiny stubs
+    for (let k = 0; k < path.length; k++) {
+      const i = path[k]; if (terr[i] >= 2) river[i] = 1;
+      const j = path[k + 1]; if (j === undefined) continue;
+      const dx = j % w - i % w, dy = ((j / w) | 0) - ((i / w) | 0);
+      if (dx && dy) { const a = i + dx, b = i + dy * w; const m = height[a] < height[b] ? a : b; if (terr[m] >= 2) river[m] = 1; } // keep 4-connected for crossings
+    }
+    rivers.push(path.map(pt));
+  }
+  return { river, rivers };
 }
 export { TID };

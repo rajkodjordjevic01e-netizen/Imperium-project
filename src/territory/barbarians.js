@@ -28,7 +28,7 @@ export function barbariansMonthly(state, rng) {
     const wild = state.provinces.filter((p) => p.type === 'wild' && p.owner === null && !p.neighbors.some((n) => state.provinces[n.id].owner !== null));
     if (wild.length) {
       const p = rng.pick(wild);
-      const kind = p.terrain === 'steppe' ? 'horde' : rng.pick(['raiders', 'tribe', 'slavers']);
+      const kind = p.terrain === 'steppe' || p.terrain === 'desert' ? 'horde' : rng.pick(['raiders', 'tribe', 'slavers']);
       p.type = 'barbarian'; p.camp = { kind, name: barbarianName(rng, kind), level: rng.int(1, 3), threat: 0, raidCooldown: 180, loot: { gold: 0 } };
       p.camp.units = campUnits(p.camp, rng, 1);
       chronicle(state, 'barbarian', `A new barbarian band, the ${p.camp.name}, gathered at ${p.name}.`, [], 2);

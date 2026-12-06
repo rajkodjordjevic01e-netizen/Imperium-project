@@ -39,6 +39,19 @@ await step('build farm', async () => { await page.evaluate(() => { const a = win
 // select the starting army
 await step('army', async () => { await page.evaluate(() => { const a = window.imperium; const ar = Object.values(a.state.armies).find((x) => x.owner === 0); a.selectedArmy = ar.id; a.refreshSide(); }); await shot('32-army'); });
 // declare war on a neighbour and march the starting army at its nearest province
+await step('fleet', async () => {
+  const r = await page.evaluate(async () => {
+    const a = window.imperium, s = a.state; const F = await import('/src/naval/fleets.js');
+    const p = s.provinces.find((q) => q.owner === 0 && q.coastal) || s.provinces.find((q) => q.coastal && q.seaNb.length);
+    const f = F.createFleet(s, a.me, p.id, { light: 2, medium: 1 });
+    a.selectedArmy = null; a.selectedFleet = f.id; a.map.centerOn(p.id, 8); a.refreshSide(); a.map.dirty = true;
+    return { at: p.name, mine: p.owner === 0 };
+  });
+  console.log('fleet:', JSON.stringify(r)); await page.waitForTimeout(300); await shot('33-fleet');
+  await page.evaluate(() => { const a = window.imperium; const f = a.state.fleets[a.selectedFleet]; a.selectedFleet = null; a.sideTab.prov = 'ships'; a.focusProvince(f.loc); });
+  await shot('34-shipyard');
+  await page.evaluate(() => { const a = window.imperium; a.sideTab.prov = 'overview'; a.selectedFleet = null; a.refreshSide(); });
+});
 await step('war', async () => {
   const r = await page.evaluate(async () => {
     const a = window.imperium, s = a.state; const W = await import('/src/diplomacy/wars.js'); const N = await import('/src/sim/newgame.js');

@@ -1,5 +1,6 @@
 // Fixed-step simulation: one call to tick() advances exactly one in-game day. Rendering never drives the
 // simulation; the UI calls tick() from a clock at the chosen speed. Monthly/yearly systems run on day boundaries.
+import { fleetTick } from '../naval/fleets.js';
 import { rngFromState } from '../core/rng.js';
 import { economyTick, populationTick, stabilityTick, recomputeKingdom, provinceEconomy } from '../economy/economy.js';
 import { constructionTick } from '../economy/construction.js';
@@ -47,7 +48,7 @@ export function tick(state) {
       for (const pid of k.provinces) populationTick(state, state.provinces[pid], k, rng);
     }
   });
-  prof('military', () => { militaryTick(state, rng); barbarianArmiesTick(state); });
+  prof('military', () => { militaryTick(state, rng); fleetTick(state, rng); barbarianArmiesTick(state); });
   prof('diplomacy', () => { warTick(state); treatyTick(state, monthly); });
   espionageTick(state, rng);
   colonyTick(state);

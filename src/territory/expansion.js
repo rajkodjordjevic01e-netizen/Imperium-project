@@ -54,8 +54,8 @@ export function canColonize(state, k, p, from) {
   const range = 60 * (1 + (k.mods.colonyRange || 0));
   const d = distance(state, src, p);
   if (d > range) return r(`Too far (${Math.round(d)} > ${Math.round(range)} leagues). Research Colonization.`);
-  const path = findPath(state, k.id, src.id, p.id, {});
-  if (!path) return r('No route for the colonists.');
+  const path = findPath(state, k.id, src.id, p.id, { sea: k.provinces.some((pid) => (state.provinces[pid].buildings.harbor || 0) > 0) }); // overseas colonists need a harbor
+  if (!path) return r('No route for the colonists (overseas colonies need a Harbor).');
   if (!hasRes(k.res, cost)) return r('Not enough resources.');
   return { ok: true, cost, days: Math.max(10, Math.round(d * 1.5)), src: src.id };
 }

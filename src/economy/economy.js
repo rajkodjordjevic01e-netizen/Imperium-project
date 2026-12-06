@@ -1,5 +1,6 @@
 // Economy: production, employment, taxation, consumption, upkeep, population, happiness and stability.
 // All economic formulas live in this file + data tables. ECON holds the tunable constants.
+import { fleetUpkeepDaily } from '../naval/fleets.js';
 import { TERRAIN, RIVER_MODS, COAST_MODS } from '../data/terrain.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { UNITS } from '../data/units.js';
@@ -126,6 +127,7 @@ export function recomputeKingdom(state, k) {
     const au = unitUpkeep(state, k, a.units, away ? ECON.campaignUpkeepMult : 1); s.armyUpkeep.gold += au.gold; s.armyUpkeep.food += au.food; s.armyUpkeep.iron += au.iron;
     for (const t in a.units) s.soldiers += a.units[t];
   }
+  s.fleetUpkeep = fleetUpkeepDaily(state, k); s.armyUpkeep.gold += s.fleetUpkeep; // ships: monthly gold upkeep (1.1)
   s.happiness = s.pop > 0 ? s.happiness / s.pop : 0;
   s.overextension = overextension(state, k);
   k.stats = s;

@@ -108,7 +108,7 @@ export function createArmy(state, k, loc, units, name) {
 }
 const ordinal = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
 export function armiesOf(state, kid) { return Object.values(state.armies).filter((a) => a.owner === kid); }
-export function armiesAt(state, pid) { return Object.values(state.armies).filter((a) => a.loc === pid); }
+export function armiesAt(state, pid) { return Object.values(state.armies).filter((a) => a.loc === pid && a.embarked == null); }
 export function mergeArmies(state, into, from) {
   if (into.owner !== from.owner || into.loc !== from.loc || into === from) return { ok: false, reason: 'Armies must be in the same province.' };
   const n1 = unitCount(into.units), n2 = unitCount(from.units);
@@ -205,6 +205,7 @@ export function pathHops(state, kid, from) {
   while (heap.length) {
     const [d, i] = pop(); if (done[i]) continue; done[i] = 1;
     for (const n of P[i].neighbors) {
+      if (n.sea) continue; // 1.1: crossing water needs a fleet
       const q = P[n.id]; if (!enter(q)) continue;
       const cost = n.cost * (1 - Math.min(0.5, lvl(q, 'roads') * 0.08));
       if (d + cost < dist[n.id]) { dist[n.id] = d + cost; hops[n.id] = hops[i] + 1; push(d + cost, n.id); }
@@ -228,6 +229,7 @@ export function findPath(state, kid, from, to, opts = {}) {
   while (heap.length) {
     const [d, i] = pop(); if (done[i]) continue; done[i] = 1; if (i === to) break;
     for (const n of P[i].neighbors) {
+      if (n.sea && !opts.sea) continue; // 1.1: armies cross water only aboard a fleet (colonists may sail)
       const q = P[n.id];
       if (n.id !== to && !enter(q)) continue;
       if (n.id === to && !opts.ignoreAccess && !enter(q)) continue;
@@ -244,9 +246,10 @@ export function edgeCost(state, a, b) {
   return n.cost * (1 - Math.min(0.5, lvl(state.provinces[b], 'roads') * 0.08));
 }
 export function orderMove(state, a, to, task = null) {
+  if (a.embarked != null) return { ok: false, reason: 'The army is aboard a fleet. Sail to a coast and land it first.' };
   if (a.loc === to) { a.path = []; a.task = task; return { ok: true, days: 0 }; }
   const path = findPath(state, a.owner, a.loc, to);
-  if (!path) return { ok: false, reason: 'No route: borders closed (need war, alliance or military access) or no connection.' };
+  if (!path) return { ok: false, reason: 'No route: borders closed (need war, alliance or military access), or the target is across water and needs a fleet.' };
   if (a.siegeOf != null) endSiegeFor(state, a);
   a.path = path; a.progress = 0; a.task = task;
   return { ok: true, days: estimateDays(state, a) };
@@ -275,6 +278,7 @@ export function militaryTick(state, rng) {
   for (const id in state.armies) {
     const a = state.armies[id]; if (!a) continue;
     if (unitCount(a.units) <= 0) { releaseGeneral(state, a); delete state.armies[id]; continue; }
+    if (a.embarked != null) { if (!state.fleets?.[a.embarked]) a.embarked = null; else continue; } // aboard ship
     supplyTick(state, a);
     if (a.path.length && a.siegeOf == null) {
       a.progress += armySpeed(state, a);
@@ -291,12 +295,12 @@ export function militaryTick(state, rng) {
   }
   // stationary interactions: hostile armies sharing a province fight; armies besiege/occupy/pillage
   const byLoc = new Map();
-  for (const id in state.armies) { const a = state.armies[id]; if (!byLoc.has(a.loc)) byLoc.set(a.loc, []); byLoc.get(a.loc).push(a); }
+  for (const id in state.armies) { const a = state.armies[id]; if (a.embarked != null) continue; if (!byLoc.has(a.loc)) byLoc.set(a.loc, []); byLoc.get(a.loc).push(a); }
   for (const [pid, list] of byLoc) {
     if (list.length > 1) fieldBattles(state, pid, list, rng);
   }
   for (const id in state.armies) {
-    const a = state.armies[id]; if (!a || a.path.length) continue;
+    const a = state.armies[id]; if (!a || a.path.length || a.embarked != null) continue;
     const p = state.provinces[a.loc];
     if (a.task?.type === 'pillage' && canAttackProvince(state, a.owner, p) && p.owner !== null) pillage(state, a, p, rng);
     else if (canAttackProvince(state, a.owner, p) && (a.stance === 'attack' || a.task) ) siegeOrOccupy(state, a, p, rng);

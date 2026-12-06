@@ -20,11 +20,15 @@ import { availableForPost, age } from '../dynasty/characters.js';
 import { appointGovernor } from '../ai/ai.js';
 import { opinion } from '../diplomacy/relations.js';
 import { isAtWar } from '../diplomacy/wars.js';
+import { fleetPanel, shipyardTab, armyNavalRows } from './fleetui.js';
+import { fleetsAt, shipCount } from '../naval/fleets.js';
 
 export function renderSide(app) {
   const s = app.state;
   if (app.selectedArmy != null && s.armies[app.selectedArmy]) return armyPanel(app, s.armies[app.selectedArmy]);
   app.selectedArmy = null;
+  if (app.selectedFleet != null && s.fleets?.[app.selectedFleet]) return fleetPanel(app, s.fleets[app.selectedFleet]);
+  app.selectedFleet = null;
   if (app.selectedProvince != null) return provincePanel(app, s.provinces[app.selectedProvince]);
   return h('div', { class: 'muted' }, 'Click a province or army on the map.');
 }
@@ -43,15 +47,18 @@ function provincePanel(app, p) {
     root.append(h('div', { class: 'card', style: { borderColor: '#c0503c' } }, h('b', { class: 'bad' }, 'Under siege'), ' by ', kchip(app, sg.by), h('div', { class: 'small' }, `Since ${fmtDate(sg.start)} · walls ${fmtNum(p.wallHp)} / ${fmtNum(sg.wallMax)} · supplies ${Math.round(sg.supplies)} days`), bar(p.wallHp, Math.max(1, sg.wallMax), 'red')));
   }
   let tab = 'overview';
-  if (mine) { const t = tabs(app, 'prov', [['overview', 'Overview'], ['build', `Build${p.queue.length ? ` (${p.queue.length})` : ''}`], ['work', 'Work'], ['recruit', `Recruit${p.recruitQueue.length ? ` (${p.recruitQueue.length})` : ''}`], ['garrison', 'Garrison']]); root.append(t.el); tab = t.cur; }
+  if (mine) { const t = tabs(app, 'prov', [['overview', 'Overview'], ['build', `Build${p.queue.length ? ` (${p.queue.length})` : ''}`], ['work', 'Work'], ['recruit', `Recruit${p.recruitQueue.length ? ` (${p.recruitQueue.length})` : ''}`], ['garrison', 'Garrison'], ...(p.coastal ? [['ships', `Ships${p.shipQueue?.length ? ` (${p.shipQueue.length})` : ''}`]] : [])]); root.append(t.el); tab = t.cur; }
   if (tab === 'overview') root.append(provinceOverview(app, p));
   if (tab === 'build') root.append(buildTab(app, p));
   if (tab === 'work') root.append(workTab(app, p));
   if (tab === 'recruit') root.append(recruitTab(app, p));
   if (tab === 'garrison') root.append(garrisonTab(app, p));
+  if (tab === 'ships') root.append(shipyardTab(app, p));
   // armies here
   const here = armiesAt(s, p.id).filter((a) => app.map.visibleArmy ? app.map.visibleArmy(a) : true);
   if (here.length) root.append(h('div', { class: 'card' }, h('h4', null, 'Armies here'), here.map((a) => armyRow(app, a))));
+  const fl = fleetsAt(s, p.id).filter((f) => !app.map.visibleFleet || app.map.visibleFleet(f));
+  if (fl.length) root.append(h('div', { class: 'card' }, h('h4', null, 'Fleets here'), fl.map((f) => h('div', { class: 'row card tight', style: { cursor: 'pointer' }, onclick: () => { app.selectedFleet = f.id; app.selectedArmy = null; app.map.dirty = true; app.refreshSide(); } }, kchip(app, f.owner, { short: true }), h('span', { class: 'grow' }, ' ' + f.name), `${shipCount(f)} ships`))));
   if (ownerK && !mine) root.append(kingdomCard(app, ownerK));
   return root;
 }
@@ -244,6 +251,7 @@ function armyPanel(app, a) {
   else if (a.siegeOf != null) status = `Besieging ${s.provinces[a.siegeOf].name}`;
   else if (a.task?.type === 'pillage') status = 'Pillaging';
   el.append(h('div', { class: 'card tight' }, status, a.task ? h('span', { class: 'pill' }, a.task.type) : null));
+  if (mine) { const nr = armyNavalRows(app, a); if (nr.length) el.append(h('div', { class: 'row wrap', style: { margin: '4px 0' } }, ...nr)); }
   el.append(kv('Soldiers', fmtNum(n), 'Strength', fmtNum(strength(a.units, k?.mods || {})), 'Speed', `${armySpeed(s, a).toFixed(1)} leagues/day`,
     'Morale', h('div', null, Math.min(100, Math.round(a.morale)), bar(a.morale, 100, a.morale < 40 ? 'red' : 'green')),
     'Supply', h('div', { tip: 'Armies in hostile or barren land run out of supply and lose men to attrition.' }, Math.round(a.supply * 100) + '%', bar(a.supply, 1, a.supply < 0.4 ? 'red' : 'blue'))));

@@ -4,6 +4,7 @@ import { SAVE_VERSION } from '../sim/newgame.js';
 import { hashString } from '../core/rng.js';
 import { generateFlag, flagKey } from '../data/flags.js';
 import { refillFreeGarrisons } from '../military/freegarrison.js';
+import { buildSeaGraph } from '../naval/fleets.js';
 
 export const MIGRATIONS = {
   // example: 0 -> 1 (pre-release saves without colonyMissions/coalitions)
@@ -28,6 +29,8 @@ export function assignLandmasses(provinces) {
 export function migrate2to3(s) {
   if (s.provinces.some((p) => p.landmass == null)) assignLandmasses(s.provinces);
   if (s.preset && !s.preset.continents) s.preset.continents = 1;
+  s.fleets = s.fleets || {};
+  if (s.provinces.some((p) => p.seaNb == null)) buildSeaGraph(s);
 }
 export function migrate1to2(s) {
   const taken = new Set();

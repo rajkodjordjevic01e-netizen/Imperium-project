@@ -5,6 +5,7 @@
 //   diplomatic layer -> treaties, marriages, coalitions, federations, vassalisation, espionage
 //   internal layer   -> governors, generals, stability management
 // It uses exactly the same action functions and rules as the player. Difficulty changes decision quality only.
+import { navalAI, transportTick, planSeaInvasion } from './naval.js';
 import { recruitPool, isNobleUnit } from '../economy/strata.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { TECHS, TECH_IDS } from '../data/techs.js';
@@ -43,11 +44,13 @@ export function aiTick(state, k, rng) {
     strategic(state, k, ctx, dp, rng);
     economic(state, k, ctx, dp, rng);
     military(state, k, ctx, dp, rng);
+    navalAI(state, k, ctx, dp, rng);
     internal(state, k, ctx, dp, rng);
   }
   // armies on campaign re-target more often (every 3 days) for responsiveness
   else if (k.ai?.mode === 'war' && (state.day + k.id) % 3 === 0) { const ctx = assess(state, k, dp, rng, true); campaign(state, k, ctx, dp, rng); }
   if ((state.day + k.id * 11) % (state.settings.intervals.diplomacy || 30) === 0) { const ctx = assess(state, k, dp, rng); diplomatic(state, k, ctx, dp, rng); }
+  transportTick(state, k, rng); // 1.1: armies crossing water with the fleet (daily, cheap)
 }
 
 // ---------------------------------------------------------------- assessment
@@ -98,7 +101,7 @@ export const modeName = (m) => ({ develop: 'developing its economy', militarize:
 
 // ---------------------------------------------------------------- economic layer
 // 1.1: upkeep is charged monthly, so the working reserve covers what is already due plus next month
-function goldReserve(k) { return Math.max(200, ((k.stats.armyUpkeep?.gold || 0) + (k.stats.maintenance || 0)) * 30 + (k.upkeepDue || 0)); }
+export function goldReserve(k) { return Math.max(200, ((k.stats.armyUpkeep?.gold || 0) + (k.stats.maintenance || 0)) * 30 + (k.upkeepDue || 0)); }
 /** Approved spending rule: keep ~6 months of expenses, invest everything above it. */
 export function goldSurplus(k) { const monthly = ((k.stats.armyUpkeep?.gold || 0) + (k.stats.maintenance || 0)) * 30; return k.res.gold - Math.max(3000, monthly * 6) - (k.upkeepDue || 0); }
 function economic(state, k, ctx, dp, rng) {
@@ -325,7 +328,7 @@ function military(state, k, ctx, dp, rng) {
     if (made > 0 && rng.chance(0.4)) activity(state, k.id, `Recruiting ${made} soldiers.`, ctx.mode === 'war' ? 'Reinforcing the war effort.' : ctx.mode === 'militarize' ? `Threatened by ${state.kingdoms[ctx.worstThreat]?.short || 'rivals'}.` : 'Maintaining the army.');
   } else if (current > target * 1.5 && ctx.mode !== 'war' && (k.res.gold < 0 || ctx.income < 0)) {
     // demobilise part of the largest idle army
-    const idle = armiesOf(state, k.id).filter((a) => !a.path.length && !a.task && state.provinces[a.loc].owner === k.id).sort((a, b) => unitCount(b.units) - unitCount(a.units))[0];
+    const idle = landArmies(state, k.id).filter((a) => !a.path.length && !a.task && state.provinces[a.loc].owner === k.id).sort((a, b) => unitCount(b.units) - unitCount(a.units))[0];
     if (idle) { for (const t in idle.units) idle.units[t] = Math.floor(idle.units[t] * 0.75); activity(state, k.id, 'Demobilised part of the army.', 'Upkeep exceeds income.'); }
   }
   organiseArmies(state, k, ctx, dp, rng);
@@ -333,15 +336,16 @@ function military(state, k, ctx, dp, rng) {
   if (ctx.mode === 'war') { campaign(state, k, ctx, dp, rng); peaceAI(state, k, ctx, dp, rng); }
   else { considerWar(state, k, ctx, dp, rng); warPreparation(state, k, ctx, dp, rng); defendHome(state, k, ctx); }
 }
+const landArmies = (state, kid) => armiesOf(state, kid).filter((a) => a.embarked == null && !a.transport);
 function recruitingCount(state, k) { let n = 0; for (const pid of k.provinces) for (const q of state.provinces[pid].recruitQueue) n += q.count; return n; }
 function organiseArmies(state, k, ctx, dp, rng) {
   // merge idle armies at the same location (coordination quality = difficulty)
-  const arms = armiesOf(state, k.id);
+  const arms = landArmies(state, k.id);
   const byLoc = new Map();
   for (const a of arms) if (!a.path.length && a.siegeOf == null) { if (!byLoc.has(a.loc)) byLoc.set(a.loc, []); byLoc.get(a.loc).push(a); }
   for (const list of byLoc.values()) if (list.length > 1 && rng.chance(dp.coordination)) { list.sort((a, b) => unitCount(b.units) - unitCount(a.units)); for (const o of list.slice(1)) mergeArmies(state, list[0], o); }
   // small idle armies away from capital regroup at the capital in peacetime
-  if (ctx.mode !== 'war') for (const a of armiesOf(state, k.id)) if (!a.path.length && !a.task && a.loc !== k.capital && unitCount(a.units) < 400 && state.provinces[a.loc].owner === k.id && rng.chance(dp.coordination * 0.5)) orderMove(state, a, k.capital);
+  if (ctx.mode !== 'war') for (const a of landArmies(state, k.id)) if (!a.path.length && !a.task && a.loc !== k.capital && unitCount(a.units) < 400 && state.provinces[a.loc].owner === k.id && rng.chance(dp.coordination * 0.5)) orderMove(state, a, k.capital);
   // generals: assign best available martial characters to the largest armies
   const free = availableForPost(state, k).filter((c) => c.id !== k.rulerId).sort((a, b) => b.skills.martial - a.skills.martial);
   for (const a of armiesOf(state, k.id).sort((x, y) => unitCount(y.units) - unitCount(x.units))) {
@@ -352,7 +356,7 @@ function organiseArmies(state, k, ctx, dp, rng) {
 }
 function garrisonAI(state, k, ctx) {
   // keep minimum garrisons in fortified border provinces/capital using idle field troops there
-  for (const a of armiesOf(state, k.id)) {
+  for (const a of landArmies(state, k.id)) {
     if (a.path.length || a.task) continue;
     const p = state.provinces[a.loc]; if (p.owner !== k.id || !lvl(p, 'fortress')) continue;
     const cap = fortressStats(lvl(p, 'fortress')).garrisonCap;
@@ -370,14 +374,14 @@ function defendHome(state, k, ctx) {
     const e = state.armies[id]; if (e.owner === k.id) continue;
     const p = state.provinces[e.loc]; if (p.owner !== k.id || !hostile(state, k.id, e.owner)) continue;
     const es = strength(e.units, {});
-    const mine = armiesOf(state, k.id).filter((a) => !a.path.length || a.task?.type === 'defend').sort((a, b) => strength(b.units, k.mods) - strength(a.units, k.mods))[0];
+    const mine = landArmies(state, k.id).filter((a) => !a.path.length || a.task?.type === 'defend').sort((a, b) => strength(b.units, k.mods) - strength(a.units, k.mods))[0];
     if (mine && strength(mine.units, k.mods) > es * 1.2 && mine.task?.type !== 'defend') { orderMove(state, mine, e.loc, { type: 'defend', target: e.loc }); }
   }
 }
 /** War campaigns: pick objectives for each army */
 function campaign(state, k, ctx, dp, rng) {
   const enemies = ctx.enemies; if (!enemies.length) return;
-  const arms = armiesOf(state, k.id).filter((a) => unitCount(a.units) > 0);
+  const arms = landArmies(state, k.id).filter((a) => unitCount(a.units) > 0);
   const P = W(k);
   // 1) defend: enemy armies besieging or sitting in our provinces
   const threats = Object.values(state.armies).filter((e) => enemies.includes(e.owner) && state.provinces[e.loc].owner === k.id);
@@ -413,6 +417,7 @@ function campaign(state, k, ctx, dp, rng) {
       }
     }
     if (best) { const r = orderMove(state, a, best.pid, { type: 'attack', target: best.pid }); a.stance = 'attack'; if (r.ok && rng.chance(0.35)) activity(state, k.id, `${a.name} marches on ${state.provinces[best.pid].name}.`, 'Seizing enemy land.'); }
+    else if (planSeaInvasion(state, k, a, enemies, rng)) { /* 1.1: no land route to any target: cross by sea */ }
     else if (P.aggression > 1 && rng.chance(0.3)) {
       // raid instead: pillage a reachable weakly defended enemy province
       const tgt = enemies.flatMap((e) => state.kingdoms[e].provinces).map((pid) => state.provinces[pid]).find((p) => state.day - p.lastPillage > 60 && pathHops(state, k.id, a.loc)[p.id] > 0);
@@ -494,6 +499,12 @@ function considerWar(state, k, ctx, dp, rng) {
     if (aggression > 1.4) score += Math.min(40, (ratio - 2) * 15) + (T.stability < 40 ? 10 : 0) + (warsOf(state, t).length ? 10 : 0); // 1.1: conquerors pick weak, distracted prey
     score *= dp.planning + (1 - dp.planning) * rng.next();
     if (ratio < 1.3) continue;
+    // 1.1: a realm across the water can only be fought with a fleet: needs a harbor, and the crossing costs effort
+    const myLands = new Set(k.provinces.map((pid) => state.provinces[pid].landmass));
+    if (T.provinces.every((pid) => !myLands.has(state.provinces[pid].landmass))) {
+      if (!k.provinces.some((pid) => state.provinces[pid].coastal && (state.provinces[pid].buildings.harbor || 0) > 0)) continue;
+      score -= 15;
+    }
     if (!best || score > best.score) best = { t, score, ratio };
   }
   if (best && best.score > 40) {

@@ -11,6 +11,7 @@ import { showMainMenu } from './menu.js';
 import { pendingDialog } from './decisions.js';
 import { battlePrompt, prisonerPrompt } from './battleview.js';
 import { orderMove } from '../military/armies.js';
+import { orderSail } from '../naval/fleets.js';
 import { TAX_LEVELS } from '../data/politics.js';
 import { flagEl } from './common.js';
 
@@ -167,12 +168,21 @@ export class App {
   onMapClick(hit) {
     if (!hit) return;
     if (this.moveMode && this.selectedArmy != null && hit.province != null) { this.orderArmy(hit.province); this.moveMode = false; return; }
-    if (hit.army != null) { this.selectedArmy = hit.army; const a = this.state.armies[hit.army]; if (a) this.selectedProvince = a.loc; }
-    else { this.selectedProvince = hit.province; this.selectedArmy = null; const p = this.state.provinces[hit.province]; this.selectedKingdom = p.owner ?? this.selectedKingdom; }
+    if (this.moveMode && this.selectedFleet != null && hit.province != null) { this.orderFleet(hit.province); this.moveMode = false; return; }
+    if (hit.army != null) { this.selectedArmy = hit.army; this.selectedFleet = null; const a = this.state.armies[hit.army]; if (a) this.selectedProvince = a.loc; }
+    else if (hit.fleet != null) { this.selectedFleet = hit.fleet; this.selectedArmy = null; const f = this.state.fleets[hit.fleet]; if (f) this.selectedProvince = f.loc; }
+    else { this.selectedProvince = hit.province; this.selectedArmy = null; this.selectedFleet = null; const p = this.state.provinces[hit.province]; this.selectedKingdom = p.owner ?? this.selectedKingdom; }
     this.map.dirty = true; this.refreshSide();
   }
   onMapRightClick(hit) {
     if (this.selectedArmy != null && hit?.province != null) this.orderArmy(hit.province);
+    else if (this.selectedFleet != null && hit?.province != null) this.orderFleet(hit.province);
+  }
+  orderFleet(pid) {
+    const f = this.state.fleets?.[this.selectedFleet]; if (!f || f.owner !== this.state.playerId) return;
+    const p = this.state.provinces[pid];
+    const r = orderSail(this.state, f, pid);
+    this.act(r, r.ok ? `${f.name} sailing to ${p.name} (${r.days} days).` : null);
   }
   orderArmy(pid, task) {
     const a = this.state.armies[this.selectedArmy]; if (!a || a.owner !== this.state.playerId) return;

@@ -1,4 +1,5 @@
 // Builds a complete initial game state from campaign settings.
+import { buildSeaGraph } from '../naval/fleets.js';
 import { Rng } from '../core/rng.js';
 import { generateGeography, GEN_VERSION } from '../world/generator.js';
 import { kingdomName, placeName, CULTURE_IDS, barbarianName } from '../world/names.js';
@@ -30,7 +31,7 @@ export function createGame(userSettings = {}) {
   const rng = new Rng('setup:' + seed);
   const state = {
     version: SAVE_VERSION, genVersion: GEN_VERSION, seed, settings, preset, day: 0, nextId: 1, rngState: 0,
-    map, provinces: [], kingdoms: [], chars: {}, armies: {}, wars: [], treaties: [], federations: [], coalitions: [],
+    map, provinces: [], kingdoms: [], chars: {}, armies: {}, fleets: {}, wars: [], treaties: [], federations: [], coalitions: [],
     relations: {}, market: null, history: [], notes: [], reports: [], intel: {}, spyMissions: [], colonyMissions: [],
     stats: { yearly: [] }, events: { active: [], cooldown: {} }, victory: { achieved: [] }, playerId: settings.observer ? null : 0,
     pending: [], // player decisions awaiting answers (AI proposals, event choices)
@@ -132,6 +133,7 @@ export function createGame(userSettings = {}) {
     for (const r in k.res) k.res[r] = Math.round(k.res[r] * mult * comp);
     k.startScore = Math.round(scores[i] * 10) / 10;
   });
+  buildSeaGraph(state); // 1.1 fleets sail between coastal provinces
   // ---- independent cities, barbarians, wilderness
   const unowned = P.filter((p) => p.owner === null);
   rng.shuffle(unowned);

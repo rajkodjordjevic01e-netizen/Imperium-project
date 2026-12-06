@@ -11,6 +11,7 @@ import { alliesOf, hasTreaty, overlordOf } from '../diplomacy/treaties.js';
 import { opinion } from '../diplomacy/relations.js';
 import { BARBARIAN } from '../military/armies.js';
 import { drawFlag } from '../data/flags.js';
+import { shipCount } from '../naval/fleets.js';
 
 const CS = 6; // base terrain pixels per cell
 export const MAP_MODES = {
@@ -285,7 +286,14 @@ export class MapView {
       }
     }
   }
+  visibleFleet(f) {
+    const s = this.state, me = s.playerId; if (me == null || f.owner === me) return true;
+    if (f.owner >= 0 && alliesOf(s, me).includes(f.owner)) return true;
+    const p = s.provinces[f.loc];
+    return p.owner === me || p.neighbors.some((n) => s.provinces[n.id].owner === me) || (p.seaNb || []).some((n) => s.provinces[n.id].owner === me);
+  }
   visibleArmy(a) {
+    if (a.embarked != null) return false; // aboard ship: shown as the fleet
     const s = this.state, me = s.playerId; if (me == null) return true;
     if (a.owner === me) return true;
     if (a.owner >= 0 && (alliesOf(s, me).includes(a.owner) || overlordOf(s, a.owner) === me)) return true;
@@ -319,6 +327,7 @@ export class MapView {
       if ((this.mode === 'resource' || v.s > 10) && p.special) { g.font = `${11 * sc}px serif`; g.fillText(SPECIAL_RESOURCES[p.special].icon, x + 10 * sc, y + 4 * sc); }
       if (this.mode === 'military' && v.s > 4 && p.owner !== null) { const f = lvl(p, 'fortress'); if (f) { g.font = `bold ${10 * sc}px sans-serif`; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeText('F' + f, x, y + 12 * sc); g.fillText('F' + f, x, y + 12 * sc); } }
     }
+    this.drawFleets(g, sc);
     // armies
     const byLoc = new Map();
     for (const id in s.armies) { const a = s.armies[id]; if (!this.visibleArmy(a)) continue; if (!byLoc.has(a.loc)) byLoc.set(a.loc, []); byLoc.get(a.loc).push(a); }
@@ -336,6 +345,36 @@ export class MapView {
         this.hits.push({ x, y, r: 10 * sc, army: a.id });
       });
     }
+  }
+  drawFleets(g, sc) {
+    const s = this.state; if (!s.fleets) return;
+    const byLoc = new Map();
+    for (const id in s.fleets) { const f = s.fleets[id]; if (!this.visibleFleet(f)) continue; if (!byLoc.has(f.loc)) byLoc.set(f.loc, []); byLoc.get(f.loc).push(f); }
+    const at = (pid) => { const p = s.provinces[pid]; return p.anchor ? [p.anchor[0] + 0.5, p.anchor[1] + 0.5] : [p.cx + 0.5, p.cy + 0.5]; };
+    for (const [pid, list] of byLoc) list.forEach((f, i) => {
+      let [wx, wy] = at(pid);
+      if (f.path.length) { const [qx, qy] = at(f.path[0]); const e = (s.provinces[pid].seaNb || []).find((x) => x.id === f.path[0]); const t = e ? Math.min(0.95, f.progress / e.dist) : 0; wx += (qx - wx) * t; wy += (qy - wy) * t; }
+      let [x, y] = this.w2s(wx, wy); x += (i - (list.length - 1) / 2) * 18 * sc;
+      if (f.owner === s.playerId && f.path.length) {
+        g.setLineDash([2, 5]); g.strokeStyle = 'rgba(190,230,255,.85)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y);
+        for (const pp of f.path) { const [qx, qy] = this.w2s(...at(pp)); g.lineTo(qx, qy); } g.stroke(); g.setLineDash([]);
+      }
+      this.ship(g, x, y, f, sc);
+      this.hits.push({ x, y, r: 11 * sc, fleet: f.id });
+    });
+  }
+  ship(g, x, y, f, sc) {
+    const s = this.state; const col = f.owner < 0 ? [60, 30, 25] : this.kc(f.owner); const r = 10 * sc;
+    const sel = f.id === this.app.selectedFleet;
+    g.lineWidth = sel ? 2.4 : 1.3; g.strokeStyle = sel ? '#fff2b0' : f.owner === s.playerId ? '#ffd860' : '#1a120a';
+    // hull
+    g.fillStyle = '#6b4a2a'; g.beginPath(); g.moveTo(x - r, y + r * 0.2); g.lineTo(x + r, y + r * 0.2); g.lineTo(x + r * 0.65, y + r * 0.75); g.lineTo(x - r * 0.65, y + r * 0.75); g.closePath(); g.fill(); g.stroke();
+    // mast + sail in the owner's colour
+    g.beginPath(); g.moveTo(x, y + r * 0.2); g.lineTo(x, y - r * 1.1); g.stroke();
+    g.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; g.beginPath(); g.moveTo(x + 1, y - r); g.quadraticCurveTo(x + r * 0.9, y - r * 0.45, x + 1, y + r * 0.05); g.closePath(); g.fill(); g.stroke();
+    const n = shipCount(f); g.font = `bold ${9 * sc}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 2.5; g.strokeStyle = 'rgba(0,0,0,.65)'; g.strokeText(String(n), x - r * 0.45, y - r * 0.35); g.fillStyle = '#fff'; g.fillText(String(n), x - r * 0.45, y - r * 0.35);
+    if (f.cargo.length) { g.fillStyle = '#ffd860'; g.beginPath(); g.arc(x + r * 0.9, y + r * 0.5, 2.5 * sc, 0, 7); g.fill(); }
   }
   crown(g, x, y, r, mine) {
     g.fillStyle = mine ? '#ffd860' : '#e9c96a'; g.strokeStyle = '#3a2a10'; g.lineWidth = 1.2;
@@ -361,7 +400,7 @@ export class MapView {
   }
   // ---------------------------------------------------------------- interaction
   pick(sx, sy) {
-    for (const hh of (this.hits || []).slice().reverse()) if (Math.hypot(hh.x - sx, hh.y - sy) < hh.r) return { army: hh.army };
+    for (const hh of (this.hits || []).slice().reverse()) if (Math.hypot(hh.x - sx, hh.y - sy) < hh.r) return hh.fleet != null ? { fleet: hh.fleet } : { army: hh.army };
     const v = this.view; const x = Math.floor(sx / v.s + v.x), y = Math.floor(sy / v.s + v.y);
     const { w, h, owner } = this.state.map; if (x < 0 || y < 0 || x >= w || y >= h) return null;
     const pid = owner[y * w + x]; return pid >= 0 ? { province: pid } : null;

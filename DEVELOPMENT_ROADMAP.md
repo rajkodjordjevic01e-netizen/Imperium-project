@@ -75,6 +75,15 @@ Also needs: a ship card, auto-resolve values, AI build rules (only rich kingdoms
    - AI: rich kingdoms (especially Merchants and Commonwealths) hire in wartime; Conquerors use them as shock troops.
 4. **Victory and campaign summary.** Victory screen with the option to keep playing; end-of-game charts (territory, population, wealth, army vs rivals) plus key chronicle moments; a printable "history of your realm" page.
 5. **Battle difficulty.** Separate tactical-battle AI setting (Easy, Normal, Hard) that changes how well the AI uses flanking, reserves, camps and its general; never extra troops or stats.
+6. **Events overhaul** (approved 2026-12-06).
+   - Triggered by real conditions (famine when food runs out, mutiny when troops go unpaid, guild revolt at high taxes); randomness only decides timing.
+   - Multi-step event chains over months or years (e.g. plague rumour -> quarantine or ignore -> outbreak or false alarm -> recovery; bastard claimant -> gathers nobles -> demands land or rebels).
+   - About 80 events in 8 families: Economy (silver vein, guild strike, market crash, bumper harvest), Military (mutiny, veteran hero, desertion wave, weapon innovation), Court (heir's education, scandal, assassination plot, royal illness), Peasants (bread riots, folk hero, mass migration, festival), Nobles (feuds, land grabs, loyalty oaths; ties into 1.2 houses), Faith (miracle, heresy, pilgrimage, saint; ties into 1.2 religion), Nature (flood, drought, harsh winter, earthquake; ties into seasons and climate), Foreign (embassy, refugee wave, trade offer, border incident).
+   - 2-3 choices with real trade-offs (gold vs stability vs relations); options can require traits, tech or buildings.
+   - Character-driven: events star the actual ruler, heir, generals or governors and use their traits.
+   - No spam: cooldowns per event and per family, about one event per kingdom per few months, rarity tiers.
+   - AI chooses by personality; major outcomes go to the chronicle.
+   - Data-driven: event definitions live in data files, separate from game logic.
 
 After 1.3 is built: 10 simulations of 50 years, a findings report, and a separate `imperium-1.3.zip`.
 

@@ -141,6 +141,7 @@ function showSetup(app) {
         field('Starting resources', choice('startingResources', [['low', 'Scarce'], ['normal', 'Normal'], ['high', 'Plentiful']])),
         field('Starting conditions', choice('startingConditions', [['balanced', 'Balanced', 'Weaker starts get extra resources.'], ['varied', 'Varied', 'Random fortunes.']])),
         field('Victory conditions', vict),
+        field('Fog of war', h('label', { class: 'row', style: { color: 'var(--text)' } }, h('input', { type: 'checkbox', checked: st.fog !== false, onchange: (e) => { st.fog = e.target.checked; } }), 'Only see land near your realm, armies, fleets, allies and spied-on realms'), 'You see provinces within two of your own, around your armies and fleets, your allies\' and vassals\' land, and realms your spies scouted in the last three months. Elsewhere the map shows terrain and what you last saw.'),
         field('Observer mode', h('label', { class: 'row', style: { color: 'var(--text)' } }, obs, 'Watch only (no player realm)')),
       )),
     field('Your flag', flagEditor(st), 'Shown on the map at your capital, on your army banners and everywhere your realm is named.'),

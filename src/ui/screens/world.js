@@ -1,4 +1,5 @@
 // Rankings, world chronicle, notifications log, save/load, settings and the in-game guide.
+import { knowsKingdom } from '../../intel/fog.js';
 import { h, confirmDialog, promptDialog, toast } from '../dom.js';
 import { kchip, section, kv, nice } from '../common.js';
 import { fmtNum, fmtDate } from '../../core/util.js';
@@ -11,12 +12,12 @@ let rankKey = 'score';
 export const rankings_ = {
   title: 'World Rankings',
   render(app) {
-    const s = app.state; const rows = rankings(s);
+    const s = app.state; const all = rankings(s); const rows = all.filter((r) => knowsKingdom(s, r.id)); // fog of war: only realms you have met
     const cols = [['score', 'Score'], ['power', 'Military power'], ['income', 'Gold/day'], ['pop', 'Population'], ['provinces', 'Provinces'], ['tech', 'Tech levels'], ['prestige', 'Prestige'], ['vassals', 'Vassals']];
     rows.sort((a, b) => b[rankKey] - a[rankKey]);
     const tbl = h('table', { class: 'tbl' }, h('tr', null, h('th', null, '#'), h('th', null, 'Realm'), cols.map(([k, l]) => h('th', { style: { cursor: 'pointer' }, onclick: () => { rankKey = k; app.renderScreen(); } }, l + (rankKey === k ? ' ▼' : '')))));
     rows.forEach((r, i) => tbl.append(h('tr', { class: 'click' + (r.id === s.playerId ? ' me' : ''), onclick: () => app.openScreen('kingdom', r.id) }, h('td', null, i + 1), h('td', null, kchip(app, r.id)), cols.map(([k]) => h('td', null, fmtNum(r[k]))))));
-    const root = h('div', null, h('div', { class: 'small muted' }, 'Public rankings, as the chroniclers of the world estimate them. Score combines power, income, population, land, technology, prestige and vassals.'), tbl);
+    const root = h('div', null, h('div', { class: 'small muted' }, 'Public rankings, as the chroniclers of the world estimate them. Score combines power, income, population, land, technology, prestige and vassals.' + (all.length > rows.length ? ` ${all.length - rows.length} realms you have not met are not listed.` : '')), tbl);
     const ys = s.stats.yearly;
     if (ys.length >= 2) root.append(h('div', { class: 'cols', style: { marginTop: '12px' } }, section('Surviving realms by year', lineChart(ys.map((y) => [y.year, y.alive]))), section('Active wars by year', lineChart(ys.map((y) => [y.year, y.activeWars]), { color: '#c0503c' }))));
     if (s.victory.achieved.length) root.append(section('Victories', s.victory.achieved.map((v) => h('div', null, `${fmtDate(v.day)} — ${VICTORIES[v.type].name}`))));

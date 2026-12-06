@@ -1,5 +1,6 @@
 // Fixed-step simulation: one call to tick() advances exactly one in-game day. Rendering never drives the
 // simulation; the UI calls tick() from a clock at the chosen speed. Monthly/yearly systems run on day boundaries.
+import { updateFogMemory } from '../intel/fog.js';
 import { fleetTick } from '../naval/fleets.js';
 import { rngFromState } from '../core/rng.js';
 import { economyTick, populationTick, stabilityTick, recomputeKingdom, provinceEconomy } from '../economy/economy.js';
@@ -50,6 +51,7 @@ export function tick(state) {
   });
   prof('military', () => { militaryTick(state, rng); fleetTick(state, rng); barbarianArmiesTick(state); });
   prof('diplomacy', () => { warTick(state); treatyTick(state, monthly); });
+  updateFogMemory(state); // 1.1 fog of war: what the player has seen
   espionageTick(state, rng);
   colonyTick(state);
   processDeathQueue(state, rng);

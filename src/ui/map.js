@@ -12,6 +12,7 @@ import { opinion } from '../diplomacy/relations.js';
 import { BARBARIAN } from '../military/armies.js';
 import { drawFlag } from '../data/flags.js';
 import { shipCount } from '../naval/fleets.js';
+import { fogOn, fogged, seenOwner, visionSig, isVisible, knowsKingdom } from '../intel/fog.js';
 
 const CS = 6; // base terrain pixels per cell
 export const MAP_MODES = {
@@ -148,11 +149,16 @@ export class MapView {
     sig += acc;
     if (['economic', 'population', 'unrest', 'military', 'resource', 'religion'].includes(this.mode)) sig += ':' + Math.floor(s.day / 15);
     if (this.mode === 'diplomatic') sig += ':' + s.treaties.length + ':' + s.wars.filter((w) => w.active).length + ':' + Math.floor(s.day / 30);
+    sig += ':f' + visionSig(s);
     return sig;
   }
   provinceColor(p) {
     const s = this.state, m = this.mode;
     if (m === 'terrain') return null;
+    if (fogged(s, p.id)) { // fog of war: only the last-seen owner, faintly; no live data
+      if (m !== 'political' && m !== 'diplomatic') return null;
+      const so = seenOwner(s, p.id); return so && so.owner != null && s.kingdoms[so.owner] ? { c: this.kc(so.owner), a: 0.28 } : null;
+    }
     if (m === 'political') {
       if (p.owner !== null) return { c: this.kc(p.owner), a: 0.5, stripe: p.controller !== p.owner && p.controller !== null ? this.kc(p.controller) : null };
       if (p.type === 'independent') return { c: [235, 228, 210], a: 0.35 };
@@ -200,23 +206,32 @@ export class MapView {
     g.putImageData(img, 0, 0);
     // borders
     const thin = new Path2D(), thick = new Path2D();
-    const okey = (pid) => { const p = s.provinces[pid]; return p.owner !== null ? 'k' + p.owner : 'p' + pid; };
+    const own = s.provinces.map((p) => (fogged(s, p.id) ? seenOwner(s, p.id)?.owner ?? null : p.owner));
+    const okey = (pid) => (own[pid] !== null ? 'k' + own[pid] : 'p' + pid);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const a = owner[y * w + x];
       for (const [dx, dy] of [[1, 0], [0, 1]]) {
         if (x + dx >= w || y + dy >= h) continue;
         const b = owner[(y + dy) * w + x + dx]; if (a === b) continue;
         const path = a < 0 || b < 0 ? null : okey(a) !== okey(b) ? thick : thin;
-        if (!path) { if (a >= 0 && s.provinces[a].owner !== null || b >= 0 && s.provinces[b].owner !== null) { thick.moveTo(x + dx, y + dy); thick.lineTo(x + 1, y + 1); } continue; }
+        if (!path) { if (a >= 0 && own[a] !== null || b >= 0 && own[b] !== null) { thick.moveTo(x + dx, y + dy); thick.lineTo(x + 1, y + 1); } continue; }
         path.moveTo(x + dx, y + dy); path.lineTo(x + 1, y + 1);
       }
     }
     this.borders = { thin, thick };
     // kingdom label anchors
-    this.labels = s.kingdoms.filter((k) => k.alive && k.provinces.length).map((k) => {
-      let sx = 0, sy = 0, n = 0; for (const pid of k.provinces) { const p = s.provinces[pid]; sx += p.cx * p.cells; sy += p.cy * p.cells; n += p.cells; }
-      return { k, x: sx / n + 0.5, y: sy / n + 0.5, size: Math.sqrt(n) };
-    });
+    this.labels = s.kingdoms.filter((k) => k.alive && k.provinces.length && knowsKingdom(s, k.id)).map((k) => {
+      let sx = 0, sy = 0, n = 0; s.provinces.forEach((p, pid) => { if (own[pid] !== k.id) return; sx += p.cx * p.cells; sy += p.cy * p.cells; n += p.cells; });
+      return n ? { k, x: sx / n + 0.5, y: sy / n + 0.5, size: Math.sqrt(n) } : null;
+    }).filter(Boolean);
+    // fog veil: darker where never seen, lighter where only remembered
+    this.fogOv = null;
+    if (fogOn(s)) {
+      const fc = document.createElement('canvas'); fc.width = w; fc.height = h; const fg = fc.getContext('2d'); const fi = fg.createImageData(w, h); const fd = fi.data;
+      const veil = s.provinces.map((p) => (!fogged(s, p.id) ? 0 : seenOwner(s, p.id) ? 0.36 : 0.62));
+      for (let i = 0; i < w * h; i++) { const pid = owner[i]; if (pid < 0) continue; const a = veil[pid]; if (!a) continue; fd[i * 4] = 38; fd[i * 4 + 1] = 30; fd[i * 4 + 2] = 22; fd[i * 4 + 3] = a * 255; }
+      fg.putImageData(fi, 0, 0); this.fogOv = fc;
+    }
   }
   // ---------------------------------------------------------------- render
   render() {
@@ -228,6 +243,7 @@ export class MapView {
     g.imageSmoothingEnabled = true;
     g.drawImage(this.base, 0, 0, s.map.w, s.map.h);
     if (this.mode !== 'terrain') g.drawImage(this.ov, 0, 0, s.map.w, s.map.h);
+    if (this.fogOv) { g.imageSmoothingEnabled = true; g.drawImage(this.fogOv, 0, 0, s.map.w, s.map.h); }
     g.lineJoin = 'round';
     if (v.s > 5) { g.strokeStyle = 'rgba(40,30,20,0.35)'; g.lineWidth = 0.7 / v.s; g.stroke(this.borders.thin); }
     g.strokeStyle = 'rgba(25,18,10,0.85)'; g.lineWidth = Math.max(1.6, 2.2) / v.s; g.stroke(this.borders.thick);
@@ -288,6 +304,7 @@ export class MapView {
   }
   visibleFleet(f) {
     const s = this.state, me = s.playerId; if (me == null || f.owner === me) return true;
+    if (fogOn(s)) return isVisible(s, me, f.loc);
     if (f.owner >= 0 && alliesOf(s, me).includes(f.owner)) return true;
     const p = s.provinces[f.loc];
     return p.owner === me || p.neighbors.some((n) => s.provinces[n.id].owner === me) || (p.seaNb || []).some((n) => s.provinces[n.id].owner === me);
@@ -296,6 +313,7 @@ export class MapView {
     if (a.embarked != null) return false; // aboard ship: shown as the fleet
     const s = this.state, me = s.playerId; if (me == null) return true;
     if (a.owner === me) return true;
+    if (fogOn(s)) return isVisible(s, me, a.loc);
     if (a.owner >= 0 && (alliesOf(s, me).includes(a.owner) || overlordOf(s, a.owner) === me)) return true;
     const p = s.provinces[a.loc];
     if (p.owner === me || p.neighbors.some((n) => s.provinces[n.id].owner === me)) return true;
@@ -309,7 +327,9 @@ export class MapView {
     for (const p of s.provinces) {
       const [x, y] = this.w2s(p.cx + 0.5, p.cy + 0.5);
       if (x < -30 || y < -30 || x > this.cv.width / this.dpr + 30 || y > this.cv.height / this.dpr + 30) continue;
-      const isCap = p.owner !== null && s.kingdoms[p.owner].capital === p.id;
+      const fog = fogged(s, p.id); const so = fog ? seenOwner(s, p.id) : null;
+      if (fog && !so) continue; // never seen: nothing to mark
+      const isCap = p.owner !== null && s.kingdoms[p.owner].capital === p.id && (!fog || so.owner === p.owner);
       if (isCap) {
         this.crown(g, x, y - 2, 7 * sc, p.owner === s.playerId);
         const k = s.kingdoms[p.owner];
@@ -322,6 +342,7 @@ export class MapView {
       else if (p.type === 'independent') { g.fillStyle = '#efe6d0'; g.strokeStyle = '#2a2016'; g.lineWidth = 1.2; g.beginPath(); g.rect(x - 4 * sc, y - 4 * sc, 8 * sc, 8 * sc); g.fill(); g.stroke(); }
       else if (p.type === 'barbarian' && p.camp) this.skull(g, x, y, 6 * sc);
       else if (v.s > 4.5 && lvl(p, 'fortress') >= 3 && p.owner !== null) { g.fillStyle = 'rgba(40,30,20,.85)'; g.fillRect(x - 3, y - 3, 6, 6); }
+      if (fog) continue; // live details hidden by the fog
       if (p.siege) this.swords(g, x + 8 * sc, y - 8 * sc, 6 * sc);
       if (p.plague && v.s > 4) { g.fillStyle = '#7fd04f'; g.beginPath(); g.arc(x - 9 * sc, y - 6 * sc, 3 * sc, 0, 7); g.fill(); }
       if ((this.mode === 'resource' || v.s > 10) && p.special) { g.font = `${11 * sc}px serif`; g.fillText(SPECIAL_RESOURCES[p.special].icon, x + 10 * sc, y + 4 * sc); }

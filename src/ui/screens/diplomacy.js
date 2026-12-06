@@ -1,5 +1,6 @@
 // Diplomacy: realm list, kingdom detail (relations, intel, proposals, war), war detail with peace offers,
 // vassals/federations/coalitions, espionage.
+import { knowsKingdom } from '../../intel/fog.js';
 import { h, confirmDialog } from '../dom.js';
 import { portrait } from '../icons.js';
 import { flagEl, kchip, section, bar, kv, withRng, costList, nice, unitsLine } from '../common.js';
@@ -38,6 +39,7 @@ export const diplomacy = {
     if (pend.length) root.append(h('div', { class: 'card', style: { borderColor: 'var(--gold)' } }, h('b', null, `${pend.length} proposal(s) await your answer. `), h('button', { class: 'btn small primary', onclick: () => app.showPending() }, 'Review')));
     let list = s.kingdoms.filter((k) => (filter === 'fallen' ? !k.alive : k.alive) && k.id !== s.playerId);
     if (filter === 'known' && me) list = list.filter((k) => me.knownKingdoms?.[k.id]);
+    if (filter !== 'fallen') list = list.filter((k) => knowsKingdom(s, k.id)); // fog of war
     if (filter === 'neighbours' && me) { const ns = new Set(); for (const pid of me.provinces) for (const n of s.provinces[pid].neighbors) { const o = s.provinces[n.id].owner; if (o != null && o !== me.id) ns.add(o); } list = list.filter((k) => ns.has(k.id)); }
     const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Realm', 'Ruler', 'Provinces', 'Est. army', me ? 'Their opinion' : 'Personality', me ? 'Your opinion' : 'Government', 'Relations'].map((t) => h('th', null, t))));
     for (const k of list) {
@@ -61,6 +63,7 @@ export const kingdom = {
   render(app, kid) {
     const s = app.state, me = app.me, K = s.kingdoms[kid];
     if (!K) return h('div', null, 'Unknown realm.');
+    if (!knowsKingdom(s, kid)) return h('div', { class: 'muted' }, 'You have not met this realm yet. Explore, send spies, or wait for news to reach your court.');
     const root = h('div', { class: 'cols' });
     const left = h('div');
     const r = s.chars[K.rulerId];

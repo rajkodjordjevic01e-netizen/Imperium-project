@@ -1,4 +1,5 @@
 // Right-hand context panel: selected army, or selected province (with build/recruit/garrison tabs for own provinces).
+import { fogged, seenOwner } from '../intel/fog.js';
 import { h, confirmDialog, promptDialog } from './dom.js';
 import { icon, portrait, UNIT_GLYPH } from './icons.js';
 import { unitThumb } from './unitcard.js';
@@ -37,6 +38,13 @@ export function renderSide(app) {
 function provincePanel(app, p) {
   const s = app.state, me = app.me, mine = me && p.owner === me.id;
   const root = h('div');
+  if (fogged(s, p.id)) { // fog of war: only terrain and what was last seen
+    const so = seenOwner(s, p.id);
+    root.append(h('h2', null, p.name), h('div', { class: 'sub' }, `${nice(p.terrain)}${p.river ? ' · river' : ''}${p.coastal ? ' · coast' : ''}`),
+      h('div', { class: 'card' }, h('b', null, 'Hidden by the fog of war. '), so ? (so.owner != null ? ['Last seen held by ', kchip(app, so.owner), ` (${fmtDate(so.day)}).`] : `Last seen unclaimed (${fmtDate(so.day)}).`) : 'Never seen by your people.',
+        h('div', { class: 'small muted' }, 'You see land within two provinces of your own, around your armies and fleets, the land of your allies and vassals, and realms your spies have scouted in the last three months.')));
+    return root;
+  }
   const ownerK = p.owner != null ? s.kingdoms[p.owner] : null;
   const typeLabel = p.owner != null ? (isCapital(s, p) ? 'Capital' : p.colony ? 'Colony' : 'Province') : p.type === 'independent' ? `Free city (level ${p.city?.level})` : p.type === 'barbarian' ? 'Barbarian camp' : 'Unclaimed wilderness';
   root.append(h('h2', null, p.name, isCapital(s, p) ? h('span', { tip: 'Capital', style: { marginLeft: '6px' } }, icon('crown')) : null));

@@ -1,4 +1,5 @@
 // Builds a complete initial game state from campaign settings.
+import { updateFogMemory } from '../intel/fog.js';
 import { buildSeaGraph } from '../naval/fleets.js';
 import { Rng } from '../core/rng.js';
 import { generateGeography, GEN_VERSION } from '../world/generator.js';
@@ -16,7 +17,7 @@ import { generateFlag, sanitizeFlag, flagKey } from '../data/flags.js';
 
 export const SAVE_VERSION = 3;
 export const DEFAULT_SETTINGS = {
-  continents: 0, seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
+  continents: 0, fog: true, seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
   startingConditions: 'balanced', preset: 'balanced', speed: 1,
   victory: { military: true, economic: true, diplomatic: true, territorial: true, dynastic: true },
   intervals: { aiEval: null, diplomacy: 30, market: 1, events: 1 }, aiBonus: 0, playerName: null, observer: false,
@@ -192,6 +193,7 @@ export function createGame(userSettings = {}) {
   refillFreeGarrisons(state, true);
   for (const k of state.kingdoms) recomputeKingdom(state, k);
   state.rngState = new Rng('sim:' + seed).s;
+  updateFogMemory(state);
   chronicle(state, 'start', `The age begins. ${state.kingdoms.length} realms vie for ${preset.continents > 1 ? preset.continents + ' continents' : 'the continent'}.`, [], 3);
   for (const k of state.kingdoms) chronicle(state, 'founding', `${k.name} is ruled by ${state.chars[k.rulerId].name} of ${k.dynasty} from ${P[k.capital].name}.`, [k.id], 1);
   return state;

@@ -1,4 +1,5 @@
 // Application controller: menus, game shell, simulation clock, selection, side panel, notifications, decisions.
+import { fogged, seenOwner } from '../intel/fog.js';
 import { h, modal, toast, setToastBox, confirmDialog, hideTip } from './dom.js';
 import { icon, setPortraitDay } from './icons.js';
 import { MapView, MAP_MODES } from './map.js';
@@ -197,6 +198,7 @@ export class App {
   onMapHover(hit, x, y) {
     const el = this.el.hover; if (!hit || hit.province == null) { el.style.display = 'none'; return; }
     const s = this.state, p = s.provinces[hit.province];
+    if (fogged(s, p.id)) { const so = seenOwner(s, p.id); el.innerHTML = `<b>${p.name}</b> <span class="muted">${p.terrain}${p.river ? ', river' : ''}${p.coastal ? ', coast' : ''}</span><br><span class="muted">Fog of war${so ? ` · last seen ${so.owner != null ? 'held by ' + s.kingdoms[so.owner].name : 'unclaimed'}` : ' · never seen'}</span>`; el.style.display = 'block'; el.style.left = Math.min(x + 14, this.map.cv.clientWidth - 270) + 'px'; el.style.top = (y + 14) + 'px'; return; }
     const owner = p.owner !== null ? s.kingdoms[p.owner].name : p.type === 'independent' ? 'Free city' : p.type === 'barbarian' ? (p.camp?.name || 'Barbarians') : 'Unclaimed wilderness';
     el.innerHTML = `<b>${p.name}</b> <span class="muted">${p.terrain}${p.river ? ', river' : ''}${p.coastal ? ', coast' : ''}${p.pass ? ', mountain pass' : ''}</span><br>${owner}${p.controller !== p.owner && p.controller != null ? ` <span class="bad">(occupied by ${s.kingdoms[p.controller].short})</span>` : ''}<br>Pop ${fmtNum(p.pop)}${p.siege ? ' · <span class="bad">under siege</span>' : ''}`;
     el.style.display = 'block'; el.style.left = Math.min(x + 14, this.map.cv.clientWidth - 270) + 'px'; el.style.top = (y + 14) + 'px';

@@ -1,4 +1,5 @@
 // Military overview, battle reports list and single battle report.
+import { fogOn, isVisible, knowsKingdom } from '../../intel/fog.js';
 import { SHIPS, WATER_NAMES } from '../../data/ships.js';
 import { unitCard } from '../unitcard.js';
 import { h } from '../dom.js';
@@ -53,7 +54,7 @@ export const battles = {
   headerExtra(app) { return app.me ? h('label', { class: 'row', style: { color: 'var(--text)' } }, h('input', { type: 'checkbox', checked: onlyMine, onchange: (e) => { onlyMine = e.target.checked; app.renderScreen(); } }), 'Only my battles') : null; },
   render(app) {
     const s = app.state; const me = s.playerId;
-    const list = s.reports.slice().reverse().filter((r) => !onlyMine || me == null || r.attK === me || r.defK === me);
+    const list = s.reports.slice().reverse().filter((r) => (!onlyMine || me == null || r.attK === me || r.defK === me) && (!fogOn(s) || r.attK === me || r.defK === me || isVisible(s, me, r.pid) || (knowsKingdom(s, r.attK) && knowsKingdom(s, r.defK))));
     if (!list.length) return h('div', { class: 'muted' }, 'No battles recorded yet.');
     const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Date', 'Battle', 'Attacker', 'Defender', 'Losses', 'Victor'].map((t) => h('th', null, t))));
     for (const r of list.slice(0, 300)) {

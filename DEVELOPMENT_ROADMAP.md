@@ -47,3 +47,26 @@ After 1.2 is built: 10 simulations of 50 years, a findings report, and a separat
 5. **Battle difficulty.** Separate tactical-battle AI setting (Easy, Normal, Hard) that changes how well the AI uses flanking, reserves, camps and its general; never extra troops or stats.
 
 After 1.3 is built: 10 simulations of 50 years, a findings report, and a separate `imperium-1.3.zip`.
+
+## Patch 1.4 plan: visual update (approved 2026-12-06, build after 1.3)
+
+Low-poly 3D rendering. Drawing only; the simulation, saves and balance do not change.
+
+- Engine: three.js bundled in the repository so the game stays fully offline. No other dependencies.
+- Order of work: settlement scene, then castle sieges, then naval battles, then field battles. The world map stays 2D.
+- The existing 2D renderers stay as a low-quality fallback, selectable in a Quality setting (2D / 3D low / 3D high).
+- Performance: instanced meshes, level of detail, about 20-30 figures per block representing its men, quality setting.
+- Every block carries a standard with its kingdom's flag above it.
+- Unit silhouettes, built from a few simple shapes and tinted in flag colours:
+  - Militia: no armour, tunic, pitchforks/clubs, loose ragged formation.
+  - Spearmen: round shield, upright long spear, cap helmet, tidy ranks.
+  - Swordsmen: kite shield, short sword, mail and nasal helmet, stockier look.
+  - Pikemen: very long pikes angled forward, deep tight block.
+  - Men-at-Arms: grey-silver plate, great helms, halberds or two-handers; bulkiest infantry.
+  - Archers: tall bow, quiver, hood, loose spacing. Crossbowmen: level crossbow, pavise planted in front.
+  - Handgunners: long barrel, brimmed hat, smoke puffs on firing.
+  - Light Cavalry: small horse, spear, small shield, no barding. Knights: big horse, caparison in realm colours, plate, lance, plumed helm.
+  - Pistoleers: medium horse, half armour, wide hat, pistols, smoke. General's Bodyguard: like knights with a large banner and a gold-trimmed general.
+  - Holy Order Knights (1.2 unit): white caparison with the faith's symbol and colour, closed helm with holy emblem, lance, tall religious banner; banner trim/glow brightens with the faith bonus.
+  - Siege: roofed ram shed with log; catapult frame and arm; trebuchet (tallest object) with counterweight; cannon on a two-wheeled carriage with crew.
+  - Ships: Light single mast with oars; Medium two masts, raised stern; Heavy three masts, fore/aft castles, gun ports; Pirate Ship sleek dark hull, black sails.

@@ -1,0 +1,245 @@
+// Right-hand context panel: selected army, or selected province (with build/recruit/garrison tabs for own provinces).
+import { h, confirmDialog, promptDialog } from './dom.js';
+import { icon, portrait, UNIT_GLYPH } from './icons.js';
+import { kchip, costList, bar, tabs, kv, unitsLine, withRng, nice } from './common.js';
+import { fmtNum, fmtDate } from '../core/util.js';
+import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
+import { UNITS, UNIT_IDS, TRAIN_BUILDING, FORMATIONS, fortressStats } from '../data/units.js';
+import { TERRAIN } from '../data/terrain.js';
+import { RELIGIONS, SPECIAL_RESOURCES, TAX_LEVELS, PERSONALITIES, GOVERNMENTS } from '../data/politics.js';
+import { canBuild, queueBuilding, cancelBuilding, MAX_QUEUE } from '../economy/construction.js';
+import { lvl, isCapital, garrisonSize, happinessBreakdown, housingOf } from '../economy/economy.js';
+import { canRecruit, recruit, cancelRecruit, trainingCapacity, armiesAt, armySpeed, estimateDays, mergeArmies, splitArmy, disband, toGarrison, fromGarrison, assignGeneral, releaseGeneral, hostile, canAttackProvince, BARBARIAN } from '../military/armies.js';
+import { strength, unitCount } from '../military/combat.js';
+import { canAnnex, annex, canColonize, colonize } from '../territory/expansion.js';
+import { availableForPost, age } from '../dynasty/characters.js';
+import { appointGovernor } from '../ai/ai.js';
+import { opinion } from '../diplomacy/relations.js';
+import { isAtWar } from '../diplomacy/wars.js';
+
+export function renderSide(app) {
+  const s = app.state;
+  if (app.selectedArmy != null && s.armies[app.selectedArmy]) return armyPanel(app, s.armies[app.selectedArmy]);
+  app.selectedArmy = null;
+  if (app.selectedProvince != null) return provincePanel(app, s.provinces[app.selectedProvince]);
+  return h('div', { class: 'muted' }, 'Click a province or army on the map.');
+}
+
+// ------------------------------------------------------------------ province
+function provincePanel(app, p) {
+  const s = app.state, me = app.me, mine = me && p.owner === me.id;
+  const root = h('div');
+  const ownerK = p.owner != null ? s.kingdoms[p.owner] : null;
+  const typeLabel = p.owner != null ? (isCapital(s, p) ? 'Capital' : p.colony ? 'Colony' : 'Province') : p.type === 'independent' ? `Free city (level ${p.city?.level})` : p.type === 'barbarian' ? 'Barbarian camp' : 'Unclaimed wilderness';
+  root.append(h('h2', null, p.name, isCapital(s, p) ? h('span', { tip: 'Capital', style: { marginLeft: '6px' } }, icon('crown')) : null));
+  root.append(h('div', { class: 'sub' }, `${typeLabel} · ${nice(p.terrain)}${p.river ? ' · river' : ''}${p.coastal ? ' · coast' : ''}${p.pass ? ' · mountain pass' : ''}`));
+  if (ownerK) root.append(h('div', { class: 'row', style: { marginBottom: '6px' } }, kchip(app, p.owner), p.controller !== p.owner && p.controller != null ? h('span', { class: 'bad small' }, 'occupied by ', kchip(app, p.controller, { short: true })) : null));
+  if (p.siege) {
+    const sg = p.siege;
+    root.append(h('div', { class: 'card', style: { borderColor: '#c0503c' } }, h('b', { class: 'bad' }, 'Under siege'), ' by ', kchip(app, sg.by), h('div', { class: 'small' }, `Since ${fmtDate(sg.start)} · walls ${fmtNum(p.wallHp)} / ${fmtNum(sg.wallMax)} · supplies ${Math.round(sg.supplies)} days`), bar(p.wallHp, Math.max(1, sg.wallMax), 'red')));
+  }
+  let tab = 'overview';
+  if (mine) { const t = tabs(app, 'prov', [['overview', 'Overview'], ['build', `Build${p.queue.length ? ` (${p.queue.length})` : ''}`], ['recruit', `Recruit${p.recruitQueue.length ? ` (${p.recruitQueue.length})` : ''}`], ['garrison', 'Garrison']]); root.append(t.el); tab = t.cur; }
+  if (tab === 'overview') root.append(provinceOverview(app, p));
+  if (tab === 'build') root.append(buildTab(app, p));
+  if (tab === 'recruit') root.append(recruitTab(app, p));
+  if (tab === 'garrison') root.append(garrisonTab(app, p));
+  // armies here
+  const here = armiesAt(s, p.id).filter((a) => app.map.visibleArmy ? app.map.visibleArmy(a) : true);
+  if (here.length) root.append(h('div', { class: 'card' }, h('h4', null, 'Armies here'), here.map((a) => armyRow(app, a))));
+  if (ownerK && !mine) root.append(kingdomCard(app, ownerK));
+  return root;
+}
+function armyRow(app, a) {
+  const s = app.state;
+  return h('div', { class: 'row card tight', style: { cursor: 'pointer' }, onclick: () => { app.selectedArmy = a.id; app.map.dirty = true; app.refreshSide(); } },
+    a.owner === BARBARIAN ? h('span', { class: 'kchip' }, h('span', { class: 'dot', style: { background: '#5a1a14' } })) : h('span', { class: 'kchip' }, h('span', { class: 'dot', style: { background: s.kingdoms[a.owner].color } })),
+    h('span', { class: 'grow' }, a.name || 'Army'), h('span', { class: 'muted' }, fmtNum(unitCount(a.units))),
+    a.path.length ? h('span', { class: 'pill' }, 'moving') : a.siegeOf != null ? h('span', { class: 'pill war' }, 'siege') : null);
+}
+function provinceOverview(app, p) {
+  const s = app.state, me = app.me, mine = me && p.owner === me.id;
+  const el = h('div');
+  const k = p.owner != null ? s.kingdoms[p.owner] : null;
+  const t = TERRAIN[p.terrain];
+  const st = p.stats;
+  const housing = k ? housingOf(s, p, k) : null;
+  el.append(kv(
+    'Population', h('span', null, fmtNum(p.pop), housing ? h('span', { class: 'muted' }, ` / ${fmtNum(housing)} housing`) : null),
+    'Happiness', k ? h('div', { tip: () => happyTip(s, p, k) }, h('span', { class: p.happiness < 25 ? 'bad' : p.happiness > 60 ? 'good' : '' }, Math.round(p.happiness)), bar(p.happiness, 100, p.happiness < 25 ? 'red' : 'green')) : '—',
+    'Unrest', k ? h('div', null, h('span', { class: p.unrest > 50 ? 'bad' : '' }, Math.round(p.unrest)), bar(p.unrest, 100, 'red')) : '—',
+    'Faith', h('span', { style: { color: RELIGIONS[p.religion]?.color } }, RELIGIONS[p.religion]?.name || '—'),
+    'Culture', nice(p.culture),
+    'Terrain', h('span', { tip: `Food ×${t.food}, wood ×${t.wood}, stone ×${t.stone}, iron ×${t.iron}, housing ×${t.housing}, defence ×${t.defense ?? 1}, movement cost ×${t.move ?? 1}` }, nice(p.terrain)),
+    'Special resource', p.special ? h('span', { tip: Object.entries(SPECIAL_RESOURCES[p.special].mods).map(([m, v]) => `${m} ${v > 0 ? '+' : ''}${v}`).join(', ') }, SPECIAL_RESOURCES[p.special].icon + ' ' + SPECIAL_RESOURCES[p.special].name) : 'none',
+    'Fortress', `level ${lvl(p, 'fortress')}`,
+    'Garrison', fmtNum(garrisonSize(p)),
+    p.devastation > 0.01 ? 'Devastation' : null, h('span', { class: 'bad' }, Math.round(p.devastation * 100) + '%'),
+  ));
+  if (st && k) {
+    el.append(h('div', { class: 'sep' }));
+    el.append(h('h4', null, 'Daily output'));
+    const g = h('div', { class: 'row wrap' });
+    for (const r of ['food', 'wood', 'stone', 'iron', 'gold']) g.append(h('span', { class: 'res', tip: r === 'gold' ? `Tax ${fmtNum(st.tax)} + markets ${fmtNum(st.prod.gold - st.tax)}` : null }, icon(r), h('span', { class: 'v' }, fmtNum(st.prod[r]))));
+    el.append(g);
+    el.append(h('div', { class: 'small muted', style: { marginTop: '4px' } }, `Workers ${fmtNum(st.employed)} of ${fmtNum(st.labor)} able (jobs ${fmtNum(st.jobs)}) · unemployed ${fmtNum(st.unemployed)} · eats ${fmtNum(st.consumption.food)} food`));
+    if (st.riot) el.append(h('div', { class: 'bad small' }, 'Riots: no taxes are collected.'));
+  }
+  if (mine) {
+    // governor
+    const gov = p.governor != null ? s.chars[p.governor] : null;
+    const sel = h('select', { onchange: () => { const v = sel.value; if (v === '') { if (gov) { gov.post = null; p.governor = null; } app.refreshAll(); } else app.act(appointGovernor(s, me, p, s.chars[v]), 'Governor appointed.'); } },
+      h('option', { value: '' }, '— no governor —'), gov ? h('option', { value: gov.id, selected: true }, gov.name) : null,
+      availableForPost(s, me).map((c) => h('option', { value: c.id }, `${c.name} (admin ${c.skills.admin}${c.traits.length ? ', ' + c.traits.join(', ') : ''})`)));
+    el.append(h('div', { class: 'sep' }), h('div', { class: 'field' }, h('label', null, 'Governor'), h('div', { class: 'row' }, gov ? portrait(gov, 28) : null, sel)));
+    const tax = h('select', { onchange: () => { p.taxOverride = tax.value === '' ? null : +tax.value; app.refreshAll(); } }, h('option', { value: '' }, `Realm default (${TAX_LEVELS[me.taxLevel].name})`), TAX_LEVELS.map((t, i) => h('option', { value: i, selected: p.taxOverride === i }, `${t.name} (${t.happy >= 0 ? '+' : ''}${t.happy} happiness)`)));
+    el.append(h('div', { class: 'field' }, h('label', null, 'Local tax rate'), tax));
+  }
+  // free city / wilderness / camp actions
+  if (me && p.owner === null) {
+    el.append(h('div', { class: 'sep' }));
+    if (p.type === 'independent') {
+      el.append(h('div', { class: 'small' }, `Free city level ${p.city.level}. Defended by ${unitsLine(p.garrison)} behind a level ${lvl(p, 'fortress')} fortress.`));
+      const c = canAnnex(s, me, p);
+      el.append(h('div', { class: 'row', style: { marginTop: '6px' } }, h('button', { class: 'btn primary', disabled: !c.ok, tip: c.ok ? 'Buy the loyalty of the city council.' : c.reason, onclick: () => app.act(annex(s, me, p), `${p.name} joins your realm.`) }, 'Annex peacefully'), costList(c.cost, me.res)));
+      if (!c.ok) el.append(h('div', { class: 'small bad' }, c.reason));
+      el.append(h('div', { class: 'small muted' }, 'Or conquer it: select an army and right-click the city.'));
+    } else if (p.type === 'wild') {
+      const c = canColonize(s, me, p);
+      el.append(h('div', { class: 'row' }, h('button', { class: 'btn primary', disabled: !c.ok, tip: c.ok ? `Colonists leave from ${s.provinces[c.src].name} and arrive in about ${c.days} days.` : c.reason, onclick: () => app.act(colonize(s, me, p), `Colonists set out for ${p.name}.`) }, 'Found a colony'), costList(c.cost, me.res)));
+      if (!c.ok) el.append(h('div', { class: 'small bad' }, c.reason));
+    } else if (p.type === 'barbarian' && p.camp) {
+      el.append(h('div', null, h('b', null, p.camp.name), ` · ${nice(p.camp.kind)} · level ${p.camp.level}`), h('div', { class: 'small' }, `Warriors: ${unitsLine(p.camp.units)}`), h('div', { class: 'small' }, 'Threat'), bar(p.camp.threat, 100, 'red'),
+        h('div', { class: 'small muted' }, 'Destroy the camp with an army for loot and prestige. Barbarians raid nearby realms when their threat is high.'));
+    }
+  }
+  return el;
+}
+function happyTip(s, p, k) {
+  const b = happinessBreakdown(s, p, k);
+  const rows = (Array.isArray(b) ? b : Object.entries(b)).map((x) => Array.isArray(x) ? x : [x.name, x.value]);
+  return '<h4>Happiness target</h4>' + rows.map(([n, v]) => `${n}: <b>${typeof v === 'number' ? (v > 0 ? '+' : '') + v.toFixed(1) : v}</b>`).join('<br>');
+}
+function buildTab(app, p) {
+  const s = app.state, me = app.me; const el = h('div');
+  el.append(h('h4', null, `Construction queue (${p.queue.length}/${MAX_QUEUE})`));
+  if (!p.queue.length) el.append(h('div', { class: 'muted small' }, 'Nothing under construction.'));
+  p.queue.forEach((q, i) => el.append(h('div', { class: 'card tight row' }, h('span', { class: 'grow' }, `${BUILDINGS[q.b].name} → ${q.level}`, i === 0 ? bar(q.days - q.left, q.days, 'green') : h('div', { class: 'small muted' }, 'waiting')),
+    h('span', { class: 'small' }, `${Math.ceil(q.left)}d`), h('button', { class: 'btn small', tip: i === 0 ? 'Cancel (60% refund)' : 'Cancel (full refund)', onclick: () => app.act(cancelBuilding(s, me, p, i)) }, '✕'))));
+  el.append(h('div', { class: 'sep' }));
+  for (const cat of ['economy', 'admin', 'research', 'military', 'special']) {
+    const ids = BUILDING_IDS.filter((b) => BUILDINGS[b].cat === cat);
+    const box = h('div', { class: 'card' }, h('h4', null, nice(cat)));
+    for (const b of ids) {
+      const d = BUILDINGS[b]; const L = lvl(p, b);
+      const c = canBuild(s, me, p, b);
+      if (!c.ok && L === 0 && /capital|coastal/i.test(c.reason)) continue;
+      box.append(h('div', { class: 'row', style: { padding: '3px 0', borderBottom: '1px solid #ffffff0d' } },
+        h('div', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}${d.jobs ? `<br>Jobs: ${d.jobs} per level` : ''}` }, h('div', null, d.name, ' ', h('span', { class: 'muted' }, `lv ${L}`)), h('div', { class: 'small' }, costList(c.cost, me.res), h('span', { class: 'muted' }, ` ${c.days}d`))),
+        h('button', { class: 'btn small' + (c.ok ? ' primary' : ''), disabled: !c.ok, tip: c.ok ? `Build level ${c.level}` : c.reason, onclick: () => app.act(queueBuilding(s, me, p, b), `${d.name} level ${c.level} queued.`) }, L ? '▲' : 'Build')));
+    }
+    el.append(box);
+  }
+  return el;
+}
+const recruitAmount = {};
+function recruitTab(app, p) {
+  const s = app.state, me = app.me; const el = h('div');
+  const caps = ['barracks', 'archery_range', 'stables', 'siege_workshop'].map((b) => `${BUILDINGS[b].name}: ${fmtNum(trainingCapacity(p, b))}`).join(' · ');
+  el.append(h('div', { class: 'small muted' }, 'Training capacity at once — ', caps));
+  if (p.recruitQueue.length) {
+    el.append(h('h4', { style: { marginTop: '8px' } }, 'In training'));
+    p.recruitQueue.forEach((q, i) => el.append(h('div', { class: 'card tight row' }, h('span', { class: 'grow' }, `${fmtNum(q.count)} ${UNITS[q.type].name} → ${q.dest}`, bar(q.days - q.left, q.days, 'green')), h('span', { class: 'small' }, `${Math.ceil(q.left)}d`), h('button', { class: 'btn small', tip: 'Cancel (75% refund)', onclick: () => app.act(cancelRecruit(s, me, p, i)) }, '✕'))));
+  }
+  el.append(h('div', { class: 'sep' }));
+  for (const u of UNIT_IDS) {
+    const d = UNITS[u]; const n = recruitAmount[u] ?? 100;
+    const c = canRecruit(s, me, p, u, n);
+    const locked = !c.ok && /Requires/.test(c.reason);
+    const inp = h('input', { type: 'number', value: n, min: 1, step: 10, style: { width: '64px' }, oninput: () => { recruitAmount[u] = Math.max(1, +inp.value | 0); } });
+    const go = (dest) => { recruitAmount[u] = Math.max(1, +inp.value | 0); app.act(recruit(s, me, p, u, recruitAmount[u], dest), `${recruitAmount[u]} ${d.name} in training.`); };
+    el.append(h('div', { class: 'card tight', style: { opacity: locked ? 0.55 : 1 } },
+      h('div', { class: 'row' }, h('b', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}<br>Attack ${d.att} · Defence ${d.def} · HP ${d.hp} · Speed ${d.speed}${d.bonus ? '<br>Bonus: ' + Object.entries(d.bonus).map(([k2, v]) => `×${v} vs ${k2}`).join(', ') : ''}<br>Upkeep per 100/day: ${(d.upkeep.gold * 100).toFixed(1)} gold, ${(d.upkeep.food * 100).toFixed(1)} food` }, (UNIT_GLYPH[u] || '') + ' ' + d.name), h('span', { class: 'small muted' }, `${d.att}/${d.def}/${d.hp} · ${c.days || '?'}d`)),
+      h('div', { class: 'small' }, 'per unit: ', costList(d.cost, null)),
+      locked ? h('div', { class: 'small bad' }, c.reason) : h('div', { class: 'row', style: { marginTop: '3px' } }, inp,
+        h('button', { class: 'btn small primary', disabled: !c.ok, tip: c.ok ? 'Total: ' + Object.entries(c.cost).map(([r, v]) => `${fmtNum(v)} ${r}`).join(', ') : c.reason, onclick: () => go('army') }, 'To army'),
+        h('button', { class: 'btn small', disabled: !c.ok, tip: c.ok ? 'Troops join the province garrison.' : c.reason, onclick: () => go('garrison') }, 'To garrison')),
+      !locked && !c.ok ? h('div', { class: 'small bad' }, c.reason) : null));
+  }
+  return el;
+}
+function garrisonTab(app, p) {
+  const s = app.state, me = app.me; const el = h('div');
+  const fs = fortressStats(lvl(p, 'fortress'), me.techs.fortification || 0);
+  el.append(kv('Fortress level', lvl(p, 'fortress'), 'Wall integrity', `${fmtNum(p.wallHp)} / ${fmtNum(fs.wallHp)}`, 'Towers', fs.towers, 'Defence bonus', `×${fs.defBonus.toFixed(2)}`, 'Garrison', `${fmtNum(garrisonSize(p))} / ${fmtNum(fs.garrisonCap)}`));
+  el.append(h('div', { class: 'sep' }));
+  const sel = {};
+  const tbl = h('table', { class: 'tbl' }, h('tr', null, h('th', null, 'Unit'), h('th', { class: 'right' }, 'Count'), h('th', null, 'Move to army')));
+  for (const u in p.garrison) if (p.garrison[u] > 0) {
+    const inp = h('input', { type: 'number', value: 0, min: 0, max: p.garrison[u], style: { width: '70px' } }); sel[u] = inp;
+    tbl.append(h('tr', null, h('td', null, UNITS[u].name), h('td', { class: 'right' }, fmtNum(p.garrison[u])), h('td', null, inp, h('button', { class: 'btn small', onclick: () => { inp.value = p.garrison[u]; } }, 'all'))));
+  }
+  el.append(tbl);
+  el.append(h('div', { class: 'row', style: { marginTop: '6px' } }, h('button', { class: 'btn primary', onclick: () => {
+    const units = {}; for (const u in sel) { const v = Math.min(p.garrison[u], Math.max(0, +sel[u].value | 0)); if (v) units[u] = v; }
+    if (!unitCount(units)) return;
+    const r = app.act(fromGarrison(s, me, p, units), 'Troops formed into a field army.'); if (r.ok) { app.selectedArmy = r.army.id; app.refreshSide(); }
+  } }, 'Form field army')));
+  el.append(h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Garrison troops cost half upkeep and defend the walls during sieges. Field armies can march and fight.'));
+  return el;
+}
+export function kingdomCard(app, k) {
+  const s = app.state, me = app.me;
+  const r = s.chars[k.rulerId];
+  const el = h('div', { class: 'card' }, h('div', { class: 'row' }, r ? portrait(r, 40) : null, h('div', { class: 'grow' }, kchip(app, k.id), h('div', { class: 'small muted' }, `${r ? r.name + ', age ' + age(s, r) : 'no ruler'} · ${GOVERNMENTS[k.government]?.name}`))));
+  el.append(kv('Provinces', k.provinces.length, 'Faith', RELIGIONS[k.religion]?.name, me && me.id !== k.id ? 'Opinion of you' : null, me && me.id !== k.id ? opinion(s, k.id, me.id) : '', me && me.id !== k.id ? 'Status' : null, me && isAtWar(s, me.id, k.id) ? h('span', { class: 'pill war' }, 'AT WAR') : 'peace'));
+  el.append(h('div', { class: 'row', style: { marginTop: '6px' } }, h('button', { class: 'btn small', onclick: () => app.openScreen('kingdom', k.id) }, 'Details & diplomacy')));
+  return el;
+}
+
+// ------------------------------------------------------------------ army
+function armyPanel(app, a) {
+  const s = app.state, me = app.me, mine = me && a.owner === me.id;
+  const el = h('div');
+  const loc = s.provinces[a.loc];
+  el.append(h('h2', null, a.name || 'Army'), h('div', { class: 'sub' }, a.owner === BARBARIAN ? 'Barbarian warband' : kchip(app, a.owner), ' · at ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); app.selectedArmy = null; app.focusProvince(a.loc); } }, loc.name)));
+  const k = a.owner >= 0 ? s.kingdoms[a.owner] : null;
+  const n = unitCount(a.units);
+  let status = 'Holding position';
+  if (a.path.length) status = `Marching to ${s.provinces[a.path[a.path.length - 1]].name} · ${estimateDays(s, a)} days`;
+  else if (a.siegeOf != null) status = `Besieging ${s.provinces[a.siegeOf].name}`;
+  else if (a.task?.type === 'pillage') status = 'Pillaging';
+  el.append(h('div', { class: 'card tight' }, status, a.task ? h('span', { class: 'pill' }, a.task.type) : null));
+  el.append(kv('Soldiers', fmtNum(n), 'Strength', fmtNum(strength(a.units, k?.mods || {})), 'Speed', `${armySpeed(s, a).toFixed(1)} leagues/day`,
+    'Morale', h('div', null, Math.min(100, Math.round(a.morale)), bar(a.morale, 100, a.morale < 40 ? 'red' : 'green')),
+    'Supply', h('div', { tip: 'Armies in hostile or barren land run out of supply and lose men to attrition.' }, Math.round(a.supply * 100) + '%', bar(a.supply, 1, a.supply < 0.4 ? 'red' : 'blue'))));
+  const tbl = h('table', { class: 'tbl', style: { marginTop: '6px' } }, h('tr', null, h('th', null, 'Unit'), h('th', { class: 'right' }, 'Men')));
+  for (const u in a.units) if (a.units[u] > 0) tbl.append(h('tr', null, h('td', null, (UNIT_GLYPH[u] || '') + ' ' + UNITS[u].name), h('td', { class: 'right' }, fmtNum(a.units[u]))));
+  el.append(tbl);
+  if (!mine) { if (k) el.append(kingdomCard(app, k)); return el; }
+  // general
+  const g = a.general != null ? s.chars[a.general] : null;
+  const gsel = h('select', { onchange: () => { if (gsel.value === '') { releaseGeneral(s, a); app.refreshAll(); } else app.act(assignGeneral(s, a, +gsel.value), 'General assigned.'); } },
+    h('option', { value: '' }, '— no general —'), g ? h('option', { value: g.id, selected: true }, g.name) : null,
+    [...availableForPost(s, me), ...(s.chars[me.rulerId] && s.chars[me.rulerId].alive && !Object.values(s.armies).some((x) => x.general === me.rulerId) ? [s.chars[me.rulerId]] : [])].filter((c) => c.id !== a.general).map((c) => h('option', { value: c.id }, `${c.name} (martial ${c.skills.martial}${c.traits.length ? ', ' + c.traits.join(', ') : ''})`)));
+  el.append(h('div', { class: 'field', style: { marginTop: '8px' } }, h('label', null, 'General'), h('div', { class: 'row' }, g ? portrait(g, 28) : null, gsel)));
+  // formation & stance
+  const fsel = h('select', { onchange: () => { a.formation = fsel.value; app.refreshAll(); } }, Object.entries(FORMATIONS).map(([id, f]) => h('option', { value: id, selected: a.formation === id, disabled: (me.techs.tactics || 0) < f.tactics }, `${f.name}${(me.techs.tactics || 0) < f.tactics ? ` (Tactics ${f.tactics})` : ''}`)));
+  const ssel = h('select', { onchange: () => { a.stance = ssel.value; app.refreshAll(); } }, h('option', { value: 'defend', selected: a.stance !== 'attack' }, 'Defensive: only fight when attacked'), h('option', { value: 'attack', selected: a.stance === 'attack' }, 'Aggressive: besiege & occupy hostile land'));
+  el.append(h('div', { class: 'field' }, h('label', { tip: FORMATIONS[a.formation]?.desc }, 'Formation'), fsel), h('div', { class: 'field' }, h('label', null, 'Stance'), ssel));
+  // orders
+  const others = armiesAt(s, a.loc).filter((b) => b !== a && b.owner === a.owner && !b.path.length);
+  const ordersBox = h('div', { class: 'row wrap' },
+    h('button', { class: 'btn primary' + (app.moveMode ? ' active' : ''), tip: 'Click a destination on the map (or right-click any province while the army is selected).', onclick: () => { app.moveMode = !app.moveMode; app.refreshSide(); } }, app.moveMode ? 'Pick destination… (Esc)' : 'Move'),
+    a.path.length ? h('button', { class: 'btn', onclick: () => { a.path = []; a.progress = 0; a.task = null; app.refreshAll(); } }, 'Halt') : null,
+    loc.owner !== null && loc.owner !== a.owner && hostile(s, a.owner, loc.owner) ? h('button', { class: 'btn', tip: 'Plunder the province for resources. Angers its people and devastates it.', onclick: () => { a.task = { type: 'pillage', target: loc.id }; app.refreshAll(); } }, 'Pillage') : null,
+    canAttackProvince(s, a.owner, loc) && a.siegeOf == null && !a.path.length ? h('button', { class: 'btn', tip: 'Besiege the fortress or occupy the province.', onclick: () => { a.stance = 'attack'; a.task = { type: 'attack', target: loc.id }; app.refreshAll(); } }, 'Besiege / occupy') : null,
+    others.length ? h('button', { class: 'btn', tip: `Merge ${others.length} other army(ies) here into this one.`, onclick: () => { for (const b of others) mergeArmies(s, a, b); app.refreshAll(); } }, 'Merge all here') : null,
+    unitCount(a.units) > 1 ? h('button', { class: 'btn', tip: 'Split half of every unit type into a new army.', onclick: () => { const u = {}; for (const t in a.units) u[t] = Math.floor(a.units[t] / 2); const r = app.act(splitArmy(s, a, u)); if (r.ok) { app.selectedArmy = r.army.id; app.refreshSide(); } } }, 'Split in half') : null,
+    loc.owner === a.owner ? h('button', { class: 'btn', tip: 'Station these troops in the province garrison (up to fortress capacity).', onclick: () => { app.act(toGarrison(s, a, { ...a.units })); if (!s.armies[a.id]) app.selectedArmy = null; app.refreshAll(); } }, 'To garrison') : null,
+    h('button', { class: 'btn', onclick: async () => { const nm = await promptDialog('Rename army', 'Name', a.name); if (nm) { a.name = nm.slice(0, 40); app.refreshAll(); } } }, 'Rename'),
+    h('button', { class: 'btn danger', onclick: async () => { if (await confirmDialog('Disband army?', `${fmtNum(n)} soldiers will go home${loc.owner === a.owner ? ' and rejoin the population' : ''}.`, 'Disband', true)) { disband(s, a, loc.owner === a.owner); app.selectedArmy = null; app.refreshAll(); } } }, 'Disband'));
+  el.append(h('h4', { style: { marginTop: '8px' } }, 'Orders'), ordersBox);
+  if (a.path.length) el.append(h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Route: ' + a.path.map((pid) => s.provinces[pid].name).join(' → ')));
+  return el;
+}

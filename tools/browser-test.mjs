@@ -1,0 +1,64 @@
+// Headless browser smoke test: drives the real UI in Chrome via Playwright and writes screenshots to tools/shots/.
+// Usage: node tools/serve.js 8123 & node tools/browser-test.mjs [http://localhost:8123]
+// Playwright is resolved from PLAYWRIGHT_PATH or the global install; it is a dev-only tool, not a game dependency.
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const pw = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const URL = process.argv[2] || 'http://localhost:8123';
+const OUT = new globalThis.URL('./shots/', import.meta.url).pathname;
+const errors = [];
+const browser = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 3).join('\n')));
+page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+const shot = async (n) => { await page.waitForTimeout(250); await page.screenshot({ path: OUT + n + '.png' }); console.log('shot', n); };
+const step = async (name, fn) => { try { await fn(); } catch (e) { errors.push(`step ${name}: ${e.message.split('\n')[0]}`); } };
+
+await page.goto(URL); await page.waitForSelector('.menu .panel'); await shot('01-main-menu');
+await page.click('text=New Campaign'); await page.waitForSelector('.setup'); await page.waitForTimeout(500); await shot('02-setup');
+await page.fill('.setup input >> nth=0', 'browser-test');
+await page.click('text=Begin the Campaign');
+await page.waitForSelector('.game', { timeout: 20000 }); await page.waitForTimeout(800); await shot('03-start-help');
+await step('close help', () => page.click('.screen .close'));
+await shot('04-map');
+const screens = ['help', 'realm', 'economy', 'build', 'research', 'military', 'battles', 'diplomacy', 'vassals', 'market', 'espionage', 'dynasty', 'government', 'rankings', 'history', 'log', 'saves', 'settings'];
+for (const [i, id] of screens.entries()) await step(id, async () => { await page.evaluate((x) => window.imperium.openScreen(x), id); await page.waitForTimeout(200); await shot(String(10 + i).padStart(2, '0') + '-' + id); });
+await step('kingdom', async () => { await page.evaluate(() => window.imperium.openScreen('kingdom', 1)); await shot('30-kingdom'); });
+await step('close', () => page.evaluate(() => window.imperium.closeScreen()));
+// side panel tabs on own capital
+for (const t of ['build', 'recruit', 'garrison', 'overview']) await step('tab ' + t, async () => { await page.evaluate((x) => { const a = window.imperium; a.sideTab.prov = x; a.focusProvince(a.me.capital); }, t); await shot('31-side-' + t); });
+// queue a building and recruit through the UI functions
+await step('build farm', async () => { await page.evaluate(() => { const a = window.imperium; a.sideTab.prov = 'build'; a.refreshSide(); }); await page.click('.side button.primary >> nth=0'); });
+// select the starting army
+await step('army', async () => { await page.evaluate(() => { const a = window.imperium; const ar = Object.values(a.state.armies).find((x) => x.owner === 0); a.selectedArmy = ar.id; a.refreshSide(); }); await shot('32-army'); });
+// declare war on a neighbour and march the starting army at its nearest province
+await step('war', async () => {
+  const r = await page.evaluate(async () => {
+    const a = window.imperium, s = a.state; const W = await import('/src/diplomacy/wars.js'); const N = await import('/src/sim/newgame.js');
+    const nb = N.neighborsOf(s, a.me)[0]; const res = W.declareWar(s, 0, nb, 'conquest');
+    const ar = Object.values(s.armies).find((x) => x.owner === 0); a.selectedArmy = ar.id;
+    const target = s.kingdoms[nb].provinces.find((pid) => s.provinces[pid].neighbors.some((n) => s.provinces[n.id].owner === 0));
+    a.orderArmy(target); a.act({ ok: true }); return { ok: res.ok, enemy: s.kingdoms[nb].name, target: s.provinces[target].name, path: ar.path.length };
+  });
+  console.log('war:', JSON.stringify(r)); await shot('35-war-march');
+  await page.evaluate(() => window.imperium.openScreen('war', window.imperium.state.wars[window.imperium.state.wars.length - 1].id)); await shot('36-war-screen'); await page.evaluate(() => window.imperium.closeScreen());
+});
+// run the clock at max speed for a while
+await step('run', async () => { await page.evaluate(() => { window.imperium.prefs.pauseOnEvents = false; window.imperium.prefs.pauseOnWar = false; window.imperium.setSpeed(4); }); await page.waitForTimeout(12000); await page.evaluate(() => window.imperium.setSpeed(0)); await shot('40-after-run'); });
+const day = await page.evaluate(() => window.imperium.state.day);
+console.log('days simulated in browser:', day);
+const sum = await page.evaluate(() => { const s = window.imperium.state; return { reports: s.reports.length, myReports: s.reports.filter((r) => r.attK === 0 || r.defK === 0).length, wars: s.wars.filter((w) => w.active).length, alive: s.kingdoms.filter((k) => k.alive).length, myProv: s.kingdoms[0].provinces.length }; });
+console.log('state after run:', JSON.stringify(sum));
+console.log((await page.evaluate(() => window.imperium.state.history.filter((e) => e.k?.includes(0)).slice(-12).map((e) => e.day + ' ' + e.text))).join('\n'));
+await step('report', async () => { const id = await page.evaluate(() => { const s = window.imperium.state; const r = s.reports.find((x) => x.attK === 0 || x.defK === 0) || s.reports[0]; return r?.id; }); if (id) { await page.evaluate((x) => window.imperium.openScreen('report', x), id); await shot('43-battle-report'); await page.evaluate(() => window.imperium.closeScreen()); } });
+for (const m of ['economic', 'diplomatic', 'military', 'unrest', 'terrain']) await step('mode ' + m, async () => { await page.evaluate((x) => window.imperium.setMapMode(x), m); await shot('41-map-' + m); });
+await step('pending', async () => { const n = await page.evaluate(() => window.imperium.state.pending.length); console.log('pending decisions:', n); if (n) { await page.evaluate(() => window.imperium.showPending()); await shot('42-decision'); } });
+// save & load round trip through IndexedDB
+await step('save', async () => {
+  const r = await page.evaluate(async () => { const st = await import('/src/ui/storage.js'); const a = window.imperium; await st.saveToSlot(a.state, 'test', 'Test'); const loaded = await st.loadSlot('test'); return { a: a.state.day, b: loaded.day, k: loaded.kingdoms.length }; });
+  console.log('save/load:', JSON.stringify(r));
+});
+await step('menu', async () => { await page.evaluate(() => window.imperium.menu()); await page.waitForSelector('.menu .panel'); await shot('50-menu-continue'); });
+console.log('ERRORS:', errors.length); for (const e of errors) console.log(' -', e);
+await browser.close();
+process.exit(errors.length ? 1 : 0);

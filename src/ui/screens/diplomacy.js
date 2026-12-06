@@ -1,0 +1,290 @@
+// Diplomacy: realm list, kingdom detail (relations, intel, proposals, war), war detail with peace offers,
+// vassals/federations/coalitions, espionage.
+import { h, confirmDialog } from '../dom.js';
+import { portrait } from '../icons.js';
+import { kchip, section, bar, kv, withRng, costList, nice, unitsLine } from '../common.js';
+import { fmtNum, fmtDate, DAYS_PER_YEAR } from '../../core/util.js';
+import { GOVERNMENTS, RELIGIONS, PERSONALITIES } from '../../data/politics.js';
+import { TREATY_TYPES, treatiesOf, vassalsOf, overlordOf, federationOf, leaveFederation, coalitionsOf, alliesOf } from '../../diplomacy/treaties.js';
+import { ACTIONS, canPropose, propose, evaluateProposal, militaryPower, cancelTreaty } from '../../diplomacy/actions.js';
+import { opinion, dims, memories } from '../../diplomacy/relations.js';
+import { WAR_GOALS, isAtWar, warsOf, canDeclareWar, declareWar, sideOf, leaveWar } from '../../diplomacy/wars.js';
+import { describeTerms } from '../../ai/ai.js';
+import { age } from '../../dynasty/characters.js';
+import { MISSIONS, SPY_COST, spyCapacity, recruitSpy, successChance, sendMission, classifyIntel, publicInfo } from '../../intel/espionage.js';
+import { canAnnexVassal, annexVassal, releaseVassal } from '../../territory/expansion.js';
+import { TECHS } from '../../data/techs.js';
+import { BARBARIAN } from '../../military/armies.js';
+
+const relClass = (o) => (o >= 30 ? 'good' : o <= -30 ? 'bad' : '');
+function statusPills(app, kid) {
+  const s = app.state, me = s.playerId; if (me == null) return [];
+  const out = [];
+  if (isAtWar(s, me, kid)) out.push(h('span', { class: 'pill war' }, 'war'));
+  for (const t of treatiesOf(s, me)) if (t.a === kid || t.b === kid) out.push(h('span', { class: 'pill ' + (['alliance', 'defensive_pact'].includes(t.type) ? 'ally' : t.type === 'vassal' ? 'vassal' : ''), tip: TREATY_TYPES[t.type].desc }, t.type === 'vassal' ? (t.a === me ? 'our vassal' : 'our overlord') : TREATY_TYPES[t.type].name));
+  return out;
+}
+
+let filter = 'known';
+export const diplomacy = {
+  title: 'Diplomacy',
+  headerExtra(app) {
+    return h('div', { class: 'choice' }, [['known', 'Known realms'], ['neighbours', 'Neighbours'], ['all', 'All realms'], ['fallen', 'Fallen']].map(([id, l]) => h('button', { class: 'btn small' + (filter === id ? ' active' : ''), onclick: () => { filter = id; app.renderScreen(); } }, l)));
+  },
+  render(app) {
+    const s = app.state, me = app.me;
+    const root = h('div');
+    const pend = s.pending.filter((p) => p.type === 'proposal' || p.type === 'call_to_arms');
+    if (pend.length) root.append(h('div', { class: 'card', style: { borderColor: 'var(--gold)' } }, h('b', null, `${pend.length} proposal(s) await your answer. `), h('button', { class: 'btn small primary', onclick: () => app.showPending() }, 'Review')));
+    let list = s.kingdoms.filter((k) => (filter === 'fallen' ? !k.alive : k.alive) && k.id !== s.playerId);
+    if (filter === 'known' && me) list = list.filter((k) => me.knownKingdoms?.[k.id]);
+    if (filter === 'neighbours' && me) { const ns = new Set(); for (const pid of me.provinces) for (const n of s.provinces[pid].neighbors) { const o = s.provinces[n.id].owner; if (o != null && o !== me.id) ns.add(o); } list = list.filter((k) => ns.has(k.id)); }
+    const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Realm', 'Ruler', 'Provinces', 'Est. army', me ? 'Their opinion' : 'Personality', me ? 'Your opinion' : 'Government', 'Relations'].map((t) => h('th', null, t))));
+    for (const k of list) {
+      const r = s.chars[k.rulerId];
+      const pub = me ? publicInfo(s, me.id, k.id) : null;
+      tbl.append(h('tr', { class: 'click', onclick: () => app.openScreen('kingdom', k.id) }, h('td', null, kchip(app, k.id)), h('td', { class: 'small' }, r?.name || '—'), h('td', null, k.provinces.length),
+        h('td', null, me ? (pub.roughArmy != null ? '~' + fmtNum(pub.roughArmy) : '?') : fmtNum(k.stats.soldiers + k.stats.garrison)),
+        me ? h('td', { class: relClass(opinion(s, k.id, me.id)) }, opinion(s, k.id, me.id)) : h('td', null, PERSONALITIES[k.personality]?.name),
+        me ? h('td', { class: relClass(opinion(s, me.id, k.id)) }, opinion(s, me.id, k.id)) : h('td', null, GOVERNMENTS[k.government].name),
+        h('td', null, statusPills(app, k.id))));
+    }
+    root.append(list.length ? tbl : h('div', { class: 'muted' }, 'No realms in this list.'));
+    root.append(h('div', { class: 'small muted', style: { marginTop: '8px' } }, 'Army sizes of foreign realms are rough public estimates. Send spies for better intelligence. Opinion combines trust, hostility, fear, respect, shared culture and faith, and remembered deeds.'));
+    return root;
+  },
+};
+
+const formData = {};
+export const kingdom = {
+  title: 'Realm',
+  render(app, kid) {
+    const s = app.state, me = app.me, K = s.kingdoms[kid];
+    if (!K) return h('div', null, 'Unknown realm.');
+    const root = h('div', { class: 'cols' });
+    const left = h('div');
+    const r = s.chars[K.rulerId];
+    const observer = s.playerId == null;
+    left.append(h('div', { class: 'card row' }, r ? portrait(r, 64) : null, h('div', { class: 'grow' }, h('h3', null, K.name, K.alive ? '' : ' (fallen)'), h('div', null, r ? `${r.name} of ${K.dynasty}, age ${age(s, r)}` : '—'),
+      h('div', { class: 'small muted' }, `${GOVERNMENTS[K.government].name} · ${RELIGIONS[K.religion].name} · ${nice(K.culture)} culture · ${K.provinces.length} provinces · capital ${s.provinces[K.capital]?.name}`),
+      h('div', null, statusPills(app, kid)),
+      h('button', { class: 'btn small', onclick: () => { app.closeScreen(); app.focusProvince(K.capital); } }, 'Show on map'))));
+    if (me && kid !== me.id && K.alive) {
+      const d = dims(s, kid, me.id);
+      left.append(section(`Their view of you: ${opinion(s, kid, me.id)}`,
+        h('div', { class: 'grid2' }, ['trust', 'hostility', 'fear', 'respect', 'alignment'].map((x) => h('div', null, h('div', { class: 'row small' }, h('span', { class: 'grow' }, nice(x)), Math.round(d[x])), bar(d[x] + 100, 200, x === 'hostility' || x === 'fear' ? 'red' : 'green')))),
+        h('div', { class: 'small', style: { marginTop: '6px' } }, h('b', null, 'They remember: '), memories(s, kid, me.id).map((m) => h('span', { class: 'pill', tip: `strength ${m.strength}, ${fmtDate(m.day)}` }, m.name)).concat(memories(s, kid, me.id).length ? [] : [h('span', { class: 'muted' }, 'nothing notable')]))));
+      left.append(intelBox(app, kid));
+    } else if (observer || (me && kid === me.id)) {
+      left.append(section('Realm statistics', kv('Population', fmtNum(K.stats.pop), 'Gold', fmtNum(K.res.gold), 'Income/day', fmtNum(K.stats.prod?.gold || 0), 'Soldiers', fmtNum((K.stats.soldiers || 0) + (K.stats.garrison || 0)), 'Military power', fmtNum(militaryPower(s, kid)), 'Stability', Math.round(K.stability), 'Personality', PERSONALITIES[K.personality]?.name)));
+    }
+    // treaties
+    const ts = treatiesOf(s, kid);
+    left.append(section('Treaties', ts.length ? ts.map((t) => { const other = t.a === kid ? t.b : t.a; return h('div', { class: 'row small' }, h('span', { class: 'grow' }, TREATY_TYPES[t.type].name, t.type === 'vassal' ? (t.a === kid ? ' (overlord of)' : ' (vassal of)') : '', ' ', kchip(app, other, { short: true })), t.until ? h('span', { class: 'muted' }, 'until ' + fmtDate(t.until)) : null); }) : h('div', { class: 'muted small' }, 'None.')));
+    // AI transparency: visible to observers, allies, or with court intelligence
+    const courtIntel = me ? classifyIntel(s, me.id, kid, 'scout_court') : null;
+    if (K.activity?.length && (observer || (me && alliesOf(s, me.id).includes(kid)) || (courtIntel && ['confirmed', 'estimated'].includes(courtIntel.status)))) {
+      left.append(section(observer ? 'AI decisions (observer)' : 'Court rumours', K.activity.slice(-12).reverse().map((a) => h('div', { class: 'small' }, h('span', { class: 'muted' }, fmtDate(a.day) + ' '), a.text, a.reason ? h('span', { class: 'muted' }, ` — ${a.reason}`) : null))));
+    }
+    root.append(left);
+    const right = h('div');
+    if (me && kid !== me.id && K.alive) {
+      right.append(h('h3', null, 'Diplomatic actions'));
+      const wars = warsOf(s, me.id).filter((w) => sideOf(w, kid) && sideOf(w, kid) !== sideOf(w, me.id));
+      for (const w of wars) right.append(h('div', { class: 'card', style: { borderColor: '#c0503c' } }, h('b', { class: 'bad' }, `At war: ${w.name}`), ' ', h('button', { class: 'btn small', onclick: () => app.openScreen('war', w.id) }, 'War & peace terms')));
+      const fd = formData[kid] || (formData[kid] = { gold: 300, tribute: 50, pid: null, target: null });
+      for (const [type, a] of Object.entries(ACTIONS)) {
+        if (type === 'peace') continue;
+        let data = {};
+        const extra = [];
+        if (type === 'gift') { data = { gold: fd.gold }; extra.push(h('input', { type: 'number', value: fd.gold, min: 50, step: 50, style: { width: '70px' }, onchange: (e) => { fd.gold = Math.max(1, +e.target.value | 0); app.renderScreen(); } }), ' gold'); }
+        if (type === 'tribute') { data = { gold: fd.tribute }; extra.push(h('input', { type: 'number', value: fd.tribute, min: 10, step: 10, style: { width: '70px' }, onchange: (e) => { fd.tribute = Math.max(1, +e.target.value | 0); app.renderScreen(); } }), ' gold/month'); }
+        if (type === 'transfer') {
+          const border = K.provinces.filter((pid) => s.provinces[pid].neighbors.some((n) => s.provinces[n.id].owner === me.id) && pid !== K.capital);
+          if (!border.length) continue;
+          if (!border.includes(fd.pid)) fd.pid = border[0];
+          data = { pid: fd.pid, gold: fd.gold };
+          extra.push(h('select', { onchange: (e) => { fd.pid = +e.target.value; app.renderScreen(); } }, border.map((pid) => h('option', { value: pid, selected: pid === fd.pid }, s.provinces[pid].name))), ' for ', h('input', { type: 'number', value: fd.gold, min: 0, step: 100, style: { width: '70px' }, onchange: (e) => { fd.gold = Math.max(0, +e.target.value | 0); app.renderScreen(); } }), ' gold');
+        }
+        if (type === 'coalition') {
+          const cands = s.kingdoms.filter((x) => x.alive && x.id !== me.id && x.id !== kid).sort((a2, b2) => militaryPower(s, b2.id) - militaryPower(s, a2.id)).slice(0, 8);
+          if (fd.target == null || !cands.some((c) => c.id === fd.target)) fd.target = cands[0]?.id;
+          data = { target: fd.target };
+          extra.push('against ', h('select', { onchange: (e) => { fd.target = +e.target.value; app.renderScreen(); } }, cands.map((c) => h('option', { value: c.id, selected: c.id === fd.target }, c.name))));
+        }
+        const c = canPropose(s, me.id, kid, type, data);
+        let ev = null; if (c.ok && !['gift', 'guarantee'].includes(type)) { try { ev = evaluateProposal(s, me.id, kid, type, data); } catch { ev = null; } }
+        const chance = ev ? (ev.score > 15 ? ['likely', 'good'] : ev.score > 0 ? ['possible', 'warn'] : ['unlikely', 'bad']) : null;
+        right.append(h('div', { class: 'card tight' },
+          h('div', { class: 'row' }, h('b', { class: 'grow', tip: a.desc }, a.name), chance ? h('span', { class: 'small ' + chance[1], tip: ev.reasons.map(([t2, v]) => `${t2}: ${v > 0 ? '+' : ''}${v}`).join('<br>') }, chance[0] + ' ⓘ') : null,
+            h('button', { class: 'btn small primary', disabled: !c.ok, tip: c.ok ? a.desc : c.reason, onclick: () => { const res = withRng(s, (rng) => propose(s, me.id, kid, type, data, rng)); app.act(res, res.msg || (res.accepted ? 'Accepted.' : 'Rejected.')); } }, 'Send')),
+          extra.length ? h('div', { class: 'small row', style: { marginTop: '3px' } }, extra) : null,
+          !c.ok ? h('div', { class: 'small muted' }, c.reason) : null));
+      }
+      // declare war
+      const cw = canDeclareWar(s, me.id, kid);
+      if (!isAtWar(s, me.id, kid)) {
+        const goals = cw.independence ? ['independence'] : ['conquest', 'subjugation', 'humiliation'];
+        const gsel = h('select', null, goals.map((g) => h('option', { value: g }, `${WAR_GOALS[g].name} — ${WAR_GOALS[g].desc}`)));
+        right.append(h('div', { class: 'card', style: { borderColor: '#8e3a2a' } }, h('h4', null, 'Declare war'), gsel,
+          cw.breaks?.length ? h('div', { class: 'small bad' }, 'This breaks: ' + cw.breaks.map((t) => TREATY_TYPES[t.type].name).join(', ') + '. Breaking treaties costs honour, trust and stability, and others will remember it.') : null,
+          !cw.ok && !cw.independence ? h('div', { class: 'small muted' }, cw.reason) : null,
+          h('div', { class: 'small muted' }, `Their allies who may join: ${alliesOf(s, kid).map((x) => s.kingdoms[x].name).join(', ') || 'none known'}.`),
+          h('button', { class: 'btn danger', style: { marginTop: '6px' }, disabled: !cw.ok && !cw.independence, onclick: async () => {
+            if (!(await confirmDialog(`Declare war on ${K.name}?`, 'Your armies must march into their land to besiege and occupy it. Peace is negotiated from the war screen.', 'Declare war', true))) return;
+            const res = declareWar(s, me.id, kid, gsel.value); app.act(res, res.ok === false ? null : `War declared on ${K.name}!`); if (res.war) app.openScreen('war', res.war.id);
+          } }, 'Declare war')));
+      }
+    }
+    root.append(right);
+    return root;
+  },
+};
+function intelBox(app, kid) {
+  const s = app.state, me = app.me;
+  const box = section('Intelligence');
+  const kinds = [['scout_military', 'Armies'], ['scout_economy', 'Economy'], ['scout_tech', 'Technology'], ['scout_court', 'Court']];
+  for (const [kind, label] of kinds) {
+    const c = classifyIntel(s, me.id, kid, kind);
+    const cls = { confirmed: 'good', estimated: 'warn', outdated: 'muted', incomplete: 'bad', unknown: 'muted' }[c.status];
+    const row = h('div', { style: { marginBottom: '4px' } }, h('div', { class: 'row small' }, h('b', { class: 'grow' }, label), h('span', { class: cls }, c.label)));
+    const d = c.rec?.data;
+    if (d) {
+      if (kind === 'scout_military') row.append(h('div', { class: 'small' }, `Field troops ~${fmtNum(d.soldiers ?? 0)}, garrisons ~${fmtNum((d.forts || []).reduce((a2, f2) => a2 + f2.garrison, 0))}, best fortress level ${Math.max(0, ...(d.forts || []).map((f2) => f2.level))}${d.armies ? `, ${d.armies} armies` : ''}${d.units ? ' · ' + unitsLine(d.units) : ''}`));
+      if (kind === 'scout_economy') row.append(h('div', { class: 'small' }, `Gold ~${fmtNum(d.gold)}, income ~${fmtNum(d.income)}/day, food ~${fmtNum(d.food)}, population ~${fmtNum(d.pop)}`));
+      if (kind === 'scout_tech') row.append(h('div', { class: 'small' }, Object.entries(d.techs || {}).filter(([, l]) => l > 0).map(([t, l]) => `${TECHS[t]?.name} ${l}`).join(', ') || 'nothing learned'));
+      if (kind === 'scout_court') row.append(h('div', { class: 'small' }, `Ruler ${d.ruler} (${(d.traits || []).join(', ')}), stability ~${Math.round(d.stability)}, legitimacy ~${Math.round(d.legitimacy)}, war exhaustion ~${Math.round(d.warExhaustion)}${d.personality ? `, temperament: ${PERSONALITIES[d.personality]?.name}` : ''}`));
+      row.append(h('div', { class: 'small muted' }, `Report from ${fmtDate(c.rec.day)}`));
+    }
+    box.append(row);
+  }
+  box.append(h('button', { class: 'btn small', onclick: () => app.openScreen('espionage', kid) }, 'Send spies'));
+  return box;
+}
+
+const peaceForm = {};
+export const war = {
+  title: 'War',
+  render(app, wid) {
+    const s = app.state, me = app.me; const w = s.wars.find((x) => x.id === wid);
+    if (!w) return h('div', { class: 'muted' }, 'Unknown war.');
+    const root = h('div');
+    root.append(h('h3', null, w.name), h('div', { class: 'muted' }, `${WAR_GOALS[w.goal]?.name} · began ${fmtDate(w.start)}${w.active ? '' : ` · ended: ${w.result?.desc || 'over'}`}`));
+    const mySide = me ? sideOf(w, me.id) : null;
+    const score = Math.round(w.score);
+    root.append(h('div', { class: 'card' }, h('div', { class: 'row' }, h('span', { class: 'grow' }, 'Attackers'), h('b', { class: score >= 0 ? 'good' : 'bad' }, `War score ${score > 0 ? '+' : ''}${score}`), h('span', { class: 'grow right' }, 'Defenders')), bar(score + 100, 200, score >= 0 ? 'green' : 'red'),
+      h('div', { class: 'small muted' }, 'War score comes from occupied provinces (weighted by value, capitals double) and battles won. +100 means total attacker victory.')));
+    const sideBox = (title, ids, sk) => section(title, ids.map((x) => h('div', null, kchip(app, x), x === w[sk + 'Leader'] ? h('span', { class: 'pill' }, 'leader') : null, me && s.kingdoms[x] ? h('span', { class: 'small muted' }, ` exhaustion ${Math.round(s.kingdoms[x].warExhaustion)}`) : null)),
+      h('div', { class: 'small' }, `Casualties: ${fmtNum(w.casualties[sk])} · battle points ${Math.round(w.points[sk])}`));
+    root.append(h('div', { class: 'cols' }, sideBox('Attackers', w.att, 'att'), sideBox('Defenders', w.def, 'def')));
+    if (w.active && mySide) {
+      const enemyLeader = mySide === 'att' ? w.defLeader : w.attLeader;
+      const iLead = w[mySide + 'Leader'] === me.id;
+      const enemySide = mySide === 'att' ? 'def' : 'att';
+      if (iLead) {
+        const pf = peaceForm[wid] || (peaceForm[wid] = { type: 'white', provinces: [], gold: 0, tribute: 60, concede: false });
+        const occupied = [];
+        for (const k2 of w[enemySide]) for (const pid of s.kingdoms[k2].provinces) { const p = s.provinces[pid]; if (w[mySide].includes(p.controller)) occupied.push(p); }
+        const types = [['white', 'White peace'], ['cede', 'Demand provinces'], ['vassalize', 'Demand vassalage'], ['tribute', 'Demand tribute'], ['concede', 'Concede defeat']];
+        if (w.goal === 'independence' && mySide === 'att') types.splice(1, 0, ['independence', 'Demand independence']);
+        const box = section(`Negotiate peace with ${s.kingdoms[enemyLeader].name}`, h('div', { class: 'choice' }, types.map(([id, l]) => h('button', { class: 'btn small' + (pf.type === id ? ' active' : ''), onclick: () => { pf.type = id; app.renderScreen(); } }, l))));
+        let terms;
+        if (pf.type === 'white') terms = { type: 'white' };
+        if (pf.type === 'cede') {
+          pf.provinces = pf.provinces.filter((pid) => occupied.some((p) => p.id === pid));
+          box.append(h('div', { class: 'small', style: { marginTop: '6px' } }, occupied.length ? 'Provinces you occupy (tick the ones to demand):' : 'You occupy none of their provinces yet. You can still demand border provinces, but they will rarely agree.'));
+          const cands = occupied.length ? occupied : w[enemySide].flatMap((k2) => s.kingdoms[k2].provinces.map((pid) => s.provinces[pid])).filter((p) => p.neighbors.some((n) => s.provinces[n.id].owner === me.id)).slice(0, 10);
+          box.append(h('div', { class: 'col' }, cands.map((p) => h('label', { class: 'row', style: { color: 'var(--text)' } }, h('input', { type: 'checkbox', checked: pf.provinces.includes(p.id), onchange: (e) => { if (e.target.checked) pf.provinces.push(p.id); else pf.provinces = pf.provinces.filter((x) => x !== p.id); app.renderScreen(); } }), `${p.name} (${s.kingdoms[p.owner].short}, pop ${fmtNum(p.pop)})`))));
+          terms = { type: 'cede', provinces: pf.provinces.slice(), winner: mySide };
+        }
+        if (pf.type === 'vassalize') terms = { type: 'vassalize', winner: mySide };
+        if (pf.type === 'independence') terms = { type: 'independence', winner: mySide };
+        if (pf.type === 'tribute') { box.append(h('div', { class: 'row small', style: { marginTop: '6px' } }, 'Gold per month: ', h('input', { type: 'number', value: pf.tribute, min: 10, step: 10, onchange: (e) => { pf.tribute = Math.max(10, +e.target.value | 0); app.renderScreen(); } }))); terms = { type: 'tribute', gold: pf.tribute, winner: mySide }; }
+        if (pf.type === 'concede') {
+          const mine = w[mySide].flatMap((k2) => s.kingdoms[k2].provinces).filter((pid) => w[enemySide].includes(s.provinces[pid].controller));
+          terms = mine.length ? { type: 'cede', provinces: mine.slice(0, 3), winner: enemySide } : { type: 'tribute', gold: 50, winner: enemySide };
+          box.append(h('div', { class: 'small', style: { marginTop: '6px' } }, `You would accept: ${describeTerms(s, terms)}.`));
+        }
+        const valid = !(terms.type === 'cede' && !terms.provinces.length);
+        let ev = null; if (valid) { try { ev = evaluateProposal(s, me.id, enemyLeader, 'peace', { war: w.id, terms }); } catch { ev = null; } }
+        box.append(h('div', { class: 'row', style: { marginTop: '8px' } }, h('span', { class: 'grow small' }, valid ? `Terms: ${describeTerms(s, terms)}` : 'Choose provinces.', ev ? h('span', { class: ev.score > 0 ? 'good' : 'bad' }, ev.score > 0 ? ' — they are inclined to accept' : ' — they will likely refuse') : null),
+          h('button', { class: 'btn primary', disabled: !valid, onclick: () => { const res = withRng(s, (rng) => propose(s, me.id, enemyLeader, 'peace', { war: w.id, terms }, rng)); app.act(res, res.accepted ? 'Peace signed.' : `${s.kingdoms[enemyLeader].name} refused your terms.`); } }, 'Send offer')));
+        root.append(box);
+      } else {
+        root.append(section('Your part in this war', h('div', { class: 'small' }, `The war leader ${s.kingdoms[w[mySide + 'Leader']].name} negotiates the peace.`),
+          h('button', { class: 'btn danger', style: { marginTop: '6px' }, onclick: async () => { if (await confirmDialog('Leave the war?', 'Your allies will remember that you abandoned them.', 'Leave war', true)) { leaveWar(s, w, me.id); app.refreshAll(); } } }, 'Leave the war')));
+      }
+    }
+    const reps = (w.battles || []).map((id) => s.reports.find((r) => r.id === id)).filter(Boolean).reverse();
+    root.append(section('Battles', reps.length ? reps.map((r) => h('div', { class: 'row small card tight', style: { cursor: 'pointer' }, onclick: () => app.openScreen('report', r.id) }, h('span', { class: 'muted' }, fmtDate(r.day)), h('span', { class: 'grow' }, ` ${r.kind === 'assault' ? 'Assault on' : 'Battle of'} ${r.place}`), (r.winner === 'attacker' ? r.attName : r.defName) + ' won')) : h('div', { class: 'muted' }, 'No battles yet.')));
+    return root;
+  },
+};
+
+export const vassals = {
+  title: 'Vassals, Federations & Coalitions',
+  render(app) {
+    const s = app.state, me = app.me;
+    const root = h('div', { class: 'cols' });
+    const left = h('div');
+    const ov = overlordOf(s, me.id);
+    if (ov != null) left.append(section('Your overlord', kchip(app, ov), h('div', { class: 'small muted' }, `You pay tribute and follow them to war. Liberty desire: ${Math.round(me.liberty || 0)}. Declare a war of independence from their realm page when you feel strong enough.`)));
+    const vs = vassalsOf(s, me.id);
+    left.append(section(`Your vassals (${vs.length} / ${2 + (me.mods.vassals || 0)})`, vs.length ? vs.map((v) => {
+      const V = s.kingdoms[v]; const ca = canAnnexVassal(s, me, v);
+      return h('div', { class: 'card tight' }, h('div', { class: 'row' }, h('span', { class: 'grow' }, kchip(app, v)), h('span', { class: 'small' }, `opinion ${opinion(s, v, me.id)} · liberty ${Math.round(V.liberty || 0)}`)),
+        h('div', { class: 'row', style: { marginTop: '4px' } }, h('button', { class: 'btn small', disabled: !ca.ok, tip: ca.ok ? 'Integrate their lands into your realm.' : ca.reason, onclick: () => app.act(annexVassal(s, me, v), `${V.name} annexed.`) }, 'Annex', ca.cost ? ` (${fmtNum(ca.cost.gold)} gold)` : ''), h('button', { class: 'btn small', onclick: () => app.act(releaseVassal(s, me, v), `${V.name} released.`) }, 'Release')));
+    }) : h('div', { class: 'muted small' }, 'You have no vassals. Demand vassalage from much weaker realms, or win a war of subjugation.')));
+    const ts = treatiesOf(s, me.id).filter((t) => t.type !== 'vassal');
+    left.append(section('Your treaties', ts.length ? ts.map((t) => { const o = t.a === me.id ? t.b : t.a; return h('div', { class: 'row small card tight' }, h('span', { class: 'grow' }, TREATY_TYPES[t.type].name, ' with ', kchip(app, o, { short: true })), t.until ? h('span', { class: 'muted' }, fmtDate(t.until)) : null, ['truce'].includes(t.type) ? null : h('button', { class: 'btn small', tip: ['trade', 'military_access'].includes(t.type) ? 'Cancel' : 'Breaking this treaty costs honour and trust.', onclick: async () => { if (await confirmDialog(`End ${TREATY_TYPES[t.type].name}?`, ['trade', 'military_access'].includes(t.type) ? 'The agreement will be cancelled.' : 'Renouncing it will cost honour and trust.', 'End it', true)) app.act(cancelTreaty(s, me.id, t.id)); } }, 'End')); }) : h('div', { class: 'muted small' }, 'None.')));
+    root.append(left);
+    const right = h('div');
+    const f = federationOf(s, me.id);
+    right.append(section('Your federation', f ? h('div', null, h('b', null, f.name), h('div', null, f.members.map((m) => h('div', null, kchip(app, m), m === f.leader ? h('span', { class: 'pill' }, 'leader') : null))), h('button', { class: 'btn small danger', style: { marginTop: '6px' }, onclick: () => app.act(leaveFederation(s, me.id), 'You left the federation.') }, 'Leave federation'))
+      : h('div', { class: 'small muted' }, 'Federations are permanent leagues of allied realms that fight together. Invite an ally from their realm page.')));
+    right.append(section('Federations of the world', s.federations.length ? s.federations.map((x) => h('div', { class: 'small' }, h('b', null, x.name), ': ', x.members.map((m) => s.kingdoms[m].short).join(', '))) : h('div', { class: 'muted small' }, 'None.')));
+    right.append(section('Coalitions', s.coalitions.length ? s.coalitions.map((c) => h('div', { class: 'small card tight' }, h('b', null, 'Against '), kchip(app, c.target), h('div', null, 'Members: ', c.members.map((m) => s.kingdoms[m]?.short).join(', ')), c.members.includes(me.id) ? h('span', { class: 'pill ally' }, 'you are a member') : c.target === me.id ? h('span', { class: 'pill war' }, 'aimed at you') : null)) : h('div', { class: 'muted small' }, 'No coalitions. When a realm grows dominant, others band together against it.')));
+    root.append(right);
+    return root;
+  },
+};
+
+const spyForm = { type: 'scout_military', spies: 1 };
+export const espionage = {
+  title: 'Espionage',
+  render(app, preset) {
+    const s = app.state, me = app.me;
+    if (preset != null) spyForm.target = preset;
+    const capN = spyCapacity(s, me);
+    const busy = me.spyMissions.reduce((a, m) => a + m.spies, 0);
+    const root = h('div', { class: 'cols' });
+    const left = h('div');
+    left.append(section('Spy network', kv('Available spies', me.spies, 'On missions', busy, 'Capacity', capN, 'Espionage level', me.mods.spyAtt || 0, 'Counter-espionage', me.mods.spyDef || 0),
+      h('button', { class: 'btn primary', style: { marginTop: '6px' }, disabled: me.spies + busy >= capN || me.res.gold < SPY_COST.gold, onclick: () => app.act(recruitSpy(s, me), 'A new spy joins your network.') }, `Recruit spy (${SPY_COST.gold} gold)`),
+      h('div', { class: 'small muted', style: { marginTop: '4px' } }, 'Build a Spy Guild in your capital for more capacity; research Espionage and Counter-Espionage. Caught spies are lost and anger the target. Reports can be inaccurate, and some may even be deliberately false.')));
+    const targets = s.kingdoms.filter((k) => k.alive && k.id !== me.id && me.knownKingdoms?.[k.id]);
+    if (spyForm.target == null || !targets.some((t) => t.id === spyForm.target)) spyForm.target = targets[0]?.id;
+    const m = MISSIONS[spyForm.type];
+    const spies = Math.max(m.spies, spyForm.spies);
+    const chance = spyForm.target != null ? successChance(s, me, spyForm.target, spyForm.type, spies) : 0;
+    left.append(section('New mission',
+      h('div', { class: 'field' }, h('label', null, 'Target'), h('select', { onchange: (e) => { spyForm.target = +e.target.value; app.renderScreen(); } }, targets.map((t) => h('option', { value: t.id, selected: t.id === spyForm.target }, t.name)))),
+      h('div', { class: 'field' }, h('label', null, 'Mission'), h('select', { onchange: (e) => { spyForm.type = e.target.value; app.renderScreen(); } }, Object.entries(MISSIONS).map(([id, x]) => h('option', { value: id, selected: id === spyForm.type }, `${x.name} (min ${x.spies} spies, ${x.days} days)`))), h('div', { class: 'small muted' }, m.desc)),
+      h('div', { class: 'field' }, h('label', null, 'Spies to send'), h('input', { type: 'number', value: spies, min: m.spies, max: Math.max(m.spies, me.spies), onchange: (e) => { spyForm.spies = +e.target.value | 0; app.renderScreen(); } })),
+      h('div', { class: 'row' }, h('span', { class: 'grow' }, 'Estimated success: ', h('b', { class: chance > 0.6 ? 'good' : chance < 0.35 ? 'bad' : 'warn' }, Math.round(chance * 100) + '%')),
+        h('button', { class: 'btn primary', disabled: spyForm.target == null || me.spies < spies, onclick: () => app.act(sendMission(s, me, spyForm.target, spyForm.type, spies), 'Spies dispatched.') }, 'Dispatch'))));
+    left.append(section('Missions under way', me.spyMissions.length ? me.spyMissions.map((x) => h('div', { class: 'row small card tight' }, h('span', { class: 'grow' }, `${MISSIONS[x.type].name} → ${s.kingdoms[x.target].name}`), `${x.spies} spies · ${Math.max(0, x.done - s.day)}d · ${Math.round(x.chance * 100)}%`)) : h('div', { class: 'muted small' }, 'None.')));
+    root.append(left);
+    const right = h('div');
+    const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Realm', 'Armies', 'Economy', 'Tech', 'Court'].map((t) => h('th', null, t))));
+    const cls = { confirmed: 'good', estimated: 'warn', outdated: 'muted', incomplete: 'bad', unknown: 'muted' };
+    for (const t of targets) {
+      const cells = ['scout_military', 'scout_economy', 'scout_tech', 'scout_court'].map((kind) => { const c = classifyIntel(s, me.id, t.id, kind); return h('td', { class: 'small ' + cls[c.status] }, c.status === 'unknown' ? '—' : c.status); });
+      tbl.append(h('tr', { class: 'click', onclick: () => app.openScreen('kingdom', t.id) }, h('td', null, kchip(app, t.id, { short: true })), cells));
+    }
+    right.append(section('Intelligence files', tbl, h('div', { class: 'small muted' }, 'Confirmed: accurate and recent. Estimated: approximate. Outdated: older than about six months. Unreliable: poor-quality report.')));
+    root.append(right);
+    return root;
+  },
+};
+export { costList, BARBARIAN, DAYS_PER_YEAR, coalitionsOf };

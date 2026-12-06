@@ -187,7 +187,7 @@ export function propose(state, from, to, type, data = {}, rng) {
   if (type === 'guarantee') { addTreaty(state, 'guarantee', from, to); remember(state, to, from, 'defended_us', 0.5); chronicle(state, 'treaty', `${F.name} guaranteed the independence of ${T.name}.`, [from, to], 2); return { ok: true, accepted: true, msg: `You now guarantee ${T.name}.` }; }
   if (T.isPlayer && !T.autoManage) {
     state.pending.push({ id: state.nextId++, type: 'proposal', kind: type, from, data, day: state.day });
-    notify(state, `${F.name} proposes: ${ACTIONS[type]?.name || type}.`, 'diplomacy', 'proposal');
+    notify(state, `${F.name} proposes: ${(ACTIONS[type]?.name || type).replace(/^(Propose|Demand|Request|Invite to|Offer|Send) /, '').toLowerCase()}.`, 'diplomacy', 'proposal');
     return { ok: true, pending: true };
   }
   const ev = evaluateProposal(state, from, to, type, data);

@@ -287,7 +287,7 @@ function distributeSurvivors(armies, start, survivors) {
 function fieldBattles(state, pid, list, rng) {
   const p = state.provinces[pid];
   for (let guard = 0; guard < 4; guard++) {
-    const alive = list.filter((a) => state.armies[a.id] && unitCount(a.units) > 0);
+    const alive = list.filter((a) => state.armies[a.id] && a.loc === pid && unitCount(a.units) > 0); // retreated armies have left
     // find a hostile pair
     let A = null, B = null;
     outer: for (const x of alive) for (const y of alive) if (x !== y && hostile(state, x.owner, y.owner)) { A = x; B = y; break outer; }
@@ -365,7 +365,7 @@ export function retreat(state, a) {
 }
 function report(state, p, res, aK, dK, kind) {
   const name = (k) => (k === BARBARIAN ? 'Barbarians' : k == null ? (p.type === 'independent' ? `Free city of ${p.name}` : 'Locals') : state.kingdoms[k]?.name || '?');
-  const rep = { id: state.nextId++, day: state.day, kind, pid: p.id, place: p.name, attacker: aK, defender: dK, attName: name(aK), defName: name(dK), ...res };
+  const rep = { id: state.nextId++, day: state.day, kind, pid: p.id, place: p.name, ...res, attK: aK, defK: dK, attName: name(aK), defName: name(dK) };
   delete rep.log; rep.rounds = res.rounds; rep.roundLog = res.log;
   state.reports.push(rep); if (state.reports.length > MAX_REPORTS) state.reports.shift();
   const lossA = unitCount(res.attacker.losses), lossD = unitCount(res.defender.losses);

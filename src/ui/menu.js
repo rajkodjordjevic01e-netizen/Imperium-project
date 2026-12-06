@@ -1,0 +1,139 @@
+// Main menu, campaign setup (with live world preview and difficulty inspector), load screen.
+import { h, toast, confirmDialog } from './dom.js';
+import { generateGeography, WORLD_SIZES, TERRAIN_BY_ID } from '../world/generator.js';
+import { createGame, DEFAULT_SETTINGS } from '../sim/newgame.js';
+import { DIFFICULTY, PRESETS, PERSONALITIES } from '../data/politics.js';
+import { VICTORIES } from '../sim/victory.js';
+import { listSlots, loadSlot, deleteSlot, importFile } from './storage.js';
+import { TCOL } from './map.js';
+import { fmtDate } from '../core/util.js';
+
+/** Draw a generated geography into a canvas (terrain colours, coast shading, province borders). */
+export function drawGeo(cv, map, opts = {}) {
+  const { w, h: H, terr, owner } = map;
+  cv.width = w; cv.height = H;
+  const g = cv.getContext('2d'); const img = g.createImageData(w, H); const d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x; const t = TERRAIN_BY_ID[terr[i]]; let c = TCOL[t] || [0, 0, 0];
+    if (opts.borders !== false && t !== 'ocean' && t !== 'lake' && x + 1 < w && y + 1 < H && (owner[i] !== owner[i + 1] || owner[i] !== owner[i + w])) c = c.map((v) => v * 0.72);
+    if (map.river?.[i] && t !== 'ocean') c = [70, 120, 160];
+    d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+}
+
+export function showMainMenu(app) {
+  const root = app.root; root.innerHTML = '';
+  const bg = h('canvas', { class: 'bg' });
+  try { drawGeo(bg, generateGeography('menu-' + (Date.now() % 9973), 'small', 'balanced').map, { borders: false }); } catch { /* decorative */ }
+  const cont = h('button', { class: 'btn', disabled: true }, 'Continue');
+  const panel = h('div', { class: 'panel' },
+    h('h1', { class: 'title' }, 'IMPERIUM'), h('div', { class: 'tag' }, 'A grand strategy of kingdoms, crowns and coalitions'),
+    cont,
+    h('button', { class: 'btn primary', onclick: () => showSetup(app) }, 'New Campaign'),
+    h('button', { class: 'btn', onclick: () => showLoad(app) }, 'Load Game'),
+    h('button', { class: 'btn', onclick: async () => { try { const st = await importFile(); app.start(st); } catch (e) { toast(e.message, 'warning'); alertBox(root, e.message); } } }, 'Import Save File'),
+    h('button', { class: 'btn', tip: 'Watch the AI kingdoms play out a world on their own.', onclick: () => startGame(app, { ...DEFAULT_SETTINGS, seed: 'observer-' + Math.floor(Math.random() * 1e6), observer: true }) }, 'Observer Mode'),
+    h('div', { class: 'small muted', style: { marginTop: '14px' } }, 'Single-player · runs entirely offline in your browser · saves stay on this device'));
+  root.append(h('div', { class: 'menu' }, bg, panel));
+  listSlots().then((slots) => {
+    if (!slots.length) return;
+    const last = slots[0]; cont.disabled = false; cont.classList.add('primary');
+    cont.textContent = `Continue — ${last.realm}, ${last.date}`;
+    cont.onclick = async () => { try { app.start(await loadSlot(last.slot)); } catch (e) { alertBox(root, 'Could not load: ' + e.message); } };
+  }).catch(() => {});
+}
+function alertBox(root, text) { const el = h('div', { class: 'toast warning', style: { position: 'fixed', bottom: '20px', left: '50%', transform: 'translateX(-50%)', zIndex: 60 } }, text); document.body.append(el); setTimeout(() => el.remove(), 6000); }
+
+function startGame(app, settings) {
+  const root = app.root; root.innerHTML = '';
+  root.append(h('div', { class: 'boot' }, 'Forging the world…'));
+  setTimeout(() => {
+    try { app.start(createGame(settings)); } catch (e) { console.error(e); root.innerHTML = ''; root.append(h('div', { class: 'boot' }, 'World generation failed: ' + e.message)); setTimeout(() => app.menu(), 4000); }
+  }, 30);
+}
+
+function showSetup(app) {
+  const root = app.root; root.innerHTML = '';
+  const st = JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, seed: 'realm-' + Math.floor(Math.random() * 1e6) }));
+  const prev = h('canvas', { class: 'preview' });
+  const info = h('div', { class: 'small muted' });
+  let timer = null;
+  const refreshPreview = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      try {
+        const g = generateGeography(String(st.seed), st.size, st.preset);
+        drawGeo(prev, g.map);
+        const land = g.provinces.length;
+        info.textContent = `${land} provinces · ${g.preset.name || st.preset} · ${WORLD_SIZES[st.size].w}×${WORLD_SIZES[st.size].h} leagues. The same seed always makes the same world.`;
+      } catch (e) { info.textContent = 'Preview failed: ' + e.message; }
+    }, 150);
+  };
+  const choice = (key, options, onPick) => {
+    const box = h('div', { class: 'choice' });
+    const draw = () => { box.innerHTML = ''; for (const [id, label, tip] of options) box.append(h('button', { class: 'btn small' + (st[key] === id ? ' active' : ''), tip, onclick: () => { st[key] = id; draw(); onPick && onPick(); } }, label)); };
+    draw(); return box;
+  };
+  const field = (label, el, tip) => h('div', { class: 'field' }, h('label', { tip }, label), el);
+  const range = (key, min, max, step, fmt) => {
+    const out = h('span', { class: 'muted' }, fmt(st[key]));
+    const r = h('input', { type: 'range', min, max, step, value: st[key], oninput: () => { st[key] = +r.value; out.textContent = fmt(st[key]); } });
+    return h('div', { class: 'row' }, r, out);
+  };
+  const seedIn = h('input', { value: st.seed, oninput: () => { st.seed = seedIn.value || 'imperium'; refreshPreview(); } });
+  const nameIn = h('input', { placeholder: '(generated)', oninput: () => { st.playerName = nameIn.value.trim() || null; } });
+  const diffBox = h('div', { class: 'card small' });
+  const showDiff = () => { const d = DIFFICULTY[st.difficulty]; diffBox.innerHTML = ''; diffBox.append(h('b', null, d.name + ': '), d.desc, h('div', { class: 'muted', style: { marginTop: '4px' } }, `AI re-plans every ${d.evalInterval} days · threat accuracy ${Math.round(d.threatAccuracy * 100)}% · ally coordination ${Math.round(d.coordination * 100)}% · economic efficiency ${Math.round(d.econEfficiency * 100)}% · decision noise ±${Math.round(d.noise * 100)}% · aggression ×${d.aggressionMult}. Resource bonus: none. The AI never sees hidden information or gets free resources.`)); };
+  showDiff();
+  const presetBox = h('div', { class: 'small muted' });
+  const showPreset = () => { presetBox.textContent = PRESETS[st.preset].desc; };
+  showPreset();
+  const vict = h('div', { class: 'col' }, Object.entries(VICTORIES).map(([id, v]) => {
+    const cb = h('input', { type: 'checkbox', checked: st.victory[id], onchange: () => { st.victory[id] = cb.checked; } });
+    return h('label', { class: 'row', tip: v.desc, style: { color: 'var(--text)' } }, cb, v.name);
+  }));
+  const obs = h('input', { type: 'checkbox', onchange: () => { st.observer = obs.checked; } });
+  const left = h('div', null,
+    h('h1', null, 'New Campaign'),
+    h('div', { class: 'grid2' },
+      h('div', null,
+        field('World seed', h('div', { class: 'row' }, seedIn, h('button', { class: 'btn small', onclick: () => { st.seed = 'realm-' + Math.floor(Math.random() * 1e6); seedIn.value = st.seed; refreshPreview(); } }, 'Random'))),
+        field('Your realm\'s name', nameIn),
+        field('World size', choice('size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']], refreshPreview)),
+        field('World type', h('div', null, choice('preset', Object.entries(PRESETS).map(([id, p]) => [id, p.name, p.desc]), () => { showPreset(); refreshPreview(); }), presetBox)),
+        field('AI kingdoms', range('numAI', 10, 60, 1, (v) => `${v} rivals`), 'The specification target is 30–50; more kingdoms are slower.'),
+        field('AI aggression', range('aggression', 0.3, 2, 0.1, (v) => `×${v.toFixed(1)}`)),
+      ),
+      h('div', null,
+        field('Difficulty', h('div', null, choice('difficulty', Object.entries(DIFFICULTY).map(([id, d]) => [id, d.name, d.desc]), showDiff), diffBox)),
+        field('Starting resources', choice('startingResources', [['low', 'Scarce'], ['normal', 'Normal'], ['high', 'Plentiful']])),
+        field('Starting conditions', choice('startingConditions', [['balanced', 'Balanced', 'Weaker starts get extra resources.'], ['varied', 'Varied', 'Random fortunes.']])),
+        field('Victory conditions', vict),
+        field('Observer mode', h('label', { class: 'row', style: { color: 'var(--text)' } }, obs, 'Watch only (no player realm)')),
+      )),
+    h('div', { class: 'row', style: { marginTop: '10px' } },
+      h('button', { class: 'btn', onclick: () => app.menu() }, '← Back'),
+      h('button', { class: 'btn primary', style: { padding: '9px 22px', fontSize: '15px' }, onclick: () => startGame(app, st) }, 'Begin the Campaign')));
+  const right = h('div', null, h('h3', null, 'World preview'), prev, info,
+    h('div', { class: 'card small', style: { marginTop: '10px' } }, h('h4', null, 'Rival personalities'), Object.values(PERSONALITIES).map((p) => h('div', null, h('b', null, p.name), ' — ', p.desc))));
+  root.append(h('div', { class: 'setup' }, h('div', { class: 'inner' }, left, right)));
+  refreshPreview();
+}
+
+export async function showLoad(app) {
+  const root = app.root; root.innerHTML = '';
+  const list = h('div', { class: 'col' }, h('div', { class: 'muted' }, 'Reading saves…'));
+  root.append(h('div', { class: 'setup' }, h('div', { style: { maxWidth: '720px', margin: '0 auto' } }, h('h1', null, 'Load Game'), list, h('button', { class: 'btn', style: { marginTop: '12px' }, onclick: () => app.menu() }, '← Back'))));
+  const draw = async () => {
+    let slots = [];
+    try { slots = await listSlots(); } catch (e) { list.innerHTML = ''; list.append(h('div', { class: 'bad' }, 'Storage unavailable: ' + e.message)); return; }
+    list.innerHTML = '';
+    if (!slots.length) list.append(h('div', { class: 'muted' }, 'No saved games yet.'));
+    for (const m of slots) list.append(h('div', { class: 'card row' }, h('div', { class: 'grow' }, h('b', null, m.label), h('div', { class: 'small muted' }, `${m.realm} · ${m.date} · seed ${m.seed} · saved ${new Date(m.savedAt).toLocaleString()}`)),
+      h('button', { class: 'btn primary', onclick: async () => { try { app.start(await loadSlot(m.slot)); } catch (e) { alertBox(root, 'Could not load: ' + e.message); } } }, 'Load'),
+      h('button', { class: 'btn danger', onclick: async () => { if (await confirmDialog('Delete save?', `"${m.label}" will be permanently deleted.`, 'Delete', true)) { await deleteSlot(m.slot); draw(); } } }, 'Delete')));
+  };
+  draw();
+}
+export { fmtDate };

@@ -83,6 +83,7 @@ export const economy = {
       ['Trade agreements', 0, 0, 0, 0, (k.tradeIncome || 0) / 30],
       ['Population eats', -st.foodUse, 0, 0, 0, 0],
       ['Army & garrison upkeep', -st.armyUpkeep.food, 0, 0, 0, -st.armyUpkeep.gold],
+      ['Treasury waste (hoarding above ' + fmtNum(st.treasuryCap || 0) + ')', 0, 0, 0, 0, -(st.treasuryLoss || 0)],
     ];
     const tbl = h('table', { class: 'tbl' }, h('tr', null, h('th', null, 'Per day'), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('th', { class: 'right' }, icon(r), ' ', nice(r)))));
     for (const r of rows) tbl.append(h('tr', null, h('td', null, r[0]), r.slice(1).map((v) => h('td', { class: 'right ' + (v < 0 ? 'bad' : v > 0 ? 'good' : 'muted') }, v ? fmtNum(v) : '—'))));

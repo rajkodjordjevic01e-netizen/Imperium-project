@@ -43,3 +43,5 @@ export const TECHS = {
   intelligence_networks: { name: 'Intelligence Networks', cat: 'intel', track: 'civil', max: 5, cost: { gold: 200 }, pts: 120, req: { espionage: 2 }, per: { intelDecay: -0.15, intelAccuracy: 0.06 }, desc: 'Reports stay accurate longer and are more precise.' },
 };
 export const TECH_IDS = Object.keys(TECHS);
+// Balance pass 2 (DECISION_LOG D-021): research is paid mainly in gold.
+for (const t of TECH_IDS) if (TECHS[t].cost.gold) TECHS[t].cost.gold = Math.round(TECHS[t].cost.gold * 2);

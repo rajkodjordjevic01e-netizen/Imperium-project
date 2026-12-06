@@ -29,7 +29,7 @@ export const market = {
         h('td', null, h('button', { class: 'btn small', tip: `Earn about ${fmtNum(qs.gold)} gold after fee`, onclick: () => doTrade(-1) }, `Sell (${fmtNum(qs.gold)}g)`)),
         h('td', { style: { width: '160px' } }, lineChart(d.hist.map((v, i) => [i, v]), { w: 160, h: 40 }))));
     }
-    root.append(section('Goods', tbl, h('div', { class: 'small muted' }, `Prices range from ${MARKET.minPrice} to ${MARKET.maxPrice} gold per unit. Quotes update as you change the quantity (re-open to refresh).`)));
+    root.append(section('Goods', tbl, h('div', { class: 'small muted' }, `Prices can move between ${MARKET.minPrice}× and ${MARKET.maxPrice}× of each good's base price. Quotes update as you change the quantity (re-open to refresh).`)));
     return root;
   },
 };

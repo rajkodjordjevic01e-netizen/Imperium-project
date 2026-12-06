@@ -108,6 +108,8 @@ export function spawnRebellion(state, parent, kind, rng, opts = {}) {
 export function rebellionMonthly(state, rng) {
   for (const K of state.kingdoms) {
     if (!K.alive) continue;
+    // provinces held peacefully for 20 years become core lands of the realm
+    for (const pid of K.provinces) { const q = state.provinces[pid]; if (!q.coreOf.includes(K.id) && q.controller === K.id && state.day - q.conqueredDay > 7200) q.coreOf.push(K.id); }
     const hot = K.provinces.map((pid) => state.provinces[pid]).filter((p) => p.unrest >= 100 && p.controller === K.id);
     if (hot.length) {
       const p = hot[0];

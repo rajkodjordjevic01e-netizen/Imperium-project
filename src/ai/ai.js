@@ -281,7 +281,7 @@ function military(state, k, ctx, dp, rng) {
   share = clamp(share, 0.1, 0.7);
   const perSoldier = 0.017 * (1 + (k.mods.upkeep || 0));
   const budgetSoldiers = (ctx.grossGold * share) / perSoldier;
-  const popCap = (k.stats.pop || 0) * (0.06 + 0.03 * P.military);
+  const popCap = (k.stats.pop || 0) * (0.07 + 0.035 * P.military);
   const target = Math.min(budgetSoldiers, popCap);
   const current = ctx.soldiers + (k.stats.garrison || 0) * 0.5 + recruitingCount(state, k);
   ctx.armyTarget = target;

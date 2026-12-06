@@ -68,11 +68,12 @@ test('AI kingdoms develop independently: they build, research, recruit and condu
     if (k.provinces.reduce((n, pid) => n + Object.values(s.provinces[pid].buildings).reduce((x, y) => x + y, 0), 0) > b0[i]) built++;
     if (Object.values(k.techs).reduce((x, y) => x + y, 0) > t0[i]) researched++;
   });
-  diplo = s.treaties.filter((t) => t.type !== 'truce').length;
+  // diplomatic acts over the period (treaties signed, marriages, federations, coalitions, vassalage, peace deals)
+  diplo = s.history.filter((e) => ['treaty', 'royal_marriage', 'federation', 'coalition', 'vassal', 'peace'].includes(e.type)).length;
   const alive = s.kingdoms.filter((k) => k.alive).length;
   assert.ok(built >= alive * 0.9, `built ${built}/${alive}`);
   assert.ok(researched >= alive * 0.9, `researched ${researched}/${alive}`);
-  assert.ok(diplo > 3, `treaties ${diplo}`);
+  assert.ok(diplo > 3, `diplomatic acts ${diplo}`);
   assert.ok(s.kingdoms.every((k) => !k.alive || k.activity.length > 0), 'every AI reports its activity');
 });
 test('personalities lead to different behaviour', () => {

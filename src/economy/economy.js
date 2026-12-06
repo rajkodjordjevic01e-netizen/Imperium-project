@@ -10,10 +10,11 @@ import { clamp, DAYS_PER_YEAR } from '../core/util.js';
 
 export const ECON = {
   laborShare: 0.6,          // share of population that works
+  treasuryDays: 90, treasuryMin: 6000, treasuryLeak: 0.01, // treasury soft cap (balance pass 2)
   output: { food: 0.042, wood: 0.025, stone: 0.02, iron: 0.015, gold: 0.035 }, // per employed worker per day
   foodPerPop: 0.01,         // food eaten per person per day
   baseHousing: 2600,        // per standard (44-cell) province before terrain
-  birthRate: 0.042, deathRate: 0.026, // per year
+  birthRate: 0.036, deathRate: 0.026, // per year
   baseStorage: 3500, emigrationRate: 0.004,
   overextensionProd: 0.05, overextensionHappy: 3,
   garrisonUpkeepMult: 0.5, campaignUpkeepMult: 1.2,
@@ -127,10 +128,15 @@ export function economyTick(state, k, rng) {
   const cap = k.storage;
   for (const r of ['wood', 'stone', 'iron']) k.res[r] = Math.min(cap, k.res[r] + s.prod[r]);
   k.res.gold += s.prod.gold - s.armyUpkeep.gold;
+  // Treasury upkeep: hoards far beyond present needs leak away to court spending, embezzlement and idle retainers.
+  // Soft cap = 90 days of gross gold income (min 6,000); 1% of the excess is lost per day. Shown in the UI.
+  const softCap = Math.max(ECON.treasuryMin, s.prod.gold * ECON.treasuryDays);
+  s.treasuryLoss = k.res.gold > softCap ? (k.res.gold - softCap) * ECON.treasuryLeak : 0;
+  k.res.gold -= s.treasuryLoss; s.treasuryCap = softCap;
   const foodNet = s.prod.food - s.foodUse - s.armyUpkeep.food;
   k.res.food = Math.min(cap, k.res.food + foodNet);
   k.foodPriority = k.res.food < (s.foodUse + s.armyUpkeep.food) * 30;
-  k.lastNet = { food: foodNet, gold: s.prod.gold - s.armyUpkeep.gold, wood: s.prod.wood, stone: s.prod.stone, iron: s.prod.iron };
+  k.lastNet = { food: foodNet, gold: s.prod.gold - s.armyUpkeep.gold - s.treasuryLoss, wood: s.prod.wood, stone: s.prod.stone, iron: s.prod.iron };
   // food shortage: progressive consequences
   if (k.res.food < 0) {
     const deficit = -k.res.food; k.res.food = 0; k.foodShortageDays++;
@@ -175,6 +181,8 @@ export function populationTick(state, p, k, rng) {
   // unrest accumulates when unhappy, decays otherwise
   if (p.happiness < 30) p.unrest = Math.min(150, p.unrest + (30 - p.happiness) * 0.04 * (1 + (m.rebellion || 0) + (e.gov.rebellion || 0)));
   else p.unrest = Math.max(0, p.unrest - 0.4);
+  // a weak crown lets local grievances grow even in content provinces (non-core and foreign lands first)
+  if (k.stability < 35) p.unrest = Math.min(150, p.unrest + (35 - k.stability) * 0.012 * (p.coreOf.includes(k.id) ? 1 : 2) * (p.culture !== k.culture ? 1.5 : 1));
   if (p.devastation > 0) p.devastation = Math.max(0, p.devastation - 0.002);
 }
 
@@ -199,6 +207,7 @@ export function happinessBreakdown(state, p, k) {
   add('War exhaustion', -k.warExhaustion * 0.25);
   add('Overextension', -overextension(state, k) * ECON.overextensionHappy * (1 + (m.overextension || 0)));
   add('Occupied', p.controller !== p.owner ? -25 : 0);
+  add('Foreign culture', p.culture !== k.culture ? -6 : 0);
   add('Recently conquered', p.coreOf.includes(k.id) ? 0 : -Math.max(0, 30 - (state.day - p.conqueredDay) / 24));
   add('Colony distance', p.colony ? -Math.min(25, distance(state, p, state.provinces[k.capital]) * 0.12) : 0);
   add('Devastation', -p.devastation * 25);
@@ -224,6 +233,10 @@ export function stabilityBreakdown(state, k) {
   add('Average happiness', ((k.stats?.happiness || 50) - 50) * 0.4);
   add('War exhaustion', -k.warExhaustion * 0.35);
   add('Overextension', -overextension(state, k) * 3);
+  // balance pass 2: large, diverse realms are harder to hold together (DECISION_LOG D-022)
+  add('Size of the realm', -Math.max(0, k.provinces.length - 6) * 0.6);
+  const foreign = k.provinces.length ? k.provinces.filter((pid) => { const q = state.provinces[pid]; return q.culture !== k.culture || q.religion !== k.religion; }).length / k.provinces.length : 0;
+  add('Foreign subjects', -foreign * 15);
   add('Debt', k.res.gold < 0 ? -15 : 0);
   add('Famine', k.foodShortageDays > 0 ? -Math.min(20, k.foodShortageDays / 3) : 0);
   add('Regency', k.regent ? -8 : 0);

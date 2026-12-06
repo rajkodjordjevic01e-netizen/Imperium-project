@@ -27,3 +27,6 @@ export const BUILDINGS = {
   spy_guild:    { name: 'Spy Guild', cat: 'special', max: 10, cost: { wood: 128, stone: 128, gold: 320 }, growth: 1.47, days: 15, capitalOnly: true, desc: 'Capital only. +4 spy capacity per level and +1 counter-espionage per level.' },
 };
 export const BUILDING_IDS = Object.keys(BUILDINGS);
+// Balance pass 2 (see DECISION_LOG D-021): 10-year simulations showed gold piling up while wood and stone were the
+// real bottleneck. Gold is the medieval economy's main currency, so the gold share of every building cost is raised.
+for (const b of BUILDING_IDS) if (BUILDINGS[b].cost.gold) BUILDINGS[b].cost.gold = Math.round(BUILDINGS[b].cost.gold * 2.5);

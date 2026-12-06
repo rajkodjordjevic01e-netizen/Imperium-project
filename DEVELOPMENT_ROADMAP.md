@@ -84,6 +84,10 @@ Also needs: a ship card, auto-resolve values, AI build rules (only rich kingdoms
    - No spam: cooldowns per event and per family, about one event per kingdom per few months, rarity tiers.
    - AI chooses by personality; major outcomes go to the chronicle.
    - Data-driven: event definitions live in data files, separate from game logic.
+7. **Battle fatigue and reinforcements** (approved 2026-12-06).
+   - Fatigue states Fresh, Winded, Tired, Exhausted. Running, charging and melee tire blocks; standing and walking recover slowly. Heavy armour, hot climate, summer, uphill movement, snow and mud speed it up. Winded -5% attack; Tired -15% attack and speed, cavalry cannot charge; Exhausted -30% and faster morale loss.
+   - Reinforcements: friendly armies in neighbouring provinces join after a delay from distance and speed, entering from their side's map edge. Each side may hold up to 20 of its 70 blocks in reserve at deployment and bring them in from the edge.
+   - Auto-resolve mirrors both: fatigue as a late-round penalty, neighbours joining in later rounds.
 
 After 1.3 is built: 10 simulations of 50 years, a findings report, and a separate `imperium-1.3.zip`.
 

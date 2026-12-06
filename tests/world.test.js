@@ -40,3 +40,18 @@ test('geography has mechanical consequences (terrain modifies output and movemen
   const crossing = provinces.flatMap((p) => p.neighbors).find((n) => n.river);
   assert.ok(crossing.cost > crossing.dist, 'river crossing costs more than distance');
 });
+test('continents option separates landmasses, adds islands, and spreads kingdoms', async () => {
+  const { createGame } = await import('../src/sim/newgame.js');
+  for (const c of [2, 3, 5]) {
+    const g = generateGeography('cont-test-' + c, 'medium', 'balanced', { continents: c });
+    const sizes = new Map(); for (const p of g.provinces) sizes.set(p.landmass, (sizes.get(p.landmass) || 0) + 1);
+    const big = [...sizes.values()].filter((n) => n >= 25).length;
+    assert.ok(big >= c, `${c} continents requested, ${big} large landmasses`);
+    const s = createGame({ seed: 'cont-test-' + c, size: 'medium', numAI: 20, continents: c });
+    const capsOn = new Set(s.kingdoms.map((k) => s.provinces[k.capital].landmass));
+    assert.ok(capsOn.size >= c, 'every continent has kingdoms');
+    assert.ok(s.kingdoms.every((k) => !s.provinces[k.capital].island), 'no capital on a small island');
+  }
+  const islands = generateGeography('isl', 'large', 'balanced', { continents: 1 }).provinces.filter((p) => p.island);
+  assert.ok(islands.length >= 1);
+});

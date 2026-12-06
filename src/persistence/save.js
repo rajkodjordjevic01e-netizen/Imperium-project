@@ -10,7 +10,25 @@ export const MIGRATIONS = {
   0: (s) => { s.colonyMissions = s.colonyMissions || []; s.coalitions = s.coalitions || []; s.version = 1; return s; },
   // 1 -> 2 (patch 1.1): kingdom flags and the new 1.1 state fields
   1: (s) => { migrate1to2(s); s.version = 2; return s; },
+  // 2 -> 3 (patch 1.1, later): landmass ids, fleets, fog of war and other late 1.1 fields
+  2: (s) => { migrate2to3(s); s.version = 3; return s; },
 };
+/** Landmass ids from land adjacency (sea lanes excluded); 0 = the largest. Islands are landmasses of <= 3 provinces. */
+export function assignLandmasses(provinces) {
+  const comp = new Array(provinces.length).fill(-1); const groups = [];
+  for (const p of provinces) {
+    if (comp[p.id] !== -1) continue; const g = [p.id]; comp[p.id] = groups.length; const st = [p.id];
+    while (st.length) { const c = st.pop(); for (const n of provinces[c].neighbors) if (!n.sea && comp[n.id] === -1) { comp[n.id] = groups.length; g.push(n.id); st.push(n.id); } }
+    groups.push(g);
+  }
+  const cells = groups.map((g) => g.reduce((a, id) => a + (provinces[id].cells || 1), 0));
+  const order = groups.map((_, i) => i).sort((a, b) => cells[b] - cells[a] || a - b); const rank = new Array(groups.length); order.forEach((g, i) => { rank[g] = i; });
+  for (const p of provinces) { p.landmass = rank[comp[p.id]]; p.island = groups[comp[p.id]].length <= 3; }
+}
+export function migrate2to3(s) {
+  if (s.provinces.some((p) => p.landmass == null)) assignLandmasses(s.provinces);
+  if (s.preset && !s.preset.continents) s.preset.continents = 1;
+}
 export function migrate1to2(s) {
   const taken = new Set();
   for (const k of s.kingdoms) { if (!k.flag) k.flag = generateFlag(s.seed, k.id, taken); else taken.add(flagKey(k.flag)); }

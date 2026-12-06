@@ -6,7 +6,7 @@ import { TERRAIN, LAND_TERRAINS, climateOf } from '../data/terrain.js';
 import { PRESETS, PERSONALITY_IDS, SPECIAL_IDS, RELIGION_IDS } from '../data/politics.js';
 import { kingdomName, placeName, CULTURE_IDS, barbarianName } from './names.js';
 
-export const GEN_VERSION = 2; // 1.1: latitude climate, drainage-based rivers, extreme size
+export const GEN_VERSION = 3; // 1.1: latitude climate, drainage-based rivers, extreme size; v3: continents option, ocean channels, small islands
 export const WORLD_SIZES = {
   small:  { w: 180, h: 120, provCells: 40 },
   medium: { w: 240, h: 160, provCells: 44 },
@@ -23,26 +23,45 @@ export function resolvePreset(name, rng) {
 }
 
 /** Generate terrain + province map. Returns { map, provinces } (pure data). */
-export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanced') {
+export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanced', opts = {}) {
   const rng = new Rng('geo:' + seed);
   const preset = resolvePreset(presetName, rng);
+  const nCont = opts.continents >= 1 && opts.continents <= 5 ? opts.continents | 0 : Math.max(1, Math.min(5, preset.continents | 0 || 1));
+  preset.continents = nCont;
   const { w, h, provCells } = WORLD_SIZES[sizeKey] || WORLD_SIZES.medium;
   const N = w * h;
   const elev = makeNoise('e' + seed), moist = makeNoise('m' + seed), warp = makeNoise('w' + seed);
   // continent centres
   const centres = [];
-  if (preset.continents <= 1) centres.push([0.5, 0.5, 0.62]);
-  else for (let i = 0; i < preset.continents; i++) centres.push([rng.float(0.2, 0.8), rng.float(0.22, 0.78), rng.float(0.28, 0.42)]);
+  if (nCont <= 1) centres.push([0.5, 0.5, 0.62]);
+  else {
+    // spread continent centres with farthest-point sampling so each gets room; radius shrinks with the count
+    const r0 = 0.62 / Math.sqrt(nCont) * 1.08;
+    centres.push([rng.float(0.25, 0.75), rng.float(0.28, 0.72), r0 * rng.float(0.9, 1.1)]);
+    while (centres.length < nCont) {
+      let best = null, bd = -1;
+      for (let t = 0; t < 40; t++) {
+        const c = [rng.float(0.16, 0.84), rng.float(0.2, 0.8)];
+        let d = Infinity; for (const o of centres) d = Math.min(d, Math.hypot((c[0] - o[0]) * (w / h), c[1] - o[1]));
+        if (d > bd) { bd = d; best = c; }
+      }
+      centres.push([best[0], best[1], r0 * rng.float(0.88, 1.12)]);
+    }
+  }
   const height = new Float32Array(N), wet = new Float32Array(N), temp = new Float32Array(N);
   const tnoise = makeNoise('t' + seed);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const nx = x / w, ny = y / h;
     const wx = nx + (warp(nx * 3, ny * 3, 3) - 0.5) * 0.25, wy = ny + (warp(nx * 3 + 9, ny * 3 + 9, 3) - 0.5) * 0.25;
-    let mask = 0;
+    let mask = 0, d1 = Infinity, d2 = Infinity;
     for (const [cx, cy, r] of centres) {
       const dx = (wx - cx) / (r * (w > h ? 1 : h / w) * 1.25), dy = (wy - cy) / r;
-      mask = Math.max(mask, 1 - Math.sqrt(dx * dx + dy * dy));
+      const dn = Math.sqrt(dx * dx + dy * dy);
+      mask = Math.max(mask, 1 - dn);
+      if (dn < d1) { d2 = d1; d1 = dn; } else if (dn < d2) d2 = dn;
     }
+    // ocean channel along the line where two continents meet, so continents stay separate landmasses
+    if (centres.length > 1) mask -= Math.max(0, 0.16 - (d2 - d1)) * 7;
     const e = elev(nx * 4.2, ny * 4.2 * (h / w) * 1.5, 6);
     const ridge = 1 - Math.abs(elev(nx * 7 + 31, ny * 7 + 17, 4) - 0.5) * 2; // ridged component for ranges
     height[y * w + x] = mask * 0.75 + e * 0.55 + ridge * 0.12 - Math.max(0, 0.04 - Math.min(nx, ny, 1 - nx, 1 - ny)) * 8;
@@ -57,23 +76,23 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
   const q = (p) => landHeights[Math.min(landHeights.length - 1, Math.floor(landHeights.length * p))];
   const mountainT = q(0.9 - (preset.mountainBias || 0)), hillT = q(0.76 - (preset.mountainBias || 0));
   const terr = new Uint8Array(N);
-  for (let i = 0; i < N; i++) {
+  const classify = (i) => {
     const v = height[i];
-    if (v <= sea) { terr[i] = TID.ocean; continue; }
     temp[i] = Math.max(0, temp[i] - Math.max(0, v - sea) * 0.18); // altitude is colder
     const t = temp[i];
     if (t > 0.72) wet[i] = Math.max(0, wet[i] - (t - 0.72) * 1.1); // the hot south is drier
     const m = wet[i];
-    if (v >= mountainT) terr[i] = TID.mountains;
-    else if (v >= hillT) terr[i] = m > 0.58 ? (t < 0.3 ? TID.taiga : TID.forest) : TID.hills;
-    else if (t < 0.16) terr[i] = TID.tundra;
-    else if (t < 0.3) terr[i] = m > 0.47 ? TID.taiga : m < 0.36 ? TID.tundra : TID.plains;
-    else if (t > 0.8 && m < 0.5) terr[i] = TID.desert;
-    else if (m > 0.6) terr[i] = t < 0.36 ? TID.taiga : TID.forest;
-    else if (m > 0.5) terr[i] = TID.fertile;
-    else if (m < 0.4) terr[i] = t > 0.72 ? TID.desert : TID.steppe;
-    else terr[i] = TID.plains;
-  }
+    if (v >= mountainT) return TID.mountains;
+    if (v >= hillT) return m > 0.58 ? (t < 0.3 ? TID.taiga : TID.forest) : TID.hills;
+    if (t < 0.16) return TID.tundra;
+    if (t < 0.3) return m > 0.47 ? TID.taiga : m < 0.36 ? TID.tundra : TID.plains;
+    if (t > 0.8 && m < 0.5) return TID.desert;
+    if (m > 0.6) return t < 0.36 ? TID.taiga : TID.forest;
+    if (m > 0.5) return TID.fertile;
+    if (m < 0.4) return t > 0.72 ? TID.desert : TID.steppe;
+    return TID.plains;
+  };
+  for (let i = 0; i < N; i++) terr[i] = height[i] <= sea ? TID.ocean : classify(i);
   const idx = (x, y) => y * w + x;
   const nb4 = (i) => { const x = i % w, y = (i / w) | 0, r = []; if (x > 0) r.push(i - 1); if (x < w - 1) r.push(i + 1); if (y > 0) r.push(i - w); if (y < h - 1) r.push(i + w); return r; };
   // remove tiny islands (<10 cells) and mark interior water bodies as lakes
@@ -91,6 +110,26 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
       const touchesEdge = c.cells.some((i) => { const x = i % w, y = (i / w) | 0; return x === 0 || y === 0 || x === w - 1 || y === h - 1; });
       if (!touchesEdge && c.cells.length < 400) for (const i of c.cells) terr[i] = TID.lake;
     }
+  }
+  // random small islands: a seeded number of seeded sizes, kept two cells clear of other land
+  const nIslands = rng.int(Math.max(1, Math.round(N / 12000)), Math.max(3, Math.round(N / 3800)));
+  const landNear = (i, r, own) => { const x = i % w, y = (i / w) | 0;
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) return true; const j = yy * w + xx; if (terr[j] >= 2 && !(own && own.has(j))) return true; } return false; };
+  for (let k = 0, tries = 0; k < nIslands && tries < nIslands * 30; tries++) {
+    const x = rng.int(6, w - 7), y = rng.int(6, h - 7), start = idx(x, y);
+    if (terr[start] !== TID.ocean || landNear(start, 5)) continue;
+    const target = rng.int(14, 14 + Math.round(rng.next() ** 2 * 100));
+    const cells = new Set([start]); const front = [start];
+    while (cells.size < target && front.length) {
+      const c = front[rng.int(0, front.length - 1)];
+      const nbs = nb4(c).filter((n) => !cells.has(n) && terr[n] === TID.ocean && !landNear(n, 2, cells));
+      if (!nbs.length) { front.splice(front.indexOf(c), 1); continue; }
+      const n = rng.pick(nbs); cells.add(n); front.push(n);
+    }
+    if (cells.size < 14) continue;
+    const hilly = rng.chance(0.3);
+    for (const i of cells) { height[i] = sea + 0.01 + rng.next() * (hilly ? (hillT - sea) * 1.2 : (hillT - sea) * 0.6); terr[i] = classify(i); }
+    k++;
   }
   // a few extra inland lakes in wet lowlands
   for (let k = 0; k < Math.round(N / 6000); k++) {
@@ -169,7 +208,13 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
     n.dist = Math.round(d * 10) / 10; n.cost = Math.round(d * tm * (n.river ? 1.6 : 1) * 10) / 10;
   }
   // sea lanes connect coastal provinces of disconnected landmasses (and long coasts) so every land is reachable
-  linkLandmasses(provinces, rng);
+  const compOf = linkLandmasses(provinces, rng);
+  // landmass ids (0 = largest) and island flags; islands are landmasses of at most 3 provinces
+  const lmCells = new Map(), lmCount = new Map();
+  provinces.forEach((p, i) => { lmCells.set(compOf[i], (lmCells.get(compOf[i]) || 0) + p.cells); lmCount.set(compOf[i], (lmCount.get(compOf[i]) || 0) + 1); });
+  const lmOrder = [...lmCells.keys()].sort((a, b) => lmCells.get(b) - lmCells.get(a) || a - b);
+  const lmId = new Map(lmOrder.map((c, i) => [c, i]));
+  provinces.forEach((p, i) => { p.landmass = lmId.get(compOf[i]); p.island = lmCount.get(compOf[i]) <= 3; });
   // strategic passes: rough-terrain provinces that are chokepoints (few land neighbours, sit between larger regions)
   const rough = (p) => p.terrain === 'mountains' || p.terrain === 'hills';
   for (const p of provinces) {
@@ -219,6 +264,7 @@ function linkLandmasses(provinces, rng) {
     }
     if (alt && ad < bd * 1.6 && Math.hypot(alt[0].cx - best[0].cx, alt[0].cy - best[0].cy) > 12) link(alt[0], alt[1]);
   }
+  return compOf;
 }
 
 // ---- rivers (1.1) -----------------------------------------------------------------------------------------

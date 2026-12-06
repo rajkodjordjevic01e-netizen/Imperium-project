@@ -13,9 +13,9 @@ import { TERRAIN } from '../data/terrain.js';
 import { refillFreeGarrisons } from '../military/freegarrison.js';
 import { generateFlag, sanitizeFlag, flagKey } from '../data/flags.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const DEFAULT_SETTINGS = {
-  seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
+  continents: 0, seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
   startingConditions: 'balanced', preset: 'balanced', speed: 1,
   victory: { military: true, economic: true, diplomatic: true, territorial: true, dynastic: true },
   intervals: { aiEval: null, diplomacy: 30, market: 1, events: 1 }, aiBonus: 0, playerName: null, observer: false,
@@ -26,7 +26,7 @@ export function createGame(userSettings = {}) {
   const settings = { ...DEFAULT_SETTINGS, ...userSettings, victory: { ...DEFAULT_SETTINGS.victory, ...(userSettings.victory || {}) }, intervals: { ...DEFAULT_SETTINGS.intervals, ...(userSettings.intervals || {}) } };
   settings.numAI = Math.max(5, Math.min(60, settings.numAI | 0));
   const seed = String(settings.seed);
-  const { map, provinces: geo, preset } = generateGeography(seed, settings.size, settings.preset);
+  const { map, provinces: geo, preset } = generateGeography(seed, settings.size, settings.preset, { continents: settings.continents });
   const rng = new Rng('setup:' + seed);
   const state = {
     version: SAVE_VERSION, genVersion: GEN_VERSION, seed, settings, preset, day: 0, nextId: 1, rngState: 0,
@@ -60,17 +60,29 @@ export function createGame(userSettings = {}) {
   for (const p of P) if (rng.chance(preset.specialChance)) p.special = rng.pick(SPECIAL_IDS);
   // ---- capitals via farthest-point sampling over good provinces
   const good = P.filter((p) => ['plains', 'fertile', 'forest', 'hills', 'steppe'].includes(p.terrain) && p.cells >= 20 && p.neighbors.filter((n) => !n.sea).length >= 3);
-  const caps = [rng.pick(good)];
+  // 1.1: kingdoms are shared out between continents in proportion to their good land (largest remainder),
+  // so no continent is empty or crowded; small islands never host a starting capital
+  const goodBy = new Map(); for (const p of good) goodBy.set(p.landmass || 0, (goodBy.get(p.landmass || 0) || 0) + 1);
+  const quota = new Map(); { const want = Math.min(nK, good.length); let given = 0; const rem = [];
+    for (const [lm, c] of goodBy) { const exact = want * c / good.length; quota.set(lm, Math.min(c, Math.floor(exact))); given += quota.get(lm); rem.push([exact - Math.floor(exact), lm]); }
+    rem.sort((x, y) => y[0] - x[0] || x[1] - y[1]);
+    for (const [, lm] of rem) { if (given >= want) break; if (quota.get(lm) < goodBy.get(lm)) { quota.set(lm, quota.get(lm) + 1); given++; } } }
+  const firstPool = good.filter((p) => quota.get(p.landmass || 0) > 0);
+  const caps = [rng.pick(firstPool.length ? firstPool : good)];
+  quota.set(caps[0].landmass || 0, quota.get(caps[0].landmass || 0) - 1);
   const hop = bfsHops(P);
   while (caps.length < nK && caps.length < good.length) {
     let best = null, bd = -1;
+    const anyQuota = [...quota.values()].some((v) => v > 0);
     for (const p of good) {
       if (caps.includes(p)) continue;
+      if (anyQuota && !(quota.get(p.landmass || 0) > 0)) continue;
       let d = Infinity; for (const c of caps) d = Math.min(d, Math.hypot(p.cx - c.cx, p.cy - c.cy));
       const score = d * (0.85 + 0.3 * rng.next()) * (p.terrain === 'fertile' || p.river ? 1.05 : 1);
       if (score > bd) { bd = score; best = p; }
     }
-    caps.push(best);
+    if (!best) break;
+    caps.push(best); quota.set(best.landmass || 0, (quota.get(best.landmass || 0) || 0) - 1);
   }
   // pick player capital among the more central ones for a fair start (not on the very edge)
   // ---- kingdoms
@@ -178,7 +190,7 @@ export function createGame(userSettings = {}) {
   refillFreeGarrisons(state, true);
   for (const k of state.kingdoms) recomputeKingdom(state, k);
   state.rngState = new Rng('sim:' + seed).s;
-  chronicle(state, 'start', `The age begins. ${state.kingdoms.length} realms vie for the continent.`, [], 3);
+  chronicle(state, 'start', `The age begins. ${state.kingdoms.length} realms vie for ${preset.continents > 1 ? preset.continents + ' continents' : 'the continent'}.`, [], 3);
   for (const k of state.kingdoms) chronicle(state, 'founding', `${k.name} is ruled by ${state.chars[k.rulerId].name} of ${k.dynasty} from ${P[k.capital].name}.`, [k.id], 1);
   return state;
 }

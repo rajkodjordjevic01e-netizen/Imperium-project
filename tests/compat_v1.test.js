@@ -12,6 +12,7 @@ test('a real v1.0.1 save loads, migrates and keeps simulating', () => {
   const s = deserialize(text);
   assert.equal(s.version, SAVE_VERSION);
   assert.ok(s.kingdoms.every((k) => k.flag && k.flag.colors.length === 2));
+  assert.ok(s.provinces.every((p) => Number.isInteger(p.landmass)), "v1 provinces get landmass ids");
   runDays(s, 400);
   validate(s);
   const again = deserialize(serialize(s));

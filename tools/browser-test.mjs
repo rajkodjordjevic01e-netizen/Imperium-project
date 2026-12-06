@@ -42,9 +42,10 @@ await step('army', async () => { await page.evaluate(() => { const a = window.im
 await step('war', async () => {
   const r = await page.evaluate(async () => {
     const a = window.imperium, s = a.state; const W = await import('/src/diplomacy/wars.js'); const N = await import('/src/sim/newgame.js');
-    const nb = N.neighborsOf(s, a.me)[0]; const res = W.declareWar(s, 0, nb, 'conquest');
+    const cap = s.provinces[s.kingdoms[0].capital];
+    const nb = N.neighborsOf(s, a.me)[0] ?? s.kingdoms.filter((k) => k.id !== 0 && k.alive).sort((x, y) => Math.hypot(s.provinces[x.capital].cx - cap.cx, s.provinces[x.capital].cy - cap.cy) - Math.hypot(s.provinces[y.capital].cx - cap.cx, s.provinces[y.capital].cy - cap.cy))[0].id; const res = W.declareWar(s, 0, nb, 'conquest');
     const ar = Object.values(s.armies).find((x) => x.owner === 0); a.selectedArmy = ar.id;
-    const target = s.kingdoms[nb].provinces.find((pid) => s.provinces[pid].neighbors.some((n) => s.provinces[n.id].owner === 0));
+    const target = s.kingdoms[nb].provinces.find((pid) => s.provinces[pid].neighbors.some((n) => s.provinces[n.id].owner === 0)) ?? s.kingdoms[nb].capital;
     a.orderArmy(target); a.act({ ok: true }); return { ok: res.ok, enemy: s.kingdoms[nb].name, target: s.provinces[target].name, path: ar.path.length };
   });
   console.log('war:', JSON.stringify(r)); await shot('35-war-march');

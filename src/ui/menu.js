@@ -86,10 +86,10 @@ function showSetup(app) {
     clearTimeout(timer);
     timer = setTimeout(() => {
       try {
-        const g = generateGeography(String(st.seed), st.size, st.preset);
+        const g = generateGeography(String(st.seed), st.size, st.preset, { continents: st.continents });
         drawGeo(prev, g.map);
         const land = g.provinces.length;
-        info.textContent = `${land} provinces · ${g.preset.name || st.preset} · ${WORLD_SIZES[st.size].w}×${WORLD_SIZES[st.size].h} leagues. The same seed always makes the same world.`;
+        info.textContent = `${land} provinces · ${g.preset.name || st.preset} · ${g.preset.continents} continent${g.preset.continents > 1 ? 's' : ''} · ${g.provinces.filter((p) => p.island).length} island provinces · ${WORLD_SIZES[st.size].w}×${WORLD_SIZES[st.size].h} leagues. The same seed always makes the same world.`;
       } catch (e) { info.textContent = 'Preview failed: ' + e.message; }
     }, 150);
   };
@@ -132,6 +132,7 @@ function showSetup(app) {
         field('Government', govSel, 'Your starting form of rule. Its usual requirements are waived at the start. Merchant Republic and Commonwealth must be reached by reform; Tribal Confederation is for steppe tribes only.'),
         field('World size', choice('size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['extreme', 'Extreme', 'Twice the area of Large: about 1,000 provinces. Slower on older computers.']], refreshPreview)),
         field('World type', h('div', null, choice('preset', Object.entries(PRESETS).map(([id, p]) => [id, p.name, p.desc]), () => { showPreset(); refreshPreview(); }), presetBox)),
+        field('Continents', choice('continents', [[0, 'By world type'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], refreshPreview), 'Separate landmasses divided by open sea, plus scattered small islands. Crossing between continents needs a fleet. Kingdoms are shared out fairly between continents.'),
         field('AI kingdoms', range('numAI', 10, 80, 1, (v) => `${v} rivals`), 'The specification target is 30–50; more kingdoms are slower. Up to 80 suits the Extreme world.'),
         field('AI aggression', range('aggression', 0.3, 2, 0.1, (v) => `×${v.toFixed(1)}`)),
       ),

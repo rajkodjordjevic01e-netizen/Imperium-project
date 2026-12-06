@@ -1,0 +1,36 @@
+// Unit catalogue. class: infantry | ranged | cavalry | siege. Stats per single soldier/engine.
+// bonus: multiplicative attack vs a target class. wallDmg: damage per day/round to fortress walls.
+export const UNITS = {
+  militia:       { name: 'Militia', cls: 'infantry', tier: 1, att: 4, def: 2, hp: 30, speed: 3.2, carry: 10, cost: { food: 6, wood: 4, gold: 5 }, pop: 1, upkeep: { gold: 0.0072, food: 0.008 }, days: 4, req: { b: { barracks: 1 } }, desc: 'Cheap levy. Weak, but fills the line.' },
+  spearman:      { name: 'Spearmen', cls: 'infantry', tier: 1, att: 7, def: 5, hp: 50, speed: 3, carry: 15, cost: { wood: 12, iron: 5, gold: 9 }, pop: 1, upkeep: { gold: 0.0144, food: 0.01 }, days: 6, bonus: { cavalry: 1.6 }, wallDmg: 0.02, req: { b: { barracks: 1 } }, desc: 'Solid line infantry, strong against cavalry.' },
+  swordsman:     { name: 'Swordsmen', cls: 'infantry', tier: 2, att: 11, def: 6, hp: 60, speed: 3, carry: 15, cost: { wood: 4, iron: 15, gold: 15 }, pop: 1, upkeep: { gold: 0.0216, food: 0.01 }, days: 8, bonus: { ranged: 1.3, infantry: 1.1 }, wallDmg: 0.04, req: { b: { barracks: 3 }, t: { smithing: 1 } }, desc: 'Aggressive infantry; cuts down archers and helps assault walls.' },
+  pikeman:       { name: 'Pikemen', cls: 'infantry', tier: 2, att: 9, def: 10, hp: 70, speed: 2.8, carry: 12, cost: { wood: 18, iron: 10, gold: 14 }, pop: 1, upkeep: { gold: 0.0198, food: 0.01 }, days: 8, bonus: { cavalry: 2.0 }, wallDmg: 0.02, req: { b: { barracks: 5 }, t: { polearms: 1 } }, desc: 'Heavy spear wall, deadly to cavalry.' },
+  man_at_arms:   { name: 'Men-at-Arms', cls: 'infantry', tier: 3, att: 16, def: 13, hp: 95, speed: 2.7, carry: 20, cost: { wood: 6, iron: 30, gold: 32 }, pop: 1, upkeep: { gold: 0.0432, food: 0.012 }, days: 12, bonus: { infantry: 1.15 }, wallDmg: 0.05, req: { b: { barracks: 8 }, t: { plate_armor: 1 } }, desc: 'Elite armoured infantry.' },
+  archer:        { name: 'Archers', cls: 'ranged', tier: 1, att: 8, def: 2, hp: 35, speed: 3.2, carry: 10, cost: { wood: 16, gold: 9 }, pop: 1, upkeep: { gold: 0.0144, food: 0.01 }, days: 6, volleys: 3, req: { b: { archery_range: 1 } }, desc: 'Ranged volleys before melee. Excellent on walls.' },
+  crossbowman:   { name: 'Crossbowmen', cls: 'ranged', tier: 2, att: 13, def: 4, hp: 45, speed: 2.9, carry: 10, cost: { wood: 14, iron: 10, gold: 15 }, pop: 1, upkeep: { gold: 0.0234, food: 0.01 }, days: 9, volleys: 2, bonus: { cavalry: 1.2, infantry: 1.1 }, req: { b: { archery_range: 5 }, t: { crossbows: 1 } }, desc: 'Armour-piercing ranged infantry.' },
+  light_cavalry: { name: 'Light Cavalry', cls: 'cavalry', tier: 1, att: 11, def: 4, hp: 75, speed: 6, carry: 40, cost: { wood: 10, iron: 8, food: 20, gold: 22 }, pop: 1, upkeep: { gold: 0.036, food: 0.025 }, days: 10, bonus: { ranged: 1.5, siege: 1.6 }, req: { b: { stables: 1 } }, desc: 'Fast raiders and flankers. Ride down archers and siege crews.' },
+  knight:        { name: 'Knights', cls: 'cavalry', tier: 3, att: 22, def: 14, hp: 130, speed: 4.5, carry: 30, cost: { wood: 10, iron: 35, food: 30, gold: 60 }, pop: 1, upkeep: { gold: 0.072, food: 0.03 }, days: 16, bonus: { infantry: 1.2, ranged: 1.4 }, req: { b: { stables: 6 }, t: { heavy_cavalry: 1 } }, desc: 'Devastating shock cavalry.' },
+  ram:           { name: 'Battering Ram', cls: 'siege', tier: 1, att: 0, def: 6, hp: 200, speed: 2, carry: 0, cost: { wood: 120, iron: 10, gold: 40 }, pop: 8, upkeep: { gold: 0.144, food: 0.08 }, days: 10, wallDmg: 6, req: { b: { siege_workshop: 1 } }, desc: 'Breaks gates and walls during sieges. Useless in the field.' },
+  catapult:      { name: 'Catapult', cls: 'siege', tier: 2, att: 30, def: 2, hp: 120, speed: 1.8, carry: 0, cost: { wood: 200, iron: 40, stone: 40, gold: 90 }, pop: 10, upkeep: { gold: 0.27, food: 0.1 }, days: 14, wallDmg: 15, volleys: 2, req: { b: { siege_workshop: 3 }, t: { siege_engineering: 1 } }, desc: 'Bombards walls and enemy lines.' },
+  trebuchet:     { name: 'Trebuchet', cls: 'siege', tier: 3, att: 45, def: 2, hp: 150, speed: 1.5, carry: 0, cost: { wood: 350, iron: 60, stone: 80, gold: 160 }, pop: 12, upkeep: { gold: 0.45, food: 0.12 }, days: 20, wallDmg: 40, volleys: 2, req: { b: { siege_workshop: 6 }, t: { siege_engineering: 4 } }, desc: 'Massive counterweight engine, crushes fortresses.' },
+};
+export const UNIT_IDS = Object.keys(UNITS);
+export const TRAIN_BUILDING = { infantry: 'barracks', ranged: 'archery_range', cavalry: 'stables', siege: 'siege_workshop' };
+// Formations: share of front-line melee in left/centre/right/reserve. 'req' = tactics level.
+export const FORMATIONS = {
+  balanced:  { name: 'Balanced', left: 0.17, centre: 0.56, right: 0.17, reserve: 0.10, tactics: 0, desc: 'Standard deployment.' },
+  wide:      { name: 'Wide Flanks', left: 0.27, centre: 0.36, right: 0.27, reserve: 0.10, tactics: 1, desc: 'Strong flanks; good for cavalry-heavy armies.' },
+  deep:      { name: 'Deep Reserve', left: 0.12, centre: 0.48, right: 0.12, reserve: 0.28, tactics: 2, desc: 'Large reserve refills broken lines. Resilient.' },
+  hammer:    { name: 'Hammer', left: 0.10, centre: 0.70, right: 0.10, reserve: 0.10, tactics: 3, desc: 'Massive centre to punch through.' },
+  skirmish:  { name: 'Skirmish', left: 0.2, centre: 0.4, right: 0.2, reserve: 0.2, tactics: 4, rangedBonus: 1.15, desc: 'Screens the archers; +15% ranged attack.' },
+};
+// Garrison stats per fortress level (index = level). wallHp is total wall integrity; towers deal damage each round.
+export function fortressStats(level, fortTech = 0, terrainMod = 1) {
+  if (!level) return { wallHp: 0, towers: 0, garrisonCap: 300, defBonus: 1 };
+  return {
+    wallHp: Math.round(400 * Math.pow(1.75, level - 1) * (1 + 0.08 * fortTech) * terrainMod),
+    towers: Math.round(4 * level * level * (1 + 0.06 * fortTech)),
+    garrisonCap: Math.round(300 + 400 * level * Math.pow(1.3, level - 1)),
+    defBonus: 1 + 0.2 * level,
+  };
+}

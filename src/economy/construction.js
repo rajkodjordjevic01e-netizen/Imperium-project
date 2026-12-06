@@ -1,0 +1,69 @@
+// Construction queues (per province) and building prerequisites. Resources are paid when an order is queued;
+// cancelling refunds 100% of waiting orders and 60% of the order under construction.
+import { BUILDINGS } from '../data/buildings.js';
+import { hasRes, payRes, addRes, scaleRes } from '../core/util.js';
+import { lvl, isCapital, governorOf } from './economy.js';
+import { TRAITS } from '../data/characters.js';
+
+export const MAX_QUEUE = 4;
+export function plannedLevel(p, b) { return lvl(p, b) + p.queue.filter((q) => q.b === b).length; }
+export function buildCost(k, b, level) {
+  const d = BUILDINGS[b]; return scaleRes(d.cost, Math.pow(d.growth, level - 1) * Math.max(0.5, 1 + (k.mods.buildCost || 0)));
+}
+export function buildDays(state, k, p, b, level) {
+  const d = BUILDINGS[b]; const gov = governorOf(state, p);
+  let gm = 0; if (gov) for (const t of gov.traits) gm += TRAITS[t]?.governor?.buildTime || 0;
+  return Math.max(2, Math.round(d.days * Math.pow(d.timeGrowth || 1.12, level - 1) * Math.max(0.3, 1 + (k.mods.buildTime || 0) + gm)));
+}
+/** Check whether kingdom k can queue building b in province p. Returns {ok, reason, cost, days, level} */
+export function canBuild(state, k, p, b) {
+  const d = BUILDINGS[b];
+  if (!d) return { ok: false, reason: 'Unknown building.' };
+  const level = plannedLevel(p, b) + 1;
+  const cost = buildCost(k, b, level), days = buildDays(state, k, p, b, level);
+  const r = (reason) => ({ ok: false, reason, cost, days, level });
+  if (p.owner !== k.id) return r('You do not own this province.');
+  if (p.controller !== k.id) return r('The province is occupied by an enemy.');
+  if (level > d.max) return r(`Maximum level (${d.max}) reached.`);
+  if (d.capitalOnly && !isCapital(state, p)) return r('Can only be built in the capital.');
+  if (d.coastal && !p.coastal) return r('Requires a coastal province.');
+  if (p.queue.length >= MAX_QUEUE) return r(`Construction queue is full (${MAX_QUEUE}).`);
+  if (d.req) for (const rb in d.req) if (plannedLevel(p, rb) < d.req[rb]) return r(`Requires ${BUILDINGS[rb].name} level ${d.req[rb]}.`);
+  if (p.happiness < 10 && p.unrest > 50) return r('The province is in open rebellion.');
+  if (k.res.gold < 0) return r('The treasury is in debt: construction is suspended.');
+  if (!hasRes(k.res, cost)) return r('Not enough resources.');
+  return { ok: true, cost, days, level };
+}
+export function queueBuilding(state, k, p, b) {
+  const c = canBuild(state, k, p, b);
+  if (!c.ok) return c;
+  payRes(k.res, c.cost);
+  p.queue.push({ b, level: c.level, days: c.days, left: c.days, cost: c.cost });
+  return c;
+}
+export function cancelBuilding(state, k, p, index) {
+  const q = p.queue[index]; if (!q || p.owner !== k.id) return { ok: false, reason: 'Nothing to cancel.' };
+  // cancelling an earlier level of the same building also removes later levels of it (they depend on it)
+  const removed = p.queue.filter((x, i) => i === index || (i > index && x.b === q.b));
+  for (const x of removed) addRes(k.res, x.cost, x === p.queue[0] && x.left < x.days ? 0.6 : 1);
+  p.queue = p.queue.filter((x) => !removed.includes(x));
+  return { ok: true, removed: removed.length };
+}
+/** Daily: advance the first order of each province queue. Returns completed {pid, b, level} list */
+export function constructionTick(state, k) {
+  const done = [];
+  for (const pid of k.provinces) {
+    const p = state.provinces[pid];
+    if (!p.queue.length || p.controller !== k.id) continue;
+    if (p.happiness < 10 && p.unrest > 50) continue; // rebellion halts construction
+    const q = p.queue[0];
+    q.left -= 1;
+    if (q.left <= 0) {
+      p.queue.shift();
+      p.buildings[q.b] = q.level;
+      if (q.b === 'fortress') p.wallHp = 0; // walls recalculated by military module (full HP on new level)
+      done.push({ pid, b: q.b, level: q.level });
+    }
+  }
+  return done;
+}

@@ -1,0 +1,221 @@
+// Builds a complete initial game state from campaign settings.
+import { Rng } from '../core/rng.js';
+import { generateGeography, GEN_VERSION } from '../world/generator.js';
+import { kingdomName, placeName, CULTURE_IDS, barbarianName } from '../world/names.js';
+import { PERSONALITY_IDS, SPECIAL_IDS, RELIGION_IDS, DIFFICULTY } from '../data/politics.js';
+import { createRoyalFamily } from '../dynasty/characters.js';
+import { computeMods } from '../core/modifiers.js';
+import { rel } from '../diplomacy/relations.js';
+import { chronicle } from '../events/history.js';
+import { initMarket } from '../economy/market.js';
+import { recomputeKingdom } from '../economy/economy.js';
+import { TERRAIN } from '../data/terrain.js';
+
+export const SAVE_VERSION = 1;
+export const DEFAULT_SETTINGS = {
+  seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
+  startingConditions: 'balanced', preset: 'balanced', speed: 1,
+  victory: { military: true, economic: true, diplomatic: true, territorial: true, dynastic: true },
+  intervals: { aiEval: null, diplomacy: 30, market: 1, events: 1 }, aiBonus: 0, playerName: null, observer: false,
+};
+const START_RES = { low: 0.5, normal: 1, high: 2 };
+
+export function createGame(userSettings = {}) {
+  const settings = { ...DEFAULT_SETTINGS, ...userSettings, victory: { ...DEFAULT_SETTINGS.victory, ...(userSettings.victory || {}) }, intervals: { ...DEFAULT_SETTINGS.intervals, ...(userSettings.intervals || {}) } };
+  settings.numAI = Math.max(5, Math.min(60, settings.numAI | 0));
+  const seed = String(settings.seed);
+  const { map, provinces: geo, preset } = generateGeography(seed, settings.size, settings.preset);
+  const rng = new Rng('setup:' + seed);
+  const state = {
+    version: SAVE_VERSION, genVersion: GEN_VERSION, seed, settings, preset, day: 0, nextId: 1, rngState: 0,
+    map, provinces: [], kingdoms: [], chars: {}, armies: {}, wars: [], treaties: [], federations: [], coalitions: [],
+    relations: {}, market: null, history: [], notes: [], reports: [], intel: {}, spyMissions: [], colonyMissions: [],
+    stats: { yearly: [] }, events: { active: [], cooldown: {} }, victory: { achieved: [] }, playerId: settings.observer ? null : 0,
+    pending: [], // player decisions awaiting answers (AI proposals, event choices)
+  };
+  const nK = settings.numAI + 1;
+  // ---- province base data
+  const H = map.h, W = map.w;
+  const cultureAt = (p) => {
+    if (p.terrain === 'steppe' || (p.mix.steppe || 0) > 0.4) return 'steppe';
+    const nx = p.cx / W, ny = p.cy / H;
+    if (ny < 0.3) return 'north'; if (ny > 0.72) return 'south'; return nx < 0.5 ? 'west' : 'east';
+  };
+  for (const g of geo) {
+    const t = TERRAIN[g.terrain];
+    state.provinces.push({
+      ...g, name: placeName(rng, cultureAt(g)), culture: cultureAt(g), owner: null, controller: null, type: 'wild',
+      pop: Math.round(rng.int(300, 1400) * t.housing), buildings: {}, queue: [], happiness: 60, unrest: 0, taxOverride: null,
+      governor: null, garrison: {}, wallHp: 0, religion: null, special: null, devastation: 0, lastPillage: -999, conqueredDay: -9999,
+      colony: false, camp: null, city: null, occupiedSince: null, recruitQueue: [], siege: null, stats: null, coreOf: [],
+    });
+  }
+  const P = state.provinces;
+  // religion regions: three seeds
+  const relSeeds = rng.shuffle(P.slice()).slice(0, 3);
+  for (const p of P) { let best = 0, bd = Infinity; relSeeds.forEach((s, i) => { const d = (s.cx - p.cx) ** 2 + (s.cy - p.cy) ** 2; if (d < bd) { bd = d; best = i; } }); p.religion = RELIGION_IDS[best]; }
+  // special resources
+  for (const p of P) if (rng.chance(preset.specialChance)) p.special = rng.pick(SPECIAL_IDS);
+  // ---- capitals via farthest-point sampling over good provinces
+  const good = P.filter((p) => ['plains', 'fertile', 'forest', 'hills', 'steppe'].includes(p.terrain) && p.cells >= 20 && p.neighbors.filter((n) => !n.sea).length >= 3);
+  const caps = [rng.pick(good)];
+  const hop = bfsHops(P);
+  while (caps.length < nK && caps.length < good.length) {
+    let best = null, bd = -1;
+    for (const p of good) {
+      if (caps.includes(p)) continue;
+      let d = Infinity; for (const c of caps) d = Math.min(d, Math.hypot(p.cx - c.cx, p.cy - c.cy));
+      const score = d * (0.85 + 0.3 * rng.next()) * (p.terrain === 'fertile' || p.river ? 1.05 : 1);
+      if (score > bd) { bd = score; best = p; }
+    }
+    caps.push(best);
+  }
+  // pick player capital among the more central ones for a fair start (not on the very edge)
+  // ---- kingdoms
+  const used = new Set();
+  const hueStep = 137.508;
+  const START_SIZE = settings.size === 'small' ? 3 : 4;
+  caps.forEach((cap, i) => {
+    const culture = cap.culture;
+    const nm = kingdomName(rng, culture, used);
+    const personality = rng.pick(PERSONALITY_IDS);
+    const k = {
+      id: i, name: i === 0 && settings.playerName ? settings.playerName : nm.name, short: nm.short, isPlayer: i === 0 && !settings.observer,
+      alive: true, capital: cap.id, culture, religion: cap.religion, government: culture === 'steppe' ? 'tribal_confederation' : 'feudal_monarchy', govChanged: -99999,
+      personality, aiStrategy: null, color: `hsl(${Math.round((i * hueStep) % 360)}, ${55 + (i % 3) * 10}%, ${42 + (i % 4) * 6}%)`,
+      res: { food: 1500, wood: 1200, stone: 900, iron: 500, gold: 1500 }, techs: {}, research: { civil: null, military: null }, researchQueue: [],
+      taxLevel: 2, provinces: [], stability: 60, legitimacy: 70, warExhaustion: 0, prestige: 0, honor: 0, spies: 2, spyMissions: [],
+      overlord: null, liberty: 0, rulerId: null, dynasty: null, regent: null, modifiers: [], mods: {}, activity: [], aiMemory: { goals: [], lastEval: -1 },
+      stats: {}, founded: 0, knownKingdoms: {}, marketTrades: { buy: 0, sell: 0 }, wars: 0, battlesWon: 0, battlesLost: 0, rebelOf: null,
+      autoManage: false, armyCounter: 1, foodShortageDays: 0, lastStats: null,
+    };
+    if (i === 0) k.personality = 'diplomat';
+    state.kingdoms.push(k);
+    claim(state, k, cap, true);
+  });
+  // grow kingdoms round-robin for fairness
+  for (let round = 1; round < START_SIZE; round++) {
+    for (const k of rng.shuffle(state.kingdoms.slice())) {
+      let best = null, bs = -Infinity;
+      for (const pid of k.provinces) for (const n of P[pid].neighbors) {
+        const q = P[n.id]; if (q.owner !== null || n.sea) continue;
+        const s = provinceValue(q) - Math.hypot(q.cx - P[k.capital].cx, q.cy - P[k.capital].cy) * 0.05 + rng.next() * 0.5;
+        if (s > bs) { bs = s; best = q; }
+      }
+      if (best) claim(state, k, best, false);
+    }
+  }
+  // balance: compensate weaker starts with resources (transparent, documented)
+  const scores = state.kingdoms.map((k) => k.provinces.reduce((s, pid) => s + provinceValue(P[pid]), 0));
+  const maxS = Math.max(...scores);
+  state.kingdoms.forEach((k, i) => {
+    const mult = START_RES[settings.startingResources] || 1;
+    const comp = settings.startingConditions === 'varied' ? 1 + (rng.next() - 0.5) * 0.6 : 1 + (maxS - scores[i]) / Math.max(1, maxS) * 0.8;
+    for (const r in k.res) k.res[r] = Math.round(k.res[r] * mult * comp);
+    k.startScore = Math.round(scores[i] * 10) / 10;
+  });
+  // ---- independent cities, barbarians, wilderness
+  const unowned = P.filter((p) => p.owner === null);
+  rng.shuffle(unowned);
+  const capSet = new Set(state.kingdoms.map((k) => k.capital));
+  const nBarb = Math.round(nK * 0.35 * (preset.barbarianDensity || 1));
+  let barbs = 0;
+  const minHopsToCapital = (p) => { let m = 99; for (const c of capSet) m = Math.min(m, hop(p.id, c, 4)); return m; };
+  for (const p of unowned) {
+    if (barbs < nBarb && ['mountains', 'hills', 'forest', 'steppe'].includes(p.terrain) && minHopsToCapital(p) >= 3) {
+      const kind = p.terrain === 'steppe' ? 'horde' : rng.pick(['raiders', 'tribe', 'raiders', 'slavers']);
+      p.type = 'barbarian'; p.camp = { kind, name: barbarianName(rng, kind), level: rng.int(1, 4), army: null, threat: rng.int(0, 40), raidCooldown: rng.int(60, 240), loot: { gold: 0 } };
+      p.pop = Math.round(p.pop * 0.6); barbs++;
+      p.camp.units = campUnits(p.camp, rng, preset.startArmyMult || 1);
+      continue;
+    }
+  }
+  const remaining = P.filter((p) => p.owner === null && p.type === 'wild');
+  const nCity = Math.round(remaining.length * (preset.independentShare || 0.35));
+  for (const p of remaining.slice(0, nCity)) {
+    const level = rng.int(1, 5);
+    p.type = 'independent';
+    p.city = { level, growth: 0 };
+    p.pop = Math.round((2000 + level * 1500 + rng.int(0, 1500)) * TERRAIN[p.terrain].housing);
+    p.buildings = { farm: 1 + level, lumber_mill: 1 + (level >> 1), quarry: 1 + (level >> 1), houses: 1 + level, fortress: Math.min(6, Math.ceil(level * 0.9)), market: level >= 3 ? 1 : 0 };
+    p.garrison = { militia: 60 * level, spearman: 50 * level, archer: 30 * level };
+  }
+  // ---- royal families, relations, initial techs
+  for (const k of state.kingdoms) {
+    createRoyalFamily(state, rng, k);
+    k.techs = { agriculture: 1, forestry: rng.int(0, 1), mining: rng.int(0, 1), smithing: rng.int(0, 1), centralization: 1 };
+    if (k.culture === 'steppe') k.techs.horsemanship = 1;
+    const cap = P[k.capital];
+    // starting field army (in capital)
+    const am = (preset.startArmyMult || 1);
+    const units = { spearman: Math.round(220 * am), archer: Math.round(120 * am), militia: Math.round(150 * am) };
+    if (cap.buildings.stables) units.light_cavalry = Math.round(40 * am);
+    if (k.culture === 'steppe') units.light_cavalry = Math.round(120 * am);
+    const army = { id: state.nextId++, owner: k.id, name: '1st Army', units, loc: cap.id, path: [], progress: 0, general: null, morale: 100, formation: 'balanced', stance: 'defend', task: null, supply: 1, inBattle: false, home: cap.id, created: 0 };
+    state.armies[army.id] = army; k.armyCounter = 2;
+    k.mods = computeMods(state, k);
+  }
+  // relations: neighbours wary, shared faith/culture friendlier, random rivalries
+  for (const a of state.kingdoms) for (const b of state.kingdoms) {
+    if (a.id === b.id) continue;
+    const r = rel(state, a.id, b.id);
+    r.alignment = (a.culture === b.culture ? 12 : 0) + (a.religion === b.religion ? 10 : -6) + rng.int(-8, 8);
+    if (bordering(state, a, b)) { r.hostility = 8 + rng.int(0, 12); r.fear = 5; }
+  }
+  for (const k of state.kingdoms) k.knownKingdoms = Object.fromEntries(neighborsOf(state, k).map((n) => [n, true]));
+  state.market = initMarket(state);
+  for (const k of state.kingdoms) recomputeKingdom(state, k);
+  state.rngState = new Rng('sim:' + seed).s;
+  chronicle(state, 'start', `The age begins. ${state.kingdoms.length} realms vie for the continent.`, [], 3);
+  for (const k of state.kingdoms) chronicle(state, 'founding', `${k.name} is ruled by ${state.chars[k.rulerId].name} of ${k.dynasty} from ${P[k.capital].name}.`, [k.id], 1);
+  return state;
+}
+
+function campUnits(camp, rng, mult) {
+  const L = camp.level;
+  const base = { raiders: { light_cavalry: 40, spearman: 60, archer: 30 }, tribe: { militia: 120, spearman: 70, archer: 50 }, slavers: { militia: 80, light_cavalry: 30, archer: 40 }, horde: { light_cavalry: 110, archer: 60 } }[camp.kind];
+  const u = {}; for (const t in base) u[t] = Math.round(base[t] * L * (0.8 + 0.4 * rng.next()) * mult);
+  return u;
+}
+export { campUnits };
+
+export function provinceValue(p) {
+  const t = TERRAIN[p.terrain];
+  return (t.food * 1.5 + t.wood + t.stone + t.iron + t.housing * 1.5) * Math.sqrt(p.cells / 40) + (p.river ? 0.6 : 0) + (p.coastal ? 0.3 : 0) + (p.special ? 0.8 : 0);
+}
+
+function claim(state, k, p, isCapital) {
+  const t = TERRAIN[p.terrain];
+  p.owner = k.id; p.controller = k.id; p.type = 'core'; p.coreOf = [k.id];
+  p.religion = k.religion; p.culture = k.culture;
+  if (isCapital) {
+    p.pop = Math.round(9000 * t.housing);
+    p.buildings = { farm: 5, lumber_mill: 3, quarry: 2, iron_mine: 1, houses: 4, warehouse: 2, market: 1, barracks: 2, archery_range: 1, fortress: 2, palace: 1, temple: 1, university: 1, town_hall: 1 };
+    p.garrison = { spearman: 350, archer: 250 };
+    p.happiness = 75;
+  } else {
+    p.pop = Math.round(4500 * t.housing);
+    p.buildings = { farm: 3, lumber_mill: 2, quarry: 1, houses: 2, fortress: 1 };
+    p.garrison = { spearman: 140, archer: 100 };
+    p.happiness = 65;
+  }
+  if (p.coastal && isCapital) p.buildings.harbor = 1;
+  k.provinces.push(p.id);
+}
+
+export function bordering(state, a, b) { return neighborsOf(state, a).includes(b.id); }
+export function neighborsOf(state, k) {
+  const c = state._ncache && state._ncache.day === state.day ? state._ncache : (state._ncache = { day: state.day, n: {} });
+  if (c.n[k.id]) return c.n[k.id];
+  return (c.n[k.id] = rawNeighbors(state, k));
+}
+function rawNeighbors(state, k) {
+  const s = new Set(); for (const pid of k.provinces) for (const n of state.provinces[pid].neighbors) { const o = state.provinces[n.id].owner; if (o !== null && o !== k.id) s.add(o); } return [...s];
+}
+function bfsHops(P) {
+  return (a, b, max) => {
+    if (a === b) return 0; let f = [a]; const seen = new Set([a]);
+    for (let d = 1; d <= max; d++) { const nf = []; for (const c of f) for (const n of P[c].neighbors) { if (n.id === b) return d; if (!seen.has(n.id)) { seen.add(n.id); nf.push(n.id); } } f = nf; }
+    return max + 1;
+  };
+}

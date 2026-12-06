@@ -1,0 +1,77 @@
+// Global market with finite liquidity. Each good has a merchant stock; prices rise as stock is bought out and fall as
+// it is flooded. Stock relaxes toward an equilibrium that follows world production. Fees and monthly transport
+// capacity prevent unlimited arbitrage. Wars put caravans at risk.
+import { TRADE_GOODS, clamp } from '../core/util.js';
+import { lvl } from './economy.js';
+
+export const MARKET = { basePrice: { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4 }, elasticity: 0.8, regen: 0.01, baseFee: 0.08, minPrice: 0.25, maxPrice: 4.0, transportBase: 3000, transportPerMarket: 1200 };
+
+export function initMarket(state) {
+  const goods = {};
+  for (const g of TRADE_GOODS) goods[g] = { price: MARKET.basePrice[g], stock: 0, eq: 0, hist: [] };
+  const mk = { goods, volume: 0 };
+  // equilibrium stock ≈ 20 days of world production of the good (computed once kingdoms exist; fallback constant)
+  for (const g of TRADE_GOODS) { goods[g].eq = 60000; goods[g].stock = 60000; }
+  return mk;
+}
+export function priceFor(mk, g, stock = mk.goods[g].stock) {
+  const d = mk.goods[g];
+  return clamp(MARKET.basePrice[g] * Math.pow(d.eq / Math.max(1, stock), MARKET.elasticity), MARKET.basePrice[g] * MARKET.minPrice, MARKET.basePrice[g] * MARKET.maxPrice);
+}
+export function fee(state, k) {
+  let best = 0; for (const pid of k.provinces) best = Math.max(best, lvl(state.provinces[pid], 'market'));
+  return clamp(MARKET.baseFee - best * 0.003 + (k.mods.marketFee || 0), 0.02, 0.2);
+}
+export function transportCap(state, k) {
+  let m = 0; for (const pid of k.provinces) m += lvl(state.provinces[pid], 'market');
+  return Math.round((MARKET.transportBase + m * MARKET.transportPerMarket) * (1 + (k.mods.transport || 0)));
+}
+/** Quote: total gold for buying (qty>0) or selling (qty<0) qty units, walking the price curve. */
+export function quote(state, k, g, qty) {
+  const mk = state.market; let stock = mk.goods[g].stock; let total = 0;
+  const steps = 20, chunk = qty / steps;
+  for (let i = 0; i < steps; i++) { const p = priceFor(mk, g, stock - chunk / 2); total += p * chunk; stock -= chunk; }
+  const f = fee(state, k);
+  return qty > 0 ? { gold: Math.ceil(total * (1 + f)), fee: f, avg: total / qty } : { gold: Math.floor(-total * (1 - f)), fee: f, avg: total / qty };
+}
+export function trade(state, k, g, qty, rng) {
+  if (!TRADE_GOODS.includes(g) || !qty) return { ok: false, msg: 'Invalid trade.' };
+  qty = Math.round(qty);
+  const mk = state.market, d = mk.goods[g];
+  const used = (k.marketTrades.buy || 0) + (k.marketTrades.sell || 0);
+  const cap = transportCap(state, k);
+  if (used + Math.abs(qty) > cap) return { ok: false, msg: `Transport capacity exceeded (${Math.round(cap - used)} of ${cap} left this month). Build markets or research Transportation.` };
+  if (qty > 0) {
+    if (qty > d.stock * 0.5) return { ok: false, msg: 'The market does not have that much stock.' };
+    const q = quote(state, k, g, qty);
+    if (k.res.gold < q.gold) return { ok: false, msg: `Not enough gold (need ${q.gold}).` };
+    if (k.res[g] + qty > k.storage) return { ok: false, msg: 'Not enough storage space.' };
+    k.res.gold -= q.gold; d.stock -= qty;
+    let got = qty; let lost = 0;
+    if (atWar(state, k.id) && rng && rng.chance(0.15)) { lost = Math.round(qty * rng.float(0.2, 0.5)); got -= lost; }
+    k.res[g] += got; k.marketTrades.buy += qty; mk.volume += q.gold;
+    d.price = priceFor(mk, g);
+    return { ok: true, gold: q.gold, qty: got, lost, msg: lost ? `Bought ${qty} ${g} for ${q.gold} gold, but raiders seized ${lost} on the road.` : `Bought ${qty} ${g} for ${q.gold} gold.` };
+  } else {
+    const n = -qty;
+    if (k.res[g] < n) return { ok: false, msg: `Not enough ${g}.` };
+    const q = quote(state, k, g, qty);
+    k.res[g] -= n; d.stock += n; k.res.gold += q.gold; k.marketTrades.sell += n; mk.volume += q.gold;
+    d.price = priceFor(mk, g);
+    return { ok: true, gold: q.gold, qty: n, msg: `Sold ${n} ${g} for ${q.gold} gold.` };
+  }
+}
+function atWar(state, kid) { return state.wars.some((w) => w.active && (w.att.includes(kid) || w.def.includes(kid))); }
+
+/** Daily: stock relaxes toward equilibrium; equilibrium follows world production. Monthly transport reset. */
+export function marketTick(state) {
+  const mk = state.market;
+  if (state.day % 30 === 0) {
+    const world = { food: 0, wood: 0, stone: 0, iron: 0 };
+    for (const k of state.kingdoms) if (k.alive && k.stats?.prod) for (const g of TRADE_GOODS) world[g] += Math.max(0, k.stats.prod[g] - (g === 'food' ? k.stats.foodUse : 0) * 0.9);
+    for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.eq = clamp(d.eq * 0.8 + Math.max(20000, world[g] * 15) * 0.2, 15000, 2e6); }
+    for (const k of state.kingdoms) k.marketTrades = { buy: 0, sell: 0 };
+    for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.hist.push(Math.round(d.price * 1000) / 1000); if (d.hist.length > 60) d.hist.shift(); }
+  }
+  for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.stock += (d.eq - d.stock) * MARKET.regen; d.price = priceFor(mk, g); }
+}

@@ -1,0 +1,118 @@
+// Characters, families, aging, births, deaths, marriage and succession.
+import { TRAITS, TRAIT_IDS, ADULT_AGE } from '../data/characters.js';
+import { personName, dynastyName } from '../world/names.js';
+import { DAYS_PER_YEAR, clamp } from '../core/util.js';
+import { GOVERNMENTS } from '../data/politics.js';
+
+export const age = (state, c) => Math.floor(((c.alive ? state.day : c.died) - c.born) / DAYS_PER_YEAR);
+export const isAdult = (state, c) => age(state, c) >= ADULT_AGE;
+
+export function createChar(state, rng, o) {
+  const id = state.nextId++;
+  const traits = [];
+  const n = rng.weighted([1, 2, 3], (x) => [0.45, 0.4, 0.15][x - 1]);
+  // inheritance: 35% chance to pass each parent trait
+  for (const pid of [o.father, o.mother]) { const p = state.chars[pid]; if (p) for (const t of p.traits) if (rng.chance(0.35) && !traits.includes(t)) traits.push(t); }
+  while (traits.length < n) { const t = rng.pick(TRAIT_IDS); if (!traits.includes(t) && !traits.includes(TRAITS[t].opposite)) traits.push(t); }
+  const sk = () => clamp(Math.round(rng.gauss(6, 3)), 0, 20);
+  const c = {
+    id, name: o.name || personName(rng, o.culture, o.gender), dynasty: o.dynasty, kingdomId: o.kingdomId, gender: o.gender,
+    born: o.born, died: null, alive: true, father: o.father ?? null, mother: o.mother ?? null, spouse: null, children: [],
+    traits: traits.slice(0, 4), skills: { admin: sk(), martial: sk(), diplomacy: sk(), intrigue: sk() },
+    loyalty: clamp(55 + traits.reduce((s, t) => s + (TRAITS[t].loyalty || 0), 0) + rng.int(-10, 10), 0, 100),
+    xp: { gov: 0, gen: 0 }, health: clamp(70 + traits.reduce((s, t) => s + (TRAITS[t].health || 0), 0) + rng.int(-10, 10), 10, 100),
+    noble: !!o.noble, culture: o.culture, post: null, deathCause: null,
+  };
+  state.chars[id] = c;
+  if (c.father != null && state.chars[c.father]) state.chars[c.father].children.push(id);
+  if (c.mother != null && state.chars[c.mother]) state.chars[c.mother].children.push(id);
+  return c;
+}
+
+export function marry(state, a, b) {
+  a.spouse = b.id; b.spouse = a.id;
+}
+
+/** Create the initial royal family and court for a kingdom */
+export function createRoyalFamily(state, rng, k) {
+  const day = state.day;
+  const dyn = dynastyName(rng, k.culture);
+  const rg = rng.chance(0.82) ? 'm' : 'f';
+  const ruler = createChar(state, rng, { culture: k.culture, gender: rg, dynasty: dyn, kingdomId: k.id, born: day - rng.int(24, 48) * DAYS_PER_YEAR });
+  const sp = createChar(state, rng, { culture: k.culture, gender: rg === 'm' ? 'f' : 'm', dynasty: dynastyName(rng, k.culture), kingdomId: k.id, born: ruler.born + rng.int(-6, 6) * DAYS_PER_YEAR, noble: true });
+  marry(state, ruler, sp);
+  const [father, mother] = rg === 'm' ? [ruler, sp] : [sp, ruler];
+  const nKids = rng.int(1, 4);
+  const rulerAge = age(state, ruler);
+  for (let i = 0; i < nKids; i++) {
+    const ageK = Math.max(0, rulerAge - rng.int(18, 30) - i * 2);
+    if (ageK < 0) continue;
+    createChar(state, rng, { culture: k.culture, gender: rng.chance(0.5) ? 'm' : 'f', dynasty: father === ruler ? dyn : (rg === 'f' ? dyn : sp.dynasty), kingdomId: k.id, born: day - ageK * DAYS_PER_YEAR - rng.int(0, 300), father: father.id, mother: mother.id });
+  }
+  // a sibling
+  if (rng.chance(0.6)) createChar(state, rng, { culture: k.culture, gender: rng.chance(0.5) ? 'm' : 'f', dynasty: dyn, kingdomId: k.id, born: ruler.born + rng.int(-5, 8) * DAYS_PER_YEAR });
+  k.rulerId = ruler.id; k.dynasty = dyn;
+  ruler.post = { type: 'ruler' };
+  for (let i = 0; i < rng.int(2, 3); i++) createNoble(state, rng, k);
+}
+
+export function createNoble(state, rng, k) {
+  const c = createChar(state, rng, { culture: k.culture, gender: rng.chance(0.75) ? 'm' : 'f', dynasty: dynastyName(rng, k.culture), kingdomId: k.id, born: state.day - rng.int(18, 45) * DAYS_PER_YEAR, noble: true });
+  return c;
+}
+
+/** Living members of the kingdom's court: ruling family + nobles */
+export function courtOf(state, k) {
+  const out = [];
+  for (const id in state.chars) { const c = state.chars[id]; if (c.alive && c.kingdomId === k.id) out.push(c); }
+  return out;
+}
+export function availableForPost(state, k) {
+  return courtOf(state, k).filter((c) => isAdult(state, c) && !c.post);
+}
+
+/** Annual death probability */
+export function deathChance(state, c, mortalityMod) {
+  const a = age(state, c);
+  let p = a < 5 ? 0.02 : a < 16 ? 0.004 : a < 40 ? 0.006 : a < 50 ? 0.012 : a < 60 ? 0.03 : a < 70 ? 0.07 : a < 80 ? 0.16 : 0.35;
+  p *= 1.6 - c.health / 100;
+  p *= 1 + (mortalityMod || 0);
+  return p;
+}
+
+/** Determine the heir under the kingdom's succession law. Returns { heir, claim } */
+export function findHeir(state, k, excludeId = null) {
+  const law = GOVERNMENTS[k.government]?.succession || 'primogeniture';
+  const ruler = state.chars[k.rulerId];
+  const alive = (id) => id != null && state.chars[id] && state.chars[id].alive && state.chars[id].id !== excludeId && state.chars[id].kingdomId === k.id;
+  const byAge = (a, b) => a.born - b.born;
+  const court = courtOf(state, k).filter((c) => c.id !== excludeId && c.id !== k.rulerId);
+  if (law === 'election') {
+    const cands = court.filter((c) => isAdult(state, c));
+    if (!cands.length) return { heir: null, claim: 'none' };
+    cands.sort((a, b) => (b.skills.admin + b.skills.diplomacy + (b.dynasty === k.dynasty ? 3 : 0)) - (a.skills.admin + a.skills.diplomacy + (a.dynasty === k.dynasty ? 3 : 0)) || a.id - b.id);
+    return { heir: cands[0], claim: 'elected' };
+  }
+  if (law === 'seniority') {
+    const fam = court.filter((c) => c.dynasty === k.dynasty && isAdult(state, c)).sort(byAge);
+    if (fam.length) return { heir: fam[0], claim: 'seniority' };
+  }
+  if (ruler) {
+    const kids = ruler.children.map((id) => state.chars[id]).filter((c) => alive(c.id)).sort(byAge);
+    if (kids.length) return { heir: kids[0], claim: 'direct' };
+    const grand = ruler.children.flatMap((id) => state.chars[id].children).map((id) => state.chars[id]).filter((c) => alive(c.id)).sort(byAge);
+    if (grand.length) return { heir: grand[0], claim: 'grandchild' };
+    // siblings: other children of the ruler's parents
+    const sibs = [ruler.father, ruler.mother].filter((x) => x != null).flatMap((pid) => state.chars[pid]?.children || []).filter((id, i, arr) => arr.indexOf(id) === i).map((id) => state.chars[id]).filter((c) => c && alive(c.id) && c.id !== ruler.id).sort(byAge);
+    if (sibs.length) return { heir: sibs[0], claim: 'sibling' };
+    const consort = state.chars[ruler.spouse];
+    if (consort && alive(consort.id) && isAdult(state, consort)) return { heir: consort, claim: 'consort' };
+  }
+  const fam = court.filter((c) => c.dynasty === k.dynasty).sort(byAge);
+  if (fam.length) return { heir: fam[0], claim: 'distant' };
+  const nobles = court.filter((c) => isAdult(state, c)).sort((a, b) => (b.skills.admin + b.skills.martial) - (a.skills.admin + a.skills.martial) || a.id - b.id);
+  if (nobles.length) return { heir: nobles[0], claim: 'usurper' };
+  return { heir: null, claim: 'none' };
+}
+
+export function charLevel(xp) { return Math.min(20, Math.floor(Math.sqrt(xp / 50))); }

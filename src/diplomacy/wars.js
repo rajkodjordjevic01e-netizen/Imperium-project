@@ -1,0 +1,260 @@
+// Wars: declaration, calls to arms, war score, war exhaustion, peace terms and their consequences.
+import { clamp, DAYS_PER_YEAR } from '../core/util.js';
+import { remember, adjust, opinion } from './relations.js';
+import { chronicle } from '../events/history.js';
+import { addTreaty, findTreaty, breakTreaty, defendersOf, alliesOf, removeAllBetween, removeTreaty, overlordOf, coalitionAgainst, treatiesOf, TREATY_TYPES } from './treaties.js';
+import { provinceValue } from '../sim/newgame.js';
+
+export const WAR_GOALS = {
+  conquest: { name: 'Conquest', desc: 'Seize the target\'s provinces.' },
+  subjugation: { name: 'Subjugation', desc: 'Force the target to become a vassal.' },
+  independence: { name: 'Independence', desc: 'Throw off an overlord\'s rule.' },
+  coalition: { name: 'Coalition War', desc: 'Cut a dominant power down to size.' },
+  civil_war: { name: 'Civil War', desc: 'Rebels fight for the throne or secession.' },
+  humiliation: { name: 'Humiliation', desc: 'Extract tribute and prestige.' },
+};
+
+export const isAtWar = (state, a, b) => state.wars.some((w) => w.active && ((w.att.includes(a) && w.def.includes(b)) || (w.def.includes(a) && w.att.includes(b))));
+export const warsOf = (state, kid) => state.wars.filter((w) => w.active && (w.att.includes(kid) || w.def.includes(kid)));
+export const enemiesOf = (state, kid) => { const s = new Set(); for (const w of warsOf(state, kid)) for (const e of (w.att.includes(kid) ? w.def : w.att)) s.add(e); return [...s]; };
+export const sideOf = (w, kid) => (w.att.includes(kid) ? 'att' : w.def.includes(kid) ? 'def' : null);
+
+/** Can a declare war on b? Returns {ok, reason, breaks: [treaties]} */
+export function canDeclareWar(state, a, b) {
+  const A = state.kingdoms[a], B = state.kingdoms[b];
+  if (!A?.alive || !B?.alive || a === b) return { ok: false, reason: 'Invalid target.' };
+  if (isAtWar(state, a, b)) return { ok: false, reason: 'Already at war.' };
+  if (overlordOf(state, a) === b) return { ok: false, reason: 'Use a war of independence against your overlord.', independence: true };
+  if (overlordOf(state, a) !== null) return { ok: false, reason: 'Vassals cannot declare their own wars.' };
+  if (overlordOf(state, b) === a) return { ok: false, reason: 'They are your vassal.' };
+  const breaks = treatiesOf(state, a).filter((t) => (t.a === b || t.b === b) && ['alliance', 'nap', 'truce', 'marriage', 'defensive_pact', 'military_access', 'guarantee'].includes(t.type));
+  return { ok: true, breaks };
+}
+
+export function declareWar(state, a, b, goal = 'conquest', opts = {}) {
+  const c = canDeclareWar(state, a, b);
+  if (!c.ok && !(goal === 'independence' && c.independence)) return c;
+  const A = state.kingdoms[a], B = state.kingdoms[b];
+  for (const t of c.breaks || []) breakTreaty(state, t, a, 'by declaring war');
+  removeAllBetween(state, a, b, ['trade', 'military_access']);
+  const w = { id: state.nextId++, name: opts.name || `${A.short}–${B.short} War`, att: [a], def: [b], attLeader: a, defLeader: b, goal, start: state.day, active: true, score: 0, battles: [], points: { att: 0, def: 0 }, casualties: { att: 0, def: 0 }, coalition: opts.coalition || null, targetProvinces: opts.targetProvinces || [] };
+  state.wars.push(w);
+  remember(state, b, a, 'declared_war');
+  for (const k of state.kingdoms) if (k.alive && k.id !== a && k.id !== b && opinion(state, k.id, b) > 30) remember(state, k.id, a, 'attacked_friend', 0.5);
+  A.wars++; B.wars++;
+  A.prestige -= goal === 'conquest' ? 2 : 0;
+  chronicle(state, 'war', `${A.name} declared war on ${B.name} (${WAR_GOALS[goal]?.name || goal}).`, [a, b], 3, { war: w.id });
+  if (goal !== 'civil_war' && goal !== 'independence') {
+    // defenders' obligations: allies, pacts, guarantors, overlord, coalition partners when the coalition target attacks
+    for (const d of defendersOf(state, b)) if (d !== a) callToArms(state, w, d, 'def', b);
+    for (const co of state.coalitions) if (co.target === a && co.members.includes(b)) for (const m of co.members) if (m !== b) callToArms(state, w, m, 'def', b);
+    // vassals of both sides join automatically
+    for (const t of state.treaties) if (t.type === 'vassal') { if (t.a === a) joinWar(state, w, t.b, 'att'); else if (t.a === b) joinWar(state, w, t.b, 'def'); }
+    // attacker's allies may join
+    for (const al of alliesOf(state, a)) if (al !== b) callToArms(state, w, al, 'att', a);
+  } else if (goal === 'independence') {
+    for (const g of state.treaties.filter((t) => t.type === 'guarantee' && t.b === a)) callToArms(state, w, g.a, 'att', a);
+  }
+  return { ok: true, war: w };
+}
+/** Ask kingdom kid to join war w on side; AI decides, player gets a pending request */
+export function callToArms(state, w, kid, side, caller) {
+  const K = state.kingdoms[kid]; if (!K?.alive || w.att.includes(kid) || w.def.includes(kid)) return;
+  const enemies = side === 'att' ? w.def : w.att;
+  if (enemies.includes(kid)) return;
+  if (K.isPlayer) { state.pending.push({ id: state.nextId++, type: 'call_to_arms', war: w.id, side, from: caller, day: state.day }); return; }
+  // AI: honour + opinion + feasibility
+  const p = K.aiPersonality || null; void p;
+  const honour = (K.personalityWeights?.honor ?? 1);
+  const op = opinion(state, kid, caller);
+  const enemyLeader = side === 'att' ? w.defLeader : w.attLeader;
+  const hostile = -opinion(state, kid, enemyLeader);
+  const alreadyWars = enemiesOfCount(state, kid);
+  const score = 40 * honour + op * 0.5 + hostile * 0.3 - alreadyWars * 25 - (K.warExhaustion || 0) * 0.5;
+  const obligated = findTreaty(state, 'alliance', kid, caller) || findTreaty(state, 'defensive_pact', kid, caller) || overlordOf(state, kid) === caller || findTreaty(state, 'guarantee', kid, caller);
+  if (score > 15 || overlordOf(state, kid) === caller) { joinWar(state, w, kid, side); remember(state, caller, kid, 'helped_in_war', 0.5); }
+  else if (obligated) {
+    remember(state, caller, kid, 'refused_call');
+    const t = findTreaty(state, 'alliance', kid, caller) || findTreaty(state, 'defensive_pact', kid, caller);
+    if (t) { removeTreaty(state, t); chronicle(state, 'treaty', `${K.name} refused the call to arms of ${state.kingdoms[caller].name}; their pact is void.`, [kid, caller], 2); }
+    K.honor -= 20;
+  }
+}
+const enemiesOfCount = (state, kid) => warsOf(state, kid).length;
+export function joinWar(state, w, kid, side) {
+  if (w.att.includes(kid) || w.def.includes(kid)) return;
+  const other = side === 'att' ? w.def : w.att;
+  // can't fight one's own ally on the other side: leaves that alliance
+  for (const o of other) { const t = findTreaty(state, 'alliance', kid, o) || findTreaty(state, 'nap', kid, o) || findTreaty(state, 'truce', kid, o); if (t) breakTreaty(state, t, kid, 'by joining a war against them'); }
+  w[side].push(kid);
+  state.kingdoms[kid].wars++;
+  chronicle(state, 'war_join', `${state.kingdoms[kid].name} joined the ${w.name} on the ${side === 'att' ? 'attacking' : 'defending'} side.`, [kid], 2);
+}
+export function leaveWar(state, w, kid) {
+  w.att = w.att.filter((x) => x !== kid); w.def = w.def.filter((x) => x !== kid);
+  // occupied provinces of/for the leaver revert
+  for (const p of state.provinces) {
+    if (p.owner === kid && p.controller !== kid && (w.att.includes(p.controller) || w.def.includes(p.controller))) p.controller = kid;
+    if (p.controller === kid && p.owner !== kid && (w.att.includes(p.owner) || w.def.includes(p.owner))) p.controller = p.owner;
+  }
+  if (!w.att.length || !w.def.length) endWar(state, w);
+}
+
+/** War score from the attacking side's perspective, -100..100 */
+export function computeWarScore(state, w) {
+  const val = (side) => { let tot = 0, occ = 0; for (const k of side) for (const pid of state.kingdoms[k].provinces) { const p = state.provinces[pid]; const v = provinceValue(p) * (state.kingdoms[k].capital === pid ? 2 : 1); tot += v; if (p.controller !== p.owner) occ += v; } return { tot, occ }; };
+  const A = val(w.att), D = val(w.def);
+  const occScore = (D.occ / Math.max(1, D.tot)) * 80 - (A.occ / Math.max(1, A.tot)) * 80;
+  const pts = w.points.att - w.points.def; const totalPts = w.points.att + w.points.def;
+  const battleScore = totalPts > 0 ? (pts / totalPts) * 30 * Math.min(1, totalPts / 20) : 0;
+  // defender slowly gains if the attacker achieves nothing (ticking war score)
+  const years = (state.day - w.start) / DAYS_PER_YEAR;
+  const tick = occScore + battleScore < 10 ? -Math.min(20, years * 6) : 0;
+  w.score = Math.round(clamp(occScore + battleScore + tick, -100, 100));
+  return w.score;
+}
+/** Daily: war exhaustion grows with war duration, casualties, occupation, and supply problems */
+export function warTick(state) {
+  for (const w of state.wars) {
+    if (!w.active) continue;
+    w.att = w.att.filter((k) => state.kingdoms[k].alive); w.def = w.def.filter((k) => state.kingdoms[k].alive);
+    if (!w.att.length || !w.def.length) { endWar(state, w); continue; }
+    if (state.day % 10 === 0) computeWarScore(state, w);
+    for (const kid of [...w.att, ...w.def]) {
+      const K = state.kingdoms[kid];
+      let occ = 0; for (const pid of K.provinces) if (state.provinces[pid].controller !== kid) occ++;
+      K.warExhaustion = clamp(K.warExhaustion + 0.012 + occ / Math.max(1, K.provinces.length) * 0.06 + (K.foodShortageDays > 0 ? 0.02 : 0), 0, 100);
+    }
+  }
+}
+export function addCasualtyExhaustion(state, kid, lost) {
+  const K = state.kingdoms[kid]; if (!K || kid < 0) return;
+  const pop = Math.max(1, K.stats?.pop || 1);
+  K.warExhaustion = clamp(K.warExhaustion + (lost / pop) * 250, 0, 100);
+}
+
+/**
+ * Peace terms: { type: 'white' | 'cede' | 'vassalize' | 'tribute' | 'independence' | 'release', provinces: [], gold, winner: 'att'|'def' }
+ * Returns AI acceptance score (>0 accepts) for the kingdom `judge` (the side receiving the offer).
+ */
+export function peaceCost(state, w, terms) {
+  // how much war score these terms "cost" (from the perspective of the side giving things up)
+  let cost = 0;
+  if (terms.type === 'cede') for (const pid of terms.provinces || []) { const p = state.provinces[pid]; cost += 8 + provinceValue(p) * 2.5 + (state.kingdoms[p.owner]?.capital === pid ? 25 : 0); }
+  if (terms.type === 'vassalize') cost += 60;
+  if (terms.type === 'tribute') cost += 15 + (terms.gold || 0) / 200;
+  if (terms.type === 'independence') cost += 40;
+  if (terms.gold && terms.type !== 'tribute') cost += terms.gold / 150;
+  return cost;
+}
+export function evaluatePeace(state, w, judge, terms) {
+  const side = sideOf(w, judge); if (!side) return -999;
+  const K = state.kingdoms[judge];
+  const myScore = side === 'att' ? w.score : -w.score; // positive = I'm winning
+  const loserIsMe = terms.winner && terms.winner !== side;
+  const cost = peaceCost(state, w, terms);
+  const ex = K.warExhaustion;
+  const years = (state.day - w.start) / DAYS_PER_YEAR;
+  if (terms.type === 'white') return -myScore * 1.2 + ex * 0.8 + years * 4 - 10 + (K.stability < 30 ? 15 : 0);
+  if (loserIsMe) return -myScore - cost + ex * 0.9 + years * 3 + (K.stability < 30 ? 15 : 0) + 5;
+  return myScore + cost * 0.5 - 10 + ex * 0.3; // I'm receiving
+}
+export function makePeace(state, w, terms) {
+  const winnerSide = terms.winner || (w.score >= 0 ? 'att' : 'def');
+  const winners = w[winnerSide], losers = w[winnerSide === 'att' ? 'def' : 'att'];
+  const wl = winnerSide === 'att' ? w.attLeader : w.defLeader, ll = winnerSide === 'att' ? w.defLeader : w.attLeader;
+  const WL = state.kingdoms[wl], LL = state.kingdoms[ll];
+  let desc = 'white peace';
+  if (terms.type === 'cede' && terms.provinces?.length) {
+    const names = [];
+    for (const pid of terms.provinces) {
+      const p = state.provinces[pid]; const from = p.owner; const to = losers.includes(p.controller) || p.controller === from ? wl : p.controller;
+      transferProvince(state, p, winners.includes(p.controller) ? p.controller : to, 'treaty');
+      names.push(p.name); remember(state, from, p.owner, 'took_land');
+    }
+    desc = `cession of ${names.join(', ')}`;
+  } else if (terms.type === 'vassalize') {
+    addTreaty(state, 'vassal', wl, ll, { rate: 0.15, since: state.day });
+    for (const t of state.treaties.filter((x) => x.type === 'alliance' && (x.a === ll || x.b === ll))) removeTreaty(state, t);
+    LL.overlord = wl; desc = `${LL.name} becomes a vassal of ${WL.name}`;
+  } else if (terms.type === 'tribute') {
+    addTreaty(state, 'tribute', ll, wl, { gold: terms.gold || 100, years: 5 });
+    desc = `tribute of ${terms.gold} gold per month`;
+  } else if (terms.type === 'independence') {
+    const t = state.treaties.find((x) => x.type === 'vassal' && ((x.a === ll && x.b === wl) || (x.a === wl && x.b === ll)));
+    if (t) { removeTreaty(state, t); state.kingdoms[t.b].overlord = null; remember(state, t.a, t.b, 'independence'); }
+    desc = `${WL.name} wins its independence`;
+  }
+  if (terms.gold && terms.type !== 'tribute') { const g = Math.min(LL.res.gold, terms.gold); LL.res.gold -= g; WL.res.gold += g; desc += ` and ${Math.round(g)} gold`; }
+  if (w.goal === 'civil_war' && winnerSide === 'def' && (terms.type === 'white' || terms.type === 'cede')) {
+    // loyalists won: rebel provinces return
+    const rebel = state.kingdoms[w.attLeader];
+    if (rebel && rebel.rebelOf === w.defLeader) for (const pid of rebel.provinces.slice()) transferProvince(state, state.provinces[pid], w.defLeader, 'reconquest');
+  }
+  for (const a of winners) { state.kingdoms[a].prestige += 5; for (const b of losers) remember(state, b, a, 'peace_made'); }
+  for (const b of losers) { state.kingdoms[b].prestige -= 5; const K = state.kingdoms[b]; K.legitimacy = Math.max(0, K.legitimacy - 5); }
+  addTreaty(state, 'truce', wl, ll, { years: 5 });
+  for (const a of winners) for (const b of losers) if (!(a === wl && b === ll)) addTreaty(state, 'truce', a, b, { years: 3 });
+  w.result = { winner: winnerSide, terms: { ...terms }, desc };
+  chronicle(state, 'peace', `The ${w.name} ended: ${desc}.`, [...winners, ...losers], 3, { war: w.id });
+  endWar(state, w);
+  return { ok: true, desc };
+}
+export function endWar(state, w) {
+  if (!w.active) return;
+  w.active = false; w.end = state.day;
+  for (const kid of [...w.att, ...w.def]) if (state.kingdoms[kid]) state.kingdoms[kid].lastPeace = state.day;
+  const all = [...w.att, ...w.def];
+  for (const p of state.provinces) if (p.owner !== null && p.controller !== p.owner && all.includes(p.owner) && all.includes(p.controller)) {
+    // return occupations unless still at war elsewhere with that occupier
+    if (!isAtWar(state, p.owner, p.controller)) { p.controller = p.owner; p.occupiedSince = null; }
+  }
+  for (const id in state.armies) { const a = state.armies[id]; if (a.task && a.task.war === w.id) a.task = null; }
+  for (const p of state.provinces) if (p.siege && !isAtWar(state, p.siege.by, p.owner ?? -2) && p.owner !== null) p.siege = null;
+}
+/** Change province ownership with all side effects (capital relocation, elimination, governor removal). */
+export function transferProvince(state, p, newOwner, how = 'conquest') {
+  const old = p.owner;
+  if (old === newOwner) { p.controller = newOwner; return; }
+  if (old !== null) {
+    const O = state.kingdoms[old];
+    O.provinces = O.provinces.filter((x) => x !== p.id);
+    if (p.governor != null && state.chars[p.governor]) state.chars[p.governor].post = null;
+    p.governor = null;
+    if (O.capital === p.id) relocateCapital(state, O);
+  }
+  if (old !== null) state.kingdoms[old].modsDirty = true;
+  if (newOwner !== null) state.kingdoms[newOwner].modsDirty = true;
+  p.owner = newOwner; p.controller = newOwner; p.occupiedSince = null; p.siege = null; p.queue = []; p.recruitQueue = [];
+  if (newOwner !== null) {
+    const N = state.kingdoms[newOwner];
+    if (!N.provinces.includes(p.id)) N.provinces.push(p.id);
+    p.type = p.colony ? 'core' : 'core'; p.conqueredDay = p.coreOf.includes(newOwner) ? -9999 : state.day;
+    if (how === 'conquest' || how === 'treaty' || how === 'reconquest') { p.happiness = Math.min(p.happiness, 45); }
+    if (!N.knownKingdoms) N.knownKingdoms = {};
+  }
+  if (old !== null && state.kingdoms[old].provinces.length === 0) eliminate(state, state.kingdoms[old], newOwner);
+}
+export function relocateCapital(state, K) {
+  const cands = K.provinces.map((id) => state.provinces[id]).filter((p) => p.controller === K.id);
+  const pool = cands.length ? cands : K.provinces.map((id) => state.provinces[id]);
+  if (!pool.length) return;
+  pool.sort((a, b) => b.pop - a.pop);
+  K.capital = pool[0].id;
+  K.legitimacy = Math.max(0, K.legitimacy - 15); K.stability = Math.max(0, K.stability - 10);
+  chronicle(state, 'capital', `${K.name} moved its capital to ${pool[0].name}.`, [K.id], 2);
+}
+export function eliminate(state, K, by) {
+  if (!K.alive) return;
+  K.alive = false; K.fallen = state.day;
+  for (const w of state.wars) if (w.active && (w.att.includes(K.id) || w.def.includes(K.id))) leaveWar(state, w, K.id);
+  state.treaties = state.treaties.filter((t) => t.a !== K.id && t.b !== K.id);
+  for (const f of state.federations) f.members = f.members.filter((m) => m !== K.id);
+  state.federations = state.federations.filter((f) => f.members.length >= 2);
+  for (const c of state.coalitions) c.members = c.members.filter((m) => m !== K.id);
+  state.coalitions = state.coalitions.filter((c) => c.target !== K.id && c.members.length >= 2);
+  for (const id in state.armies) if (state.armies[id].owner === K.id) delete state.armies[id];
+  for (const id in state.chars) { const c = state.chars[id]; if (c.alive && c.kingdomId === K.id) { c.kingdomId = by ?? null; c.post = null; c.exiled = K.id; } }
+  chronicle(state, 'fall', `${K.name} has fallen${by != null && state.kingdoms[by] ? ' to ' + state.kingdoms[by].name : ''}.`, [K.id, ...(by != null ? [by] : [])], 3);
+}
+export { TREATY_TYPES };

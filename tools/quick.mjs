@@ -1,0 +1,11 @@
+import { createGame } from '../src/sim/newgame.js';
+import { tick, PROFILE } from '../src/sim/engine.js';
+const days = +(process.argv[2] || 360);
+const t0 = Date.now();
+const s = createGame({ seed: process.argv[3] || 'test1', numAI: 40 });
+console.log('created in', Date.now() - t0, 'ms; provinces', s.provinces.length, 'kingdoms', s.kingdoms.length);
+PROFILE.enabled = true;
+const t1 = Date.now();
+for (let i = 0; i < days; i++) tick(s);
+console.log('simulated', days, 'days in', Date.now() - t1, 'ms', JSON.stringify(Object.fromEntries(Object.entries(PROFILE.t).map(([k, v]) => [k, Math.round(v)]))));
+console.log(JSON.stringify(s.stats.yearly.at(-1)));

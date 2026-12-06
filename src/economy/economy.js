@@ -1,0 +1,243 @@
+// Economy: production, employment, taxation, consumption, upkeep, population, happiness and stability.
+// All economic formulas live in this file + data tables. ECON holds the tunable constants.
+import { TERRAIN, RIVER_MODS, COAST_MODS } from '../data/terrain.js';
+import { BUILDINGS } from '../data/buildings.js';
+import { UNITS } from '../data/units.js';
+import { TAX_LEVELS, GOVERNMENTS } from '../data/politics.js';
+import { TRAITS } from '../data/characters.js';
+import { computeMods } from '../core/modifiers.js';
+import { clamp, DAYS_PER_YEAR } from '../core/util.js';
+
+export const ECON = {
+  laborShare: 0.6,          // share of population that works
+  output: { food: 0.042, wood: 0.025, stone: 0.02, iron: 0.015, gold: 0.035 }, // per employed worker per day
+  foodPerPop: 0.01,         // food eaten per person per day
+  baseHousing: 2600,        // per standard (44-cell) province before terrain
+  birthRate: 0.042, deathRate: 0.026, // per year
+  baseStorage: 3500, emigrationRate: 0.004,
+  overextensionProd: 0.05, overextensionHappy: 3,
+  garrisonUpkeepMult: 0.5, campaignUpkeepMult: 1.2,
+  subsistencePerUnemployed: 0.0, // unemployed do not pay tax
+  colonyBaseEff: 0.85,
+};
+
+export function lvl(p, b) { return p.buildings[b] || 0; }
+export function isCapital(state, p) { return p.owner !== null && state.kingdoms[p.owner]?.capital === p.id; }
+export function governorOf(state, p) { const c = p.governor != null ? state.chars[p.governor] : null; return c && c.alive ? c : null; }
+
+function governorBonus(c) {
+  const g = { prod: 0, tax: 0, happiness: 0, rebellion: 0, buildTime: 0, research: 0, stability: 0 };
+  if (!c) return g;
+  g.prod += c.skills.admin * 0.008; g.tax += c.skills.admin * 0.008; g.happiness += Math.floor(c.skills.diplomacy / 5); g.stability += c.skills.admin / 8;
+  for (const t of c.traits) { const e = TRAITS[t]?.governor; if (e) for (const k in e) g[k] = (g[k] || 0) + e[k]; }
+  if (c.loyalty < 30) g.tax -= 0.1; // embezzlement
+  return g;
+}
+
+export function housingOf(state, p, k) {
+  const t = TERRAIN[p.terrain];
+  return Math.round((ECON.baseHousing * t.housing * Math.sqrt(p.cells / 44) + lvl(p, 'houses') * BUILDINGS.houses.housing) * (1 + (k?.mods.housing || 0)) * (isCapital(state, p) ? 1.25 : 1) * (p.river ? 1.1 : 1));
+}
+
+export function overextension(state, k) {
+  const n = k.provinces.length;
+  return Math.max(0, n - k.mods.adminCapTotal);
+}
+
+/** Compute a province's economy for the day. Pure (no state change), result cached on p.stats. */
+export function provinceEconomy(state, p, k) {
+  const t = TERRAIN[p.terrain];
+  const m = k.mods;
+  const gov = governorBonus(governorOf(state, p));
+  const occupied = p.controller !== p.owner;
+  const labor = p.pop * ECON.laborShare;
+  const jobs = {};
+  for (const b of ['farm', 'harbor', 'lumber_mill', 'quarry', 'iron_mine', 'market']) { const L = lvl(p, b); if (L) jobs[b] = L * BUILDINGS[b].jobs; }
+  const totalJobs = Object.values(jobs).reduce((a, b) => a + b, 0);
+  const employed = Math.min(labor, totalJobs);
+  // food jobs filled first, the rest proportionally
+  // workforce allocation: when the realm is short of food, farms are staffed first; otherwise all jobs share labor
+  const workers = {}; let left = labor;
+  if (k.foodPriority) for (const b of ['farm', 'harbor']) if (jobs[b]) { workers[b] = Math.min(left, jobs[b]); left -= workers[b]; }
+  const other = (k.foodPriority ? ['lumber_mill', 'quarry', 'iron_mine', 'market'] : ['farm', 'harbor', 'lumber_mill', 'quarry', 'iron_mine', 'market']).filter((b) => jobs[b]);
+  const otherJobs = other.reduce((s, b) => s + jobs[b], 0);
+  for (const b of other) workers[b] = otherJobs > 0 ? Math.min(jobs[b], left * jobs[b] / otherJobs) : 0;
+  const unemployed = Math.max(0, labor - employed);
+  const happyEff = p.happiness >= 50 ? 1 : p.happiness >= 25 ? 0.75 + (p.happiness - 25) / 100 : 0.5;
+  const riot = p.happiness < 25, rebellion = p.happiness < 10 && p.unrest > 50;
+  const ox = overextension(state, k) * ECON.overextensionProd * (1 + (m.overextension || 0));
+  const colonyEff = p.colony ? clamp(ECON.colonyBaseEff + (m.colonyEff || 0), 0.3, 1) : 1;
+  const general = (1 + lvl(p, 'guildhall') * 0.04 + lvl(p, 'fortress') * 0.02 + gov.prod + (isCapital(state, p) ? 0.1 : 0)) * happyEff * (1 - p.devastation * 0.7) * Math.max(0.3, 1 - ox) * colonyEff * (state.preset.resourceMult || 1) * (rebellion || occupied ? 0 : 1);
+  const prod = { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 };
+  const riverF = p.river ? RIVER_MODS.food : 1, coastF = p.coastal ? COAST_MODS.food : 1;
+  prod.food = ((workers.farm || 0) * ECON.output.food * t.food * riverF + (workers.harbor || 0) * ECON.output.food * 1.1) * coastF * (1 + (m.food || 0)) * general;
+  prod.wood = (workers.lumber_mill || 0) * ECON.output.wood * t.wood * (1 + (m.wood || 0)) * general;
+  prod.stone = (workers.quarry || 0) * ECON.output.stone * t.stone * (1 + (m.stone || 0)) * general;
+  prod.iron = (workers.iron_mine || 0) * ECON.output.iron * t.iron * (1 + (m.iron || 0)) * general;
+  const tradeMult = (1 + (m.trade || 0) + lvl(p, 'roads') * 0.03 + lvl(p, 'harbor') * 0.06) * (p.river ? RIVER_MODS.trade : 1) * (p.coastal ? COAST_MODS.trade : 1);
+  prod.gold += (workers.market || 0) * ECON.output.gold * tradeMult * general;
+  const taxLevel = p.taxOverride ?? k.taxLevel;
+  const tax = riot || occupied ? 0 : employed * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * 0.05 + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox);
+  prod.gold += tax;
+  const consumption = { food: p.pop * ECON.foodPerPop };
+  return { labor, jobs: totalJobs, employed, unemployed, workers, prod, tax, consumption, housing: housingOf(state, p, k), riot, rebellion, gov, happyEff, taxLevel, ox };
+}
+
+export function storageCap(state, k) {
+  let w = 0; for (const pid of k.provinces) w += lvl(state.provinces[pid], 'warehouse');
+  return Math.round((ECON.baseStorage + w * BUILDINGS.warehouse.storage) * (1 + (k.mods.storage || 0)) * (1 + k.provinces.length * 0.05));
+}
+
+export function unitUpkeep(state, k, units, mult = 1) {
+  const u = { gold: 0, food: 0 }; const um = (1 + (k.mods.upkeep || 0)) * mult;
+  for (const t in units) { const d = UNITS[t]; if (!d || !units[t]) continue; u.gold += d.upkeep.gold * units[t] * um; u.food += d.upkeep.food * units[t] * um; }
+  return u;
+}
+
+/** Re-derive cached kingdom values (mods, storage, aggregate stats). Called daily. */
+export function recomputeKingdom(state, k) {
+  // modifiers are recomputed every 5 days, or immediately when something marked them dirty
+  if (k.modsDirty || !k.mods || k.mods.adminCapTotal === undefined || (state.day + k.id) % 5 === 0) { k.mods = computeMods(state, k); k.modsDirty = false; }
+  k.storage = storageCap(state, k);
+  const s = { pop: 0, prod: { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 }, tax: 0, foodUse: 0, armyUpkeep: { gold: 0, food: 0 }, employed: 0, unemployed: 0, labor: 0, happiness: 0, soldiers: 0, garrison: 0, provinces: k.provinces.length };
+  for (const pid of k.provinces) {
+    const p = state.provinces[pid];
+    const e = provinceEconomy(state, p, k); p.stats = e;
+    s.pop += p.pop; s.employed += e.employed; s.unemployed += e.unemployed; s.labor += e.labor; s.tax += e.tax; s.foodUse += e.consumption.food;
+    for (const r in e.prod) s.prod[r] += e.prod[r];
+    s.happiness += p.happiness * p.pop;
+    const gu = unitUpkeep(state, k, p.garrison, ECON.garrisonUpkeepMult); s.armyUpkeep.gold += gu.gold; s.armyUpkeep.food += gu.food;
+    for (const t in p.garrison) s.garrison += p.garrison[t] || 0;
+  }
+  for (const id in state.armies) {
+    const a = state.armies[id]; if (a.owner !== k.id) continue;
+    const away = state.provinces[a.loc].owner !== k.id;
+    const au = unitUpkeep(state, k, a.units, away ? ECON.campaignUpkeepMult : 1); s.armyUpkeep.gold += au.gold; s.armyUpkeep.food += au.food;
+    for (const t in a.units) s.soldiers += a.units[t];
+  }
+  s.happiness = s.pop > 0 ? s.happiness / s.pop : 0;
+  s.overextension = overextension(state, k);
+  k.stats = s;
+  return s;
+}
+
+/** Daily economic tick for one kingdom: produce, consume, pay upkeep, handle shortages. */
+export function economyTick(state, k, rng) {
+  const s = recomputeKingdom(state, k);
+  const cap = k.storage;
+  for (const r of ['wood', 'stone', 'iron']) k.res[r] = Math.min(cap, k.res[r] + s.prod[r]);
+  k.res.gold += s.prod.gold - s.armyUpkeep.gold;
+  const foodNet = s.prod.food - s.foodUse - s.armyUpkeep.food;
+  k.res.food = Math.min(cap, k.res.food + foodNet);
+  k.foodPriority = k.res.food < (s.foodUse + s.armyUpkeep.food) * 30;
+  k.lastNet = { food: foodNet, gold: s.prod.gold - s.armyUpkeep.gold, wood: s.prod.wood, stone: s.prod.stone, iron: s.prod.iron };
+  // food shortage: progressive consequences
+  if (k.res.food < 0) {
+    const deficit = -k.res.food; k.res.food = 0; k.foodShortageDays++;
+    const severity = clamp(deficit / Math.max(1, s.foodUse), 0, 1);
+    for (const pid of k.provinces) {
+      const p = state.provinces[pid];
+      p.pop -= p.pop * 0.0015 * severity * Math.min(3, 1 + k.foodShortageDays / 60); // starvation deaths
+      p.famine = Math.min(1, (p.famine || 0) + 0.02 * severity + 0.005);
+    }
+    // armies short of food lose men to desertion
+    for (const id in state.armies) { const a = state.armies[id]; if (a.owner === k.id) a.supply = Math.max(0, a.supply - 0.02 * severity); }
+  } else {
+    k.foodShortageDays = Math.max(0, k.foodShortageDays - 2);
+    for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.famine) p.famine = Math.max(0, p.famine - 0.01); }
+  }
+  // bankruptcy: unpaid troops desert
+  if (k.res.gold < 0) {
+    k.debtDays = (k.debtDays || 0) + 1;
+    if (k.debtDays > 5) for (const id in state.armies) { const a = state.armies[id]; if (a.owner === k.id) for (const t in a.units) a.units[t] = Math.floor(a.units[t] * 0.995); }
+  } else k.debtDays = 0;
+}
+
+/** Daily population and happiness update for one province */
+export function populationTick(state, p, k, rng) {
+  const e = p.stats; if (!e) return;
+  const m = k ? k.mods : {};
+  const housing = e.housing;
+  const crowd = p.pop / Math.max(1, housing);
+  const famine = p.famine || 0;
+  const happyF = p.happiness >= 60 ? 1.1 : p.happiness >= 40 ? 1 : 0.8;
+  const births = p.pop * (ECON.birthRate / DAYS_PER_YEAR) * (1 + (m.popGrowth || 0)) * happyF * (1 - famine * 0.8) * (crowd > 1 ? 0.3 : 1);
+  const deaths = p.pop * (ECON.deathRate / DAYS_PER_YEAR) * (1 + (m.mortality || 0)) * (1 + famine * 2) * (p.plague ? 3 : 1);
+  let delta = births - deaths;
+  if (crowd > 1) delta -= (p.pop - housing) * 0.01; // homeless leave or perish
+  else if (p.happiness > 70 && crowd < 0.9) delta += Math.min(housing - p.pop, 3 + p.pop * 0.00004); // settlers drawn by prosperity
+  if (p.happiness < 40) delta -= p.pop * ECON.emigrationRate / 30 * (40 - p.happiness) / 40;
+  p.pop = Math.max(50, p.pop + delta);
+  // happiness target
+  p.happyTarget = happinessTarget(state, p, k);
+  const diff = p.happyTarget - p.happiness;
+  p.happiness = clamp(p.happiness + Math.sign(diff) * Math.min(Math.abs(diff), 0.5 + Math.abs(diff) * 0.02), 0, 120);
+  // unrest accumulates when unhappy, decays otherwise
+  if (p.happiness < 30) p.unrest = Math.min(150, p.unrest + (30 - p.happiness) * 0.04 * (1 + (m.rebellion || 0) + (e.gov.rebellion || 0)));
+  else p.unrest = Math.max(0, p.unrest - 0.4);
+  if (p.devastation > 0) p.devastation = Math.max(0, p.devastation - 0.002);
+}
+
+export function happinessBreakdown(state, p, k) {
+  const e = p.stats || provinceEconomy(state, p, k);
+  const m = k.mods; const out = [];
+  const add = (label, v) => { if (Math.abs(v) >= 0.5) out.push([label, Math.round(v)]); };
+  add('Base', 47);
+  add('Taxes: ' + TAX_LEVELS[e.taxLevel].name, TAX_LEVELS[e.taxLevel].happy);
+  add('Temple', lvl(p, 'temple') * 3 * (1 + (m.templePower || 0)));
+  add('University', Math.min(10, lvl(p, 'university')));
+  add('Fortress', lvl(p, 'fortress') * 1.2);
+  add('Town hall', lvl(p, 'town_hall') * 2);
+  add('Capital', isCapital(state, p) ? 10 : 0);
+  add('Kingdom modifiers', m.happiness || 0);
+  add('Governor', e.gov.happiness);
+  add('Stability', (k.stability - 50) * 0.2);
+  add(p.religion === k.religion ? 'State faith' : 'Foreign faith', p.religion === k.religion ? 4 : -10 + lvl(p, 'temple'));
+  add('Unemployment', -clamp(e.unemployed / Math.max(1, e.labor), 0, 1) * 35);
+  add('Famine', -(p.famine || 0) * 40);
+  add('Overcrowding', -clamp(p.pop / Math.max(1, e.housing) - 1, 0, 1) * 30);
+  add('War exhaustion', -k.warExhaustion * 0.25);
+  add('Overextension', -overextension(state, k) * ECON.overextensionHappy * (1 + (m.overextension || 0)));
+  add('Occupied', p.controller !== p.owner ? -25 : 0);
+  add('Recently conquered', p.coreOf.includes(k.id) ? 0 : -Math.max(0, 30 - (state.day - p.conqueredDay) / 24));
+  add('Colony distance', p.colony ? -Math.min(25, distance(state, p, state.provinces[k.capital]) * 0.12) : 0);
+  add('Devastation', -p.devastation * 25);
+  add('Plague', p.plague ? -10 : 0);
+  add('Garrison', Math.min(5, garrisonSize(p) / 300));
+  add('Honor', clamp(k.honor / 20, -10, 5));
+  for (const ev of p.modifiers || []) add(ev.name, ev.happiness || 0);
+  return out;
+}
+export function happinessTarget(state, p, k) {
+  return clamp(happinessBreakdown(state, p, k).reduce((s, [, v]) => s + v, 0), 0, isCapital(state, p) ? 120 : 100);
+}
+export const garrisonSize = (p) => { let n = 0; for (const t in p.garrison) n += p.garrison[t] || 0; return n; };
+export const distance = (state, a, b) => Math.hypot(a.cx - b.cx, a.cy - b.cy);
+
+/** Kingdom stability: drifts toward a target built from government, law, happiness, legitimacy, war, overextension */
+export function stabilityBreakdown(state, k) {
+  const out = [];
+  const add = (l, v) => { if (Math.abs(v) >= 0.5) out.push([l, Math.round(v)]); };
+  add('Base', 50);
+  add('Government & laws', k.mods.stability || 0);
+  add('Legitimacy', (k.legitimacy - 50) * 0.3);
+  add('Average happiness', ((k.stats?.happiness || 50) - 50) * 0.4);
+  add('War exhaustion', -k.warExhaustion * 0.35);
+  add('Overextension', -overextension(state, k) * 3);
+  add('Debt', k.res.gold < 0 ? -15 : 0);
+  add('Famine', k.foodShortageDays > 0 ? -Math.min(20, k.foodShortageDays / 3) : 0);
+  add('Regency', k.regent ? -8 : 0);
+  add('Recent reform', state.day - k.govChanged < 360 ? -15 : 0);
+  return out;
+}
+export function stabilityTick(state, k) {
+  const target = clamp(stabilityBreakdown(state, k).reduce((s, [, v]) => s + v, 0), 0, 100);
+  k.stability = clamp(k.stability + (target - k.stability) * 0.02, 0, 100);
+  k.stabilityTarget = target;
+  // legitimacy slowly returns toward 70 (+palace)
+  const lt = 60 + Math.min(20, lvl(state.provinces[k.capital], 'palace') * 3) + (state.chars[k.rulerId]?.traits.includes('charismatic') ? 5 : 0);
+  k.legitimacy = clamp(k.legitimacy + (lt - k.legitimacy) * 0.005, 0, 100);
+  // war exhaustion decays in peace
+  const atWar = state.wars.some((w) => w.active && (w.att.includes(k.id) || w.def.includes(k.id)));
+  if (!atWar) k.warExhaustion = Math.max(0, k.warExhaustion - 0.05);
+}

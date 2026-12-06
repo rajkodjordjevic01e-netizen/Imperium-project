@@ -1,0 +1,90 @@
+// Fixed-step simulation: one call to tick() advances exactly one in-game day. Rendering never drives the
+// simulation; the UI calls tick() from a clock at the chosen speed. Monthly/yearly systems run on day boundaries.
+import { rngFromState } from '../core/rng.js';
+import { economyTick, populationTick, stabilityTick, recomputeKingdom, provinceEconomy } from '../economy/economy.js';
+import { constructionTick } from '../economy/construction.js';
+import { researchTick } from '../economy/research.js';
+import { marketTick } from '../economy/market.js';
+import { recruitmentTick, militaryTick, armiesOf } from '../military/armies.js';
+import { warTick } from '../diplomacy/wars.js';
+import { treatyTick } from '../diplomacy/treaties.js';
+import { driftRelations } from '../diplomacy/relations.js';
+import { espionageTick } from '../intel/espionage.js';
+import { colonyTick, independentsMonthly } from '../territory/expansion.js';
+import { rebellionMonthly } from '../territory/rebellion.js';
+import { barbariansMonthly, barbarianArmiesTick } from '../territory/barbarians.js';
+import { lifecycleMonthly, processDeathQueue } from '../dynasty/lifecycle.js';
+import { eventsMonthly } from '../events/events.js';
+import { aiTick, diffParams } from '../ai/ai.js';
+import { checkVictory, rankings } from './victory.js';
+import { notify, chronicle } from '../events/history.js';
+import { BUILDINGS } from '../data/buildings.js';
+import { TECHS } from '../data/techs.js';
+import { unitCount } from '../military/combat.js';
+import { DAYS_PER_YEAR } from '../core/util.js';
+
+export const PROFILE = { enabled: false, t: {} };
+function prof(name, fn) { if (!PROFILE.enabled) return fn(); const t0 = performance.now(); const r = fn(); PROFILE.t[name] = (PROFILE.t[name] || 0) + performance.now() - t0; return r; }
+
+export function tick(state) {
+  const rng = rngFromState(state.rngState);
+  state.diffParams = diffParams(state);
+  state.day++;
+  const monthly = state.day % 30 === 0, yearly = state.day % DAYS_PER_YEAR === 0;
+  prof('economy', () => {
+    for (const k of state.kingdoms) {
+      if (!k.alive) continue;
+      economyTick(state, k, rng);
+      for (const d of constructionTick(state, k)) if (k.isPlayer) notify(state, `${BUILDINGS[d.b].name} level ${d.level} completed in ${state.provinces[d.pid].name}.`, 'build', 'construction', { pid: d.pid });
+      for (const d of researchTick(state, k)) if (k.isPlayer) notify(state, `Research complete: ${TECHS[d.id].name} ${d.level}.`, 'research', 'research');
+      recruitmentTick(state, k);
+      stabilityTick(state, k);
+      for (const pid of k.provinces) populationTick(state, state.provinces[pid], k, rng);
+    }
+  });
+  prof('military', () => { militaryTick(state, rng); barbarianArmiesTick(state); });
+  prof('diplomacy', () => { warTick(state); treatyTick(state, monthly); });
+  espionageTick(state, rng);
+  colonyTick(state);
+  processDeathQueue(state, rng);
+  prof('market', () => marketTick(state));
+  prof('ai', () => { for (const k of state.kingdoms) if (k.alive) aiTick(state, k, rng); });
+  if (monthly) prof('monthly', () => {
+    lifecycleMonthly(state, rng);
+    processDeathQueue(state, rng);
+    rebellionMonthly(state, rng);
+    eventsMonthly(state, rng);
+    barbariansMonthly(state, rng);
+    independentsMonthly(state, rng);
+    driftRelations(state);
+    updateVisibility(state);
+    checkVictory(state);
+    for (const k of state.kingdoms) k.tradeIncome = 0;
+  });
+  if (yearly) yearlyStats(state);
+  state.rngState = rng.s;
+}
+/** The player knows neighbours, treaty partners, enemies and kingdoms reached by spies */
+function updateVisibility(state) {
+  for (const k of state.kingdoms) {
+    if (!k.alive) continue;
+    const known = k.knownKingdoms || (k.knownKingdoms = {});
+    for (const pid of k.provinces) for (const n of state.provinces[pid].neighbors) { const o = state.provinces[n.id].owner; if (o !== null) known[o] = true; }
+    for (const t of state.treaties) { if (t.a === k.id) known[t.b] = true; if (t.b === k.id) known[t.a] = true; }
+  }
+}
+export function yearlyStats(state) {
+  const alive = state.kingdoms.filter((k) => k.alive);
+  let soldiers = 0; for (const id in state.armies) soldiers += unitCount(state.armies[id].units);
+  const r = rankings(state);
+  state.stats.yearly.push({
+    year: Math.round(state.day / DAYS_PER_YEAR), alive: alive.length, pop: Math.round(alive.reduce((s, k) => s + (k.stats.pop || 0), 0)),
+    gold: Math.round(alive.reduce((s, k) => s + (k.stats.prod?.gold || 0), 0)), soldiers, activeWars: state.wars.filter((w) => w.active).length,
+    totalWars: state.wars.length, treaties: state.treaties.length, alliances: state.treaties.filter((t) => t.type === 'alliance').length,
+    federations: state.federations.length, coalitions: state.coalitions.length, vassals: state.treaties.filter((t) => t.type === 'vassal').length,
+    top: r.slice(0, 3).map((x) => ({ name: x.name, prov: x.provinces, score: x.score })), maxProv: Math.max(...alive.map((k) => k.provinces.length)),
+    rebellions: state.history.filter((h) => h.type === 'rebellion').length, battles: state.history.filter((h) => h.type === 'battle').length,
+    player: state.playerId != null ? { prov: state.kingdoms[state.playerId].provinces.length, alive: state.kingdoms[state.playerId].alive } : null,
+  });
+}
+export function runDays(state, n) { for (let i = 0; i < n; i++) tick(state); }

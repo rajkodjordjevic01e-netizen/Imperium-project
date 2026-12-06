@@ -84,7 +84,8 @@ export const economy = {
       ['Taxes', 0, 0, 0, 0, st.tax],
       ['Trade agreements', 0, 0, 0, 0, (k.tradeIncome || 0) / 30],
       ['Population eats', -st.foodUse, 0, 0, 0, 0],
-      ['Army & garrison upkeep', -st.armyUpkeep.food, 0, 0, 0, -st.armyUpkeep.gold],
+      ['Army & garrison upkeep', -st.armyUpkeep.food, 0, 0, -(st.armyUpkeep.iron || 0), -st.armyUpkeep.gold],
+      ['Building maintenance (1% of build price a month)', 0, 0, 0, 0, -(st.maintenance || 0)],
       ['Corruption (1%/month above ' + fmtNum(st.treasuryCap || 0) + ')', 0, 0, 0, 0, -(st.treasuryLoss || 0)],
       ['Food spoilage (2% of stores a month)', -(k.res.food * 0.02) / 30, 0, 0, 0, 0],
     ].map((r) => [r[0], ...r.slice(1).map((v) => v * 30)]); // 1.1: the economy is shown per month

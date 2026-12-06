@@ -48,3 +48,7 @@ export function fortressStats(level, fortTech = 0, terrainMod = 1) {
     defBonus: 1 + 0.2 * level,
   };
 }
+// 1.1 (approved "more uses for iron"): armoured and gunpowder troops need iron for repairs and shot, per man per day,
+// charged monthly with the gold upkeep. If the realm has no iron, smiths buy it at 1.5x the market price in gold.
+export const IRON_UPKEEP = { spearman: 0.0005, swordsman: 0.002, pikeman: 0.0015, man_at_arms: 0.003, crossbowman: 0.0015, light_cavalry: 0.001, knight: 0.004, catapult: 0.01, trebuchet: 0.02, handgunner: 0.002, pistoleer: 0.003, cannon: 0.05 };
+for (const t in IRON_UPKEEP) UNITS[t].upkeep.iron = IRON_UPKEEP[t];

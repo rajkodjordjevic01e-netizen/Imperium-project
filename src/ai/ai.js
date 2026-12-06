@@ -13,7 +13,7 @@ import { PERSONALITIES, DIFFICULTY, GOVERNMENTS, TAX_LEVELS, GOV_CHANGE } from '
 import { TERRAIN } from '../data/terrain.js';
 import { clamp, hasRes, DAYS_PER_YEAR } from '../core/util.js';
 import { lvl, isCapital, overextension, garrisonSize, ECON, distance } from '../economy/economy.js';
-import { canBuild, queueBuilding } from '../economy/construction.js';
+import { hurryCost, hurryConstruction, canBuild, queueBuilding } from '../economy/construction.js';
 import { canResearch, startResearch } from '../economy/research.js';
 import { trade, priceFor, transportCap } from '../economy/market.js';
 import { canRecruit, recruit, armiesOf, mergeArmies, orderMove, findPath, pathHops, createArmy, assignGeneral, toGarrison, trainingCapacity, estimateDays, armiesAt, hostile } from '../military/armies.js';
@@ -98,9 +98,9 @@ export const modeName = (m) => ({ develop: 'developing its economy', militarize:
 
 // ---------------------------------------------------------------- economic layer
 // 1.1: upkeep is charged monthly, so the working reserve covers what is already due plus next month
-function goldReserve(k) { return Math.max(200, (k.stats.armyUpkeep?.gold || 0) * 30 + (k.upkeepDue || 0)); }
+function goldReserve(k) { return Math.max(200, ((k.stats.armyUpkeep?.gold || 0) + (k.stats.maintenance || 0)) * 30 + (k.upkeepDue || 0)); }
 /** Approved spending rule: keep ~6 months of expenses, invest everything above it. */
-export function goldSurplus(k) { const monthly = (k.stats.armyUpkeep?.gold || 0) * 30; return k.res.gold - Math.max(3000, monthly * 6) - (k.upkeepDue || 0); }
+export function goldSurplus(k) { const monthly = ((k.stats.armyUpkeep?.gold || 0) + (k.stats.maintenance || 0)) * 30; return k.res.gold - Math.max(3000, monthly * 6) - (k.upkeepDue || 0); }
 function economic(state, k, ctx, dp, rng) {
   const P = W(k);
   // taxes: protect happiness, fund the treasury
@@ -116,6 +116,8 @@ function economic(state, k, ctx, dp, rng) {
   marketAI(state, k, ctx, rng);
   // construction
   const surplus = goldSurplus(k);
+  // 1.1 gold sink: a rich treasury pays workmen overtime to finish projects early
+  if (surplus > 0) { let budget = surplus * 0.5; for (const pid of k.provinces) { const p = state.provinces[pid]; if (!p.queue.length) continue; const c = hurryCost(state, k, p); if (c > 0 && c < budget && p.queue[0].left > 3) { const r = hurryConstruction(state, k, p); if (r.ok) budget -= c; } } }
   const builds = Math.min(3 * k.provinces.length, Math.round(1 + dp.econEfficiency * 2 + Math.floor(Math.max(0, k.res.gold) / 3000) + Math.max(0, surplus) / 15000));
   for (let i = 0; i < builds; i++) {
     const choice = chooseBuilding(state, k, ctx, dp, rng);
@@ -181,7 +183,7 @@ function marketAI(state, k, ctx, rng) {
   if (surplus > 0) for (const g of ['stone', 'wood', 'iron']) {
     if (room <= 100) break;
     const want = Math.round(k.storage * 0.6 - k.res[g]); if (want < 200) continue;
-    const price = state.market.goods[g].price;
+    const price = state.market.goods[g].price; if (price > { wood: 0.7, stone: 0.9, iron: 1.4 }[g] * 1.5) continue; // never chase a scarce good
     const q = Math.min(room, want, Math.floor(surplus / 3 / Math.max(0.05, price * 1.15)));
     if (q > 100) { const r = trade(state, k, g, q, rng); if (r.ok) room -= q; }
   }
@@ -329,7 +331,7 @@ function military(state, k, ctx, dp, rng) {
   organiseArmies(state, k, ctx, dp, rng);
   garrisonAI(state, k, ctx);
   if (ctx.mode === 'war') { campaign(state, k, ctx, dp, rng); peaceAI(state, k, ctx, dp, rng); }
-  else { considerWar(state, k, ctx, dp, rng); defendHome(state, k, ctx); }
+  else { considerWar(state, k, ctx, dp, rng); warPreparation(state, k, ctx, dp, rng); defendHome(state, k, ctx); }
 }
 function recruitingCount(state, k) { let n = 0; for (const pid of k.provinces) for (const q of state.provinces[pid].recruitQueue) n += q.count; return n; }
 function organiseArmies(state, k, ctx, dp, rng) {
@@ -430,7 +432,8 @@ function peaceAI(state, k, ctx, dp, rng) {
     if (years < 0.25) continue;
     const E = state.kingdoms[enemyLeader];
     let terms = null;
-    if (myScore >= 25) {
+    const conq = W(k).aggression > 1.4; // 1.1: conquerors cash in gains early instead of fighting to collapse
+    if (myScore >= (conq ? 15 : 25)) {
       // demand provinces we occupy from the enemy leader (as many as the score allows)
       const occ = E.provinces.filter((pid) => state.provinces[pid].controller === k.id || w[side].includes(state.provinces[pid].controller)).sort((a, b) => provinceValue(state.provinces[b]) - provinceValue(state.provinces[a]));
       const pick = []; let cost = 0;
@@ -440,7 +443,7 @@ function peaceAI(state, k, ctx, dp, rng) {
       else if (myScore >= 60 && E.provinces.length <= 4 && W(k).diplomacy >= 1 && vassalsOf(state, k.id).length < 2 + (k.mods.vassals || 0)) terms = { type: 'vassalize', winner: side };
       else if (myScore >= 30) terms = { type: 'tribute', gold: Math.round(Math.max(30, (E.stats.prod?.gold || 50) * 5)), winner: side };
       if (w.goal === 'independence' && side === 'att') terms = { type: 'independence', winner: side };
-    } else if (myScore <= -30 || k.warExhaustion > 55 || (years > 3 && Math.abs(myScore) < 15)) {
+    } else if (myScore <= -30 || k.warExhaustion > (conq ? 40 : 55) || (years > (conq ? 2 : 3) && Math.abs(myScore) < 15)) {
       // offer to lose something small, or white peace
       const mine = k.provinces.filter((pid) => w[side === 'att' ? 'def' : 'att'].includes(state.provinces[pid].controller));
       if (w.goal === 'independence' && side === 'def' && myScore <= -40) terms = { type: 'independence', winner: side === 'att' ? 'def' : 'att' };
@@ -488,16 +491,34 @@ function considerWar(state, k, ctx, dp, rng) {
     const d = dims(state, k.id, t);
     const borderVal = T.provinces.filter((pid) => bordersProvince(state, k, state.provinces[pid])).reduce((s, pid) => s + provinceValue(state.provinces[pid]), 0);
     let score = (ratio - 1.4) * 40 * aggression + d.hostility * 0.4 - d.trust * 0.3 + borderVal * 2 + (warsOf(state, t).length ? 15 : 0) + (T.stability < 30 ? 10 : 0) - k.warExhaustion - breaks.length * 25 * P.honor - (T.isPlayer ? 0 : 0);
+    if (aggression > 1.4) score += Math.min(40, (ratio - 2) * 15) + (T.stability < 40 ? 10 : 0) + (warsOf(state, t).length ? 10 : 0); // 1.1: conquerors pick weak, distracted prey
     score *= dp.planning + (1 - dp.planning) * rng.next();
     if (ratio < 1.3) continue;
     if (!best || score > best.score) best = { t, score, ratio };
   }
   if (best && best.score > 40) {
-    const T = state.kingdoms[best.t];
-    const goal = W(k).diplomacy > 1.4 && T.provinces.length <= 4 ? 'subjugation' : 'conquest';
-    const r = declareWar(state, k.id, best.t, goal);
-    if (r.ok) activity(state, k.id, `Declared war on ${T.name}.`, `Our forces are ${best.ratio.toFixed(1)}× theirs; border land is valuable; relations ${opinion(state, k.id, best.t)}.`);
+    // 1.1: plan the war first and stock up on iron and food on the market for ~2 months, then strike
+    if (!k.warPlan || k.warPlan.target !== best.t) { k.warPlan = { target: best.t, day: state.day + 45 + Math.floor(rng.next() * 30), ratio: best.ratio }; activity(state, k.id, `Preparing for war against ${state.kingdoms[best.t].name}.`, 'Buying iron and food for the campaign.'); }
   }
+}
+/** Pre-war preparations (approved): buy supplies before planned wars, then declare when ready. */
+function warPreparation(state, k, ctx, dp, rng) {
+  const plan = k.warPlan; if (!plan) return;
+  const T = state.kingdoms[plan.target];
+  if (!T?.alive || ctx.mode === 'recover' || !canDeclareWar(state, k.id, plan.target).ok) { k.warPlan = null; return; }
+  let room = transportCap(state, k) - k.marketTrades.buy - k.marketTrades.sell;
+  const armyFood = (k.stats.armyUpkeep?.food || 0) * 120 + (k.stats.foodUse || 0) * 30;
+  const needs = { food: Math.min(k.storage * 0.8, armyFood), iron: Math.min(k.storage * 0.5, 600 + ctx.soldiers * 0.4) };
+  for (const g of ['iron', 'food']) {
+    if (room <= 100) break;
+    const q = Math.min(room, Math.round(needs[g] - k.res[g]), Math.floor(Math.max(0, k.res.gold - goldReserve(k)) / Math.max(0.05, state.market.goods[g].price * 1.2)));
+    if (q > 100) { const r = trade(state, k, g, q, rng); if (r.ok) { room -= q; if (rng.chance(0.4)) activity(state, k.id, `Bought ${q} ${g} for the coming campaign.`, 'War preparations.'); } }
+  }
+  if (state.day < plan.day) return;
+  k.warPlan = null;
+  const goal = W(k).diplomacy > 1.4 && T.provinces.length <= 4 ? 'subjugation' : 'conquest';
+  const r = declareWar(state, k.id, plan.target, goal);
+  if (r.ok) activity(state, k.id, `Declared war on ${T.name}.`, `Our forces are ${plan.ratio.toFixed(1)}× theirs; border land is valuable; relations ${opinion(state, k.id, plan.target)}.`);
 }
 
 // ---------------------------------------------------------------- diplomatic layer

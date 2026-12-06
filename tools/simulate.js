@@ -69,6 +69,8 @@ for (let d = 1; d <= years * DAYS_PER_YEAR; d++) {
       totalPop: Math.round(state.provinces.reduce((t, p) => t + (p.owner != null ? p.pop : 0), 0)),
       nobleShare: Math.round(1000 * state.provinces.reduce((t, p) => t + (p.owner != null ? (p.nobles || 0) : 0), 0) / Math.max(1, state.provinces.reduce((t, p) => t + (p.owner != null ? p.pop : 0), 0))) / 10,
       medianHappy: Math.round(median(state.provinces.filter((p) => p.owner != null).map((p) => p.happiness))),
+      medianTreasuryMonths: Math.round(median(alive.map((k) => k.res.gold / Math.max(1, (k.stats.prod?.gold || 0) * 30))) * 10) / 10,
+      maintenanceShare: Math.round(median(alive.map((k) => ((k.stats.maintenance || 0) + (k.stats.armyUpkeep?.gold || 0)) / Math.max(1, k.stats.prod?.gold || 0))) * 100),
       medianLegit: Math.round(median(alive.map((k) => k.legitimacy))),
       gunpowder: alive.filter((k) => (k.techs?.gunpowder || 0) > 0).length,
       armiesOverCap: capOver, msPerDay: Math.round(tickMs / state.day * 100) / 100 };

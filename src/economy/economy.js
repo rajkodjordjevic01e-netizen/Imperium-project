@@ -15,7 +15,8 @@ import { clamp, DAYS_PER_YEAR } from '../core/util.js';
 export const ECON = {
   laborShare: 0.6,          // share of population that works
   treasuryMin: 6000, corruption: 0.01, // 1.1: corruption 1%/month of the treasury above 12 months of income
-  foodSpoil: 0.02,          // 1.1: share of stored food that rots each month
+  foodSpoil: 0.02,
+  maintenance: 0.01,        // 1.1: buildings cost 1% of the gold price of their current level per month to maintain          // 1.1: share of stored food that rots each month
   output: { food: 0.042, wood: 0.025, stone: 0.02, iron: 0.015, gold: 0.035 }, // per employed worker per day
   foodPerPop: 0.01,         // food eaten per person per day
   baseHousing: 2600,        // per standard (44-cell) province before terrain
@@ -84,14 +85,20 @@ export function provinceEconomy(state, p, k) {
   return { labor, jobs: totalJobs, employed, unemployed, workers, prod, tax, consumption, housing: housingOf(state, p, k), riot, rebellion, gov, happyEff, taxLevel, ox };
 }
 
+/** Daily equivalent of a province's building maintenance (charged monthly). */
+export function maintenanceOf(p) {
+  let g = 0;
+  for (const b in p.buildings) { const L = p.buildings[b]; const d = BUILDINGS[b]; if (!L || !d?.cost.gold) continue; g += d.cost.gold * Math.pow(d.growth, L - 1) * ECON.maintenance / 30; }
+  return g;
+}
 export function storageCap(state, k) {
   let w = 0; for (const pid of k.provinces) w += lvl(state.provinces[pid], 'warehouse');
   return Math.round((ECON.baseStorage + w * BUILDINGS.warehouse.storage) * (1 + (k.mods.storage || 0)) * (1 + k.provinces.length * 0.05));
 }
 
 export function unitUpkeep(state, k, units, mult = 1) {
-  const u = { gold: 0, food: 0 }; const um = (1 + (k.mods.upkeep || 0)) * mult;
-  for (const t in units) { const d = UNITS[t]; if (!d || !units[t]) continue; u.gold += d.upkeep.gold * units[t] * um * (d.gunpowder ? 1 - (k.arsenalCut || 0) : 1); u.food += d.upkeep.food * units[t] * um; }
+  const u = { gold: 0, food: 0, iron: 0 }; const um = (1 + (k.mods.upkeep || 0)) * mult;
+  for (const t in units) { const d = UNITS[t]; if (!d || !units[t]) continue; u.gold += d.upkeep.gold * units[t] * um * (d.gunpowder ? 1 - (k.arsenalCut || 0) : 1); u.food += d.upkeep.food * units[t] * um; u.iron += (d.upkeep.iron || 0) * units[t] * um; }
   return u;
 }
 
@@ -101,7 +108,7 @@ export function recomputeKingdom(state, k) {
   if (k.modsDirty || !k.mods || k.mods.adminCapTotal === undefined || (state.day + k.id) % 5 === 0) { k.mods = computeMods(state, k); k.modsDirty = false; }
   k.storage = storageCap(state, k);
   { let L = 0; for (const pid of k.provinces) L = Math.max(L, lvl(state.provinces[pid], 'arsenal')); k.arsenalCut = Math.min(0.3, L * 0.03); } // Arsenal: -3% gunpowder gold upkeep per level
-  const s = { pop: 0, prod: { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 }, tax: 0, foodUse: 0, armyUpkeep: { gold: 0, food: 0 }, employed: 0, unemployed: 0, labor: 0, happiness: 0, soldiers: 0, garrison: 0, provinces: k.provinces.length };
+  const s = { pop: 0, prod: { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 }, tax: 0, foodUse: 0, armyUpkeep: { gold: 0, food: 0, iron: 0 }, maintenance: 0, employed: 0, unemployed: 0, labor: 0, happiness: 0, soldiers: 0, garrison: 0, provinces: k.provinces.length };
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
     const e = provinceEconomy(state, p, k); p.stats = e;
@@ -109,13 +116,14 @@ export function recomputeKingdom(state, k) {
     for (const r in e.prod) s.prod[r] += e.prod[r];
     s.happiness += p.happiness * p.pop;
     // building-provided garrison is free (1.1); only the paid part costs upkeep
-    const gu = unitUpkeep(state, k, paidGarrison(k, p), ECON.garrisonUpkeepMult); s.armyUpkeep.gold += gu.gold; s.armyUpkeep.food += gu.food;
+    s.maintenance += maintenanceOf(p);
+    const gu = unitUpkeep(state, k, paidGarrison(k, p), ECON.garrisonUpkeepMult); s.armyUpkeep.gold += gu.gold; s.armyUpkeep.food += gu.food; s.armyUpkeep.iron += gu.iron;
     for (const t in p.garrison) s.garrison += p.garrison[t] || 0;
   }
   for (const id in state.armies) {
     const a = state.armies[id]; if (a.owner !== k.id) continue;
     const away = state.provinces[a.loc].owner !== k.id;
-    const au = unitUpkeep(state, k, a.units, away ? ECON.campaignUpkeepMult : 1); s.armyUpkeep.gold += au.gold; s.armyUpkeep.food += au.food;
+    const au = unitUpkeep(state, k, a.units, away ? ECON.campaignUpkeepMult : 1); s.armyUpkeep.gold += au.gold; s.armyUpkeep.food += au.food; s.armyUpkeep.iron += au.iron;
     for (const t in a.units) s.soldiers += a.units[t];
   }
   s.happiness = s.pop > 0 ? s.happiness / s.pop : 0;
@@ -132,7 +140,8 @@ export function economyTick(state, k, rng) {
   for (const r of ['wood', 'stone', 'iron']) k.res[r] = Math.min(cap, k.res[r] + s.prod[r]);
   // 1.1 (approved): income arrives daily, but every expense except food is charged once a month.
   k.res.gold += s.prod.gold;
-  k.upkeepDue = (k.upkeepDue || 0) + s.armyUpkeep.gold;
+  k.upkeepDue = (k.upkeepDue || 0) + s.armyUpkeep.gold + s.maintenance;
+  k.ironDue = (k.ironDue || 0) + s.armyUpkeep.iron;
   // Corruption: a treasury above 12 months of income loses 1% of the excess each month (charged with upkeep).
   const softCap = Math.max(ECON.treasuryMin, s.prod.gold * DAYS_PER_YEAR);
   s.treasuryCap = softCap;
@@ -140,12 +149,16 @@ export function economyTick(state, k, rng) {
   if (state.day % 30 === 0) {
     k.res.gold -= k.upkeepDue + (k.res.gold > softCap ? (k.res.gold - softCap) * ECON.corruption : 0);
     k.lastUpkeepPaid = Math.round(k.upkeepDue); k.upkeepDue = 0;
+    // iron for repairs and shot; any shortfall is bought by the smiths at 1.5x the market price
+    const ironPaid = Math.min(k.res.iron, k.ironDue || 0), short = (k.ironDue || 0) - ironPaid;
+    k.res.iron -= ironPaid; if (short > 0) k.res.gold -= short * (state.market?.goods.iron.price || 1.4) * 1.5;
+    k.lastIronUpkeep = Math.round(k.ironDue || 0); k.ironDue = 0;
   }
   const foodNet = s.prod.food - s.foodUse - s.armyUpkeep.food;
   k.res.food = Math.min(cap, k.res.food + foodNet);
   if (state.day % 30 === 0 && k.res.food > 0) { s.foodSpoiled = k.res.food * ECON.foodSpoil; k.res.food -= s.foodSpoiled; k.lastSpoiled = Math.round(s.foodSpoiled); }
   k.foodPriority = k.res.food < (s.foodUse + s.armyUpkeep.food) * 30;
-  k.lastNet = { food: foodNet, gold: s.prod.gold - s.armyUpkeep.gold - s.treasuryLoss, wood: s.prod.wood, stone: s.prod.stone, iron: s.prod.iron };
+  k.lastNet = { food: foodNet, gold: s.prod.gold - s.armyUpkeep.gold - s.maintenance - s.treasuryLoss, wood: s.prod.wood, stone: s.prod.stone, iron: s.prod.iron };
   // food shortage: progressive consequences
   if (k.res.food < 0) {
     const deficit = -k.res.food; k.res.food = 0; k.foodShortageDays++;
@@ -234,6 +247,8 @@ export function happinessBreakdown(state, p, k) {
   add('Occupied', p.controller !== p.owner ? -25 : 0);
   add('Foreign culture', p.culture !== k.culture ? -6 : 0);
   add('Recently conquered', p.coreOf.includes(k.id) ? 0 : -Math.max(0, 30 - (state.day - p.conqueredDay) / 24));
+  // 1.1 integration bonus: for 5 years the crown courts new subjects (tax relief, local offices, alms)
+  add('Integration effort', !p.coreOf.includes(k.id) && state.day - p.conqueredDay < 1800 ? 8 : 0);
   add('Colony distance', p.colony ? -Math.min(25, distance(state, p, state.provinces[k.capital]) * 0.12) : 0);
   add('Devastation', -p.devastation * 25);
   add('Plague', p.plague ? -10 : 0);

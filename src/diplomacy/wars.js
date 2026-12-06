@@ -233,6 +233,14 @@ export function transferProvince(state, p, newOwner, how = 'conquest') {
     if (how === 'conquest' || how === 'treaty' || how === 'reconquest') { p.happiness = Math.min(p.happiness, 45); }
     if (!N.knownKingdoms) N.knownKingdoms = {};
   }
+  // 1.1: conquest loot from the province's towns and a share of the loser's treasury (conquerors take more)
+  if (how === 'conquest' && old !== null && newOwner !== null) {
+    const O = state.kingdoms[old], N = state.kingdoms[newOwner];
+    const mult = N.personality === 'conqueror' && !N.isPlayer ? 1.5 : 1;
+    const share = O.res.gold > 0 ? O.res.gold * 0.1 / Math.max(1, O.provinces.length + 1) : 0;
+    const gold = Math.round((p.pop * 0.25 + share) * mult);
+    if (gold > 0) { N.res.gold += gold; if (share > 0) O.res.gold -= share; N.lastLoot = { pid: p.id, gold, day: state.day }; }
+  }
   if (old !== null && state.kingdoms[old].provinces.length === 0) eliminate(state, state.kingdoms[old], newOwner);
 }
 export function relocateCapital(state, K) {

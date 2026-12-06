@@ -10,7 +10,8 @@ import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
 import { UNITS, UNIT_IDS, TRAIN_BUILDING, FORMATIONS, fortressStats } from '../data/units.js';
 import { TERRAIN } from '../data/terrain.js';
 import { RELIGIONS, SPECIAL_RESOURCES, TAX_LEVELS, PERSONALITIES, GOVERNMENTS } from '../data/politics.js';
-import { canBuild, queueBuilding, cancelBuilding, MAX_QUEUE } from '../economy/construction.js';
+import { canBuild, queueBuilding, cancelBuilding, MAX_QUEUE, hurryCost, hurryConstruction } from '../economy/construction.js';
+import { WORK, SECTORS, SECTOR_NAME, sectorMult, slotsOf, workforceOf, ensureWork, setShare, autoShares } from '../economy/workforce.js';
 import { lvl, isCapital, garrisonSize, happinessBreakdown, housingOf } from '../economy/economy.js';
 import { canRecruit, recruit, cancelRecruit, trainingCapacity, armiesAt, armySpeed, estimateDays, mergeArmies, splitArmy, disband, toGarrison, fromGarrison, assignGeneral, releaseGeneral, hostile, canAttackProvince, BARBARIAN } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
@@ -42,9 +43,10 @@ function provincePanel(app, p) {
     root.append(h('div', { class: 'card', style: { borderColor: '#c0503c' } }, h('b', { class: 'bad' }, 'Under siege'), ' by ', kchip(app, sg.by), h('div', { class: 'small' }, `Since ${fmtDate(sg.start)} · walls ${fmtNum(p.wallHp)} / ${fmtNum(sg.wallMax)} · supplies ${Math.round(sg.supplies)} days`), bar(p.wallHp, Math.max(1, sg.wallMax), 'red')));
   }
   let tab = 'overview';
-  if (mine) { const t = tabs(app, 'prov', [['overview', 'Overview'], ['build', `Build${p.queue.length ? ` (${p.queue.length})` : ''}`], ['recruit', `Recruit${p.recruitQueue.length ? ` (${p.recruitQueue.length})` : ''}`], ['garrison', 'Garrison']]); root.append(t.el); tab = t.cur; }
+  if (mine) { const t = tabs(app, 'prov', [['overview', 'Overview'], ['build', `Build${p.queue.length ? ` (${p.queue.length})` : ''}`], ['work', 'Work'], ['recruit', `Recruit${p.recruitQueue.length ? ` (${p.recruitQueue.length})` : ''}`], ['garrison', 'Garrison']]); root.append(t.el); tab = t.cur; }
   if (tab === 'overview') root.append(provinceOverview(app, p));
   if (tab === 'build') root.append(buildTab(app, p));
+  if (tab === 'work') root.append(workTab(app, p));
   if (tab === 'recruit') root.append(recruitTab(app, p));
   if (tab === 'garrison') root.append(garrisonTab(app, p));
   // armies here
@@ -52,6 +54,30 @@ function provincePanel(app, p) {
   if (here.length) root.append(h('div', { class: 'card' }, h('h4', null, 'Armies here'), here.map((a) => armyRow(app, a))));
   if (ownerK && !mine) root.append(kingdomCard(app, ownerK));
   return root;
+}
+// 1.1 workforce sliders: set the share of the province's workforce in each kind of work
+function workTab(app, p) {
+  const s = app.state, k = app.me;
+  ensureWork(p, k);
+  const el = h('div');
+  const W = workforceOf(p), sl = slotsOf(p);
+  const used = SECTORS.reduce((a, x) => a + (p.work[x] || 0), 0);
+  el.append(h('div', { class: 'small' }, `Workforce: ${fmtNum(W)} (60% of ${fmtNum(peasants(p))} peasants; nobles never work). Idle: ${Math.round(Math.max(0, 1 - used) * 100)}% planned, ${fmtNum(Math.max(0, W - SECTORS.reduce((a, x) => a + (p.workers[x] || 0), 0)))} now. Idle hands pay half tax and are the pool for recruits. Workers move 15% of the way to new targets each day.`));
+  el.append(h('div', { class: 'row', style: { margin: '6px 0' } },
+    h('button', { class: 'btn small' + (p.workAuto ? ' active' : ''), tip: 'Fill food jobs first, then spread the rest by free job slots. Re-planned every month.', onclick: () => { p.work = autoShares(p, k); p.workAuto = true; app.refreshSide(); } }, p.workAuto ? 'Auto (on)' : 'Auto'),
+    h('span', { class: 'small muted' }, p.workAuto ? 'Sliders are planned automatically each month. Moving one switches this province to manual.' : 'Manual plan.')));
+  const out = { farm: () => `${(WORK.out.farm.food * sectorMult(p, 'farm')).toFixed(3)} food`, harbor: () => `${WORK.out.harbor.food} food + ${WORK.out.harbor.gold} gold`, lumber_mill: () => `${(WORK.out.lumber_mill.wood * sectorMult(p, 'lumber_mill')).toFixed(3)} wood`, quarry: () => `${(WORK.out.quarry.stone * sectorMult(p, 'quarry')).toFixed(3)} stone, −1 happiness per 1,000`, iron_mine: () => `${(WORK.out.iron_mine.iron * sectorMult(p, 'iron_mine')).toFixed(3)} iron, −2 happiness per 1,000`, market: () => `${(WORK.out.market.gold * sectorMult(p, 'market')).toFixed(3)} gold, +10 trade capacity per 100`, construction: () => `+5% build speed per 100 (max +50%)` };
+  const tbl = h('div', { class: 'col' });
+  for (const x of SECTORS) {
+    const cap = W ? Math.min(1, sl[x] / W) : 0;
+    const val = h('span', { class: 'small', style: { minWidth: '92px', textAlign: 'right' } }, `${fmtNum(p.workers[x] || 0)} / ${fmtNum(sl[x])}`);
+    const r = h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round((p.work[x] || 0) * 100), disabled: !sl[x],
+      oninput: () => { setShare(p, x, Math.min(+r.value / 100, cap)); app.refreshSide(); } });
+    tbl.append(h('div', { class: 'row', tip: `<h4>${SECTOR_NAME[x]}</h4>Per worker per day: ${out[x]()}.<br>Job slots: ${fmtNum(sl[x])}${x === 'construction' ? ' (only while something is being built)' : ''}.` },
+      h('span', { style: { minWidth: '86px' } }, SECTOR_NAME[x]), r, h('span', { class: 'small', style: { minWidth: '36px' } }, Math.round((p.work[x] || 0) * 100) + '%'), val));
+  }
+  el.append(tbl);
+  return el;
 }
 function armyRow(app, a) {
   const s = app.state;
@@ -69,7 +95,7 @@ function provinceOverview(app, p) {
   const housing = k ? housingOf(s, p, k) : null;
   el.append(kv(
     'Population', h('span', null, fmtNum(p.pop), housing ? h('span', { class: 'muted' }, ` / ${fmtNum(housing)} housing`) : null),
-    'Nobility · Peasants', h('span', { tip: 'Nobles pay twice the tax of a peasant but are few and have fewer children. Swordsmen, Pikemen and Knights can only be raised from the nobility. Palace, Fortress, University and War Academy levels here add +0.2% noble growth per day each (max 10% of the population).' }, `${fmtNum(nobles(p))} · ${fmtNum(peasants(p))}${courtLevels(p) ? ` (+${(courtLevels(p) * 0.2).toFixed(1)}%/day)` : ''}`),
+    'Nobility · Peasants', h('span', { tip: 'Nobles pay twice the tax of a peasant but are few and have fewer children. Swordsmen, Pikemen and Knights can only be raised from the nobility. Palace, Fortress, University and War Academy levels here add +0.2% noble growth per month each. Nobles never work in the fields or workshops.' }, `${fmtNum(nobles(p))} · ${fmtNum(peasants(p))}${courtLevels(p) ? ` (+${(courtLevels(p) * 0.2).toFixed(1)}%/month)` : ''}`),
     'Happiness', k ? h('div', { tip: () => happyTip(s, p, k) }, h('span', { class: p.happiness < 25 ? 'bad' : p.happiness > 60 ? 'good' : '' }, Math.round(p.happiness)), bar(p.happiness, 100, p.happiness < 25 ? 'red' : 'green')) : '—',
     'Unrest', k ? h('div', null, h('span', { class: p.unrest > 50 ? 'bad' : '' }, Math.round(p.unrest)), bar(p.unrest, 100, 'red')) : '—',
     'Faith', h('span', { style: { color: RELIGIONS[p.religion]?.color } }, RELIGIONS[p.religion]?.name || '—'),
@@ -129,7 +155,7 @@ function buildTab(app, p) {
   el.append(h('h4', null, `Construction queue (${p.queue.length}/${MAX_QUEUE})`));
   if (!p.queue.length) el.append(h('div', { class: 'muted small' }, 'Nothing under construction.'));
   p.queue.forEach((q, i) => el.append(h('div', { class: 'card tight row' }, h('span', { class: 'grow' }, `${BUILDINGS[q.b].name} → ${q.level}`, i === 0 ? bar(q.days - q.left, q.days, 'green') : h('div', { class: 'small muted' }, 'waiting')),
-    h('span', { class: 'small' }, `${Math.ceil(q.left)}d`), h('button', { class: 'btn small', tip: i === 0 ? 'Cancel (60% refund)' : 'Cancel (full refund)', onclick: () => app.act(cancelBuilding(s, me, p, i)) }, '✕'))));
+    h('span', { class: 'small' }, `${Math.ceil(q.left)}d`), i === 0 ? h('button', { class: 'btn small', tip: `Hurry: pay ${fmtNum(hurryCost(s, me, p))} gold to finish now (1.5× the value of the remaining work).`, onclick: () => app.act(hurryConstruction(s, me, p), 'Construction hurried.') }, '⚡') : null, h('button', { class: 'btn small', tip: i === 0 ? 'Cancel (60% refund)' : 'Cancel (full refund)', onclick: () => app.act(cancelBuilding(s, me, p, i)) }, '✕'))));
   el.append(h('div', { class: 'sep' }));
   for (const cat of ['economy', 'admin', 'research', 'military', 'special']) {
     const ids = BUILDING_IDS.filter((b) => BUILDINGS[b].cat === cat);

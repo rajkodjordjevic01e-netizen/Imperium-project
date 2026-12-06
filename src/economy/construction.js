@@ -51,6 +51,20 @@ export function cancelBuilding(state, k, p, index) {
   p.queue = p.queue.filter((x) => !removed.includes(x));
   return { ok: true, removed: removed.length };
 }
+/** 1.1: pay gold to finish the order under construction now: 1.5x the value of the remaining share of its cost. */
+const VALUE = { gold: 1, wood: 0.7, stone: 0.9, iron: 1.4, food: 0.5 };
+export function hurryCost(state, k, p) {
+  const q = p.queue[0]; if (!q) return 0;
+  let v = 0; for (const r in q.cost) v += (q.cost[r] || 0) * (VALUE[r] || 1);
+  return Math.ceil(v * 1.5 * Math.max(0, q.left) / Math.max(1, q.days)) + 50;
+}
+export function hurryConstruction(state, k, p) {
+  const q = p.queue[0]; if (!q || p.owner !== k.id || p.controller !== k.id) return { ok: false, reason: 'Nothing is being built.' };
+  const c = hurryCost(state, k, p);
+  if (k.res.gold < c) return { ok: false, reason: `Hurrying costs ${c} gold.` };
+  k.res.gold -= c; q.left = 0.01;
+  return { ok: true, gold: c };
+}
 /** Daily: advance the first order of each province queue. Returns completed {pid, b, level} list */
 export function constructionTick(state, k) {
   const done = [];

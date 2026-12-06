@@ -29,6 +29,8 @@ export function computeMods(state, k) {
     m.stability = (m.stability || 0) + Math.floor(ruler.skills.admin / 6);
   }
   for (const mod of k.modifiers) add(mod.mods);
+  // 1.1 (approved): AI conquerors raise troops more cheaply
+  if (!k.isPlayer && k.personality === 'conqueror') m.recruitCost = (m.recruitCost || 0) - 0.15;
   if (!k.isPlayer) { const d = DIFFICULTY[state.settings.difficulty] || DIFFICULTY.normal; const b = state.settings.aiBonus || d.resourceBonus || 0; if (b) { m.food = (m.food || 0) + b; m.wood = (m.wood || 0) + b; m.stone = (m.stone || 0) + b; m.iron = (m.iron || 0) + b; m.tax = (m.tax || 0) + b; } }
   // gunpowder corps get cheaper to keep with Arsenal levels (handled in unit upkeep); research caps (approved)
   for (const key in MOD_CAPS) if (m[key] != null) m[key] = Math.min(MOD_CAPS[key][1], Math.max(MOD_CAPS[key][0], m[key]));

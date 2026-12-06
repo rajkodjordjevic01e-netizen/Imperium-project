@@ -25,6 +25,7 @@ export const MEMORY_TYPES = {
   tribute_paid:      { name: 'Paid us tribute', respect: 5, decay: 20 },
   rejected_proposal: { name: 'Rejected our proposal', trust: -3, decay: 30 },
   independence:      { name: 'Broke free from us', hostility: 30, decay: 6 },
+  executed_prisoners: { name: 'Executed our captured soldiers', hostility: 35, trust: -25, decay: 10 },
 };
 
 const key = (a, b) => a + '>' + b;

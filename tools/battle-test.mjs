@@ -42,12 +42,15 @@ for (const kind of ['field', 'siege']) {
   const c = await page.locator('.battle-canvas').boundingBox();
   await page.keyboard.press('Control+a');
   await page.mouse.click(c.x + c.width / 2, c.y + c.height * 0.3, { button: 'right' });
-  await page.waitForTimeout(9000); await shot(`62-${kind}-fight`);
+  await page.waitForTimeout(4000); await shot(`62a-${kind}-clash`);
+  await page.waitForTimeout(5000); await shot(`62-${kind}-fight`);
   await page.click('.battle-top button:has-text("Auto-finish")');
   await page.waitForSelector('.battle-end'); await shot(`63-${kind}-end`);
   await page.click('text=Return to the campaign');
   await page.waitForTimeout(600); await shot(`64-${kind}-report`);
-  const left = await page.evaluate(() => ({ pending: !!window.imperium.state.pendingBattle, reports: window.imperium.state.reports.length }));
+  const hasPr = await page.evaluate(() => { const a = window.imperium; if (!a.state.pendingPrisoners) return false; a.dialogOpen = false; document.querySelectorAll('.modal-back').forEach((m) => m.remove()); a.showPrisoners(); return true; });
+  if (hasPr) { await page.waitForSelector('text=Prisoners of war'); await shot(`64b-${kind}-prisoners`); await page.click(".battle-prompt button:has-text(\"Recruit\")"); await page.click('text=Decide'); await page.waitForTimeout(300); }
+  const left = await page.evaluate(() => ({ pending: !!window.imperium.state.pendingBattle, prisoners: !!window.imperium.state.pendingPrisoners, reports: window.imperium.state.reports.length }));
   console.log(kind, 'after', JSON.stringify(left));
   await page.evaluate(() => { const a = window.imperium; a.closeScreen?.(); document.querySelectorAll('.modal-back').forEach((m) => m.remove()); a.dialogOpen = false; });
 }

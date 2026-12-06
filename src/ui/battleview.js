@@ -10,8 +10,9 @@ import { fmtNum } from '../core/util.js';
 import { UNITS } from '../data/units.js';
 import { colorHex } from '../data/flags.js';
 import { pendingBattleInfo, resolvePendingBattle } from '../military/armies.js';
+import { resolvePrisoners } from '../military/prisoners.js';
 import { strength, unitCount } from '../military/combat.js';
-import { createBattle, startBattle, step, order, withdraw, toResult, runToEnd, deployZone } from '../battle/tactical.js';
+import { AMMO, CAMP, createBattle, startBattle, step, order, withdraw, toResult, runToEnd, deployZone } from '../battle/tactical.js';
 import { FW, FH, CELL, GW, GH, K, cellAt } from '../battle/field.js';
 
 const BARB_FLAG = { colors: ['maroon', 'black'], div: 'saltire', sym: 'none', symColor: 'black' };
@@ -53,6 +54,34 @@ export function battlePrompt(app, onDone) {
     h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px' } },
       h('button', { class: 'btn', onclick: auto }, 'Auto-resolve'),
       h('button', { class: 'btn primary', onclick: manual }, 'Fight it yourself'))), { closable: false });
+}
+/** 1.1 prisoners of war: the victor decides their fate (and that of a captured general). */
+export function prisonerPrompt(app, onDone) {
+  const s = app.state, pr = s.pendingPrisoners; if (!pr) { onDone(); return; }
+  const L = s.kingdoms[pr.from]; const gen = pr.general != null ? s.chars[pr.general] : null;
+  let soldiers = 'release', general = gen ? 'ransom' : null, m;
+  const peasantsOnly = Object.entries(pr.units).filter(([t]) => UNITS[t].stratum !== 'noble' && !UNITS[t].gunpowder).reduce((a, [, n]) => a + n, 0);
+  const opt = (group, val, label, desc, get, set) => { const b = h('button', { class: 'btn' + (get() === val ? ' active' : ''), tip: desc, onclick: () => { set(val); render(); } }, label); return b; };
+  const body = h('div');
+  const render = () => {
+    body.innerHTML = '';
+    body.append(...[h('p', null, `After the battle at ${pr.place}, your men took ${fmtNum(pr.total)} soldiers of ${L?.name || 'the enemy'} prisoner.`),
+      h('div', { class: 'bp-units' }, Object.entries(pr.units).map(([t, n]) => h('span', { class: 'bp-unit', tip: UNITS[t].name }, h('span', { html: unitArt(t, L?.flag || BARB_FLAG, 46, 32) }), h('small', null, fmtNum(n))))),
+      h('h4', null, 'The soldiers'),
+      h('div', { class: 'row' },
+        opt('s', 'release', 'Release', 'Honour +3 and better relations with them. The prisoners walk home and rejoin their army in about three months.', () => soldiers, (v) => { soldiers = v; }),
+        opt('s', 'recruit', `Recruit (${fmtNum(Math.floor(peasantsOnly * 0.2))})`, 'Up to 20% of the peasant soldiers join your army as their own unit type, with low morale (-10) and doubtful loyalty for a year. Nobles and gunners refuse. The rest are released.', () => soldiers, (v) => { soldiers = v; }),
+        opt('s', 'execute', 'Execute', 'They are lost to the enemy for good. Honour -15, every realm trusts you less and fears you more, kingdoms of their faith are outraged. Your victorious army gains +5 morale in its next battle.', () => soldiers, (v) => { soldiers = v; })),
+      gen ? h('h4', null, `The captured general: ${gen.name}`) : null,
+      gen ? h('div', { class: 'row' },
+        opt('g', 'ransom', 'Ransom', `Their realm pays up to ${fmtNum(400 + 120 * (gen.skills.martial || 0))} gold for the general's return.`, () => general, (v) => { general = v; }),
+        opt('g', 'hostage', 'Keep as hostage', 'Held at your court until peace: +10 war score in your wars against them; released when the war ends.', () => general, (v) => { general = v; }),
+        opt('g', 'execute', 'Execute', 'A grave crime in the eyes of the world: big diplomatic penalty, honour -25, and their ruler loses 10 legitimacy.', () => general, (v) => { general = v; })) : null,
+      h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '10px' } }, h('button', { class: 'btn primary', onclick: done }, 'Decide'))].filter(Boolean));
+  };
+  const done = () => { m.close(); const cur = s.pendingPrisoners; s.pendingPrisoners = null; withRng(s, (rng) => resolvePrisoners(s, cur, { soldiers, general }, rng)); app.refreshAll(); onDone(); };
+  render();
+  m = modal(h('div', { class: 'battle-prompt' }, h('h2', null, 'Prisoners of war'), body), { closable: false });
 }
 function flagHtml(f) { return `<svg viewBox="0 0 3 2" width="27" height="18"><rect width="3" height="2" fill="${colorHex(f.colors[0])}"/><rect x="${f.div === 'plain' ? 3 : 1.5}" width="1.5" height="2" fill="${colorHex(f.colors[1])}"/></svg>`; }
 function afterBattle(app, res) {
@@ -115,7 +144,7 @@ export function openBattleView(app, info, onFinish) {
     top.innerHTML = '';
     const sp = (v, label) => h('button', { class: 'btn small' + (speed === v && !paused ? ' active' : ''), onclick: () => { speed = v; paused = false; renderTop(); } }, label);
     top.append(heads[0].el,
-      h('div', { class: 'bt-center' }, h('div', null, h('b', null, info.siege ? `Assault on ${info.p.name}` : `Battle at ${info.p.name}`)), h('div', { class: 'small muted' }, b.field.label),
+      h('div', { class: 'bt-center' }, h('div', null, h('b', null, info.siege ? `Assault on ${info.p.name}` : `Battle at ${info.p.name}`)), h('div', { class: 'small muted' }, b.field.label + (b.weather === 'rain' ? ' · rain: wet powder, handguns cannot fire' : '')),
         b.phase === 'deploy' ? h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => { startBattle(b); renderTop(); renderBottom(); } }, 'Begin the battle'), h('button', { class: 'btn small', tip: 'Let both sides fight it out on their own and see the result.', onclick: finishAuto }, 'Auto-finish'))
           : h('div', { class: 'row' }, clock, h('button', { class: 'btn small' + (paused ? ' active' : ''), onclick: () => { paused = !paused; renderTop(); } }, paused ? '▶' : '❚❚'), sp(1, '1×'), sp(2, '2×'), sp(4, '4×'),
             h('button', { class: 'btn small', tip: 'Let the AI finish the battle for both sides.', onclick: finishAuto }, 'Auto-finish'),
@@ -150,10 +179,12 @@ export function openBattleView(app, info, onFinish) {
     const W = cv.clientWidth, H = cv.clientHeight;
     g.fillStyle = '#14100c'; g.fillRect(0, 0, W, H);
     g.save(); g.translate(ox, oy); g.scale(scale, scale);
+    if (b.shake > 0) g.translate((Math.random() - 0.5) * b.shake * 8, (Math.random() - 0.5) * b.shake * 8);
     g.drawImage(bg, 0, 0, FW, FH);
+    for (const c of b.camps || []) drawCamp(g, c, flagFor(c.side), b.t);
     drawWalls(g, b.field);
     if (b.phase === 'deploy') { const z = deployZone(b, me); g.fillStyle = 'rgba(255,230,140,.12)'; g.fillRect(0, z.y0, FW, z.y1 - z.y0); g.strokeStyle = 'rgba(255,230,140,.5)'; g.setLineDash([8, 6]); g.strokeRect(2, z.y0, FW - 4, z.y1 - z.y0); g.setLineDash([]); }
-    for (const [x, y, side] of b.marks) { g.fillStyle = side === 0 ? 'rgba(60,20,15,.45)' : 'rgba(30,20,40,.45)'; g.fillRect(x, y, 2, 2); }
+    for (let i = 0; i < b.marks.length; i++) { const [x, y, side] = b.marks[i]; g.fillStyle = i % 3 ? 'rgba(110,20,15,.45)' : side === 0 ? 'rgba(70,50,40,.8)' : 'rgba(50,40,60,.8)'; if (i % 3) { g.beginPath(); g.ellipse(x, y, 2.2, 1.3, i, 0, 7); g.fill(); } else g.fillRect(x - 1.5, y - 0.6, 3, 1.2); } // blood and fallen men
     // orders of selected blocks
     for (const x of b.blocks) if (sel.has(x.id) && x.men > 0) {
       if (x.path && x.path.length) { g.strokeStyle = 'rgba(255,240,170,.7)'; g.lineWidth = 1.5; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(x.x, x.y); for (const [px, py] of x.path) g.lineTo(px, py); g.stroke(); g.setLineDash([]); }
@@ -161,11 +192,18 @@ export function openBattleView(app, info, onFinish) {
     }
     for (const x of b.blocks) if (x.men > 0 && x.state !== 'fled') drawBlock(g, x, flagFor(x.side), sel.has(x.id), x.side === me, b.t);
     for (const sh of b.shots) {
-      const k = 1 - sh.life / 0.6, x = sh.x0 + (sh.x1 - sh.x0) * Math.min(1, k * 1.4), y = sh.y0 + (sh.y1 - sh.y0) * Math.min(1, k * 1.4);
-      if (sh.kind === 'stone') { g.fillStyle = '#4a4540'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
-      else if (sh.kind === 'shot') { g.strokeStyle = 'rgba(255,220,120,.9)'; g.lineWidth = 1; g.beginPath(); g.moveTo(sh.x0, sh.y0); g.lineTo(x, y); g.stroke(); g.fillStyle = 'rgba(220,215,200,.5)'; g.beginPath(); g.arc(sh.x0, sh.y0, 6 * (1 - k), 0, 7); g.fill(); }
-      else { const a = Math.atan2(sh.y1 - sh.y0, sh.x1 - sh.x0); g.strokeStyle = 'rgba(40,30,20,.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(a) * 7, y - Math.sin(a) * 7); g.stroke(); }
+      const k = 1 - sh.life / 0.6, kk = Math.min(1, k * 1.4), x = sh.x0 + (sh.x1 - sh.x0) * kk, y = sh.y0 + (sh.y1 - sh.y0) * kk;
+      const arcH = (sh.kind === 'arrow' ? 26 : sh.kind === 'stone' ? 50 : 0) * Math.sin(kk * Math.PI); // arrows and stones fly in an arc
+      if (sh.kind === 'stone' || sh.kind === 'ball') { g.fillStyle = sh.kind === 'ball' ? '#25221f' : '#4a4540'; g.beginPath(); g.arc(x, y - arcH, sh.kind === 'ball' ? 2.4 : 3.2, 0, 7); g.fill(); }
+      else if (sh.kind === 'shot') { g.strokeStyle = 'rgba(255,225,140,.85)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(sh.x0 + (sh.x1 - sh.x0) * Math.max(0, kk - 0.3), sh.y0 + (sh.y1 - sh.y0) * Math.max(0, kk - 0.3)); g.lineTo(x, y); g.stroke(); }
+      else { const a = Math.atan2(sh.y1 - sh.y0 - (sh.kind === 'arrow' ? 26 * Math.PI * Math.cos(kk * Math.PI) / Math.max(1, Math.hypot(sh.x1 - sh.x0, sh.y1 - sh.y0)) * 30 : 0), sh.x1 - sh.x0); g.strokeStyle = sh.kind === 'bolt' ? 'rgba(30,22,14,.95)' : 'rgba(40,30,20,.85)'; g.lineWidth = sh.kind === 'bolt' ? 1.4 : 1; const L = sh.kind === 'bolt' ? 5 : 8; g.beginPath(); g.moveTo(x, y - arcH); g.lineTo(x - Math.cos(a) * L, y - arcH - Math.sin(a) * L); g.stroke(); }
     }
+    for (const m of b.smoke) { g.fillStyle = `rgba(225,222,214,${Math.min(0.55, m.a * 0.45)})`; g.beginPath(); g.arc(m.x, m.y, m.r, 0, 7); g.fill(); }
+    for (const f of b.fx) {
+      if (f.kind === 'flash') { g.fillStyle = `rgba(255,220,120,${f.life * 3.2})`; g.beginPath(); g.arc(f.x, f.y, 5, 0, 7); g.fill(); }
+      else if (f.kind === 'impact') { const r = (0.6 - f.life) * 70; g.strokeStyle = `rgba(255,240,200,${f.life * 1.4})`; g.lineWidth = 2; g.beginPath(); g.arc(f.x, f.y, r, 0, 7); g.stroke(); for (let i = 0; i < 8; i++) { const a = i * 0.785; g.beginPath(); g.moveTo(f.x + Math.cos(a) * r * 0.5, f.y + Math.sin(a) * r * 0.5); g.lineTo(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r); g.stroke(); } }
+    }
+    if (b.weather === 'rain') { g.strokeStyle = 'rgba(190,205,225,.25)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 160; i++) { const rx = (hash(i, 7) * FW + b.t * 60) % FW, ry = (hash(i, 3) * FH + b.t * 420) % FH; g.moveTo(rx, ry); g.lineTo(rx - 3, ry + 9); } g.stroke(); }
     if (drag?.box) { g.strokeStyle = '#ffe9a0'; g.lineWidth = 1 / scale; g.strokeRect(drag.x0, drag.y0, drag.x1 - drag.x0, drag.y1 - drag.y0); }
     g.restore();
   };
@@ -239,29 +277,88 @@ export function openBattleView(app, info, onFinish) {
 }
 function flagSvgSmall(f) { return f ? `<svg viewBox="0 0 30 20" width="30" height="20"><rect width="30" height="20" fill="${colorHex(f.colors[0])}"/><rect y="13" width="30" height="7" fill="${colorHex(f.colors[1])}"/></svg>` : ''; }
 
+// 1.1 battle visuals (approved): blocks are drawn as ranks of small figures that thin out as men fall; routing men
+// scatter; charging horse kick up dust; impacts burst; muzzle flashes and smoke; ammunition is shown under shooters.
+const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function drawFigure(g, cls, type, fx, fy, c1, c2, front) {
+  if (cls === 'cavalry') {
+    g.fillStyle = '#3b2a1c'; g.beginPath(); g.ellipse(fx, fy + 1, 2.1, 3.6, 0, 0, 7); g.fill(); // horse seen from above
+    g.fillStyle = c1; g.beginPath(); g.arc(fx, fy + 0.5, 1.5, 0, 7); g.fill();
+    g.fillStyle = front ? c2 : '#d9c7a0'; g.beginPath(); g.arc(fx, fy - 0.4, 0.8, 0, 7); g.fill();
+    if (type === 'knight' || type === 'bodyguard') { g.strokeStyle = '#ddd'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(fx + 1.2, fy + 1); g.lineTo(fx + 1.2, fy - 5); g.stroke(); }
+    return;
+  }
+  g.fillStyle = c1; g.beginPath(); g.arc(fx, fy + 0.6, 1.35, 0, 7); g.fill();
+  g.fillStyle = '#d9c7a0'; g.beginPath(); g.arc(fx, fy - 0.3, 0.75, 0, 7); g.fill();
+  if (front) { g.fillStyle = c2; g.fillRect(fx - 1.4, fy - 1.9, 2.8, 0.9); }
+  g.strokeStyle = 'rgba(30,25,20,.85)'; g.lineWidth = 0.45; g.beginPath();
+  if (type === 'pikeman') { g.moveTo(fx + 0.8, fy + 1); g.lineTo(fx + 0.8, fy - 7); }
+  else if (type === 'spearman' || type === 'militia') { g.moveTo(fx + 0.8, fy + 1); g.lineTo(fx + 0.8, fy - 4); }
+  else if (type === 'archer' || type === 'crossbowman') { g.moveTo(fx - 1.2, fy - 1.6); g.quadraticCurveTo(fx, fy - 2.8, fx + 1.2, fy - 1.6); }
+  else if (type === 'handgunner') { g.moveTo(fx + 0.6, fy); g.lineTo(fx + 0.6, fy - 4); }
+  else { g.moveTo(fx + 0.9, fy + 0.4); g.lineTo(fx + 0.9, fy - 2.6); }
+  g.stroke();
+}
+function drawEngine(g, type, fx, fy, c1) {
+  g.fillStyle = '#6b4a2b'; g.fillRect(fx - 4, fy - 3, 8, 6);
+  g.strokeStyle = '#3a2614'; g.lineWidth = 1; g.strokeRect(fx - 4, fy - 3, 8, 6);
+  if (type === 'cannon') { g.fillStyle = '#5a5248'; g.fillRect(fx - 1.2, fy - 8, 2.4, 9); }
+  else if (type === 'ram') { g.fillStyle = '#4a3a28'; g.fillRect(fx - 1, fy - 7, 2, 10); }
+  else { g.strokeStyle = '#3a2614'; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + 3, fy - 8); g.stroke(); }
+  g.fillStyle = c1; g.fillRect(fx - 4, fy + 3, 8, 1.4);
+}
 function drawBlock(g, x, flag, selected, mine, t) {
   const u = UNITS[x.type]; const c1 = colorHex(flag.colors[0]), c2 = colorHex(flag.colors[1]);
-  const w = x.r * (u.cls === 'cavalry' ? 2.3 : u.cls === 'siege' ? 1.8 : 2.5) * Math.max(0.55, Math.sqrt(x.men / x.max)), hh = x.r * (u.cls === 'siege' ? 1.4 : 1.05) * Math.max(0.6, Math.sqrt(x.men / x.max));
-  g.save(); g.translate(x.x, x.y); g.rotate(x.face + Math.PI / 2);
   const routing = x.state === 'routing';
-  g.globalAlpha = routing ? 0.55 + 0.25 * Math.sin(t * 8) : 1;
-  g.fillStyle = c1; g.strokeStyle = selected ? '#ffe36a' : mine ? '#f3e6c4' : '#1a120a'; g.lineWidth = selected ? 2.6 : 1.4;
-  g.beginPath(); g.rect(-w / 2, -hh / 2, w, hh); g.fill(); g.stroke();
-  g.fillStyle = c2; g.fillRect(-w / 2, -hh / 2, w, Math.max(2, hh * 0.22)); // front rank in the second colour
-  // rank lines / riders
-  g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 0.8;
-  const ranks = u.cls === 'cavalry' ? 2 : u.cls === 'siege' ? 0 : 3;
-  for (let i = 1; i <= ranks; i++) { const yy = -hh / 2 + hh * i / (ranks + 1); g.beginPath(); g.moveTo(-w / 2 + 2, yy); g.lineTo(w / 2 - 2, yy); g.stroke(); }
-  if (x.general) { g.fillStyle = '#ffd860'; g.font = 'bold 12px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', 0, 1); }
+  if (routing) x.routT = (x.routT || 0) + 1 / 60; else x.routT = 0;
+  const frac = Math.max(0, x.men / Math.max(1, x.max));
+  const cols = u.cls === 'cavalry' ? 6 : u.cls === 'siege' ? Math.max(1, Math.ceil(x.max)) : 8;
+  const rows = u.cls === 'cavalry' ? 2 : u.cls === 'siege' ? 1 : 4;
+  const total = cols * rows, shown = u.cls === 'siege' ? Math.ceil(x.men) : Math.max(1, Math.round(total * Math.sqrt(frac) * (0.4 + 0.6 * frac)));
+  const sx = u.cls === 'cavalry' ? x.r * 2.1 / cols : u.cls === 'siege' ? 11 : x.r * 2.3 / cols, sy = u.cls === 'cavalry' ? 8 : 5;
+  // dust and speed lines behind charging horse
+  if (u.cls === 'cavalry' && (x.charge > 0 || (x.state === 'moving' && x.moveT > 1.2))) {
+    const back = x.face + Math.PI;
+    for (let i = 0; i < 6; i++) { const d = x.r + 6 + i * 6, j = hash(x.id, i + Math.floor(t * 6)) - 0.5; g.fillStyle = `rgba(180,160,120,${0.28 - i * 0.04})`; g.beginPath(); g.arc(x.x + Math.cos(back) * d + j * 10, x.y + Math.sin(back) * d + j * 8, 5 + i * 1.6, 0, 7); g.fill(); }
+    if (x.charge > 0) { g.strokeStyle = 'rgba(255,245,210,.55)'; g.lineWidth = 1; for (let i = -1; i <= 1; i++) { const ox2 = Math.cos(x.face + Math.PI / 2) * i * x.r * 0.6, oy2 = Math.sin(x.face + Math.PI / 2) * i * x.r * 0.6; g.beginPath(); g.moveTo(x.x + ox2 + Math.cos(back) * x.r, x.y + oy2 + Math.sin(back) * x.r); g.lineTo(x.x + ox2 + Math.cos(back) * (x.r + 22), x.y + oy2 + Math.sin(back) * (x.r + 22)); g.stroke(); } }
+  }
+  g.save(); g.translate(x.x, x.y); g.rotate(x.face + Math.PI / 2);
+  if (selected || x.surround >= 2) { g.strokeStyle = x.surround >= 2 ? (x.surround === 3 ? 'rgba(255,60,40,.9)' : 'rgba(255,150,60,.8)') : '#ffe36a'; g.lineWidth = 1.6; g.setLineDash(selected ? [] : [3, 3]); g.strokeRect(-cols * sx / 2 - 3, -rows * sy / 2 - 4, cols * sx + 6, rows * sy + 8); g.setLineDash([]); }
+  let n = 0;
+  for (let r = 0; r < rows && n < shown; r++) for (let c = 0; c < cols && n < shown; c++, n++) {
+    let fx = (c - (cols - 1) / 2) * sx, fy = (r - (rows - 1) / 2) * sy;
+    if (routing) { const a = hash(x.id, n) * 6.283, d = Math.min(40, x.routT * 18) * (0.3 + hash(n, x.id)); fx += Math.cos(a) * d; fy += Math.sin(a) * d + x.routT * 6; }
+    else if (x.contact && r === 0) fy += (hash(n, Math.floor(t * 4)) - 0.5) * 1.5; // the front rank heaves in the press
+    if (u.cls === 'siege') drawEngine(g, x.type, fx, fy, c1); else drawFigure(g, u.cls, x.type, fx, fy, c1, c2, r === 0);
+  }
+  if (x.general) { g.fillStyle = '#ffd860'; g.strokeStyle = '#3a2a10'; g.lineWidth = 0.8; g.font = 'bold 13px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText('★', 0, -rows * sy / 2 - 7); g.fillText('★', 0, -rows * sy / 2 - 7); }
+  // standard bearer: a little flag behind the block
+  if (!routing && !x.general) { g.strokeStyle = '#2a1c10'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(0, rows * sy / 2 + 2); g.lineTo(0, rows * sy / 2 - 7); g.stroke(); g.fillStyle = c1; g.fillRect(0, rows * sy / 2 - 7, 5, 3.2); g.fillStyle = c2; g.fillRect(0, rows * sy / 2 - 4.6, 5, 0.9); }
   g.restore();
-  g.globalAlpha = 1;
-  // label and morale bar (screen-aligned)
+  // label, morale and ammunition (screen-aligned)
   g.font = '9px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (!x.general) { g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 2.5; const lbl = (UNIT_GLYPH[x.type] || '') + Math.round(x.men); g.strokeText(lbl, x.x, x.y); g.fillText(lbl, x.x, x.y); }
+  const by = x.y + Math.max(x.r * 0.75, rows * sy / 2 + 5);
+  if (!x.general) { g.fillStyle = mine ? '#fff7dc' : '#ffd9cc'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 2.5; const lbl = (UNIT_GLYPH[x.type] || '') + Math.round(x.men); g.strokeText(lbl, x.x, by + 9); g.fillText(lbl, x.x, by + 9); }
   const mw = 22, mf = Math.max(0, Math.min(1, x.morale / 100));
-  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x.x - mw / 2, x.y + x.r * 0.75, mw, 3);
-  g.fillStyle = routing ? '#ff6a4a' : mf < 0.3 ? '#e09040' : '#b78ae8'; g.fillRect(x.x - mw / 2, x.y + x.r * 0.75, mw * mf, 3);
-  if (x.hold) { g.fillStyle = '#fff'; g.fillText('✋', x.x + mw / 2 + 6, x.y + x.r * 0.75); }
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x.x - mw / 2, by, mw, 3);
+  g.fillStyle = routing ? '#ff6a4a' : mf < 0.3 ? '#e09040' : '#b78ae8'; g.fillRect(x.x - mw / 2, by, mw * mf, 3);
+  if (AMMO[x.type]) { const af = Math.max(0, x.ammo / AMMO[x.type]); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x.x - mw / 2, by + 3.5, mw, 2.5); g.fillStyle = af < 0.25 ? '#e0a040' : '#d8d0a8'; g.fillRect(x.x - mw / 2, by + 3.5, mw * af, 2.5); }
+  if (x.hold) { g.fillStyle = '#fff'; g.fillText('✋', x.x + mw / 2 + 6, by); }
+  if (x.charge > 0 && !routing) { g.font = 'bold 11px serif'; g.fillStyle = '#ffe9a0'; g.strokeStyle = 'rgba(60,20,0,.85)'; g.lineWidth = 3; g.strokeText('CHARGE!', x.x, x.y - x.r - 12); g.fillText('CHARGE!', x.x, x.y - x.r - 12); }
+  if (x.surround === 3 && !routing) { g.font = 'bold 9px sans-serif'; g.fillStyle = '#ff8a70'; g.fillText('SURROUNDED', x.x, x.y - x.r - 4); }
+}
+function drawCamp(g, c, flag, t) {
+  g.save(); g.translate(c.x, c.y);
+  g.strokeStyle = c.raided ? 'rgba(60,30,20,.5)' : 'rgba(255,240,190,.35)'; g.setLineDash([4, 4]); g.lineWidth = 1; g.beginPath(); g.arc(0, 0, CAMP.radius, 0, 7); g.stroke(); g.setLineDash([]);
+  const tents = [[-26, -6], [0, -12], [26, -6], [-14, 12], [14, 12]];
+  for (const [tx, ty] of tents) {
+    g.fillStyle = c.raided ? '#3a2a22' : '#e8dcc0'; g.strokeStyle = '#5a4630'; g.lineWidth = 0.8;
+    g.beginPath(); g.moveTo(tx - 8, ty + 6); g.lineTo(tx, ty - 7); g.lineTo(tx + 8, ty + 6); g.closePath(); g.fill(); g.stroke();
+    if (c.raided) { g.fillStyle = `rgba(255,${120 + 60 * Math.sin(t * 9 + tx)},40,.7)`; g.beginPath(); g.arc(tx, ty, 3 + Math.sin(t * 7 + ty), 0, 7); g.fill(); }
+  }
+  g.strokeStyle = '#2a1c10'; g.beginPath(); g.moveTo(0, -12); g.lineTo(0, -28); g.stroke();
+  g.fillStyle = colorHex(flag.colors[0]); g.fillRect(0, -28, 11, 7); g.fillStyle = colorHex(flag.colors[1]); g.fillRect(0, -23, 11, 2);
+  g.restore();
 }
 function drawWalls(g, f) {
   if (!f.castle) return;

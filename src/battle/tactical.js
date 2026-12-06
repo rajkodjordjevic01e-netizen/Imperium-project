@@ -5,7 +5,7 @@
 import { UNITS, GUARD_SIZE } from '../data/units.js';
 import { Rng, hashString } from '../core/rng.js';
 import { makeField, FW, FH, CELL, GW, K, PASSABLE, cellAt, findPath } from './field.js';
-import { generalEffects } from '../military/combat.js';
+import { generalEffects, strength } from '../military/combat.js';
 
 export const BLOCK = { infantry: 150, ranged: 150, cavalry: 80, siege: 3 };
 export const T = {
@@ -17,9 +17,14 @@ export const T = {
   auraR: 170,           // general's aura radius
   maxBlocks: 70,        // per side; bigger armies get bigger blocks
 };
-const RANGE = { archer: 170, crossbowman: 150, handgunner: 125, catapult: 420, trebuchet: 520, cannon: 460 };
-const RELOAD = { archer: 4, crossbowman: 5.5, handgunner: 7, catapult: 7, trebuchet: 9, cannon: 6 };
-const AMMO = { archer: 24, crossbowman: 20, handgunner: 16, catapult: 30, trebuchet: 24, cannon: 30 };
+// 1.1 gunpowder (approved): handgunners ~60% of archer range, 3x reload, heavy armour-piercing volleys;
+// pistoleers fire point-blank then wheel away (caracole); cannon shoot far, plough through lines, grapeshot up close.
+export const RANGE = { archer: 170, crossbowman: 150, handgunner: 102, pistoleer: 46, catapult: 420, trebuchet: 520, cannon: 470 };
+export const RELOAD = { archer: 4, crossbowman: 5.5, handgunner: 12, pistoleer: 7, catapult: 7, trebuchet: 9, cannon: 6 };
+export const AMMO = { archer: 24, crossbowman: 20, handgunner: 14, pistoleer: 10, catapult: 30, trebuchet: 24, cannon: 30 };
+export const CAMP = { radius: 75, refill: 3, raidTime: 8 }; // missile units in their own camp regain a volley every 3 s
+export const SURROUND = { two: { def: 0.9, morale: 0.6 }, three: { def: 0.75, moraleMult: 2 } };
+const GUNS = new Set(['handgunner', 'pistoleer', 'cannon']);
 const SHOOTERS = new Set(Object.keys(RANGE));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -49,8 +54,10 @@ export function createBattle(a, d, opts = {}) {
   const b = {
     t: 0, field, sides: [], blocks: [], shots: [], marks: [], log: [], mlog: [], over: false, winner: null, reason: '',
     phase: 'deploy', playerSide: opts.playerSide ?? null, siege: !!opts.siege, rng: new Rng(hashString('tac:' + (opts.seed ?? '') + ':' + (opts.province?.id ?? 0))),
-    aiTimer: [0, 0], wallDamage: 0,
+    aiTimer: [0, 0], wallDamage: 0, smoke: [], fx: [], surrendered: [0, 0], shake: 0,
+    weather: opts.weather || null,
   };
+  if (!b.weather) { const wet = { arctic: 0.1, cold: 0.2, temperate: 0.18, warm: 0.1, hot: 0.04 }[opts.province?.climate] ?? 0.15; b.weather = b.rng.chance(wet) ? 'rain' : 'clear'; }
   [a, d].forEach((s, i) => {
     const gen = generalEffects(s.general);
     const side = { idx: i, name: s.name || (i ? 'Defender' : 'Attacker'), flag: s.flag, mods: s.mods || {}, gen, general: s.general || null, generalSlain: false,
@@ -64,6 +71,12 @@ export function createBattle(a, d, opts = {}) {
     }
   });
   deploy(b);
+  // camps at the starting positions (siege defenders keep theirs inside the castle)
+  b.camps = [0, 1].map((i) => {
+    const c = b.field.castle;
+    if (i === 1 && c) return { x: c.cx, y: c.cy - c.rings[0].hh * 0.45, side: 1, raided: false, raidT: 0 };
+    return { x: FW / 2, y: i === 0 ? FH - 38 : 38, side: i, raided: false, raidT: 0 };
+  });
   return b;
 }
 /** Initial deployment: attacker (side 0) at the bottom, defender (side 1) at the top (or inside the castle). */
@@ -151,13 +164,21 @@ export function step(b, dt) {
   for (const x of alive) moveBlock(b, x, dt, alive);
   separate(alive);
   // melee contacts
-  for (const x of alive) { x.contact = null; }
+  for (const x of alive) { x.contact = null; x.engaged = null; }
   for (let i = 0; i < alive.length; i++) for (let j = i + 1; j < alive.length; j++) {
     const p = alive[i], q = alive[j]; if (p.side === q.side) continue;
     if (dist(p, q) < p.r + q.r + 6 && wallsAllow(b, p, q)) {
       if (!p.contact || dist(p, q) < dist(p, p.contact)) p.contact = q;
       if (!q.contact || dist(p, q) < dist(q, q.contact)) q.contact = p;
+      (p.engaged || (p.engaged = [])).push(q); (q.engaged || (q.engaged = [])).push(p);
     }
+  }
+  // 1.1 surrounded: engaged from 2 sides -10% defence; from 3+ sides -25% defence, double morale loss, no escape
+  for (const x of alive) {
+    x.surround = 0; if (!x.engaged || x.engaged.length < 2) continue;
+    const dirs = new Set();
+    for (const e of x.engaged) { let d = Math.atan2(e.y - x.y, e.x - x.x) - x.face; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; dirs.add(Math.abs(d) < Math.PI / 4 ? 'f' : Math.abs(d) > Math.PI * 0.75 ? 'r' : d > 0 ? 'R' : 'L'); }
+    x.surround = dirs.size >= 3 ? 3 : dirs.size >= 2 ? 2 : 0;
   }
   for (const x of alive) if (x.contact && x.state !== 'routing') meleeHit(b, x, x.contact, dt);
   for (const x of alive) x.engagedT = x.contact ? x.engagedT + dt : 0;
@@ -165,6 +186,10 @@ export function step(b, dt) {
   for (const x of alive) if (SHOOTERS.has(x.type) && x.state !== 'routing' && x.ammo > 0 && !x.contact && x.order !== 'wall') shoot(b, x, dt, alive);
   // siege engines and rams on walls
   if (b.field.castle) for (const x of alive) if (x.side === 0 && x.state !== 'routing') wallWork(b, x, dt);
+  campsTick(b, dt, alive);
+  // gun smoke drifts and thins
+  for (const m of b.smoke) { m.a -= dt * 0.05; m.r += dt * 4; m.x += dt * 3; } b.smoke = b.smoke.filter((m) => m.a > 0.04);
+  for (const f of b.fx) f.life -= dt; b.fx = b.fx.filter((f) => f.life > 0); if (b.shake > 0) b.shake = Math.max(0, b.shake - dt * 3);
   // morale
   for (const x of alive) moraleTick(b, x, dt, alive);
   b.shots = b.shots.filter((s) => (s.life -= dt) > 0);
@@ -174,6 +199,21 @@ export function step(b, dt) {
   }
   checkEnd(b);
 }
+/** Camps (Rajko, 1.1): missile troops standing in their own camp regain ammunition; enemy horsemen can raid it. */
+function campsTick(b, dt, alive) {
+  for (const c of b.camps || []) {
+    const raiders = alive.some((y) => y.side !== c.side && UNITS[y.type].cls === 'cavalry' && y.state !== 'routing' && Math.hypot(y.x - c.x, y.y - c.y) < CAMP.radius);
+    if (!c.raided) { c.raidT = raiders ? c.raidT + dt : Math.max(0, c.raidT - dt); if (c.raidT >= CAMP.raidTime) { c.raided = true; b.log.push({ t: b.t, text: `${b.sides[c.side].name}: the camp is raided and the baggage burned!` }); for (const x of alive) if (x.side === c.side) x.morale -= 8; } }
+    if (c.raided) continue;
+    for (const x of alive) {
+      if (x.side !== c.side || !SHOOTERS.has(x.type) || x.contact || x.state === 'routing') continue;
+      if (Math.hypot(x.x - c.x, x.y - c.y) > CAMP.radius) { x.campT = 0; continue; }
+      if (x.ammo >= AMMO[x.type]) continue;
+      x.campT = (x.campT || 0) + dt; if (x.campT >= CAMP.refill) { x.campT = 0; x.ammo += 1; }
+    }
+  }
+}
+function smokeAt(b, x, y) { let a = 0; for (const m of b.smoke) { const d = Math.hypot(m.x - x, m.y - y); if (d < m.r + 30) a += m.a; } return a; }
 function wallsAllow(b, p, q) { // melee can't reach across an intact wall
   const c = b.field.castle; if (!c) return true;
   const steps = 6; for (let i = 1; i < steps; i++) { const k = cellAt(p.x + (q.x - p.x) * i / steps, p.y + (q.y - p.y) * i / steps); if (k >= 0 && (b.field.kind[k] === K.wall || b.field.kind[k] === K.gate) && b.field.hp[k] > 0 && !(p.onWall || q.onWall)) return false; }
@@ -184,7 +224,20 @@ function elevAt(b, x) { const c = cellAt(x.x, x.y); return c < 0 ? 0 : b.field.e
 function moveBlock(b, x, dt, alive) {
   const u = UNITS[x.type];
   let tx = null, ty = null;
+  // cannon: unlimbered guns can't move; limbering up takes 4 s (1.1)
+  if (x.type === 'cannon' && x.state !== 'routing') {
+    const wantsMove = (x.path && x.path.length) || (x.order === 'attack' && x.target != null && (() => { const t = b.blocks.find((y) => y.id === x.target); return t && dist(x, t) > RANGE.cannon * 0.92; })());
+    if (!wantsMove) { x.limber = 0; x.setup = Math.min(3, (x.setup || 0) + dt); }
+    else if ((x.setup || 0) >= 3 || x.limber) { x.limber = (x.limber || 0) + dt; if (x.limber < 4) { x.moveT = 0; return; } x.setup = 0; }
+  }
+  // pistoleers wheel away after a volley to reload (caracole)
+  if (x.caracole > 0 && x.state !== 'routing') {
+    x.caracole -= dt;
+    const t = b.blocks.find((y) => y.id === x.caraFrom);
+    if (t) { const a = Math.atan2(x.y - t.y, x.x - t.x); tx = clamp(x.x + Math.cos(a) * 60, 20, FW - 20); ty = clamp(x.y + Math.sin(a) * 60, 20, FH - 20); }
+  }
   if (x.state === 'routing') { tx = x.x; ty = x.side === 0 ? FH + 60 : -60; if (b.field.castle && x.side === 1) { tx = b.field.castle.cx; ty = b.field.castle.cy - 40; } }
+  else if (tx !== null) { /* caracole */ }
   else if (x.contact && UNITS[x.type].cls !== 'siege') { x.face = Math.atan2(x.contact.y - x.y, x.contact.x - x.x); x.moveT = 0; return; } // locked in melee
   else if (x.order === 'attack') {
     const tgt = b.blocks.find((y) => y.id === x.target);
@@ -255,16 +308,20 @@ function meleeHit(b, x, tgt, dt) {
   const de = elevAt(b, x) - elevAt(b, tgt); m *= 1 + clamp(de, -0.4, 0.4) * 0.4;
   if (tgt.state === 'routing') m *= 1.5;
   // charge impact
-  if (u.cls === 'cavalry' && x.charge > 0) m *= 2.6;
-  const pierce = u.pierce || 0; const def = v.def * (1 - pierce * 0.5) * (tgt.onWall ? 1.4 : 1);
+  if (u.cls === 'cavalry' && x.charge > 0) { m *= x.type === 'pistoleer' ? 1.6 : 2.6; if (!x.impact) { x.impact = true; b.fx.push({ kind: 'impact', x: tgt.x, y: tgt.y, life: 0.6, side: x.side }); if (x.men > 60) b.shake = Math.min(1, b.shake + 0.5); } }
+  if (u.cls === 'cavalry' && tgt.type === 'cannon') m *= 4; // horsemen among the guns cut down the crews
+  const pierce = u.pierce || 0; const def = v.def * (1 - pierce * 0.5) * (tgt.onWall ? 1.4 : 1) * (tgt.surround === 3 ? SURROUND.three.def : tgt.surround === 2 ? SURROUND.two.def : 1);
   if (tgt.onWall && !x.onWall) m *= 0.3; // fighting up ladders onto the wall walk
   const front = Math.min(x.men, 40 + x.men * 0.6); // only the front ranks fight
   hit(b, tgt, front * m * T.melee * dt / (1 + def / 22) * 22 / 1, x);
   tgt.morale -= fl.shock * dt;
-  if (x.charge > 0) x.charge -= dt;
+  if (x.charge > 0) x.charge -= dt; else x.impact = false;
 }
 function shoot(b, x, dt, alive) {
   x.reload -= dt; if (x.reload > 0) return;
+  if (x.type === 'handgunner' && (b.weather === 'rain' || terrainAt(b, x) === K.ford)) return; // wet powder
+  if (x.type === 'cannon' && (x.setup || 0) < 3) return; // not yet unlimbered
+  if (x.caracole > 0) return;
   const R = RANGE[x.type] * (1 + Math.max(0, elevAt(b, x)) * 0.25) * (x.onWall ? 1.25 : 1);
   let tgt = null;
   if (x.order === 'attack') { const t = b.blocks.find((y) => y.id === x.target); if (t && t.men > 0 && dist(x, t) <= R) tgt = t; }
@@ -273,15 +330,29 @@ function shoot(b, x, dt, alive) {
   const u = UNITS[x.type], v = UNITS[tgt.type], S = b.sides[x.side];
   x.reload = RELOAD[x.type]; x.ammo -= 1; x.face = Math.atan2(tgt.y - x.y, tgt.x - x.x);
   const d = dist(x, tgt);
-  const acc = clamp(1.05 - d / R * 0.55, 0.4, 1);
+  const acc = clamp(1.05 - d / R * 0.55, 0.4, 1) * (1 - Math.min(0.5, smokeAt(b, x.x, x.y) * 0.08)); // thick smoke blinds
   let m = x.men * u.att * (u.bonus?.[v.cls] || 1) * classMult(S, u.cls) * acc * T.volley;
   if (u.cls === 'siege') m *= 0.35; // engines are clumsy against moving troops
   const tk = terrainAt(b, tgt); if (tk === K.forest) m *= 0.6; if (tgt.onWall) m *= 0.5; if (tgt.general) m *= 0.4; // armoured riders, shields raised around the general
   if (x.onWall) m *= 1.3;
-  const def = v.def * (1 - (u.pierce || 0));
-  hit(b, tgt, m / (1 + def / 22), x);
-  tgt.morale -= (u.pierce ? 1.6 : 0.8) * (u.cls === 'siege' ? 2 : 1); // gunfire and stones frighten
-  b.shots.push({ x0: x.x, y0: x.y, x1: tgt.x + b.rng.float(-tgt.r, tgt.r), y1: tgt.y + b.rng.float(-tgt.r / 2, tgt.r / 2), life: 0.5, kind: u.cls === 'siege' ? 'stone' : u.pierce ? 'shot' : 'arrow' });
+  const def = v.def * (1 - (u.pierce || 0) * 0.5); // armour-piercing shot ignores part of the armour
+  const gun = GUNS.has(x.type);
+  if (x.type === 'cannon' && d < 130) {
+    // grapeshot: a short cone that shreds everything in front
+    for (const y of alive) if (y.side !== x.side && y.state !== 'fled' && dist(x, y) < 140 && angDiff(Math.atan2(y.y - x.y, y.x - x.x), x.face) < 0.45) { hit(b, y, m * 1.4 / (1 + UNITS[y.type].def / 22), x); y.morale -= 6; }
+  } else {
+    hit(b, tgt, m / (1 + def / 22), x);
+    if (x.type === 'cannon') { // round shot ploughs on through the ranks behind
+      let f = 0.5; const ux = (tgt.x - x.x) / Math.max(1, d), uy = (tgt.y - x.y) / Math.max(1, d);
+      for (const y of alive) { if (y === tgt || y.side === x.side || f < 0.2) continue; const along = (y.x - x.x) * ux + (y.y - x.y) * uy; if (along <= d || along > d + 220) continue; const lat = Math.abs((y.x - x.x) * uy - (y.y - x.y) * ux); if (lat < y.r + 8) { hit(b, y, m * f / (1 + UNITS[y.type].def / 22), x); f /= 2; } }
+    }
+  }
+  // gunfire and stones frighten: guns most of all, horses worst, and troops who never faced guns before
+  const shock = gun ? 3 * (v.cls === 'cavalry' ? 2 : 1) * (tgt.facedGuns ? 1 : 1.5) : (u.pierce ? 1.6 : 0.8) * (u.cls === 'siege' ? 2 : 1);
+  tgt.morale -= shock; if (gun) tgt.facedGuns = true;
+  if (gun) { b.smoke.length < 160 && b.smoke.push({ x: x.x + Math.cos(x.face) * x.r, y: x.y + Math.sin(x.face) * x.r, r: 14 + (x.type === 'cannon' ? 10 : 0), a: x.type === 'cannon' ? 1.2 : 0.8 }); b.fx.push({ kind: 'flash', x: x.x + Math.cos(x.face) * x.r, y: x.y + Math.sin(x.face) * x.r, life: 0.25 }); if (x.type === 'cannon') b.shake = Math.min(1, b.shake + 0.15); }
+  if (x.type === 'pistoleer') { x.caracole = 3; x.caraFrom = tgt.id; }
+  b.shots.push({ x0: x.x, y0: x.y, x1: tgt.x + b.rng.float(-tgt.r, tgt.r), y1: tgt.y + b.rng.float(-tgt.r / 2, tgt.r / 2), life: x.type === 'cannon' ? 0.7 : 0.5, kind: u.cls === 'siege' ? (x.type === 'cannon' ? 'ball' : 'stone') : gun ? 'shot' : x.type === 'crossbowman' ? 'bolt' : 'arrow' });
 }
 function wallWork(b, x, dt) {
   const f = b.field; const u = UNITS[x.type];
@@ -312,7 +383,8 @@ function moraleTick(b, x, dt, alive) {
   if (x.men <= 0 || x.state === 'fled') return;
   const u = UNITS[x.type]; const S = b.sides[x.side];
   const lossFrac = x.lost / Math.max(1, x.max); x.lost = 0;
-  x.morale -= lossFrac * 95 * (65 / u.morale);
+  x.morale -= lossFrac * 95 * (65 / u.morale) * (x.surround === 3 ? SURROUND.three.moraleMult : 1);
+  if (x.surround === 2) x.morale -= SURROUND.two.morale * dt;
   // the general steadies nearby troops
   const g = alive.find((y) => y.side === x.side && y.general && y.men > 0);
   const near = g && dist(g, x) < T.auraR;
@@ -323,13 +395,20 @@ function moraleTick(b, x, dt, alive) {
     if (!S.generalSlain && !x.rallied && x.morale > T.rally && !pressed) { x.state = 'idle'; x.rallied = true; x.order = null; x.path = null; b.log.push({ t: b.t, text: `${S.name}: ${u.name} rally.` }); }
     return;
   }
+  if (x.morale < T.rout && !x.general && x.surround === 3) { // no way out: lay down arms
+    b.surrendered[x.side] += x.men; b.sides[x.side].surrenderedUnits = b.sides[x.side].surrenderedUnits || {};
+    b.sides[x.side].surrenderedUnits[x.type] = (b.sides[x.side].surrenderedUnits[x.type] || 0) + x.men;
+    x.lost += 0; x.men = 0; x.state = 'fled'; x.surrendered = true;
+    b.log.push({ t: b.t, text: `${S.name}: surrounded ${u.name} throw down their arms and surrender.` });
+    return;
+  }
   if (x.morale < T.rout && !x.general) {
     x.state = 'routing'; x.order = null; x.path = null; x.morale = Math.max(0, x.morale);
     b.log.push({ t: b.t, text: `${S.name}: ${u.name} break and run!` });
     for (const y of alive) if (y.side === x.side && y !== x && dist(x, y) < 150) y.morale -= 6; // panic spreads
   }
   // charge build-up: cavalry moving fast for 2 s hits hard on contact
-  if (u.cls === 'cavalry' && x.state === 'moving' && x.moveT > 2) x.charge = 1.6;
+  if (u.cls === 'cavalry' && x.state === 'moving' && x.moveT > 2 && alive.some((y) => y.side !== x.side && y.state !== 'fled' && dist(x, y) < x.r + y.r + 110)) x.charge = 1.6;
 }
 function checkEnd(b) {
   for (const side of [0, 1]) {
@@ -403,6 +482,11 @@ function battleAI(b, s, full) {
       if (dist(x, tgt) < 70 && !x.path) { const a = Math.atan2(x.y - tgt.y, x.x - tgt.x); setMove(b, x, x.x + Math.cos(a) * 80, x.y + Math.sin(a) * 80); } // skirmish back
       continue;
     }
+    if (x.type === 'pistoleer') { // pistols against armour: knights and heavy foot, never into the pikes
+      const prey = foes.filter((y) => !y.general && y.type !== 'pikeman' && (UNITS[y.type].def >= 10 || UNITS[y.type].cls === 'cavalry')).sort((p, q) => dist(x, p) - dist(x, q))[0] || nearest(x, foes.filter((y) => !y.general && y.type !== 'pikeman'));
+      if (prey && (advance || dist(x, prey) < 300) && x.target !== prey.id) { x.order = 'attack'; x.target = prey.id; x.path = null; }
+      continue;
+    }
     if (cls === 'cavalry') {
       // go for shooters and engines around the flank, or hit engaged enemies from the side once the lines meet
       const soft = foes.filter((y) => ['ranged', 'siege'].includes(UNITS[y.type].cls) && !y.general);
@@ -446,12 +530,13 @@ export function toResult(b) {
     for (const t in S.startUnits) { const s0 = S.startUnits[t] || 0; if (UNITS[t]?.noRecruit) continue; const sv = Math.min(s0, Math.round(survivors[t] || 0)); survivors[t] = sv; losses[t] = s0 - sv; }
     const alive = b.blocks.filter((x) => x.side === i && x.men > 0 && !x.general);
     const morale = alive.length ? alive.reduce((a, x) => a + x.morale, 0) / alive.length : 10;
-    return { start: S.startUnits, losses, survivors, morale: Math.round(clamp(morale + 30, 10, 100)), strength: 0 };
+    return { start: S.startUnits, losses, survivors, morale: Math.round(clamp(morale + 30, 10, 100)), strength: Math.round(strength(S.startUnits, S.mods)) };
   });
   return {
     winner: b.winner === 0 ? 'attacker' : 'defender', reason: b.reason, rounds: b.mlog.length, log: b.mlog.slice(-80), events: b.log.slice(-30).map((l) => `${Math.floor(l.t / 60)}:${String(Math.floor(l.t % 60)).padStart(2, '0')} ${l.text}`), duration: Math.round(b.t), terrain: b.field.terrain,
-    assault: b.siege, fort: b.field.castle ? { level: b.field.castle.level } : null, attacker: out[0], defender: out[1], recovered: {},
+    assault: b.siege, fort: b.field.castle ? { level: b.field.castle.level, wallRatio: Math.round(100 * b.field.hp.reduce((a, v) => a + v, 0) / Math.max(1, b.field.maxHp.reduce((a, v) => a + v, 0))) / 100 } : null, attacker: out[0], defender: out[1], recovered: {},
     generalSlain: b.sides[0].generalSlain ? 'attacker' : b.sides[1].generalSlain ? 'defender' : null, manual: true, wallDamage: Math.round(b.wallDamage),
+    surrendered: [b.sides[0].surrenderedUnits || {}, b.sides[1].surrenderedUnits || {}], weather: b.weather, campRaided: b.camps ? b.camps.map((c) => c.raided) : [false, false],
     wallTotal: Math.round(b.field.maxHp.reduce((a, v) => a + v, 0)),
   };
 }

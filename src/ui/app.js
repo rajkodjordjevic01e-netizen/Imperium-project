@@ -9,7 +9,7 @@ import { renderSide } from './side.js';
 import { SCREENS } from './screens/index.js';
 import { showMainMenu } from './menu.js';
 import { pendingDialog } from './decisions.js';
-import { battlePrompt } from './battleview.js';
+import { battlePrompt, prisonerPrompt } from './battleview.js';
 import { orderMove } from '../military/armies.js';
 import { TAX_LEVELS } from '../data/politics.js';
 import { flagEl } from './common.js';
@@ -43,6 +43,7 @@ export class App {
     requestAnimationFrame((t) => this.frame(t));
     if (state.day === 0 && state.playerId != null) this.openScreen('help');
     if (state.pendingBattle) setTimeout(() => this.showBattlePrompt(), 300);
+    else if (state.pendingPrisoners) setTimeout(() => this.showPrisoners(), 300);
   }
   stop() { this.running = false; }
   buildShell() {
@@ -217,6 +218,7 @@ export class App {
     }
     // 1.1: a battle involving the player -> pause and ask Auto-resolve or Manual
     if (s.pendingBattle && !this.dialogOpen) { this.setSpeed(0); this.showBattlePrompt(); return true; }
+    if (s.pendingPrisoners && !this.dialogOpen) { this.setSpeed(0); this.showPrisoners(); return true; }
     // pending decisions -> modal (auto-pause)
     if (s.pending.length && !this.dialogOpen && this.prefs.pauseOnEvents) { this.showPending(); return true; }
     // autosave
@@ -227,6 +229,11 @@ export class App {
     if (this.dialogOpen || !this.state.pendingBattle) return;
     this.dialogOpen = true;
     battlePrompt(this, () => { this.dialogOpen = false; this.map.dirty = true; this.refreshAll(); });
+  }
+  showPrisoners() {
+    if (this.dialogOpen || !this.state.pendingPrisoners) return;
+    this.dialogOpen = true;
+    prisonerPrompt(this, () => { this.dialogOpen = false; this.refreshAll(); });
   }
   showPending() {
     const s = this.state; const p = s.pending[0]; if (!p) return;

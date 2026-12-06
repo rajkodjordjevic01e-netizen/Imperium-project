@@ -14,6 +14,7 @@ import { charLevel } from '../dynasty/characters.js';
 
 import { recruitPool, isNobleUnit, nobles, STRATA } from '../economy/strata.js';
 import { paidGarrison } from './freegarrison.js';
+import { takePrisoners, resolvePrisoners, aiPrisonerChoice } from './prisoners.js';
 export const BARBARIAN = -1;
 export const MAX_REPORTS = 200;
 
@@ -366,6 +367,7 @@ export function battle(state, p, att, def, rng, opts = {}) {
     if (!state.pendingBattle) state.pendingBattle = { pid: p.id, att: att.map((a) => a.id), def: def.map((a) => a.id), kind: opts.fort ? 'siege' : 'field', defOwner: opts.defOwner ?? null, day: state.day };
     return null;
   }
+  for (const a of [...att, ...def]) if (a.bloodied) { a.morale = Math.min(130, (a.morale ?? 100) + 5); a.bloodied = false; } // executed prisoners last time
   const au = sumUnits(att), du = opts.garrison ? { ...sumUnits(def), ...addUnits(sumUnits(def), opts.garrison) } : sumUnits(def);
   const res = opts.result || resolveBattle(
     { units: au, mods: sideMods(state, aK), formation: att[0].formation, general: bestGeneral(state, att), morale: avgMorale(att) },
@@ -396,6 +398,18 @@ export function battle(state, p, att, def, rng, opts = {}) {
     c.xp.gen += winners.includes(g) ? 120 : 50;
     if (charLevel(c.xp.gen) > before) c.skills.martial = Math.min(25, c.skills.martial + 1);
     if (losers.includes(g) && rng.chance(c.post?.type === 'ruler' ? 0.02 : 0.05)) { killInBattle(state, c, p); g.general = null; }
+  }
+  // 1.1 prisoners of war (auto-resolve and manual alike)
+  const pr = takePrisoners(state, res, att, def, aK, dK, rng);
+  if (pr) {
+    pr.army = winners.find((a) => state.armies[a.id] && a.owner === pr.by)?.id ?? null;
+    if (res.generalCaptured != null) pr.general = res.generalCaptured;
+    pr.place = p.name; pr.day = state.day;
+    const W = state.kingdoms[pr.by];
+    if (W.isPlayer && state.manualBattles && !W.autoManage) {
+      if (state.pendingPrisoners) resolvePrisoners(state, state.pendingPrisoners, { soldiers: 'release', general: 'ransom' }, rng); // an older decision left open
+      state.pendingPrisoners = pr;
+    } else resolvePrisoners(state, pr, W.isPlayer ? { soldiers: 'release', general: 'ransom' } : aiPrisonerChoice(state, W, pr), rng);
   }
   const lossA = unitCount(res.attacker.losses), lossD = unitCount(res.defender.losses);
   addCasualtyExhaustion(state, aK, lossA); if (dK != null) addCasualtyExhaustion(state, dK, lossD);

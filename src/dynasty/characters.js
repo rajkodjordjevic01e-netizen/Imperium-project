@@ -68,7 +68,7 @@ export function courtOf(state, k) {
   return out;
 }
 export function availableForPost(state, k) {
-  return courtOf(state, k).filter((c) => isAdult(state, c) && !c.post);
+  return courtOf(state, k).filter((c) => isAdult(state, c) && !c.post && !c.captive); // 1.1: hostages can't serve
 }
 
 /** Annual death probability */

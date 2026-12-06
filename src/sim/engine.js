@@ -13,6 +13,7 @@ import { espionageTick } from '../intel/espionage.js';
 import { colonyTick, independentsMonthly } from '../territory/expansion.js';
 import { autoWorkMonthly } from '../economy/workforce.js';
 import { economyMonthly } from '../economy/monthly.js';
+import { prisonersMonthly } from '../military/prisoners.js';
 import { rebellionMonthly } from '../territory/rebellion.js';
 import { barbariansMonthly, barbarianArmiesTick } from '../territory/barbarians.js';
 import { lifecycleMonthly, processDeathQueue } from '../dynasty/lifecycle.js';
@@ -57,6 +58,7 @@ export function tick(state) {
     refillFreeGarrisons(state);
     for (const k of state.kingdoms) if (k.alive) autoWorkMonthly(state, k);
     economyMonthly(state, rng);
+    prisonersMonthly(state);
     lifecycleMonthly(state, rng);
     processDeathQueue(state, rng);
     rebellionMonthly(state, rng);

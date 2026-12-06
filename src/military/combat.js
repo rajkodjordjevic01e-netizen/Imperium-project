@@ -150,6 +150,9 @@ export function resolveBattle(a, d, ctx, rng) {
       let cur = 0; for (const zz of Object.values(S.z)) cur += zoneCount(zz);
       const lossFrac = 1 - cur / Math.max(1, S.start);
       S.morale -= (COMBAT.fatigue + rng.int(-2, 2) + lossFrac * 9) * 65 / S.unitMorale; // steadier troops lose morale slower
+      // 1.1 surrounded (mirrors the tactical rule): every flank the enemy has turned costs extra morale
+      const O = S === A ? D : A; let turned = 0; for (const f of ['left', 'centre', 'right']) if (!zoneCount(S.z[f]) && zoneCount(O.z[f])) turned++;
+      if (turned >= 2) S.morale -= turned >= 3 ? 6 : 2.5;
       if (S.general && zoneCount(S.z.guard)) S.morale += 1; // the general's presence steadies the line
       S.cur = cur; S.lossFrac = lossFrac; void alive;
     }

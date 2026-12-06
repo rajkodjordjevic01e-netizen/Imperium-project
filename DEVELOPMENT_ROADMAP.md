@@ -56,6 +56,12 @@ Late-game gunpowder warship, a fourth ship type.
 
 Also needs: a ship card, auto-resolve values, AI build rules (only rich kingdoms, a few at most), and a sprite in the naval view.
 
+### Real boarding and ship capture (approved 2026-12-06)
+
+- Embarked troops add to a ship's boarding strength, scaled by their melee stats.
+- A ship beaten by boarding is captured into the winner's fleet instead of sunk, with a damaged hull and low morale. Applies to all ship types, matching the Pirate Ship rule.
+- Naval auto-resolve mirrors this as a capture chance for ships lost while boarded.
+
 ## Patch 1.3 plan (approved by Rajko 2026-12-06; build after 1.2 ships)
 
 1. **Trade routes.** Each trade agreement creates a visible road on the map from one capital to the other (merchant sea lanes where the path crosses water), following the shortest safe path. Each route earns gold for both sides monthly, based on distance, both markets' size, and Roads or Harbors along the way. Armies moving along a trade road move 10% faster (stacking with the Roads building up to a cap; invaders benefit too). Enemies, barbarians and pirates can raid a route for loot; protect it with an escort army or fleet or forts along the path. War closes routes through enemy land, so blockades matter.

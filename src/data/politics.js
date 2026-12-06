@@ -14,8 +14,11 @@ export const GOVERNMENTS = {
   imperial_administration: { name: 'Imperial Administration', mods: { adminCap: 6, tax: 0.05, buildCost: -0.05, overextension: -0.15, stability: -3 }, succession: 'primogeniture', req: { techs: { centralization: 6, bureaucracy: 3 } }, desc: 'A professional civil service governs a large empire efficiently.' },
   merchant_republic: { name: 'Merchant Republic', mods: { trade: 0.3, marketFee: -0.02, tax: 0.05, recruitCost: 0.15, adminCap: -1 }, succession: 'election', req: { techs: { trade: 3 }, buildings: { market: 5 } }, desc: 'Guild councils elect a doge. Rich trade, expensive armies, no succession crises.' },
   theocracy: { name: 'Theocracy', mods: { templePower: 0.5, stability: 8, civilResearch: -0.1, relationsSameFaith: 15 }, succession: 'election', req: { buildings: { temple: 4 } }, desc: 'The clergy rules. Very stable and devout, slower civil research.' },
-  tribal_confederation: { name: 'Tribal Confederation', mods: { cavAtt: 0.1, trainTime: -0.15, tax: -0.15, adminCap: -1, morale: 5 }, succession: 'seniority', req: null, desc: 'Clans unite behind a warlord. Fierce cavalry, weak administration.' },
+  tribal_confederation: { name: 'Tribal Confederation', mods: { cavAtt: 0.1, trainTime: -0.15, tax: -0.15, adminCap: -1, morale: 5 }, succession: 'seniority', req: null, tribesOnly: true, desc: 'Clans unite behind a warlord. Fierce cavalry, weak administration.' },
+  commonwealth: { name: 'Commonwealth', mods: { civilResearch: 0.2, tax: 0.1, food: 0.05, wood: 0.05, stone: 0.05, iron: 0.05, stability: 5, adminCap: 4, popGrowth: 0.1, upkeep: 0.1 }, succession: 'election', electionYears: 10, endgame: true, req: { techs: { gunpowder: 1, centralization: 8, civil_law: 5 }, buildings: { university: 10 } }, desc: 'A Renaissance commonwealth of citizens and estates. Elected leaders every ten years, strong economy and research, but professional soldiers cost more and the nobility resents lost privileges.' },
 };
+/** Governments a player may pick at campaign start (requirements waived). */
+export const STARTING_GOVS = ['feudal_monarchy', 'absolute_monarchy', 'imperial_administration', 'theocracy'];
 export const GOV_CHANGE = { cost: { gold: 1500 }, stabilityHit: 25, cooldownDays: 3600 };
 
 export const RELIGIONS = {

@@ -2,7 +2,7 @@
 import { Rng } from '../core/rng.js';
 import { generateGeography, GEN_VERSION } from '../world/generator.js';
 import { kingdomName, placeName, CULTURE_IDS, barbarianName } from '../world/names.js';
-import { PERSONALITY_IDS, SPECIAL_IDS, RELIGION_IDS, DIFFICULTY } from '../data/politics.js';
+import { PERSONALITY_IDS, SPECIAL_IDS, RELIGION_IDS, DIFFICULTY, STARTING_GOVS } from '../data/politics.js';
 import { createRoyalFamily } from '../dynasty/characters.js';
 import { computeMods } from '../core/modifiers.js';
 import { rel } from '../diplomacy/relations.js';
@@ -86,7 +86,7 @@ export function createGame(userSettings = {}) {
     const personality = rng.pick(PERSONALITY_IDS);
     const k = {
       id: i, name: i === 0 && settings.playerName ? settings.playerName : nm.name, short: nm.short, isPlayer: i === 0 && !settings.observer,
-      alive: true, capital: cap.id, culture, religion: i === 0 && RELIGION_IDS.includes(settings.playerReligion) ? settings.playerReligion : cap.religion, government: culture === 'steppe' ? 'tribal_confederation' : 'feudal_monarchy', govChanged: -99999,
+      alive: true, capital: cap.id, culture, religion: i === 0 && RELIGION_IDS.includes(settings.playerReligion) ? settings.playerReligion : cap.religion, government: i === 0 && STARTING_GOVS.includes(settings.playerGov) ? settings.playerGov : culture === 'steppe' ? 'tribal_confederation' : 'feudal_monarchy', govChanged: -99999,
       personality, aiStrategy: null, color: `hsl(${Math.round((i * hueStep) % 360)}, ${55 + (i % 3) * 10}%, ${42 + (i % 4) * 6}%)`,
       res: { food: 1500, wood: 1200, stone: 900, iron: 500, gold: 1500 }, techs: {}, research: { civil: null, military: null }, researchQueue: [],
       taxLevel: 2, provinces: [], stability: 60, legitimacy: 70, warExhaustion: 0, prestige: 0, honor: 0, spies: 2, spyMissions: [],

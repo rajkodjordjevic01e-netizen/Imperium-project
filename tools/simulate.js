@@ -7,6 +7,7 @@ import { tick } from '../src/sim/engine.js';
 import { serialize, deserialize } from '../src/persistence/save.js';
 import { hashString } from '../src/core/rng.js';
 import { unitCount } from '../src/military/combat.js';
+import { armyCaps } from '../src/military/armies.js';
 import { RESOURCES, DAYS_PER_YEAR } from '../src/core/util.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -20,6 +21,7 @@ if (mode === 'auto') state.kingdoms[0].autoManage = true;
 const genMs = performance.now() - t0;
 
 const violations = [];
+let capOver = 0;
 const bad = (msg) => { if (violations.length < 50) violations.push(`day ${state.day}: ${msg}`); };
 function checkInvariants(s) {
   for (const k of s.kingdoms) {
@@ -35,12 +37,14 @@ function checkInvariants(s) {
     if (!(p.pop >= 0) || !Number.isFinite(p.pop)) bad(`province ${p.name} pop ${p.pop}`);
     if (p.owner !== null && !s.kingdoms[p.owner]?.provinces.includes(p.id)) bad(`province ${p.name} owner ${p.owner} does not list it`);
     for (const t in p.garrison) if (p.garrison[t] < 0) bad(`province ${p.name} negative garrison ${t}`);
+    if (p.nobles != null && (!(p.nobles >= 0) || p.nobles > p.pop + 1)) bad(`province ${p.name} nobles ${p.nobles} pop ${p.pop}`);
   }
   for (const id in s.armies) {
     const a = s.armies[id];
     if (!s.provinces[a.loc]) bad(`army ${id} at invalid location`);
     for (const t in a.units) if (!(a.units[t] >= 0)) bad(`army ${id} bad unit count ${t}=${a.units[t]}`);
     if (a.owner >= 0 && !s.kingdoms[a.owner]?.alive) bad(`army ${id} owned by fallen realm`);
+    if (a.owner >= 0 && s.kingdoms[a.owner]?.alive) { const cap = armyCaps(s, s.kingdoms[a.owner]); if (unitCount(a.units) > cap.size + 1) capOver++; }
   }
   for (const w of s.wars) if (w.active) for (const kid of [...w.att, ...w.def]) if (!s.kingdoms[kid]?.alive) bad(`war ${w.name} has fallen participant`);
 }
@@ -61,7 +65,13 @@ for (let d = 1; d <= years * DAYS_PER_YEAR; d++) {
       prices: Object.fromEntries(Object.entries(state.market.goods).map(([g, x]) => [g, Math.round(x.price * 100) / 100])),
       armies: Object.keys(state.armies).length, avgArmy: Math.round(Object.values(state.armies).reduce((s2, a2) => s2 + unitCount(a2.units), 0) / Math.max(1, Object.keys(state.armies).length)),
       gov: alive.reduce((m, k) => { m[k.government] = (m[k.government] || 0) + 1; return m; }, {}), chars: Object.values(state.chars).filter((c) => c.alive).length,
-      historyLen: state.history.length, msPerDay: Math.round(tickMs / state.day * 100) / 100 };
+      historyLen: state.history.length,
+      totalPop: Math.round(state.provinces.reduce((t, p) => t + (p.owner != null ? p.pop : 0), 0)),
+      nobleShare: Math.round(1000 * state.provinces.reduce((t, p) => t + (p.owner != null ? (p.nobles || 0) : 0), 0) / Math.max(1, state.provinces.reduce((t, p) => t + (p.owner != null ? p.pop : 0), 0))) / 10,
+      medianHappy: Math.round(median(state.provinces.filter((p) => p.owner != null).map((p) => p.happiness))),
+      medianLegit: Math.round(median(alive.map((k) => k.legitimacy))),
+      gunpowder: alive.filter((k) => (k.techs?.gunpowder || 0) > 0).length,
+      armiesOverCap: capOver, msPerDay: Math.round(tickMs / state.day * 100) / 100 };
     yearly.push(row);
     console.log(`year ${row.year}: alive ${row.alive}, wars ${row.activeWars} active/${row.totalWars} total, alliances ${row.alliances}, vassals ${row.vassals}, federations ${row.federations}, coalitions ${row.coalitions}, rebellions ${row.rebellions}, battles ${row.battles}, max provinces ${row.maxProv}, median gold ${row.medianGold}, in debt ${row.debt}, prices ${JSON.stringify(row.prices)}, ${row.msPerDay} ms/day`);
   }
@@ -77,7 +87,7 @@ const alive = state.kingdoms.filter((k) => k.alive);
 const counts = (type) => state.history.filter((e) => e.type === type).length;
 const summary = {
   seed, years, numAI, size, mode, difficulty, generationMs: Math.round(genMs), avgMsPerDay: Math.round(tickMs / (years * DAYS_PER_YEAR) * 100) / 100, maxMsPerDay: Math.round(maxTick),
-  saveSizeKB: Math.round(text.length / 1024), saveLoadDeterministic: determinism, invariantViolations: violations.length, violations,
+  saveSizeKB: Math.round(text.length / 1024), saveLoadDeterministic: determinism, armyCapOverChecks: capOver, invariantViolations: violations.length, violations,
   realmsStart: state.settings.numAI + 1, realmsCreated: state.kingdoms.length, realmsAlive: alive.length,
   events: { wars: state.wars.length, peaces: counts('peace'), battles: counts('battle'), rebellions: counts('rebellion'), successions: counts('succession'), deaths: counts('death'), marriages: counts('marriage'), treaties: counts('treaty'), federations: counts('federation'), coalitions: counts('coalition'), conquests: counts('conquest'), annexations: counts('annexation'), colonies: counts('colony'), governments: counts('government'), victories: counts('victory'), fallen: counts('fall') + counts('eliminated') },
   historyTypes: state.history.reduce((m, e) => { m[e.type] = (m[e.type] || 0) + 1; return m; }, {}),

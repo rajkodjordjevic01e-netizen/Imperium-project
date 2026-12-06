@@ -16,7 +16,7 @@ import { lvl, isCapital, overextension, garrisonSize, ECON, distance } from '../
 import { canBuild, queueBuilding } from '../economy/construction.js';
 import { canResearch, startResearch } from '../economy/research.js';
 import { trade, priceFor, transportCap } from '../economy/market.js';
-import { canRecruit, recruit, armiesOf, mergeArmies, orderMove, findPath, createArmy, assignGeneral, toGarrison, trainingCapacity, estimateDays, armiesAt, hostile } from '../military/armies.js';
+import { canRecruit, recruit, armiesOf, mergeArmies, orderMove, findPath, pathHops, createArmy, assignGeneral, toGarrison, trainingCapacity, estimateDays, armiesAt, hostile } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
 import { fortressStats, TRAIN_BUILDING } from '../data/units.js';
 import { warsOf, isAtWar, declareWar, canDeclareWar, computeWarScore, sideOf, makePeace, evaluatePeace, enemiesOf, leaveWar, peaceCost } from '../diplomacy/wars.js';
@@ -129,7 +129,8 @@ function economic(state, k, ctx, dp, rng) {
   // government reform
   if (state.day - k.govChanged > GOV_CHANGE.cooldownDays && k.stability > 55 && rng.chance(0.2)) {
     const pref = { merchant: 'merchant_republic', diplomat: 'imperial_administration', conqueror: 'absolute_monarchy', defender: 'feudal_monarchy', manipulator: 'absolute_monarchy', expansionist: 'imperial_administration' }[k.personality];
-    for (const g of [pref, 'imperial_administration', 'absolute_monarchy']) {
+    const cw = (k.personality === 'merchant' || k.personality === 'diplomat') && k.stability > 70 && k.res.gold > 20000 ? ['commonwealth'] : [];
+    for (const g of [...cw, pref, 'imperial_administration', 'absolute_monarchy']) {
       if (!g || g === k.government) continue;
       if (govRequirementsMet(state, k, g) && k.res.gold > GOV_CHANGE.cost.gold * 2) { changeGovernment(state, k, g); activity(state, k.id, `Reformed the government into a ${GOVERNMENTS[g].name}.`, GOVERNMENTS[g].desc); break; }
     }
@@ -138,6 +139,7 @@ function economic(state, k, ctx, dp, rng) {
   if (ctx.mode !== 'war' && ctx.mode !== 'recover') expansionAI(state, k, ctx, dp, rng);
 }
 export function govRequirementsMet(state, k, g) {
+  if (GOVERNMENTS[g].tribesOnly && k.culture !== 'steppe') return false;
   const req = GOVERNMENTS[g].req; if (!req) return true;
   for (const t in req.techs || {}) if ((k.techs[t] || 0) < req.techs[t]) return false;
   for (const b in req.buildings || {}) if (lvl(state.provinces[k.capital], b) < req.buildings[b]) return false;
@@ -366,7 +368,8 @@ function campaign(state, k, ctx, dp, rng) {
   for (const e of threats) {
     const es = strength(e.units, state.kingdoms[e.owner]?.mods || {});
     const cands = arms.filter((a) => !assigned.has(a.id) && strength(a.units, k.mods) > es * (1.1 - 0.2 * P.riskTolerance) && unitCount(a.units) > 200);
-    cands.sort((a, b) => (findPath(state, k.id, a.loc, e.loc)?.length ?? 99) - (findPath(state, k.id, b.loc, e.loc)?.length ?? 99));
+    const hl = (a) => { const h = pathHops(state, k.id, a.loc)[e.loc]; return h < 0 ? 99 : h; };
+    cands.sort((a, b) => hl(a) - hl(b));
     const a = cands[0]; if (!a) continue;
     assigned.add(a.id); if (a.task?.target !== e.loc) { const r = orderMove(state, a, e.loc, { type: 'defend', target: e.loc }); if (r.ok && rng.chance(0.3)) activity(state, k.id, `${a.name} marches to relieve ${state.provinces[e.loc].name}.`, 'Enemy army in our territory.'); }
   }
@@ -377,11 +380,13 @@ function campaign(state, k, ctx, dp, rng) {
     if (a.task?.type === 'attack' && a.path.length) continue;
     const myStr = strength(a.units, k.mods, { siege: true });
     let best = null;
+    const hops = pathHops(state, k.id, a.loc);
+    const myAllies = alliesOf(state, k.id);
     for (const eid of enemies) {
       const E = state.kingdoms[eid]; if (!E?.alive) continue;
       for (const pid of E.provinces) {
-        const p = state.provinces[pid]; if (p.controller === k.id || alliesOf(state, k.id).includes(p.controller)) continue;
-        const path = findPath(state, k.id, a.loc, pid); if (!path) continue;
+        const p = state.provinces[pid]; if (p.controller === k.id || myAllies.includes(p.controller)) continue;
+        const plen = hops[pid]; if (plen < 0) continue; const path = { length: plen };
         const fl = lvl(p, 'fortress');
         const defStr = strength(p.garrison, E.mods) * (1 + 0.12 * fl) * 1.5 + armiesAt(state, pid).filter((x) => x.owner === eid).reduce((s, x) => s + strength(x.units, E.mods), 0);
         if (defStr > myStr * (0.6 + 0.25 * P.riskTolerance)) continue;
@@ -393,7 +398,7 @@ function campaign(state, k, ctx, dp, rng) {
     if (best) { const r = orderMove(state, a, best.pid, { type: 'attack', target: best.pid }); a.stance = 'attack'; if (r.ok && rng.chance(0.35)) activity(state, k.id, `${a.name} marches on ${state.provinces[best.pid].name}.`, 'Seizing enemy land.'); }
     else if (P.aggression > 1 && rng.chance(0.3)) {
       // raid instead: pillage a reachable weakly defended enemy province
-      const tgt = enemies.flatMap((e) => state.kingdoms[e].provinces).map((pid) => state.provinces[pid]).find((p) => state.day - p.lastPillage > 60 && findPath(state, k.id, a.loc, p.id));
+      const tgt = enemies.flatMap((e) => state.kingdoms[e].provinces).map((pid) => state.provinces[pid]).find((p) => state.day - p.lastPillage > 60 && pathHops(state, k.id, a.loc)[p.id] > 0);
       if (tgt) orderMove(state, a, tgt.id, { type: 'pillage', target: tgt.id });
     }
   }

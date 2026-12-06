@@ -43,11 +43,25 @@ export function breakTreaty(state, t, breaker, reason = '') {
   const bk = state.kingdoms[breaker]; bk.honor = Math.max(-500, bk.honor - (severe ? 60 : 20)); bk.legitimacy = Math.max(0, bk.legitimacy - (severe ? 8 : 2));
   chronicle(state, 'treaty_broken', `${bk.name} broke its ${TREATY_TYPES[t.type].name.toLowerCase()} with ${state.kingdoms[victim].name}${reason ? ' ' + reason : ''}.`, [breaker, victim], severe ? 3 : 2);
 }
+// Allies are looked up thousands of times a day by pathfinding and the AI; cache them until treaties,
+// federations, or the day change (performance pass, 1.1).
+const allyCache = new WeakMap();
+function allySig(state) {
+  let f = state.federations.length; for (const x of state.federations) f = f * 31 + x.members.length;
+  return `${state.day}|${state.treaties.length}|${f}`;
+}
 export function alliesOf(state, kid) {
+  let c = allyCache.get(state);
+  const sig = allySig(state);
+  if (!c || c.sig !== sig || c.treaties !== state.treaties) { c = { sig, treaties: state.treaties, map: new Map() }; allyCache.set(state, c); }
+  let r = c.map.get(kid);
+  if (r) return r;
   const s = new Set();
   for (const t of state.treaties) if (t.type === 'alliance' && (t.a === kid || t.b === kid)) s.add(t.a === kid ? t.b : t.a);
   for (const f of state.federations) if (f.members.includes(kid)) for (const m of f.members) if (m !== kid) s.add(m);
-  return [...s].filter((x) => state.kingdoms[x]?.alive);
+  r = [...s].filter((x) => state.kingdoms[x]?.alive);
+  c.map.set(kid, r);
+  return r;
 }
 export function defendersOf(state, kid) {
   // who is obliged to defend kid: allies, defensive pacts, guarantors, overlord, federation, coalition partners (vs target)

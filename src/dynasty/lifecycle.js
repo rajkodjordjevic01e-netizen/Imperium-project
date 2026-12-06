@@ -2,6 +2,7 @@
 // regencies, disputed successions and dynastic inheritance.
 import { age, isAdult, createChar, createNoble, marry, deathChance, findHeir, courtOf, charLevel } from './characters.js';
 import { ADULT_AGE } from '../data/characters.js';
+import { GOVERNMENTS } from '../data/politics.js';
 import { DAYS_PER_YEAR, clamp } from '../core/util.js';
 import { chronicle, activity } from '../events/history.js';
 import { transferProvince } from '../diplomacy/wars.js';
@@ -11,6 +12,17 @@ import { spawnRebellion } from '../territory/rebellion.js';
 import { hasTreaty, addTreaty } from '../diplomacy/treaties.js';
 
 export function lifecycleMonthly(state, rng) {
+  // elected governments with fixed terms (Commonwealth): a new leader every N years
+  for (const K of state.kingdoms) {
+    const yrs = K.alive && GOVERNMENTS[K.government]?.electionYears;
+    if (!yrs || state.day - (K.lastSuccession ?? 0) < yrs * DAYS_PER_YEAR) continue;
+    const old = state.chars[K.rulerId];
+    const { heir } = findHeir(state, K, K.rulerId);
+    if (!heir) { K.lastSuccession = state.day; continue; }
+    if (old) old.post = null;
+    setRuler(state, K, heir, 'elected'); K.regent = null;
+    chronicle(state, 'succession', `${K.name} held its election. ${heir.name} replaces ${old ? old.name : 'the old leader'} at the head of the Commonwealth.`, [K.id], 2);
+  }
   const chars = Object.values(state.chars);
   for (const c of chars) {
     if (!c.alive) continue;
@@ -31,7 +43,7 @@ export function lifecycleMonthly(state, rng) {
     // loyalty drift toward a target set by traits, posts and the ruler
     const ruler = state.chars[K.rulerId];
     if (c.id !== K.rulerId) {
-      let target = 55 + (c.post ? 10 : 0) + (ruler?.traits.includes('charismatic') ? 8 : 0) - (ruler?.traits.includes('cruel') ? 6 : 0) + (K.legitimacy - 60) * 0.3 + (c.dynasty === K.dynasty ? 15 : 0);
+      let target = 55 + (c.post ? 10 : 0) + (ruler?.traits.includes('charismatic') ? 8 : 0) - (ruler?.traits.includes('cruel') ? 6 : 0) + (K.legitimacy - 60) * 0.3 + (c.dynasty === K.dynasty ? 15 : 0) - (K.government === 'commonwealth' && c.noble ? 8 : 0);
       for (const t of c.traits) if (t === 'loyal') target += 25; else if (t === 'ambitious') target -= 15; else if (t === 'greedy') target -= 8;
       c.loyalty = clamp(c.loyalty + (target - c.loyalty) * 0.05, 0, 100);
     }

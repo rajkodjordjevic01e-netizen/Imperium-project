@@ -119,7 +119,7 @@ export function splitArmy(state, a, units, name) {
   return { ok: true, army: b };
 }
 export function disband(state, a, toPop = true) {
-  if (toPop) { const p = state.provinces[a.loc]; if (p.owner === a.owner) for (const t in a.units) { const back = a.units[t] * UNITS[t].pop * 0.9; p.pop += back; if (isNobleUnit(t)) p.nobles = nobles(p) + back; } }
+  if (toPop) { const p = state.provinces[a.loc]; if (p.owner === a.owner) for (const t in a.units) { const back = a.units[t] * UNITS[t].pop; p.pop += back; if (isNobleUnit(t)) p.nobles = nobles(p) + back; } }
   releaseGeneral(state, a);
   delete state.armies[a.id];
 }
@@ -175,6 +175,31 @@ export function canEnter(state, kid, p) {
   if (overlordOf(state, kid) === p.owner || overlordOf(state, p.owner) === kid) return true;
   return false;
 }
+/** Single-source search: returns Int32Array of path lengths (in provinces) from `from` to every reachable province, -1 if unreachable.
+ *  Same costs and access rules as findPath, so hops[to] === findPath(...).length. Cached per (kingdom, origin, day). */
+const hopCache = new WeakMap();
+export function pathHops(state, kid, from) {
+  let c = hopCache.get(state); if (!c || c.day !== state.day) { c = { day: state.day, m: new Map() }; hopCache.set(state, c); }
+  const key = kid * 100000 + from; const hit = c.m.get(key); if (hit) return hit;
+  const P = state.provinces, N = P.length;
+  const dist = new Float64Array(N).fill(Infinity), hops = new Int32Array(N).fill(-1), done = new Uint8Array(N);
+  dist[from] = 0; hops[from] = 0;
+  const acc = new Map();
+  const enter = (q) => { if (q.owner === null || q.owner === kid || q.controller === kid || kid === BARBARIAN) return true; let v = acc.get(q.owner); if (v === undefined) { v = canEnter(state, kid, q); acc.set(q.owner, v); } return v; };
+  const heap = [[0, from]];
+  const push = (d, i) => { heap.push([d, i]); let k = heap.length - 1; while (k > 0) { const pp = (k - 1) >> 1; if (heap[pp][0] <= heap[k][0]) break; [heap[pp], heap[k]] = [heap[k], heap[pp]]; k = pp; } };
+  const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let k = 0; for (;;) { const a = 2 * k + 1, b = a + 1; let m = k; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return t; };
+  while (heap.length) {
+    const [d, i] = pop(); if (done[i]) continue; done[i] = 1;
+    for (const n of P[i].neighbors) {
+      const q = P[n.id]; if (!enter(q)) continue;
+      const cost = n.cost * (1 - Math.min(0.5, lvl(q, 'roads') * 0.08));
+      if (d + cost < dist[n.id]) { dist[n.id] = d + cost; hops[n.id] = hops[i] + 1; push(d + cost, n.id); }
+    }
+  }
+  c.m.set(key, hops);
+  return hops;
+}
 export function findPath(state, kid, from, to, opts = {}) {
   if (from === to) return [];
   const P = state.provinces, N = P.length;
@@ -184,12 +209,15 @@ export function findPath(state, kid, from, to, opts = {}) {
   const heap = [[0, from]];
   const push = (d, i) => { heap.push([d, i]); let k = heap.length - 1; while (k > 0) { const pp = (k - 1) >> 1; if (heap[pp][0] <= heap[k][0]) break; [heap[pp], heap[k]] = [heap[k], heap[pp]]; k = pp; } };
   const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let k = 0; for (;;) { const a = 2 * k + 1, b = a + 1; let m = k; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return t; };
+  // access depends only on (owner, controller); memoise per owner for this search
+  const acc = new Map();
+  const enter = (q) => { if (q.owner === null || q.owner === kid || q.controller === kid || kid === BARBARIAN) return true; let v = acc.get(q.owner); if (v === undefined) { v = canEnter(state, kid, q); acc.set(q.owner, v); } return v; };
   while (heap.length) {
     const [d, i] = pop(); if (done[i]) continue; done[i] = 1; if (i === to) break;
     for (const n of P[i].neighbors) {
       const q = P[n.id];
-      if (n.id !== to && !canEnter(state, kid, q)) continue;
-      if (n.id === to && !opts.ignoreAccess && !canEnter(state, kid, q)) continue;
+      if (n.id !== to && !enter(q)) continue;
+      if (n.id === to && !opts.ignoreAccess && !enter(q)) continue;
       const cost = n.cost * (1 - Math.min(0.5, lvl(q, 'roads') * 0.08)) + (opts.avoid && opts.avoid(q) ? 50 : 0);
       if (d + cost < dist[n.id]) { dist[n.id] = d + cost; prev[n.id] = i; push(d + cost, n.id); }
     }

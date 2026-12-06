@@ -254,7 +254,7 @@ export function stabilityBreakdown(state, k) {
   add('Debt', k.res.gold < 0 ? -15 : 0);
   add('Famine', k.foodShortageDays > 0 ? -Math.min(20, k.foodShortageDays / 3) : 0);
   add('Regency', k.regent ? -8 : 0);
-  add('Recent reform', state.day - k.govChanged < 360 ? -15 : 0);
+  add('Recent reform', state.day - k.govChanged < 360 ? -15 : k.government === 'commonwealth' && state.day - k.govChanged < 720 ? -8 : 0);
   return out;
 }
 export function stabilityTick(state, k) {

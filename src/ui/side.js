@@ -2,6 +2,7 @@
 import { h, confirmDialog, promptDialog } from './dom.js';
 import { icon, portrait, UNIT_GLYPH } from './icons.js';
 import { unitThumb } from './unitcard.js';
+import { freeGarrisonOf } from '../military/freegarrison.js';
 import { nobles, peasants, recruitPool, isNobleUnit, courtLevels } from '../economy/strata.js';
 import { kchip, costList, bar, tabs, kv, unitsLine, withRng, nice } from './common.js';
 import { fmtNum, fmtDate } from '../core/util.js';
@@ -176,6 +177,8 @@ function recruitTab(app, p) {
 function garrisonTab(app, p) {
   const s = app.state, me = app.me; const el = h('div');
   const fs = fortressStats(lvl(p, 'fortress'), me.techs.fortification || 0);
+  const free = freeGarrisonOf(me, p);
+  if (Object.keys(free).length) el.append(h('div', { class: 'small good', tip: 'Each level of Barracks, Archery Range, Stables and Siege Workshop keeps 150 men of its best unit here for free. Lost free troops refill by 10% a month. Other garrison troops cost upkeep.' }, 'Free from buildings: ', unitsLine(free)));
   el.append(kv('Fortress level', lvl(p, 'fortress'), 'Wall integrity', `${fmtNum(p.wallHp)} / ${fmtNum(fs.wallHp)}`, 'Towers', fs.towers, 'Defence bonus', `×${fs.defBonus.toFixed(2)}`, 'Garrison', `${fmtNum(garrisonSize(p))} / ${fmtNum(fs.garrisonCap)}`));
   el.append(h('div', { class: 'sep' }));
   const sel = {};

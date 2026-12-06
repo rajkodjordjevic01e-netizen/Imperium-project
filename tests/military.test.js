@@ -109,3 +109,30 @@ test('population strata: noble units come only from the nobility, nobles pay dou
   assert.equal(Math.round(p.pop - p.nobles), Math.round(pe0), 'peasants untouched');
   const m = strataTaxMult(p); assert.ok(Math.abs(m - (1 + p.nobles / p.pop)) < 1e-9, 'a noble pays twice a peasant');
 });
+
+test('army caps: 5,000 men base (+Palace), 2 armies base (+War Academy); overflow recruits join the garrison', async () => {
+  const { armyCaps, createArmy, mergeArmies, splitArmy, armiesOf } = await import('../src/military/armies.js');
+  const s = smallGame(); const k = player(s); const p = capital(s, k);
+  p.buildings.palace = 0; p.buildings.academy = 0;
+  assert.deepEqual(armyCaps(s, k), { size: 5000, count: 2 });
+  p.buildings.palace = 3; p.buildings.academy = 6;
+  assert.deepEqual(armyCaps(s, k), { size: 8000, count: 4 });
+  p.buildings.palace = 0; p.buildings.academy = 0;
+  for (const a of armiesOf(s, k.id)) delete s.armies[a.id];
+  const a = createArmy(s, k, p.id, { spearman: 4000 }), b = createArmy(s, k, p.id, { spearman: 2000 });
+  assert.match(mergeArmies(s, a, b).reason, /at most 5000/);
+  assert.match(splitArmy(s, a, { spearman: 100 }).reason, /at most 2 armies/);
+});
+
+test('training buildings give a free 150-man garrison per level that costs no upkeep', async () => {
+  const { freeGarrisonOf, paidGarrison, refillFreeGarrisons } = await import('../src/military/freegarrison.js');
+  const s = smallGame(); const k = player(s); const p = capital(s, k);
+  p.buildings.barracks = 2; p.buildings.archery_range = 1; p.garrison = {};
+  const free = freeGarrisonOf(k, p);
+  assert.equal(Object.values(free).reduce((a, b) => a + b, 0), 450);
+  refillFreeGarrisons(s, true);
+  for (const t in free) assert.ok(p.garrison[t] >= free[t]);
+  assert.deepEqual(paidGarrison(k, p), {}, 'building garrison is unpaid');
+  const t0 = Object.keys(free)[0]; p.garrison[t0] += 100;
+  assert.equal(paidGarrison(k, p)[t0], 100, 'extra garrison is paid');
+});

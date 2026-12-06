@@ -4,6 +4,7 @@ import { TERRAIN, RIVER_MODS, COAST_MODS } from '../data/terrain.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { UNITS } from '../data/units.js';
 import { TAX_LEVELS, GOVERNMENTS } from '../data/politics.js';
+import { paidGarrison } from '../military/freegarrison.js';
 import { strataTaxMult, nobleTick, nobles, peasants } from './strata.js';
 import { TRAITS } from '../data/characters.js';
 import { computeMods } from '../core/modifiers.js';
@@ -108,7 +109,7 @@ export function recomputeKingdom(state, k) {
     s.pop += p.pop; s.employed += e.employed; s.unemployed += e.unemployed; s.labor += e.labor; s.tax += e.tax; s.foodUse += e.consumption.food;
     for (const r in e.prod) s.prod[r] += e.prod[r];
     s.happiness += p.happiness * p.pop;
-    const gu = unitUpkeep(state, k, p.garrison, ECON.garrisonUpkeepMult); s.armyUpkeep.gold += gu.gold; s.armyUpkeep.food += gu.food;
+    const gu = unitUpkeep(state, k, paidGarrison(k, p), ECON.garrisonUpkeepMult); // building-provided garrison is free (1.1) s.armyUpkeep.gold += gu.gold; s.armyUpkeep.food += gu.food;
     for (const t in p.garrison) s.garrison += p.garrison[t] || 0;
   }
   for (const id in state.armies) {

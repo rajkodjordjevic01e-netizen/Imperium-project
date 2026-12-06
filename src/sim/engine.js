@@ -22,6 +22,7 @@ import { BUILDINGS } from '../data/buildings.js';
 import { TECHS } from '../data/techs.js';
 import { unitCount } from '../military/combat.js';
 import { DAYS_PER_YEAR } from '../core/util.js';
+import { refillFreeGarrisons } from '../military/freegarrison.js';
 
 export const PROFILE = { enabled: false, t: {} };
 function prof(name, fn) { if (!PROFILE.enabled) return fn(); const t0 = performance.now(); const r = fn(); PROFILE.t[name] = (PROFILE.t[name] || 0) + performance.now() - t0; return r; }
@@ -50,6 +51,7 @@ export function tick(state) {
   prof('market', () => marketTick(state));
   prof('ai', () => { for (const k of state.kingdoms) if (k.alive) aiTick(state, k, rng); });
   if (monthly) prof('monthly', () => {
+    refillFreeGarrisons(state);
     lifecycleMonthly(state, rng);
     processDeathQueue(state, rng);
     rebellionMonthly(state, rng);

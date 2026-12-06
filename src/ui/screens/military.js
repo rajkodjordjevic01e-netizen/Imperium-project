@@ -5,7 +5,7 @@ import { portrait, UNIT_GLYPH } from '../icons.js';
 import { kchip, section, bar, unitsLine, kv, nice } from '../common.js';
 import { fmtNum, fmtDate } from '../../core/util.js';
 import { UNITS, UNIT_IDS, FORMATIONS } from '../../data/units.js';
-import { armiesOf, estimateDays, armySpeed, BARBARIAN } from '../../military/armies.js';
+import { armiesOf, estimateDays, armySpeed, BARBARIAN, armyCaps } from '../../military/armies.js';
 import { strength, unitCount } from '../../military/combat.js';
 import { garrisonSize, lvl } from '../../economy/economy.js';
 import { warsOf } from '../../diplomacy/wars.js';
@@ -24,7 +24,9 @@ export const military = {
         h('td', null, a.name), h('td', null, s.provinces[a.loc].name), h('td', null, fmtNum(unitCount(a.units))), h('td', null, fmtNum(strength(a.units, k.mods))),
         h('td', { class: a.morale < 40 ? 'bad' : '' }, Math.round(a.morale)), h('td', { class: a.supply < 0.4 ? 'bad' : '' }, Math.round(a.supply * 100) + '%'), h('td', null, g ? g.name : h('span', { class: 'muted' }, '—')), h('td', { class: 'small' }, status)));
     }
-    root.append(section(`Field armies (${armies.length})`, armies.length ? tbl : h('div', { class: 'muted' }, 'You have no field armies. Recruit troops in a province (Recruit tab) or form an army from a garrison.'),
+    const cap = armyCaps(s, k);
+    root.append(section(`Field armies (${armies.length} of ${cap.count}, up to ${fmtNum(cap.size)} men each)`, armies.length ? tbl : h('div', { class: 'muted' }, 'You have no field armies. Recruit troops in a province (Recruit tab) or form an army from a garrison.'),
+      h('div', { class: 'small muted' }, 'Each Palace level adds 1,000 men per army; every 3 War Academy levels add one more army. Recruits with no room in an army join the garrison.'),
       h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Select an army on the map, then right-click a province to march. Marching into enemy land with an aggressive stance besieges fortresses and occupies provinces. Armies outside friendly land pay 50% more upkeep and need supply.')));
     const gt = h('table', { class: 'tbl' }, h('tr', null, ['Province', 'Fortress', 'Garrison', 'Troops', 'Training'].map((t) => h('th', null, t))));
     for (const pid of k.provinces) {

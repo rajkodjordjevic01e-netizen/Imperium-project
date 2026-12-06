@@ -10,6 +10,7 @@ import { chronicle } from '../events/history.js';
 import { initMarket } from '../economy/market.js';
 import { recomputeKingdom } from '../economy/economy.js';
 import { TERRAIN } from '../data/terrain.js';
+import { refillFreeGarrisons } from '../military/freegarrison.js';
 import { generateFlag, sanitizeFlag, flagKey } from '../data/flags.js';
 
 export const SAVE_VERSION = 2;
@@ -169,6 +170,7 @@ export function createGame(userSettings = {}) {
   }
   for (const k of state.kingdoms) k.knownKingdoms = Object.fromEntries(neighborsOf(state, k).map((n) => [n, true]));
   state.market = initMarket(state);
+  refillFreeGarrisons(state, true);
   for (const k of state.kingdoms) recomputeKingdom(state, k);
   state.rngState = new Rng('sim:' + seed).s;
   chronicle(state, 'start', `The age begins. ${state.kingdoms.length} realms vie for the continent.`, [], 3);

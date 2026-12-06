@@ -3,6 +3,7 @@
 import { SAVE_VERSION } from '../sim/newgame.js';
 import { hashString } from '../core/rng.js';
 import { generateFlag, flagKey } from '../data/flags.js';
+import { refillFreeGarrisons } from '../military/freegarrison.js';
 
 export const MIGRATIONS = {
   // example: 0 -> 1 (pre-release saves without colonyMissions/coalitions)
@@ -13,6 +14,7 @@ export const MIGRATIONS = {
 export function migrate1to2(s) {
   const taken = new Set();
   for (const k of s.kingdoms) { if (!k.flag) k.flag = generateFlag(s.seed, k.id, taken); else taken.add(flagKey(k.flag)); }
+  refillFreeGarrisons(s, true); // 1.1 free building garrisons
   for (const p of s.provinces) if (p.nobles == null) p.nobles = Math.round(p.pop * 0.03); // population strata
 }
 export function serialize(state) {

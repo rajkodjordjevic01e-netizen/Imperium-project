@@ -38,6 +38,24 @@ Rajko split the scope on 2026-12-06: 1.1 is frozen, and the following systems ar
 
 After 1.2 is built: 10 simulations of 50 years, a findings report, and a separate `imperium-1.2.zip`.
 
+### Galleon (approved 2026-12-06)
+
+Late-game gunpowder warship, a fourth ship type.
+
+| Stat | Value |
+|---|---|
+| Attack / hull | 110 / 800 (Heavy is 70 / 600) |
+| Speed | as Medium (better sails than Heavy) |
+| Carries | 800 troops |
+| Combat | long-range broadsides before ships close, with smoke and muzzle flashes like cannon |
+| Bonus | x1.5 on open ocean; x1.3 against harbours and coastal walls |
+| Requires | Bombards tech, Harbor 9, and an Arsenal in the kingdom |
+| Cost | 1,500 wood, 500 iron, 1,800 gold |
+| Upkeep | 500 gold per month |
+| Weakness | slow to turn, most wind-dependent ship; can be boarded and captured by several smaller ships |
+
+Also needs: a ship card, auto-resolve values, AI build rules (only rich kingdoms, a few at most), and a sprite in the naval view.
+
 ## Patch 1.3 plan (approved by Rajko 2026-12-06; build after 1.2 ships)
 
 1. **Trade routes.** Each trade agreement creates a visible road on the map from one capital to the other (merchant sea lanes where the path crosses water), following the shortest safe path. Each route earns gold for both sides monthly, based on distance, both markets' size, and Roads or Harbors along the way. Armies moving along a trade road move 10% faster (stacking with the Roads building up to a cap; invaders benefit too). Enemies, barbarians and pirates can raid a route for loot; protect it with an escort army or fleet or forts along the path. War closes routes through enemy land, so blockades matter.

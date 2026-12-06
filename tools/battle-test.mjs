@@ -54,6 +54,28 @@ for (const kind of ['field', 'siege']) {
   console.log(kind, 'after', JSON.stringify(left));
   await page.evaluate(() => { const a = window.imperium; a.closeScreen?.(); document.querySelectorAll('.modal-back').forEach((m) => m.remove()); a.dialogOpen = false; });
 }
+// naval battle (manual, with wind)
+await page.evaluate(async () => {
+  const F = await import('/src/naval/fleets.js'); const W = await import('/src/diplomacy/wars.js');
+  const app = window.imperium, s = app.state; app.dialogOpen = false;
+  const foe = s.kingdoms.find((k) => k.id !== 0 && k.alive);
+  if (!W.isAtWar(s, 0, foe.id)) W.declareWar(s, 0, foe.id, 'conquest');
+  const p = s.provinces.find((q) => q.coastal && q.seaWater === 'coast') || s.provinces.find((q) => q.coastal);
+  const mine = F.createFleet(s, s.kingdoms[0], p.id, { medium: 3, light: 4 }), theirs = F.createFleet(s, foe, p.id, { heavy: 1, medium: 2, light: 3 });
+  s.pendingNaval = { pid: p.id, att: [theirs.id], def: [mine.id], day: s.day };
+  app.showNavalPrompt();
+});
+await page.waitForSelector('.battle-prompt'); await shot('66-naval-prompt');
+await page.click('text=Fight it yourself'); await page.waitForSelector('.battle-canvas'); await page.waitForTimeout(500);
+await page.click('.battle-top button:has-text("4×")');
+{ const c = await page.locator('.battle-canvas').boundingBox();
+  await page.mouse.move(c.x + 20, c.y + 20); await page.mouse.down(); await page.mouse.move(c.x + c.width * 0.4, c.y + c.height - 20); await page.mouse.up();
+  await page.mouse.click(c.x + c.width * 0.6, c.y + c.height * 0.45, { button: 'right' }); }
+await page.waitForTimeout(6000); await shot('67-naval-fight');
+await page.click('.battle-top button:has-text("Auto-finish")'); await page.waitForTimeout(500); await shot('68-naval-end');
+await page.mouse.click(800, 450); await page.waitForTimeout(600); await shot('69-naval-report');
+console.log('naval after', JSON.stringify(await page.evaluate(() => ({ pending: !!window.imperium.state.pendingNaval, report: window.imperium.state.reports.filter((r) => r.kind === 'naval').length }))));
+await page.evaluate(() => { const a = window.imperium; a.closeScreen?.(); document.querySelectorAll('.modal-back').forEach((m) => m.remove()); a.dialogOpen = false; });
 // auto-resolve path
 await page.evaluate(async () => {
   const A = await import('/src/military/armies.js');

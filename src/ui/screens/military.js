@@ -1,4 +1,5 @@
 // Military overview, battle reports list and single battle report.
+import { SHIPS, WATER_NAMES } from '../../data/ships.js';
 import { unitCard } from '../unitcard.js';
 import { h } from '../dom.js';
 import { portrait, UNIT_GLYPH } from '../icons.js';
@@ -57,8 +58,8 @@ export const battles = {
     const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Date', 'Battle', 'Attacker', 'Defender', 'Losses', 'Victor'].map((t) => h('th', null, t))));
     for (const r of list.slice(0, 300)) {
       const won = r.winner === 'attacker' ? r.attK : r.defK;
-      tbl.append(h('tr', { class: 'click' + (me != null && won === me ? ' me' : ''), onclick: () => app.openScreen('report', r.id) }, h('td', { class: 'nowrap' }, fmtDate(r.day)), h('td', null, `${r.kind === 'assault' ? 'Assault on' : 'Battle of'} ${r.place}`),
-        h('td', null, r.attName), h('td', null, r.defName), h('td', null, `${fmtNum(unitCount(r.attacker.losses))} / ${fmtNum(unitCount(r.defender.losses))}`), h('td', null, r.winner === 'attacker' ? r.attName : r.defName)));
+      tbl.append(h('tr', { class: 'click' + (me != null && won === me ? ' me' : ''), onclick: () => app.openScreen('report', r.id) }, h('td', { class: 'nowrap' }, fmtDate(r.day)), h('td', null, r.kind === 'naval' ? `⛵ Sea battle off ${r.place}` : `${r.kind === 'assault' ? 'Assault on' : 'Battle of'} ${r.place}`),
+        h('td', null, r.attName), h('td', null, r.defName), h('td', null, r.kind === 'naval' ? `${shipsN(r.attacker.lost)} / ${shipsN(r.defender.lost)} ships` : `${fmtNum(unitCount(r.attacker.losses))} / ${fmtNum(unitCount(r.defender.losses))}`), h('td', null, r.winner === 'attacker' ? r.attName : r.defName)));
     }
     return tbl;
   },
@@ -69,6 +70,7 @@ export const report = {
   render(app, id) {
     const s = app.state; const r = s.reports.find((x) => x.id === id);
     if (!r) return h('div', { class: 'muted' }, 'This report has been archived.');
+    if (r.kind === 'naval') return navalReport(app, r);
     const root = h('div');
     root.append(h('h3', null, `${r.kind === 'assault' ? 'Assault on' : 'Battle of'} ${r.place}`), h('div', { class: 'muted' }, `${fmtDate(r.day)} · ${nice(r.terrain || '')} · ${r.rounds} rounds${r.fort ? ` · fortress level ${r.fort.level}, walls at ${Math.round(r.fort.wallRatio * 100)}%` : ''}`));
     root.append(h('p', null, h('b', null, (r.winner === 'attacker' ? r.attName : r.defName) + ' won'), r.reason ? ` — ${r.reason}` : ''));
@@ -93,3 +95,17 @@ export const report = {
   },
 };
 export { portrait, bar, armySpeed, BARBARIAN };
+
+const shipsN = (o) => (o ? (o.light || 0) + (o.medium || 0) + (o.heavy || 0) : 0);
+function navalReport(app, r) {
+  const root = h('div');
+  root.append(h('h3', null, `Sea battle off ${r.place}`), h('div', { class: 'muted' }, `${fmtDate(r.day)} · ${WATER_NAMES[r.water] || r.water}${r.manual ? ' · fought by hand' : ' · auto-resolved'}${r.wind ? ` · ${r.wind.level} wind` : r.gauge ? ` · weather gauge: ${r.gauge === 'attacker' ? r.attName : r.defName}` : ''}`));
+  root.append(h('p', null, h('b', null, (r.winner === 'attacker' ? r.attName : r.defName) + ' won')));
+  const side = (title, x, who) => {
+    const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Ship', 'Before', 'Sunk', 'After'].map((t) => h('th', null, t))));
+    for (const t of ['heavy', 'medium', 'light']) { const before = x.start?.[t] || 0, lost = x.lost?.[t] || 0; if (!before) continue; tbl.append(h('tr', null, h('td', null, SHIPS[t].name), h('td', null, before), h('td', { class: 'bad' }, lost), h('td', null, before - lost))); }
+    return section(title, h('div', { style: { marginBottom: '4px' } }, who), kv('Flagship', x.flagshipSunk ? 'sunk' : 'afloat', 'Soldiers drowned', fmtNum(x.drowned || 0)), tbl);
+  };
+  root.append(h('div', { class: 'cols' }, side('Attacker', r.attacker, r.attK >= 0 ? kchip(app, r.attK) : r.attName), side('Defender', r.defender, r.defK >= 0 ? kchip(app, r.defK) : r.defName)));
+  return root;
+}

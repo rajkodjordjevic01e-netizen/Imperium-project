@@ -10,6 +10,7 @@ import { SCREENS } from './screens/index.js';
 import { showMainMenu } from './menu.js';
 import { pendingDialog } from './decisions.js';
 import { battlePrompt, prisonerPrompt } from './battleview.js';
+import { navalPrompt } from './navalview.js';
 import { orderMove } from '../military/armies.js';
 import { orderSail } from '../naval/fleets.js';
 import { TAX_LEVELS } from '../data/politics.js';
@@ -44,6 +45,7 @@ export class App {
     requestAnimationFrame((t) => this.frame(t));
     if (state.day === 0 && state.playerId != null) this.openScreen('help');
     if (state.pendingBattle) setTimeout(() => this.showBattlePrompt(), 300);
+    else if (state.pendingNaval) setTimeout(() => this.showNavalPrompt(), 300);
     else if (state.pendingPrisoners) setTimeout(() => this.showPrisoners(), 300);
   }
   stop() { this.running = false; }
@@ -228,12 +230,18 @@ export class App {
     }
     // 1.1: a battle involving the player -> pause and ask Auto-resolve or Manual
     if (s.pendingBattle && !this.dialogOpen) { this.setSpeed(0); this.showBattlePrompt(); return true; }
+    if (s.pendingNaval && !this.dialogOpen) { this.setSpeed(0); this.showNavalPrompt(); return true; }
     if (s.pendingPrisoners && !this.dialogOpen) { this.setSpeed(0); this.showPrisoners(); return true; }
     // pending decisions -> modal (auto-pause)
     if (s.pending.length && !this.dialogOpen && this.prefs.pauseOnEvents) { this.showPending(); return true; }
     // autosave
     if (this.prefs.autosaveMonths > 0 && s.day % (30 * this.prefs.autosaveMonths) === 0) autosave(s).then(() => toast('Autosaved.', 'info')).catch((e) => toast('Autosave failed: ' + e.message, 'warning'));
     return false;
+  }
+  showNavalPrompt() {
+    if (this.dialogOpen || !this.state.pendingNaval) return;
+    this.dialogOpen = true;
+    navalPrompt(this, () => { this.dialogOpen = false; this.map.dirty = true; this.refreshAll(); });
   }
   showBattlePrompt() {
     if (this.dialogOpen || !this.state.pendingBattle) return;

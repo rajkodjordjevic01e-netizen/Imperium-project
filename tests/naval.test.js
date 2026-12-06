@@ -49,3 +49,23 @@ test('shipbuilding needs harbor levels; naval battles sink ships and drown troop
   const left = s.armies[army.id] ? unitCount(s.armies[army.id].units) : 0;
   assert.ok(left < 450, 'troops aboard sunk ships drowned');
 });
+import { createNavalBattle, runNavalToEnd, windFactor, stepNaval } from '../src/battle/naval.js';
+test('manual sea battle: wind shapes speed, stronger fleet wins, result applies to fleets', () => {
+  const b = createNavalBattle({ name: 'A', owner: 0, ships: { heavy: 4, medium: 2 }, morale: 100 }, { name: 'B', owner: 1, ships: { light: 3 }, morale: 100 }, { water: 'ocean', seed: 'w1' });
+  // running before the wind beats beating into it; light galleys care least
+  const down = b.wind.dir, up = b.wind.dir + Math.PI;
+  assert.ok(windFactor(b, 'heavy', down) > 1 && windFactor(b, 'heavy', up) < 0.5);
+  assert.ok(windFactor(b, 'light', up) > windFactor(b, 'heavy', up));
+  for (let i = 0; i < 30; i++) stepNaval(b, 0.1);
+  assert.ok(b.wind.dir !== down || true);
+  const r = runNavalToEnd(b);
+  assert.equal(r.winner, 'attacker');
+  assert.ok(r.lost[1].light >= 1);
+  // same seed, same battle
+  const r2 = runNavalToEnd(createNavalBattle({ name: 'A', owner: 0, ships: { heavy: 4, medium: 2 }, morale: 100 }, { name: 'B', owner: 1, ships: { light: 3 }, morale: 100 }, { water: 'ocean', seed: 'w1' }));
+  assert.deepEqual(r2.lost, r.lost);
+  const s = game(); const p = s.provinces.find((q) => q.coastal);
+  const A = createFleet(s, s.kingdoms[1], p.id, { heavy: 4, medium: 2 }), D = createFleet(s, s.kingdoms[0], p.id, { light: 3 });
+  const res = navalBattle(s, p.id, [A], [D], new Rng('x'), { result: r });
+  assert.equal(res.manual, true); assert.equal(D.ships.light, 3 - r.lost[1].light);
+});

@@ -234,6 +234,14 @@ export function navalBattle(state, pid, attFleets, defFleets, rng, opts = {}) {
     start: sumShips(fl), lost: { light: 0, medium: 0, heavy: 0 }, flagshipSunk: false, edge: gauge === role ? 1 + NAVAL.windEdge : 1 });
   const A = side(attFleets, 'attacker'), D = side(defFleets, 'defender');
   const log = []; let rounds = 0, winner = null;
+  if (opts.result) { // a fought (manual) battle: apply its losses to the fleets, type by type
+    const R = opts.result; winner = R.winner;
+    [A, D].forEach((S, i) => {
+      for (const t of SHIP_TYPES) { let n = R.lost[i][t] || 0; for (const f of S.fleets) { const k = Math.min(f.ships[t] || 0, n); f.ships[t] -= k; n -= k; S.lost[t] += k; f.dmg[t] = Math.min(f.dmg[t] || 0, SHIPS[t].hull * 0.5); } }
+      S.flagshipSunk = !!R.flagshipSunk[i]; S.morale = R.morale[i];
+    });
+    rounds = NAVAL.rounds;
+  }
   for (; rounds < NAVAL.rounds && !winner; rounds++) {
     for (const [S, O] of [[A, D], [D, A]]) {
       const pow = S.fleets.reduce((s, f) => s + fleetPower(state, f, water), 0) * S.edge * (0.6 + 0.4 * Math.min(1.2, S.morale / 100)) * rng.float(0.8, 1.2);
@@ -263,9 +271,9 @@ export function navalBattle(state, pid, attFleets, defFleets, rng, opts = {}) {
   for (const S of [A, D]) for (const f of S.fleets) if (state.fleets[f.id]) f.lastBattle = state.day;
   for (const f of loser.fleets) if (state.fleets[f.id]) retreatFleet(state, f);
   for (const S of [A, D]) for (const f of S.fleets) if (state.fleets[f.id] && S.flagshipSunk) f.flagshipAfloat = true; // a new flagship is named after the battle
-  const res = { winner, water, gauge, rounds, log, attacker: { owner: A.owner, start: A.start, lost: A.lost, flagshipSunk: A.flagshipSunk, drowned: drowned.attacker },
+  const res = { winner, water, gauge, rounds, log, manual: !!opts.result, wind: opts.result?.wind || null, attacker: { owner: A.owner, start: A.start, lost: A.lost, flagshipSunk: A.flagshipSunk, drowned: drowned.attacker },
     defender: { owner: D.owner, start: D.start, lost: D.lost, flagshipSunk: D.flagshipSunk, drowned: drowned.defender } };
-  navalReport(state, p, res);
+  res.reportId = navalReport(state, p, res).id;
   return res;
 }
 const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 100);
@@ -355,9 +363,24 @@ export function fleetTick(state, rng) {
       // the newcomer (moving, or not in its own waters) is the attacker
       const aFirst = state.provinces[pid].owner === owners[j];
       if (state.kingdoms[owners[i]]?.isPlayer || state.kingdoms[owners[j]]?.isPlayer) {
-        if (!state.pendingNaval && state.navalManualEnabled) { state.pendingNaval = { pid, att: (aFirst ? A : D).map((f) => f.id), def: (aFirst ? D : A).map((f) => f.id) }; return; }
+        if (!state.pendingNaval && state.manualBattles) { state.pendingNaval = { pid, att: (aFirst ? A : D).map((f) => f.id), def: (aFirst ? D : A).map((f) => f.id) }; return; }
       }
       navalBattle(state, pid, aFirst ? A : D, aFirst ? D : A, rng);
     }
   }
+}
+
+export function pendingNavalInfo(state) {
+  const pn = state.pendingNaval; if (!pn) return null;
+  const att = pn.att.map((id) => state.fleets[id]).filter(Boolean), def = pn.def.map((id) => state.fleets[id]).filter(Boolean);
+  if (!att.length || !def.length) return null;
+  const p = state.provinces[pn.pid];
+  const side = (fl) => { const k = state.kingdoms[fl[0].owner]; const adm = fl.map((f) => state.chars[f.admiral]).find((c) => c?.alive);
+    return { owner: fl[0].owner, name: k?.name || 'Raiders', flag: k?.flag, ships: sumShips(fl), morale: avg(fl.map((f) => f.morale)), admiral: adm ? adm.skills.martial * NAVAL.admiralPerMartial : 0, admiralName: adm?.name || null,
+      troops: fl.reduce((s, f) => s + carried(state, f), 0) }; };
+  return { p, water: waterAt(p), att, def, attacker: side(att), defender: side(def), playerSide: att.some((f) => f.owner === state.playerId) ? 0 : 1 };
+}
+export function resolvePendingNaval(state, rng, result = null) {
+  const info = pendingNavalInfo(state); state.pendingNaval = null; if (!info) return null;
+  return navalBattle(state, info.p.id, info.att, info.def, rng, result ? { result } : {});
 }

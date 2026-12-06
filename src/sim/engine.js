@@ -32,7 +32,7 @@ export const PROFILE = { enabled: false, t: {} };
 function prof(name, fn) { if (!PROFILE.enabled) return fn(); const t0 = performance.now(); const r = fn(); PROFILE.t[name] = (PROFILE.t[name] || 0) + performance.now() - t0; return r; }
 
 export function tick(state) {
-  if (state.pendingBattle) return; // 1.1: the player must choose Auto-resolve or Manual first
+  if (state.pendingBattle || state.pendingNaval) return; // 1.1: the player must choose Auto-resolve or Manual first
   const rng = rngFromState(state.rngState);
   state.diffParams = diffParams(state);
   state.day++;

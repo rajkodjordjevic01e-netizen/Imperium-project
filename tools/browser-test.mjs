@@ -58,7 +58,26 @@ await step('save', async () => {
   const r = await page.evaluate(async () => { const st = await import('/src/ui/storage.js'); const a = window.imperium; await st.saveToSlot(a.state, 'test', 'Test'); const loaded = await st.loadSlot('test'); return { a: a.state.day, b: loaded.day, k: loaded.kingdoms.length }; });
   console.log('save/load:', JSON.stringify(r));
 });
-await step('menu', async () => { await page.evaluate(() => window.imperium.menu()); await page.waitForSelector('.menu .panel'); await shot('50-menu-continue'); });
+// confirm/prompt dialogs through real clicks (regression: OK used to resolve as Cancel)
+await step('rename army via prompt', async () => {
+  await page.evaluate(() => { const a = window.imperium; a.prefs.pauseOnEvents = false; a.state.pending.length = 0; document.querySelectorAll('.modal-back').forEach((m) => m.remove()); a.dialogOpen = false; });
+  await page.evaluate(() => { const a = window.imperium; const ar = Object.values(a.state.armies).find((x) => x.owner === 0); a.closeScreen(); a.selectedArmy = ar.id; a.refreshSide(); });
+  await page.click('.side button:has-text("Rename")'); await page.fill('.modal input', 'Test Host'); await page.click('.modal button:has-text("OK")');
+  const nm = await page.evaluate(() => window.imperium.state.armies[window.imperium.selectedArmy]?.name);
+  if (nm !== 'Test Host') throw new Error('rename did not apply: ' + nm);
+});
+await step('cancel leave', async () => {
+  await page.click('.nav button >> nth=0'); await page.click('.modal button:has-text("Cancel")'); await page.waitForTimeout(200);
+  if (!(await page.locator('.game').count())) throw new Error('Cancel left the game');
+});
+await step('leave to main menu', async () => {
+  await page.click('.nav button >> nth=0'); await page.click('.modal button:has-text("Leave")');
+  await page.waitForSelector('.menu .panel', { timeout: 3000 }); await shot('50-menu-continue');
+});
+await step('continue after leaving', async () => {
+  await page.click('.menu .panel button >> nth=0'); await page.waitForSelector('.game', { timeout: 10000 });
+  const d = await page.evaluate(() => window.imperium.state.day); console.log('continued at day', d);
+});
 console.log('ERRORS:', errors.length); for (const e of errors) console.log(' -', e);
 await browser.close();
 process.exit(errors.length ? 1 : 0);

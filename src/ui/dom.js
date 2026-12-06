@@ -56,8 +56,8 @@ export function confirmDialog(title, text, okLabel = 'Confirm', danger = false) 
     let m;
     const body = h('div', null, h('h2', null, title), h('p', null, text),
       h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '14px' } },
-        h('button', { class: 'btn', onclick: () => { m.close(); res(false); } }, 'Cancel'),
-        h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), onclick: () => { m.close(); res(true); } }, okLabel)));
+        h('button', { class: 'btn', onclick: () => { res(false); m.close(); } }, 'Cancel'),
+        h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), onclick: () => { res(true); m.close(); } }, okLabel)));
     m = modal(body, { onClose: () => res(false) });
   });
 }
@@ -66,8 +66,8 @@ export function promptDialog(title, label, value = '') {
     let m; const inp = h('input', { value, style: { width: '100%' } });
     const body = h('div', null, h('h2', null, title), h('label', null, label), inp,
       h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '14px' } },
-        h('button', { class: 'btn', onclick: () => { m.close(); res(null); } }, 'Cancel'),
-        h('button', { class: 'btn primary', onclick: () => { m.close(); res(inp.value); } }, 'OK')));
+        h('button', { class: 'btn', onclick: () => { res(null); m.close(); } }, 'Cancel'),
+        h('button', { class: 'btn primary', onclick: () => { res(inp.value); m.close(); } }, 'OK')));
     m = modal(body, { onClose: () => res(null) }); setTimeout(() => inp.focus(), 10);
   });
 }

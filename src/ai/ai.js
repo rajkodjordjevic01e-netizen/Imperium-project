@@ -5,6 +5,7 @@
 //   diplomatic layer -> treaties, marriages, coalitions, federations, vassalisation, espionage
 //   internal layer   -> governors, generals, stability management
 // It uses exactly the same action functions and rules as the player. Difficulty changes decision quality only.
+import { perceivedPower, perceivedBloc, hasFreshIntel } from './intel.js';
 import { navalAI, transportTick, planSeaInvasion } from './naval.js';
 import { recruitPool, isNobleUnit } from '../economy/strata.js';
 import { BUILDINGS } from '../data/buildings.js';
@@ -27,7 +28,7 @@ import { dims, opinion, rel } from '../diplomacy/relations.js';
 import { activity, notify, chronicle } from '../events/history.js';
 import { availableForPost, isAdult } from '../dynasty/characters.js';
 import { canAnnex, annex, canColonize, colonize, bordersProvince } from '../territory/expansion.js';
-import { recruitSpy, sendMission, MISSIONS, spyCapacity } from '../intel/espionage.js';
+import { recruitSpy, sendMission, MISSIONS, spyCapacity, SPY_COST } from '../intel/espionage.js';
 import { bordering, neighborsOf, provinceValue } from '../sim/newgame.js';
 
 export function diffParams(state) { return DIFFICULTY[state.settings.difficulty] || DIFFICULTY.normal; }
@@ -68,7 +69,8 @@ function assess(state, k, dp, rng, light = false) {
   // threat: estimated power of hostile/strong neighbours (noisy on lower difficulty)
   let threat = 0, worst = null, worstVal = 0;
   for (const n of new Set([...ctx.neighbors, ...ctx.enemies])) {
-    const est = militaryPower(state, n) * (1 + (rng.next() - 0.5) * 2 * (1 - dp.threatAccuracy));
+    // 1.1: judged from own vision, spy reports or rumour (not the truth); difficulty adds a little noise on top
+    const est = perceivedPower(state, k.id, n) * (1 + (rng.next() - 0.5) * (1 - dp.threatAccuracy));
     const d = dims(state, k.id, n), d2 = dims(state, n, k.id);
     const hostileF = ctx.enemies.includes(n) ? 1 : clamp((d.hostility + d2.hostility) / 120 + 0.15 - d.trust / 200, 0.05, 1);
     const allied = alliesOf(state, k.id).includes(n) ? 0.1 : 1;
@@ -489,16 +491,18 @@ function considerWar(state, k, ctx, dp, rng) {
     if (breaks.some((b) => b.type === 'alliance' || b.type === 'marriage') && P.honor > 0.7) continue;
     if (breaks.some((b) => b.type === 'truce' || b.type === 'nap') && P.honor > 0.5) continue;
     const myBloc = blocPower(state, k.id, 0.4);
-    let theirBloc = blocPower(state, t, 0.7);
+    let theirBloc = perceivedBloc(state, k.id, t, 0.7);
     // coalition partners against us would join
-    const co = coalitionAgainst(state, k.id); if (co) for (const m of co.members) if (m !== t) theirBloc += militaryPower(state, m) * 0.5;
+    const co = coalitionAgainst(state, k.id); if (co) for (const m of co.members) if (m !== t) theirBloc += perceivedPower(state, k.id, m) * 0.5;
     const ratio = myBloc / theirBloc;
     const d = dims(state, k.id, t);
     const borderVal = T.provinces.filter((pid) => bordersProvince(state, k, state.provinces[pid])).reduce((s, pid) => s + provinceValue(state.provinces[pid]), 0);
     let score = (ratio - 1.4) * 40 * aggression + d.hostility * 0.4 - d.trust * 0.3 + borderVal * 2 + (warsOf(state, t).length ? 15 : 0) + (T.stability < 30 ? 10 : 0) - k.warExhaustion - breaks.length * 25 * P.honor - (T.isPlayer ? 0 : 0);
     if (aggression > 1.4) score += Math.min(40, (ratio - 2) * 15) + (T.stability < 40 ? 10 : 0) + (warsOf(state, t).length ? 10 : 0); // 1.1: conquerors pick weak, distracted prey
     score *= dp.planning + (1 - dp.planning) * rng.next();
-    if (ratio < 1.3) continue;
+    // without a fresh spy report the AI wants a clearer edge (1.1: AI uses its own intel)
+    const sure = hasFreshIntel(state, k.id, t);
+    if (ratio < (sure ? 1.3 : 1.6)) { if (!sure && ratio >= 1.15) k.aiScout = { t, day: state.day }; continue; }
     // 1.1: a realm across the water can only be fought with a fleet: needs a harbor, and the crossing costs effort
     const myLands = new Set(k.provinces.map((pid) => state.provinces[pid].landmass));
     if (T.provinces.every((pid) => !myLands.has(state.provinces[pid].landmass))) {
@@ -567,7 +571,7 @@ function diplomatic(state, k, ctx, dp, rng) {
   // 3) non-aggression with a threatening stronger neighbour
   for (const t of threats) {
     if (isAtWar(state, k.id, t) || hasTreaty(state, 'nap', k.id, t) || !canPropose(state, k.id, t, 'nap').ok) continue;
-    if (militaryPower(state, t) > ctx.power * 1.3 && rng.chance(0.5)) { const r = propose(state, k.id, t, 'nap', {}, rng); if (r.accepted) activity(state, k.id, `Signed a non-aggression pact with ${state.kingdoms[t].name}.`, 'Buying time against a stronger neighbour.'); break; }
+    if (perceivedPower(state, k.id, t) > ctx.power * 1.3 && rng.chance(0.5)) { const r = propose(state, k.id, t, 'nap', {}, rng); if (r.accepted) activity(state, k.id, `Signed a non-aggression pact with ${state.kingdoms[t].name}.`, 'Buying time against a stronger neighbour.'); break; }
   }
   // 4) gifts to the most useful potential ally when rich
   if (k.res.gold > 4000 && P.diplomacy > 1.1 && rng.chance(0.3) && friends.length) { const x = friends[0].x; propose(state, k.id, x.id, 'gift', { gold: 300 }, rng); activity(state, k.id, `Sent gifts to ${x.name}.`, 'Courting an ally.'); }
@@ -575,7 +579,7 @@ function diplomatic(state, k, ctx, dp, rng) {
   if ((P.aggression > 1 || P.diplomacy > 1.4) && ctx.mode !== 'war' && rng.chance(0.4)) {
     for (const n of ctx.neighbors) {
       const T = state.kingdoms[n]; if (!T.alive || T.isPlayer && rng.chance(0.5)) continue;
-      if (militaryPower(state, k.id) > blocPower(state, n) * 3 && canPropose(state, k.id, n, 'vassalize').ok) {
+      if (militaryPower(state, k.id) > perceivedBloc(state, k.id, n) * 3 && canPropose(state, k.id, n, 'vassalize').ok) {
         const r = propose(state, k.id, n, 'vassalize', {}, rng);
         if (r.accepted) { activity(state, k.id, `${T.name} submitted as a vassal.`, 'Overwhelming strength.'); break; }
       }
@@ -618,6 +622,12 @@ function coalitionAI(state, k, ctx, dp, rng) {
 }
 function espionageAI(state, k, ctx, dp, rng) {
   const P = W(k);
+  // 1.1: every realm with spies scouts a rival it is weighing up for war (or its worst threat) when its report is stale
+  const want = [k.aiScout && state.day - k.aiScout.day < 120 ? k.aiScout.t : null, k.warPlan?.target, (ctx.threat || 0) > 0.8 ? ctx.worstThreat : null].find((t) => t != null && state.kingdoms[t]?.alive && !hasFreshIntel(state, k.id, t) && !k.spyMissions.some((m) => m.target === t && m.type === 'scout_military'));
+  if (want != null) {
+    if (k.spies < 1 && k.res.gold > goldReserve(k) + SPY_COST.gold && k.spies < spyCapacity(state, k)) recruitSpy(state, k);
+    if (k.spies >= MISSIONS.scout_military.spies) { const r = sendMission(state, k, want, 'scout_military', MISSIONS.scout_military.spies); if (r.ok && rng.chance(0.5)) activity(state, k.id, `Sent scouts into ${state.kingdoms[want].name}.`, 'We need to know their strength.'); return; }
+  }
   if (P.espionage < 0.9 && ctx.mode !== 'war') return;
   if (k.spies < 2 && k.res.gold > 800 && k.spies < spyCapacity(state, k)) recruitSpy(state, k);
   if (k.spies < 1) return;

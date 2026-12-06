@@ -119,13 +119,13 @@ export function recomputeKingdom(state, k) {
     s.happiness += p.happiness * p.pop;
     // building-provided garrison is free (1.1); only the paid part costs upkeep
     s.maintenance += maintenanceOf(p);
-    const gu = unitUpkeep(state, k, paidGarrison(k, p), ECON.garrisonUpkeepMult); s.armyUpkeep.gold += gu.gold; s.armyUpkeep.food += gu.food; s.armyUpkeep.iron += gu.iron;
+    const gu = unitUpkeep(state, k, paidGarrison(k, p), ECON.garrisonUpkeepMult); s.armyUpkeep.gold += gu.gold; s.garrisonGold = (s.garrisonGold || 0) + gu.gold; s.armyUpkeep.food += gu.food; s.armyUpkeep.iron += gu.iron;
     for (const t in p.garrison) s.garrison += p.garrison[t] || 0;
   }
   for (const id in state.armies) {
     const a = state.armies[id]; if (a.owner !== k.id) continue;
     const away = state.provinces[a.loc].owner !== k.id;
-    const au = unitUpkeep(state, k, a.units, away ? ECON.campaignUpkeepMult : 1); s.armyUpkeep.gold += au.gold; s.armyUpkeep.food += au.food; s.armyUpkeep.iron += au.iron;
+    const au = unitUpkeep(state, k, a.units, away ? ECON.campaignUpkeepMult : 1); s.armyUpkeep.gold += au.gold; s.fieldGold = (s.fieldGold || 0) + au.gold; s.armyUpkeep.food += au.food; s.armyUpkeep.iron += au.iron;
     for (const t in a.units) s.soldiers += a.units[t];
   }
   s.fleetUpkeep = fleetUpkeepDaily(state, k); s.armyUpkeep.gold += s.fleetUpkeep; // ships: monthly gold upkeep (1.1)

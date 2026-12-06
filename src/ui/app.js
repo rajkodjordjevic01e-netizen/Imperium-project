@@ -15,6 +15,9 @@ import { pendingDialog } from './decisions.js';
 import { battlePrompt, prisonerPrompt } from './battleview.js';
 import { navalPrompt } from './navalview.js';
 import { openSettlement } from './settlement.js';
+import { HUBS, hubOf, tabsFor } from './hubs.js';
+import { topResources } from './topbar.js';
+import { mapContextMenu } from './contextmenu.js';
 import { orderMove } from '../military/armies.js';
 import { orderSail } from '../naval/fleets.js';
 import { TAX_LEVELS } from '../data/politics.js';
@@ -85,21 +88,26 @@ export class App {
     requestAnimationFrame(() => { this.map.resize(); this.map.fit(); if (this.selectedProvince != null) this.map.centerOn(this.selectedProvince, 7); });
   }
   buildNav() {
-    const items = [
-      ['realm', 'realm', 'Kingdom overview (K)'], ['economy', 'economy', 'Economy & population (E)'], ['build', 'build', 'Construction (B)'], ['research', 'research', 'Research (R)'],
-      ['military', 'military', 'Military & armies (M)'], ['battles', 'battle', 'Battle reports'], ['diplomacy', 'diplomacy', 'Diplomacy (D)'], ['vassals', 'vassal', 'Vassals, federations & coalitions'],
-      ['market', 'trade', 'Trade market (T)'], ['espionage', 'spy', 'Espionage'], ['dynasty', 'dynasty', 'Dynasty & court (Y)'], ['government', 'government', 'Government & religion'],
-      ['rankings', 'rankings', 'World rankings'], ['history', 'history', 'World chronicle'], ['log', 'log', 'Event log & notifications (L)'], ['saves', 'save', 'Save / load'], ['settings', 'settings', 'Settings'], ['help', 'help', 'How to play (H)'],
-    ];
     this.el.nav.innerHTML = '';
-    this.navBtns = {};
-    this.el.nav.append(h('button', { tip: 'Main menu', onclick: async () => { if (await confirmDialog('Return to main menu?', 'Unsaved progress since your last save will be lost (autosaves are kept).', 'Leave')) this.menu(); } }, icon('menu')));
-    this.el.nav.append(h('button', { tip: 'World map (Esc)', onclick: () => this.closeScreen() }, icon('map')));
-    for (const [id, ic, tip] of items) {
-      if (!this.me && ['realm', 'economy', 'build', 'research', 'military', 'market', 'espionage', 'dynasty', 'government', 'vassals'].includes(id)) continue;
-      const b = h('button', { tip, onclick: () => this.toggleScreen(id) }, icon(ic));
-      this.navBtns[id] = b; this.el.nav.append(b);
+    this.navBtns = {}; this.hubBtns = {};
+    const btn = (ic, label, tip, onclick) => h('button', { tip, onclick }, icon(ic), h('span', { class: 'nav-l' }, label));
+    this.el.nav.append(btn('menu', 'Menu', 'Main menu', async () => { if (await confirmDialog('Return to main menu?', 'Unsaved progress since your last save will be lost (autosaves are kept).', 'Leave')) this.menu(); }));
+    this.el.nav.append(btn('map', 'Map', 'World map (Esc)', () => this.closeScreen()));
+    for (const hb of HUBS) {
+      const tabs = tabsFor(hb, !!this.me); if (!tabs.length) continue;
+      const b = btn(hb.icon, hb.label, `<h4>${hb.label} (${hb.key})</h4>` + tabs.map(([, n]) => n).join(' · '), () => this.toggleHub(hb));
+      this.hubBtns[hb.id] = b; for (const [id] of hb.tabs) this.navBtns[id] = b; this.el.nav.append(b);
     }
+    this.el.nav.append(h('div', { class: 'nav-sep' }));
+    for (const [id, ic, label, tip] of [['saves', 'save', 'Saves', 'Save / load'], ['settings', 'settings', 'Options', 'Settings'], ['help', 'help', 'Help', 'How to play (H)']]) {
+      const b = btn(ic, label, tip, () => this.toggleScreen(id)); this.navBtns[id] = b; this.hubBtns[id] = b; this.el.nav.append(b);
+    }
+  }
+  toggleHub(hb) {
+    const cur = this.screen && hubOf(this.screen);
+    if (cur && cur.id === hb.id) return this.closeScreen();
+    const tabs = tabsFor(hb, !!this.me);
+    const last = this.lastTab?.[hb.id]; this.openScreen(tabs.some(([id]) => id === last) ? last : tabs[0][0]);
   }
   buildModes() {
     this.el.modes.innerHTML = '';
@@ -123,14 +131,7 @@ export class App {
     if (k) {
       top.append(h('div', { class: 'realm-badge', onclick: () => this.toggleScreen('realm'), tip: () => `<h4>${k.name}</h4>Ruled by ${s.chars[k.rulerId]?.name || '?'} of ${k.dynasty}.<br>Stability ${Math.round(k.stability)} · Legitimacy ${Math.round(k.legitimacy)} · War exhaustion ${Math.round(k.warExhaustion)}` },
         h('span', { class: 'kchip' }, flagEl(k, 27, 18)), h('span', { class: 'name' }, k.name)));
-      const net = k.lastNet || {};
-      const res = (r, v, d, tip) => h('div', { class: 'res', tip }, icon(r), h('span', { class: 'v' }, fmtNum(v)), d !== undefined ? h('span', { class: 'd ' + (d >= 0 ? 'good' : 'bad') }, (d >= 0 ? '+' : '') + fmtNum(d)) : null);
-      const st = k.stats;
-      top.append(res('gold', k.res.gold, net.gold, () => `<h4>Gold</h4>Treasury: ${fmtNum(k.res.gold)}<br>Taxes: +${fmtNum(st.tax)}/day (${TAX_LEVELS[k.taxLevel].name})<br>Markets & trade: +${fmtNum(st.prod.gold - st.tax + (k.tradeIncome || 0) / 30)}/day<br>Army upkeep: −${fmtNum(st.armyUpkeep.gold)}/day<br>${st.treasuryLoss > 0.5 ? `Treasury waste: −${fmtNum(st.treasuryLoss)}/day (hoard above ${fmtNum(st.treasuryCap)})<br>` : `Treasury soft cap: ${fmtNum(st.treasuryCap || 0)} (gold above it slowly leaks away)<br>`}${k.res.gold < 0 ? '<span class="bad">In debt: construction, research and recruitment are suspended; troops desert.</span>' : ''}`));
-      top.append(res('food', k.res.food, net.food, () => `<h4>Food</h4>Stored: ${fmtNum(k.res.food)} / ${fmtNum(k.storage)}<br>Produced: +${fmtNum(st.prod.food)}/day<br>Eaten by people: −${fmtNum(st.foodUse)}/day<br>Eaten by troops: −${fmtNum(st.armyUpkeep.food)}/day${k.foodShortageDays ? `<br><span class="bad">Famine for ${k.foodShortageDays} days!</span>` : ''}`));
-      for (const r of ['wood', 'stone', 'iron']) top.append(res(r, k.res[r], net[r], `<h4>${r[0].toUpperCase() + r.slice(1)}</h4>Stored: ${fmtNum(k.res[r])} / ${fmtNum(k.storage)}<br>Production: +${fmtNum(st.prod[r])}/day<br>Build Warehouses to store more.`));
-      top.append(h('div', { class: 'res', tip: `<h4>Population</h4>${fmtNum(st.pop)} people<br>Employed: ${fmtNum(st.employed)} · Unemployed: ${fmtNum(st.unemployed)}<br>Average happiness: ${Math.round(st.happiness)}` }, icon('pop'), h('span', { class: 'v' }, fmtNum(st.pop))));
-      top.append(h('div', { class: 'res', tip: `<h4>Military</h4>Field troops: ${fmtNum(st.soldiers)}<br>Garrisons: ${fmtNum(st.garrison)}<br>Upkeep: ${fmtNum(st.armyUpkeep.gold)} gold, ${fmtNum(st.armyUpkeep.food)} food per day` }, icon('military'), h('span', { class: 'v' }, fmtNum(st.soldiers + st.garrison))));
+      top.append(...topResources(s, k, this));
     } else top.append(h('div', { class: 'realm-badge' }, h('span', { class: 'name' }, 'Observer mode')));
     const clock = h('div', { class: 'clock' });
     if (this.speed === 0) clock.append(h('span', { class: 'paused-flag' }, 'PAUSED'));
@@ -155,15 +156,18 @@ export class App {
   toggleScreen(id, arg) { if (this.screen === id && arg === undefined) this.closeScreen(); else this.openScreen(id, arg); }
   openScreen(id, arg) {
     this.screen = id; this.screenArg = arg;
-    for (const b in this.navBtns) this.navBtns[b].classList.toggle('on', b === id);
+    const hb = hubOf(id); if (hb) { this.lastTab = this.lastTab || {}; if (hb.tabs.some(([t]) => t === id)) this.lastTab[hb.id] = id; }
+    for (const b in this.hubBtns) this.hubBtns[b].classList.toggle('on', b === (hb ? hb.id : id));
     this.renderScreen();
   }
-  closeScreen() { this.screen = null; this.screenEl?.remove(); this.screenEl = null; for (const b in this.navBtns) this.navBtns[b].classList.remove('on'); hideTip(); }
+  closeScreen() { this.screen = null; this.screenEl?.remove(); this.screenEl = null; for (const b in this.hubBtns || {}) this.hubBtns[b].classList.remove('on'); hideTip(); }
   renderScreen() {
     const def = SCREENS[this.screen]; if (!def) return;
     const scrollTop = this.screenEl?.querySelector('.body')?.scrollTop || 0;
     const body = h('div', { class: 'body' }, def.render(this, this.screenArg));
-    const el = h('div', { class: 'screen' }, h('header', null, h('h2', null, def.title), def.headerExtra ? def.headerExtra(this) : null, h('button', { class: 'btn close', onclick: () => this.closeScreen() }, '✕ Close')), body);
+    const hb = hubOf(this.screen); const tabs = hb ? tabsFor(hb, !!this.me) : [];
+    const tabBar = tabs.length > 1 || (hb && !tabs.some(([t]) => t === this.screen)) ? h('nav', { class: 'hub-tabs' }, h('span', { class: 'hub-name' }, hb.label), ...tabs.map(([t, n]) => h('button', { class: 'hub-tab' + (t === this.screen ? ' on' : ''), onclick: () => this.openScreen(t) }, n)), !tabs.some(([t]) => t === this.screen) ? h('button', { class: 'hub-tab on' }, def.title) : null) : null;
+    const el = h('div', { class: 'screen' }, tabBar, h('header', null, h('h2', null, def.title), def.headerExtra ? def.headerExtra(this) : null, h('button', { class: 'btn close', onclick: () => this.closeScreen() }, '✕ Close')), body);
     if (this.screenEl) this.screenEl.replaceWith(el); else this.el.screenHost.append(el);
     this.screenEl = el; body.scrollTop = scrollTop;
   }
@@ -193,9 +197,12 @@ export class App {
     else { this.selectedProvince = hit.province; this.selectedArmy = null; this.selectedFleet = null; const p = this.state.provinces[hit.province]; this.selectedKingdom = p.owner ?? this.selectedKingdom; }
     this.map.dirty = true; this.refreshSide();
   }
-  onMapRightClick(hit) {
-    if (this.selectedArmy != null && hit?.province != null) this.orderArmy(hit.province);
-    else if (this.selectedFleet != null && hit?.province != null) this.orderFleet(hit.province);
+  onMapRightClick(hit, x, y) {
+    const ownArmy = this.selectedArmy != null && this.state.armies[this.selectedArmy]?.owner === this.state.playerId;
+    const ownFleet = this.selectedFleet != null && this.state.fleets?.[this.selectedFleet]?.owner === this.state.playerId;
+    if (ownArmy && hit?.province != null) this.orderArmy(hit.province);
+    else if (ownFleet && hit?.province != null) this.orderFleet(hit.province);
+    else if (hit?.province != null && x != null) mapContextMenu(this, hit, x, y);
   }
   orderFleet(pid) {
     const f = this.state.fleets?.[this.selectedFleet]; if (!f || f.owner !== this.state.playerId) return;

@@ -74,6 +74,24 @@ console.log((await page.evaluate(() => window.imperium.state.history.filter((e) 
 await step('report', async () => { const id = await page.evaluate(() => { const s = window.imperium.state; const r = s.reports.find((x) => x.attK === 0 || x.defK === 0) || s.reports[0]; return r?.id; }); if (id) { await page.evaluate((x) => window.imperium.openScreen('report', x), id); await shot('43-battle-report'); await page.evaluate(() => window.imperium.closeScreen()); } });
 for (const m of ['economic', 'diplomatic', 'military', 'unrest', 'terrain']) await step('mode ' + m, async () => { await page.evaluate((x) => window.imperium.setMapMode(x), m); await shot('41-map-' + m); });
 await step('pending', async () => { const n = await page.evaluate(() => window.imperium.state.pending.length); console.log('pending decisions:', n); if (n) { await page.evaluate(() => window.imperium.showPending()); await shot('42-decision'); } });
+// 1.1 UI overhaul: hub tabs, top-bar breakdown tooltip, right-click context menu
+await step('ui hubs', async () => {
+  await page.evaluate(() => { const a = window.imperium; a.closeScreen(); document.querySelectorAll('.modal-back').forEach((m) => m.remove()); a.dialogOpen = false; });
+  await page.click('.nav button:has-text("Realm")'); await page.waitForSelector('.hub-tabs'); await page.click('.hub-tab:has-text("Research")'); await shot('39-hub-realm-research');
+  const on = await page.evaluate(() => window.imperium.screen); if (on !== 'research') throw new Error('hub tab did not switch: ' + on);
+  await page.click('.nav button:has-text("Realm")'); if (await page.locator('.screen').count()) throw new Error('hub toggle did not close');
+  await page.click('.nav button:has-text("Realm")'); if ((await page.evaluate(() => window.imperium.screen)) !== 'research') throw new Error('hub did not remember last tab');
+  await page.evaluate(() => window.imperium.closeScreen());
+  await page.hover('.topbar .res >> nth=0'); await page.waitForTimeout(300); await shot('39b-topbar-gold-tip');
+  await page.hover('.topbar .res >> nth=1'); await page.waitForTimeout(300); await shot('39c-topbar-food-tip');
+});
+await step('ui context menu', async () => {
+  await page.evaluate(() => { const a = window.imperium; a.selectedArmy = null; a.selectedFleet = null; a.focusProvince(a.me.capital); a.selectedProvince = null; a.refreshSide(); });
+  await page.waitForTimeout(300); const box = await page.locator('.mapwrap canvas').first().boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' }); await page.waitForSelector('.ctxmenu', { timeout: 2000 }); await shot('39d-context-menu');
+  await page.click('.ctxmenu button:has-text("Build here")'); await page.waitForTimeout(200);
+  if (await page.locator('.ctxmenu').count()) throw new Error('context menu did not close');
+});
 // settlement scenes: capital (built up), a provincial town, an unclaimed province; plus a real double-click
 await step('settlement', async () => {
   const close = () => page.evaluate(() => document.querySelectorAll('.modal-back').forEach((m) => m.remove()));

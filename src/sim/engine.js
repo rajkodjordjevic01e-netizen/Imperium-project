@@ -71,7 +71,7 @@ export function tick(state) {
     driftRelations(state);
     updateVisibility(state);
     checkVictory(state);
-    for (const k of state.kingdoms) k.tradeIncome = 0;
+    for (const k of state.kingdoms) { k.lastTradeIncome = k.tradeIncome || 0; k.tradeIncome = 0; }
   });
   if (yearly) yearlyStats(state);
   state.rngState = rng.s;

@@ -488,7 +488,7 @@ export class MapView {
       const d = this.drag; this.drag = null; cv.classList.remove('drag');
       if (!d || d.moved || e.target !== cv || !this.state) return;
       const r = cv.getBoundingClientRect(); const hit = this.pick(e.clientX - r.left, e.clientY - r.top);
-      if (d.button === 2) this.app.onMapRightClick && this.app.onMapRightClick(hit);
+      if (d.button === 2) this.app.onMapRightClick && this.app.onMapRightClick(hit, e.clientX, e.clientY);
       else this.app.onMapClick && this.app.onMapClick(hit);
     });
     cv.addEventListener('dblclick', (e) => {

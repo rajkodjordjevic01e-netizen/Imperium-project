@@ -1,0 +1,57 @@
+// 1.1 UI overhaul: right-click context menu on the map. With an army or fleet selected, right-click still
+// orders it straight away (fast play); with nothing selected it opens this menu of province actions.
+import { h, hideTip } from './dom.js';
+import { fogged, knowsKingdom } from '../intel/fog.js';
+import { canColonize, colonize } from '../territory/expansion.js';
+import { landArmiesOf } from './ctxhelpers.js';
+
+let open = null;
+export function closeContextMenu() { if (open) { open.remove(); open = null; } }
+
+export function mapContextMenu(app, hit, x, y) {
+  closeContextMenu(); hideTip();
+  const s = app.state; if (!hit || hit.province == null) return;
+  const p = s.provinces[hit.province], me = app.me, hidden = fogged(s, p.id);
+  const mine = me && p.owner === me.id;
+  const ownerK = p.owner != null ? s.kingdoms[p.owner] : null;
+  const items = [];
+  const add = (label, fn, cls) => items.push(h('button', { class: cls || '', onclick: () => { closeContextMenu(); fn(); } }, label));
+  const sep = () => items.length && !items[items.length - 1].classList.contains('ctx-sep') && items.push(h('div', { class: 'ctx-sep' }));
+  const sub = hidden ? 'Hidden by the fog of war' : ownerK ? ownerK.name : p.type === 'independent' ? 'Free city' : p.type === 'barbarian' ? 'Barbarians' : 'Unclaimed';
+  add('Province details', () => app.focusProvince(p.id));
+  add('View settlement', () => app.openSettlement(p.id));
+  if (mine) {
+    sep();
+    for (const [tab, label] of [['build', 'Build here…'], ['recruit', 'Recruit here…'], ['work', 'Assign workers…'], ['garrison', 'Garrison…']]) add(label, () => { app.sideTab.prov = tab; app.focusProvince(p.id); });
+    if (p.coastal) add('Shipyard…', () => { app.sideTab.prov = 'ships'; app.focusProvince(p.id); });
+  }
+  if (me && !hidden && p.owner == null && p.type === 'wild') {
+    const c = canColonize(s, me, p);
+    if (c.ok) { sep(); add(`Found a colony (${c.days} days)`, () => app.act(colonize(s, me, p), `Colonists set out for ${p.name}.`)); }
+  }
+  if (me && ownerK && ownerK.id !== me.id && knowsKingdom(s, ownerK.id)) {
+    sep();
+    add(`Realm: ${ownerK.name}`, () => app.openScreen('kingdom', ownerK.id));
+    add('Send spies…', () => app.openScreen('espionage', ownerK.id));
+  }
+  if (me) {
+    const armies = landArmiesOf(s, me.id).filter((a) => a.loc !== p.id).slice(0, 6);
+    if (armies.length) {
+      sep(); items.push(h('div', { class: 'ctx-h', style: { borderBottom: 'none', fontSize: '12px', padding: '2px 8px' } }, p.owner != null && p.owner !== me.id ? 'Attack with' : 'Move here'));
+      for (const a of armies) add(`  ${a.name} (${Object.values(a.units).reduce((t, n) => t + n, 0)} men)`, () => { app.selectedArmy = a.id; app.selectedFleet = null; app.orderArmy(p.id); });
+    }
+  }
+  sep();
+  add('Centre map here', () => app.map.centerOn(p.id));
+  const menu = h('div', { class: 'ctxmenu' }, h('div', { class: 'ctx-h' }, p.name, h('small', null, sub)), ...items);
+  document.body.append(menu); open = menu;
+  const r = menu.getBoundingClientRect();
+  menu.style.left = Math.min(x, window.innerWidth - r.width - 6) + 'px';
+  menu.style.top = Math.min(y, window.innerHeight - r.height - 6) + 'px';
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('mousedown', (e) => { if (open && !open.contains(e.target)) closeContextMenu(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeContextMenu(); });
+  window.addEventListener('wheel', () => closeContextMenu(), { passive: true });
+}

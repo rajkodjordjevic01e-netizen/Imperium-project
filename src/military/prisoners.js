@@ -4,6 +4,7 @@
 // An enemy general who survived a rout may be captured: Ransom, keep as Hostage, or Execute. See DECISION_LOG D-040.
 import { UNITS } from '../data/units.js';
 import { unitCount } from './combat.js';
+import { armyCaps } from './armies.js';
 import { isNobleUnit } from '../economy/strata.js';
 import { remember, adjust } from '../diplomacy/relations.js';
 import { chronicle, notify, activity } from '../events/history.js';
@@ -71,8 +72,15 @@ export function resolvePrisoners(state, pr, choice, rng) {
       if (pr.units[t] - n) back[t] = pr.units[t] - n;
     }
     const a = pr.army != null ? state.armies[pr.army] : null;
-    if (a && a.owner === W.id) { for (const t in join) a.units[t] = (a.units[t] || 0) + join[t]; a.morale = Math.max(10, (a.morale ?? 100) - 10); a.turncoats = { until: state.day + 360 }; }
-    else { const cap = state.provinces[W.capital]; if (cap) for (const t in join) cap.garrison[t] = (cap.garrison[t] || 0) + join[t]; }
+    // turncoats join the winning army up to its size cap (1.1 integration fix); the rest man the capital's walls
+    let room = a && a.owner === W.id ? Math.max(0, armyCaps(state, W).size - unitCount(a.units)) : 0;
+    const capP = state.provinces[W.capital];
+    for (const t in join) {
+      const n = Math.min(room, join[t]); room -= n;
+      if (n > 0) a.units[t] = (a.units[t] || 0) + n;
+      if (join[t] - n > 0 && capP) capP.garrison[t] = (capP.garrison[t] || 0) + join[t] - n;
+    }
+    if (a && a.owner === W.id && unitCount(join) > 0) { a.morale = Math.max(10, (a.morale ?? 100) - 10); a.turncoats = { until: state.day + 360 }; }
     send(back);
     out.push(`pressed ${unitCount(join)} prisoners into service and let ${unitCount(back)} go home`);
   } else if (choice.soldiers === 'execute') {

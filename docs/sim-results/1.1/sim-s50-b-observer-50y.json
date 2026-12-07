@@ -1,0 +1,3632 @@
+{
+ "seed": "s50-b",
+ "years": 50,
+ "numAI": 40,
+ "size": "medium",
+ "mode": "observer",
+ "difficulty": "normal",
+ "preset": "rich",
+ "continents": 0,
+ "resumedChunks": false,
+ "generationMs": 312,
+ "avgMsPerDay": 14.72,
+ "maxMsPerDay": 89,
+ "saveSizeKB": 5845,
+ "saveLoadDeterministic": true,
+ "armyCapOverChecks": 257,
+ "invariantViolations": 0,
+ "violations": [],
+ "realmsStart": 41,
+ "realmsCreated": 44,
+ "realmsAlive": 43,
+ "events": {
+  "wars": 108,
+  "peaces": 106,
+  "battles": 1645,
+  "rebellions": 3,
+  "successions": 54,
+  "deaths": 17,
+  "marriages": 1,
+  "treaties": 176,
+  "federations": 9,
+  "coalitions": 8,
+  "conquests": 0,
+  "annexations": 0,
+  "colonies": 1,
+  "governments": 201,
+  "victories": 0,
+  "fallen": 1
+ },
+ "historyTypes": {
+  "start": 1,
+  "treaty": 176,
+  "royal_marriage": 82,
+  "federation": 9,
+  "war": 108,
+  "battle": 1645,
+  "peace": 106,
+  "government": 201,
+  "vassal": 12,
+  "independence": 61,
+  "treaty_broken": 392,
+  "succession": 54,
+  "rebellion": 3,
+  "coalition": 8,
+  "occupation": 331,
+  "fall": 1,
+  "siege": 388,
+  "barbarian": 134,
+  "prisoners": 272,
+  "event": 812,
+  "birth": 12,
+  "war_join": 93,
+  "death": 17,
+  "pillage": 2,
+  "colony": 1,
+  "marriage": 1
+ },
+ "top5": [
+  {
+   "name": "Duchy of Kurulmir",
+   "personality": "diplomat",
+   "provinces": 25,
+   "gold": 79340811,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "Grand Duchy of Wenwyton",
+   "personality": "diplomat",
+   "provinces": 23,
+   "gold": 82258178,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "Dominion of Volgoice",
+   "personality": "merchant",
+   "provinces": 18,
+   "gold": 103111761,
+   "gov": "merchant_republic"
+  },
+  {
+   "name": "Dominion of Skalostad",
+   "personality": "diplomat",
+   "provinces": 18,
+   "gold": 57334952,
+   "gov": "absolute_monarchy"
+  },
+  {
+   "name": "Dominion of Draggoograd",
+   "personality": "merchant",
+   "provinces": 18,
+   "gold": 104387496,
+   "gov": "merchant_republic"
+  }
+ ],
+ "byPersonality": {
+  "conqueror": {
+   "start": 5,
+   "alive": 5,
+   "avgProv": 7
+  },
+  "merchant": {
+   "start": 4,
+   "alive": 4,
+   "avgProv": 14
+  },
+  "diplomat": {
+   "start": 11,
+   "alive": 11,
+   "avgProv": 13.9
+  },
+  "defender": {
+   "start": 7,
+   "alive": 7,
+   "avgProv": 7.6
+  },
+  "manipulator": {
+   "start": 7,
+   "alive": 7,
+   "avgProv": 8
+  },
+  "expansionist": {
+   "start": 7,
+   "alive": 7,
+   "avgProv": 4
+  }
+ },
+ "player": null,
+ "yearly": [
+  {
+   "year": 1,
+   "alive": 41,
+   "pop": 1002398,
+   "gold": 4931,
+   "soldiers": 52560,
+   "activeWars": 0,
+   "totalWars": 0,
+   "treaties": 42,
+   "alliances": 16,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Grand Duchy of Lanelwyn",
+     "prov": 4,
+     "score": 737
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 4,
+     "score": 619
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 4,
+     "score": 612
+    }
+   ],
+   "maxProv": 5,
+   "rebellions": 0,
+   "battles": 1,
+   "player": null,
+   "medianGold": 1201,
+   "maxGold": 2511,
+   "medianIncome": 107.2,
+   "medianProv": 4,
+   "debt": 1,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.51,
+    "stone": 0.85,
+    "iron": 1.28
+   },
+   "armies": 43,
+   "avgArmy": 1222,
+   "gov": {
+    "feudal_monarchy": 35,
+    "tribal_confederation": 6
+   },
+   "chars": 353,
+   "historyLen": 212,
+   "totalPop": 1002849,
+   "nobleShare": 2.9,
+   "medianHappy": 60,
+   "medianTreasuryMonths": 0.4,
+   "maintenanceShare": 29,
+   "medianLegit": 64,
+   "gunpowder": 0,
+   "fleets": 0,
+   "ships": 0,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.17
+  },
+  {
+   "year": 2,
+   "alive": 41,
+   "pop": 1209909,
+   "gold": 8407,
+   "soldiers": 55543,
+   "activeWars": 3,
+   "totalWars": 7,
+   "treaties": 113,
+   "alliances": 28,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 4,
+     "score": 1315
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 5,
+     "score": 1144
+    },
+    {
+     "name": "Grand Duchy of Lanelwyn",
+     "prov": 4,
+     "score": 1084
+    }
+   ],
+   "maxProv": 6,
+   "rebellions": 0,
+   "battles": 97,
+   "player": null,
+   "medianGold": 1874,
+   "maxGold": 7830,
+   "medianIncome": 174.5,
+   "medianProv": 4,
+   "debt": 1,
+   "medianStability": 59,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.49,
+    "stone": 0.69,
+    "iron": 1.64
+   },
+   "armies": 59,
+   "avgArmy": 941,
+   "gov": {
+    "feudal_monarchy": 33,
+    "merchant_republic": 2,
+    "tribal_confederation": 6
+   },
+   "chars": 365,
+   "historyLen": 626,
+   "totalPop": 1211780,
+   "nobleShare": 2.4,
+   "medianHappy": 59,
+   "medianTreasuryMonths": 0.4,
+   "maintenanceShare": 24,
+   "medianLegit": 63,
+   "gunpowder": 0,
+   "fleets": 1,
+   "ships": 1,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 8.47
+  },
+  {
+   "year": 3,
+   "alive": 41,
+   "pop": 1512573,
+   "gold": 13338,
+   "soldiers": 68091,
+   "activeWars": 0,
+   "totalWars": 9,
+   "treaties": 213,
+   "alliances": 34,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 5,
+     "score": 2271
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 5,
+     "score": 1972
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 7,
+     "score": 1792
+    }
+   ],
+   "maxProv": 7,
+   "rebellions": 0,
+   "battles": 144,
+   "player": null,
+   "medianGold": 3436,
+   "maxGold": 32697,
+   "medianIncome": 261.2,
+   "medianProv": 5,
+   "debt": 1,
+   "medianStability": 62,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.65,
+    "stone": 0.75,
+    "iron": 1.84
+   },
+   "armies": 61,
+   "avgArmy": 1116,
+   "gov": {
+    "feudal_monarchy": 31,
+    "merchant_republic": 4,
+    "tribal_confederation": 6
+   },
+   "chars": 387,
+   "historyLen": 936,
+   "totalPop": 1512110,
+   "nobleShare": 2.3,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 0.5,
+   "maintenanceShare": 23,
+   "medianLegit": 63,
+   "gunpowder": 0,
+   "fleets": 3,
+   "ships": 3,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 8.1
+  },
+  {
+   "year": 4,
+   "alive": 41,
+   "pop": 2017431,
+   "gold": 21468,
+   "soldiers": 101528,
+   "activeWars": 0,
+   "totalWars": 10,
+   "treaties": 276,
+   "alliances": 35,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 6,
+     "score": 3747
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 7,
+     "score": 3317
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 9,
+     "score": 2839
+    }
+   ],
+   "maxProv": 9,
+   "rebellions": 0,
+   "battles": 158,
+   "player": null,
+   "medianGold": 7308,
+   "maxGold": 48047,
+   "medianIncome": 436.9,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.97,
+    "stone": 0.93,
+    "iron": 1.41
+   },
+   "armies": 68,
+   "avgArmy": 1493,
+   "gov": {
+    "feudal_monarchy": 32,
+    "merchant_republic": 4,
+    "absolute_monarchy": 1,
+    "tribal_confederation": 4
+   },
+   "chars": 406,
+   "historyLen": 1162,
+   "totalPop": 2018878,
+   "nobleShare": 2.2,
+   "medianHappy": 69,
+   "medianTreasuryMonths": 0.6,
+   "maintenanceShare": 22,
+   "medianLegit": 65,
+   "gunpowder": 0,
+   "fleets": 7,
+   "ships": 7,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.87
+  },
+  {
+   "year": 5,
+   "alive": 41,
+   "pop": 2803430,
+   "gold": 34288,
+   "soldiers": 134753,
+   "activeWars": 0,
+   "totalWars": 13,
+   "treaties": 328,
+   "alliances": 51,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 9,
+     "score": 5472
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 9,
+     "score": 5451
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 11,
+     "score": 4396
+    }
+   ],
+   "maxProv": 12,
+   "rebellions": 0,
+   "battles": 247,
+   "player": null,
+   "medianGold": 23112,
+   "maxGold": 91911,
+   "medianIncome": 675.6,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.15,
+    "wood": 1.06,
+    "stone": 0.94,
+    "iron": 1.17
+   },
+   "armies": 81,
+   "avgArmy": 1664,
+   "gov": {
+    "absolute_monarchy": 7,
+    "merchant_republic": 4,
+    "feudal_monarchy": 27,
+    "tribal_confederation": 3
+   },
+   "chars": 434,
+   "historyLen": 1590,
+   "totalPop": 2804437,
+   "nobleShare": 2.3,
+   "medianHappy": 67,
+   "medianTreasuryMonths": 1,
+   "maintenanceShare": 22,
+   "medianLegit": 65,
+   "gunpowder": 0,
+   "fleets": 11,
+   "ships": 13,
+   "navalBattles": 1,
+   "seaInvasions": 3,
+   "armiesOverCap": 0,
+   "msPerDay": 8.04
+  },
+  {
+   "year": 6,
+   "alive": 41,
+   "pop": 3988001,
+   "gold": 51932,
+   "soldiers": 135828,
+   "activeWars": 0,
+   "totalWars": 15,
+   "treaties": 375,
+   "alliances": 57,
+   "federations": 6,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 13,
+     "score": 8223
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 15,
+     "score": 7362
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 9,
+     "score": 6876
+    }
+   ],
+   "maxProv": 16,
+   "rebellions": 0,
+   "battles": 318,
+   "player": null,
+   "medianGold": 39327,
+   "maxGold": 287379,
+   "medianIncome": 1065.6,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 61,
+   "prices": {
+    "food": 0.15,
+    "wood": 1.07,
+    "stone": 0.68,
+    "iron": 0.49
+   },
+   "armies": 86,
+   "avgArmy": 1579,
+   "gov": {
+    "absolute_monarchy": 18,
+    "merchant_republic": 4,
+    "feudal_monarchy": 17,
+    "tribal_confederation": 2
+   },
+   "chars": 462,
+   "historyLen": 1989,
+   "totalPop": 3991001,
+   "nobleShare": 2.4,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 1.3,
+   "maintenanceShare": 17,
+   "medianLegit": 69,
+   "gunpowder": 0,
+   "fleets": 13,
+   "ships": 16,
+   "navalBattles": 1,
+   "seaInvasions": 3,
+   "armiesOverCap": 0,
+   "msPerDay": 8.29
+  },
+  {
+   "year": 7,
+   "alive": 41,
+   "pop": 5164362,
+   "gold": 66127,
+   "soldiers": 144660,
+   "activeWars": 2,
+   "totalWars": 17,
+   "treaties": 394,
+   "alliances": 64,
+   "federations": 6,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 14,
+     "score": 10996
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 21,
+     "score": 10009
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 8442
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 0,
+   "battles": 391,
+   "player": null,
+   "medianGold": 59617,
+   "maxGold": 551823,
+   "medianIncome": 1307.7,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 62,
+   "prices": {
+    "food": 0.15,
+    "wood": 1.06,
+    "stone": 0.42,
+    "iron": 0.37
+   },
+   "armies": 84,
+   "avgArmy": 1722,
+   "gov": {
+    "absolute_monarchy": 27,
+    "merchant_republic": 4,
+    "feudal_monarchy": 8,
+    "tribal_confederation": 2
+   },
+   "chars": 504,
+   "historyLen": 2358,
+   "totalPop": 5174847,
+   "nobleShare": 2.6,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 1.7,
+   "maintenanceShare": 19,
+   "medianLegit": 72,
+   "gunpowder": 0,
+   "fleets": 13,
+   "ships": 18,
+   "navalBattles": 2,
+   "seaInvasions": 4,
+   "armiesOverCap": 0,
+   "msPerDay": 8.61
+  },
+  {
+   "year": 8,
+   "alive": 42,
+   "pop": 6389471,
+   "gold": 89997,
+   "soldiers": 145734,
+   "activeWars": 2,
+   "totalWars": 21,
+   "treaties": 409,
+   "alliances": 65,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 14,
+     "score": 13830
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 13290
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 10897
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 1,
+   "battles": 493,
+   "player": null,
+   "medianGold": 69102,
+   "maxGold": 1050360,
+   "medianIncome": 1803.9,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 60,
+   "prices": {
+    "food": 0.16,
+    "wood": 1.06,
+    "stone": 0.38,
+    "iron": 0.39
+   },
+   "armies": 90,
+   "avgArmy": 1619,
+   "gov": {
+    "absolute_monarchy": 35,
+    "merchant_republic": 4,
+    "feudal_monarchy": 2,
+    "tribal_confederation": 1
+   },
+   "chars": 545,
+   "historyLen": 2771,
+   "totalPop": 6378165,
+   "nobleShare": 2.9,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 1.4,
+   "maintenanceShare": 18,
+   "medianLegit": 74,
+   "gunpowder": 0,
+   "fleets": 14,
+   "ships": 19,
+   "navalBattles": 2,
+   "seaInvasions": 4,
+   "armiesOverCap": 0,
+   "msPerDay": 9.02
+  },
+  {
+   "year": 9,
+   "alive": 42,
+   "pop": 7755281,
+   "gold": 108694,
+   "soldiers": 152862,
+   "activeWars": 4,
+   "totalWars": 24,
+   "treaties": 411,
+   "alliances": 71,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 14,
+     "score": 16086
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 13570
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 12,
+     "score": 12097
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 1,
+   "battles": 544,
+   "player": null,
+   "medianGold": 101546,
+   "maxGold": 2996816,
+   "medianIncome": 2281.3,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.16,
+    "wood": 1.11,
+    "stone": 0.31,
+    "iron": 0.38
+   },
+   "armies": 94,
+   "avgArmy": 1626,
+   "gov": {
+    "absolute_monarchy": 37,
+    "merchant_republic": 4,
+    "feudal_monarchy": 1
+   },
+   "chars": 594,
+   "historyLen": 3032,
+   "totalPop": 7758279,
+   "nobleShare": 3.1,
+   "medianHappy": 66,
+   "medianTreasuryMonths": 1.8,
+   "maintenanceShare": 18,
+   "medianLegit": 75,
+   "gunpowder": 0,
+   "fleets": 16,
+   "ships": 21,
+   "navalBattles": 2,
+   "seaInvasions": 4,
+   "armiesOverCap": 0,
+   "msPerDay": 9.3
+  },
+  {
+   "year": 10,
+   "alive": 42,
+   "pop": 8985052,
+   "gold": 128988,
+   "soldiers": 156082,
+   "activeWars": 3,
+   "totalWars": 27,
+   "treaties": 430,
+   "alliances": 78,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 14,
+     "score": 17791
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 16037
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 15997
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 1,
+   "battles": 679,
+   "player": null,
+   "medianGold": 147473,
+   "maxGold": 3801782,
+   "medianIncome": 2793.8,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.17,
+    "wood": 1.06,
+    "stone": 0.34,
+    "iron": 0.41
+   },
+   "armies": 99,
+   "avgArmy": 1577,
+   "gov": {
+    "absolute_monarchy": 37,
+    "merchant_republic": 4,
+    "feudal_monarchy": 1
+   },
+   "chars": 654,
+   "historyLen": 3624,
+   "totalPop": 8988258,
+   "nobleShare": 3.4,
+   "medianHappy": 63,
+   "medianTreasuryMonths": 1.7,
+   "maintenanceShare": 19,
+   "medianLegit": 78,
+   "gunpowder": 0,
+   "fleets": 15,
+   "ships": 18,
+   "navalBattles": 7,
+   "seaInvasions": 4,
+   "armiesOverCap": 0,
+   "msPerDay": 9.61
+  },
+  {
+   "year": 11,
+   "alive": 42,
+   "pop": 9976371,
+   "gold": 147650,
+   "soldiers": 180611,
+   "activeWars": 3,
+   "totalWars": 31,
+   "treaties": 439,
+   "alliances": 80,
+   "federations": 8,
+   "coalitions": 1,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 20290
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 14,
+     "score": 19529
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 17985
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 1,
+   "battles": 814,
+   "player": null,
+   "medianGold": 212794,
+   "maxGold": 5454700,
+   "medianIncome": 3120.7,
+   "medianProv": 8,
+   "debt": 2,
+   "medianStability": 61,
+   "prices": {
+    "food": 0.18,
+    "wood": 1.07,
+    "stone": 0.32,
+    "iron": 0.4
+   },
+   "armies": 97,
+   "avgArmy": 1862,
+   "gov": {
+    "absolute_monarchy": 37,
+    "merchant_republic": 4,
+    "feudal_monarchy": 1
+   },
+   "chars": 703,
+   "historyLen": 4117,
+   "totalPop": 9978707,
+   "nobleShare": 3.9,
+   "medianHappy": 63,
+   "medianTreasuryMonths": 2,
+   "maintenanceShare": 21,
+   "medianLegit": 79,
+   "gunpowder": 0,
+   "fleets": 16,
+   "ships": 19,
+   "navalBattles": 7,
+   "seaInvasions": 4,
+   "armiesOverCap": 0,
+   "msPerDay": 9.84
+  },
+  {
+   "year": 12,
+   "alive": 43,
+   "pop": 11024365,
+   "gold": 177411,
+   "soldiers": 205857,
+   "activeWars": 1,
+   "totalWars": 35,
+   "treaties": 495,
+   "alliances": 82,
+   "federations": 8,
+   "coalitions": 1,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 14,
+     "score": 21527
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 20057
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 10,
+     "score": 17174
+    }
+   ],
+   "maxProv": 22,
+   "rebellions": 2,
+   "battles": 906,
+   "player": null,
+   "medianGold": 251705,
+   "maxGold": 6482999,
+   "medianIncome": 3964.5,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.18,
+    "wood": 1.1,
+    "stone": 0.33,
+    "iron": 0.43
+   },
+   "armies": 106,
+   "avgArmy": 1942,
+   "gov": {
+    "absolute_monarchy": 37,
+    "merchant_republic": 4,
+    "feudal_monarchy": 2
+   },
+   "chars": 755,
+   "historyLen": 4529,
+   "totalPop": 11030410,
+   "nobleShare": 4.2,
+   "medianHappy": 67,
+   "medianTreasuryMonths": 2.1,
+   "maintenanceShare": 20,
+   "medianLegit": 80,
+   "gunpowder": 0,
+   "fleets": 17,
+   "ships": 20,
+   "navalBattles": 7,
+   "seaInvasions": 5,
+   "armiesOverCap": 0,
+   "msPerDay": 9.96
+  },
+  {
+   "year": 13,
+   "alive": 43,
+   "pop": 11988074,
+   "gold": 186954,
+   "soldiers": 272433,
+   "activeWars": 2,
+   "totalWars": 37,
+   "treaties": 468,
+   "alliances": 78,
+   "federations": 8,
+   "coalitions": 2,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 22424
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 14,
+     "score": 21432
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 15,
+     "score": 18614
+    }
+   ],
+   "maxProv": 22,
+   "rebellions": 2,
+   "battles": 969,
+   "player": null,
+   "medianGold": 281802,
+   "maxGold": 7964398,
+   "medianIncome": 4229,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.19,
+    "wood": 1.07,
+    "stone": 0.33,
+    "iron": 0.41
+   },
+   "armies": 114,
+   "avgArmy": 2390,
+   "gov": {
+    "absolute_monarchy": 37,
+    "imperial_administration": 4,
+    "feudal_monarchy": 2
+   },
+   "chars": 801,
+   "historyLen": 4842,
+   "totalPop": 11990562,
+   "nobleShare": 4.4,
+   "medianHappy": 68,
+   "medianTreasuryMonths": 2.6,
+   "maintenanceShare": 25,
+   "medianLegit": 79,
+   "gunpowder": 0,
+   "fleets": 18,
+   "ships": 21,
+   "navalBattles": 9,
+   "seaInvasions": 5,
+   "armiesOverCap": 0,
+   "msPerDay": 10.09
+  },
+  {
+   "year": 14,
+   "alive": 43,
+   "pop": 12762928,
+   "gold": 220422,
+   "soldiers": 360801,
+   "activeWars": 0,
+   "totalWars": 37,
+   "treaties": 481,
+   "alliances": 78,
+   "federations": 8,
+   "coalitions": 2,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 23868
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 14,
+     "score": 22583
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 15,
+     "score": 21834
+    }
+   ],
+   "maxProv": 22,
+   "rebellions": 2,
+   "battles": 1048,
+   "player": null,
+   "medianGold": 332349,
+   "maxGold": 6730996,
+   "medianIncome": 4736,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 71,
+   "prices": {
+    "food": 0.19,
+    "wood": 1.06,
+    "stone": 0.37,
+    "iron": 0.45
+   },
+   "armies": 114,
+   "avgArmy": 3165,
+   "gov": {
+    "absolute_monarchy": 37,
+    "imperial_administration": 5,
+    "feudal_monarchy": 1
+   },
+   "chars": 843,
+   "historyLen": 5116,
+   "totalPop": 12763170,
+   "nobleShare": 4.8,
+   "medianHappy": 72,
+   "medianTreasuryMonths": 3.2,
+   "maintenanceShare": 24,
+   "medianLegit": 80,
+   "gunpowder": 0,
+   "fleets": 18,
+   "ships": 21,
+   "navalBattles": 11,
+   "seaInvasions": 6,
+   "armiesOverCap": 0,
+   "msPerDay": 10.26
+  },
+  {
+   "year": 15,
+   "alive": 43,
+   "pop": 13358172,
+   "gold": 234119,
+   "soldiers": 408667,
+   "activeWars": 0,
+   "totalWars": 39,
+   "treaties": 480,
+   "alliances": 76,
+   "federations": 8,
+   "coalitions": 3,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 16,
+     "score": 26412
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 25813
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 15,
+     "score": 23320
+    }
+   ],
+   "maxProv": 22,
+   "rebellions": 2,
+   "battles": 1185,
+   "player": null,
+   "medianGold": 471964,
+   "maxGold": 5430531,
+   "medianIncome": 5082.7,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 71,
+   "prices": {
+    "food": 0.18,
+    "wood": 1.14,
+    "stone": 0.39,
+    "iron": 0.62
+   },
+   "armies": 119,
+   "avgArmy": 3434,
+   "gov": {
+    "absolute_monarchy": 33,
+    "imperial_administration": 9,
+    "feudal_monarchy": 1
+   },
+   "chars": 872,
+   "historyLen": 5625,
+   "totalPop": 13359497,
+   "nobleShare": 5.1,
+   "medianHappy": 73,
+   "medianTreasuryMonths": 3.7,
+   "maintenanceShare": 28,
+   "medianLegit": 80,
+   "gunpowder": 0,
+   "fleets": 18,
+   "ships": 21,
+   "navalBattles": 15,
+   "seaInvasions": 6,
+   "armiesOverCap": 0,
+   "msPerDay": 10.44
+  },
+  {
+   "year": 16,
+   "alive": 43,
+   "pop": 13853428,
+   "gold": 245085,
+   "soldiers": 531744,
+   "activeWars": 1,
+   "totalWars": 42,
+   "treaties": 483,
+   "alliances": 79,
+   "federations": 8,
+   "coalitions": 2,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 16,
+     "score": 28659
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 28072
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 22,
+     "score": 28016
+    }
+   ],
+   "maxProv": 22,
+   "rebellions": 2,
+   "battles": 803,
+   "player": null,
+   "medianGold": 610501,
+   "maxGold": 6845774,
+   "medianIncome": 5365.6,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.18,
+    "wood": 1.06,
+    "stone": 0.39,
+    "iron": 0.54
+   },
+   "armies": 130,
+   "avgArmy": 4090,
+   "gov": {
+    "absolute_monarchy": 20,
+    "imperial_administration": 19,
+    "feudal_monarchy": 4
+   },
+   "chars": 912,
+   "historyLen": 3343,
+   "totalPop": 13851989,
+   "nobleShare": 5.3,
+   "medianHappy": 73,
+   "medianTreasuryMonths": 3.7,
+   "maintenanceShare": 32,
+   "medianLegit": 80,
+   "gunpowder": 0,
+   "fleets": 21,
+   "ships": 25,
+   "navalBattles": 17,
+   "seaInvasions": 6,
+   "armiesOverCap": 0,
+   "msPerDay": 10.57
+  },
+  {
+   "year": 17,
+   "alive": 43,
+   "pop": 14321403,
+   "gold": 255168,
+   "soldiers": 648924,
+   "activeWars": 2,
+   "totalWars": 45,
+   "treaties": 482,
+   "alliances": 81,
+   "federations": 8,
+   "coalitions": 2,
+   "vassals": 4,
+   "top": [
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 22,
+     "score": 33519
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 16,
+     "score": 31094
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 30897
+    }
+   ],
+   "maxProv": 22,
+   "rebellions": 2,
+   "battles": 997,
+   "player": null,
+   "medianGold": 769176,
+   "maxGold": 6124636,
+   "medianIncome": 5339.1,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.16,
+    "wood": 1.05,
+    "stone": 0.34,
+    "iron": 0.58
+   },
+   "armies": 142,
+   "avgArmy": 4570,
+   "gov": {
+    "imperial_administration": 25,
+    "feudal_monarchy": 6,
+    "absolute_monarchy": 12
+   },
+   "chars": 947,
+   "historyLen": 4007,
+   "totalPop": 14316356,
+   "nobleShare": 5.4,
+   "medianHappy": 72,
+   "medianTreasuryMonths": 3.7,
+   "maintenanceShare": 37,
+   "medianLegit": 80,
+   "gunpowder": 4,
+   "fleets": 22,
+   "ships": 28,
+   "navalBattles": 28,
+   "seaInvasions": 6,
+   "armiesOverCap": 0,
+   "msPerDay": 10.71
+  },
+  {
+   "year": 18,
+   "alive": 43,
+   "pop": 14723350,
+   "gold": 269177,
+   "soldiers": 798348,
+   "activeWars": 2,
+   "totalWars": 51,
+   "treaties": 590,
+   "alliances": 74,
+   "federations": 8,
+   "coalitions": 2,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 38673
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 16,
+     "score": 35489
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 35214
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 2,
+   "battles": 1372,
+   "player": null,
+   "medianGold": 841410,
+   "maxGold": 7697730,
+   "medianIncome": 5743.8,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.16,
+    "wood": 1.07,
+    "stone": 0.34,
+    "iron": 1.25
+   },
+   "armies": 152,
+   "avgArmy": 5252,
+   "gov": {
+    "imperial_administration": 32,
+    "feudal_monarchy": 7,
+    "absolute_monarchy": 4
+   },
+   "chars": 995,
+   "historyLen": 5175,
+   "totalPop": 14725226,
+   "nobleShare": 5.4,
+   "medianHappy": 70,
+   "medianTreasuryMonths": 3.9,
+   "maintenanceShare": 39,
+   "medianLegit": 80,
+   "gunpowder": 8,
+   "fleets": 29,
+   "ships": 85,
+   "navalBattles": 44,
+   "seaInvasions": 6,
+   "armiesOverCap": 0,
+   "msPerDay": 10.92
+  },
+  {
+   "year": 19,
+   "alive": 43,
+   "pop": 15373591,
+   "gold": 290943,
+   "soldiers": 931884,
+   "activeWars": 1,
+   "totalWars": 53,
+   "treaties": 624,
+   "alliances": 77,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 47334
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 41012
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 16,
+     "score": 37157
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 2,
+   "battles": 1501,
+   "player": null,
+   "medianGold": 1339516,
+   "maxGold": 10485563,
+   "medianIncome": 5914.7,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.15,
+    "wood": 1.14,
+    "stone": 0.3,
+    "iron": 0.57
+   },
+   "armies": 159,
+   "avgArmy": 5861,
+   "gov": {
+    "imperial_administration": 35,
+    "feudal_monarchy": 8
+   },
+   "chars": 1039,
+   "historyLen": 5602,
+   "totalPop": 15374374,
+   "nobleShare": 5.4,
+   "medianHappy": 72,
+   "medianTreasuryMonths": 6.8,
+   "maintenanceShare": 43,
+   "medianLegit": 80,
+   "gunpowder": 14,
+   "fleets": 32,
+   "ships": 116,
+   "navalBattles": 50,
+   "seaInvasions": 6,
+   "armiesOverCap": 0,
+   "msPerDay": 11.09
+  },
+  {
+   "year": 20,
+   "alive": 43,
+   "pop": 15934526,
+   "gold": 280337,
+   "soldiers": 952629,
+   "activeWars": 2,
+   "totalWars": 56,
+   "treaties": 627,
+   "alliances": 75,
+   "federations": 8,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 47460
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 41899
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 16,
+     "score": 39211
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 2,
+   "battles": 1132,
+   "player": null,
+   "medianGold": 1567846,
+   "maxGold": 12475324,
+   "medianIncome": 5840.7,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.16,
+    "wood": 1.12,
+    "stone": 0.3,
+    "iron": 0.8
+   },
+   "armies": 162,
+   "avgArmy": 5880,
+   "gov": {
+    "imperial_administration": 35,
+    "feudal_monarchy": 8
+   },
+   "chars": 1072,
+   "historyLen": 3938,
+   "totalPop": 15932873,
+   "nobleShare": 5.4,
+   "medianHappy": 66,
+   "medianTreasuryMonths": 8.8,
+   "maintenanceShare": 45,
+   "medianLegit": 77,
+   "gunpowder": 24,
+   "fleets": 35,
+   "ships": 204,
+   "navalBattles": 69,
+   "seaInvasions": 10,
+   "armiesOverCap": 0,
+   "msPerDay": 11.28
+  },
+  {
+   "year": 21,
+   "alive": 43,
+   "pop": 16290664,
+   "gold": 259602,
+   "soldiers": 836085,
+   "activeWars": 1,
+   "totalWars": 58,
+   "treaties": 576,
+   "alliances": 76,
+   "federations": 8,
+   "coalitions": 1,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 44180
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 42831
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 16,
+     "score": 40732
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 2,
+   "battles": 1801,
+   "player": null,
+   "medianGold": 1596343,
+   "maxGold": 15685822,
+   "medianIncome": 5014.3,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 62,
+   "prices": {
+    "food": 0.18,
+    "wood": 1.09,
+    "stone": 0.29,
+    "iron": 0.79
+   },
+   "armies": 163,
+   "avgArmy": 5129,
+   "gov": {
+    "imperial_administration": 35,
+    "feudal_monarchy": 8
+   },
+   "chars": 1101,
+   "historyLen": 5726,
+   "totalPop": 16290336,
+   "nobleShare": 5.2,
+   "medianHappy": 63,
+   "medianTreasuryMonths": 12.3,
+   "maintenanceShare": 48,
+   "medianLegit": 79,
+   "gunpowder": 27,
+   "fleets": 36,
+   "ships": 272,
+   "navalBattles": 111,
+   "seaInvasions": 12,
+   "armiesOverCap": 0,
+   "msPerDay": 11.57
+  },
+  {
+   "year": 22,
+   "alive": 43,
+   "pop": 16599338,
+   "gold": 283672,
+   "soldiers": 765484,
+   "activeWars": 2,
+   "totalWars": 62,
+   "treaties": 651,
+   "alliances": 80,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 49053
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 43976
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 43079
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1521,
+   "player": null,
+   "medianGold": 1910429,
+   "maxGold": 18209756,
+   "medianIncome": 5969.2,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 61,
+   "prices": {
+    "food": 0.16,
+    "wood": 1.05,
+    "stone": 0.31,
+    "iron": 1.05
+   },
+   "armies": 157,
+   "avgArmy": 4876,
+   "gov": {
+    "imperial_administration": 36,
+    "feudal_monarchy": 7
+   },
+   "chars": 1126,
+   "historyLen": 4630,
+   "totalPop": 16598095,
+   "nobleShare": 5.2,
+   "medianHappy": 68,
+   "medianTreasuryMonths": 11.7,
+   "maintenanceShare": 45,
+   "medianLegit": 80,
+   "gunpowder": 30,
+   "fleets": 40,
+   "ships": 315,
+   "navalBattles": 134,
+   "seaInvasions": 12,
+   "armiesOverCap": 0,
+   "msPerDay": 11.83
+  },
+  {
+   "year": 23,
+   "alive": 43,
+   "pop": 17288743,
+   "gold": 309908,
+   "soldiers": 937549,
+   "activeWars": 1,
+   "totalWars": 62,
+   "treaties": 585,
+   "alliances": 81,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 49145
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 45112
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 44860
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1526,
+   "player": null,
+   "medianGold": 2637961,
+   "maxGold": 22333585,
+   "medianIncome": 6657.9,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.17,
+    "wood": 1.09,
+    "stone": 0.28,
+    "iron": 0.44
+   },
+   "armies": 168,
+   "avgArmy": 5581,
+   "gov": {
+    "imperial_administration": 33,
+    "merchant_republic": 3,
+    "feudal_monarchy": 7
+   },
+   "chars": 1176,
+   "historyLen": 4742,
+   "totalPop": 17291340,
+   "nobleShare": 5.2,
+   "medianHappy": 71,
+   "medianTreasuryMonths": 17.5,
+   "maintenanceShare": 46,
+   "medianLegit": 80,
+   "gunpowder": 34,
+   "fleets": 42,
+   "ships": 408,
+   "navalBattles": 134,
+   "seaInvasions": 12,
+   "armiesOverCap": 0,
+   "msPerDay": 11.92
+  },
+  {
+   "year": 24,
+   "alive": 43,
+   "pop": 17664069,
+   "gold": 283417,
+   "soldiers": 849705,
+   "activeWars": 3,
+   "totalWars": 66,
+   "treaties": 536,
+   "alliances": 77,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 47107
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 45358
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 45195
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1885,
+   "player": null,
+   "medianGold": 2757808,
+   "maxGold": 28402522,
+   "medianIncome": 6303.5,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.2,
+    "wood": 1.2,
+    "stone": 0.3,
+    "iron": 0.55
+   },
+   "armies": 161,
+   "avgArmy": 5278,
+   "gov": {
+    "imperial_administration": 32,
+    "merchant_republic": 4,
+    "feudal_monarchy": 7
+   },
+   "chars": 1222,
+   "historyLen": 5798,
+   "totalPop": 17665988,
+   "nobleShare": 5,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 26.1,
+   "maintenanceShare": 49,
+   "medianLegit": 80,
+   "gunpowder": 38,
+   "fleets": 32,
+   "ships": 371,
+   "navalBattles": 149,
+   "seaInvasions": 19,
+   "armiesOverCap": 0,
+   "msPerDay": 12.11
+  },
+  {
+   "year": 25,
+   "alive": 43,
+   "pop": 17972855,
+   "gold": 327789,
+   "soldiers": 895534,
+   "activeWars": 0,
+   "totalWars": 67,
+   "treaties": 585,
+   "alliances": 73,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 47488
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 46518
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 45828
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1406,
+   "player": null,
+   "medianGold": 3550375,
+   "maxGold": 33249570,
+   "medianIncome": 7030,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.18,
+    "wood": 1.01,
+    "stone": 0.29,
+    "iron": 0.6
+   },
+   "armies": 160,
+   "avgArmy": 5597,
+   "gov": {
+    "imperial_administration": 28,
+    "merchant_republic": 4,
+    "feudal_monarchy": 8,
+    "absolute_monarchy": 3
+   },
+   "chars": 1256,
+   "historyLen": 4331,
+   "totalPop": 17974940,
+   "nobleShare": 4.9,
+   "medianHappy": 67,
+   "medianTreasuryMonths": 20.3,
+   "maintenanceShare": 48,
+   "medianLegit": 80,
+   "gunpowder": 39,
+   "fleets": 41,
+   "ships": 531,
+   "navalBattles": 167,
+   "seaInvasions": 21,
+   "armiesOverCap": 0,
+   "msPerDay": 12.29
+  },
+  {
+   "year": 26,
+   "alive": 43,
+   "pop": 18494087,
+   "gold": 338390,
+   "soldiers": 978088,
+   "activeWars": 0,
+   "totalWars": 67,
+   "treaties": 579,
+   "alliances": 73,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 47833
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 47768
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 46373
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1412,
+   "player": null,
+   "medianGold": 4460661,
+   "maxGold": 45319998,
+   "medianIncome": 7336.9,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.21,
+    "wood": 0.51,
+    "stone": 0.27,
+    "iron": 0.43
+   },
+   "armies": 162,
+   "avgArmy": 6038,
+   "gov": {
+    "imperial_administration": 23,
+    "merchant_republic": 4,
+    "feudal_monarchy": 5,
+    "absolute_monarchy": 9,
+    "commonwealth": 2
+   },
+   "chars": 1305,
+   "historyLen": 4442,
+   "totalPop": 18495396,
+   "nobleShare": 4.9,
+   "medianHappy": 68,
+   "medianTreasuryMonths": 22.5,
+   "maintenanceShare": 50,
+   "medianLegit": 80,
+   "gunpowder": 39,
+   "fleets": 41,
+   "ships": 604,
+   "navalBattles": 167,
+   "seaInvasions": 21,
+   "armiesOverCap": 0,
+   "msPerDay": 12.38
+  },
+  {
+   "year": 27,
+   "alive": 43,
+   "pop": 18626434,
+   "gold": 310695,
+   "soldiers": 855136,
+   "activeWars": 2,
+   "totalWars": 72,
+   "treaties": 612,
+   "alliances": 70,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 47646
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 46257
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 45428
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1975,
+   "player": null,
+   "medianGold": 6903590,
+   "maxGold": 53450340,
+   "medianIncome": 6867.8,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.24,
+    "wood": 0.35,
+    "stone": 0.28,
+    "iron": 0.69
+   },
+   "armies": 156,
+   "avgArmy": 5482,
+   "gov": {
+    "imperial_administration": 20,
+    "merchant_republic": 4,
+    "feudal_monarchy": 4,
+    "absolute_monarchy": 13,
+    "commonwealth": 2
+   },
+   "chars": 1345,
+   "historyLen": 5949,
+   "totalPop": 18615543,
+   "nobleShare": 4.8,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 30.8,
+   "maintenanceShare": 51,
+   "medianLegit": 80,
+   "gunpowder": 40,
+   "fleets": 37,
+   "ships": 546,
+   "navalBattles": 203,
+   "seaInvasions": 24,
+   "armiesOverCap": 0,
+   "msPerDay": 12.52
+  },
+  {
+   "year": 28,
+   "alive": 43,
+   "pop": 18942455,
+   "gold": 347343,
+   "soldiers": 975123,
+   "activeWars": 1,
+   "totalWars": 74,
+   "treaties": 564,
+   "alliances": 68,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 47351
+    },
+    {
+     "name": "Crown of Velmiets",
+     "prov": 17,
+     "score": 46731
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 46514
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1478,
+   "player": null,
+   "medianGold": 8933731,
+   "maxGold": 61516754,
+   "medianIncome": 7659.2,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 60,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.29,
+    "stone": 0.25,
+    "iron": 0.49
+   },
+   "armies": 167,
+   "avgArmy": 5839,
+   "gov": {
+    "imperial_administration": 15,
+    "merchant_republic": 4,
+    "absolute_monarchy": 20,
+    "feudal_monarchy": 2,
+    "commonwealth": 2
+   },
+   "chars": 1403,
+   "historyLen": 4367,
+   "totalPop": 18943693,
+   "nobleShare": 4.8,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 38.5,
+   "maintenanceShare": 49,
+   "medianLegit": 80,
+   "gunpowder": 41,
+   "fleets": 39,
+   "ships": 576,
+   "navalBattles": 212,
+   "seaInvasions": 29,
+   "armiesOverCap": 0,
+   "msPerDay": 12.65
+  },
+  {
+   "year": 29,
+   "alive": 43,
+   "pop": 18999863,
+   "gold": 324805,
+   "soldiers": 901555,
+   "activeWars": 2,
+   "totalWars": 76,
+   "treaties": 582,
+   "alliances": 69,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 46460
+    },
+    {
+     "name": "Crown of Velmiets",
+     "prov": 17,
+     "score": 45882
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 45478
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1776,
+   "player": null,
+   "medianGold": 10777640,
+   "maxGold": 66871127,
+   "medianIncome": 6839.9,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.21,
+    "wood": 0.29,
+    "stone": 0.26,
+    "iron": 0.57
+   },
+   "armies": 151,
+   "avgArmy": 5971,
+   "gov": {
+    "imperial_administration": 14,
+    "merchant_republic": 4,
+    "absolute_monarchy": 22,
+    "feudal_monarchy": 1,
+    "commonwealth": 2
+   },
+   "chars": 1450,
+   "historyLen": 5224,
+   "totalPop": 19001192,
+   "nobleShare": 4.7,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 60.7,
+   "maintenanceShare": 50,
+   "medianLegit": 80,
+   "gunpowder": 41,
+   "fleets": 33,
+   "ships": 544,
+   "navalBattles": 230,
+   "seaInvasions": 31,
+   "armiesOverCap": 5,
+   "msPerDay": 12.78
+  },
+  {
+   "year": 30,
+   "alive": 43,
+   "pop": 19252817,
+   "gold": 349166,
+   "soldiers": 946530,
+   "activeWars": 1,
+   "totalWars": 80,
+   "treaties": 627,
+   "alliances": 65,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 47261
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 46477
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 46030
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1939,
+   "player": null,
+   "medianGold": 12974224,
+   "maxGold": 72270067,
+   "medianIncome": 8680.6,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.24,
+    "stone": 0.25,
+    "iron": 0.42
+   },
+   "armies": 158,
+   "avgArmy": 5991,
+   "gov": {
+    "imperial_administration": 13,
+    "merchant_republic": 4,
+    "absolute_monarchy": 23,
+    "feudal_monarchy": 1,
+    "commonwealth": 2
+   },
+   "chars": 1493,
+   "historyLen": 5761,
+   "totalPop": 19255124,
+   "nobleShare": 4.7,
+   "medianHappy": 64,
+   "medianTreasuryMonths": 64.5,
+   "maintenanceShare": 50,
+   "medianLegit": 80,
+   "gunpowder": 42,
+   "fleets": 36,
+   "ships": 574,
+   "navalBattles": 234,
+   "seaInvasions": 37,
+   "armiesOverCap": 17,
+   "msPerDay": 12.86
+  },
+  {
+   "year": 31,
+   "alive": 43,
+   "pop": 19396711,
+   "gold": 354824,
+   "soldiers": 1025894,
+   "activeWars": 1,
+   "totalWars": 81,
+   "treaties": 568,
+   "alliances": 65,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 47598
+    },
+    {
+     "name": "Dominion of Skalostad",
+     "prov": 17,
+     "score": 47043
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 46173
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1999,
+   "player": null,
+   "medianGold": 14482856,
+   "maxGold": 78284380,
+   "medianIncome": 9105,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.22,
+    "stone": 0.25,
+    "iron": 0.45
+   },
+   "armies": 163,
+   "avgArmy": 6294,
+   "gov": {
+    "imperial_administration": 13,
+    "merchant_republic": 4,
+    "absolute_monarchy": 23,
+    "feudal_monarchy": 1,
+    "commonwealth": 2
+   },
+   "chars": 1547,
+   "historyLen": 5946,
+   "totalPop": 19397156,
+   "nobleShare": 4.7,
+   "medianHappy": 64,
+   "medianTreasuryMonths": 79.9,
+   "maintenanceShare": 50,
+   "medianLegit": 80,
+   "gunpowder": 42,
+   "fleets": 35,
+   "ships": 577,
+   "navalBattles": 235,
+   "seaInvasions": 41,
+   "armiesOverCap": 29,
+   "msPerDay": 12.96
+  },
+  {
+   "year": 32,
+   "alive": 43,
+   "pop": 19231137,
+   "gold": 335504,
+   "soldiers": 949225,
+   "activeWars": 1,
+   "totalWars": 84,
+   "treaties": 593,
+   "alliances": 67,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 46809
+    },
+    {
+     "name": "Crown of Velmiets",
+     "prov": 17,
+     "score": 46135
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 46107
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1749,
+   "player": null,
+   "medianGold": 14444742,
+   "maxGold": 82181815,
+   "medianIncome": 7388.8,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.26,
+    "wood": 0.22,
+    "stone": 0.25,
+    "iron": 0.47
+   },
+   "armies": 162,
+   "avgArmy": 5859,
+   "gov": {
+    "imperial_administration": 11,
+    "merchant_republic": 4,
+    "absolute_monarchy": 24,
+    "feudal_monarchy": 2,
+    "commonwealth": 2
+   },
+   "chars": 1603,
+   "historyLen": 5004,
+   "totalPop": 19230647,
+   "nobleShare": 4.6,
+   "medianHappy": 63,
+   "medianTreasuryMonths": 104.5,
+   "maintenanceShare": 51,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 29,
+   "ships": 564,
+   "navalBattles": 261,
+   "seaInvasions": 42,
+   "armiesOverCap": 41,
+   "msPerDay": 13.08
+  },
+  {
+   "year": 33,
+   "alive": 43,
+   "pop": 19296205,
+   "gold": 344605,
+   "soldiers": 972012,
+   "activeWars": 0,
+   "totalWars": 87,
+   "treaties": 549,
+   "alliances": 67,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 46839
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 46068
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 43928
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1872,
+   "player": null,
+   "medianGold": 15442628,
+   "maxGold": 87066362,
+   "medianIncome": 8586.7,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.22,
+    "stone": 0.26,
+    "iron": 0.51
+   },
+   "armies": 167,
+   "avgArmy": 5820,
+   "gov": {
+    "imperial_administration": 11,
+    "commonwealth": 4,
+    "absolute_monarchy": 25,
+    "merchant_republic": 1,
+    "feudal_monarchy": 2
+   },
+   "chars": 1654,
+   "historyLen": 5419,
+   "totalPop": 19293052,
+   "nobleShare": 4.6,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 103.8,
+   "maintenanceShare": 51,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 32,
+   "ships": 646,
+   "navalBattles": 270,
+   "seaInvasions": 43,
+   "armiesOverCap": 53,
+   "msPerDay": 13.21
+  },
+  {
+   "year": 34,
+   "alive": 43,
+   "pop": 19431694,
+   "gold": 347415,
+   "soldiers": 974526,
+   "activeWars": 1,
+   "totalWars": 88,
+   "treaties": 549,
+   "alliances": 67,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 46656
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 46438
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 44009
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1889,
+   "player": null,
+   "medianGold": 17560464,
+   "maxGold": 89235292,
+   "medianIncome": 9253.5,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.26,
+    "wood": 0.19,
+    "stone": 0.24,
+    "iron": 0.42
+   },
+   "armies": 165,
+   "avgArmy": 5906,
+   "gov": {
+    "imperial_administration": 10,
+    "commonwealth": 5,
+    "absolute_monarchy": 26,
+    "feudal_monarchy": 2
+   },
+   "chars": 1721,
+   "historyLen": 5555,
+   "totalPop": 19433404,
+   "nobleShare": 4.7,
+   "medianHappy": 64,
+   "medianTreasuryMonths": 112,
+   "maintenanceShare": 50,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 31,
+   "ships": 698,
+   "navalBattles": 272,
+   "seaInvasions": 44,
+   "armiesOverCap": 65,
+   "msPerDay": 13.34
+  },
+  {
+   "year": 35,
+   "alive": 43,
+   "pop": 19415925,
+   "gold": 312495,
+   "soldiers": 930339,
+   "activeWars": 1,
+   "totalWars": 89,
+   "treaties": 535,
+   "alliances": 67,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 46655
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 46539
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 44081
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 2008,
+   "player": null,
+   "medianGold": 19537568,
+   "maxGold": 88364294,
+   "medianIncome": 6397.3,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.25,
+    "wood": 0.21,
+    "stone": 0.25,
+    "iron": 0.49
+   },
+   "armies": 161,
+   "avgArmy": 5779,
+   "gov": {
+    "imperial_administration": 14,
+    "commonwealth": 5,
+    "absolute_monarchy": 23,
+    "feudal_monarchy": 1
+   },
+   "chars": 1777,
+   "historyLen": 5950,
+   "totalPop": 19413117,
+   "nobleShare": 4.7,
+   "medianHappy": 63,
+   "medianTreasuryMonths": 133,
+   "maintenanceShare": 52,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 33,
+   "ships": 742,
+   "navalBattles": 280,
+   "seaInvasions": 45,
+   "armiesOverCap": 77,
+   "msPerDay": 13.49
+  },
+  {
+   "year": 36,
+   "alive": 43,
+   "pop": 19329727,
+   "gold": 343812,
+   "soldiers": 881352,
+   "activeWars": 0,
+   "totalWars": 91,
+   "treaties": 598,
+   "alliances": 70,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 46386
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 46143
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 43965
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1759,
+   "player": null,
+   "medianGold": 22138652,
+   "maxGold": 90865154,
+   "medianIncome": 8184.2,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 60,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.21,
+    "stone": 0.24,
+    "iron": 0.43
+   },
+   "armies": 155,
+   "avgArmy": 5686,
+   "gov": {
+    "imperial_administration": 19,
+    "commonwealth": 3,
+    "absolute_monarchy": 17,
+    "feudal_monarchy": 4
+   },
+   "chars": 1855,
+   "historyLen": 5167,
+   "totalPop": 19330363,
+   "nobleShare": 4.6,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 116.6,
+   "maintenanceShare": 52,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 39,
+   "ships": 923,
+   "navalBattles": 287,
+   "seaInvasions": 45,
+   "armiesOverCap": 89,
+   "msPerDay": 13.65
+  },
+  {
+   "year": 37,
+   "alive": 43,
+   "pop": 19361710,
+   "gold": 346184,
+   "soldiers": 875326,
+   "activeWars": 0,
+   "totalWars": 92,
+   "treaties": 624,
+   "alliances": 70,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 46434
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 46066
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 45196
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1884,
+   "player": null,
+   "medianGold": 23626919,
+   "maxGold": 92601482,
+   "medianIncome": 8737,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.25,
+    "wood": 0.22,
+    "stone": 0.26,
+    "iron": 0.52
+   },
+   "armies": 160,
+   "avgArmy": 5471,
+   "gov": {
+    "imperial_administration": 22,
+    "commonwealth": 3,
+    "absolute_monarchy": 14,
+    "feudal_monarchy": 4
+   },
+   "chars": 1941,
+   "historyLen": 5563,
+   "totalPop": 19357393,
+   "nobleShare": 4.6,
+   "medianHappy": 66,
+   "medianTreasuryMonths": 125.2,
+   "maintenanceShare": 52,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 38,
+   "ships": 918,
+   "navalBattles": 302,
+   "seaInvasions": 48,
+   "armiesOverCap": 101,
+   "msPerDay": 13.73
+  },
+  {
+   "year": 38,
+   "alive": 43,
+   "pop": 19525716,
+   "gold": 353524,
+   "soldiers": 886613,
+   "activeWars": 1,
+   "totalWars": 93,
+   "treaties": 591,
+   "alliances": 70,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 46364
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 46064
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 45305
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1893,
+   "player": null,
+   "medianGold": 25085630,
+   "maxGold": 95432967,
+   "medianIncome": 9318,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.24,
+    "wood": 0.19,
+    "stone": 0.25,
+    "iron": 0.44
+   },
+   "armies": 160,
+   "avgArmy": 5541,
+   "gov": {
+    "imperial_administration": 26,
+    "commonwealth": 4,
+    "feudal_monarchy": 7,
+    "absolute_monarchy": 6
+   },
+   "chars": 2014,
+   "historyLen": 5675,
+   "totalPop": 19521584,
+   "nobleShare": 4.6,
+   "medianHappy": 64,
+   "medianTreasuryMonths": 134.2,
+   "maintenanceShare": 52,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 39,
+   "ships": 1058,
+   "navalBattles": 302,
+   "seaInvasions": 48,
+   "armiesOverCap": 113,
+   "msPerDay": 13.78
+  },
+  {
+   "year": 39,
+   "alive": 43,
+   "pop": 19566783,
+   "gold": 341295,
+   "soldiers": 881449,
+   "activeWars": 1,
+   "totalWars": 93,
+   "treaties": 522,
+   "alliances": 71,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 45702
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 45589
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 45359
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1951,
+   "player": null,
+   "medianGold": 25893528,
+   "maxGold": 96188177,
+   "medianIncome": 8512.3,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.25,
+    "wood": 0.2,
+    "stone": 0.24,
+    "iron": 0.43
+   },
+   "armies": 159,
+   "avgArmy": 5544,
+   "gov": {
+    "imperial_administration": 27,
+    "commonwealth": 4,
+    "feudal_monarchy": 8,
+    "absolute_monarchy": 4
+   },
+   "chars": 2096,
+   "historyLen": 5910,
+   "totalPop": 19565668,
+   "nobleShare": 4.7,
+   "medianHappy": 64,
+   "medianTreasuryMonths": 142,
+   "maintenanceShare": 53,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 38,
+   "ships": 1031,
+   "navalBattles": 306,
+   "seaInvasions": 50,
+   "armiesOverCap": 125,
+   "msPerDay": 13.9
+  },
+  {
+   "year": 40,
+   "alive": 43,
+   "pop": 19394956,
+   "gold": 341182,
+   "soldiers": 849347,
+   "activeWars": 1,
+   "totalWars": 95,
+   "treaties": 554,
+   "alliances": 67,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 45735
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 45325
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 44910
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1675,
+   "player": null,
+   "medianGold": 26621312,
+   "maxGold": 96285826,
+   "medianIncome": 8349.8,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.25,
+    "wood": 0.21,
+    "stone": 0.25,
+    "iron": 0.64
+   },
+   "armies": 153,
+   "avgArmy": 5551,
+   "gov": {
+    "imperial_administration": 27,
+    "commonwealth": 4,
+    "feudal_monarchy": 8,
+    "absolute_monarchy": 4
+   },
+   "chars": 2174,
+   "historyLen": 4979,
+   "totalPop": 19398744,
+   "nobleShare": 4.6,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 145.1,
+   "maintenanceShare": 53,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 38,
+   "ships": 945,
+   "navalBattles": 317,
+   "seaInvasions": 50,
+   "armiesOverCap": 137,
+   "msPerDay": 13.98
+  },
+  {
+   "year": 41,
+   "alive": 43,
+   "pop": 19554098,
+   "gold": 352021,
+   "soldiers": 867414,
+   "activeWars": 1,
+   "totalWars": 95,
+   "treaties": 558,
+   "alliances": 67,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 46053
+    },
+    {
+     "name": "Duchy of Jorganes",
+     "prov": 17,
+     "score": 45764
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 17,
+     "score": 45390
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1685,
+   "player": null,
+   "medianGold": 27437357,
+   "maxGold": 98043525,
+   "medianIncome": 8909.3,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.28,
+    "wood": 0.19,
+    "stone": 0.24,
+    "iron": 0.39
+   },
+   "armies": 152,
+   "avgArmy": 5707,
+   "gov": {
+    "imperial_administration": 28,
+    "commonwealth": 4,
+    "feudal_monarchy": 8,
+    "absolute_monarchy": 3
+   },
+   "chars": 2288,
+   "historyLen": 5077,
+   "totalPop": 19554310,
+   "nobleShare": 4.7,
+   "medianHappy": 64,
+   "medianTreasuryMonths": 147.2,
+   "maintenanceShare": 52,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 41,
+   "ships": 1014,
+   "navalBattles": 317,
+   "seaInvasions": 50,
+   "armiesOverCap": 149,
+   "msPerDay": 14.08
+  },
+  {
+   "year": 42,
+   "alive": 43,
+   "pop": 19524447,
+   "gold": 348561,
+   "soldiers": 852562,
+   "activeWars": 1,
+   "totalWars": 97,
+   "treaties": 574,
+   "alliances": 71,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Kurulmir",
+     "prov": 22,
+     "score": 53497
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 48948
+    },
+    {
+     "name": "Crown of Polgoava",
+     "prov": 17,
+     "score": 46085
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1783,
+   "player": null,
+   "medianGold": 28132553,
+   "maxGold": 99094449,
+   "medianIncome": 8379,
+   "medianProv": 10,
+   "debt": 0,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.26,
+    "wood": 0.21,
+    "stone": 0.25,
+    "iron": 0.43
+   },
+   "armies": 154,
+   "avgArmy": 5536,
+   "gov": {
+    "imperial_administration": 30,
+    "commonwealth": 4,
+    "feudal_monarchy": 7,
+    "absolute_monarchy": 2
+   },
+   "chars": 2387,
+   "historyLen": 5415,
+   "totalPop": 19527790,
+   "nobleShare": 4.7,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 145.5,
+   "maintenanceShare": 52,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 43,
+   "ships": 993,
+   "navalBattles": 330,
+   "seaInvasions": 53,
+   "armiesOverCap": 161,
+   "msPerDay": 14.17
+  },
+  {
+   "year": 43,
+   "alive": 43,
+   "pop": 19555968,
+   "gold": 356215,
+   "soldiers": 876844,
+   "activeWars": 0,
+   "totalWars": 99,
+   "treaties": 523,
+   "alliances": 69,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Kurulmir",
+     "prov": 22,
+     "score": 50989
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 49394
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 17,
+     "score": 47229
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1876,
+   "player": null,
+   "medianGold": 27966415,
+   "maxGold": 98978029,
+   "medianIncome": 8378.8,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.26,
+    "wood": 0.2,
+    "stone": 0.24,
+    "iron": 0.39
+   },
+   "armies": 152,
+   "avgArmy": 5769,
+   "gov": {
+    "imperial_administration": 31,
+    "merchant_republic": 1,
+    "feudal_monarchy": 7,
+    "commonwealth": 3,
+    "absolute_monarchy": 1
+   },
+   "chars": 2524,
+   "historyLen": 5731,
+   "totalPop": 19556158,
+   "nobleShare": 4.7,
+   "medianHappy": 63,
+   "medianTreasuryMonths": 150.8,
+   "maintenanceShare": 52,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 45,
+   "ships": 1066,
+   "navalBattles": 351,
+   "seaInvasions": 55,
+   "armiesOverCap": 173,
+   "msPerDay": 14.23
+  },
+  {
+   "year": 44,
+   "alive": 43,
+   "pop": 19580891,
+   "gold": 362637,
+   "soldiers": 883155,
+   "activeWars": 0,
+   "totalWars": 99,
+   "treaties": 529,
+   "alliances": 69,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Kurulmir",
+     "prov": 22,
+     "score": 55842
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 17,
+     "score": 49679
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 49067
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1881,
+   "player": null,
+   "medianGold": 28629773,
+   "maxGold": 101108867,
+   "medianIncome": 8359.1,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.21,
+    "stone": 0.25,
+    "iron": 0.39
+   },
+   "armies": 152,
+   "avgArmy": 5810,
+   "gov": {
+    "imperial_administration": 30,
+    "merchant_republic": 4,
+    "feudal_monarchy": 7,
+    "commonwealth": 1,
+    "absolute_monarchy": 1
+   },
+   "chars": 2647,
+   "historyLen": 5833,
+   "totalPop": 19579890,
+   "nobleShare": 4.7,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 155.8,
+   "maintenanceShare": 52,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 45,
+   "ships": 1151,
+   "navalBattles": 351,
+   "seaInvasions": 55,
+   "armiesOverCap": 185,
+   "msPerDay": 14.25
+  },
+  {
+   "year": 45,
+   "alive": 43,
+   "pop": 19419593,
+   "gold": 356559,
+   "soldiers": 812928,
+   "activeWars": 1,
+   "totalWars": 101,
+   "treaties": 555,
+   "alliances": 69,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Kurulmir",
+     "prov": 23,
+     "score": 51841
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 17,
+     "score": 48893
+    },
+    {
+     "name": "Grand Duchy of Wenwyton",
+     "prov": 23,
+     "score": 48756
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1705,
+   "player": null,
+   "medianGold": 29226017,
+   "maxGold": 102371167,
+   "medianIncome": 7352.5,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.21,
+    "wood": 0.22,
+    "stone": 0.26,
+    "iron": 0.59
+   },
+   "armies": 143,
+   "avgArmy": 5685,
+   "gov": {
+    "imperial_administration": 29,
+    "merchant_republic": 4,
+    "feudal_monarchy": 7,
+    "absolute_monarchy": 2,
+    "commonwealth": 1
+   },
+   "chars": 2756,
+   "historyLen": 5021,
+   "totalPop": 19420055,
+   "nobleShare": 4.7,
+   "medianHappy": 61,
+   "medianTreasuryMonths": 164,
+   "maintenanceShare": 51,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 45,
+   "ships": 1095,
+   "navalBattles": 368,
+   "seaInvasions": 58,
+   "armiesOverCap": 197,
+   "msPerDay": 14.31
+  },
+  {
+   "year": 46,
+   "alive": 43,
+   "pop": 19490914,
+   "gold": 359828,
+   "soldiers": 814527,
+   "activeWars": 1,
+   "totalWars": 102,
+   "treaties": 556,
+   "alliances": 69,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Kurulmir",
+     "prov": 23,
+     "score": 51471
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 18,
+     "score": 51345
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 18,
+     "score": 48040
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 3,
+   "battles": 1748,
+   "player": null,
+   "medianGold": 29664265,
+   "maxGold": 105074269,
+   "medianIncome": 7534.2,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.2,
+    "stone": 0.23,
+    "iron": 0.48
+   },
+   "armies": 145,
+   "avgArmy": 5617,
+   "gov": {
+    "imperial_administration": 22,
+    "merchant_republic": 4,
+    "feudal_monarchy": 7,
+    "absolute_monarchy": 7,
+    "commonwealth": 3
+   },
+   "chars": 2903,
+   "historyLen": 5232,
+   "totalPop": 19491155,
+   "nobleShare": 4.7,
+   "medianHappy": 61,
+   "medianTreasuryMonths": 168,
+   "maintenanceShare": 51,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 45,
+   "ships": 1221,
+   "navalBattles": 379,
+   "seaInvasions": 60,
+   "armiesOverCap": 209,
+   "msPerDay": 14.4
+  },
+  {
+   "year": 47,
+   "alive": 43,
+   "pop": 19525066,
+   "gold": 359719,
+   "soldiers": 827330,
+   "activeWars": 1,
+   "totalWars": 104,
+   "treaties": 565,
+   "alliances": 69,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 18,
+     "score": 51808
+    },
+    {
+     "name": "Duchy of Kurulmir",
+     "prov": 25,
+     "score": 50991
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 18,
+     "score": 49307
+    }
+   ],
+   "maxProv": 25,
+   "rebellions": 3,
+   "battles": 1767,
+   "player": null,
+   "medianGold": 30132713,
+   "maxGold": 106654442,
+   "medianIncome": 7766.6,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.27,
+    "wood": 0.2,
+    "stone": 0.24,
+    "iron": 0.39
+   },
+   "armies": 146,
+   "avgArmy": 5667,
+   "gov": {
+    "imperial_administration": 20,
+    "merchant_republic": 4,
+    "feudal_monarchy": 5,
+    "absolute_monarchy": 11,
+    "commonwealth": 3
+   },
+   "chars": 3038,
+   "historyLen": 5382,
+   "totalPop": 19525232,
+   "nobleShare": 4.7,
+   "medianHappy": 61,
+   "medianTreasuryMonths": 173.6,
+   "maintenanceShare": 51,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 46,
+   "ships": 1334,
+   "navalBattles": 384,
+   "seaInvasions": 68,
+   "armiesOverCap": 221,
+   "msPerDay": 14.45
+  },
+  {
+   "year": 48,
+   "alive": 43,
+   "pop": 19541188,
+   "gold": 352405,
+   "soldiers": 832707,
+   "activeWars": 2,
+   "totalWars": 106,
+   "treaties": 525,
+   "alliances": 69,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Kurulmir",
+     "prov": 25,
+     "score": 51627
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 18,
+     "score": 50619
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 18,
+     "score": 49345
+    }
+   ],
+   "maxProv": 25,
+   "rebellions": 3,
+   "battles": 1818,
+   "player": null,
+   "medianGold": 30841658,
+   "maxGold": 107917024,
+   "medianIncome": 7452.8,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.24,
+    "wood": 0.21,
+    "stone": 0.23,
+    "iron": 0.5
+   },
+   "armies": 147,
+   "avgArmy": 5665,
+   "gov": {
+    "imperial_administration": 21,
+    "merchant_republic": 4,
+    "absolute_monarchy": 14,
+    "feudal_monarchy": 2,
+    "commonwealth": 2
+   },
+   "chars": 3183,
+   "historyLen": 5621,
+   "totalPop": 19542888,
+   "nobleShare": 4.7,
+   "medianHappy": 59,
+   "medianTreasuryMonths": 176.8,
+   "maintenanceShare": 51,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 44,
+   "ships": 1344,
+   "navalBattles": 408,
+   "seaInvasions": 69,
+   "armiesOverCap": 233,
+   "msPerDay": 14.51
+  },
+  {
+   "year": 49,
+   "alive": 43,
+   "pop": 19548773,
+   "gold": 348314,
+   "soldiers": 832015,
+   "activeWars": 2,
+   "totalWars": 108,
+   "treaties": 557,
+   "alliances": 68,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Kurulmir",
+     "prov": 25,
+     "score": 52065
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 18,
+     "score": 50299
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 18,
+     "score": 49344
+    }
+   ],
+   "maxProv": 25,
+   "rebellions": 3,
+   "battles": 1905,
+   "player": null,
+   "medianGold": 30568533,
+   "maxGold": 108550590,
+   "medianIncome": 8093.2,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 62,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.21,
+    "stone": 0.23,
+    "iron": 0.47
+   },
+   "armies": 146,
+   "avgArmy": 5699,
+   "gov": {
+    "imperial_administration": 17,
+    "merchant_republic": 4,
+    "absolute_monarchy": 19,
+    "feudal_monarchy": 1,
+    "commonwealth": 2
+   },
+   "chars": 3343,
+   "historyLen": 5891,
+   "totalPop": 19545757,
+   "nobleShare": 4.7,
+   "medianHappy": 61,
+   "medianTreasuryMonths": 176.6,
+   "maintenanceShare": 50,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 34,
+   "ships": 1167,
+   "navalBattles": 446,
+   "seaInvasions": 72,
+   "armiesOverCap": 245,
+   "msPerDay": 14.62
+  },
+  {
+   "year": 50,
+   "alive": 43,
+   "pop": 19542135,
+   "gold": 356714,
+   "soldiers": 852630,
+   "activeWars": 1,
+   "totalWars": 108,
+   "treaties": 611,
+   "alliances": 68,
+   "federations": 8,
+   "coalitions": 0,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Duchy of Kurulmir",
+     "prov": 25,
+     "score": 52366
+    },
+    {
+     "name": "Dominion of Volgoice",
+     "prov": 18,
+     "score": 51017
+    },
+    {
+     "name": "Dominion of Draggoograd",
+     "prov": 18,
+     "score": 48832
+    }
+   ],
+   "maxProv": 25,
+   "rebellions": 3,
+   "battles": 1644,
+   "player": null,
+   "medianGold": 31167085,
+   "maxGold": 110036645,
+   "medianIncome": 8122.3,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.28,
+    "wood": 0.2,
+    "stone": 0.24,
+    "iron": 0.39
+   },
+   "armies": 142,
+   "avgArmy": 6004,
+   "gov": {
+    "imperial_administration": 16,
+    "merchant_republic": 4,
+    "absolute_monarchy": 20,
+    "feudal_monarchy": 1,
+    "commonwealth": 2
+   },
+   "chars": 3532,
+   "historyLen": 4897,
+   "totalPop": 19542329,
+   "nobleShare": 4.7,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 176.3,
+   "maintenanceShare": 51,
+   "medianLegit": 80,
+   "gunpowder": 43,
+   "fleets": 39,
+   "ships": 1401,
+   "navalBattles": 452,
+   "seaInvasions": 73,
+   "armiesOverCap": 257,
+   "msPerDay": 14.72
+  }
+ ]
+}

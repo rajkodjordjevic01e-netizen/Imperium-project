@@ -12,6 +12,7 @@ import { hashString } from '../src/core/rng.js';
 import { unitCount } from '../src/military/combat.js';
 import { armyCaps } from '../src/military/armies.js';
 import { RESOURCES, DAYS_PER_YEAR } from '../src/core/util.js';
+import { researchRates } from '../src/economy/research.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const years = +arg('years', 5), seed = arg('seed', 'sim'), numAI = +arg('ai', 40), size = arg('size', 'medium'), mode = arg('mode', 'observer'), difficulty = arg('difficulty', 'normal');
@@ -63,7 +64,11 @@ const startDay = state.day;
 const median = (xs) => { const a = xs.slice().sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
 for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
   const a = performance.now(); tick(state); const dt = performance.now() - a; tickMs += dt; if (dt > maxTick) maxTick = dt;
-  if (state.day % 30 === 0) checkInvariants(state);
+  if (state.day % 30 === 0) {
+    checkInvariants(state);
+    // cumulative military research per realm (gunpowder pacing, 1.1)
+    for (const k of state.kingdoms) if (k.alive) { state.stats.milPts = state.stats.milPts || {}; state.stats.milPts[k.id] = (state.stats.milPts[k.id] || 0) + researchRates(state, k).military * 30; }
+  }
   if (state.day % DAYS_PER_YEAR === 0) {
     const alive = state.kingdoms.filter((k) => k.alive);
     const y = state.stats.yearly[state.stats.yearly.length - 1];
@@ -82,6 +87,10 @@ for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
       maintenanceShare: Math.round(median(alive.map((k) => ((k.stats.maintenance || 0) + (k.stats.armyUpkeep?.gold || 0)) / Math.max(1, k.stats.prod?.gold || 0))) * 100),
       medianLegit: Math.round(median(alive.map((k) => k.legitimacy))),
       gunpowder: alive.filter((k) => (k.techs?.gunpowder || 0) > 0).length,
+      maxMilPtsTotal: Math.round(Math.max(0, ...Object.values(state.stats.milPts || {}))),
+      maxMilRate: Math.round(Math.max(...alive.map((k) => researchRates(state, k).military)) * 10) / 10,
+      gpProgress: Math.round(Math.max(0, ...alive.map((k) => (k.techs?.gunpowder ? 1 : k.research?.military?.id === 'gunpowder' ? k.research.military.progress / k.research.military.need : 0))) * 1000) / 1000,
+      gpReady: alive.filter((k) => ['smithing', 'siege_engineering', 'architecture', 'mining'].every((t) => (k.techs?.[t] || 0) >= 6)).length,
       fleets: Object.keys(state.fleets || {}).length, ships: Object.values(state.fleets || {}).reduce((t, f) => t + Object.values(f.ships || {}).reduce((u, n) => u + n, 0), 0),
       navalBattles: state.stats.navalBattles || 0, seaInvasions: state.stats.seaInvasions || 0,
       armiesOverCap: capOver, msPerDay: Math.round(tickMs / state.day * 100) / 100 };

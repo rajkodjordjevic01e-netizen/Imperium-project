@@ -1,4 +1,5 @@
 // Treaties between kingdoms, federations (multi-member alliances) and coalitions (leagues against one power).
+import { TRADE } from '../data/balance.js';
 import { DAYS_PER_YEAR } from '../core/util.js';
 import { remember, adjust } from './relations.js';
 import { chronicle } from '../events/history.js';
@@ -94,16 +95,20 @@ export function coalitionsOf(state, kid) { return state.coalitions.filter((c) =>
 
 /** Daily/monthly treaty upkeep: expiry, tribute payments, trade income. */
 export function treatyTick(state, monthly) {
+  // 1.1 balance (50-year sims): each realm's trade agreements share a diminishing total, so 10 partners pay
+  // about sqrt(10) = 3.2 times one partner instead of 10 times (trade income had grown to twice all production gold)
+  const nTrade = new Map();
+  for (const t of state.treaties) if (t.type === 'trade') { nTrade.set(t.a, (nTrade.get(t.a) || 0) + 1); nTrade.set(t.b, (nTrade.get(t.b) || 0) + 1); }
   for (const t of state.treaties.slice()) {
     const A = state.kingdoms[t.a], B = state.kingdoms[t.b];
     if (!A?.alive || !B?.alive) { removeTreaty(state, t); continue; }
     if (t.until !== null && state.day >= t.until) { removeTreaty(state, t); continue; }
     if (t.type === 'trade') {
       const war = atWarAny(state, t.a) || atWarAny(state, t.b);
-      const base = Math.sqrt(Math.max(1, A.stats.prod?.gold || 1) * Math.max(1, B.stats.prod?.gold || 1)) * 0.06;
+      const base = Math.sqrt(Math.max(1, A.stats.prod?.gold || 1) * Math.max(1, B.stats.prod?.gold || 1)) * TRADE.base;
       const dist = Math.hypot(state.provinces[A.capital].cx - state.provinces[B.capital].cx, state.provinces[A.capital].cy - state.provinces[B.capital].cy);
       const df = Math.max(0.3, 1 - dist / 300);
-      for (const [K, O] of [[A, B], [B, A]]) { const g = base * df * (1 + (K.mods.trade || 0)) * (war ? 0.5 : 1); K.res.gold += g; K.tradeIncome = (K.tradeIncome || 0) + g; }
+      for (const [K, O] of [[A, B], [B, A]]) { const g = base * df * (1 + (K.mods.trade || 0)) * (war ? 0.5 : 1) * Math.pow(nTrade.get(K.id) || 1, -TRADE.diminish); K.res.gold += g; K.tradeIncome = (K.tradeIncome || 0) + g; }
       if (monthly && state.day % 360 === 0) { remember(state, t.a, t.b, 'trade_partner', 0.5); remember(state, t.b, t.a, 'trade_partner', 0.5); }
     }
     if (monthly) {

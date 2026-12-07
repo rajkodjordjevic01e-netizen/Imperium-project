@@ -47,3 +47,9 @@ export const STAB = {
   sizeFree: 6, sizePerProvince: 0.6, foreignSubjects: 15, debt: -15, regency: -8,
   drift: 0.02, legitimacyDrift: 0.005, peaceExhaustionDecay: 0.05,
 };
+
+/** Trade agreements (diplomacy/treaties.js) */
+export const TRADE = {
+  base: 0.06,     // daily gold per agreement = sqrt(goldA x goldB) x base x distance factor
+  diminish: 0.5,  // each realm's agreements are scaled by n^-diminish (1.1 balance: total grows with sqrt(n))
+};

@@ -26,3 +26,163 @@ year 25: alive 40, wars 3 active/76 total, alliances 68, vassals 2, federations 
 year 26: alive 40, wars 1 active/79 total, alliances 71, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1383, max provinces 20, median gold 2351793, in debt 0, prices {"food":0.2,"wood":1.16,"stone":0.32,"iron":0.87}, 11.32 ms/day
 year 27: alive 40, wars 1 active/79 total, alliances 71, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1392, max provinces 20, median gold 3711573, in debt 0, prices {"food":0.2,"wood":1.12,"stone":0.3,"iron":0.44}, 11.46 ms/day
 year 28: alive 40, wars 1 active/81 total, alliances 70, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1591, max provinces 21, median gold 4263672, in debt 0, prices {"food":0.2,"wood":1.15,"stone":0.29,"iron":0.63}, 11.6 ms/day
+year 29: alive 40, wars 2 active/82 total, alliances 71, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1633, max provinces 21, median gold 6096655, in debt 0, prices {"food":0.2,"wood":1.11,"stone":0.27,"iron":0.45}, 11.74 ms/day
+year 30: alive 40, wars 1 active/82 total, alliances 71, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1697, max provinces 21, median gold 8517196, in debt 0, prices {"food":0.2,"wood":1.29,"stone":0.29,"iron":0.38}, 11.83 ms/day
+year 31: alive 40, wars 1 active/82 total, alliances 72, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1060, max provinces 21, median gold 9705294, in debt 0, prices {"food":0.21,"wood":0.42,"stone":0.24,"iron":0.41}, 11.95 ms/day
+year 32: alive 40, wars 1 active/82 total, alliances 72, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1070, max provinces 21, median gold 13310307, in debt 0, prices {"food":0.21,"wood":0.21,"stone":0.23,"iron":0.41}, 12.07 ms/day
+year 33: alive 40, wars 1 active/83 total, alliances 68, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1161, max provinces 21, median gold 16201764, in debt 0, prices {"food":0.19,"wood":0.2,"stone":0.23,"iron":0.47}, 12.14 ms/day
+year 34: alive 40, wars 0 active/83 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1220, max provinces 20, median gold 20465333, in debt 0, prices {"food":0.2,"wood":0.2,"stone":0.23,"iron":0.39}, 12.22 ms/day
+year 35: alive 40, wars 0 active/83 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1228, max provinces 20, median gold 25500667, in debt 0, prices {"food":0.21,"wood":0.2,"stone":0.24,"iron":0.37}, 12.31 ms/day
+year 36: alive 40, wars 0 active/83 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1235, max provinces 20, median gold 28108077, in debt 0, prices {"food":0.21,"wood":0.19,"stone":0.23,"iron":0.38}, 12.38 ms/day
+year 37: alive 40, wars 1 active/84 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1280, max provinces 20, median gold 30091796, in debt 0, prices {"food":0.21,"wood":0.2,"stone":0.23,"iron":0.41}, 12.46 ms/day
+year 38: alive 40, wars 1 active/84 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1402, max provinces 20, median gold 31580492, in debt 0, prices {"food":0.22,"wood":0.19,"stone":0.23,"iron":0.41}, 12.58 ms/day
+year 39: alive 40, wars 1 active/84 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1454, max provinces 20, median gold 32881997, in debt 0, prices {"food":0.22,"wood":0.18,"stone":0.23,"iron":0.47}, 12.69 ms/day
+year 40: alive 40, wars 1 active/84 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1482, max provinces 20, median gold 34273535, in debt 0, prices {"food":0.21,"wood":0.18,"stone":0.23,"iron":0.43}, 12.76 ms/day
+year 41: alive 40, wars 1 active/84 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1504, max provinces 20, median gold 33880714, in debt 0, prices {"food":0.22,"wood":0.2,"stone":0.23,"iron":0.43}, 12.86 ms/day
+year 42: alive 40, wars 1 active/84 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1529, max provinces 20, median gold 34221328, in debt 0, prices {"food":0.22,"wood":0.18,"stone":0.23,"iron":0.4}, 12.95 ms/day
+year 43: alive 40, wars 1 active/84 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1554, max provinces 20, median gold 35257840, in debt 0, prices {"food":0.21,"wood":0.18,"stone":0.23,"iron":0.38}, 13.04 ms/day
+year 44: alive 40, wars 1 active/84 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1580, max provinces 20, median gold 36528845, in debt 0, prices {"food":0.21,"wood":0.19,"stone":0.23,"iron":0.36}, 13.11 ms/day
+year 45: alive 40, wars 0 active/84 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1589, max provinces 20, median gold 38046910, in debt 0, prices {"food":0.19,"wood":0.18,"stone":0.23,"iron":0.38}, 13.18 ms/day
+year 46: alive 40, wars 0 active/84 total, alliances 69, vassals 2, federations 8, coalitions 0, rebellions 9, battles 978, max provinces 20, median gold 38067904, in debt 0, prices {"food":0.19,"wood":0.2,"stone":0.23,"iron":0.41}, 13.26 ms/day
+year 47: alive 40, wars 0 active/87 total, alliances 66, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1294, max provinces 20, median gold 38072427, in debt 0, prices {"food":0.26,"wood":0.3,"stone":0.25,"iron":2.18}, 13.35 ms/day
+year 48: alive 40, wars 0 active/87 total, alliances 66, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1302, max provinces 20, median gold 39145034, in debt 0, prices {"food":0.21,"wood":0.2,"stone":0.23,"iron":0.41}, 13.43 ms/day
+year 49: alive 40, wars 2 active/91 total, alliances 65, vassals 2, federations 8, coalitions 0, rebellions 9, battles 1661, max provinces 20, median gold 37049549, in debt 0, prices {"food":0.25,"wood":0.23,"stone":0.25,"iron":0.81}, 13.56 ms/day
+year 50: alive 41, wars 1 active/92 total, alliances 65, vassals 3, federations 8, coalitions 0, rebellions 10, battles 1304, max provinces 21, median gold 36407705, in debt 0, prices {"food":0.19,"wood":0.19,"stone":0.23,"iron":0.43}, 13.67 ms/day
+{
+ "seed": "s50-a",
+ "years": 50,
+ "numAI": 40,
+ "size": "medium",
+ "mode": "observer",
+ "difficulty": "normal",
+ "preset": "balanced",
+ "continents": 0,
+ "resumedChunks": false,
+ "generationMs": 264,
+ "avgMsPerDay": 13.67,
+ "maxMsPerDay": 65,
+ "saveSizeKB": 5651,
+ "saveLoadDeterministic": true,
+ "armyCapOverChecks": 0,
+ "invariantViolations": 0,
+ "violations": [],
+ "realmsStart": 41,
+ "realmsCreated": 51,
+ "realmsAlive": 41,
+ "events": {
+  "wars": 92,
+  "peaces": 81,
+  "battles": 1304,
+  "rebellions": 10,
+  "successions": 60,
+  "deaths": 27,
+  "marriages": 3,
+  "treaties": 152,
+  "federations": 11,
+  "coalitions": 11,
+  "conquests": 0,
+  "annexations": 0,
+  "colonies": 0,
+  "governments": 184,
+  "victories": 0,
+  "fallen": 10
+ },
+ "historyTypes": {
+  "start": 1,
+  "treaty": 152,
+  "royal_marriage": 74,
+  "federation": 11,
+  "war": 92,
+  "government": 184,
+  "peace": 81,
+  "battle": 1304,
+  "occupation": 336,
+  "fall": 10,
+  "treaty_broken": 234,
+  "succession": 60,
+  "rebellion": 10,
+  "coalition": 11,
+  "vassal": 10,
+  "independence": 27,
+  "death": 27,
+  "barbarian": 123,
+  "prisoners": 308,
+  "siege": 352,
+  "event": 838,
+  "birth": 5,
+  "marriage": 3,
+  "war_join": 52,
+  "pillage": 1
+ },
+ "top5": [
+  {
+   "name": "Duchy of Tvergoograd",
+   "personality": "diplomat",
+   "provinces": 21,
+   "gold": 48225838,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "Realm of Borradol",
+   "personality": "diplomat",
+   "provinces": 19,
+   "gold": 47837035,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "Duchy of Casenona",
+   "personality": "expansionist",
+   "provinces": 19,
+   "gold": 54340463,
+   "gov": "absolute_monarchy"
+  },
+  {
+   "name": "Crown of Karlostad",
+   "personality": "merchant",
+   "provinces": 17,
+   "gold": 80802439,
+   "gov": "merchant_republic"
+  },
+  {
+   "name": "Crown of Dragadol",
+   "personality": "merchant",
+   "provinces": 14,
+   "gold": 34671702,
+   "gov": "merchant_republic"
+  }
+ ],
+ "byPersonality": {
+  "conqueror": {
+   "start": 7,
+   "alive": 7,
+   "avgProv": 6.6
+  },
+  "merchant": {
+   "start": 11,
+   "alive": 9,
+   "avgProv": 10
+  },
+  "diplomat": {
+   "start": 11,
+   "alive": 11,
+   "avgProv": 12.1
+  },
+  "defender": {
+   "start": 4,
+   "alive": 4,
+   "avgProv": 8.3
+  },
+  "manipulator": {
+   "start": 5,
+   "alive": 5,
+   "avgProv": 5.4
+  },
+  "expansionist": {
+   "start": 3,
+   "alive": 3,
+   "avgProv": 11.3
+  }
+ },
+ "player": null
+}
+written docs/sim-results/1.1/sim-s50-a-observer-50y.json

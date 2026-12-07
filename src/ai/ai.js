@@ -296,7 +296,7 @@ function chooseBuilding(state, k, ctx, dp, rng) {
   return best && best.score > 0.08 ? best : null;
 }
 function chooseTech(state, k, ctx, track, dp, rng) {
-  const P = W(k); let best = null;
+  const P = W(k); const best = { normal: null, gp: null };
   for (const t of TECH_IDS) {
     const d = TECHS[t]; if (d.track !== track) continue;
     const c = canResearch(state, k, t); if (!c.ok) continue;
@@ -313,9 +313,11 @@ function chooseTech(state, k, ctx, track, dp, rng) {
     const costG = (c.cost.gold || 0) + (c.cost.iron || 0) + (c.cost.wood || 0) * 0.7 + (c.cost.food || 0) * 0.5 + (c.cost.stone || 0) * 0.8;
     if (k.res.gold - (c.cost.gold || 0) < goldReserve(k)) continue;
     const score = w / Math.sqrt(level) / (1 + costG / Math.max(300, ctx.grossGold * 30)) * (1 + (rng.next() - 0.5) * 2 * dp.noise);
-    if (!best || score > best.score) best = { t, score };
+    // gunpowder techs lock a research track for decades: start them only when nothing else is left (1.1 pacing)
+    const slot = d.gp ? 'gp' : 'normal';
+    if (!best[slot] || score > best[slot].score) best[slot] = { t, score };
   }
-  return best?.t || null;
+  return (best.normal || best.gp)?.t || null;
 }
 function expansionAI(state, k, ctx, dp, rng) {
   const P = W(k);

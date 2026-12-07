@@ -1,0 +1,3611 @@
+{
+ "seed": "s50-c",
+ "years": 50,
+ "numAI": 40,
+ "size": "medium",
+ "mode": "observer",
+ "difficulty": "normal",
+ "preset": "militarized",
+ "continents": 0,
+ "resumedChunks": false,
+ "generationMs": 302,
+ "avgMsPerDay": 15,
+ "maxMsPerDay": 124,
+ "saveSizeKB": 6375,
+ "saveLoadDeterministic": true,
+ "armyCapOverChecks": 1,
+ "invariantViolations": 0,
+ "violations": [],
+ "realmsStart": 41,
+ "realmsCreated": 69,
+ "realmsAlive": 41,
+ "events": {
+  "wars": 206,
+  "peaces": 185,
+  "battles": 1885,
+  "rebellions": 28,
+  "successions": 59,
+  "deaths": 25,
+  "marriages": 3,
+  "treaties": 205,
+  "federations": 4,
+  "coalitions": 45,
+  "conquests": 0,
+  "annexations": 0,
+  "colonies": 0,
+  "governments": 185,
+  "victories": 0,
+  "fallen": 28
+ },
+ "historyTypes": {
+  "start": 1,
+  "royal_marriage": 34,
+  "treaty": 205,
+  "federation": 4,
+  "war": 206,
+  "battle": 1885,
+  "peace": 185,
+  "vassal": 31,
+  "government": 185,
+  "succession": 59,
+  "rebellion": 28,
+  "occupation": 796,
+  "fall": 28,
+  "treaty_broken": 457,
+  "independence": 154,
+  "coalition": 45,
+  "intervention": 2,
+  "death": 25,
+  "siege": 602,
+  "prisoners": 374,
+  "war_join": 104,
+  "event": 453,
+  "pillage": 22,
+  "barbarian": 35,
+  "birth": 8,
+  "marriage": 3
+ },
+ "top5": [
+  {
+   "name": "March of Ulenstad",
+   "personality": "manipulator",
+   "provinces": 24,
+   "gold": 57112060,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "Realm of Volograd",
+   "personality": "diplomat",
+   "provinces": 21,
+   "gold": 45928433,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "Realm of Verriia",
+   "personality": "conqueror",
+   "provinces": 20,
+   "gold": 24849324,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "March of Lorelino",
+   "personality": "diplomat",
+   "provinces": 19,
+   "gold": 41576772,
+   "gov": "imperial_administration"
+  },
+  {
+   "name": "Grand Duchy of Borgoets",
+   "personality": "diplomat",
+   "provinces": 19,
+   "gold": 1429378,
+   "gov": "absolute_monarchy"
+  }
+ ],
+ "byPersonality": {
+  "conqueror": {
+   "start": 9,
+   "alive": 9,
+   "avgProv": 10.2
+  },
+  "merchant": {
+   "start": 4,
+   "alive": 4,
+   "avgProv": 13.8
+  },
+  "diplomat": {
+   "start": 5,
+   "alive": 5,
+   "avgProv": 16.8
+  },
+  "defender": {
+   "start": 8,
+   "alive": 6,
+   "avgProv": 7.8
+  },
+  "manipulator": {
+   "start": 10,
+   "alive": 8,
+   "avgProv": 7.6
+  },
+  "expansionist": {
+   "start": 5,
+   "alive": 4,
+   "avgProv": 7.5
+  }
+ },
+ "player": null,
+ "yearly": [
+  {
+   "year": 1,
+   "alive": 41,
+   "pop": 1061510,
+   "gold": 4365,
+   "soldiers": 53098,
+   "activeWars": 0,
+   "totalWars": 0,
+   "treaties": 26,
+   "alliances": 10,
+   "federations": 2,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 4,
+     "score": 493
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 4,
+     "score": 468
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 4,
+     "score": 465
+    }
+   ],
+   "maxProv": 5,
+   "rebellions": 0,
+   "battles": 0,
+   "player": null,
+   "medianGold": 1364,
+   "maxGold": 2218,
+   "medianIncome": 103.3,
+   "medianProv": 4,
+   "debt": 3,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.56,
+    "stone": 0.83,
+    "iron": 1.2
+   },
+   "armies": 42,
+   "avgArmy": 1264,
+   "gov": {
+    "feudal_monarchy": 35,
+    "tribal_confederation": 6
+   },
+   "chars": 362,
+   "historyLen": 192,
+   "totalPop": 1062156,
+   "nobleShare": 2.9,
+   "medianHappy": 59,
+   "medianTreasuryMonths": 0.4,
+   "maintenanceShare": 30,
+   "medianLegit": 64,
+   "gunpowder": 0,
+   "fleets": 0,
+   "ships": 0,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 6.52
+  },
+  {
+   "year": 2,
+   "alive": 41,
+   "pop": 1308534,
+   "gold": 6495,
+   "soldiers": 63443,
+   "activeWars": 0,
+   "totalWars": 5,
+   "treaties": 59,
+   "alliances": 13,
+   "federations": 2,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Grand Duchy of Borgoets",
+     "prov": 6,
+     "score": 939
+    },
+    {
+     "name": "March of Polmiets",
+     "prov": 5,
+     "score": 902
+    },
+    {
+     "name": "Crown of Rosanton",
+     "prov": 4,
+     "score": 799
+    }
+   ],
+   "maxProv": 7,
+   "rebellions": 0,
+   "battles": 42,
+   "player": null,
+   "medianGold": 1438,
+   "maxGold": 5070,
+   "medianIncome": 148.1,
+   "medianProv": 4,
+   "debt": 3,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.49,
+    "stone": 0.71,
+    "iron": 1.51
+   },
+   "armies": 51,
+   "avgArmy": 1244,
+   "gov": {
+    "feudal_monarchy": 35,
+    "tribal_confederation": 6
+   },
+   "chars": 382,
+   "historyLen": 438,
+   "totalPop": 1309196,
+   "nobleShare": 2.5,
+   "medianHappy": 60,
+   "medianTreasuryMonths": 0.3,
+   "maintenanceShare": 30,
+   "medianLegit": 63,
+   "gunpowder": 0,
+   "fleets": 0,
+   "ships": 0,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.48
+  },
+  {
+   "year": 3,
+   "alive": 41,
+   "pop": 1643741,
+   "gold": 10052,
+   "soldiers": 80873,
+   "activeWars": 1,
+   "totalWars": 10,
+   "treaties": 171,
+   "alliances": 20,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "March of Polmiets",
+     "prov": 5,
+     "score": 1669
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 4,
+     "score": 1546
+    },
+    {
+     "name": "Grand Duchy of Borgoets",
+     "prov": 6,
+     "score": 1460
+    }
+   ],
+   "maxProv": 7,
+   "rebellions": 0,
+   "battles": 71,
+   "player": null,
+   "medianGold": 2858,
+   "maxGold": 16153,
+   "medianIncome": 204.7,
+   "medianProv": 4,
+   "debt": 3,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.7,
+    "stone": 0.66,
+    "iron": 1.86
+   },
+   "armies": 58,
+   "avgArmy": 1394,
+   "gov": {
+    "feudal_monarchy": 33,
+    "tribal_confederation": 5,
+    "merchant_republic": 3
+   },
+   "chars": 399,
+   "historyLen": 743,
+   "totalPop": 1644504,
+   "nobleShare": 2.3,
+   "medianHappy": 63,
+   "medianTreasuryMonths": 0.5,
+   "maintenanceShare": 28,
+   "medianLegit": 63,
+   "gunpowder": 0,
+   "fleets": 0,
+   "ships": 0,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.4
+  },
+  {
+   "year": 4,
+   "alive": 41,
+   "pop": 2151514,
+   "gold": 15295,
+   "soldiers": 92097,
+   "activeWars": 0,
+   "totalWars": 12,
+   "treaties": 195,
+   "alliances": 23,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "March of Polmiets",
+     "prov": 7,
+     "score": 2646
+    },
+    {
+     "name": "Grand Duchy of Borgoets",
+     "prov": 8,
+     "score": 2443
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 5,
+     "score": 2269
+    }
+   ],
+   "maxProv": 8,
+   "rebellions": 0,
+   "battles": 126,
+   "player": null,
+   "medianGold": 4496,
+   "maxGold": 28989,
+   "medianIncome": 302.8,
+   "medianProv": 5,
+   "debt": 1,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.98,
+    "stone": 0.82,
+    "iron": 1.95
+   },
+   "armies": 64,
+   "avgArmy": 1439,
+   "gov": {
+    "feudal_monarchy": 34,
+    "tribal_confederation": 4,
+    "merchant_republic": 3
+   },
+   "chars": 425,
+   "historyLen": 1005,
+   "totalPop": 2152821,
+   "nobleShare": 2.2,
+   "medianHappy": 67,
+   "medianTreasuryMonths": 0.6,
+   "maintenanceShare": 29,
+   "medianLegit": 63,
+   "gunpowder": 0,
+   "fleets": 3,
+   "ships": 3,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.4
+  },
+  {
+   "year": 5,
+   "alive": 41,
+   "pop": 2870821,
+   "gold": 24177,
+   "soldiers": 97931,
+   "activeWars": 1,
+   "totalWars": 19,
+   "treaties": 281,
+   "alliances": 33,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 11,
+     "score": 3777
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 6,
+     "score": 3769
+    },
+    {
+     "name": "Grand Duchy of Borgoets",
+     "prov": 8,
+     "score": 3596
+    }
+   ],
+   "maxProv": 11,
+   "rebellions": 1,
+   "battles": 194,
+   "player": null,
+   "medianGold": 8578,
+   "maxGold": 77939,
+   "medianIncome": 488.1,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.15,
+    "wood": 1.09,
+    "stone": 1.23,
+    "iron": 1.86
+   },
+   "armies": 72,
+   "avgArmy": 1360,
+   "gov": {
+    "absolute_monarchy": 5,
+    "feudal_monarchy": 30,
+    "merchant_republic": 4,
+    "tribal_confederation": 2
+   },
+   "chars": 445,
+   "historyLen": 1394,
+   "totalPop": 2874303,
+   "nobleShare": 2.2,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 0.6,
+   "maintenanceShare": 23,
+   "medianLegit": 63,
+   "gunpowder": 0,
+   "fleets": 6,
+   "ships": 6,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.43
+  },
+  {
+   "year": 6,
+   "alive": 41,
+   "pop": 3943821,
+   "gold": 36935,
+   "soldiers": 120761,
+   "activeWars": 1,
+   "totalWars": 21,
+   "treaties": 316,
+   "alliances": 39,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Grand Duchy of Borgoets",
+     "prov": 14,
+     "score": 6234
+    },
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 16,
+     "score": 5894
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 10,
+     "score": 5871
+    }
+   ],
+   "maxProv": 16,
+   "rebellions": 1,
+   "battles": 217,
+   "player": null,
+   "medianGold": 20721,
+   "maxGold": 747732,
+   "medianIncome": 684.5,
+   "medianProv": 6,
+   "debt": 0,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.15,
+    "wood": 1.36,
+    "stone": 0.85,
+    "iron": 1.88
+   },
+   "armies": 75,
+   "avgArmy": 1610,
+   "gov": {
+    "absolute_monarchy": 12,
+    "feudal_monarchy": 23,
+    "merchant_republic": 4,
+    "tribal_confederation": 2
+   },
+   "chars": 476,
+   "historyLen": 1637,
+   "totalPop": 3948550,
+   "nobleShare": 2.4,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 1.1,
+   "maintenanceShare": 21,
+   "medianLegit": 66,
+   "gunpowder": 0,
+   "fleets": 6,
+   "ships": 6,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.57
+  },
+  {
+   "year": 7,
+   "alive": 41,
+   "pop": 4900893,
+   "gold": 48842,
+   "soldiers": 121876,
+   "activeWars": 1,
+   "totalWars": 24,
+   "treaties": 370,
+   "alliances": 42,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Grand Duchy of Borgoets",
+     "prov": 16,
+     "score": 8186
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 10,
+     "score": 7662
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 12,
+     "score": 7101
+    }
+   ],
+   "maxProv": 16,
+   "rebellions": 1,
+   "battles": 267,
+   "player": null,
+   "medianGold": 46168,
+   "maxGold": 1155481,
+   "medianIncome": 887.8,
+   "medianProv": 6,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.15,
+    "wood": 1.41,
+    "stone": 0.63,
+    "iron": 0.7
+   },
+   "armies": 77,
+   "avgArmy": 1583,
+   "gov": {
+    "absolute_monarchy": 17,
+    "feudal_monarchy": 19,
+    "merchant_republic": 4,
+    "tribal_confederation": 1
+   },
+   "chars": 516,
+   "historyLen": 1954,
+   "totalPop": 4904987,
+   "nobleShare": 2.5,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 1.4,
+   "maintenanceShare": 22,
+   "medianLegit": 68,
+   "gunpowder": 0,
+   "fleets": 6,
+   "ships": 6,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.78
+  },
+  {
+   "year": 8,
+   "alive": 41,
+   "pop": 5841028,
+   "gold": 60086,
+   "soldiers": 124570,
+   "activeWars": 4,
+   "totalWars": 28,
+   "treaties": 373,
+   "alliances": 48,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Grand Duchy of Borgoets",
+     "prov": 16,
+     "score": 9639
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 12,
+     "score": 9421
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 10,
+     "score": 9349
+    }
+   ],
+   "maxProv": 16,
+   "rebellions": 1,
+   "battles": 357,
+   "player": null,
+   "medianGold": 59300,
+   "maxGold": 1476379,
+   "medianIncome": 1272.3,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.15,
+    "wood": 1.05,
+    "stone": 0.52,
+    "iron": 0.45
+   },
+   "armies": 79,
+   "avgArmy": 1577,
+   "gov": {
+    "absolute_monarchy": 28,
+    "feudal_monarchy": 8,
+    "merchant_republic": 4,
+    "tribal_confederation": 1
+   },
+   "chars": 567,
+   "historyLen": 2309,
+   "totalPop": 5842587,
+   "nobleShare": 2.8,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 1.6,
+   "maintenanceShare": 21,
+   "medianLegit": 72,
+   "gunpowder": 0,
+   "fleets": 6,
+   "ships": 6,
+   "navalBattles": 0,
+   "seaInvasions": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 7.97
+  },
+  {
+   "year": 9,
+   "alive": 41,
+   "pop": 6764948,
+   "gold": 76401,
+   "soldiers": 114684,
+   "activeWars": 0,
+   "totalWars": 29,
+   "treaties": 402,
+   "alliances": 49,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 12,
+     "score": 10941
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 10,
+     "score": 10841
+    },
+    {
+     "name": "Grand Duchy of Borgoets",
+     "prov": 16,
+     "score": 10095
+    }
+   ],
+   "maxProv": 17,
+   "rebellions": 1,
+   "battles": 392,
+   "player": null,
+   "medianGold": 103585,
+   "maxGold": 3071096,
+   "medianIncome": 1665.9,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.16,
+    "wood": 1.1,
+    "stone": 0.45,
+    "iron": 0.43
+   },
+   "armies": 80,
+   "avgArmy": 1434,
+   "gov": {
+    "absolute_monarchy": 31,
+    "feudal_monarchy": 6,
+    "merchant_republic": 4
+   },
+   "chars": 604,
+   "historyLen": 2525,
+   "totalPop": 6766936,
+   "nobleShare": 3.1,
+   "medianHappy": 68,
+   "medianTreasuryMonths": 2.7,
+   "maintenanceShare": 20,
+   "medianLegit": 76,
+   "gunpowder": 0,
+   "fleets": 9,
+   "ships": 9,
+   "navalBattles": 0,
+   "seaInvasions": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 8.07
+  },
+  {
+   "year": 10,
+   "alive": 41,
+   "pop": 7664384,
+   "gold": 86177,
+   "soldiers": 101477,
+   "activeWars": 3,
+   "totalWars": 35,
+   "treaties": 439,
+   "alliances": 54,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 12,
+     "score": 12393
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 10,
+     "score": 12340
+    },
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 17,
+     "score": 11490
+    }
+   ],
+   "maxProv": 17,
+   "rebellions": 1,
+   "battles": 566,
+   "player": null,
+   "medianGold": 100608,
+   "maxGold": 3265659,
+   "medianIncome": 1729.9,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.17,
+    "wood": 1.08,
+    "stone": 0.5,
+    "iron": 0.53
+   },
+   "armies": 86,
+   "avgArmy": 1180,
+   "gov": {
+    "absolute_monarchy": 33,
+    "feudal_monarchy": 4,
+    "merchant_republic": 4
+   },
+   "chars": 646,
+   "historyLen": 3179,
+   "totalPop": 7671336,
+   "nobleShare": 3.3,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 1.9,
+   "maintenanceShare": 21,
+   "medianLegit": 76,
+   "gunpowder": 0,
+   "fleets": 9,
+   "ships": 9,
+   "navalBattles": 11,
+   "seaInvasions": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 8.3
+  },
+  {
+   "year": 11,
+   "alive": 41,
+   "pop": 8300386,
+   "gold": 89049,
+   "soldiers": 97828,
+   "activeWars": 2,
+   "totalWars": 36,
+   "treaties": 463,
+   "alliances": 64,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 12,
+     "score": 14218
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 11,
+     "score": 13511
+    },
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 17,
+     "score": 12414
+    }
+   ],
+   "maxProv": 18,
+   "rebellions": 1,
+   "battles": 792,
+   "player": null,
+   "medianGold": 165527,
+   "maxGold": 3580701,
+   "medianIncome": 1912.9,
+   "medianProv": 8,
+   "debt": 3,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.18,
+    "wood": 1.08,
+    "stone": 0.42,
+    "iron": 0.47
+   },
+   "armies": 76,
+   "avgArmy": 1287,
+   "gov": {
+    "absolute_monarchy": 34,
+    "feudal_monarchy": 3,
+    "merchant_republic": 4
+   },
+   "chars": 681,
+   "historyLen": 3854,
+   "totalPop": 8298811,
+   "nobleShare": 3.7,
+   "medianHappy": 64,
+   "medianTreasuryMonths": 2.7,
+   "maintenanceShare": 22,
+   "medianLegit": 78,
+   "gunpowder": 0,
+   "fleets": 11,
+   "ships": 11,
+   "navalBattles": 42,
+   "seaInvasions": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 8.57
+  },
+  {
+   "year": 12,
+   "alive": 41,
+   "pop": 8678719,
+   "gold": 105207,
+   "soldiers": 123346,
+   "activeWars": 1,
+   "totalWars": 38,
+   "treaties": 441,
+   "alliances": 58,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 13,
+     "score": 15438
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 12,
+     "score": 14841
+    },
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 17,
+     "score": 14097
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 2,
+   "battles": 868,
+   "player": null,
+   "medianGold": 249462,
+   "maxGold": 4306481,
+   "medianIncome": 2437.1,
+   "medianProv": 8,
+   "debt": 4,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.17,
+    "wood": 1.18,
+    "stone": 0.51,
+    "iron": 0.52
+   },
+   "armies": 77,
+   "avgArmy": 1602,
+   "gov": {
+    "absolute_monarchy": 35,
+    "feudal_monarchy": 2,
+    "merchant_republic": 4
+   },
+   "chars": 721,
+   "historyLen": 4163,
+   "totalPop": 8679151,
+   "nobleShare": 4.2,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 2.7,
+   "maintenanceShare": 22,
+   "medianLegit": 80,
+   "gunpowder": 0,
+   "fleets": 11,
+   "ships": 11,
+   "navalBattles": 48,
+   "seaInvasions": 3,
+   "armiesOverCap": 0,
+   "msPerDay": 8.75
+  },
+  {
+   "year": 13,
+   "alive": 49,
+   "pop": 9316864,
+   "gold": 121751,
+   "soldiers": 153629,
+   "activeWars": 10,
+   "totalWars": 54,
+   "treaties": 450,
+   "alliances": 59,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 13,
+     "score": 15776
+    },
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 17,
+     "score": 15553
+    },
+    {
+     "name": "Grand Duchy of Borgoets",
+     "prov": 21,
+     "score": 15445
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 11,
+   "battles": 941,
+   "player": null,
+   "medianGold": 195504,
+   "maxGold": 5627592,
+   "medianIncome": 2665,
+   "medianProv": 7,
+   "debt": 6,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.18,
+    "wood": 1.18,
+    "stone": 0.4,
+    "iron": 0.46
+   },
+   "armies": 89,
+   "avgArmy": 1726,
+   "gov": {
+    "absolute_monarchy": 43,
+    "feudal_monarchy": 1,
+    "imperial_administration": 4,
+    "merchant_republic": 1
+   },
+   "chars": 779,
+   "historyLen": 4555,
+   "totalPop": 9312665,
+   "nobleShare": 4.5,
+   "medianHappy": 70,
+   "medianTreasuryMonths": 2.2,
+   "maintenanceShare": 24,
+   "medianLegit": 78,
+   "gunpowder": 0,
+   "fleets": 12,
+   "ships": 12,
+   "navalBattles": 67,
+   "seaInvasions": 4,
+   "armiesOverCap": 0,
+   "msPerDay": 8.93
+  },
+  {
+   "year": 14,
+   "alive": 49,
+   "pop": 10251308,
+   "gold": 134600,
+   "soldiers": 186806,
+   "activeWars": 7,
+   "totalWars": 64,
+   "treaties": 433,
+   "alliances": 54,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 5,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 15,
+     "score": 17068
+    },
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 17,
+     "score": 16860
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 13,
+     "score": 16350
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 17,
+   "battles": 1049,
+   "player": null,
+   "medianGold": 222721,
+   "maxGold": 6784581,
+   "medianIncome": 2825.7,
+   "medianProv": 7,
+   "debt": 3,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.18,
+    "wood": 1.09,
+    "stone": 0.4,
+    "iron": 0.47
+   },
+   "armies": 95,
+   "avgArmy": 1966,
+   "gov": {
+    "absolute_monarchy": 43,
+    "imperial_administration": 5,
+    "merchant_republic": 1
+   },
+   "chars": 828,
+   "historyLen": 5132,
+   "totalPop": 10234091,
+   "nobleShare": 4.6,
+   "medianHappy": 68,
+   "medianTreasuryMonths": 2.3,
+   "maintenanceShare": 24,
+   "medianLegit": 79,
+   "gunpowder": 0,
+   "fleets": 13,
+   "ships": 13,
+   "navalBattles": 67,
+   "seaInvasions": 4,
+   "armiesOverCap": 0,
+   "msPerDay": 9.16
+  },
+  {
+   "year": 15,
+   "alive": 50,
+   "pop": 11029084,
+   "gold": 148264,
+   "soldiers": 210695,
+   "activeWars": 9,
+   "totalWars": 69,
+   "treaties": 435,
+   "alliances": 57,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 15,
+     "score": 18109
+    },
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 17,
+     "score": 17812
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 13,
+     "score": 17537
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 19,
+   "battles": 1201,
+   "player": null,
+   "medianGold": 211785,
+   "maxGold": 8538839,
+   "medianIncome": 3027.8,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.19,
+    "wood": 1.36,
+    "stone": 0.51,
+    "iron": 0.51
+   },
+   "armies": 102,
+   "avgArmy": 2066,
+   "gov": {
+    "imperial_administration": 9,
+    "absolute_monarchy": 41
+   },
+   "chars": 873,
+   "historyLen": 5724,
+   "totalPop": 11030301,
+   "nobleShare": 4.7,
+   "medianHappy": 67,
+   "medianTreasuryMonths": 2.1,
+   "maintenanceShare": 25,
+   "medianLegit": 80,
+   "gunpowder": 0,
+   "fleets": 13,
+   "ships": 13,
+   "navalBattles": 67,
+   "seaInvasions": 4,
+   "armiesOverCap": 0,
+   "msPerDay": 9.4
+  },
+  {
+   "year": 16,
+   "alive": 48,
+   "pop": 11414233,
+   "gold": 159131,
+   "soldiers": 276553,
+   "activeWars": 6,
+   "totalWars": 71,
+   "treaties": 427,
+   "alliances": 57,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 6,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 15,
+     "score": 19313
+    },
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 17,
+     "score": 18823
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 13,
+     "score": 18677
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 20,
+   "battles": 1250,
+   "player": null,
+   "medianGold": 265300,
+   "maxGold": 10502784,
+   "medianIncome": 3473.3,
+   "medianProv": 7,
+   "debt": 3,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.2,
+    "wood": 1.13,
+    "stone": 0.39,
+    "iron": 0.44
+   },
+   "armies": 103,
+   "avgArmy": 2685,
+   "gov": {
+    "imperial_administration": 11,
+    "absolute_monarchy": 35,
+    "feudal_monarchy": 2
+   },
+   "chars": 921,
+   "historyLen": 5989,
+   "totalPop": 11416765,
+   "nobleShare": 5,
+   "medianHappy": 69,
+   "medianTreasuryMonths": 2.6,
+   "maintenanceShare": 27,
+   "medianLegit": 80,
+   "gunpowder": 0,
+   "fleets": 15,
+   "ships": 15,
+   "navalBattles": 67,
+   "seaInvasions": 4,
+   "armiesOverCap": 0,
+   "msPerDay": 9.6
+  },
+  {
+   "year": 17,
+   "alive": 48,
+   "pop": 11926046,
+   "gold": 146885,
+   "soldiers": 326419,
+   "activeWars": 6,
+   "totalWars": 77,
+   "treaties": 440,
+   "alliances": 61,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 17,
+     "score": 20945
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 14,
+     "score": 20252
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 13,
+     "score": 18177
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 21,
+   "battles": 982,
+   "player": null,
+   "medianGold": 320943,
+   "maxGold": 11544703,
+   "medianIncome": 2799.8,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.2,
+    "wood": 1.18,
+    "stone": 0.45,
+    "iron": 0.82
+   },
+   "armies": 107,
+   "avgArmy": 3051,
+   "gov": {
+    "imperial_administration": 15,
+    "absolute_monarchy": 30,
+    "feudal_monarchy": 3
+   },
+   "chars": 964,
+   "historyLen": 3950,
+   "totalPop": 11919098,
+   "nobleShare": 5.1,
+   "medianHappy": 64,
+   "medianTreasuryMonths": 2.6,
+   "maintenanceShare": 32,
+   "medianLegit": 80,
+   "gunpowder": 0,
+   "fleets": 20,
+   "ships": 24,
+   "navalBattles": 67,
+   "seaInvasions": 5,
+   "armiesOverCap": 0,
+   "msPerDay": 9.79
+  },
+  {
+   "year": 18,
+   "alive": 48,
+   "pop": 12223632,
+   "gold": 172409,
+   "soldiers": 474058,
+   "activeWars": 4,
+   "totalWars": 84,
+   "treaties": 476,
+   "alliances": 61,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 14,
+     "score": 24292
+    },
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 17,
+     "score": 22193
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 15,
+     "score": 21527
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 22,
+   "battles": 1132,
+   "player": null,
+   "medianGold": 430018,
+   "maxGold": 13169978,
+   "medianIncome": 3545.9,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.2,
+    "wood": 1.15,
+    "stone": 0.37,
+    "iron": 1.5
+   },
+   "armies": 122,
+   "avgArmy": 3886,
+   "gov": {
+    "imperial_administration": 20,
+    "feudal_monarchy": 6,
+    "absolute_monarchy": 22
+   },
+   "chars": 1009,
+   "historyLen": 4510,
+   "totalPop": 12226740,
+   "nobleShare": 5.3,
+   "medianHappy": 67,
+   "medianTreasuryMonths": 3.3,
+   "maintenanceShare": 34,
+   "medianLegit": 80,
+   "gunpowder": 0,
+   "fleets": 27,
+   "ships": 34,
+   "navalBattles": 71,
+   "seaInvasions": 8,
+   "armiesOverCap": 0,
+   "msPerDay": 10.06
+  },
+  {
+   "year": 19,
+   "alive": 48,
+   "pop": 12797968,
+   "gold": 179576,
+   "soldiers": 478166,
+   "activeWars": 5,
+   "totalWars": 91,
+   "treaties": 517,
+   "alliances": 72,
+   "federations": 3,
+   "coalitions": 2,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 14,
+     "score": 25573
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 15,
+     "score": 23915
+    },
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 17,
+     "score": 23270
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 23,
+   "battles": 1350,
+   "player": null,
+   "medianGold": 476006,
+   "maxGold": 13506795,
+   "medianIncome": 3542.6,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.2,
+    "wood": 1.28,
+    "stone": 0.34,
+    "iron": 1.14
+   },
+   "armies": 127,
+   "avgArmy": 3765,
+   "gov": {
+    "imperial_administration": 27,
+    "feudal_monarchy": 6,
+    "absolute_monarchy": 15
+   },
+   "chars": 1057,
+   "historyLen": 5240,
+   "totalPop": 12800049,
+   "nobleShare": 5.3,
+   "medianHappy": 69,
+   "medianTreasuryMonths": 3.2,
+   "maintenanceShare": 37,
+   "medianLegit": 80,
+   "gunpowder": 2,
+   "fleets": 27,
+   "ships": 37,
+   "navalBattles": 75,
+   "seaInvasions": 9,
+   "armiesOverCap": 0,
+   "msPerDay": 10.35
+  },
+  {
+   "year": 20,
+   "alive": 48,
+   "pop": 13347538,
+   "gold": 183841,
+   "soldiers": 497943,
+   "activeWars": 3,
+   "totalWars": 95,
+   "treaties": 575,
+   "alliances": 81,
+   "federations": 3,
+   "coalitions": 2,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 15,
+     "score": 29208
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 14,
+     "score": 26862
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 15,
+     "score": 24784
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 23,
+   "battles": 1556,
+   "player": null,
+   "medianGold": 455189,
+   "maxGold": 16499634,
+   "medianIncome": 3916.6,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.21,
+    "wood": 1.07,
+    "stone": 0.35,
+    "iron": 1.91
+   },
+   "armies": 133,
+   "avgArmy": 3744,
+   "gov": {
+    "imperial_administration": 29,
+    "feudal_monarchy": 6,
+    "absolute_monarchy": 13
+   },
+   "chars": 1111,
+   "historyLen": 5898,
+   "totalPop": 13349483,
+   "nobleShare": 5.3,
+   "medianHappy": 69,
+   "medianTreasuryMonths": 4.6,
+   "maintenanceShare": 39,
+   "medianLegit": 80,
+   "gunpowder": 5,
+   "fleets": 32,
+   "ships": 72,
+   "navalBattles": 79,
+   "seaInvasions": 11,
+   "armiesOverCap": 0,
+   "msPerDay": 10.58
+  },
+  {
+   "year": 21,
+   "alive": 48,
+   "pop": 13803028,
+   "gold": 203799,
+   "soldiers": 579696,
+   "activeWars": 4,
+   "totalWars": 103,
+   "treaties": 627,
+   "alliances": 81,
+   "federations": 3,
+   "coalitions": 3,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 15,
+     "score": 31553
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 14,
+     "score": 27842
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 15,
+     "score": 27202
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 23,
+   "battles": 1099,
+   "player": null,
+   "medianGold": 570904,
+   "maxGold": 15004933,
+   "medianIncome": 4454.3,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.21,
+    "wood": 1.44,
+    "stone": 0.36,
+    "iron": 1.96
+   },
+   "armies": 136,
+   "avgArmy": 4262,
+   "gov": {
+    "imperial_administration": 30,
+    "feudal_monarchy": 6,
+    "absolute_monarchy": 12
+   },
+   "chars": 1151,
+   "historyLen": 4232,
+   "totalPop": 13804936,
+   "nobleShare": 5.3,
+   "medianHappy": 68,
+   "medianTreasuryMonths": 4.8,
+   "maintenanceShare": 39,
+   "medianLegit": 78,
+   "gunpowder": 9,
+   "fleets": 33,
+   "ships": 114,
+   "navalBattles": 96,
+   "seaInvasions": 15,
+   "armiesOverCap": 0,
+   "msPerDay": 10.83
+  },
+  {
+   "year": 22,
+   "alive": 48,
+   "pop": 14313713,
+   "gold": 189849,
+   "soldiers": 580128,
+   "activeWars": 5,
+   "totalWars": 107,
+   "treaties": 595,
+   "alliances": 80,
+   "federations": 3,
+   "coalitions": 2,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 14,
+     "score": 28795
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 15,
+     "score": 28368
+    },
+    {
+     "name": "Grand Duchy of Khaunkent",
+     "prov": 17,
+     "score": 26189
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 23,
+   "battles": 1246,
+   "player": null,
+   "medianGold": 683709,
+   "maxGold": 13535938,
+   "medianIncome": 3145.3,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.22,
+    "wood": 1.07,
+    "stone": 0.32,
+    "iron": 0.85
+   },
+   "armies": 136,
+   "avgArmy": 4266,
+   "gov": {
+    "imperial_administration": 32,
+    "feudal_monarchy": 6,
+    "absolute_monarchy": 10
+   },
+   "chars": 1201,
+   "historyLen": 4757,
+   "totalPop": 14315196,
+   "nobleShare": 5.3,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 7.1,
+   "maintenanceShare": 42,
+   "medianLegit": 80,
+   "gunpowder": 13,
+   "fleets": 30,
+   "ships": 145,
+   "navalBattles": 106,
+   "seaInvasions": 15,
+   "armiesOverCap": 0,
+   "msPerDay": 10.99
+  },
+  {
+   "year": 23,
+   "alive": 48,
+   "pop": 14193710,
+   "gold": 180178,
+   "soldiers": 541244,
+   "activeWars": 5,
+   "totalWars": 114,
+   "treaties": 587,
+   "alliances": 76,
+   "federations": 3,
+   "coalitions": 3,
+   "vassals": 6,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 17,
+     "score": 32573
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 15,
+     "score": 32065
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 16,
+     "score": 28193
+    }
+   ],
+   "maxProv": 21,
+   "rebellions": 23,
+   "battles": 1213,
+   "player": null,
+   "medianGold": 599999,
+   "maxGold": 13993145,
+   "medianIncome": 2987.9,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 62,
+   "prices": {
+    "food": 0.22,
+    "wood": 1.3,
+    "stone": 0.33,
+    "iron": 2.06
+   },
+   "armies": 136,
+   "avgArmy": 3980,
+   "gov": {
+    "imperial_administration": 32,
+    "feudal_monarchy": 9,
+    "absolute_monarchy": 7
+   },
+   "chars": 1257,
+   "historyLen": 4279,
+   "totalPop": 14192158,
+   "nobleShare": 5.4,
+   "medianHappy": 63,
+   "medianTreasuryMonths": 5.7,
+   "maintenanceShare": 49,
+   "medianLegit": 80,
+   "gunpowder": 18,
+   "fleets": 32,
+   "ships": 159,
+   "navalBattles": 122,
+   "seaInvasions": 18,
+   "armiesOverCap": 0,
+   "msPerDay": 11.26
+  },
+  {
+   "year": 24,
+   "alive": 47,
+   "pop": 14084271,
+   "gold": 196392,
+   "soldiers": 606652,
+   "activeWars": 4,
+   "totalWars": 118,
+   "treaties": 522,
+   "alliances": 73,
+   "federations": 3,
+   "coalitions": 2,
+   "vassals": 5,
+   "top": [
+    {
+     "name": "March of Alwywyn",
+     "prov": 17,
+     "score": 35050
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 15,
+     "score": 34782
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 30753
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 25,
+   "battles": 1345,
+   "player": null,
+   "medianGold": 516473,
+   "maxGold": 13554700,
+   "medianIncome": 3352.4,
+   "medianProv": 7,
+   "debt": 2,
+   "medianStability": 61,
+   "prices": {
+    "food": 0.2,
+    "wood": 1.05,
+    "stone": 0.3,
+    "iron": 1.75
+   },
+   "armies": 133,
+   "avgArmy": 4561,
+   "gov": {
+    "imperial_administration": 30,
+    "feudal_monarchy": 11,
+    "absolute_monarchy": 4,
+    "merchant_republic": 2
+   },
+   "chars": 1303,
+   "historyLen": 4757,
+   "totalPop": 14084461,
+   "nobleShare": 5.7,
+   "medianHappy": 70,
+   "medianTreasuryMonths": 3.9,
+   "maintenanceShare": 48,
+   "medianLegit": 80,
+   "gunpowder": 25,
+   "fleets": 34,
+   "ships": 209,
+   "navalBattles": 122,
+   "seaInvasions": 18,
+   "armiesOverCap": 0,
+   "msPerDay": 11.44
+  },
+  {
+   "year": 25,
+   "alive": 46,
+   "pop": 14870180,
+   "gold": 214063,
+   "soldiers": 606676,
+   "activeWars": 3,
+   "totalWars": 123,
+   "treaties": 626,
+   "alliances": 72,
+   "federations": 3,
+   "coalitions": 4,
+   "vassals": 5,
+   "top": [
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 35638
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 17,
+     "score": 35512
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 15,
+     "score": 35128
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 26,
+   "battles": 1699,
+   "player": null,
+   "medianGold": 646964,
+   "maxGold": 10916641,
+   "medianIncome": 4130,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 59,
+   "prices": {
+    "food": 0.22,
+    "wood": 1.41,
+    "stone": 0.4,
+    "iron": 2.12
+   },
+   "armies": 134,
+   "avgArmy": 4527,
+   "gov": {
+    "absolute_monarchy": 5,
+    "imperial_administration": 26,
+    "feudal_monarchy": 12,
+    "merchant_republic": 3
+   },
+   "chars": 1335,
+   "historyLen": 5873,
+   "totalPop": 14870512,
+   "nobleShare": 5.5,
+   "medianHappy": 66,
+   "medianTreasuryMonths": 4.4,
+   "maintenanceShare": 49,
+   "medianLegit": 79,
+   "gunpowder": 27,
+   "fleets": 34,
+   "ships": 225,
+   "navalBattles": 149,
+   "seaInvasions": 18,
+   "armiesOverCap": 0,
+   "msPerDay": 11.68
+  },
+  {
+   "year": 26,
+   "alive": 46,
+   "pop": 15539385,
+   "gold": 227664,
+   "soldiers": 742417,
+   "activeWars": 3,
+   "totalWars": 126,
+   "treaties": 596,
+   "alliances": 72,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 5,
+   "top": [
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 39269
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 17,
+     "score": 36420
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 15,
+     "score": 35836
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 26,
+   "battles": 1101,
+   "player": null,
+   "medianGold": 790820,
+   "maxGold": 14997551,
+   "medianIncome": 4528.7,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.2,
+    "wood": 1.05,
+    "stone": 0.31,
+    "iron": 0.61
+   },
+   "armies": 139,
+   "avgArmy": 5341,
+   "gov": {
+    "absolute_monarchy": 7,
+    "feudal_monarchy": 10,
+    "imperial_administration": 26,
+    "merchant_republic": 3
+   },
+   "chars": 1396,
+   "historyLen": 4009,
+   "totalPop": 15540103,
+   "nobleShare": 5.4,
+   "medianHappy": 70,
+   "medianTreasuryMonths": 5.1,
+   "maintenanceShare": 50,
+   "medianLegit": 80,
+   "gunpowder": 28,
+   "fleets": 34,
+   "ships": 238,
+   "navalBattles": 149,
+   "seaInvasions": 18,
+   "armiesOverCap": 0,
+   "msPerDay": 11.87
+  },
+  {
+   "year": 27,
+   "alive": 46,
+   "pop": 16011978,
+   "gold": 248256,
+   "soldiers": 794983,
+   "activeWars": 3,
+   "totalWars": 132,
+   "treaties": 609,
+   "alliances": 74,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 5,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 23,
+     "score": 41732
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 40403
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 17,
+     "score": 37425
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 26,
+   "battles": 1182,
+   "player": null,
+   "medianGold": 1070339,
+   "maxGold": 19205806,
+   "medianIncome": 4722.2,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.2,
+    "wood": 1.17,
+    "stone": 0.31,
+    "iron": 0.58
+   },
+   "armies": 148,
+   "avgArmy": 5372,
+   "gov": {
+    "absolute_monarchy": 9,
+    "feudal_monarchy": 10,
+    "imperial_administration": 24,
+    "merchant_republic": 3
+   },
+   "chars": 1460,
+   "historyLen": 4348,
+   "totalPop": 16015120,
+   "nobleShare": 5.3,
+   "medianHappy": 65,
+   "medianTreasuryMonths": 6,
+   "maintenanceShare": 50,
+   "medianLegit": 80,
+   "gunpowder": 31,
+   "fleets": 32,
+   "ships": 246,
+   "navalBattles": 158,
+   "seaInvasions": 22,
+   "armiesOverCap": 0,
+   "msPerDay": 12.03
+  },
+  {
+   "year": 28,
+   "alive": 46,
+   "pop": 16425173,
+   "gold": 256751,
+   "soldiers": 901996,
+   "activeWars": 4,
+   "totalWars": 137,
+   "treaties": 487,
+   "alliances": 72,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 5,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 23,
+     "score": 47278
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 40829
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 17,
+     "score": 39564
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 26,
+   "battles": 1204,
+   "player": null,
+   "medianGold": 960611,
+   "maxGold": 22891157,
+   "medianIncome": 4827.4,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.21,
+    "wood": 1.07,
+    "stone": 0.28,
+    "iron": 0.43
+   },
+   "armies": 152,
+   "avgArmy": 5934,
+   "gov": {
+    "absolute_monarchy": 15,
+    "imperial_administration": 20,
+    "feudal_monarchy": 8,
+    "merchant_republic": 3
+   },
+   "chars": 1527,
+   "historyLen": 4535,
+   "totalPop": 16426618,
+   "nobleShare": 5.3,
+   "medianHappy": 63,
+   "medianTreasuryMonths": 7.6,
+   "maintenanceShare": 50,
+   "medianLegit": 80,
+   "gunpowder": 32,
+   "fleets": 32,
+   "ships": 274,
+   "navalBattles": 158,
+   "seaInvasions": 22,
+   "armiesOverCap": 0,
+   "msPerDay": 12.21
+  },
+  {
+   "year": 29,
+   "alive": 46,
+   "pop": 16770942,
+   "gold": 260408,
+   "soldiers": 988669,
+   "activeWars": 3,
+   "totalWars": 138,
+   "treaties": 494,
+   "alliances": 69,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 6,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 23,
+     "score": 45918
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 19,
+     "score": 41933
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 41055
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 26,
+   "battles": 1248,
+   "player": null,
+   "medianGold": 1316243,
+   "maxGold": 25836099,
+   "medianIncome": 5002.3,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.2,
+    "wood": 1.07,
+    "stone": 0.27,
+    "iron": 0.47
+   },
+   "armies": 160,
+   "avgArmy": 6179,
+   "gov": {
+    "absolute_monarchy": 21,
+    "imperial_administration": 14,
+    "feudal_monarchy": 8,
+    "merchant_republic": 3
+   },
+   "chars": 1572,
+   "historyLen": 4770,
+   "totalPop": 16772345,
+   "nobleShare": 5.2,
+   "medianHappy": 63,
+   "medianTreasuryMonths": 9.4,
+   "maintenanceShare": 51,
+   "medianLegit": 80,
+   "gunpowder": 33,
+   "fleets": 33,
+   "ships": 295,
+   "navalBattles": 158,
+   "seaInvasions": 22,
+   "armiesOverCap": 0,
+   "msPerDay": 12.36
+  },
+  {
+   "year": 30,
+   "alive": 46,
+   "pop": 17058180,
+   "gold": 247558,
+   "soldiers": 911917,
+   "activeWars": 7,
+   "totalWars": 143,
+   "treaties": 468,
+   "alliances": 72,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 6,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 23,
+     "score": 46791
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 19,
+     "score": 42123
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 41449
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 26,
+   "battles": 1376,
+   "player": null,
+   "medianGold": 1134104,
+   "maxGold": 28594972,
+   "medianIncome": 4973.7,
+   "medianProv": 7,
+   "debt": 2,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.19,
+    "wood": 1.06,
+    "stone": 0.26,
+    "iron": 0.54
+   },
+   "armies": 151,
+   "avgArmy": 6039,
+   "gov": {
+    "absolute_monarchy": 23,
+    "imperial_administration": 12,
+    "feudal_monarchy": 8,
+    "merchant_republic": 3
+   },
+   "chars": 1619,
+   "historyLen": 5223,
+   "totalPop": 17051562,
+   "nobleShare": 5.1,
+   "medianHappy": 60,
+   "medianTreasuryMonths": 9.7,
+   "maintenanceShare": 53,
+   "medianLegit": 80,
+   "gunpowder": 34,
+   "fleets": 30,
+   "ships": 265,
+   "navalBattles": 161,
+   "seaInvasions": 22,
+   "armiesOverCap": 0,
+   "msPerDay": 12.55
+  },
+  {
+   "year": 31,
+   "alive": 46,
+   "pop": 17249974,
+   "gold": 261409,
+   "soldiers": 972468,
+   "activeWars": 4,
+   "totalWars": 144,
+   "treaties": 486,
+   "alliances": 72,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 6,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 23,
+     "score": 49146
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 19,
+     "score": 43009
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 41639
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 27,
+   "battles": 1436,
+   "player": null,
+   "medianGold": 1522564,
+   "maxGold": 31107870,
+   "medianIncome": 5014,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.2,
+    "wood": 1.04,
+    "stone": 0.28,
+    "iron": 0.45
+   },
+   "armies": 155,
+   "avgArmy": 6274,
+   "gov": {
+    "absolute_monarchy": 24,
+    "imperial_administration": 10,
+    "feudal_monarchy": 9,
+    "merchant_republic": 3
+   },
+   "chars": 1673,
+   "historyLen": 5484,
+   "totalPop": 17251469,
+   "nobleShare": 5.1,
+   "medianHappy": 63,
+   "medianTreasuryMonths": 7.5,
+   "maintenanceShare": 53,
+   "medianLegit": 80,
+   "gunpowder": 38,
+   "fleets": 35,
+   "ships": 307,
+   "navalBattles": 161,
+   "seaInvasions": 22,
+   "armiesOverCap": 1,
+   "msPerDay": 12.73
+  },
+  {
+   "year": 32,
+   "alive": 46,
+   "pop": 17623956,
+   "gold": 266273,
+   "soldiers": 1002142,
+   "activeWars": 3,
+   "totalWars": 146,
+   "treaties": 499,
+   "alliances": 66,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 23,
+     "score": 49864
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 20,
+     "score": 45513
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 42649
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 27,
+   "battles": 1469,
+   "player": null,
+   "medianGold": 1300057,
+   "maxGold": 37750172,
+   "medianIncome": 5114.8,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.2,
+    "wood": 1.08,
+    "stone": 0.27,
+    "iron": 0.43
+   },
+   "armies": 157,
+   "avgArmy": 6383,
+   "gov": {
+    "absolute_monarchy": 25,
+    "imperial_administration": 9,
+    "feudal_monarchy": 9,
+    "merchant_republic": 3
+   },
+   "chars": 1747,
+   "historyLen": 5681,
+   "totalPop": 17625412,
+   "nobleShare": 5.1,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 8.4,
+   "maintenanceShare": 53,
+   "medianLegit": 80,
+   "gunpowder": 38,
+   "fleets": 35,
+   "ships": 315,
+   "navalBattles": 162,
+   "seaInvasions": 22,
+   "armiesOverCap": 1,
+   "msPerDay": 12.9
+  },
+  {
+   "year": 33,
+   "alive": 46,
+   "pop": 17879552,
+   "gold": 264565,
+   "soldiers": 1027160,
+   "activeWars": 5,
+   "totalWars": 150,
+   "treaties": 478,
+   "alliances": 62,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 9,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 23,
+     "score": 50344
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 20,
+     "score": 44893
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 43256
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 27,
+   "battles": 1059,
+   "player": null,
+   "medianGold": 1659850,
+   "maxGold": 42081954,
+   "medianIncome": 5141.2,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.21,
+    "wood": 0.8,
+    "stone": 0.28,
+    "iron": 0.4
+   },
+   "armies": 162,
+   "avgArmy": 6340,
+   "gov": {
+    "absolute_monarchy": 26,
+    "imperial_administration": 9,
+    "feudal_monarchy": 8,
+    "merchant_republic": 3
+   },
+   "chars": 1800,
+   "historyLen": 4671,
+   "totalPop": 17877279,
+   "nobleShare": 5,
+   "medianHappy": 59,
+   "medianTreasuryMonths": 5.7,
+   "maintenanceShare": 56,
+   "medianLegit": 80,
+   "gunpowder": 39,
+   "fleets": 35,
+   "ships": 441,
+   "navalBattles": 168,
+   "seaInvasions": 27,
+   "armiesOverCap": 1,
+   "msPerDay": 13.05
+  },
+  {
+   "year": 34,
+   "alive": 46,
+   "pop": 17923720,
+   "gold": 252619,
+   "soldiers": 1030326,
+   "activeWars": 5,
+   "totalWars": 152,
+   "treaties": 475,
+   "alliances": 50,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 11,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 23,
+     "score": 51575
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 20,
+     "score": 43717
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 43551
+    }
+   ],
+   "maxProv": 23,
+   "rebellions": 27,
+   "battles": 1247,
+   "player": null,
+   "medianGold": 4031841,
+   "maxGold": 44653033,
+   "medianIncome": 5064.5,
+   "medianProv": 7,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.24,
+    "wood": 0.29,
+    "stone": 0.24,
+    "iron": 0.49
+   },
+   "armies": 153,
+   "avgArmy": 6734,
+   "gov": {
+    "absolute_monarchy": 26,
+    "imperial_administration": 13,
+    "feudal_monarchy": 5,
+    "merchant_republic": 2
+   },
+   "chars": 1866,
+   "historyLen": 5825,
+   "totalPop": 17917042,
+   "nobleShare": 5,
+   "medianHappy": 58,
+   "medianTreasuryMonths": 9.8,
+   "maintenanceShare": 58,
+   "medianLegit": 80,
+   "gunpowder": 40,
+   "fleets": 38,
+   "ships": 480,
+   "navalBattles": 182,
+   "seaInvasions": 31,
+   "armiesOverCap": 1,
+   "msPerDay": 13.23
+  },
+  {
+   "year": 35,
+   "alive": 46,
+   "pop": 17527071,
+   "gold": 239370,
+   "soldiers": 816868,
+   "activeWars": 5,
+   "totalWars": 154,
+   "treaties": 556,
+   "alliances": 53,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 10,
+   "top": [
+    {
+     "name": "March of Lorelino",
+     "prov": 17,
+     "score": 44076
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 17,
+     "score": 43564
+    },
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 37766
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1104,
+   "player": null,
+   "medianGold": 2622121,
+   "maxGold": 46284197,
+   "medianIncome": 4812.2,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 56,
+   "prices": {
+    "food": 0.24,
+    "wood": 0.29,
+    "stone": 0.28,
+    "iron": 0.91
+   },
+   "armies": 160,
+   "avgArmy": 5105,
+   "gov": {
+    "absolute_monarchy": 27,
+    "imperial_administration": 13,
+    "feudal_monarchy": 4,
+    "merchant_republic": 2
+   },
+   "chars": 1922,
+   "historyLen": 4825,
+   "totalPop": 17528980,
+   "nobleShare": 5,
+   "medianHappy": 61,
+   "medianTreasuryMonths": 17.9,
+   "maintenanceShare": 60,
+   "medianLegit": 80,
+   "gunpowder": 40,
+   "fleets": 43,
+   "ships": 593,
+   "navalBattles": 204,
+   "seaInvasions": 37,
+   "armiesOverCap": 1,
+   "msPerDay": 13.43
+  },
+  {
+   "year": 36,
+   "alive": 44,
+   "pop": 18081808,
+   "gold": 253866,
+   "soldiers": 914624,
+   "activeWars": 4,
+   "totalWars": 157,
+   "treaties": 539,
+   "alliances": 51,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 9,
+   "top": [
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 45967
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 17,
+     "score": 42218
+    },
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 37990
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1019,
+   "player": null,
+   "medianGold": 4542845,
+   "maxGold": 47395538,
+   "medianIncome": 5331.3,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 59,
+   "prices": {
+    "food": 0.21,
+    "wood": 0.27,
+    "stone": 0.26,
+    "iron": 0.47
+   },
+   "armies": 162,
+   "avgArmy": 5646,
+   "gov": {
+    "absolute_monarchy": 25,
+    "imperial_administration": 15,
+    "feudal_monarchy": 4
+   },
+   "chars": 1988,
+   "historyLen": 4831,
+   "totalPop": 18083260,
+   "nobleShare": 4.9,
+   "medianHappy": 60,
+   "medianTreasuryMonths": 32.4,
+   "maintenanceShare": 60,
+   "medianLegit": 80,
+   "gunpowder": 39,
+   "fleets": 43,
+   "ships": 717,
+   "navalBattles": 205,
+   "seaInvasions": 43,
+   "armiesOverCap": 1,
+   "msPerDay": 13.61
+  },
+  {
+   "year": 37,
+   "alive": 44,
+   "pop": 17983259,
+   "gold": 202318,
+   "soldiers": 721220,
+   "activeWars": 5,
+   "totalWars": 160,
+   "treaties": 523,
+   "alliances": 45,
+   "federations": 3,
+   "coalitions": 2,
+   "vassals": 9,
+   "top": [
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 46982
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 15,
+     "score": 36300
+    },
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 34357
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1226,
+   "player": null,
+   "medianGold": 5107238,
+   "maxGold": 48243328,
+   "medianIncome": 4048.6,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 49,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.38,
+    "stone": 0.28,
+    "iron": 2.77
+   },
+   "armies": 149,
+   "avgArmy": 4840,
+   "gov": {
+    "absolute_monarchy": 23,
+    "imperial_administration": 15,
+    "feudal_monarchy": 6
+   },
+   "chars": 2058,
+   "historyLen": 5766,
+   "totalPop": 17980182,
+   "nobleShare": 4.8,
+   "medianHappy": 55,
+   "medianTreasuryMonths": 38.9,
+   "maintenanceShare": 74,
+   "medianLegit": 79,
+   "gunpowder": 40,
+   "fleets": 43,
+   "ships": 644,
+   "navalBattles": 241,
+   "seaInvasions": 56,
+   "armiesOverCap": 1,
+   "msPerDay": 13.77
+  },
+  {
+   "year": 38,
+   "alive": 43,
+   "pop": 18227072,
+   "gold": 251872,
+   "soldiers": 691878,
+   "activeWars": 6,
+   "totalWars": 166,
+   "treaties": 475,
+   "alliances": 43,
+   "federations": 3,
+   "coalitions": 2,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 47357
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 45505
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 18,
+     "score": 42941
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1398,
+   "player": null,
+   "medianGold": 7224224,
+   "maxGold": 50579381,
+   "medianIncome": 5062.7,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 48,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.27,
+    "stone": 0.26,
+    "iron": 0.95
+   },
+   "armies": 141,
+   "avgArmy": 4907,
+   "gov": {
+    "absolute_monarchy": 18,
+    "imperial_administration": 18,
+    "feudal_monarchy": 7
+   },
+   "chars": 2154,
+   "historyLen": 5555,
+   "totalPop": 18228159,
+   "nobleShare": 4.8,
+   "medianHappy": 58,
+   "medianTreasuryMonths": 35.2,
+   "maintenanceShare": 61,
+   "medianLegit": 79,
+   "gunpowder": 39,
+   "fleets": 60,
+   "ships": 861,
+   "navalBattles": 259,
+   "seaInvasions": 60,
+   "armiesOverCap": 1,
+   "msPerDay": 13.91
+  },
+  {
+   "year": 39,
+   "alive": 43,
+   "pop": 18353797,
+   "gold": 255705,
+   "soldiers": 754196,
+   "activeWars": 6,
+   "totalWars": 171,
+   "treaties": 484,
+   "alliances": 44,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 46309
+    },
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 42176
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 18,
+     "score": 41652
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1448,
+   "player": null,
+   "medianGold": 8860225,
+   "maxGold": 51265459,
+   "medianIncome": 5460.5,
+   "medianProv": 8,
+   "debt": 1,
+   "medianStability": 55,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.23,
+    "stone": 0.23,
+    "iron": 0.55
+   },
+   "armies": 148,
+   "avgArmy": 5096,
+   "gov": {
+    "absolute_monarchy": 15,
+    "imperial_administration": 21,
+    "feudal_monarchy": 7
+   },
+   "chars": 2246,
+   "historyLen": 5810,
+   "totalPop": 18350798,
+   "nobleShare": 4.7,
+   "medianHappy": 59,
+   "medianTreasuryMonths": 50.2,
+   "maintenanceShare": 62,
+   "medianLegit": 79,
+   "gunpowder": 42,
+   "fleets": 59,
+   "ships": 953,
+   "navalBattles": 261,
+   "seaInvasions": 61,
+   "armiesOverCap": 1,
+   "msPerDay": 14.01
+  },
+  {
+   "year": 40,
+   "alive": 43,
+   "pop": 18436261,
+   "gold": 270085,
+   "soldiers": 805103,
+   "activeWars": 4,
+   "totalWars": 174,
+   "treaties": 473,
+   "alliances": 46,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 52782
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 46275
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 18,
+     "score": 41923
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1438,
+   "player": null,
+   "medianGold": 9789804,
+   "maxGold": 52337393,
+   "medianIncome": 5136.4,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 55,
+   "prices": {
+    "food": 0.2,
+    "wood": 0.21,
+    "stone": 0.24,
+    "iron": 0.43
+   },
+   "armies": 147,
+   "avgArmy": 5477,
+   "gov": {
+    "imperial_administration": 28,
+    "feudal_monarchy": 8,
+    "absolute_monarchy": 7
+   },
+   "chars": 2345,
+   "historyLen": 5092,
+   "totalPop": 18437125,
+   "nobleShare": 4.7,
+   "medianHappy": 59,
+   "medianTreasuryMonths": 54.3,
+   "maintenanceShare": 61,
+   "medianLegit": 80,
+   "gunpowder": 42,
+   "fleets": 61,
+   "ships": 1003,
+   "navalBattles": 269,
+   "seaInvasions": 62,
+   "armiesOverCap": 1,
+   "msPerDay": 14.11
+  },
+  {
+   "year": 41,
+   "alive": 43,
+   "pop": 18101250,
+   "gold": 229281,
+   "soldiers": 691995,
+   "activeWars": 6,
+   "totalWars": 180,
+   "treaties": 493,
+   "alliances": 46,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 8,
+   "top": [
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 46245
+    },
+    {
+     "name": "Grand Duchy of Ellonford",
+     "prov": 15,
+     "score": 35491
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 18,
+     "score": 34600
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1636,
+   "player": null,
+   "medianGold": 8903336,
+   "maxGold": 50005050,
+   "medianIncome": 5097.5,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 53,
+   "prices": {
+    "food": 0.27,
+    "wood": 0.24,
+    "stone": 0.29,
+    "iron": 1.1
+   },
+   "armies": 139,
+   "avgArmy": 4978,
+   "gov": {
+    "imperial_administration": 29,
+    "feudal_monarchy": 7,
+    "absolute_monarchy": 7
+   },
+   "chars": 2418,
+   "historyLen": 5245,
+   "totalPop": 18102423,
+   "nobleShare": 4.7,
+   "medianHappy": 59,
+   "medianTreasuryMonths": 57.5,
+   "maintenanceShare": 65,
+   "medianLegit": 80,
+   "gunpowder": 42,
+   "fleets": 52,
+   "ships": 567,
+   "navalBattles": 334,
+   "seaInvasions": 71,
+   "armiesOverCap": 1,
+   "msPerDay": 14.23
+  },
+  {
+   "year": 42,
+   "alive": 42,
+   "pop": 18288449,
+   "gold": 251473,
+   "soldiers": 701292,
+   "activeWars": 5,
+   "totalWars": 182,
+   "treaties": 466,
+   "alliances": 45,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 46098
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 44340
+    },
+    {
+     "name": "Realm of Verriia",
+     "prov": 20,
+     "score": 39450
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1800,
+   "player": null,
+   "medianGold": 11010379,
+   "maxGold": 52663785,
+   "medianIncome": 5630.3,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 61,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.18,
+    "stone": 0.23,
+    "iron": 0.53
+   },
+   "armies": 137,
+   "avgArmy": 5119,
+   "gov": {
+    "imperial_administration": 32,
+    "feudal_monarchy": 6,
+    "absolute_monarchy": 4
+   },
+   "chars": 2531,
+   "historyLen": 5783,
+   "totalPop": 18286321,
+   "nobleShare": 4.7,
+   "medianHappy": 60,
+   "medianTreasuryMonths": 68.8,
+   "maintenanceShare": 63,
+   "medianLegit": 80,
+   "gunpowder": 41,
+   "fleets": 54,
+   "ships": 870,
+   "navalBattles": 334,
+   "seaInvasions": 71,
+   "armiesOverCap": 1,
+   "msPerDay": 14.31
+  },
+  {
+   "year": 43,
+   "alive": 42,
+   "pop": 18469961,
+   "gold": 265256,
+   "soldiers": 756896,
+   "activeWars": 5,
+   "totalWars": 185,
+   "treaties": 462,
+   "alliances": 45,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 47423
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 45135
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 20,
+     "score": 42905
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1805,
+   "player": null,
+   "medianGold": 13147721,
+   "maxGold": 55514271,
+   "medianIncome": 5673.4,
+   "medianProv": 9,
+   "debt": 1,
+   "medianStability": 61,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.18,
+    "stone": 0.23,
+    "iron": 0.43
+   },
+   "armies": 140,
+   "avgArmy": 5406,
+   "gov": {
+    "imperial_administration": 32,
+    "feudal_monarchy": 7,
+    "absolute_monarchy": 3
+   },
+   "chars": 2630,
+   "historyLen": 5901,
+   "totalPop": 18470527,
+   "nobleShare": 4.7,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 77,
+   "maintenanceShare": 60,
+   "medianLegit": 80,
+   "gunpowder": 41,
+   "fleets": 54,
+   "ships": 1099,
+   "navalBattles": 334,
+   "seaInvasions": 71,
+   "armiesOverCap": 1,
+   "msPerDay": 14.39
+  },
+  {
+   "year": 44,
+   "alive": 41,
+   "pop": 18350770,
+   "gold": 239583,
+   "soldiers": 691740,
+   "activeWars": 4,
+   "totalWars": 190,
+   "treaties": 444,
+   "alliances": 40,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Realm of Verriia",
+     "prov": 20,
+     "score": 47064
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 18,
+     "score": 42703
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 42396
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1688,
+   "player": null,
+   "medianGold": 13920692,
+   "maxGold": 53466214,
+   "medianIncome": 5041.7,
+   "medianProv": 9,
+   "debt": 1,
+   "medianStability": 55,
+   "prices": {
+    "food": 0.25,
+    "wood": 0.26,
+    "stone": 0.28,
+    "iron": 2.37
+   },
+   "armies": 145,
+   "avgArmy": 4771,
+   "gov": {
+    "imperial_administration": 29,
+    "feudal_monarchy": 8,
+    "absolute_monarchy": 3,
+    "merchant_republic": 1
+   },
+   "chars": 2740,
+   "historyLen": 5083,
+   "totalPop": 18350797,
+   "nobleShare": 4.7,
+   "medianHappy": 56,
+   "medianTreasuryMonths": 82.9,
+   "maintenanceShare": 61,
+   "medianLegit": 80,
+   "gunpowder": 40,
+   "fleets": 44,
+   "ships": 901,
+   "navalBattles": 381,
+   "seaInvasions": 76,
+   "armiesOverCap": 1,
+   "msPerDay": 14.51
+  },
+  {
+   "year": 45,
+   "alive": 41,
+   "pop": 18554522,
+   "gold": 265087,
+   "soldiers": 727917,
+   "activeWars": 3,
+   "totalWars": 193,
+   "treaties": 490,
+   "alliances": 39,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Realm of Verriia",
+     "prov": 20,
+     "score": 48509
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 20,
+     "score": 42330
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 42149
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1847,
+   "player": null,
+   "medianGold": 15018666,
+   "maxGold": 56880752,
+   "medianIncome": 6024.2,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 57,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.2,
+    "stone": 0.23,
+    "iron": 0.49
+   },
+   "armies": 154,
+   "avgArmy": 4727,
+   "gov": {
+    "imperial_administration": 28,
+    "feudal_monarchy": 9,
+    "absolute_monarchy": 3,
+    "merchant_republic": 1
+   },
+   "chars": 2854,
+   "historyLen": 5619,
+   "totalPop": 18549189,
+   "nobleShare": 4.7,
+   "medianHappy": 61,
+   "medianTreasuryMonths": 83.8,
+   "maintenanceShare": 62,
+   "medianLegit": 80,
+   "gunpowder": 40,
+   "fleets": 53,
+   "ships": 1124,
+   "navalBattles": 400,
+   "seaInvasions": 80,
+   "armiesOverCap": 1,
+   "msPerDay": 14.56
+  },
+  {
+   "year": 46,
+   "alive": 41,
+   "pop": 18693579,
+   "gold": 272959,
+   "soldiers": 730505,
+   "activeWars": 2,
+   "totalWars": 195,
+   "treaties": 493,
+   "alliances": 39,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Realm of Verriia",
+     "prov": 20,
+     "score": 50045
+    },
+    {
+     "name": "Realm of Volograd",
+     "prov": 20,
+     "score": 44959
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 18,
+     "score": 44286
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1913,
+   "player": null,
+   "medianGold": 17020753,
+   "maxGold": 60940445,
+   "medianIncome": 6063.2,
+   "medianProv": 9,
+   "debt": 1,
+   "medianStability": 59,
+   "prices": {
+    "food": 0.21,
+    "wood": 0.18,
+    "stone": 0.23,
+    "iron": 0.39
+   },
+   "armies": 151,
+   "avgArmy": 4838,
+   "gov": {
+    "imperial_administration": 26,
+    "feudal_monarchy": 9,
+    "absolute_monarchy": 3,
+    "merchant_republic": 3
+   },
+   "chars": 2981,
+   "historyLen": 5876,
+   "totalPop": 18693904,
+   "nobleShare": 4.7,
+   "medianHappy": 61,
+   "medianTreasuryMonths": 87.4,
+   "maintenanceShare": 61,
+   "medianLegit": 80,
+   "gunpowder": 40,
+   "fleets": 54,
+   "ships": 1182,
+   "navalBattles": 405,
+   "seaInvasions": 82,
+   "armiesOverCap": 1,
+   "msPerDay": 14.6
+  },
+  {
+   "year": 47,
+   "alive": 41,
+   "pop": 18649533,
+   "gold": 279049,
+   "soldiers": 745511,
+   "activeWars": 2,
+   "totalWars": 199,
+   "treaties": 484,
+   "alliances": 40,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 51465
+    },
+    {
+     "name": "Realm of Verriia",
+     "prov": 20,
+     "score": 50592
+    },
+    {
+     "name": "March of Alwywyn",
+     "prov": 18,
+     "score": 45064
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1815,
+   "player": null,
+   "medianGold": 19373350,
+   "maxGold": 62877453,
+   "medianIncome": 6595.6,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 60,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.2,
+    "stone": 0.23,
+    "iron": 0.46
+   },
+   "armies": 153,
+   "avgArmy": 4873,
+   "gov": {
+    "imperial_administration": 27,
+    "feudal_monarchy": 6,
+    "absolute_monarchy": 5,
+    "merchant_republic": 3
+   },
+   "chars": 3101,
+   "historyLen": 5774,
+   "totalPop": 18650179,
+   "nobleShare": 4.8,
+   "medianHappy": 60,
+   "medianTreasuryMonths": 90.4,
+   "maintenanceShare": 61,
+   "medianLegit": 80,
+   "gunpowder": 40,
+   "fleets": 56,
+   "ships": 1134,
+   "navalBattles": 419,
+   "seaInvasions": 88,
+   "armiesOverCap": 1,
+   "msPerDay": 14.65
+  },
+  {
+   "year": 48,
+   "alive": 41,
+   "pop": 18656438,
+   "gold": 268350,
+   "soldiers": 754262,
+   "activeWars": 3,
+   "totalWars": 201,
+   "treaties": 449,
+   "alliances": 40,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 52342
+    },
+    {
+     "name": "Realm of Verriia",
+     "prov": 20,
+     "score": 47167
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 45996
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1720,
+   "player": null,
+   "medianGold": 19520191,
+   "maxGold": 65863194,
+   "medianIncome": 5167.7,
+   "medianProv": 9,
+   "debt": 1,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.21,
+    "wood": 0.21,
+    "stone": 0.23,
+    "iron": 0.59
+   },
+   "armies": 151,
+   "avgArmy": 4995,
+   "gov": {
+    "imperial_administration": 25,
+    "feudal_monarchy": 6,
+    "absolute_monarchy": 7,
+    "merchant_republic": 3
+   },
+   "chars": 3238,
+   "historyLen": 5335,
+   "totalPop": 18656975,
+   "nobleShare": 4.8,
+   "medianHappy": 58,
+   "medianTreasuryMonths": 95.2,
+   "maintenanceShare": 60,
+   "medianLegit": 80,
+   "gunpowder": 40,
+   "fleets": 56,
+   "ships": 1356,
+   "navalBattles": 419,
+   "seaInvasions": 88,
+   "armiesOverCap": 1,
+   "msPerDay": 14.77
+  },
+  {
+   "year": 49,
+   "alive": 41,
+   "pop": 18611408,
+   "gold": 270273,
+   "soldiers": 719149,
+   "activeWars": 3,
+   "totalWars": 203,
+   "treaties": 486,
+   "alliances": 40,
+   "federations": 3,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Realm of Verriia",
+     "prov": 20,
+     "score": 50603
+    },
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 47550
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 18,
+     "score": 46684
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1744,
+   "player": null,
+   "medianGold": 19618077,
+   "maxGold": 68040959,
+   "medianIncome": 5950.7,
+   "medianProv": 9,
+   "debt": 0,
+   "medianStability": 60,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.2,
+    "stone": 0.25,
+    "iron": 0.85
+   },
+   "armies": 155,
+   "avgArmy": 4640,
+   "gov": {
+    "imperial_administration": 22,
+    "feudal_monarchy": 6,
+    "absolute_monarchy": 10,
+    "merchant_republic": 3
+   },
+   "chars": 3362,
+   "historyLen": 5420,
+   "totalPop": 18613750,
+   "nobleShare": 4.7,
+   "medianHappy": 59,
+   "medianTreasuryMonths": 92,
+   "maintenanceShare": 60,
+   "medianLegit": 80,
+   "gunpowder": 40,
+   "fleets": 55,
+   "ships": 1159,
+   "navalBattles": 457,
+   "seaInvasions": 88,
+   "armiesOverCap": 1,
+   "msPerDay": 14.88
+  },
+  {
+   "year": 50,
+   "alive": 41,
+   "pop": 18683489,
+   "gold": 286786,
+   "soldiers": 683190,
+   "activeWars": 2,
+   "totalWars": 205,
+   "treaties": 499,
+   "alliances": 36,
+   "federations": 4,
+   "coalitions": 1,
+   "vassals": 7,
+   "top": [
+    {
+     "name": "Realm of Verriia",
+     "prov": 20,
+     "score": 51324
+    },
+    {
+     "name": "March of Ulenstad",
+     "prov": 24,
+     "score": 48219
+    },
+    {
+     "name": "March of Lorelino",
+     "prov": 19,
+     "score": 47427
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 28,
+   "battles": 1861,
+   "player": null,
+   "medianGold": 19778793,
+   "maxGold": 71011630,
+   "medianIncome": 6376.8,
+   "medianProv": 9,
+   "debt": 1,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.19,
+    "stone": 0.23,
+    "iron": 0.46
+   },
+   "armies": 152,
+   "avgArmy": 4495,
+   "gov": {
+    "imperial_administration": 19,
+    "absolute_monarchy": 14,
+    "feudal_monarchy": 5,
+    "merchant_republic": 3
+   },
+   "chars": 3496,
+   "historyLen": 5832,
+   "totalPop": 18684354,
+   "nobleShare": 4.7,
+   "medianHappy": 61,
+   "medianTreasuryMonths": 92.4,
+   "maintenanceShare": 61,
+   "medianLegit": 80,
+   "gunpowder": 40,
+   "fleets": 59,
+   "ships": 1333,
+   "navalBattles": 462,
+   "seaInvasions": 89,
+   "armiesOverCap": 1,
+   "msPerDay": 15
+  }
+ ]
+}

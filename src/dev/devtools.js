@@ -4,7 +4,8 @@
 import { computeMods } from '../core/modifiers.js';
 import { provinceEconomy, happinessBreakdown, stabilityBreakdown, effLvl, isCapital, overextension } from '../economy/economy.js';
 import { researchRates } from '../economy/research.js';
-import { armyCaps } from '../military/armies.js';
+import { armyCaps, holyKnightsOf } from '../military/armies.js';
+import { groupOf } from '../data/cultures.js';
 import { freeGarrisonOf, paidGarrison } from '../military/freegarrison.js';
 import { nobles, peasants, nobleCap } from '../economy/strata.js';
 import { unitCount } from '../military/combat.js';
@@ -76,13 +77,16 @@ export function snapshot(state) {
       income: r1((s.prod?.gold || 0) * 30), food: Math.round(k.res.food), iron: Math.round(k.res.iron), soldiers: s.soldiers || 0, garrison: s.garrison || 0, stab: Math.round(k.stability),
       happy: Math.round(s.happiness || 0), legit: Math.round(k.legitimacy || 0), techs: Object.values(k.techs || {}).reduce((a, b) => a + b, 0), milRate: r1(researchRates(state, k).military),
       gp: k.techs?.gunpowder || 0, gpProgress: k.research?.military?.id === 'gunpowder' ? r1(k.research.military.progress / k.research.military.need) : 0,
-      wars: state.wars.filter((w) => w.active && (w.att.includes(k.id) || w.def.includes(k.id))).length };
+      wars: state.wars.filter((w) => w.active && (w.att.includes(k.id) || w.def.includes(k.id))).length,
+      faith: k.religion, piety: Math.round(k.piety || 0), holyKnights: holyKnightsOf(state, k), tolerant: !!k.tolerant, excomm: (k.excommunicated || 0) > state.day, holyWars: state.wars.filter((w) => w.active && w.holy && (w.att.includes(k.id) || w.def.includes(k.id))).length };
   });
   const sum = (f) => realms.reduce((a, x) => a + (x[f] || 0), 0);
   return { day: state.day, year: Math.floor(state.day / 360), realms,
     world: { alive: alive.length, pop: sum('pop'), gold: sum('gold'), soldiers: sum('soldiers'), medianGold: median(realms.map((x) => x.gold)), medianIncome: median(realms.map((x) => x.income)),
       medianTreasuryMonths: r1(median(realms.map((x) => x.gold / Math.max(1, x.income)))), medianHappy: median(realms.map((x) => x.happy)), medianStab: median(realms.map((x) => x.stab)),
-      activeWars: state.wars.filter((w) => w.active).length, prices: Object.fromEntries(Object.entries(state.market?.goods || {}).map(([g, x]) => [g, r1(x.price)])),
+      activeWars: state.wars.filter((w) => w.active).length, holyWarsTotal: state.wars.filter((w) => w.holy).length, foundedFaiths: Object.keys(state.customFaiths || {}).length,
+      leagues: Object.values(state.leagues || {}).reduce((a, L) => a + L.members.length, 0), provincesByFaith: state.provinces.reduce((o, p) => { if (p.religion) o[p.religion] = (o[p.religion] || 0) + 1; return o; }, {}),
+      cultureGroupsByProvince: state.provinces.reduce((o, p) => { if (p.culture) { const g = groupOf(p.culture); o[g] = (o[g] || 0) + 1; } return o; }, {}), prices: Object.fromEntries(Object.entries(state.market?.goods || {}).map(([g, x]) => [g, r1(x.price)])),
       armies: Object.keys(state.armies).length, fleets: Object.keys(state.fleets || {}).length, gunpowderRealms: realms.filter((x) => x.gp > 0).length } };
 }
 /** What moved between two snapshots: world deltas and the biggest per-realm changes. */
@@ -127,8 +131,8 @@ export function invariants(s) {
     if (p.owner !== null && !s.kingdoms[p.owner]?.provinces.includes(p.id)) v('ownership-sync', `province ${p.name} owner ${p.owner} does not list it`, { pid: p.id });
     for (const t in p.garrison) if (!(p.garrison[t] >= 0)) v('garrison-count', `province ${p.name} garrison ${t}=${p.garrison[t]}`, { pid: p.id });
     if (p.nobles != null && (!(p.nobles >= 0) || p.nobles > p.pop + 1)) v('strata', `province ${p.name} nobles ${p.nobles} pop ${p.pop}`, { pid: p.id });
-    const cap = p.owner != null && s.kingdoms[p.owner]?.capital === p.id;
-    for (const b in p.buildings) if (BUILDINGS[b] && p.buildings[b] > maxLevelOf(b, cap)) v('level-cap', `province ${p.name} ${b} level ${p.buildings[b]}`, { pid: p.id, b });
+    const cap = p.owner != null && s.kingdoms[p.owner]?.capital === p.id; // (level cap checked as for a capital: a former capital keeps its level-11 building)
+    for (const b in p.buildings) if (BUILDINGS[b] && p.buildings[b] > maxLevelOf(b, true)) v('level-cap', `province ${p.name} ${b} level ${p.buildings[b]}`, { pid: p.id, b });
     for (const q of p.queue || []) if (!BUILDINGS[q.b] || q.level > maxLevelOf(q.b, cap)) v('queue-valid', `province ${p.name} queued ${q.b} ${q.level}`, { pid: p.id });
   }
   for (const id in s.armies) {
@@ -154,6 +158,7 @@ export function digest(series, violations = [], { title = 'Run digest', notes = 
   L.push('', `## Top realms at year ${last.year}`, '', '| Realm | Personality | Gov | Prov | Pop | Gold | Income/mo | Soldiers | Stab | Gunpowder progress |', '|---|---|---|---|---|---|---|---|---|---|');
   for (const x of top) L.push(`| ${x.name} | ${x.pers} | ${x.gov} | ${x.prov} | ${x.pop} | ${x.gold} | ${x.income} | ${x.soldiers} | ${x.stab} | ${x.gp ? 'done ' + x.gp : x.gpProgress} |`);
   const byP = {}; for (const x of last.realms) (byP[x.pers] = byP[x.pers] || []).push(x.prov);
+  { const w = last.world || {}; if (w.provincesByFaith) L.push('', '## Faith and culture at the end', '', `Provinces by faith: ${Object.entries(w.provincesByFaith).map(([f, n]) => `${f} ${n}`).join(', ')}. Holy wars so far: ${w.holyWarsTotal}. Founded faiths: ${w.foundedFaiths}. League members: ${w.leagues}. Holy Order Knights: ${last.realms.reduce((a, r) => a + (r.holyKnights || 0), 0)}. Median piety: ${median(last.realms.map((r) => r.piety || 0))}. Tolerant realms: ${last.realms.filter((r) => r.tolerant).length}.`, `Culture groups by province: ${Object.entries(w.cultureGroupsByProvince || {}).map(([g, n]) => `${g} ${n}`).join(', ')}.`); }
   L.push('', '## Personalities (alive, average provinces)', '', Object.entries(byP).map(([p, v]) => `${p} ${v.length}, ${r1(v.reduce((a, b) => a + b, 0) / v.length)}`).join('; '));
   const o = outliers(series); L.push('', '## Outliers', '', o.length ? o.map((x) => `- ${x}`).join('\n') : 'None.');
   const byCheck = {}; for (const x of violations) byCheck[x.check] = (byCheck[x.check] || 0) + 1;

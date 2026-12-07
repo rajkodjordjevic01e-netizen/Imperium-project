@@ -108,7 +108,7 @@ const file = `${outDir}/${runName}.json`;
 if (fs.existsSync(ckptFile)) fs.unlinkSync(ckptFile);
 fs.writeFileSync(file, JSON.stringify(summary, null, 1));
 fs.writeFileSync(`${outDir}/${runName}.snapshots.json`, JSON.stringify({ snapshots: snaps, violations }));
-fs.writeFileSync(`${outDir}/${runName}.digest.md`, digest(snaps, [], { title: `${runName} digest`, notes: [`Single seed "${seed}", ${size}, ${preset}, ${numAI} AI, ${years} years.`, `Invariant violations: ${violations.length}; armies over cap: ${capOver}; save/load identical: ${determinism}.`] }));
+fs.writeFileSync(`${outDir}/${runName}.digest.md`, digest(snaps, violations.map((m) => { const x = /^day (\d+): ([^:]+): (.*)$/.exec(m); return x ? { day: +x[1], check: x[2], msg: x[3] } : { day: 0, check: 'other', msg: m }; }), { title: `${runName} digest`, notes: [`Single seed "${seed}", ${size}, ${preset}, ${numAI} AI, ${years} years.`, `Invariant violations: ${violations.length}; armies over cap: ${capOver}; save/load identical: ${determinism}.`] }));
 console.log(JSON.stringify({ ...summary, yearly: undefined, violations: violations.slice(0, 10) }, null, 1));
 console.log('written', file);
 process.exit(violations.length || !determinism ? 1 : 0);

@@ -9,8 +9,10 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 | Severity | Issue |
 |---|---|
 | Medium | **Food sits just above the market price floor** in most worlds (about 0.15-0.2 against a floor of 0.125). Population-based demand and 2% spoilage helped only a little, so selling food earns almost nothing. |
+| High | **Gold hoarding (1.2 run): median treasury about 91 months of income at year 50**, jumping once realms are built out (years 15-20). Corruption at 1% a month only settles near 112 months. Needs stronger corruption or new gold sinks (decision pending). |
 | Medium | **Treasuries grow with income.** Corruption only starts above 12 months of income, and AI realms usually stay below that. Absolute gold reserves still reach millions in long games. |
 | Medium | **Peaceful realms outgrow conquerors.** Merchant and Diplomat realms end largest, and Conqueror realms smallest, as in v1. Wars are frequent but rarely end in large transfers of land. |
+| Low | **Faith balance is unmeasured**: the 1.2 run's snapshots did not record piety, holy wars or Holy Order numbers (now added). Piety is plentiful once temples are built. |
 | Medium | **The last 1.1 balance changes are not measured by simulation** (Rajko halted the sims): trade diminishing returns, gunpowder at 800,000 points, and the level-10 cap. Unit and browser tests pass. The first measurement comes with the single 50-year run in 1.2. |
 | Low | The level-cap conversion rounds levels up, so new games and converted saves start with slightly more jobs and housing than before. |
 | Low | A few late-game battles take a long time to auto-resolve when very large armies meet (single days up to about 0.5 s in 50-year runs). |

@@ -1,0 +1,51 @@
+// Serbian (Cyrillic) - military, nobles, dynasty screens.
+export default {
+  // ---- military
+  'Army': 'Војска', 'Location': 'Место', 'Men': 'Људи', 'Strength': 'Снага', 'Supply': 'Снабдевање', 'General': 'Војсковођа', 'Status': 'Стање',
+  'You have no field armies. Recruit troops in a province (Recruit tab) or form an army from a garrison.': 'Немаш пољских војски. Регрутуј војнике у покрајини (картица Регрутовање) или образуј војску од посаде.',
+  'Each Palace level adds 1,000 men per army; every 3 War Academy levels add one more army. Recruits with no room in an army join the garrison.': 'Сваки ниво двора додаје 1.000 људи по војсци; свака 3 нивоа ратне академије додају још једну војску. Регрути без места у војсци иду у посаду.',
+  'Select an army on the map, then right-click a province to march. Marching into enemy land with an aggressive stance besieges fortresses and occupies provinces. Armies outside friendly land pay 50% more upkeep and need supply.':
+    'Изабери војску на мапи, па десним кликом на покрајину крени. Улазак у непријатељску земљу у нападачком ставу опседа тврђаве и заузима покрајине. Војске ван пријатељске земље плаћају 50% више издржавања и требају снабдевање.',
+  'Garrison': 'Посада', 'Training': 'Обука', 'Garrisons & training': 'Посаде и обука', 'Upkeep': 'Издржавање', 'Gold per day': 'Злата дневно', 'Food per day': 'Хране дневно', 'Share of income': 'Удео у приходу',
+  'If the treasury runs dry, troops desert.': 'Ако се ризница испразни, војници дезертирају.', 'Wars': 'Ратови', 'At peace.': 'У миру.', 'Formations': 'Поредци', 'Unit cards': 'Карте јединица',
+  'Battles are fought in zones: ranged volleys first, then the centre and flanks clash while reserves refill broken lines. Cavalry flanks, spears and pikes counter cavalry, siege engines break walls. Morale breaks armies before they are destroyed.':
+    'Битке се воде по зонама: прво стреловити плотуни, затим се сударају средиште и крила док резерве попуњавају сломљене редове. Коњица обухвата крила, копља и пике сузбијају коњицу, опсадне справе руше зидине. Морал ломи војске пре него што буду уништене.',
+  'Battle Reports': 'Извештаји о биткама', 'Only my battles': 'Само моје битке', 'No battles recorded yet.': 'Још нема забележених битака.', 'Date': 'Датум', 'Battle': 'Битка', 'Losses': 'Губици',
+  'Victor': 'Победник', 'Battle Report': 'Извештај о бици', 'This report has been archived.': 'Овај извештај је архивиран.', 'Unit': 'Јединица', 'Before': 'Пре', 'Lost': 'Изгубљено', 'After': 'После',
+  'Final morale': 'Коначни морал', 'Average morale every 15 seconds (orange: attacker, blue: defender)': 'Просечан морал на сваких 15 секунди (наранџасто: нападач, плаво: бранилац)',
+  'Morale by round (orange: attacker, blue: defender)': 'Морал по круговима (наранџасто: нападач, плаво: бранилац)', 'Field surgeons saved:': 'Ранари спасили:', '← All reports': '← Сви извештаји',
+  '· fought by hand': '· вођена ручно', '· auto-resolved': '· решена самостално', 'Sunk': 'Потопљено', 'Soldiers drowned': 'Удављених војника', 'besieging {0}': 'опседа {0}',
+  'Field armies ({0} of {1}, up to {2} men each)': 'Пољске војске ({0} од {1}, до {2} људи свака)', 'score {0}': 'бодови {0}', '⛵ Sea battle off {0}': '⛵ Поморска битка код {0}', '{0} / {1} ships': '{0} / {1} бродова',
+  // ---- nobles
+  'Council': 'Веће', 'Head imprisoned': 'Глава у тамници', 'Feud': 'Завада', 'none (landless)': 'нема (без земље)', '· has a demand pending': '· има захтев на чекању',
+  'Dismissing a councillor angers the house.': 'Отпуштање већника љути кућу.', 'Revoking a title is a grievance.': 'Одузимање титуле је увреда.', 'Revoke title': 'Одузми титулу',
+  '+5 loyalty and renown. At most half the houses hold titles.': '+5 оданости и угледа. Највише половина кућа држи титуле.', 'Grant title': 'Додели титулу',
+  'Which of your kin to marry into this house. The house chooses whom it offers.': 'Кога од своје родбине удајеш или жениш у ову кућу. Кућа бира кога нуди.',
+  'This house has no unmarried adult of the opposite sex to offer.': 'Ова кућа нема неожењеног одраслог супротног пола да понуди.', 'Release head': 'Ослободи главу',
+  'Stops a conspiracy at once, but the house feuds with you and the others are alarmed.': 'Одмах зауставља заверу, али кућа ступа у заваду с тобом, а остале се узнемире.', 'Imprison head': 'Затвори главу',
+  'The house leaves the realm; its lands go to other houses. −5 legitimacy and every house is alarmed.': 'Кућа напушта државу; њене земље прелазе другим кућама. −5 законитости и свака кућа се узнемири.',
+  'Exile house': 'Прогнај кућу', 'Exile': 'Прогнај', 'No head.': 'Нема главе.', '(head)': '(глава)', 'Noble Houses': 'Властеоске куће', 'Tribes have clans, not noble houses.': 'Племена имају кланове, не властеоске куће.',
+  'The realm has no noble houses.': 'Држава нема властеоских кућа.', 'No court spending.': 'Без дворских трошкова.', 'None': 'Нема', 'Royal Court': 'Краљевски двор',
+  'A gold sink that buys legitimacy and house loyalty.': 'Трошак злата који купује законитост и оданост кућа.', 'Path to the Commonwealth': 'Пут до Заједнице', 'Family trees': 'Родословља',
+  'Realm Ledger': 'Државна књига', 'Internal': 'Унутрашње', 'Gold a month': 'Злата месечно', 'Treasury': 'Ризница', 'Loyal (60+)': 'Одани (60+)', 'Plotting': 'Кују заверу', 'Succession': 'Наслеђе',
+  'Open noble houses': 'Отвори властеоске куће', 'External': 'Спољне', 'Vassals': 'Вазали', 'Overlord': 'Сизерен', 'Honour': 'Част', 'Threat': 'Претња', 'Great Power': 'Велика сила',
+  'Power share': 'Удео моћи', 'Envoys free': 'Слободни посланици', 'Claims held': 'Држана права', 'Claims against you': 'Права против тебе', 'Spy networks': 'Уходске мреже', 'Private wars': 'Приватни ратови',
+  "King's Peace": 'Краљев мир', 'Retinue': 'Пратња', 'Loyalty {0}': 'Оданост {0}', "Lands: {0} · share of the realm's nobles {1}% · members {2}": 'Земље: {0} · удео у властели државе {1}% · чланова {2}',
+  '· conspiracy {0}%': '· завера {0}%', 'All {0} seats are taken.': 'Сва места ({0}) су заузета.', "+{0} loyalty; the council gives a bonus by the house's specialty.": '+{0} оданости; веће даје предност према вештини куће.',
+  '+{0} loyalty, fading over 5 years.': '+{0} оданости, бледи кроз 5 година.', 'Gift {0}': 'Дар {0}', 'Marry {0} to {1}. Dowry {2} gold: +{3} loyalty while the marriage lasts; ends a feud.': 'Венчај {0} са {1}. Мираз {2} злата: +{3} оданости док брак траје; окончава заваду.',
+  'Marriage ({0})': 'Брак ({0})', 'Exile {0}? Its lands pass to other houses, legitimacy falls by 5 and every other house takes a grievance.': 'Прогнати {0}? Њене земље прелазе другим кућама, законитост пада за 5, а свака друга кућа се увреди.',
+  'Spend {0}% of income on the court: +{1} legitimacy a month, +{2} loyalty for every house.': 'Троши {0}% прихода на двор: +{1} законитости месечно, +{2} оданости свакој кући.', 'About {0} gold a month.': 'Око {0} злата месечно.',
+  'Needs Civil Law {0}, University {1} in the capital and {2}+ houses loyal for {3} years. Houses loyal that long: {4}.': 'Треба Грађанско право {0}, универзитет {1} у престоници и {2}+ кућа верних {3} година. Толико верних кућа: {4}.',
+  'Admin budget {0} / {1}': 'Управни буџет {0} / {1}', 'Over budget by {0}: lower output and growing unrest.': 'Преко буџета за {0}: мањи учинак и растући немири.', '{0} (liberty {1})': '{0} (слобода {1})',
+  '{0} houses · council {1} / {2} seats (3 + 1 per 2 Palace levels) · crown lands {3} / {4}. Barons run every province except the capital and crown lands; they pass on 90% of its yield.': 'Кућа: {0} · веће {1} / {2} места (3 + 1 на 2 нивоа двора) · крунске земље {3} / {4}. Барони управљају свим покрајинама осим престонице и крунских земаља; предају 90% приноса.',
+  '{0} ({1}{2} a month)': '{0} ({1}{2} месечно)',
+  // ---- dynasty
+  '♛ Ruler': '♛ Владар', 'The crown': 'Круна', 'The throne is empty.': 'Престо је празан.', 'No heir! The realm faces a succession crisis.': 'Нема наследника! Држави прети криза наслеђа.',
+  'Title': 'Титула', 'Gender law': 'Закон о полу', 'House': 'Кућа', 'Succession law': 'Закон наслеђа', 'Regent': 'Регент',
+  'When the ruler dies, the heir inherits. A child heir rules under a regent. With no heir, a noble claims the throne or the realm passes through marriage to another dynasty. Disputed successions can spark civil war.':
+    'Кад владар умре, наслеђује га наследник. Дете влада уз регента. Без наследника, неки велможа полаже право на престо или држава браком прелази другој династији. Спорно наслеђе може запалити грађански рат.',
+  'Parents': 'Родитељи', 'Children': 'Деца', 'Grandchildren': 'Унуци', 'Royal family': 'Владарска породица', 'Family': 'Породица', 'Age': 'Доб', 'Adm': 'Упр', 'Mar': 'Рат', 'Dip': 'Дип', 'Int': 'Спл',
+  'Loyalty': 'Оданост', 'Traits': 'Особине', 'Post': 'Служба', 'Rival of the ruler': 'Супарник владара',
+  'Appoint governors from a province panel and generals from an army panel. Disloyal ambitious nobles may plot. ⚜ marks members of the royal house.': 'Намеснике постављај са плоче покрајине, а војсковође са плоче војске. Неодани частољубиви велможе могу ковати заверу. ⚜ означава чланове владарске куће.',
+  'age {0}': 'доб {0}', 'died {0}{1}': 'умро {0}{1}', 'Governor of {0}': 'Намесник {0}', 'General of {0}': 'Војсковођа {0}', 'Admiral of {0}': 'Адмирал {0}', 'Heir ({0})': 'Наследник ({0})', 'Court ({0})': 'Двор ({0})',
+};

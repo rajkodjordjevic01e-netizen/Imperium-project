@@ -9,7 +9,7 @@ import { SPECIALTY_NAMES, GIFTS, DOWRIES, SUCCESSION_LAWS, LAW_CHANGE, COURT, CO
 import {
   housesOf, headOf, membersOf, baronies, houseLoyalty, houseColor, isLoyal, isDisloyal, councilSeats, setSeat, giftHouse, grantTitle, revokeTitle,
   marriageCandidatesFor, marriageableKin, arrangeMarriage, imprison, release, exile, setCourtSpend, courtCost, legitimacyBreakdown, lawOf, canChangeLaw, changeLaw,
-  directSlots, directUsed, commonwealthReady, housePower,
+  commonwealthReady, housePower,
 } from '../../nobles/houses.js';
 import { adminBreakdown, adminUsed, overextension, stabilityBreakdown } from '../../economy/economy.js';
 import { age } from '../../dynasty/characters.js';
@@ -72,7 +72,7 @@ export const nobles = {
     const s = app.state, k = app.me, hs = housesOf(s, k);
     const root = h('div', { class: 'cols' });
     const left = h('div'), right = h('div');
-    left.append(h('div', { class: 'small muted' }, `${hs.length} houses · council ${hs.filter((x) => x.seat).length} / ${councilSeats(s, k)} seats (3 + 1 per 2 Palace levels) · direct rule ${directUsed(s, k)} / ${directSlots(s, k)} provinces. Barons run every province except the capital and those under direct rule; they pass on 90% of its yield.`));
+    left.append(h('div', { class: 'small muted' }, `${hs.length} houses · council ${hs.filter((x) => x.seat).length} / ${councilSeats(s, k)} seats (3 + 1 per 2 Palace levels) · crown lands ${crownLands(s, k).length} / ${crownSlots(s, k)}. Barons run every province except the capital and crown lands; they pass on 90% of its yield.`));
     if (!hs.length) left.append(h('p', { class: 'muted' }, k.tribal ? 'Tribes have clans, not noble houses.' : 'The realm has no noble houses.'));
     for (const hh of hs.slice().sort((a, b) => a.loyalty - b.loyalty)) left.append(houseCard(app, hh));
     // Royal Court slider

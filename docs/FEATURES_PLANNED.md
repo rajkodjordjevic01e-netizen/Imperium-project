@@ -63,6 +63,22 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 | Tribe AI | Tribes stay in the steppe homeland (guaranteed at world generation), fight each other, form and break alliances among themselves and raid each other's camps. They rarely cross into kingdoms; at most occasional border raids when goodwill is low. |
 | Private wars between houses (approved 2026-12-07) | Grudges build from neighbouring baronies, competing for the same office, or a killed or jilted member. Past a threshold two houses raise levies (rebel levy formula at 2.5% of barony population plus a share of the garrisons) and fight; battles devastate their provinces and the winner takes a barony. Crown options: allow (free, land burns), arbitrate (prestige decides, loser resents), forbid (needs legitimacy over 60, else ignored and legitimacy lost), back a side (winner loyal, loser feuds). A "King's Peace" law bans private wars at a house-loyalty cost and cannot be enforced by a weak crown. Marriages end feuds, spies can stir feuds in rival realms, and an over-strong house becomes a usurper risk. |
 
+## 1.4.3 Governments (approved 2026-12-07, moved out of 1.4.2 by Rajko)
+
+Each government keeps its 1.4.2 modifiers as a base and gains one defining mechanic. Crown Lands variants (built in 1.4.2) stay.
+
+| Government | Who holds power | Defining mechanic | Strength | Weakness |
+|---|---|---|---|---|
+| Feudal Monarchy | Houses | Levy Call: summon every house's levies at once, free for 6 months, then they go home (disloyal houses ignore it) | Cheap, huge armies on demand | Small Royal Demesne; houses keep a 10% share |
+| Absolute Monarchy | The crown | Royal Decrees: pick 1 of 6 realm-wide decrees (war tax, conscription, building drive...), change once a year | Big Crown Domain, high tax | Houses -1 loyalty a year with no council seat; more revolts |
+| Imperial Administration | Bureaucracy | Officials: crown governors are the best-skilled candidate, +20% skill; "reorganise" a province to clear unrest | Runs a huge empire, least overextension | Decrees cost double, expensive upkeep, weak levies |
+| Merchant Republic | Guild council | Council budget: the council votes the war budget; aggressive wars need a vote; trade contracts pay for peace | Richest; elected doge, no succession crises | Expensive armies; no Holy Order Knights |
+| Theocracy | Clergy | Edicts of Faith: spend piety on crusades, conversion or blessings; ruler elected from the clergy | Very stable; piety becomes power | Slower research; no marriage diplomacy (celibate ruler) |
+| Tribal Confederation | Clans | Raids and tribute: raids give loot; Tanistry picks the strongest heir | Fast cavalry, cheap recruits | Weak tax and admin; splits after each death; buildings capped at 6 |
+| Commonwealth (endgame) | Houses as electorate | Diet: houses vote on laws, wars and the leader every 10 years | Best economy and research | Slow decisions; a hostile Diet blocks wars |
+
+Changing government: a 2-year transition, -10 stability, houses react to the power they gain or lose. AI prefers governments by personality (Conqueror leans Absolute, Merchant leans Republic).
+
 ## Approved 2026-12-07, version TBD (likely 1.4.2; paused, not built)
 
 | Feature | Spec |

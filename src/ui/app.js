@@ -1,3 +1,5 @@
+import { setLang, nextLang, currentLang } from '../i18n/i18n.js';
+const LANG_SHORT = { en: 'EN', 'sr-Cyrl': 'СР', 'sr-Latn': 'SR' };
 // Application controller: menus, game shell, simulation clock, selection, side panel, notifications, decisions.
 import { openDevPanel } from './devpanel.js';
 import { knowsKingdom } from '../intel/fog.js';
@@ -29,7 +31,7 @@ export const SPEEDS = [0, 1, 3, 8, 20]; // days per second
 
 export class App {
   constructor(root) {
-    this.root = root; this.prefs = { autosaveMonths: 6, pauseOnEvents: true, pauseOnWar: true, edgeLabels: true, askBattles: true, ...loadPrefs() };
+    this.root = root; this.prefs = { autosaveMonths: 6, pauseOnEvents: true, pauseOnWar: true, pauseOnResearch: true, edgeLabels: true, askBattles: true, ...loadPrefs() };
     this.state = null; this.speed = 0; this.lastSpeed = 2; this.screen = null; this.screenArg = null;
     this.selectedProvince = null; this.selectedKingdom = null; this.selectedArmy = null; this.sideTab = {};
     this.lastNote = 0; this.acc = 0; this.lastFrame = 0; this.lastUi = 0; this.dialogOpen = false;
@@ -104,6 +106,9 @@ export class App {
     for (const [id, ic, label, tip] of [['saves', 'save', 'Saves', 'Save / load'], ['settings', 'settings', 'Options', 'Settings'], ['help', 'help', 'Help', 'How to play (H)']]) {
       const b = btn(ic, label, tip, () => this.toggleScreen(id)); this.navBtns[id] = b; this.hubBtns[id] = b; this.el.nav.append(b);
     }
+    // 1.4.2 quick language switch: English -> Српски (Cyrillic) -> Srpski (Latin)
+    const lb = h('button', { class: 'nav-btn lang-btn', 'data-no-i18n': '', tip: 'Language: English / Српски / Srpski', onclick: () => { setLang(nextLang()); lb.textContent = LANG_SHORT[currentLang()]; } }, LANG_SHORT[currentLang()]);
+    this.el.nav.append(lb);
   }
   toggleHub(hb) {
     const cur = this.screen && hubOf(this.screen);
@@ -254,7 +259,8 @@ export class App {
     const fresh = s.notes.filter((n) => n.id > this.lastNote);
     if (fresh.length) {
       this.lastNote = fresh[fresh.length - 1].id;
-      for (const n of fresh.slice(-4)) toast(n.text, n.kind, () => n.data?.pid != null && this.focusProvince(n.data.pid));
+      for (const n of fresh.slice(-4)) toast(n.type === 'research' ? `${n.text} Click to choose the next.` : n.text, n.kind, () => (n.type === 'research' ? this.openScreen('research') : n.data?.pid != null && this.focusProvince(n.data.pid)));
+      if (this.prefs.pauseOnResearch && fresh.some((n) => n.type === 'research')) this.setSpeed(0); // 1.4.2 (Rajko): pause when a study completes
       if (this.prefs.pauseOnWar && fresh.some((n) => n.type === 'war' && n.kind === 'major')) { this.setSpeed(0); }
     }
     // 1.1: a battle involving the player -> pause and ask Auto-resolve or Manual

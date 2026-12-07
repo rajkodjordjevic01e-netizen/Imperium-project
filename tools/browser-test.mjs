@@ -178,6 +178,15 @@ await step('continue after leaving', async () => {
   await page.click('.menu .panel button >> nth=0'); await page.waitForSelector('.game', { timeout: 10000 });
   const d = await page.evaluate(() => window.imperium.state.day); console.log('continued at day', d);
 });
+// 1.4.2 language switch: Cyrillic then Latin, screenshots of the realm and research screens
+await step('language switch', async () => {
+  await page.evaluate(() => { const a = window.imperium; a.setSpeed(0); a.prefs.pauseOnEvents = false; a.state.pending.length = 0; a.state.pendingBattle = null; document.querySelectorAll('.modal-back').forEach((m) => m.remove()); a.dialogOpen = false; });
+  await page.click('.nav .lang-btn'); await page.waitForTimeout(300);
+  await page.evaluate(() => window.imperium.openScreen('realm')); await page.waitForTimeout(300); await shot('60-sr-cyrl-realm');
+  await page.evaluate(() => window.imperium.openScreen('research')); await page.waitForTimeout(300); await shot('61-sr-cyrl-research');
+  await page.click('.nav .lang-btn'); await page.waitForTimeout(300); await shot('62-sr-latn-research');
+  await page.click('.nav .lang-btn'); await page.waitForTimeout(200);
+});
 console.log('ERRORS:', errors.length); for (const e of errors) console.log(' -', e);
 await browser.close();
 process.exit(errors.length ? 1 : 0);

@@ -55,6 +55,9 @@ function lookup(core, depth = 0) {
     const tr = templ.get(key);
     if (tr !== undefined) return tr.replace(/\{(\d)\}/g, (_, i) => nums[+i] ?? '');
   }
+  // a leading symbol or icon ("✦ Incense", "⚜ Name") is kept and the rest looked up
+  const sym = /^([^\p{L}\p{N}"'(«]+)(\p{L}.*)$/u.exec(core);
+  if (sym) { const rest = lookup(sym[2], depth + 1); if (rest !== undefined) return sym[1] + rest; }
   if (depth > 1) return undefined;
   for (const x of rx) {
     const m = x.re.exec(core); if (!m) continue;

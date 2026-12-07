@@ -53,7 +53,13 @@ for (const t of TECH_IDS) if (TECHS[t].cost.gold) TECHS[t].cost.gold = Math.roun
 
 // 1.1 research rebalance (approved): diminishing returns and steeper costs.
 // Level n gives 0.85^(n-1) of level 1. Resources grow x1.4 per level, research points x1.5; gunpowder line x3 on top.
-export const TECH_DIMINISH = 0.85, TECH_RES_GROWTH = 1.4, TECH_PTS_GROWTH = 1.5, GUNPOWDER_MULT = 3;
+export const TECH_DIMINISH = 0.85, TECH_RES_GROWTH = 1.4, TECH_PTS_GROWTH = 1.7, GUNPOWDER_MULT = 3;
+/**
+ * 1.4.2 research slowdown (Rajko): every non-gunpowder tech costs 7x the points and 1.5x the level-1 resources, and
+ * points grow x1.7 per level (gunpowder keeps x1.5 so its year-100 target holds). Staged gates: from level 4 a tech
+ * needs a University (civil) or War Academy (military) of level L-1 somewhere in the realm.
+ */
+export const TECH_SLOW = { pts: 9, res: 1.5, gunpowderPtsGrowth: 1.5, gateFrom: 4, gateOffset: 1, gate: { civil: 'university', military: 'academy' }, outerShare: 0.5 };
 /** Sum of the per-level multipliers for levels 1..L (level 1 = 1.0). */
 export const techTotal = (L) => (L <= 0 ? 0 : (1 - Math.pow(TECH_DIMINISH, L)) / (1 - TECH_DIMINISH));
 /** Effect of one specific level L relative to level 1. */

@@ -1,8 +1,10 @@
 // Browser entry point.
 import { initTooltips, toast } from './dom.js';
 import { App } from './app.js';
+import { startDomTranslation } from '../i18n/i18n.js';
 
 initTooltips();
+startDomTranslation(); // 1.4.2: English / Српски / Srpski
 const app = new App(document.getElementById('app'));
 window.imperium = app; // handy for debugging from the console
 window.addEventListener('error', (e) => { console.error(e.error || e.message); toast('Error: ' + (e.message || 'unknown'), 'warning'); });

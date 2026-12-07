@@ -1,7 +1,8 @@
 // Realm-wide construction planner and the research tree.
 import { h } from '../dom.js';
+import { t as tr } from '../../i18n/i18n.js';
 import { kv, section, costList, bar, nice } from '../common.js';
-import { fmtNum } from '../../core/util.js';
+import { fmtNum, fmtDate } from '../../core/util.js';
 import { BUILDINGS, BUILDING_IDS } from '../../data/buildings.js';
 import { techLevelFactor, techTotal, MOD_CAPS } from '../../data/techs.js';
 import { TECHS, TECH_IDS } from '../../data/techs.js';
@@ -44,52 +45,65 @@ export const build = {
   },
 };
 
+// 1.4.2 research screen (Rajko: organise it better): one column per track; the current study with progress and ETA,
+// its queue, then the technologies grouped as Available (cheapest first), Locked (with what is missing) and Complete.
+const CAT_NAME = { economy: 'Economy', military: 'Military', admin: 'Administration', intel: 'Diplomacy & Intelligence' };
 export const research = {
   title: 'Research',
   render(app) {
     const s = app.state, k = app.me;
     const rates = researchRates(s, k);
     const root = h('div');
-    const track = (tr, label, rate) => {
-      const r = k.research[tr];
-      return section(`${label} research · ${rate.toFixed(1)} points/day`, r ? h('div', null, h('div', { class: 'row' }, h('b', { class: 'grow' }, `${TECHS[r.id].name} ${r.level}`), h('span', { class: 'small' }, `${Math.floor(r.progress)} / ${r.need} · ${Math.ceil((r.need - r.progress) / Math.max(0.1, rate))} days`), h('button', { class: 'btn small', tip: 'Cancel (50% refund)', onclick: () => app.act(cancelResearch(s, k, tr)) }, '✕')), bar(r.progress, r.need, 'green'))
-        : h('div', { class: 'muted' }, 'Idle — choose a technology below.'));
-    };
-    root.append(h('div', { class: 'cols' }, track('civil', 'Civil', rates.civil), track('military', 'Military', rates.military)));
-    root.append(h('div', { class: 'small muted' }, 'Civil points come from Universities; military points from the War Academy and Barracks. Each track researches one technology at a time; you may queue more and they start automatically when affordable.'));
-    if (k.researchQueue.length) root.append(h('div', { class: 'card' }, h('b', null, 'Queue: '), k.researchQueue.map((t, i) => h('span', { class: 'pill', style: { cursor: 'pointer' }, tip: 'Click to remove', onclick: () => { k.researchQueue.splice(i, 1); app.refreshAll(); } }, TECHS[t].name + ' ✕'))));
+    root.append(h('div', { class: 'small muted' }, 'Civil points come from Universities, military points from the War Academy and Barracks (the capital counts fully, other provinces at half). Each track studies one technology at a time; queued ones start by themselves. From level 4 a technology needs a University or War Academy one level below it.'));
     const cols = h('div', { class: 'cols' });
-    const grid = { economy: 'Economy', military: 'Military', admin: 'Administration', intel: 'Diplomacy & Intelligence' };
-    const boxes = {};
-    for (const c in grid) boxes[c] = section(grid[c]);
-    for (const t of TECH_IDS) {
-      const d = TECHS[t]; const L = k.techs[t] || 0; const c = canResearch(s, k, t);
-      const busy = !c.ok && /busy/.test(c.reason);
-      const req = d.req ? Object.entries(d.req).map(([q, l]) => `${(TECHS[q] || BUILDINGS[q]).name} ${l}`).join(', ') : '';
-      boxes[d.cat].append(h('div', { class: 'card tight' },
-        h('div', { class: 'row' }, h('b', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}<br>Track: ${d.track}${req ? '<br>Requires: ' + req : ''}` }, d.name), h('span', { class: 'small muted' }, `${L} / ${d.max}`)),
-        h('div', { class: 'small' }, d.desc),
+    for (const [tr, label] of [['civil', 'Civil'], ['military', 'Military']]) {
+      const rate = rates[tr], r = k.research[tr], col = h('div');
+      const eta = (need) => Math.ceil(need / Math.max(0.01, rate));
+      // current study
+      col.append(section(`${label} research · ${rate.toFixed(1)} points a day`, r
+        ? h('div', null, h('div', { class: 'row' }, h('b', { class: 'grow' }, `${TECHS[r.id].name} ${r.level}`), h('span', { class: 'small' }, `${fmtNum(Math.floor(r.progress))} / ${fmtNum(r.need)} · ${eta(r.need - r.progress)} days (${fmtDate(s.day + eta(r.need - r.progress))})`)),
+          bar(r.progress, r.need, 'green'), h('div', { class: 'small muted' }, techEffectLine(r.id, r.level - 1)),
+          h('button', { class: 'btn small', tip: 'Half of the resources are refunded.', onclick: () => { cancelResearch(s, k, tr); app.refreshAll(); } }, 'Cancel'))
+        : h('div', { class: 'warn' }, 'Idle: choose a technology below.')));
+      const q = k.researchQueue.filter((t) => TECHS[t]?.track === tr);
+      if (q.length) col.append(h('div', { class: 'card tight' }, h('b', null, 'Queue: '), q.map((t) => h('span', { class: 'pill', style: { cursor: 'pointer' }, tip: 'Click to remove', onclick: () => { k.researchQueue.splice(k.researchQueue.indexOf(t), 1); app.refreshAll(); } }, `${TECHS[t].name} ✕`))));
+      const avail = [], locked = [], done = [];
+      for (const t of TECH_IDS) {
+        const d = TECHS[t]; if (d.track !== tr) continue;
+        const L = k.techs[t] || 0, c = canResearch(s, k, t);
+        if (L >= d.max) { done.push(t); continue; }
+        const busy = !c.ok && /busy/.test(c.reason || '');
+        if (c.ok || busy || /Not enough resources|debt/.test(c.reason || '')) avail.push({ t, d, L, c, busy }); else locked.push({ t, d, L, c });
+      }
+      avail.sort((a, b) => a.c.pts - b.c.pts || a.t.localeCompare(b.t));
+      const row = ({ t, d, L, c, busy }) => h('div', { class: 'card tight' },
+        h('div', { class: 'row' }, h('b', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}` }, d.name), h('span', { class: 'small muted' }, `${CAT_NAME[d.cat] || d.cat} · level ${L} / ${d.max}`)),
         h('div', { class: 'small muted' }, techEffectLine(t, L)),
-        L < d.max ? h('div', { class: 'row small', style: { marginTop: '3px' } }, costList(c.cost, k.res), h('span', { class: 'muted grow' }, `${c.pts} pts`),
+        h('div', { class: 'row small', style: { marginTop: '3px' } }, costList(c.cost, k.res), h('span', { class: 'muted grow' }, `${fmtNum(c.pts)} points · about ${eta(c.pts)} days`),
           busy ? h('button', { class: 'btn small', disabled: k.researchQueue.includes(t), onclick: () => { k.researchQueue.push(t); app.refreshAll(); } }, k.researchQueue.includes(t) ? 'Queued' : 'Queue')
-            : h('button', { class: 'btn small' + (c.ok ? ' primary' : ''), disabled: !c.ok, tip: c.ok ? '' : c.reason, onclick: () => app.act(startResearch(s, k, t), `Research started: ${d.name} ${c.level}.`) }, `Research ${nextLevel(k, t)}`)) : h('div', { class: 'small good' }, 'Mastered'),
-        !c.ok && !busy && L < d.max ? h('div', { class: 'small bad' }, c.reason) : null));
+            : h('button', { class: 'btn small' + (c.ok ? ' primary' : ''), disabled: !c.ok, tip: c.ok ? '' : c.reason, onclick: () => app.act(startResearch(s, k, t), `Research started: ${d.name} ${c.level}.`) }, `Research ${nextLevel(k, t)}`)),
+        !c.ok && !busy ? h('div', { class: 'small bad' }, c.reason) : null);
+      col.append(section(`Available (${avail.length})`, ...avail.map(row)));
+      if (locked.length) col.append(section(`Locked (${locked.length})`, ...locked.map(({ t, d, L, c }) => h('div', { class: 'row small', style: { padding: '2px 0', opacity: 0.75 }, tip: `<h4>${d.name}</h4>${d.desc}` }, h('span', { class: 'grow' }, `${d.name} ${L + 1}`), h('span', { class: 'bad' }, c.reason)))));
+      if (done.length) col.append(section(`Complete (${done.length})`, h('div', { class: 'row wrap' }, done.map((t) => h('span', { class: 'pill', tip: TECHS[t].desc }, `${TECHS[t].name} ${TECHS[t].max}`)))));
+      cols.append(col);
     }
-    cols.append(h('div', null, boxes.economy, boxes.admin), h('div', null, boxes.military, boxes.intel));
     root.append(cols);
     return root;
   },
 };
 
 // 1.1: show the real per-level values under diminishing returns (approved research rebalance)
-const MOD_LABEL = { infAtt: 'infantry attack', rangedAtt: 'ranged attack', cavAtt: 'cavalry attack', unitHp: 'troop hit points', morale: 'morale', trainTime: 'training time', food: 'food', wood: 'wood', stone: 'stone', iron: 'iron', storage: 'storage', trade: 'trade', marketFee: 'market fee', speed: 'army speed', transport: 'transport', buildTime: 'build time', buildCost: 'build cost', popGrowth: 'births', mortality: 'mortality', antiCav: 'damage vs cavalry', siegeDmg: 'wall damage', fortHp: 'wall strength', upkeep: 'upkeep', supply: 'supply range', recover: 'casualty recovery', flank: 'flanking', tax: 'tax', overextension: 'overextension penalty', colonyEff: 'colony efficiency', stability: 'stability', rebellion: 'rebellion risk', housing: 'housing', tribute: 'tribute', relations: 'relation growth', acceptance: 'acceptance', peaceTerms: 'peace terms', intelDecay: 'intel decay', intelAccuracy: 'intel accuracy', colonyRange: 'colony range' };
+const MOD_LABEL = { infAtt: 'infantry attack', rangedAtt: 'ranged attack', cavAtt: 'cavalry attack', unitHp: 'troop hit points', morale: 'morale', trainTime: 'training time', food: 'food', wood: 'wood', stone: 'stone', iron: 'iron', storage: 'storage', trade: 'trade', marketFee: 'market fee', speed: 'army speed', transport: 'transport', buildTime: 'build time', buildCost: 'build cost', popGrowth: 'births', mortality: 'mortality', antiCav: 'damage vs cavalry', siegeDmg: 'wall damage', fortHp: 'wall strength', upkeep: 'upkeep', supply: 'supply range', recover: 'casualty recovery', flank: 'flanking', tax: 'tax', overextension: 'overextension penalty', colonyEff: 'colony efficiency', stability: 'stability', rebellion: 'rebellion risk', housing: 'housing', tribute: 'tribute', relations: 'relation growth', acceptance: 'acceptance', peaceTerms: 'peace terms', intelDecay: 'intel decay', intelAccuracy: 'intel accuracy', colonyRange: 'colony range', adminCap: 'administrative capacity', colonies: 'colonies', vassals: 'vassal capacity', spyAtt: 'espionage level', spyDef: 'counter-espionage level', fleeThreshold: 'morale points of staying power' };
+// Effect lines are composed from pieces, so the pieces are translated here (the DOM layer only sees the finished sentence).
+const lab = (k) => tr(MOD_LABEL[k] || k);
 const FLAT = new Set(['morale', 'stability', 'acceptance', 'adminCap', 'colonies', 'vassals', 'spyAtt', 'spyDef', 'fleeThreshold']);
 const LINEAR = new Set(['adminCap', 'colonies', 'vassals', 'spyAtt', 'spyDef', 'fleeThreshold']);
 function techEffectLine(t, L) {
-  const d = TECHS[t]; if (L >= d.max) return `Total now: ${fmtPer(d, L)}.`;
+  const d = TECHS[t]; if (L >= d.max) return `${tr('Total now:')} ${fmtPer(d, L)}.`;
   const f = techLevelFactor(L + 1);
-  const next = Object.entries(d.per).map(([k, v]) => { const x = v * (LINEAR.has(k) ? 1 : f); return `${x > 0 ? '+' : ''}${FLAT.has(k) ? (Math.round(x * 10) / 10) : (Math.round(x * 1000) / 10) + '%'} ${MOD_LABEL[k] || k}`; }).join(', ');
-  const caps = Object.keys(d.per).filter((k) => MOD_CAPS[k]).map((k) => `${MOD_LABEL[k]} capped at ${Math.round((MOD_CAPS[k][0] < 0 && d.per[k] < 0 ? MOD_CAPS[k][0] : MOD_CAPS[k][1]) * 100)}% overall`);
-  return `Next level: ${next}.${L ? ' Total now: ' + fmtPer(d, L) + '.' : ''}${caps.length ? ' ' + caps.join('; ') + '.' : ''}`;
+  const next = Object.entries(d.per).map(([k, v]) => { const x = v * (LINEAR.has(k) ? 1 : f); return `${x > 0 ? '+' : ''}${FLAT.has(k) ? (Math.round(x * 10) / 10) : (Math.round(x * 1000) / 10) + '%'} ${lab(k)}`; }).join(', ');
+  const caps = Object.keys(d.per).filter((k) => MOD_CAPS[k]).map((k) => `${lab(k)} ${tr('capped at')} ${Math.round((MOD_CAPS[k][0] < 0 && d.per[k] < 0 ? MOD_CAPS[k][0] : MOD_CAPS[k][1]) * 100)}% ${tr('overall')}`);
+  return `${tr('Next level:')} ${next}.${L ? ' ' + tr('Total now:') + ' ' + fmtPer(d, L) + '.' : ''}${caps.length ? ' ' + caps.join('; ') + '.' : ''}`;
 }
-function fmtPer(d, L) { return Object.entries(d.per).map(([k, v]) => { const x = v * (LINEAR.has(k) ? L : techTotal(L)); return `${x > 0 ? '+' : ''}${FLAT.has(k) ? Math.round(x * 10) / 10 : Math.round(x * 1000) / 10 + '%'} ${MOD_LABEL[k] || k}`; }).join(', '); }
+function fmtPer(d, L) { return Object.entries(d.per).map(([k, v]) => { const x = v * (LINEAR.has(k) ? L : techTotal(L)); return `${x > 0 ? '+' : ''}${FLAT.has(k) ? Math.round(x * 10) / 10 : Math.round(x * 1000) / 10 + '%'} ${lab(k)}`; }).join(', '); }

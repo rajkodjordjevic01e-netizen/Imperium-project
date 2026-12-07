@@ -79,6 +79,7 @@ node tools/serve.js 8123 & node tools/browser-test.mjs http://localhost:8123   #
 | `DECISION_LOG.md` | Design and technical decisions with reasons |
 | `CHANGELOG.md` | What changed in each version |
 | `docs/INTEGRATION_1_1.md` | 1.1 integration pass: how the new systems interact, conflicts found and fixed |
-| `docs/SIM_REPORT_1_1.md` | Ten 50-year simulations of 1.1 |
+| `docs/SIM_REPORT_1_1.md` | 1.1 simulation findings (3 complete 50-year runs plus partial runs; sims were halted) |
+| `docs/FEATURES_PLANNED.md` | Every approved feature not built yet, by release |
 | `DEVELOPMENT_LOG.md`, `DEVELOPMENT_ROADMAP.md` | History and next steps (1.2, 1.3, 1.4 plans) |
 | `FINAL_REPORT.md` | Final implementation report |

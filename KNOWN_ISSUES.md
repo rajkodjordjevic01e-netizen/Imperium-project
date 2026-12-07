@@ -11,6 +11,8 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 | Medium | **Food sits just above the market price floor** in most worlds (about 0.15-0.2 against a floor of 0.125). Population-based demand and 2% spoilage helped only a little, so selling food earns almost nothing. |
 | Medium | **Treasuries grow with income.** Corruption only starts above 12 months of income, and AI realms usually stay below that. Absolute gold reserves still reach millions in long games. |
 | Medium | **Peaceful realms outgrow conquerors.** Merchant and Diplomat realms end largest, and Conqueror realms smallest, as in v1. Wars are frequent but rarely end in large transfers of land. |
+| Medium | **The last 1.1 balance changes are not measured by simulation** (Rajko halted the sims): trade diminishing returns, gunpowder at 800,000 points, and the level-10 cap. Unit and browser tests pass. The first measurement comes with the single 50-year run in 1.2. |
+| Low | The level-cap conversion rounds levels up, so new games and converted saves start with slightly more jobs and housing than before. |
 | Low | A few late-game battles take a long time to auto-resolve when very large armies meet (single days up to about 0.5 s in 50-year runs). |
 
 ## AI
@@ -19,13 +21,11 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 |---|---|
 | Medium | **AI fog is partial.** AI realms judge armies through their own vision, spy reports and rumour (D-041), but they still know every province's owner and terrain for pathing and target lists. |
 | Low | The AI fights sea battles only through auto-resolve, and hunts fleets only when clearly stronger. It does not blockade ports on purpose. |
-| Low | The AI does not use the tactical battle map. Its auto-resolve uses the same rules but not the same manoeuvres. A separate battle-AI difficulty is planned for 1.3. |
+| Low | The AI does not use the tactical battle map. Its auto-resolve uses the same rules but not the same manoeuvres. A separate battle-AI difficulty is planned for 1.5. |
 
-## Features moved to later versions (see `DEVELOPMENT_ROADMAP.md`)
+## Features moved to later versions (see `docs/FEATURES_PLANNED.md`)
 
-- **1.2 (politics and faith):** religion expansion, piety, holy sites, Holy Order Knights, player-founded faiths, noble houses and barons, active legitimacy, the Pirate Haven, the Galleon, real boarding with ship capture.
-- **1.3:** trade roads, plague, mercenary companies, the events overhaul, battle fatigue and reinforcements, veterancy, equipment tiers, building identity reworks, and deeper diplomacy (vassal liberty, federation vault and army, coalition rules).
-- **1.4:** a low-poly 3D visual update.
+- **1.2 Faith & Culture** (with developer mode first), **1.3 Nobles & Realm**, **1.4 Diplomacy & Intrigue**, **1.5 Warfare**, **1.6 Seas & Trade**, **1.7 World & Endgame**, **2.0 3D** (and the Codex).
 - No multiplayer, by design. No sound, by design.
 
 ## Technical

@@ -1,3 +1,4 @@
+import { aiUse } from '../dev/usage.js';
 // Espionage: spy pools, missions with success/detection risk, counter-espionage, and intelligence reports that
 // distinguish confirmed / estimated / outdated / incomplete information.
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
@@ -46,6 +47,7 @@ export function sendMission(state, k, target, type, spies, opts = {}) {
   k.spies -= spies;
   const mission = { id: state.nextId++, owner: k.id, target, type, spies, done: state.day + missionDays(m, state.nextId * 7919), chance, dir: opts.dir };
   k.spyMissions.push(mission);
+  aiUse(state, k, type === 'scout_military' ? 'scout' : type);
   return { ok: true, mission };
 }
 export function intelOf(state, obs, target) {

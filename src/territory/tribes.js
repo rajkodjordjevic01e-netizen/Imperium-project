@@ -4,6 +4,7 @@
 // scatters the tribe; it rebuilds elsewhere in the wilds. Realms deal with tribes through gifts, warbands, horse
 // trade, paid raids, marriage and settlement (the only way a tribe ever gains land: a Tribal March vassal).
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
+import { aiUse } from '../dev/usage.js';
 import { TRIBES as T, RETINUE } from '../data/diplo.js';
 import { unitCount } from '../military/combat.js';
 import { BARBARIAN, armyCaps, holyKnightsOf } from '../military/armies.js';
@@ -204,26 +205,37 @@ export function paidRaidLanded(state, p, rng) {
 }
 
 // ---------------- AI realms (design section 12)
+/** 1.4.2: personality weights instead of one fixed answer per personality. */
+const TRIBE_WEIGHTS = {
+  defender:     { gift: 3, horse: 0.5, settle: 1, marry: 0.7, hire: 0.3, raid: 0.1 },
+  merchant:     { horse: 3, gift: 1, settle: 0.5, marry: 0.7, hire: 0.3, raid: 0.3 },
+  diplomat:     { gift: 2, settle: 2, marry: 2, horse: 0.7, hire: 0.2, raid: 0.1 },
+  conqueror:    { hire: 3, gift: 1, raid: 1, horse: 1, settle: 0.3, marry: 0.3 },
+  manipulator:  { raid: 3, gift: 1, hire: 1, marry: 1, horse: 0.5, settle: 0.3 },
+  expansionist: { settle: 2, hire: 1.5, horse: 1, gift: 1, marry: 1, raid: 0.5 },
+};
 export function tribesAI(state, k, rng) {
   if (!state.tribes?.length || !rng.chance(0.1)) return;
   const near = state.tribes.filter((t) => t.settled == null && t.camp != null && hopsTo(state, k, t.camp) <= 4);
   if (!near.length) return;
   const t = near[0], rich = k.res.gold > 15000;
-  const raider = goodwill(t, k.id) <= T.noRaidAbove;
-  switch (k.personality) {
-    case 'defender': if (raider && rich) giftTribe(state, k, t); break;
-    case 'merchant': if (rich && !(k.horseTrade > state.day)) horseTrade(state, k, t); break;
-    case 'diplomat': {
-      if (rich && goodwill(t, k.id) < 50) giftTribe(state, k, t);
+  const atWar = !!k.warPlan || state.wars.some((w) => w.active && (w.att.includes(k.id) || w.def.includes(k.id)));
+  const w = TRIBE_WEIGHTS[k.personality] || TRIBE_WEIGHTS.diplomat;
+  const order = Object.entries(w).map(([a, v]) => [a, v * (0.5 + rng.next())]).sort((x, y) => y[1] - x[1]).map((x) => x[0]);
+  for (const act of order) {
+    let done = false;
+    if (act === 'gift') done = rich && goodwill(t, k.id) < 50 && giftTribe(state, k, t).ok;
+    else if (act === 'horse') done = rich && !(k.horseTrade > state.day) && horseTrade(state, k, t).ok;
+    else if (act === 'settle') {
       const pid = k.provinces.find((x) => canSettleTribe(state, k, t, x).ok && state.provinces[x].neighbors.some((n) => n.id === t.camp || state.provinces[n.id].owner === null));
-      if (pid != null && k.provinces.length >= 8 && rng.chance(0.15)) { const r = settleTribe(state, k, t, pid, rng); if (r.ok) activity(state, k.id, `Settled the ${t.name}.`, 'A March guards the frontier.'); }
-      else if (!t.married && rng.chance(0.2)) marryTribe(state, k, t);
-      break;
+      if (pid != null && k.provinces.length >= 8 && rng.chance(0.15)) { const r = settleTribe(state, k, t, pid, rng); done = r.ok; if (r.ok) activity(state, k.id, `Settled the ${t.name}.`, 'A March guards the frontier.'); }
     }
-    case 'conqueror': if (k.warPlan || state.wars.some((w) => w.active && (w.att.includes(k.id) || w.def.includes(k.id)))) { if (goodwill(t, k.id) < 40 && rich) giftTribe(state, k, t); if (canHireWarband(state, k, t).ok) hireWarband(state, k, t, 1); } break;
-    case 'manipulator': { const rival = k.warPlan?.target; if (rival != null && rich && rng.chance(0.3)) payRaid(state, k, t, rival); break; }
+    else if (act === 'marry') done = !t.married && rng.chance(0.2) && marryTribe(state, k, t).ok;
+    else if (act === 'hire') done = atWar && canHireWarband(state, k, t).ok && hireWarband(state, k, t, 1).ok;
+    else if (act === 'raid') { const rival = k.warPlan?.target; done = rival != null && rich && rng.chance(0.3) && payRaid(state, k, t, rival).ok; }
+    if (done) { aiUse(state, k, 'tribe_action'); aiUse(state, k, 'tribe_' + act); break; }
   }
-  if (canAnnexTribe(state, k, t).ok) annexTribe(state, k, t);
+  if (canAnnexTribe(state, k, t).ok && annexTribe(state, k, t).ok) aiUse(state, k, 'tribe_annex');
 }
 function hopsTo(state, k, pid) {
   const seen = new Set(k.provinces); let frontier = [...k.provinces];

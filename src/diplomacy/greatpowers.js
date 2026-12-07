@@ -1,3 +1,4 @@
+import { aiUse } from '../dev/usage.js';
 // 1.4 Great Power actions, prestige spending and envoys (docs/DESIGN_1_4.md sections 6 and 7).
 // Every action is available to the player and the AI through the same functions; the AI picks by personality.
 import { DAYS_PER_YEAR, clamp } from '../core/util.js';
@@ -269,20 +270,26 @@ export function gpTributeMonthly(state) {
 
 // ---------- AI ----------
 /** Personality table (design section 11): which prestige uses each AI prefers. Runs monthly with a small chance. */
-const AI_PREFS = {
-  conqueror: ['demand_tribute', 'sphere'], expansionist: ['sphere', 'arbitrate'], merchant: ['arbitrate', 'congress'],
-  diplomat: ['congress', 'guarantee', 'coronation'], defender: ['guarantee', 'coronation'], manipulator: ['enforce_peace', 'sphere'],
+// 1.4.2: every personality can use every Great Power action; personality only weights the order they are tried in.
+const AI_WEIGHTS = {
+  conqueror:    { demand_tribute: 3, sphere: 2.5, enforce_peace: 1, arbitrate: 0.5, congress: 0.3, guarantee: 0.5, coronation: 1 },
+  expansionist: { sphere: 3, arbitrate: 2, demand_tribute: 1.5, enforce_peace: 1, congress: 0.5, guarantee: 0.7, coronation: 1 },
+  merchant:     { arbitrate: 3, congress: 2.5, sphere: 1, guarantee: 1, demand_tribute: 0.7, enforce_peace: 0.5, coronation: 1 },
+  diplomat:     { congress: 3, guarantee: 2.5, coronation: 2, arbitrate: 1.5, sphere: 0.7, enforce_peace: 0.7, demand_tribute: 0.2 },
+  defender:     { guarantee: 3, coronation: 2, congress: 1.5, arbitrate: 1, sphere: 0.7, enforce_peace: 0.5, demand_tribute: 0.3 },
+  manipulator:  { enforce_peace: 3, sphere: 2.5, demand_tribute: 1.5, arbitrate: 1, congress: 1, guarantee: 0.5, coronation: 1 },
 };
+const weightedOrder = (w, rng) => Object.entries(w).map(([a, v]) => [a, v * (0.5 + rng.next())]).sort((x, y) => y[1] - x[1]).map((x) => x[0]);
 export function greatPowerAI(state, rng) {
   for (const kid of state.greatPowers || []) {
     const k = state.kingdoms[kid];
     if (!k?.alive || (k.isPlayer && !k.autoManage) || !rng.chance(0.25)) continue;
-    for (const act of AI_PREFS[k.personality] || AI_PREFS.diplomat) if (aiTry(state, k, act, rng)) break;
+    for (const act of weightedOrder(AI_WEIGHTS[k.personality] || AI_WEIGHTS.diplomat, rng)) if (aiTry(state, k, act, rng)) { aiUse(state, k, 'gp_action'); aiUse(state, k, 'gp_' + act); break; }
   }
   // any realm: coronation when legitimacy sags and prestige allows; marriage claims for the ambitious
   for (const k of state.kingdoms) {
     if (!k.alive || k.id < 0 || (k.isPlayer && !k.autoManage)) continue;
-    if ((k.legitimacy ?? 100) < 55 && canCoronation(state, k).ok) coronation(state, k);
+    if ((k.legitimacy ?? 100) < 55 && canCoronation(state, k).ok && coronation(state, k).ok) aiUse(state, k, 'coronation');
   }
 }
 function aiTry(state, k, act, rng) {

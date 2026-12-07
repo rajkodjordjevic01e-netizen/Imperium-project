@@ -138,7 +138,6 @@ function claimStage(state, k, plan, rng) {
   if (canNetMission(state, k, t, 'fabricate_claim').ok) {
     if (k.spies < need && k.spies < spyCapacity(state, k) && k.res.gold > goldReserve(k) + SPY_COST.gold) recruitSpy(state, k);
     if (k.spies >= need && sendMission(state, k, t, 'fabricate_claim', need).ok) {
-      aiUse(state, k, 'fabricate_claim');
       activity(state, k.id, `Forgers set to work in ${state.kingdoms[t].name}.`, `Network ${Math.floor(netOf(k, t))}.`);
     }
   }

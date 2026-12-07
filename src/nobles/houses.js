@@ -1,10 +1,12 @@
+import { PERSONALITIES } from '../data/politics.js';
+import { aiUse } from '../dev/usage.js';
 // 1.3 Nobles & Realm: noble houses (one family model with the dynasty), barons, council, demands, conspiracies,
 // gifts, marriages, titles, imprisonment and exile, the Royal Court, active legitimacy, succession laws and
 // Commonwealth elections. Numbers in src/data/nobles.js. The AI plays by the same rules (aiNoblesMonthly).
 import { HOUSES as H, COUNCIL, BARONS as B, FOCUS, LEGIT, COURT, giftLoyalty, DOWRIES, SUCCESSION_LAWS, LAW_CHANGE, COMMONWEALTH } from '../data/nobles.js';
 import { createChar, isAdult, age, marry, findHeir } from '../dynasty/characters.js';
 import { dynastyName } from '../world/names.js';
-import { chronicle, notify } from '../events/history.js';
+import { chronicle, notify, activity } from '../events/history.js';
 import { canBuild } from '../economy/construction.js';
 import { spawnRebellion } from '../territory/rebellion.js';
 import { clamp, DAYS_PER_YEAR, aiControlled } from '../core/util.js';
@@ -236,7 +238,7 @@ function makeDemand(state, k, h, rng) {
   if (!DEMANDS[kind].ok(state, k, h, d)) return;
   h.demand = d;
   if (!aiControlled(k)) state.pending.push({ id: state.nextId++, type: 'house_demand', house: h.id, day: state.day, text: DEMANDS[kind].text(h, d, state) });
-  else answerDemand(state, k, h, aiAcceptsDemand(state, k, h, d));
+  else { answerDemand(state, k, h, aiAcceptsDemand(state, k, h, d)); aiUse(state, k, 'house_demand_answered'); }
 }
 function aiAcceptsDemand(state, k, h, d) {
   if (d.kind === 'gold') return k.res.gold > d.gold * 4 || isDisloyal(h);
@@ -437,4 +439,25 @@ export function aiNoblesMonthly(state, k, rng) {
   // Royal Court by personality (diplomats and defenders spend most)
   const want2 = { diplomat: 6, defender: 5, merchant: 3, manipulator: 4, expansionist: 3, conqueror: 3 }[k.personality] || 3;
   if (k.legitimacy < 60 || k.res.gold > 50000) setCourtSpend(state, k, want2 + (k.legitimacy < 50 ? 3 : 0)); else if (k.legitimacy > 85) setCourtSpend(state, k, 0);
+  // 1.4.2: titles reward the loyal and powerful (up to half the houses); schemers and the cruel strip them from plotters
+  if (rng.chance(0.2)) {
+    const cand = hs.filter((h) => !h.title && !h.imprisoned && h.loyalty >= 55).sort((a, b) => housePower(state, b, k) - housePower(state, a, k))[0];
+    if (cand && grantTitle(state, k, cand).ok) aiUse(state, k, 'title_granted');
+    const ruler = state.chars[k.rulerId];
+    const plotter = hs.find((h) => h.title && h.conspiracy > 50);
+    if (plotter && ruler && (ruler.skills.intrigue >= 7 || (PERSONALITIES[k.personality]?.honor ?? 1) < 0.8) && revokeTitle(state, k, plotter).ok) aiUse(state, k, 'title_revoked');
+  }
+  // 1.4.2: succession law. A weak or missing heir under Primogeniture pushes realms with loyal houses toward Elective
+  // (diplomats readily, others less); an old ruler with only child heirs prefers Seniority. Once a decade at most.
+  if (rng.chance(0.1) && !k.tribal && k.government !== 'commonwealth') {
+    const law = lawOf(k), heir = findHeir(state, k), ruler = state.chars[k.rulerId];
+    const weakHeir = !heir || !isAdult(state, heir) || (heir.skills.admin + heir.skills.diplomacy + heir.skills.martial) < 10;
+    const loyalShare = hs.length ? hs.filter((h) => h.loyalty >= 50).length / hs.length : 0;
+    const P = PERSONALITIES[k.personality] || {};
+    let want = null;
+    if (law === 'primogeniture' && weakHeir && loyalShare >= 0.6 && rng.chance(0.3 * (P.diplomacy || 1))) want = 'elective';
+    else if (law === 'primogeniture' && heir && !isAdult(state, heir) && ruler && age(state, ruler) >= 55) want = 'seniority';
+    else if (law !== 'primogeniture' && heir && isAdult(state, heir) && !weakHeir && loyalShare < 0.4) want = 'primogeniture';
+    if (want && canChangeLaw(state, k, want).ok && changeLaw(state, k, want).ok) { aiUse(state, k, 'succession_law'); activity(state, k.id, `Changed the succession law to ${SUCCESSION_LAWS[want].name}.`, weakHeir ? 'The heir is weak.' : 'Secure the line.'); }
+  }
 }

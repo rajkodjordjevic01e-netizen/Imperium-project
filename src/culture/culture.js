@@ -1,3 +1,4 @@
+import { aiUse } from '../dev/usage.js';
 // Culture (1.2): province culture, accepted cultures, assimilation and geography-based placement.
 // Numbers in src/data/cultures.js (CULTURE_RULES). Group bonuses are applied as kingdom modifiers.
 import { CULTURES, CULTURE_GROUPS, CULTURE_RULES as R, groupOf, LEGACY_CULTURE } from '../data/cultures.js';
@@ -54,7 +55,7 @@ export function aiAcceptCultures(state, k) {
   if ((k.acceptedCultures || []).length >= acceptedSlots(state, k)) return;
   const pop = {}; for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.culture && !isAccepted(k, p.culture)) pop[p.culture] = (pop[p.culture] || 0) + p.pop; }
   const best = Object.entries(pop).sort((a, b) => b[1] - a[1])[0];
-  if (best && best[1] > 3000) acceptCulture(state, k, best[0]);
+  if (best && best[1] > 3000 && acceptCulture(state, k, best[0]).ok) aiUse(state, k, 'culture_accepted');
 }
 
 // ---------------------------------------------------------------- world generation

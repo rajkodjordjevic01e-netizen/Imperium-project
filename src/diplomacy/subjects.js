@@ -1,3 +1,4 @@
+import { aiUse } from '../dev/usage.js';
 // 1.4 subjects and blocs: vassal types and liberty (the shared 1.3 loyalty formula), peaceful annexation,
 // federation council, cohesion, common market, Federation Vault and Federation Army.
 import { clamp, DAYS_PER_YEAR, aiControlled } from '../core/util.js';
@@ -95,7 +96,8 @@ export function vassalsMonthly(state, rng) {
       }
     }
     // AI overlords integrate loyal vassals when they can; AI vassals over 80 liberty rise, rivals may back them
-    if (aiControlled(O) && t.data.annexStart == null && canIntegrate(state, O, V.id).ok && rng.chance(0.3)) startIntegration(state, O, V.id);
+    if (aiControlled(O) && t.data.annexStart == null && canIntegrate(state, O, V.id).ok && rng.chance(0.3) && startIntegration(state, O, V.id)?.ok !== false) aiUse(state, O, 'vassal_annex_start');
+    if (aiControlled(O) && t.data.annexStart == null) vassalAI(state, O, V, t, rng);
     if (aiControlled(V) && V.liberty > VASSALS.rebelAbove && rng.chance(0.15)) {
       chronicle(state, 'independence', `${V.name} rose up against its overlord ${O.name}.`, [V.id, O.id], 3);
       const r = declareWar(state, V.id, O.id, 'independence', { name: `${V.short} War of Independence` });
@@ -104,6 +106,25 @@ export function vassalsMonthly(state, rng) {
         if (backer && rng.chance(0.5)) { r.war.att.push(backer.id); chronicle(state, 'war_join', `${backer.name} backed ${V.name}'s bid for freedom.`, [backer.id, V.id], 2); }
       }
     }
+  }
+}
+
+/** 1.4.2: AI overlords also tune tribute, take a ward, and release vassals that cost more than they give. Weighted by
+ *  personality (greed = trade + aggression, care = diplomacy + honour), never locked out. */
+function vassalAI(state, O, V, t, rng) {
+  if (!rng.chance(0.25)) return; // checked about every 4 months
+  const P = PERSONALITIES[O.personality] || {};
+  const greed = ((P.trade || 1) + (P.aggression || 1)) / 2, care = ((P.diplomacy || 1) + (P.honor || 1)) / 2;
+  const rate = tributeRate(t);
+  if (vtypeOf(t) !== 'march') {
+    if (V.liberty < 30 && rate < VASSAL_TYPES[vtypeOf(t)].rate + 0.15 && rng.chance(0.3 * greed)) { if (changeTribute(state, O, V.id, +1).ok) aiUse(state, O, 'vassal_tribute_set'); }
+    else if (V.liberty > 60 && rate > 0 && rng.chance(0.3 * care)) { if (changeTribute(state, O, V.id, -1).ok) aiUse(state, O, 'vassal_tribute_set'); }
+  }
+  if (t.data.ward == null && V.liberty < 50 && rng.chance(0.1) && demandWard(state, O, V.id).ok) aiUse(state, O, 'vassal_ward');
+  // a restless vassal far from home whose rising looks likely is let go before it costs a war (diplomats most often)
+  if (V.liberty > 75 && powerScore(state, V.id) > powerScore(state, O.id) * 0.35 && rng.chance(0.15 * care)) {
+    const tr = state.treaties.find((x) => x.type === 'vassal' && x.a === O.id && x.b === V.id);
+    if (tr) { removeTreaty(state, tr); V.overlord = null; chronicle(state, 'vassal', `${O.name} released ${V.name} from vassalage rather than fight for it.`, [O.id, V.id], 2); aiUse(state, O, 'vassal_release'); }
   }
 }
 

@@ -183,6 +183,18 @@ export function disband(state, a, toPop = true) {
   releaseGeneral(state, a);
   delete state.armies[a.id];
 }
+/** 1.4.2: send part of an army home (men return to the province's population, as with disband). */
+export function dismissUnits(state, a, units) {
+  for (const t in units) if ((a.units[t] || 0) < units[t]) return { ok: false, reason: 'Not enough troops.' };
+  const p = state.provinces[a.loc];
+  for (const t in units) {
+    if (!units[t]) continue;
+    a.units[t] -= units[t];
+    if (p.owner === a.owner) { const back = units[t] * UNITS[t].pop; p.pop += back; if (isNobleUnit(t)) p.nobles = nobles(p) + back; }
+  }
+  if (unitCount(a.units) === 0) disband(state, a, false);
+  return { ok: true };
+}
 export function toGarrison(state, a, units) {
   const p = state.provinces[a.loc];
   if (p.owner !== a.owner || p.controller !== a.owner) return { ok: false, reason: 'Can only garrison your own controlled province.' };

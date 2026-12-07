@@ -1,3 +1,4 @@
+import { aiUse } from '../dev/usage.js';
 import { admissionPasses } from './subjects.js';
 import { addHonor, honorAcceptance, honorRefuses } from './standing.js';
 import { HONOR, PRESTIGE } from '../data/diplo.js';
@@ -201,6 +202,7 @@ export function marriageCandidates(state, from, to) {
 export function propose(state, from, to, type, data = {}, rng) {
   const c = canPropose(state, from, to, type, data); if (!c.ok) return c;
   const F = state.kingdoms[from], T = state.kingdoms[to];
+  aiUse(state, F, 'proposal'); if (type === 'guarantee') aiUse(state, F, 'guarantee');
   if (needsEnvoy(type)) useEnvoy(state, F);
   if (type === 'guarantee') F.prestige -= 5;
   if (type === 'gift') {

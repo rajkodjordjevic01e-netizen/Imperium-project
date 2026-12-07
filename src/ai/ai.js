@@ -21,7 +21,7 @@ import { lvl, isCapital, overextension, garrisonSize, ECON, distance } from '../
 import { hurryCost, hurryConstruction, canBuild, queueBuilding } from '../economy/construction.js';
 import { canResearch, startResearch } from '../economy/research.js';
 import { trade, priceFor, transportCap } from '../economy/market.js';
-import { canRecruit, recruit, armiesOf, mergeArmies, orderMove, findPath, pathHops, createArmy, assignGeneral, toGarrison, trainingCapacity, estimateDays, armiesAt, hostile } from '../military/armies.js';
+import { canRecruit, recruit, armiesOf, mergeArmies, splitArmy, dismissUnits, orderMove, findPath, pathHops, createArmy, assignGeneral, toGarrison, trainingCapacity, estimateDays, armiesAt, hostile } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
 import { fortressStats, TRAIN_BUILDING, trainBuildingOf } from '../data/units.js';
 import { warsOf, isAtWar, declareWar, computeWarScore, sideOf, makePeace, evaluatePeace, enemiesOf, leaveWar, peaceCost } from '../diplomacy/wars.js';
@@ -35,6 +35,7 @@ import { canAnnex, annex, canColonize, colonize } from '../territory/expansion.j
 import { recruitSpy, sendMission, MISSIONS, spyCapacity, SPY_COST } from '../intel/espionage.js';
 import { networksAI, agentsAssigned } from '../intel/networks.js';
 import { considerWar, warPreparation } from './warplan.js';
+import { aiUse } from '../dev/usage.js';
 import { bordering, neighborsOf, provinceValue } from '../sim/newgame.js';
 
 export function diffParams(state) { return DIFFICULTY[state.settings.difficulty] || DIFFICULTY.normal; }
@@ -138,7 +139,7 @@ function economic(state, k, ctx, dp, rng) {
       if (!p.queue.length) continue;
       const c = hurryCost(state, k, p);
       if (c > 0 && c < budget && p.queue[0].left > 3) {
-        const r = hurryConstruction(state, k, p);
+        const r = hurryConstruction(state, k, p); if (r?.ok) aiUse(state, k, 'hurry_build');
         if (r.ok) budget -= c;
       }
     }
@@ -165,7 +166,7 @@ function economic(state, k, ctx, dp, rng) {
     for (const g of [...cw, pref, 'imperial_administration', 'absolute_monarchy']) {
       if (!g || g === k.government) continue;
       if (govRequirementsMet(state, k, g) && k.res.gold > GOV_CHANGE.cost.gold * 2) {
-        changeGovernment(state, k, g);
+        changeGovernment(state, k, g); aiUse(state, k, 'government_change');
         activity(state, k.id, `Reformed the government into a ${GOVERNMENTS[g].name}.`, GOVERNMENTS[g].desc);
         break;
       }
@@ -395,7 +396,7 @@ function military(state, k, ctx, dp, rng) {
         let n = Math.floor(Math.min(cap - inQ, deficit * mix[cls] / Math.max(1, UNITS[u].pop), recruitPool(p, u) / Math.max(1, UNITS[u].pop)));
         // limit by resources
         while (n > 5 && !hasRes(k.res, Object.fromEntries(Object.entries(UNITS[u].cost).map(([r, v]) => [r, v * n * (1 + (k.mods.recruitCost || 0))])))) n = Math.floor(n / 2);
-        if (n > 5) { const r = recruit(state, k, p, u, n); if (r.ok) made += n; }
+        if (n > 5) { const r = recruit(state, k, p, u, n); if (r.ok) { made += n; aiUse(state, k, "recruit"); } }
       }
       if (made >= deficit) break;
     }
@@ -419,10 +420,25 @@ function organiseArmies(state, k, ctx, dp, rng) {
   for (const a of arms) if (!a.path.length && a.siegeOf == null) { if (!byLoc.has(a.loc)) byLoc.set(a.loc, []); byLoc.get(a.loc).push(a); }
   for (const list of byLoc.values()) if (list.length > 1 && rng.chance(dp.coordination)) {
     list.sort((a, b) => unitCount(b.units) - unitCount(a.units));
-    for (const o of list.slice(1)) mergeArmies(state, list[0], o);
+    for (const o of list.slice(1)) { mergeArmies(state, list[0], o); aiUse(state, k, 'army_merge'); }
   }
   // small idle armies away from capital regroup at the capital in peacetime
   if (ctx.mode !== 'war') for (const a of landArmies(state, k.id)) if (!a.path.length && !a.task && a.loc !== k.capital && unitCount(a.units) < 400 && state.provinces[a.loc].owner === k.id && rng.chance(dp.coordination * 0.5)) orderMove(state, a, k.capital);
+  // 1.4.2: split and dismiss. In war a very large idle army splits off a detachment (field-army cap permitting) so
+  // campaign() can besiege or defend on a second front; in peace a realm short of gold sends its levies home first.
+  if (ctx.mode === 'war') {
+    const big = landArmies(state, k.id).filter((a) => !a.path.length && a.siegeOf == null && !a.warband && unitCount(a.units) > 8000).sort((a, b) => unitCount(b.units) - unitCount(a.units))[0];
+    if (big && rng.chance(dp.coordination)) {
+      const part = {}; for (const t in big.units) if (t !== 'bodyguard') part[t] = Math.floor(big.units[t] / 3);
+      if (splitArmy(state, big, part).ok) aiUse(state, k, 'army_split');
+    }
+  } else if (k.res.gold < goldReserve(k) * 0.5 && (k.stats.armyUpkeep?.gold || 0) > (k.stats.prod?.gold || 0) * 0.4) {
+    const idle = landArmies(state, k.id).filter((a) => !a.path.length && a.siegeOf == null && !a.warband && state.provinces[a.loc].owner === k.id);
+    for (const a of idle) {
+      const cheap = {}; for (const t of ['militia', 'spearman']) if (a.units[t]) cheap[t] = Math.ceil(a.units[t] / 2);
+      if (unitCount(cheap) > 0 && dismissUnits(state, a, cheap).ok) { aiUse(state, k, 'army_disband'); activity(state, k.id, 'Sent levies home to save gold.', 'The treasury is below its reserve.'); break; }
+    }
+  }
   // generals: assign best available martial characters to the largest armies
   const free = availableForPost(state, k).filter((c) => c.id !== k.rulerId).sort((a, b) => b.skills.martial - a.skills.martial);
   for (const a of armiesOf(state, k.id).sort((x, y) => unitCount(y.units) - unitCount(x.units))) {
@@ -557,7 +573,7 @@ function peaceAI(state, k, ctx, dp, rng) {
       continue;
     }
     const s = evaluatePeace(state, w, enemyLeader, terms) + (rng.next() - 0.5) * 20 * (1 - dp.diploReason);
-    if (s > 0) { makePeace(state, w, terms); activity(state, k.id, `Made peace: ${describeTerms(state, terms)}.`, `War score ${w.score}.`); }
+    if (s > 0) { makePeace(state, w, terms); aiUse(state, k, 'peace_made'); activity(state, k.id, `Made peace: ${describeTerms(state, terms)}.`, `War score ${w.score}.`); }
   }
 }
 export function describeTerms(state, t) {
@@ -661,7 +677,7 @@ function coalitionAI(state, k, ctx, dp, rng) {
     if (!co) {
       // found one by inviting another worried kingdom
       const partner = state.kingdoms.find((x) => x.alive && x.id !== k.id && x.id !== D.id && !alliesOf(state, x.id).includes(D.id) && (bordering(state, x, D) || dims(state, x.id, D.id).hostility > 20) && evaluateProposal(state, k.id, x.id, 'coalition', { target: D.id }).accept);
-      if (partner) { propose(state, k.id, partner.id, 'coalition', { target: D.id }, rng); activity(state, k.id, `Formed a coalition against ${D.name}.`, `${D.short} has grown too powerful.`); }
+      if (partner) { propose(state, k.id, partner.id, 'coalition', { target: D.id }, rng); aiUse(state, k, 'coalition_join'); activity(state, k.id, `Formed a coalition against ${D.name}.`, `${D.short} has grown too powerful.`); }
     } else if (!co.members.includes(k.id)) {
       co.members.push(k.id);
       chronicle(state, 'coalition', `${k.name} joined the coalition against ${D.name}.`, [k.id, D.id], 2);

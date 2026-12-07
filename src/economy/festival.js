@@ -1,3 +1,4 @@
+import { aiUse } from '../dev/usage.js';
 import { DAYS_PER_YEAR, aiControlled } from '../core/util.js';
 // Festivals (1.2.1, approved gold sink): spend one month of gross gold income for +10 happiness in every province for a year.
 import { chronicle, activity } from '../events/history.js';
@@ -26,6 +27,6 @@ export function aiFestival(state, k, reserve) {
   if (!aiControlled(k) || festivalActive(state, k)) return;
   const c = festivalCost(k), happy = k.stats?.happiness ?? 60;
   if (k.res.gold - c > reserve * 3 || (happy < 55 && k.res.gold - c > reserve)) {
-    if (holdFestival(state, k).ok) activity(state, k.id, 'Proclaimed a year of festivals.', happy < 55 ? 'The people are unhappy.' : 'The treasury is overflowing.');
+    if (holdFestival(state, k).ok && (aiUse(state, k, 'festival'), true)) activity(state, k.id, 'Proclaimed a year of festivals.', happy < 55 ? 'The people are unhappy.' : 'The treasury is overflowing.');
   }
 }

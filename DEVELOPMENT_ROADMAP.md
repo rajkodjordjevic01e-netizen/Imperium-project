@@ -97,6 +97,15 @@ The map's right-click context menu is the main way to act.
 - Only actions possible now are shown; unavailable ones are greyed with a short reason ("needs Barracks 3"). Costs show inline; hotkeys next to actions.
 - Shift-right-click queues army orders; Ctrl-click selects several provinces to apply one action to all ("build Farms in all").
 - Every new 1.2 and 1.3 system adds its actions to this menu instead of a new menu.
+
+**Distinct map modes** (approved 2026-12-07, 1.3). Each mode gets its own visual language, not just a recolour.
+- Political: flat bold realm colours, thick borders, realm names written large across their land; terrain hidden except coasts and rivers.
+- Terrain: no realm colours; natural tones with relief shading from a height map (hills and mountains cast shadows), forest and mountain symbols, thin dotted borders.
+- Diplomatic: greyed world with only your relations in colour (green allies, red enemies, stripes for vassals).
+- Economic, Faith and other data modes: heatmap on a pale parchment base with a legend.
+- Short cross-fade when switching. Hotkeys: the approved "1-6" clashes with the game-speed keys 1-4, so use Shift+1-6 (or F1-F6) unless Rajko prefers to move the speed keys.
+
+**3D world map** (approved 2026-12-07, after 1.4): optional tilted 3D world map reusing the 1.4 three.js engine, behind a settings toggle; 2D stays the default.
 3. **Mercenary companies** (detailed design approved 2026-12-06).
    - Companies: 6-10 named companies per world (e.g. "The Grey Lances"), each with a captain with traits, a home region and a fixed troop mix; 1,000-4,000 men in normal 150/80 blocks. Types: infantry, crossbow or handgun, cavalry, and a rare siege company.
    - Hiring: any company whose camp is within reach of your territory. Up-front cost 3 months of pay. Pay 2x normal gold upkeep, monthly. No population and no food (they forage). Outside the army cap, but at most 2 companies plus 1 per 5 Palace levels.

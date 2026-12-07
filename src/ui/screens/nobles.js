@@ -13,6 +13,10 @@ import {
 import { adminBreakdown, adminUsed, overextension, stabilityBreakdown } from '../../economy/economy.js';
 import { age } from '../../dynasty/characters.js';
 import { warsOf } from '../../diplomacy/wars.js';
+import { isGreatPower, powerShare } from '../../diplomacy/standing.js';
+import { envoysFree, envoyCap } from '../../diplomacy/greatpowers.js';
+import { privateWarsOf } from '../../nobles/privatewars.js';
+import { retinueUsed, retinueCap } from '../../territory/tribes.js';
 
 const tipRows = (rows) => rows.map(([l, v]) => `${l}: ${v > 0 ? '+' : ''}${Math.round(v * 100) / 100}`).join('<br>');
 const loyCls = (hh) => (isLoyal(hh) ? 'good' : isDisloyal(hh) ? 'bad' : '');
@@ -111,7 +115,12 @@ export const ledger = {
       h('button', { class: 'btn small', onclick: () => app.openScreen('nobles') }, 'Open noble houses'));
     const vassals = s.treaties.filter((t) => t.type === 'vassal' && t.a === k.id).map((t) => s.kingdoms[t.b]).filter((v) => v?.alive);
     const ext = section('External',
-      kv('Wars', warsOf(s, k.id).length, 'Vassals', vassals.length ? vassals.map((v) => `${v.short || v.name} (liberty ${Math.round(v.liberty)})`).join(', ') : 'none', 'Overlord', k.overlord != null ? s.kingdoms[k.overlord]?.name : 'none', 'Prestige', Math.round(k.prestige), 'Honour', Math.round(k.honor)));
+      kv('Wars', warsOf(s, k.id).length, 'Vassals', vassals.length ? vassals.map((v) => `${v.short || v.name} (liberty ${Math.round(v.liberty)})`).join(', ') : 'none', 'Overlord', k.overlord != null ? s.kingdoms[k.overlord]?.name : 'none', 'Prestige', Math.round(k.prestige), 'Honour', Math.round(k.honor),
+        // 1.4 standing, envoys, claims and the private wars inside the realm
+        'Threat', Math.round(k.threat || 0), 'Great Power', isGreatPower(s, k.id) ? 'yes' : 'no', 'Power share', `${(powerShare(s, k.id) * 100).toFixed(1)}%`,
+        'Envoys free', `${envoysFree(s, k)} / ${envoyCap(s, k)}`, 'Claims held', (s.claims || []).filter((c) => c.holder === k.id && c.until > s.day).length,
+        'Claims against you', (s.claims || []).filter((c) => c.target === k.id && c.until > s.day).length, 'Spy networks', Object.keys(k.spyNet || {}).length,
+        'Private wars', privateWarsOf(s, k).length, "King's Peace", k.kingsPeace ? 'proclaimed' : 'no', 'Retinue', `${retinueUsed(s, k)} / ${retinueCap(s, k)}`));
     root.append(h('div', null, internal), h('div', null, nob, ext));
     return root;
   },

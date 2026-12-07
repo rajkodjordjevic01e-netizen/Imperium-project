@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated 2026-12-07 (1.1). Categories:
+Last updated 2026-12-07 (1.2). Categories:
 
 - **Verified:** implemented and checked by automated tests, the headless browser test or the long simulations (evidence column).
 - **Partial:** works, but simplified or only lightly verified (reason given).
@@ -55,6 +55,11 @@ Last updated 2026-12-07 (1.1). Categories:
 | Fleets, naval battles with wind, AI navies, sea invasions | Unit tests; 364-462 naval battles and 45-89 invasions per 50-year run |
 | Seasons, fog of war, minimap, search, hubs, top bar, context menu, settlement scene, flags, unit cards | Browser test screenshots, 0 console errors |
 | v1.0.1 saves load | Real v1.0.1 save fixture in the tests, migrated through versions 2, 3 and 4 |
+| 1.2 Developer mode: query CLI, modifier traces, AI why-log, snapshots, digests, invariants, in-game panel | `devtools.test.js`; browser test (Ctrl+Shift+D) |
+| 1.2 Culture groups, assimilation, accepted cultures, culture map mode | `culture.test.js`; browser test |
+| 1.2 Faith: identities, piety, clergy, conversion, holy sites, holy war, excommunication, tolerance, leagues | `faith.test.js`; browser test (Government & faith screen) |
+| 1.2 Holy Order Knights (piety cost, cap, faith bonus) and player-founded faiths | `faith.test.js`; browser test (founding dialog) |
+| 1.2 Seasonal visuals (map, rivers, settlement and battle ground) | `faith.test.js` (tint tables); browser screenshots per season |
 
 ## Partial
 
@@ -65,6 +70,7 @@ Last updated 2026-12-07 (1.1). Categories:
 | Victory conditions | Tracked and shown; no simulation reached a victory (they are hard by design). |
 | Player experience and balance | Judged from simulations and scripted sessions, not human play-testing. See `KNOWN_ISSUES.md`. |
 | Accessibility | Keyboard shortcuts and tooltips; no screen-reader labels or high-contrast theme. |
+| 1.2 faith balance over a long game | Measured by the single 50-year run only (one seed). Holy-war bonuses apply to all battles while a realm fights a holy war, not only against the other faith (D-054). |
 
 ## Deferred
 

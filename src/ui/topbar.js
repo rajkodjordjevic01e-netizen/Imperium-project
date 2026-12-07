@@ -81,6 +81,6 @@ export function topResources(s, k, app) {
     () => breakdown('Stability', sb, { total: false, unit: '', note: `Current ${Math.round(k.stability)}, drifting toward ${Math.round(Math.max(0, Math.min(100, target)))}.` }),
     app && (() => app.openScreen('realm'))));
   const pb = pietyBreakdown(s, k), pn = pb.reduce((a, [, v]) => a + v, 0); // 1.2 faith
-  out.push(chip('piety', 'Piety', fmtNum(Math.floor(k.piety || 0)), pn, '', () => breakdown('Piety per month', pb, { unit: '' }), app && (() => app.openScreen('realm'))));
+  out.push(chip('piety', 'Piety', fmtNum(Math.floor(k.piety || 0)), pn, '', () => breakdown('Piety per month', pb, { unit: '' }), app && (() => app.openScreen('government'))));
   return out;
 }

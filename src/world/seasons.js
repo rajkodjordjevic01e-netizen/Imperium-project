@@ -31,6 +31,26 @@ export const SEASON_FX = {
   rain: { winter: 0.8, spring: 1.3, summer: 0.6, autumn: 1.5 },
   sea: { winterSpeed: 0.85, stormChance: 0.02, stormDamage: 0.04 },
 };
+/** 1.2 seasonal visuals: map tint per season and climate [r, g, b, alpha] (winter = snow; spring green; summer gold with a
+ *  drought-brown south; autumn colours), plus river looks (frozen in the cold north in winter, muddy in spring and autumn). */
+export const SEASON_TINT = {
+  winter: { arctic: [246, 248, 252, 0.55], cold: [246, 248, 252, 0.38], temperate: [246, 248, 252, 0.12], hot: [110, 160, 80, 0.08] },
+  spring: { arctic: [236, 240, 242, 0.2], cold: [120, 170, 80, 0.1], temperate: [104, 176, 70, 0.15], warm: [118, 170, 70, 0.11], hot: [186, 170, 110, 0.06] },
+  summer: { arctic: [120, 160, 80, 0.08], cold: [150, 172, 80, 0.08], temperate: [214, 190, 92, 0.12], warm: [214, 180, 80, 0.16], hot: [168, 118, 62, 0.24] },
+  autumn: { arctic: [205, 205, 195, 0.16], cold: [196, 118, 48, 0.14], temperate: [206, 128, 48, 0.16], warm: [192, 140, 72, 0.1] },
+};
+export const RIVER_LOOK = {
+  winter: { color: 'rgba(228,240,248,.95)', climates: ['arctic', 'cold'] }, // frozen
+  spring: { color: 'rgba(118,94,58,.5)', climates: ['arctic', 'cold', 'temperate', 'warm'] }, // thaw and mud
+  autumn: { color: 'rgba(118,94,58,.45)', climates: ['cold', 'temperate', 'warm'] }, // autumn rains
+};
+/** Ground colour for settlement and battle scenes: base colour shifted toward the season tint of the climate. */
+export function seasonalGround(base, season, climate) {
+  const t = SEASON_TINT[season]?.[climate || 'temperate']; if (!t) return base;
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(base); if (!m) return base;
+  const a = Math.min(0.7, t[3] * 2.2);
+  return '#' + [1, 2, 3].map((i) => Math.round(parseInt(m[i], 16) * (1 - a) + t[i - 1] * a).toString(16).padStart(2, '0')).join('');
+}
 const cl = (p) => p?.climate || 'temperate';
 export const foodSeason = (state, p) => SEASON_FX.food[seasonOf(state.day)][cl(p)] ?? 1;
 export const moveSeason = (state, p) => SEASON_FX.move[seasonOf(state.day)][cl(p)] ?? 1;

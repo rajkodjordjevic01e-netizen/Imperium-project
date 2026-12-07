@@ -2,7 +2,7 @@
 // stores them in IndexedDB (gzip-compressed when CompressionStream exists) with slot rotation and atomic writes.
 import { SAVE_VERSION } from '../sim/newgame.js';
 import { hashString, Rng } from '../core/rng.js';
-import { placeHolySites, clergyOf } from '../faith/faith.js';
+import { placeHolySites, clergyOf, refreshHolySites } from '../faith/faith.js';
 import { generateFlag, flagKey } from '../data/flags.js';
 import { refillFreeGarrisons } from '../military/freegarrison.js';
 import { buildSeaGraph } from '../naval/fleets.js';
@@ -43,7 +43,7 @@ export function migrate5to6(s) {
   for (const p of s.provinces) { p.conv = p.conv || 0; p.convTo = p.convTo || null; p.clergy = clergyOf(p); }
   for (const k of s.kingdoms) { k.piety = k.piety || 0; k.tolerant = !!k.tolerant; k.excommunicated = k.excommunicated || 0; k.modsDirty = true; }
   s.leagues = s.leagues || {}; s.customFaiths = s.customFaiths || {};
-  if (!s.holySites) placeHolySites(s, new Rng('holy:' + s.seed));
+  if (!s.holySites) { placeHolySites(s, new Rng('holy:' + s.seed)); refreshHolySites(s); }
 }
 export function migrate4to5(s) {
   for (const p of s.provinces) { if (p.culture) p.culture = migrateCulture(p.culture); p.assim = p.assim || 0; }

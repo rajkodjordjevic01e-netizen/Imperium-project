@@ -51,7 +51,7 @@ function radius(b) { const d = UNITS[b.type]; const m = Math.max(1, b.men); retu
  * opts: { province, seed, siege: { level, wallRatio } | null, playerSide: 0 | 1 | null }
  */
 export function createBattle(a, d, opts = {}) {
-  const field = makeField({ province: opts.province, seed: opts.seed, siege: opts.siege });
+  const field = makeField({ province: opts.province, seed: opts.seed, siege: opts.siege, season: opts.season });
   const b = {
     t: 0, field, sides: [], blocks: [], shots: [], marks: [], log: [], mlog: [], over: false, winner: null, reason: '',
     phase: 'deploy', playerSide: opts.playerSide ?? null, siege: !!opts.siege, rng: new Rng(hashString('tac:' + (opts.seed ?? '') + ':' + (opts.province?.id ?? 0))),

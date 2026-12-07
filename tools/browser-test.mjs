@@ -99,6 +99,15 @@ await step('developer mode panel', async () => {
   await shot('39e-dev-panel');
   await page.evaluate(() => document.querySelectorAll('.modal-back').forEach((x) => x.remove()));
 });
+// 1.2 faith: realm screen faith section, found-a-faith dialog, holy war entry in the context menu; seasonal map tints
+await step('faith', async () => {
+  await page.evaluate(() => { const a = window.imperium; a.me.piety = 60000; a.state.provinces[a.me.capital].buildings.temple = 10; a.openScreen('government'); });
+  await page.waitForTimeout(200); await shot('39f-faith');
+  await page.click('button:has-text("Found a new faith")'); await page.waitForSelector('input[placeholder="Name of the faith"]', { timeout: 2000 }); await shot('39g-found-faith');
+  await page.evaluate(() => document.querySelectorAll('.modal-back').forEach((x) => x.remove()));
+  await page.evaluate(() => window.imperium.closeScreen());
+  for (const [d, n] of [[150, 'spring'], [240, 'summer'], [300, 'autumn'], [360, 'winter']]) { await page.evaluate((day) => { const a = window.imperium; a.state.day = day; a.setMapMode('religion'); a.map.dirty = true; }, d); await page.waitForTimeout(300); await shot('39h-season-' + n); }
+});
 // settlement scenes: capital (built up), a provincial town, an unclaimed province; plus a real double-click
 await step('settlement', async () => {
   const close = () => page.evaluate(() => document.querySelectorAll('.modal-back').forEach((m) => m.remove()));

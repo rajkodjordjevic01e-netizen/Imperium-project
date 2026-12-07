@@ -3,7 +3,7 @@
 // borders (Path2D in world coordinates) -> markers & labels in screen space.
 import { faithColor } from '../faith/faith.js';
 import { CULTURE_GROUPS, CULTURES, groupOf } from '../data/cultures.js';
-import { seasonOf } from '../world/seasons.js';
+import { seasonOf, SEASON_TINT, RIVER_LOOK } from '../world/seasons.js';
 import { TERRAIN_BY_ID } from '../world/generator.js';
 import { TERRAIN } from '../data/terrain.js';
 import { RELIGIONS, SPECIAL_RESOURCES } from '../data/politics.js';
@@ -228,13 +228,26 @@ export class MapView {
       let sx = 0, sy = 0, n = 0; s.provinces.forEach((p, pid) => { if (own[pid] !== k.id) return; sx += p.cx * p.cells; sy += p.cy * p.cells; n += p.cells; });
       return n ? { k, x: sx / n + 0.5, y: sy / n + 0.5, size: Math.sqrt(n) } : null;
     }).filter(Boolean);
-    // 1.1 seasons: snow lies on the north in winter
+    // seasons: winter snow (1.1); spring green, summer gold with a drought-brown south, autumn colours; frozen or muddy rivers (1.2)
     this.snowOv = null;
-    if (seasonOf(s.day) === 'winter') {
+    {
+      const season = seasonOf(s.day), tint = SEASON_TINT[season] || {};
       const sc2 = document.createElement('canvas'); sc2.width = w; sc2.height = h; const sg = sc2.getContext('2d'); const si = sg.createImageData(w, h); const sd = si.data;
-      const snow = s.provinces.map((p) => ({ arctic: 0.55, cold: 0.38, temperate: 0.12 }[p.climate] || 0));
-      for (let i = 0; i < w * h; i++) { const pid = owner[i]; if (pid < 0 || !snow[pid]) continue; sd[i * 4] = 246; sd[i * 4 + 1] = 248; sd[i * 4 + 2] = 252; sd[i * 4 + 3] = snow[pid] * 255; }
-      sg.putImageData(si, 0, 0); this.snowOv = sc2;
+      const look = s.provinces.map((p) => tint[p.climate || 'temperate'] || null);
+      for (let i = 0; i < w * h; i++) { const pid = owner[i]; if (pid < 0) continue; const t = look[pid]; if (!t) continue; sd[i * 4] = t[0]; sd[i * 4 + 1] = t[1]; sd[i * 4 + 2] = t[2]; sd[i * 4 + 3] = t[3] * 255; }
+      sg.putImageData(si, 0, 0);
+      const rl = RIVER_LOOK[season];
+      if (rl && s.map.rivers) { // rivers redrawn in their seasonal look, masked to the climates where it applies
+        const out = document.createElement('canvas'); out.width = w * CS; out.height = h * CS; const og = out.getContext('2d');
+        og.imageSmoothingEnabled = false; og.drawImage(sc2, 0, 0, w * CS, h * CS);
+        const rc = document.createElement('canvas'); rc.width = w * CS; rc.height = h * CS; const rg = rc.getContext('2d');
+        drawRivers(rg, s.map.rivers, CS, rl.color);
+        const mc = document.createElement('canvas'); mc.width = w; mc.height = h; const mg = mc.getContext('2d'); const mi = mg.createImageData(w, h);
+        const on = s.provinces.map((p) => rl.climates.includes(p.climate || 'temperate'));
+        for (let i = 0; i < w * h; i++) { const pid = owner[i]; if (pid >= 0 && on[pid]) mi.data[i * 4 + 3] = 255; }
+        mg.putImageData(mi, 0, 0); rg.globalCompositeOperation = 'destination-in'; rg.imageSmoothingEnabled = false; rg.drawImage(mc, 0, 0, w * CS, h * CS);
+        og.drawImage(rc, 0, 0); this.snowOv = out;
+      } else this.snowOv = sc2;
     }
     // fog veil: darker where never seen, lighter where only remembered
     this.fogOv = null;

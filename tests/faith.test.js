@@ -101,3 +101,11 @@ test('faith state survives save/load', () => {
   const t = deserialize(serialize(s));
   assert.equal(t.kingdoms[0].piety, 1234); assert.equal(t.holySites.length, 9); assert.equal(t.provinces[3].conv, 0.4);
 });
+test('seasonal visuals: tints by season and climate, seasonal ground colours', async () => {
+  const { SEASON_TINT, RIVER_LOOK, seasonalGround } = await import('../src/world/seasons.js');
+  for (const s of ['winter', 'spring', 'summer', 'autumn']) assert.ok(SEASON_TINT[s]);
+  assert.ok(SEASON_TINT.summer.hot[3] > SEASON_TINT.summer.temperate[3], 'drought-brown south in summer');
+  assert.ok(RIVER_LOOK.winter.climates.includes('cold') && !RIVER_LOOK.winter.climates.includes('hot'), 'frozen rivers only in the cold north');
+  assert.notEqual(seasonalGround('#c8bf86', 'autumn', 'temperate'), seasonalGround('#c8bf86', 'spring', 'temperate'));
+  assert.equal(seasonalGround('#c8bf86', 'autumn', 'hot'), '#c8bf86');
+});

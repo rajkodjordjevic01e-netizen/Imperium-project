@@ -1,6 +1,6 @@
 // Builds a complete initial game state from campaign settings.
 import { placeCultures } from '../culture/culture.js';
-import { placeHolySites } from '../faith/faith.js';
+import { placeHolySites, refreshHolySites } from '../faith/faith.js';
 import { groupOf } from '../data/cultures.js';
 import { updateFogMemory } from '../intel/fog.js';
 import { buildSeaGraph } from '../naval/fleets.js';
@@ -206,6 +206,7 @@ export function createGame(userSettings = {}) {
   state.market = initMarket(state);
   refillFreeGarrisons(state, true);
   for (const k of state.kingdoms) recomputeKingdom(state, k);
+  refreshHolySites(state);
   state.rngState = new Rng('sim:' + seed).s;
   updateFogMemory(state);
   chronicle(state, 'start', `The age begins. ${state.kingdoms.length} realms vie for ${preset.continents > 1 ? preset.continents + ' continents' : 'the continent'}.`, [], 3);

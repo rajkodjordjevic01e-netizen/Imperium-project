@@ -5,7 +5,7 @@
 import { h, modal } from './dom.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { colorHex } from '../data/flags.js';
-import { seasonOf, SEASONS } from '../world/seasons.js';
+import { seasonOf, SEASONS, seasonalGround } from '../world/seasons.js';
 import { fmtNum } from '../core/util.js';
 import { kchip, nice } from './common.js';
 import { fogged } from '../intel/fog.js';
@@ -62,7 +62,7 @@ export function drawSettlement(g, s, p, hidden = false) {
   const peaks = p.terrain === 'mountains' ? 1.8 : p.terrain === 'hills' ? 1 : 0.5;
   const HZ = OY - 12; g.beginPath(); g.moveTo(0, HZ); for (let x = 0; x <= W; x += 40) g.lineTo(x, HZ - (Math.sin(x * 0.013 + p.id) + 1) * 22 * peaks - rnd() * 10 * peaks); g.lineTo(W, HZ + 14); g.lineTo(0, HZ + 14); g.closePath(); g.fill(); g.stroke();
   // ground diamond
-  const ground = snowy ? '#eef0ec' : GROUND[p.terrain] || '#c8bf86';
+  const ground = snowy ? '#eef0ec' : seasonalGround(GROUND[p.terrain] || '#c8bf86', season, climate); // 1.2: ground follows the season
   // surrounding countryside fading into the paper
   const fg = g.createLinearGradient(0, HZ + 14, 0, H); fg.addColorStop(0, ground + '88'); fg.addColorStop(1, ground + '22'); g.fillStyle = fg; g.fillRect(0, HZ + 14, W, H - HZ - 14);
   tile(g, 0, 0, 14, 14, ground, 'rgba(58,42,24,.5)');

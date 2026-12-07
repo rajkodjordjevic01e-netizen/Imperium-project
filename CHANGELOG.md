@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.2 (in progress)
+## 1.2 (2026-12-07)
+
+Saves from 1.0, 1.1 and earlier 1.2 builds load (save version 6).
 
 ### Developer mode
 - `tools/dev.js` query CLI, causal modifier traces, AI decision log with scored alternatives, yearly snapshots, diffs, outlier detection, invariant checks with context, markdown digests and a system interaction map (`docs/DEV_MODE.md`). In game: Ctrl+Shift+D.
@@ -12,6 +14,20 @@
 - Same culture group +5 relations, opposite groups (Northern and Southern, Imperial and Highland) -5.
 - Pick your culture group at setup; your start is placed in a matching region. New **Culture** map mode.
 - Armies campaigning in the hot south now suffer summer heat attrition (Southern realms are immune; Northern realms ignore winter attrition).
+
+### Faith
+- **Faith identities**: Radiant Faith +10% tax and +2 stability (holy wars cost 50% more piety); Old Covenant +10% research and +3 diplomatic acceptance, -5 morale; Way of the Ancestors +10 morale and +10% noble growth, -5% trade.
+- **Piety**, a new resource: 60 a month per Temple level in every province you hold, +1 per 100 clergy, +20% under Theocracy, +15% with a pious ruler, +50% during a holy war, -25% when tolerant, +25 per holy site of your faith. Above a year of income, 10% of the excess fades each month.
+- **Clergy**: about 1% of the people, capped at 60 per Temple level. They pay no tax, add up to +4 happiness and speed conversion.
+- **Conversion**: provinces of another faith convert toward yours (2% a year, +3% per Temple level, plus clergy). Lands without a ruler, or under a tolerant one, drift toward neighbouring temples.
+- **Holy sites**: three per faith. Holding one of your faith gives piety and prestige; losing it costs 5 stability. The AI goes after realms holding its holy sites. Shown as ✦ on the map.
+- **Piety actions** (right-click a province or realm; greyed with the reason): missionaries (600 piety, +25% conversion, also into bordering provinces), holy war (5,000 piety; no prestige loss; co-religionists and your league may join; +10 morale, +5% attack, half war exhaustion; +500 piety for the winners), excommunication (the head of the faith only; 6,000 piety; five years as a foreign faith, -10 stability, open to holy war). Proclaim tolerance and found or join your faith's **league** on the Government & faith screen.
+- **Holy Order Knights**: Knight stats in white caparisons, raised from nobles at a Temple 5+, 30 piety each, 2.2 piety a month upkeep. 80 per Temple level in the realm. A faith bonus raises their attack and toughness (+2% per realm of the faith, up to 20%; +1% per 2% of world power held by the faith, up to 15%) and morale (+5 per holy site you hold, up to 15). Without piety, 10% desert each month.
+- **Found your own faith**: needs a Temple 10 and 50,000 piety. Choose a name, a colour and 2 of 7 tenets (Warrior Creed, Prosperity, Scholarly, Fertile, Iron Discipline, Zealous, Monastic). Your realm and provinces convert at once and your capital becomes the first holy site, and the strongest realm of every other faith declares a holy war on you. Survive them all for 5 years of +10 happiness and faster spread, +20 legitimacy and wary neighbours; lose one and you return to your old faith with half your piety. The AI founds a faith only when strong, stable, at peace and very devout.
+- Piety in the top bar with a monthly breakdown.
+
+### Seasons
+- The map changes with the seasons: green spring, golden summer with a drought-brown south, autumn colours, snow in winter. Rivers freeze in the cold north in winter and run muddy in spring and autumn. Settlement scenes and battlefields take their ground colour from the season and climate; northern battlefields lie under snow in winter.
 
 ## 1.1 (2026-12-07)
 

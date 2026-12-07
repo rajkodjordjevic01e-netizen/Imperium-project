@@ -128,6 +128,8 @@ export function placeHolySites(state, rng) {
     for (const p of picked) { p.holySite = f; state.holySites.push({ pid: p.id, faith: f, holder: p.controller ?? null }); }
   }
 }
+/** Set each holy site's holder from current ownership (no side effects): world generation and old saves. */
+export function refreshHolySites(state) { for (const s of state.holySites || []) { const p = state.provinces[s.pid]; s.holder = p.owner != null && p.controller === p.owner ? p.owner : null; } }
 function holySitesMonthly(state) {
   for (const s of state.holySites || []) {
     const p = state.provinces[s.pid]; const now = p.owner != null && p.controller === p.owner ? p.owner : null;

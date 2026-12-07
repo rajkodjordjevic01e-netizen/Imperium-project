@@ -1,6 +1,7 @@
 // Tactical battlefield generation (patch 1.1). The field mirrors the campaign province where the battle happens:
 // its terrain mix (forest, hills, rocks), climate (ground colour, snow, dunes), river with fords, a coast or lake
 // shore, and for sieges a castle whose walls scale with the fortress level (walls only, no towers).
+import { seasonalGround } from '../world/seasons.js';
 import { Rng, hashString } from '../core/rng.js';
 
 export const FW = 1200, FH = 800, CELL = 20, GW = FW / CELL, GH = FH / CELL;
@@ -113,8 +114,8 @@ export function makeField(opts) {
   for (let y = 0; y < GH; y++) if (deployClear(y)) for (let x = 0; x < GW; x++) { const j = at(x, y); if (kind[j] === K.rock || kind[j] === K.forest) kind[j] = K.open; }
   const climate = p.climate || 'temperate';
   return {
-    kind, elev, hp, maxHp, ground: GROUND[p.terrain] || GROUND.plains, terrain: p.terrain, climate,
-    snow: climate === 'arctic' || p.terrain === 'tundra', dunes: p.terrain === 'desert', river, coast, castle,
+    kind, elev, hp, maxHp, ground: seasonalGround(GROUND[p.terrain] || GROUND.plains, opts.season, climate), season: opts.season || null, terrain: p.terrain, climate, // 1.2: ground follows season and climate
+    snow: climate === 'arctic' || p.terrain === 'tundra' || (opts.season === 'winter' && climate === 'cold'), dunes: p.terrain === 'desert', river, coast, castle,
     label: `${p.name || 'Battlefield'} · ${p.terrain}${p.river ? ', river' : ''}${p.coastal ? ', coast' : ''}${castle ? `, castle level ${castle.level}` : ''}`,
   };
 }

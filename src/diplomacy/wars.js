@@ -230,7 +230,7 @@ export function makePeace(state, w, terms) {
   if (w.goal === 'civil_war' && winnerSide === 'def' && (terms.type === 'white' || terms.type === 'cede')) {
     // loyalists won: rebel provinces return
     const rebel = state.kingdoms[w.attLeader];
-    if (rebel && rebel.rebelOf === w.defLeader) for (const pid of rebel.provinces.slice()) transferProvince(state, state.provinces[pid], w.defLeader, 'reconquest');
+    if (rebel && rebel.rebelOf === w.defLeader && state.kingdoms[w.defLeader]?.alive) for (const pid of rebel.provinces.slice()) transferProvince(state, state.provinces[pid], w.defLeader, 'reconquest');
   }
   if (w.holy) for (const a of winners) { const K = state.kingdoms[a]; K.piety = (K.piety || 0) + FAITH.holyWarWinPiety; K.modsDirty = true; } // 1.2
   for (const a of winners) legitimacyEvent(state, state.kingdoms[a], w.holy ? LEGIT.holyWarWin : LEGIT.warWin, 'victory in war'); // 1.3 active legitimacy (1.4: from LEGIT)
@@ -260,6 +260,7 @@ export function endWar(state, w) {
 export function transferProvince(state, p, newOwner, how = 'conquest') {
   const old = p.owner;
   if (old === newOwner) { p.controller = newOwner; return; }
+  if (newOwner !== null && !state.kingdoms[newOwner]?.alive) return; // 1.4.2: land never passes to a fallen realm (50-year run, D-094)
   if (old !== null) {
     const O = state.kingdoms[old];
     O.provinces = O.provinces.filter((x) => x !== p.id);

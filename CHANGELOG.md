@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.2 (2026-12-07): AI, ranks, autonomy, research, Serbian
+
+- **AI overhaul:** staged war plans (claim, prepare, re-assess, cancel); personality weights for Great Power actions, spies, private wars and tribes; vassal tribute, wards and release; titles and succession laws; army split and dismiss. Coalition thresholds scale with the number of realms.
+- **Telemetry:** cumulative event counters that survive chronicle pruning (save v10), gold ledger shares, AI usage table, profiler sections, tech-tree share in sims.
+- **Unit cards:** class-relative bars, monthly upkeep incl. iron and piety, requirements, crew/carry/slots, effective values, tier label; verified descriptions; art polish.
+- **Cultures:** renamed cultures with their own name pools and native titles; new Drevan group (Rasan, Volodan, Lechan); Tarkhai tribes; mixed culture shares with slow assimilation (0.25% a year); Cultures tab. Swordsmen are raised from peasants.
+- **Ranks:** realm names and ruler titles by rank (e.g. Župa / Kneževina / Carstvo); rise by coronation, fall after two years too small or when the capital is lost; a new dynasty must be crowned within 5 years. Title in the top bar.
+- **Characters:** gender law per culture; no character appears from nothing after world creation (counted and checked); houses marry on their own; you choose which of your kin marries; kinship labels and a Rival bond; every picker shows family line and loyalty.
+- **Autonomous provinces:** only the capital (and crown lands) is managed by hand; other provinces follow their policy (focus, gold investment slider 0-200%, tax). Direct rule removed.
+- **Recruiting:** choose which provinces give the manpower.
+- **Crown Lands:** a few provinces beside the capital ruled by the crown, with per-government variants.
+- **Research:** much slower (higher costs, staged University/War Academy requirements, outer schools count half); reorganised research screen; notification and pause on completion.
+- **Language:** English, Serbian Cyrillic and Serbian Latin (Options or the language button).
+- Government rework moved to 1.4.3.
+
 ## 1.4.1 (2026-12-07): balance
 
 - Tribes start less friendly (goodwill 20) and raid more often.

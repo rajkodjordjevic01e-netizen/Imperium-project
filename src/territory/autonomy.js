@@ -67,7 +67,7 @@ export function autonomyMonthly(state) {
     for (const pid of k.provinces) {
       const p = state.provinces[pid]; if (!isAutonomous(k, p) || p.controller !== k.id) continue;
       const pay = Math.min(investGold(p), Math.max(0, Math.floor(k.res.gold)));
-      if (pay > 0) { k.res.gold -= pay; p.purse = (p.purse || 0) + pay; (k.ledger = k.ledger || {}).invest = (k.ledger.invest || 0) + pay; }
+      if (pay > 0) { k.res.gold -= pay; p.purse = (p.purse || 0) + pay; const led = k.ledger || (k.ledger = { income: 0, troops: 0, buildings: 0, corruption: 0, ironBuy: 0 }); led.invest = (led.invest || 0) + pay; }
       for (let i = 0; i < MAX_QUEUE; i++) { const n = p.queue.length; managerBuild(state, k, p); if (p.queue.length === n) break; }
     }
   }

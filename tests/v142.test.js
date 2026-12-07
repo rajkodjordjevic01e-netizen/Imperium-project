@@ -110,3 +110,18 @@ test('1.4.2 crown lands: slots, adjacency, price, house grievance, full control'
   assert.ok(queueBuilding(s, k, next, 'farm').ok, 'crown land is built by hand');
   assert.ok(releaseCrown(s, k, next, null).ok); assert.ok(!isCrownLand(k, next));
 });
+
+test('land never passes to a fallen realm; ledgers stay complete after investment', async () => {
+  const { transferProvince } = await import('../src/diplomacy/wars.js');
+  const { autonomyMonthly } = await import('../src/territory/autonomy.js');
+  const s = smallGame();
+  const [A, B] = s.kingdoms.filter((k) => k.alive && k.provinces.length > 1);
+  B.alive = false;
+  const p = s.provinces[A.provinces.find((id) => id !== A.capital)];
+  transferProvince(s, p, B.id, 'reconquest');
+  assert.equal(p.owner, A.id, 'province stays with the living owner');
+  assert.ok(!B.provinces.includes(p.id));
+  for (const k of s.kingdoms) delete k.ledger;
+  autonomyMonthly(s);
+  for (const k of s.kingdoms) if (k.ledger) for (const f of ['income', 'troops', 'buildings']) assert.ok(Number.isFinite(k.ledger[f]), `${f} finite`);
+});

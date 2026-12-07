@@ -172,6 +172,7 @@ export function economyTick(state, k, rng) {
   // 1.4.2 telemetry: a running gold ledger per realm (income, troop upkeep, building upkeep, corruption); the sim report
   // derives "other spending" (construction, recruiting, diplomacy) as income minus the change in the treasury.
   const led = k.ledger || (k.ledger = { income: 0, troops: 0, buildings: 0, corruption: 0, ironBuy: 0 });
+  for (const f of ['income', 'troops', 'buildings', 'corruption', 'ironBuy']) if (!Number.isFinite(led[f])) led[f] = 0; // 1.4.2: older/partial ledgers
   led.income += s.prod.gold; led.troops += s.armyUpkeep.gold; led.buildings += s.maintenance;
   k.upkeepDue = (k.upkeepDue || 0) + s.armyUpkeep.gold + s.maintenance; k.maintDue = (k.maintDue || 0) + s.maintenance;
   k.ironDue = (k.ironDue || 0) + s.armyUpkeep.iron;

@@ -345,3 +345,18 @@ Rules:
 **2.0**
 - Settlement scene becomes the building screen: click a building to open its upgrade.
 - Scrapped by Rajko: the "Federation Exchange" idea (not to be built).
+
+## 1.4 Great Powers (APPROVED by Rajko 2026-12-07 01:05)
+**Power Score** (each marker relative to the world average, so it scales with map size): Military 30% (existing militaryPower: field armies, fleets, retinue, plus 70% of vassals' strength); Economy 25% (monthly income: tax, trade, production at market value); Population 15% (nobles x3); Land 10% (cores full, non-cores half); Technology 10% (total research levels); Prestige 10%.
+**Gates:** not a vassal; not in civil war or regency; >= 8 provinces; stability > 30.
+**Status:** top 5 (top 8 on Large/Extreme), rechecked yearly; a newcomer must be in the top group 2 checks in a row; a falling power keeps status 1 year of grace. +1 prestige per month. Great Powers panel, crown icon on capitals, fog-aware score shown as a range (e.g. 820-1,100) without spies or nearby land. Dropping out cancels active demands.
+**Actions** (prestige, plus threat where coercive):
+| Action | Effect | Cost |
+|---|---|---|
+| Enforce Peace | two warring realms must white-peace; refusal = free CB on the refuser | 25 prestige, +2 threat |
+| Demand Tribute | realm under 50% of your power pays 5-10% of income for 5 years, or you get a CB | 15 prestige, +3 threat |
+| Sphere of Influence | up to 3 small neighbours; others need a CB and +50% war score cost to attack them; they lean toward you | 10 prestige each |
+| Guarantee Independence | upgrade: you join automatically if they are attacked | 5 prestige |
+| Call a Congress | after a big war, Great Powers vote on peace terms (weighted by power); can block land grabs | 20 prestige |
+| Arbitrate | settle a border-friction CB between two realms; both gain relations with you | 5 prestige, -1 threat |
+**Checks:** rival Great Powers can contest an action by paying the same prestige; the stronger one wins. Threat from actions feeds coalitions; the Usurper crisis still triggers at 50% of the land. AI: dominant personalities enforce and demand; honourable ones arbitrate and guarantee.

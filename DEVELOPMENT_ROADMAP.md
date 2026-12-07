@@ -397,3 +397,10 @@ Tribes and hordes do not use normal treaties.
 - He absorbs other tribes by conquest or alliance over 1-3 years. Kingdoms can try to stop him early: fund rival tribes, assassinate him with spies, hit his camp.
 - At >= 60% of the steppe tribes united, they become the Nomad Horde with him as Khan; the horde turns bold and raids nearby kingdoms and provinces (horde units and horde diplomacy as recorded).
 - Khan dies -> horde splinters back into steppe tribes with camps; the cycle can repeat later.
+
+## Persistent tribes (Rajko 2026-12-07 01:10: "we need persistency, so no random spawning tribes"), 1.4 and 1.7
+- A fixed set of named tribes is created at world generation in the steppe homeland (about 4-8 by map size): own name, chieftain line, banner, chronicle history. No new tribes ever spawn.
+- Destroying a camp scatters the tribe; it survives and rebuilds elsewhere. Gone for good only when its last warband is destroyed or it is absorbed by another tribe or the Horde.
+- Unification absorbs existing tribes; when the Khan dies the horde splinters back into the original tribes that joined it, names restored, never new ones.
+- A tribe settled as a vassal keeps its name and becomes a Tribal kingdom.
+- Tribe identity and state are saved (persist across sessions). Note: today's barbarian camps respawn (territory/barbarians.js); 1.4 replaces that.

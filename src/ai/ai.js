@@ -37,6 +37,7 @@ import { activity, notify, chronicle } from '../events/history.js';
 import { availableForPost, isAdult } from '../dynasty/characters.js';
 import { canAnnex, annex, canColonize, colonize, bordersProvince } from '../territory/expansion.js';
 import { recruitSpy, sendMission, MISSIONS, spyCapacity, SPY_COST } from '../intel/espionage.js';
+import { networksAI, agentsAssigned } from '../intel/networks.js';
 import { bordering, neighborsOf, provinceValue } from '../sim/newgame.js';
 
 export function diffParams(state) { return DIFFICULTY[state.settings.difficulty] || DIFFICULTY.normal; }
@@ -763,6 +764,14 @@ function espionageAI(state, k, ctx, dp, rng) {
       if (r.ok && rng.chance(0.5)) activity(state, k.id, `Sent scouts into ${state.kingdoms[want].name}.`, 'We need to know their strength.');
       return;
     }
+  }
+  // 1.4: networks on the main rival and personality missions (fabricate, false intel, vault theft, exposure, bribes)
+  const rival = k.warPlan?.target ?? ctx.worstThreat ?? ctx.enemies?.[0];
+  if (rival != null && state.day - (k.lastNetAI ?? -99) >= 30) {
+    k.lastNetAI = state.day;
+    if (k.spies + agentsAssigned(k) < 3 && k.res.gold > goldReserve(k) + SPY_COST.gold) recruitSpy(state, k);
+    const done = networksAI(state, k, rival, rng, sendMission);
+    if (done) activity(state, k.id, `Spies at work in ${state.kingdoms[rival].name} (${MISSIONS[done].name}).`, 'A network pays off.');
   }
   if (P.espionage < 0.9 && ctx.mode !== 'war') return;
   if (k.spies < 2 && k.res.gold > 800 && k.spies < spyCapacity(state, k)) recruitSpy(state, k);

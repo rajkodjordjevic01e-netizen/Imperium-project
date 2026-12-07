@@ -3,6 +3,8 @@ import { vassalsMonthly, federationsMonthly } from './subjects.js';
 import { standingMonthly, greatPowersYearly } from './standing.js';
 import { claimsMonthly } from './casusbelli.js';
 import { gpTributeMonthly, greatPowerAI } from './greatpowers.js';
+import { networksMonthly } from '../intel/networks.js';
+import { privateWarsMonthly } from '../nobles/privatewars.js';
 
 export function diplomacyMonthly(state, rng, yearly) {
   standingMonthly(state);
@@ -12,4 +14,6 @@ export function diplomacyMonthly(state, rng, yearly) {
   if (yearly || !state.greatPowers) greatPowersYearly(state);
   gpTributeMonthly(state);
   greatPowerAI(state, rng);
+  networksMonthly(state, rng);
+  privateWarsMonthly(state, rng);
 }

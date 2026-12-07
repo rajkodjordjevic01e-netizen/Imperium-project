@@ -6,6 +6,7 @@ import { militaryPower } from '../diplomacy/actions.js';
 import { alliesOf, overlordOf, vassalsOf } from '../diplomacy/treaties.js';
 import { visionOf } from '../intel/fog.js';
 import { hashString } from '../core/rng.js';
+import { falseIntelMult } from './../intel/networks.js';
 
 export const INTEL = { freshDays: 120, staleDays: 360, rumour: 0.45 };
 /** Fresh military scouting report of obs on target, or null. Returns { age, accuracy, data }. */
@@ -18,6 +19,11 @@ const rumour = (state, obs, target) => { const h = hashString(`${state.seed}:${o
 /** Military power of `target` as kingdom `obs` believes it to be. */
 export function perceivedPower(state, obs, target) {
   if (obs === target || obs == null) return militaryPower(state, target);
+  const fi = falseIntelMult(state, obs, target); // 1.4 planted false intelligence
+  if (fi !== 1) return perceivedPowerTrue(state, obs, target) * fi;
+  return perceivedPowerTrue(state, obs, target);
+}
+function perceivedPowerTrue(state, obs, target) {
   if (alliesOf(state, obs).includes(target) || overlordOf(state, target) === obs || overlordOf(state, obs) === target) return militaryPower(state, target);
   const T = state.kingdoms[target]; if (!T?.alive) return 0;
   const garrisonPart = Math.max(0, militaryPower(state, target) - fieldPower(state, target)); // fortress garrisons are public knowledge

@@ -8,6 +8,7 @@ import { strength, unitCount } from '../military/combat.js';
 import { TECHS } from '../data/techs.js';
 import { killChar } from '../dynasty/lifecycle.js';
 import { isAdult } from '../dynasty/characters.js';
+import { NET_MISSIONS, isNetMission, canNetMission, payNetMission, netChanceBonus, missionDays, applyNetMission, exposeNetMission, spymasterBonus, agentsAssigned } from './networks.js';
 
 export const SPY_COST = { gold: 120 };
 export const MISSIONS = {
@@ -19,26 +20,31 @@ export const MISSIONS = {
   incite:         { name: 'Incite unrest', days: 20, base: 0.45, spies: 2, desc: 'Stir up unrest in the target\'s least happy province.' },
   steal_tech:     { name: 'Steal technology', days: 25, base: 0.35, spies: 3, desc: 'Copy research progress the target is ahead in.' },
   assassinate:    { name: 'Assassinate heir', days: 30, base: 0.2, spies: 4, desc: 'Murder the target\'s heir. Discovery is a cause for war.' },
+  ...NET_MISSIONS, // 1.4 network missions (need a spy network in the target)
 };
 export function spyCapacity(state, k) { return 3 + lvl(state.provinces[k.capital], 'spy_guild') * 4; }
 export function spyLevels(state, k) { return { att: (k.mods.spyAtt || 0), def: (k.mods.spyDef || 0) + lvl(state.provinces[k.capital], 'spy_guild') + Math.min(3, k.spies * 0.25) }; }
 export function recruitSpy(state, k) {
-  if (k.spies + k.spyMissions.reduce((s, m) => s + m.spies, 0) >= spyCapacity(state, k)) return { ok: false, reason: `Spy capacity reached (${spyCapacity(state, k)}). Build a Spy Guild.` };
+  if (k.spies + agentsAssigned(k) + k.spyMissions.reduce((s, m) => s + m.spies, 0) >= spyCapacity(state, k)) return { ok: false, reason: `Spy capacity reached (${spyCapacity(state, k)}). Build a Spy Guild.` };
   if (k.res.gold < SPY_COST.gold) return { ok: false, reason: `Requires ${SPY_COST.gold} gold.` };
   k.res.gold -= SPY_COST.gold; k.spies++; return { ok: true };
 }
 export function successChance(state, k, target, type, spies) {
   const T = state.kingdoms[target]; const m = MISSIONS[type];
   const a = spyLevels(state, k).att, d = spyLevels(state, T).def;
-  return clamp(m.base * (1 + 0.08 * (a - d)) * (1 + 0.1 * (spies - m.spies)), 0.03, 0.95);
+  const bonus = isNetMission(type) ? netChanceBonus(state, k, target, type) : spymasterBonus(state, k); // 1.4 spymaster
+  return clamp(m.base * (1 + 0.08 * (a - d)) * (1 + 0.1 * (spies - m.spies)) + bonus, 0.03, 0.95);
 }
-export function sendMission(state, k, target, type, spies) {
+export function sendMission(state, k, target, type, spies, opts = {}) {
   const m = MISSIONS[type]; if (!m) return { ok: false, reason: 'Unknown mission.' };
   spies = Math.max(m.spies, spies | 0);
   if (target === k.id || !state.kingdoms[target]?.alive) return { ok: false, reason: 'Invalid target.' };
   if (k.spies < spies) return { ok: false, reason: `Needs ${spies} available spies (you have ${k.spies}).` };
+  if (isNetMission(type)) { const c = canNetMission(state, k, target, type); if (!c.ok) return c; }
+  const chance = successChance(state, k, target, type, spies);
+  if (isNetMission(type)) payNetMission(state, k, target, type);
   k.spies -= spies;
-  const mission = { id: state.nextId++, owner: k.id, target, type, spies, done: state.day + m.days, chance: successChance(state, k, target, type, spies) };
+  const mission = { id: state.nextId++, owner: k.id, target, type, spies, done: state.day + missionDays(m, state.nextId * 7919), chance, dir: opts.dir };
   k.spyMissions.push(mission);
   return { ok: true, mission };
 }
@@ -118,13 +124,14 @@ export function espionageTick(state, rng) {
             chronicle(state, 'assassination', `${heir.name}, heir of ${T.name}, was found murdered.`, [T.id], 3);
           }
           else text = `${T.name} has no heir to strike at.`;
-        }
+        } else if (isNetMission(m.type)) text = applyNetMission(state, k, T, m, rng);
       } else {
         const lost = Math.ceil(m.spies * (detected ? 0.6 : 0.2));
         k.spies += m.spies - lost;
         text = `Our ${MISSIONS[m.type].name.toLowerCase()} mission in ${T.name} failed; ${lost} spies lost.`;
       }
       if (detected) {
+        if (isNetMission(m.type)) exposeNetMission(state, k, T, m, rng);
         remember(state, T.id, k.id, m.type === 'assassinate' ? 'assassination' : 'spy_caught');
         if (T.isPlayer) notify(state, `Counter-espionage caught spies from ${k.name} attempting: ${MISSIONS[m.type].name}.`, 'warning', 'spy');
         if (k.isPlayer) text += ' They were identified as ours!';

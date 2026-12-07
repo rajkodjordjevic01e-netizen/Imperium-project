@@ -60,3 +60,41 @@ test('coronation: 30 prestige for +10 legitimacy, once per 10 years; marriage cl
   assert.match(canCoronation(s, me).reason, /10 years/);
   assert.match(marriageClaim(s, me, a.id).reason, /marriage/);
 });
+
+import { assignAgents, networksMonthly, netOf, canNetMission, spymasterOf } from '../src/intel/networks.js';
+import { sendMission, espionageTick } from '../src/intel/espionage.js';
+import { housesOf } from '../src/nobles/houses.js';
+import { addGrudge, grudge, privateWarsMonthly, startPrivateWar, forbidPrivateWar, setKingsPeace, arbitratePrivateWar } from '../src/nobles/privatewars.js';
+
+test('spy networks grow with assigned agents; missions need a minimum network and cost some of it', () => {
+  const s = smallGame(); const me = player(s); const [a] = ai(s);
+  me.spies = 3; assert.ok(assignAgents(s, me, a.id, 2).ok); assert.equal(me.spies, 1);
+  const rng = new Rng('n');
+  for (let i = 0; i < 3; i++) networksMonthly(s, rng);
+  assert.ok(netOf(me, a.id) > 0);
+  me.spyNet[a.id] = 10;
+  assert.match(canNetMission(s, me, a.id, 'fabricate_claim').reason, /network of 30/);
+  me.spyNet[a.id] = 50; me.spies = 3;
+  const r = sendMission(s, me, a.id, 'fabricate_claim', 2); assert.ok(r.ok);
+  assert.equal(me.spyNet[a.id], 35);
+  assert.ok(spymasterOf(s, me) == null || spymasterOf(s, me).kingdomId === me.id);
+});
+
+test('a successful forgery gives a fabricated claim (a casus belli)', () => {
+  const s = smallGame(); const me = player(s); const [a] = ai(s);
+  me.spies = 3; me.spyNet = { [a.id]: 80 };
+  const r = sendMission(s, me, a.id, 'fabricate_claim', 2); r.mission.chance = 1;
+  s.day = r.mission.done; espionageTick(s, { chance: (p) => p >= 1, next: () => 0.99, pick: (x) => x[0], int: (x) => x });
+  assert.ok((s.claims || []).some((c) => c.holder === me.id && c.target === a.id && c.fabricated));
+});
+
+test('private wars: grudges at 70 start one; the King\'s Peace prevents it; forbidding needs legitimacy 60', () => {
+  const s = smallGame(); const k = player(s); const hs = housesOf(s, k); assert.ok(hs.length >= 2);
+  const [A, B] = hs; addGrudge(s, A, B, 80); assert.equal(grudge(A, B), 80);
+  k.legitimacy = 70; setKingsPeace(s, k, true);
+  privateWarsMonthly(s, new Rng('p')); assert.equal((s.privateWars || []).length, 0, 'King\'s Peace holds');
+  setKingsPeace(s, k, false); addGrudge(s, A, B, 30);
+  const w = startPrivateWar(s, k, A, B);
+  k.legitimacy = 40; const f = forbidPrivateWar(s, k, w.id); assert.ok(f.ignored); assert.equal(k.legitimacy, 35);
+  k.prestige = 10; assert.ok(arbitratePrivateWar(s, k, w.id).ok); assert.equal(s.privateWars.length, 0);
+});

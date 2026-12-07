@@ -11,6 +11,7 @@ import { clamp, DAYS_PER_YEAR } from '../core/util.js';
 
 const VALUE = { gold: 1, wood: 0.7, stone: 0.9, iron: 1.4, food: 0.5 };
 const alive = (state) => state.kingdoms.filter((k) => k.alive);
+import { kingsPeaceLoyalty, usurperPlotMult } from './privatewars.js';
 export const housesOf = (state, k) => Object.values(state.houses || {}).filter((h) => h.kingdomId === k.id && !h.gone);
 export const houseOf = (state, id) => (id != null ? state.houses?.[id] : null);
 export const headOf = (state, h) => state.chars[h.headId];
@@ -105,7 +106,7 @@ export function houseLoyalty(state, h) {
     extra: [['Council seat', h.seat ? COUNCIL.loyalty : 0], ['Title', h.title ? 5 : 0], ['Marriage to the crown', h.marriage ? h.marriage.bonus : 0],
       ['Legitimacy of the crown', Math.round((k.legitimacy - 60) * 0.2)], ['Royal Court', Math.round((k.courtSpend || 0) * COURT.loyaltyPerPct)],
       ['Feud with the crown', h.feud ? -20 : 0], ['Imprisoned head', h.imprisoned ? -30 : 0], ['Crown rules land directly', -Math.min(15, direct * 3)],
-      ['Landless', baronies(state, h).length ? 0 : -10], ['Commonwealth', k.government === 'commonwealth' ? -5 : 0]],
+      ['Landless', baronies(state, h).length ? 0 : -10], ['Commonwealth', k.government === 'commonwealth' ? -5 : 0], ["King's Peace", kingsPeaceLoyalty(k)]],
   });
 }
 
@@ -266,7 +267,7 @@ export function answerDemand(state, k, h, accept) {
 }
 function conspiracyMonthly(state, k, h, rng) {
   if (h.imprisoned || h.loyalty >= H.conspiracyAt) { h.conspiracy = Math.max(0, (h.conspiracy || 0) - 2); return; }
-  h.conspiracy = (h.conspiracy || 0) + (H.conspiracyAt - h.loyalty) * H.conspiracyRate * (k.legitimacy < LEGIT.low ? 2 : 1) * (headOf(state, h)?.traits.includes('ambitious') ? 1.5 : 1);
+  h.conspiracy = (h.conspiracy || 0) + (H.conspiracyAt - h.loyalty) * H.conspiracyRate * (k.legitimacy < LEGIT.low ? 2 : 1) * (headOf(state, h)?.traits.includes('ambitious') ? 1.5 : 1) * usurperPlotMult(state, h, k);
   if (h.conspiracy >= 100) revolt(state, k, h, rng, 'conspiracy');
 }
 /** A conspiracy or pretender rises: the disloyal houses' baronies secede in a civil war led by the house head. */

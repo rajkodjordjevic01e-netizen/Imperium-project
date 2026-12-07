@@ -320,3 +320,6 @@ Rules:
 - Long sims (e.g. 50 years) RESUME once developer mode exists (start of 1.2, after 1.1 ships), so systems mature; analyse them with dev-mode snapshots. Still no short runs. 1.1 ships without new sims.
 - Rajko: dev mode is "specifically molded for you by you" -> priority is headless, machine-readable insight for Claude; the in-game inspector/god tools are a thin secondary view on the same data.
 - Planned pieces: query CLI (`node tools/dev.js --save X --query "kingdom 14 economy"` -> JSON with full causal breakdowns); causal trace (each tracked value records contributing modifiers and sources); AI decision log with scored alternatives and reasons; periodic compact per-kingdom time series + world aggregates during long sims; invariant/interaction asserts reported with context, never silent; diff of two snapshots or seeds; system interaction map (which systems read/write which state fields, from code annotations); outlier detector + markdown digest generator.
+
+### Simulation rule (Rajko 2026-12-07 00:50, replaces the 10x50-year plan)
+- ONE 50-year sim per update, starting with 1.2 once developer mode exists. Representative setup (e.g. Large map, balanced preset); dev-mode snapshots extract the most from it. Every report states it is a single seed. No short runs.

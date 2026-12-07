@@ -87,6 +87,7 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 |---|---|
 | Low-poly 3D | Uses three.js, bundled so it works offline. Built in this order: settlement scene, sieges, naval battles, field battles. Instancing and LOD, with 20-30 figures per block, flag standards, and the agreed unit silhouettes. The 2D views remain as a fallback. |
 | Optional 3D world map | After the 3D battles: a tilted 3D map behind a settings toggle. 2D stays the default. |
+| The Codex | In-game encyclopedia, generated from the data files so every number stays correct. Units (card art, stats, morale, costs, where recruited, counters), buildings (per-level effects, cost tables to level 10/11), research (per-level values, prerequisite chains), governments, terrain and climate, ships, plus each later system (faiths, cultures, casus belli, wonders, crises) and "How it works" pages (growth, morale, siege, wind, fog). Opens with F1, a top-bar book icon, or "Open in Codex" from the right-click menu and tooltips. Search and cross-links; fog-aware (rules only, no foreign realm data); parchment style. A reference, not a tutorial or advisor. |
 
 Map markers are built with the release that adds their system: holy sites in 1.2, baron banners in 1.3, the Vault in 1.4, the pirate skull and trade roads in 1.6, the rest in 1.7.
 

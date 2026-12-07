@@ -37,7 +37,7 @@ One theme per release, built one step at a time: ship 1.1, then build only 1.2 o
 | **1.5 Warfare** | Veterancy; equipment tiers (Smithy decision first); chance-based melee and bonus cap; scaled battlefields; fatigue and reinforcements; mercenaries; battle AI difficulty |
 | **1.6 Seas & Trade** | Pirate Haven; Galleon; real boarding; trade roads; resource deposits (spec to be recorded) |
 | **1.7 World & Endgame** | Plague and Infirmary; events overhaul; 7 wonders; the 3 crises with Crises Off/Normal/Brutal; world-map markers; distinct map modes with relief shading; victory screen and campaign history |
-| **2.0 3D** | The former "1.4 visual update": settlement, sieges, naval, field battles, then the optional 3D world map |
+| **2.0 3D** | The former "1.4 visual update": settlement, sieges, naval, field battles, then the optional 3D world map; plus the Codex |
 
 Standing rule for every release: new actions go in the right-click context menu.
 
@@ -301,3 +301,11 @@ Rules:
 - 1.3 Start fairness: score each kingdom's starting land quality (terrain, food, resources); reroll or adjust placement so nobody starts in pure desert or tundra.
 - 1.6 Resource deposits: special local deposits (rich iron, gold, salt, horses) that make specific provinces worth fighting over.
 - 1.7: guarantee a steppe region or map edge for the Nomad Horde to spawn from.
+
+## 2.0 The Codex (APPROVED by Rajko 2026-12-07: "we will do it in 2.0")
+- In-game encyclopedia generated from the data files (no separate text to keep in sync); updates itself each version.
+- Sections: Units (card art, stats, morale, costs, where recruited, counters); Buildings (per-level effects, cost tables up to 10/11); Research (per-level values, prerequisite chains); Governments, terrain and climate, ships; later faiths, cultures, casus belli, wonders, crises; "How it works" pages (growth, morale, siege, wind, fog).
+- Access: F1, top-bar book icon, "Open in Codex" in the right-click menu and in every tooltip (jumps to the entry).
+- Search and cross-links (e.g. Knights -> Stables, Horsemanship, Nobles).
+- Fog-aware: rules only, never foreign kingdoms' data. Parchment style like the unit cards.
+- Not a tutorial or advisor (Rajko rejected those); a reference opened on demand.

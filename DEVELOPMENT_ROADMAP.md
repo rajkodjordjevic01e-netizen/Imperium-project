@@ -105,6 +105,25 @@ The map's right-click context menu is the main way to act.
 - Economic, Faith and other data modes: heatmap on a pale parchment base with a legend.
 - Short cross-fade when switching. Hotkeys: the approved "1-6" clashes with the game-speed keys 1-4, so use Shift+1-6 (or F1-F6) unless Rajko prefers to move the speed keys.
 
+**Wonders** (approved 2026-12-07, 1.3). Exactly 7 per game, no more.
+
+| Wonder | Needs | Effect |
+|---|---|---|
+| Great Cathedral | Temple 10 | +piety, +faith spread, +2 stability |
+| Grand Library | University 11 | +15% research |
+| Colossus Harbor | Harbor 10 | +20% trade, +1 fleet cap |
+| Imperial Road | Roads 10 | +10% army speed everywhere, +admin |
+| Great Wall | Fortress 11 | +50% defence in border provinces |
+| Royal Mint | Market 11 | +10% tax, -corruption |
+| Hanging Gardens | Houses 11 | +5 happiness, +10% growth |
+
+- Each exists once per world; the first realm to finish it gets it, the others lose 50% of what they invested.
+- 5 stages over 5-10 years, about 30-60x the cost of a level-10 building in total; each stage paid when it starts.
+- Each needs a capital building level (or a tech). Visible on the map from stage 1; rivals can sabotage (1.3 espionage).
+- A conqueror takes the wonder; a siege or plague pauses construction.
+- AI: builder and merchant personalities pursue wonders; rivals sabotage or attack wonder provinces.
+- Open point: Fortress max level is 10 today, so "Fortress 11" needs either the pending building-level-cap decision or the requirement set to Fortress 10.
+
 **3D world map** (approved 2026-12-07, after 1.4): optional tilted 3D world map reusing the 1.4 three.js engine, behind a settings toggle; 2D stays the default.
 3. **Mercenary companies** (detailed design approved 2026-12-06).
    - Companies: 6-10 named companies per world (e.g. "The Grey Lances"), each with a captain with traits, a home region and a fixed troop mix; 1,000-4,000 men in normal 150/80 blocks. Types: infantry, crossbow or handgun, cavalry, and a rare siege company.

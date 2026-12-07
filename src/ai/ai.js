@@ -29,6 +29,7 @@ import { fortressStats, TRAIN_BUILDING, trainBuildingOf } from '../data/units.js
 import { warsOf, isAtWar, declareWar, canDeclareWar, computeWarScore, sideOf, makePeace, evaluatePeace, enemiesOf, leaveWar, peaceCost } from '../diplomacy/wars.js';
 import { propose, militaryPower, blocPower, averagePower, evaluateProposal, threatsOf, canPropose, marriageCandidates } from '../diplomacy/actions.js';
 import { coalitionWorthy, coalitionCanEnd } from '../diplomacy/standing.js';
+import { federationWar } from '../diplomacy/subjects.js';
 import { bestCasusBelli, casusBelli } from '../diplomacy/casusbelli.js';
 import { alliesOf, hasTreaty, findTreaty, overlordOf, vassalsOf, coalitionAgainst, federationOf, breakTreaty, treatiesOf } from '../diplomacy/treaties.js';
 import { dims, opinion, rel } from '../diplomacy/relations.js';
@@ -639,6 +640,7 @@ function warPreparation(state, k, ctx, dp, rng) {
   const goal = (W(k).diplomacy > 1.4 && T.provinces.length <= 4) || (cbs.some((c) => c.type === 'subjugation') && !cbs.some((c) => ['claim', 'reconquest'].includes(c.type)) && W(k).diplomacy > 1) ? 'subjugation' : 'conquest';
   if (W(k).honor >= 1.2 && bestCasusBelli(state, k.id, plan.target, goal).type === 'none') return; // 1.4: lost its reason
   if (goal === 'conquest' && aiMaybeHolyWar(state, k, plan.target)) return; // 1.2: zealous realms proclaim a holy war instead
+  { const f = federationOf(state, k.id); if (f && f.leader === k.id && goal === 'conquest') { const fr = federationWar(state, k, plan.target); if (fr.ok) { activity(state, k.id, `Led the ${f.name} to war against ${T.name}.`, 'The council voted for war.'); return; } } } // 1.4
   const r = declareWar(state, k.id, plan.target, goal);
   if (r.ok) activity(state, k.id, `Declared war on ${T.name}.`, `Our forces are ${plan.ratio.toFixed(1)}× theirs; border land is valuable; relations ${opinion(state, k.id, plan.target)}.`);
 }

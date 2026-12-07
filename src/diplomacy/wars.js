@@ -1,3 +1,4 @@
+import { vassalJoins, sackVault } from './subjects.js';
 import { addHonor } from './standing.js';
 import { bestCasusBelli, applyDeclarationCosts, termsMultiplier, applyPeaceStanding } from './casusbelli.js';
 import { HONOR } from '../data/diplo.js';
@@ -58,7 +59,7 @@ export function declareWar(state, a, b, goal = 'conquest', opts = {}) {
     for (const d of defendersOf(state, b)) if (d !== a) callToArms(state, w, d, 'def', b);
     for (const co of state.coalitions) if (co.target === a && co.members.includes(b)) for (const m of co.members) if (m !== b) callToArms(state, w, m, 'def', b);
     // vassals of both sides join automatically
-    for (const t of state.treaties) if (t.type === 'vassal') { if (t.a === a) joinWar(state, w, t.b, 'att'); else if (t.a === b) joinWar(state, w, t.b, 'def'); }
+    for (const t of state.treaties) if (t.type === 'vassal') { if (t.a === a && vassalJoins(state, t, true)) joinWar(state, w, t.b, 'att'); else if (t.a === b && vassalJoins(state, t, false)) joinWar(state, w, t.b, 'def'); } // 1.4 vassal types
     // attacker's allies may join
     for (const al of alliesOf(state, a)) if (al !== b) callToArms(state, w, al, 'att', a);
     // 1.4: against an unjust war the target's allies always join
@@ -254,6 +255,7 @@ export function transferProvince(state, p, newOwner, how = 'conquest') {
   }
   if (old !== null) state.kingdoms[old].modsDirty = true;
   if (newOwner !== null) state.kingdoms[newOwner].modsDirty = true;
+  if (old !== null && (how === 'conquest' || how === 'treaty')) sackVault(state, p, newOwner); // 1.4 Federation Vault
   if (old !== null && newOwner !== null && ['conquest', 'treaty', 'rebellion'].includes(how)) p.lostBy = { kid: old, day: state.day }; // 1.4 Reconquest casus belli
   p.owner = newOwner; p.controller = newOwner; p.occupiedSince = null; p.siege = null; p.queue = []; p.recruitQueue = [];
   p.baron = null; p.direct = false; p.purse = 0; p.focusSetByAi = false; p.annexedDay = how === 'annexation' ? state.day : null; // 1.3: the new owner grants it to a house or rules it

@@ -1,3 +1,4 @@
+import { tributeRate } from './subjects.js';
 import { addHonor } from './standing.js';
 import { addClaim } from './casusbelli.js';
 import { HONOR } from '../data/diplo.js';
@@ -118,7 +119,7 @@ export function treatyTick(state, monthly) {
     }
     if (monthly) {
       if (t.type === 'vassal') {
-        const rate = (t.data.rate ?? 0.15) * (1 + (A.mods.tribute || 0));
+        const rate = tributeRate(t) * (1 + (A.mods.tribute || 0)); // 1.4 vassal types
         const g = Math.max(0, (B.stats.prod?.gold || 0) * 30 * rate);
         if (B.res.gold >= g) { B.res.gold -= g; A.res.gold += g; t.data.paid = (t.data.paid || 0) + g; }
         else { t.data.missed = (t.data.missed || 0) + 1; }

@@ -1,3 +1,4 @@
+import { vassalsMonthly, federationsMonthly } from './subjects.js';
 // 1.4 Diplomacy & Intrigue: the monthly and yearly order of the new systems (one place, called by the engine).
 import { standingMonthly, greatPowersYearly } from './standing.js';
 import { claimsMonthly } from './casusbelli.js';
@@ -5,5 +6,7 @@ import { claimsMonthly } from './casusbelli.js';
 export function diplomacyMonthly(state, rng, yearly) {
   standingMonthly(state);
   claimsMonthly(state);
+  vassalsMonthly(state, rng);
+  federationsMonthly(state, rng);
   if (yearly || !state.greatPowers) greatPowersYearly(state);
 }

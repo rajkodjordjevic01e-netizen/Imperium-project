@@ -1,3 +1,4 @@
+import { canIntegrate, startIntegration } from '../diplomacy/subjects.js';
 // Peaceful expansion: annexing independent cities by purchase or diplomacy, colonising wild land, releasing and
 // annexing vassals. Administrative capacity (Centralization) limits how far an empire can stretch without penalty.
 import { BUILDINGS, convertOldLevel } from '../data/buildings.js';
@@ -93,27 +94,9 @@ export function colonyTick(state) {
     chronicle(state, 'colony', `${k.name} founded a colony at ${p.name}.`, [k.id], 2);
   }
 }
-/** Annex a vassal (requires long loyal vassalage, a shared border, and admin room) */
-export function canAnnexVassal(state, k, vid) {
-  const V = state.kingdoms[vid];
-  const t = state.treaties.find((x) => x.type === 'vassal' && x.a === k.id && x.b === vid);
-  if (!t) return { ok: false, reason: 'Not your vassal.' };
-  const years = (state.day - (t.data.since ?? t.start)) / DAYS_PER_YEAR;
-  if (years < 10) return { ok: false, reason: `Vassal must serve 10 years first (${years.toFixed(1)}).` };
-  if (opinion(state, vid, k.id) < 20) return { ok: false, reason: 'The vassal\'s opinion of you must be at least 20.' };
-  if (!V.provinces.some((pid) => bordersProvince(state, k, state.provinces[pid]))) return { ok: false, reason: 'You must share a border.' };
-  const cost = { gold: 300 * V.provinces.length };
-  if (k.res.gold < cost.gold) return { ok: false, reason: `Requires ${cost.gold} gold.`, cost };
-  return { ok: true, cost };
-}
-export function annexVassal(state, k, vid) {
-  const c = canAnnexVassal(state, k, vid); if (!c.ok) return c;
-  payRes(k.res, c.cost);
-  const V = state.kingdoms[vid];
-  chronicle(state, 'annexation', `${k.name} integrated its vassal ${V.name}.`, [k.id, vid], 3);
-  for (const pid of V.provinces.slice()) transferProvince(state, state.provinces[pid], k.id, 'integration');
-  return c;
-}
+/** 1.4: annexing a vassal is peaceful integration (10 years at liberty under 30, then 5 years). */
+export function canAnnexVassal(state, k, vid) { return canIntegrate(state, k, vid); }
+export function annexVassal(state, k, vid) { return startIntegration(state, k, vid); }
 export function releaseVassal(state, k, vid) {
   const t = state.treaties.find((x) => x.type === 'vassal' && x.a === k.id && x.b === vid);
   if (!t) return { ok: false, reason: 'Not your vassal.' };

@@ -1,4 +1,5 @@
-import { addHonor, honorAcceptance } from './standing.js';
+import { admissionPasses } from './subjects.js';
+import { addHonor, honorAcceptance, honorRefuses } from './standing.js';
 import { HONOR } from '../data/diplo.js';
 // Diplomatic actions available to every kingdom (player and AI alike). Each proposal is evaluated by the receiver
 // with an explainable score: a list of [reason, value] pairs whose sum decides acceptance.
@@ -74,6 +75,7 @@ export function evaluateProposal(state, from, to, type, data = {}) {
   const threatsTo = threatsOf(state, to);
   const sharedThreat = threatsTo.some((t) => threatsOf(state, from).includes(t));
   if (isAtWar(state, from, to) && type !== 'peace') return { accept: false, score: -999, reasons: [['You are at war', -999]] };
+  if (['alliance', 'federation', 'defensive_pact'].includes(type) && honorRefuses(F)) return { accept: false, score: -999, reasons: [['Your honour is under 30: nobody trusts your word', -999]] }; // 1.4
   switch (type) {
     case 'alliance':
     case 'defensive_pact': {
@@ -117,6 +119,7 @@ export function evaluateProposal(state, from, to, type, data = {}) {
     else add('Not allied', -30);
     if (sharedThreat) add('Common threat', 15);
     if (federationOf(state, to)) add('Already in a federation', -100);
+    { const f = federationOf(state, from); if (f && !admissionPasses(state, f, to)) add('The federation council votes against', -100); } // 1.4
     break;
     case 'coalition': {
       const target = data.target; const tgt = state.kingdoms[target];

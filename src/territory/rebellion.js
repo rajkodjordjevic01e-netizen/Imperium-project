@@ -143,23 +143,7 @@ export function rebellionMonthly(state, rng) {
       } else if (suppress < 1) { p.unrest = 70; p.happiness = Math.max(0, p.happiness - 3); chronicle(state, 'unrest', `The garrison of ${p.name} put down riots.`, [K.id], 1); }
     }
   }
-  // vassal liberty desire
-  for (const t of state.treaties.filter((x) => x.type === 'vassal')) {
-    const O = state.kingdoms[t.a], V = state.kingdoms[t.b];
-    if (!O?.alive || !V?.alive) continue;
-    const so = strength(armyUnits(state, O.id), O.mods) + 1, sv = strength(armyUnits(state, V.id), V.mods) + 1;
-    const ratio = sv / so;
-    const op = rel(state, V.id, O.id);
-    // 1.3: one loyalty formula for houses, barons and vassals; liberty desire = 100 - loyalty
-    const L = loyaltyFormula({ base: 75, attitude: op.trust * 0.3 - op.hostility * 0.4, powerShare: ratio / (1 + ratio), fairShare: 0.25,
-      cultureMatch: V.culture === O.culture, faithMatch: V.religion === O.religion,
-      extra: [['Tribute', -(t.data.rate || 0.15) * 100], ['Overlord prestige', O.prestige / 10], ['Overlord at war', warsOf(state, O.id).length ? -10 : 0]] });
-    V.liberty = 100 - L.value; V.libertyParts = L.parts;
-    if (!V.isPlayer && V.liberty > 70 && ratio > 0.55 && rng.chance(0.15)) {
-      chronicle(state, 'independence', `${V.name} rose up against its overlord ${O.name}.`, [V.id, O.id], 3);
-      declareWar(state, V.id, O.id, 'independence', { name: `${V.short} War of Independence` });
-    }
-  }
+  // 1.4: vassal liberty and risings moved to diplomacy/subjects.js (vassalsMonthly)
 }
 function armyUnits(state, kid) { const u = {}; for (const id in state.armies) { const a = state.armies[id]; if (a.owner === kid) for (const t in a.units) u[t] = (u[t] || 0) + a.units[t]; } return u; }
 export { armyUnits };

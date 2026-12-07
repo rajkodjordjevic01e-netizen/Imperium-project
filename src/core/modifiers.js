@@ -1,3 +1,4 @@
+import { subjectMods } from '../diplomacy/subjects.js';
 // Central modifier aggregation. Every kingdom-wide bonus/malus is summed here from techs, government, special
 // resources, ruler traits/skills, temporary event modifiers and explicit difficulty bonuses.
 // Multiplicative keys are stored as additive fractions (0.1 = +10%); flat keys (adminCap, stability, morale,
@@ -43,6 +44,7 @@ export function computeMods(state, k, trace = null) {
   if (state.wars?.some((w) => w.active && w.holy && (w.att.includes(k.id) || w.def.includes(k.id)))) { put('holy war', 'morale', FAITH.holyWarMorale); for (const key of ['infAtt', 'rangedAtt', 'cavAtt']) put('holy war', key, FAITH.holyWarAtt); }
   if ((k.excommunicated || 0) > state.day) put('excommunicated', 'stability', -3);
   if (k.holyOrder) { put('faith bonus (Holy Order)', 'holyOrder', k.holyOrder.att); put('holy sites (Holy Order)', 'holyOrderMorale', k.holyOrder.morale); }
+  subjectMods(state, k, put); // 1.4 March vassals, federation common market
   nobleMods(state, k, put); // 1.3 council specialties, legitimacy 80+ tax
   for (const mod of k.modifiers) add(mod.mods, 1, `modifier ${mod.id || mod.name || '?'}`);
   // 1.1 (approved): AI conquerors raise troops more cheaply

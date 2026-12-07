@@ -113,7 +113,7 @@ export function recruitmentTick(state, k) {
         else {
           const cap = armyCaps(state, k);
           let a = Object.values(state.armies).find((x) => x.owner === k.id && x.loc === p.id && !x.path.length && !x.task && !x.siegeOf && unitCount(x.units) < cap.size);
-          if (!a && armiesOf(state, k.id).length < cap.count) a = createArmy(state, k, p.id, {});
+          if (!a && fieldArmiesOf(state, k.id).length < cap.count) a = createArmy(state, k, p.id, {});
           const fit = a ? Math.min(q.count, cap.size - unitCount(a.units)) : 0;
           if (fit > 0) {
             a.units[q.type] = (a.units[q.type] || 0) + fit;
@@ -138,6 +138,8 @@ export function createArmy(state, k, loc, units, name) {
   state.armies[a.id] = a; return a;
 }
 const ordinal = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+/** 1.4: the Federation Army is outside its president's own army caps. */
+export function fieldArmiesOf(state, kid) { return Object.values(state.armies).filter((a) => a.owner === kid && !a.fed); }
 export function armiesOf(state, kid) { return Object.values(state.armies).filter((a) => a.owner === kid); }
 export function armiesAt(state, pid) { return Object.values(state.armies).filter((a) => a.loc === pid && a.embarked == null); }
 export function mergeArmies(state, into, from) {
@@ -159,7 +161,7 @@ export function splitArmy(state, a, units, name) {
   if (unitCount(units) <= 0) return { ok: false, reason: 'Select troops to split off.' };
   const k = state.kingdoms[a.owner];
   // check the field-army cap before moving any troops (1.1 integration fix: a refused split used to lose the men)
-  if (k && armiesOf(state, k.id).length >= armyCaps(state, k).count) return { ok: false, reason: `You can field at most ${armyCaps(state, k).count} armies (War Academy raises this).` };
+  if (k && fieldArmiesOf(state, k.id).length >= armyCaps(state, k).count) return { ok: false, reason: `You can field at most ${armyCaps(state, k).count} armies (War Academy raises this).` };
   for (const t in units) a.units[t] -= units[t];
   const b = createArmy(state, k, a.loc, units, name);
   b.morale = a.morale; b.supply = a.supply;
@@ -194,7 +196,7 @@ export function fromGarrison(state, k, p, units) {
   if (p.siege) return { ok: false, reason: 'The garrison cannot leave during a siege.' };
   const cap = armyCaps(state, k);
   let a = Object.values(state.armies).find((x) => x.owner === k.id && x.loc === p.id && !x.path.length);
-  if (!a && armiesOf(state, k.id).length >= cap.count) return { ok: false, reason: `You can field at most ${cap.count} armies (War Academy raises this).` };
+  if (!a && fieldArmiesOf(state, k.id).length >= cap.count) return { ok: false, reason: `You can field at most ${cap.count} armies (War Academy raises this).` };
   if (a && unitCount(a.units) + unitCount(units) > cap.size) return { ok: false, reason: `An army can hold at most ${cap.size} men (Palace raises this).` };
   if (!a) a = createArmy(state, k, p.id, {});
   for (const t in units) { p.garrison[t] -= units[t]; a.units[t] = (a.units[t] || 0) + units[t]; }

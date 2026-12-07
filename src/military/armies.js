@@ -5,7 +5,7 @@ import { UNITS, TRAIN_BUILDING, trainBuildingOf, ARSENAL, gunpowderSlots, fortre
 import { TERRAIN } from '../data/terrain.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { hasRes, payRes, scaleRes, clamp, addRes } from '../core/util.js';
-import { lvl, garrisonSize, isCapital } from '../economy/economy.js';
+import { lvl, effLvl, garrisonSize, isCapital } from '../economy/economy.js';
 import { resolveBattle, strength, unitCount, generalEffects } from './combat.js';
 import { isAtWar, warsOf, transferProvince, addCasualtyExhaustion, sideOf } from '../diplomacy/wars.js';
 import { alliesOf, overlordOf, findTreaty } from '../diplomacy/treaties.js';
@@ -64,9 +64,9 @@ export function arsenalUpkeepCut(state, k) {
   for (const pid of k.provinces) L = Math.max(L, lvl(state.provinces[pid], 'arsenal'));
   return Math.min(ARSENAL.upkeepCutMax, L * ARSENAL.upkeepCut);
 }
-export function trainingCapacity(p, bld) { const L = lvl(p, bld); return L ? Math.round(100 * L * (1 + L * 0.1)) : 0; }
+export function trainingCapacity(p, bld) { const L = effLvl(p, bld); return L ? Math.round(100 * L * (1 + L * 0.1)) : 0; }
 export function trainDays(state, k, p, type) {
-  const d = UNITS[type]; const L = lvl(p, trainBuildingOf(type));
+  const d = UNITS[type]; const L = effLvl(p, trainBuildingOf(type));
   return Math.max(1, Math.round(d.days * (1 - L * 0.02) * (1 - lvl(p, 'training_grounds') * 0.05) * Math.max(0.4, 1 + (k.mods.trainTime || 0))));
 }
 export function recruit(state, k, p, type, count, dest = 'army') {
@@ -110,7 +110,7 @@ export function recruitmentTick(state, k) {
 
 // ---------------- army management
 /** 1.1 army caps: men per field army (Palace) and number of field armies (War Academy). Garrisons are separate. */
-export const ARMY_CAPS = { baseSize: 5000, perPalace: 1000, baseCount: 2, academyPer: 3 };
+export const ARMY_CAPS = { baseSize: 5000, perPalace: 1000, baseCount: 2, academyPer: 2 }; // academy max 15 -> 10 (11 capital): one army per 2 levels
 export function armyCaps(state, k) {
   const cap = state.provinces[k.capital]; const pal = cap?.buildings?.palace || 0, aca = cap?.buildings?.academy || 0;
   return { size: ARMY_CAPS.baseSize + ARMY_CAPS.perPalace * pal, count: ARMY_CAPS.baseCount + Math.floor(aca / ARMY_CAPS.academyPer) };
@@ -411,7 +411,7 @@ function supplyTick(state, a) {
   const k = state.kingdoms[a.owner];
   const n = unitCount(a.units);
   // supply capacity of a province: its farms and population can feed some troops ("foraging")
-  const forage = (p.pop / 8 + lvl(p, 'farm') * 120) * (1 + (k?.mods.supply || 0)) * (1 - p.devastation);
+  const forage = (p.pop / 8 + effLvl(p, 'farm') * 120) * (1 + (k?.mods.supply || 0)) * (1 - p.devastation);
   if (friendly) a.supply = Math.min(1, a.supply + 0.05);
   else if (n > forage) a.supply = Math.max(0, a.supply - 0.01 * Math.min(3, n / Math.max(1, forage)));
   else a.supply = Math.min(1, a.supply + 0.01);
@@ -594,7 +594,7 @@ function startSiege(state, a, p) {
   const fl = lvl(p, 'fortress'); const k = p.controller !== null ? state.kingdoms[p.controller] : null;
   const fs = fortressStats(fl, k?.mods.fortHp ? k.mods.fortHp / 0.08 : 0, TERRAIN[p.terrain].fortress || 1);
   if (!p.wallHp || p.wallHp > fs.wallHp) p.wallHp = fs.wallHp;
-  p.siege = { by: a.owner, armies: [a.id], start: state.day, supplies: 30 + fl * 8 + (p.buildings.warehouse || 0) * 4, wallMax: fs.wallHp, towers: fs.towers };
+  p.siege = { by: a.owner, armies: [a.id], start: state.day, supplies: 30 + fl * 8 + effLvl(p, 'warehouse') * 4, wallMax: fs.wallHp, towers: fs.towers };
   const defName = p.owner === null ? `the free city of ${p.name}` : p.name;
   chronicle(state, 'siege', `${a.owner === BARBARIAN ? 'Barbarians' : state.kingdoms[a.owner].name} laid siege to ${defName}.`, [a.owner, p.owner].filter((x) => x != null && x >= 0), 2);
 }

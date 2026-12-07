@@ -3,6 +3,7 @@
 // They refill by 10% of the allotment each month when lost. Anything else in a garrison is paid as usual.
 // Siege workshops provide engines worth 150 men of population (e.g. a few rams), not 150 machines.
 import { UNITS, UNIT_IDS, trainBuildingOf } from '../data/units.js';
+import { levelScale } from '../data/buildings.js';
 
 export const FREE_PER_LEVEL = 150;
 const lv = (p, b) => p.buildings?.[b] || 0;
@@ -20,7 +21,7 @@ function bestFor(k, p, bld) {
 export function freeGarrisonOf(k, p) {
   const out = {};
   for (const bld of ['barracks', 'archery_range', 'stables', 'siege_workshop', 'arsenal']) {
-    const L = lv(p, bld); if (!L) continue;
+    const L = lv(p, bld) * levelScale(bld); if (!L) continue; // effect levels: 300 per Barracks level since the level cap
     const u = bld === 'arsenal' ? 'handgunner' : bestFor(k, p, bld); if (!u) continue;
     const n = bld === 'siege_workshop' ? Math.floor(FREE_PER_LEVEL * L / Math.max(1, UNITS[u].pop)) : FREE_PER_LEVEL * L;
     out[u] = (out[u] || 0) + n;

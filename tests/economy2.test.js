@@ -20,7 +20,7 @@ test('balance data is re-exported unchanged through economy.js', async () => {
 });
 test('noble ceiling follows the approved table (base, capital, Palace/Fortress/University per level)', () => {
   const p = { buildings: { palace: 2, fortress: 1, university: 3 } };
-  assert.equal(nobleCap(p, false), STRATA.nobleBase + 2 * 150 + 100 + 3 * 75);
+  assert.equal(nobleCap(p, false), STRATA.nobleBase + 2 * 150 + 100 + 3 * 75 * 1.5); // University counts 1.5x per level since the 1.1 level cap
   assert.equal(nobleCap(p, true), nobleCap(p, false) + STRATA.nobleCapitalBase);
 });
 test('nobles and peasants always sum to the population', () => {
@@ -111,11 +111,17 @@ test('construction: cost grows by the building growth factor; queue pays up fron
   const n = p.queue.length; const res = cancelBuilding(s, k, p, n - 1); assert.ok(res.ok);
   assert.equal(p.queue.length, n - 1);
 });
-test('construction: cannot build in an occupied province or beyond max level', () => {
+test('construction: cannot build in an occupied province or beyond max level (10, capital 11)', () => {
   const s = smallGame(); const k = player(s); recomputeKingdom(s, k); const p = capital(s, k);
   k.res = { gold: 1e6, food: 1e6, wood: 1e6, stone: 1e6, iron: 1e6 };
   p.buildings.market = BUILDINGS.market.max; p.queue = [];
+  assert.equal(BUILDINGS.market.max, 10);
+  assert.equal(canBuild(s, k, p, 'market').ok, true, 'the capital may build level 11');
+  p.buildings.market = BUILDINGS.market.max + 1;
   assert.equal(canBuild(s, k, p, 'market').ok, false);
+  const o = s.provinces.find((q) => q.owner === k.id && q.id !== k.capital);
+  if (o) { o.buildings.market = 10; o.queue = []; o.happiness = 70; o.unrest = 0; assert.match(canBuild(s, k, o, 'market').reason, /limit outside the capital/); }
+  p.buildings.market = BUILDINGS.market.max;
   p.buildings.market = 1; p.controller = (k.id + 1) % s.kingdoms.length;
   assert.equal(canBuild(s, k, p, 'market').ok, false);
 });

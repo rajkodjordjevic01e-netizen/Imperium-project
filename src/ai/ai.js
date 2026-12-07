@@ -248,7 +248,7 @@ function chooseBuilding(state, k, ctx, dp, rng) {
     const border = p.neighbors.some((n) => { const o = state.provinces[n.id].owner; return o !== null && o !== k.id; });
     for (const b in BUILDINGS) {
       const d = BUILDINGS[b]; const L = lvl(p, b) + p.queue.filter((q) => q.b === b).length;
-      if (L >= d.max) continue;
+      if (L >= d.max + (cap ? 1 : 0)) continue; // 1.1 level cap: 10, capital 11
       if (d.capitalOnly && !cap) continue; if (d.coastal && !p.coastal) continue;
       let need = 0, why = '';
       switch (b) {
@@ -260,7 +260,7 @@ function chooseBuilding(state, k, ctx, dp, rng) {
         case 'quarry': need = (freeLabor > 100 ? 1.3 : 0.3) * t.stone * scarce('stone'); why = 'Stone for walls and buildings.'; break;
         case 'iron_mine': need = (freeLabor > 100 ? 1.3 : 0.3) * t.iron * scarce('iron') * (0.7 + P.military * 0.4); why = 'Iron for weapons.'; break;
         case 'houses': need = p.pop > e.housing * 0.85 ? 2.2 : p.pop > e.housing * 0.7 ? 0.8 : 0.1; why = 'Overcrowding.'; break;
-        case 'warehouse': need = storageTight ? (k.res.gold > 5000 ? 0.6 : 2.0) / (L >= 4 ? 3 : 1) : 0.05; why = 'Storage nearly full.'; if (!cap && L >= 2) need *= 0.3; break;
+        case 'warehouse': need = storageTight ? (k.res.gold > 5000 ? 0.6 : 2.0) / (L >= 3 ? 3 : 1) : 0.05; why = 'Storage nearly full.'; if (!cap && L >= 2) need *= 0.3; break;
         case 'market': need = (cap ? 1 : 0.5) * P.trade * (freeLabor > 50 ? 1.1 : 0.7); why = 'Commerce and trade capacity.'; break;
         case 'guildhall': need = L < 3 && p.pop > 8000 ? 0.8 * P.economy : 0.1; why = 'Boosting all production.'; break;
         case 'town_hall': need = (overextension(state, k) > 0 ? 2 : 0.3) + (p.happiness < 50 ? 0.6 : 0);
@@ -269,10 +269,10 @@ function chooseBuilding(state, k, ctx, dp, rng) {
         case 'roads': need = 0.15 + (border && milBuild ? 0.3 : 0); why = 'Faster movement.'; break;
         case 'university': need = (cap ? 1.1 : 0.4) * P.research * (L < 3 ? 1.4 : 0.8); why = 'Faster research.'; break;
         case 'academy': need = 0.8 * P.milResearch * (L < 2 ? 1.5 : 0.7); why = 'Military research.'; break;
-        case 'barracks': need = cap || L > 0 ? (milBuild ? 1.4 : 0.35) * (L < 5 ? 1.3 : 0.6) : 0.05; why = 'Train and upgrade infantry.'; break;
-        case 'archery_range': need = cap ? (milBuild ? 1.0 : 0.3) * (L < 5 ? 1.2 : 0.5) : 0.02; why = 'Train archers.'; break;
-        case 'stables': need = cap ? (milBuild ? 0.9 : 0.2) * (P.aggression > 1 ? 1.3 : 0.8) * (L < 6 ? 1 : 0.4) : 0.02; why = 'Train cavalry.'; break;
-        case 'siege_workshop': need = cap ? (P.aggression > 1 || ctx.mode === 'war' ? 0.8 : 0.1) * (L < 6 ? 1 : 0.3) : 0.01; why = 'Siege engines for conquest.'; break;
+        case 'barracks': need = cap || L > 0 ? (milBuild ? 1.4 : 0.35) * (L < 3 ? 1.3 : 0.6) : 0.05; why = 'Train and upgrade infantry.'; break;
+        case 'archery_range': need = cap ? (milBuild ? 1.0 : 0.3) * (L < 3 ? 1.2 : 0.5) : 0.02; why = 'Train archers.'; break;
+        case 'stables': need = cap ? (milBuild ? 0.9 : 0.2) * (P.aggression > 1 ? 1.3 : 0.8) * (L < 3 ? 1 : 0.4) : 0.02; why = 'Train cavalry.'; break;
+        case 'siege_workshop': need = cap ? (P.aggression > 1 || ctx.mode === 'war' ? 0.8 : 0.1) * (L < 4 ? 1 : 0.3) : 0.01; why = 'Siege engines for conquest.'; break;
         case 'training_grounds': need = cap && milBuild ? 0.4 : 0.02; why = 'Better trained troops.'; break;
         case 'fortress': need = (cap ? 1.1 : border ? 0.9 : 0.2) * (fortNeed ? 2 : 0.6) * P.defense * (L < 3 ? 1.3 : L < 6 ? 0.8 : 0.4);
         why = border ? 'Fortifying the border.' : 'Securing the realm.';

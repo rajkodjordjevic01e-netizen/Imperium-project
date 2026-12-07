@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame } from '../src/sim/newgame.js';
+import { createGame, SAVE_VERSION } from '../src/sim/newgame.js';
 import { tick } from '../src/sim/engine.js';
 import { serialize, deserialize, validate } from '../src/persistence/save.js';
 
@@ -26,7 +26,7 @@ test('corrupted saves are rejected; old versions migrate', () => {
   const w = JSON.parse(t); const body = JSON.parse(w.body); body.version = 0; delete body.colonyMissions;
   w.body = JSON.stringify(body); const { hashString } = awaitHash();
   w.checksum = hashString(w.body);
-  const m = deserialize(JSON.stringify(w)); assert.equal(m.version, 3); assert.ok(Array.isArray(m.colonyMissions)); assert.ok(m.kingdoms.every((k) => k.flag));
+  const m = deserialize(JSON.stringify(w)); assert.equal(m.version, SAVE_VERSION); assert.ok(Array.isArray(m.colonyMissions)); assert.ok(m.kingdoms.every((k) => k.flag));
 });
 import { hashString } from '../src/core/rng.js';
 function awaitHash() { return { hashString }; }

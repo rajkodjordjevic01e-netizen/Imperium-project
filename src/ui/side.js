@@ -11,7 +11,7 @@ import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
 import { UNITS, UNIT_IDS, TRAIN_BUILDING, FORMATIONS, fortressStats } from '../data/units.js';
 import { TERRAIN } from '../data/terrain.js';
 import { RELIGIONS, SPECIAL_RESOURCES, TAX_LEVELS, PERSONALITIES, GOVERNMENTS } from '../data/politics.js';
-import { canBuild, queueBuilding, cancelBuilding, MAX_QUEUE, hurryCost, hurryConstruction } from '../economy/construction.js';
+import { canBuild, queueBuilding, maxLevel, cancelBuilding, MAX_QUEUE, hurryCost, hurryConstruction } from '../economy/construction.js';
 import { WORK, SECTORS, SECTOR_NAME, sectorMult, slotsOf, workforceOf, ensureWork, setShare, autoShares } from '../economy/workforce.js';
 import { lvl, isCapital, garrisonSize, happinessBreakdown, housingOf } from '../economy/economy.js';
 import { canRecruit, recruit, cancelRecruit, trainingCapacity, armiesAt, armySpeed, estimateDays, mergeArmies, splitArmy, disband, toGarrison, fromGarrison, assignGeneral, releaseGeneral, hostile, canAttackProvince, BARBARIAN } from '../military/armies.js';
@@ -180,7 +180,7 @@ function buildTab(app, p) {
       const c = canBuild(s, me, p, b);
       if (!c.ok && L === 0 && /capital|coastal/i.test(c.reason)) continue;
       box.append(h('div', { class: 'row', style: { padding: '3px 0', borderBottom: '1px solid #ffffff0d' } },
-        h('div', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}${d.jobs ? `<br>Jobs: ${d.jobs} per level` : ''}` }, h('div', null, d.name, ' ', h('span', { class: 'muted' }, `lv ${L}`)), h('div', { class: 'small' }, costList(c.cost, me.res), h('span', { class: 'muted' }, ` ${c.days}d`))),
+        h('div', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}${d.jobs ? `<br>Jobs: ${d.jobs} per level` : ''}<br>Highest level ${d.max}; ${d.max + 1} in the capital (level ${d.max + 1} also gives +2 prestige).` }, h('div', null, d.name, ' ', h('span', { class: 'muted' }, `lv ${L}/${maxLevel(s, p, b)}`)), h('div', { class: 'small' }, costList(c.cost, me.res), h('span', { class: 'muted' }, ` ${c.days}d`))),
         h('button', { class: 'btn small' + (c.ok ? ' primary' : ''), disabled: !c.ok, tip: c.ok ? `Build level ${c.level}` : c.reason, onclick: () => app.act(queueBuilding(s, me, p, b), `${d.name} level ${c.level} queued.`) }, L ? '▲' : 'Build')));
     }
     el.append(box);

@@ -5,6 +5,7 @@ import { hashString } from '../core/rng.js';
 import { generateFlag, flagKey } from '../data/flags.js';
 import { refillFreeGarrisons } from '../military/freegarrison.js';
 import { buildSeaGraph } from '../naval/fleets.js';
+import { BUILDINGS, convertOldLevel, levelScale } from '../data/buildings.js';
 
 export const MIGRATIONS = {
   // example: 0 -> 1 (pre-release saves without colonyMissions/coalitions)
@@ -13,6 +14,8 @@ export const MIGRATIONS = {
   1: (s) => { migrate1to2(s); s.version = 2; return s; },
   // 2 -> 3 (patch 1.1, later): landmass ids, fleets, fog of war and other late 1.1 fields
   2: (s) => { migrate2to3(s); s.version = 3; return s; },
+  // 3 -> 4 (patch 1.1): building level cap 10 (capital 11); old 15-25 level buildings converted to the new scale
+  3: (s) => { migrate3to4(s); s.version = 4; return s; },
 };
 /** Landmass ids from land adjacency (sea lanes excluded); 0 = the largest. Islands are landmasses of <= 3 provinces. */
 export function assignLandmasses(provinces) {
@@ -25,6 +28,25 @@ export function assignLandmasses(provinces) {
   const cells = groups.map((g) => g.reduce((a, id) => a + (provinces[id].cells || 1), 0));
   const order = groups.map((_, i) => i).sort((a, b) => cells[b] - cells[a] || a - b); const rank = new Array(groups.length); order.forEach((g, i) => { rank[g] = i; });
   for (const p of provinces) { p.landmass = rank[comp[p.id]]; p.island = groups[comp[p.id]].length <= 3; }
+}
+/**
+ * 1.1 level cap: convert every building level to the new scale (rounded up, so no province loses output) and
+ * rewrite queued orders. An order whose converted level is already reached is dropped and fully refunded.
+ */
+export function migrate3to4(s) {
+  const caps = new Set(s.kingdoms.filter((k) => k.capital != null).map((k) => k.capital));
+  for (const p of s.provinces) {
+    const isCap = caps.has(p.id);
+    for (const b in p.buildings || {}) if (BUILDINGS[b]) p.buildings[b] = convertOldLevel(b, p.buildings[b], isCap);
+    if (!p.queue?.length) continue;
+    const planned = { ...p.buildings }, keep = [];
+    for (const q of p.queue) {
+      const L = levelScale(q.b) === 1 ? q.level : convertOldLevel(q.b, q.level, isCap);
+      if (L > (planned[q.b] || 0)) { q.level = L; planned[q.b] = L; keep.push(q); continue; }
+      const K = s.kingdoms[p.owner]; if (K?.res) for (const r in q.cost || {}) K.res[r] = (K.res[r] || 0) + q.cost[r];
+    }
+    p.queue = keep;
+  }
 }
 export function migrate2to3(s) {
   if (s.provinces.some((p) => p.landmass == null)) assignLandmasses(s.provinces);

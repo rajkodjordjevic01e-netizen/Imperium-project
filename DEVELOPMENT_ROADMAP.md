@@ -31,7 +31,7 @@ One theme per release, built one step at a time: ship 1.1, then build only 1.2 o
 
 | Release | Contents (spec sections below) |
 |---|---|
-| **1.2 Faith & Culture** | Religion expansion, piety, holy sites; player-founded faith; Holy Order Knights; culture groups (5 groups by geography, assimilation, relations); culture map mode; holy-site markers |
+| **1.2 Faith & Culture** | Developer mode first (tooling); then Religion expansion, piety, holy sites; player-founded faith; Holy Order Knights; culture groups (5 groups by geography, assimilation, relations); culture map mode; holy-site markers |
 | **1.3 Nobles & Realm** | Noble houses; barons rule the provinces; active legitimacy; building identity reworks (Town Hall unrest, Training Grounds, Warehouse, Guildhall); start fairness at map generation (spec to be recorded) |
 | **1.4 Diplomacy & Intrigue** | Diplomacy depth (vassals, federations, coalitions); Federation Vault and Army; casus belli, threat and honour; espionage networks and spymaster; diplomatic map mode |
 | **1.5 Warfare** | Veterancy; equipment tiers (Smithy decision first); chance-based melee and bonus cap; scaled battlefields; fatigue and reinforcements; mercenaries; battle AI difficulty |
@@ -309,3 +309,9 @@ Rules:
 - Search and cross-links (e.g. Knights -> Stables, Horsemanship, Nobles).
 - Fog-aware: rules only, never foreign kingdoms' data. Parchment style like the unit cards.
 - Not a tutorial or advisor (Rajko rejected those); a reference opened on demand.
+
+## 1.2 Developer mode (APPROVED by Rajko 2026-12-07; first part of 1.2, after 1.1 ships)
+- Tooling only, never changes the game for players. Behind a hidden key or a launch flag.
+- In-game: inspector (click province/army/kingdom: raw state + full breakdown of every number, e.g. tax = base, buildings, government, happiness, corruption); AI "why" log (every AI decision with reasons); live per-kingdom graphs (treasury, population, prices, armies, happiness); god tools (add gold/troops, reveal map, set relations, spawn event/crisis, jump ahead N months).
+- Headless: compact JSON state snapshots (economy flows, who is winning and why, outlier detection such as "treasury grew 40x in 5 years"); automated interaction asserts (negative population, army over cap, faith without holy sites, ...).
+- NO short targeted runs: Rajko prefers long games so every system has time to mature. Simulations stay halted until he says otherwise.

@@ -1,6 +1,6 @@
 // Peaceful expansion: annexing independent cities by purchase or diplomacy, colonising wild land, releasing and
 // annexing vassals. Administrative capacity (Centralization) limits how far an empire can stretch without penalty.
-import { BUILDINGS } from '../data/buildings.js';
+import { BUILDINGS, convertOldLevel } from '../data/buildings.js';
 import { scaleRes, hasRes, payRes, clamp } from '../core/util.js';
 import { transferProvince, isAtWar } from '../diplomacy/wars.js';
 import { chronicle } from '../events/history.js';
@@ -88,7 +88,7 @@ export function colonyTick(state) {
     }
     transferProvince(state, p, k.id, 'colonization');
     p.colony = true; p.pop += m.settlers; p.happiness = 65; p.conqueredDay = state.day - 9999; p.coreOf = [k.id];
-    p.buildings = { farm: 2, lumber_mill: 1, houses: 2, fortress: 1, ...p.buildings };
+    p.buildings = { farm: 1, lumber_mill: 1, houses: 1, fortress: 1, ...p.buildings }; // 1.1 level cap: Farms/Houses 1 = old 2
     p.religion = k.religion;
     chronicle(state, 'colony', `${k.name} founded a colony at ${p.name}.`, [k.id], 2);
   }
@@ -134,8 +134,8 @@ export function independentsMonthly(state, rng) {
       if (rng.chance(1 / 72) && p.city.level < 10) {
         p.city.level++;
         p.buildings.fortress = Math.min(8, (p.buildings.fortress || 0) + (rng.chance(0.5) ? 1 : 0));
-        p.buildings.farm = (p.buildings.farm || 0) + 1;
-        p.buildings.houses = (p.buildings.houses || 0) + 1;
+        p.buildings.farm = Math.max(p.buildings.farm || 0, convertOldLevel('farm', 1 + p.city.level, false)); // grows with the city, capped at 10
+        p.buildings.houses = Math.max(p.buildings.houses || 0, convertOldLevel('houses', 1 + p.city.level, false));
       }
     } else if (p.type === 'wild') {
       p.pop = Math.min(p.pop * 1.002, 2500);

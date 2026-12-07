@@ -13,10 +13,10 @@ import { Rng } from '../src/core/rng.js';
 
 const clearArmies = (s, k) => { for (const a of armiesOf(s, k.id)) delete s.armies[a.id]; };
 
-test('army caps: 5,000 men +1,000 per Palace level; 2 armies +1 per 3 War Academy levels', () => {
+test('army caps: 5,000 men +1,000 per Palace level; 2 armies +1 per 2 War Academy levels', () => {
   const s = smallGame(); const k = player(s); const c = capital(s, k);
   c.buildings.palace = 4; c.buildings.academy = 7;
-  assert.deepEqual(armyCaps(s, k), { size: ARMY_CAPS.baseSize + 4 * ARMY_CAPS.perPalace, count: ARMY_CAPS.baseCount + 2 });
+  assert.deepEqual(armyCaps(s, k), { size: ARMY_CAPS.baseSize + 4 * ARMY_CAPS.perPalace, count: ARMY_CAPS.baseCount + 3 });
 });
 test('merging is refused above the army size cap', () => {
   const s = smallGame(); const k = player(s); const c = capital(s, k); c.buildings.palace = 0;
@@ -56,12 +56,12 @@ test('disbanding abroad returns nobody to the population', () => {
   const pop0 = foreign.pop; const a = createArmy(s, k, foreign.id, { spearman: 100 });
   disband(s, a); assert.equal(foreign.pop, pop0);
 });
-test('free garrison: 150 men per training-building level, paid only above that', () => {
+test('free garrison: 150 men per effect level (Barracks level = 2), paid only above that', () => {
   const s = smallGame(); const k = player(s); const p = capital(s, k);
   p.buildings.barracks = 2; p.buildings.archery_range = 0; p.buildings.stables = 0; p.buildings.siege_workshop = 0; p.buildings.arsenal = 0;
   const free = freeGarrisonOf(k, p); const [t] = Object.keys(free);
-  assert.equal(free[t], 2 * FREE_PER_LEVEL);
-  p.garrison = { [t]: 2 * FREE_PER_LEVEL + 50 };
+  assert.equal(free[t], 4 * FREE_PER_LEVEL);
+  p.garrison = { [t]: 4 * FREE_PER_LEVEL + 50 };
   assert.deepEqual(paidGarrison(k, p), { [t]: 50 });
   p.garrison = { [t]: 100 }; assert.deepEqual(paidGarrison(k, p), {});
 });

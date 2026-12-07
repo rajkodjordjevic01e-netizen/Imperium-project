@@ -2,7 +2,7 @@
 // it is flooded. Stock relaxes toward an equilibrium that follows world production. Fees and monthly transport
 // capacity prevent unlimited arbitrage. Wars put caravans at risk.
 import { TRADE_GOODS, clamp } from '../core/util.js';
-import { lvl } from './economy.js';
+import { lvl, effLvl } from './economy.js';
 
 export const MARKET = { basePrice: { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4 }, elasticity: 0.8, regen: 0.01, baseFee: 0.08, minPrice: 0.25, maxPrice: 4.0, transportBase: 3000, transportPerMarket: 1200,
   demand: { food: 0.015, wood: 0.004, stone: 0.003, iron: 0.004 } }; // daily share of merchant stock consumed per 20M world population (1.1)
@@ -20,11 +20,11 @@ export function priceFor(mk, g, stock = mk.goods[g].stock) {
   return clamp(MARKET.basePrice[g] * Math.pow(d.eq / Math.max(1, stock), MARKET.elasticity), MARKET.basePrice[g] * MARKET.minPrice, MARKET.basePrice[g] * MARKET.maxPrice);
 }
 export function fee(state, k) {
-  let best = 0; for (const pid of k.provinces) best = Math.max(best, lvl(state.provinces[pid], 'market'));
+  let best = 0; for (const pid of k.provinces) best = Math.max(best, effLvl(state.provinces[pid], 'market'));
   return clamp(MARKET.baseFee - best * 0.003 + (k.mods.marketFee || 0), 0.02, 0.2);
 }
 export function transportCap(state, k) {
-  let m = 0, w = 0; for (const pid of k.provinces) { const p = state.provinces[pid]; m += lvl(p, 'market'); w += p.workers?.market || 0; }
+  let m = 0, w = 0; for (const pid of k.provinces) { const p = state.provinces[pid]; m += effLvl(p, 'market'); w += p.workers?.market || 0; }
   return Math.round((MARKET.transportBase + m * MARKET.transportPerMarket + w / 100 * 10) * (1 + (k.mods.transport || 0)));
 }
 /** Quote: total gold for buying (qty>0) or selling (qty<0) qty units, walking the price curve. */

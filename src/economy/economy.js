@@ -3,7 +3,7 @@
 import { foodSeason } from '../world/seasons.js';
 import { fleetUpkeepDaily } from '../naval/fleets.js';
 import { TERRAIN, RIVER_MODS, COAST_MODS } from '../data/terrain.js';
-import { BUILDINGS } from '../data/buildings.js';
+import { BUILDINGS, levelScale } from '../data/buildings.js';
 import { UNITS } from '../data/units.js';
 import { TAX_LEVELS, GOVERNMENTS } from '../data/politics.js';
 import { paidGarrison } from '../military/freegarrison.js';
@@ -18,6 +18,8 @@ import { ECON, PROD, HAPPY, STAB, SHORTAGE } from '../data/balance.js';
 export { ECON, PROD, HAPPY, STAB, SHORTAGE } from '../data/balance.js';
 
 export function lvl(p, b) { return p.buildings[b] || 0; }
+/** Level times the building's per-level effect scale (1.1 level cap: old 20-level buildings count double). */
+export function effLvl(p, b) { return (p.buildings[b] || 0) * levelScale(b); }
 export function isCapital(state, p) { return p.owner !== null && state.kingdoms[p.owner]?.capital === p.id; }
 export function governorOf(state, p) { const c = p.governor != null ? state.chars[p.governor] : null; return c && c.alive ? c : null; }
 
@@ -234,7 +236,7 @@ export function happinessBreakdown(state, p, k) {
   add('Taxes: ' + TAX_LEVELS[e.taxLevel].name, TAX_LEVELS[e.taxLevel].happy);
   // 1.1: Temple and University bonuses shrink at higher levels (each level gives 85% of the one before)
   add('Temple', HAPPY.temple * dimin(lvl(p, 'temple')) * (1 + (m.templePower || 0)));
-  add('University', dimin(lvl(p, 'university')));
+  add('University', dimin(effLvl(p, 'university')));
   add('Fortress', lvl(p, 'fortress') * HAPPY.fortress);
   add('Town hall', lvl(p, 'town_hall') * HAPPY.townHall);
   add('Capital', isCapital(state, p) ? HAPPY.capital : 0);

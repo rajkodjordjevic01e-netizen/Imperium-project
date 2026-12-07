@@ -1,12 +1,14 @@
 // Construction queues (per province) and building prerequisites. Resources are paid when an order is queued;
 // cancelling refunds 100% of waiting orders and 60% of the order under construction.
 import { constructionBonus } from './workforce.js';
-import { BUILDINGS } from '../data/buildings.js';
+import { BUILDINGS, maxLevelOf, CAP_PRESTIGE } from '../data/buildings.js';
 import { hasRes, payRes, addRes, scaleRes } from '../core/util.js';
 import { lvl, isCapital, governorOf } from './economy.js';
 import { TRAITS } from '../data/characters.js';
 
 export const MAX_QUEUE = 4;
+/** Highest level of b in this province: 10, or 11 in the capital (1.1 level cap). */
+export function maxLevel(state, p, b) { return maxLevelOf(b, isCapital(state, p)); }
 export function plannedLevel(p, b) { return lvl(p, b) + p.queue.filter((q) => q.b === b).length; }
 export function buildCost(k, b, level) {
   const d = BUILDINGS[b]; return scaleRes(d.cost, Math.pow(d.growth, level - 1) * Math.max(0.5, 1 + (k.mods.buildCost || 0)));
@@ -25,7 +27,7 @@ export function canBuild(state, k, p, b) {
   const r = (reason) => ({ ok: false, reason, cost, days, level });
   if (p.owner !== k.id) return r('You do not own this province.');
   if (p.controller !== k.id) return r('The province is occupied by an enemy.');
-  if (level > d.max) return r(`Maximum level (${d.max}) reached.`);
+  if (level > maxLevel(state, p, b)) return r(level > d.max && !isCapital(state, p) ? `Level ${d.max} is the limit outside the capital.` : `Maximum level (${maxLevel(state, p, b)}) reached.`);
   if (d.capitalOnly && !isCapital(state, p)) return r('Can only be built in the capital.');
   if (d.coastal && !p.coastal) return r('Requires a coastal province.');
   if (p.queue.length >= MAX_QUEUE) return r(`Construction queue is full (${MAX_QUEUE}).`);
@@ -77,6 +79,7 @@ export function constructionTick(state, k) {
     if (q.left <= 0) {
       p.queue.shift();
       p.buildings[q.b] = q.level;
+      if (q.level > BUILDINGS[q.b].max) k.prestige = (k.prestige || 0) + CAP_PRESTIGE; // capital-only level 11
       if (q.b === 'fortress') p.wallHp = 0; // walls recalculated by military module (full HP on new level)
       done.push({ pid, b: q.b, level: q.level });
     }

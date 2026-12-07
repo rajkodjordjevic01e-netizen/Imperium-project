@@ -116,7 +116,7 @@ test('army caps: 5,000 men base (+Palace), 2 armies base (+War Academy); overflo
   p.buildings.palace = 0; p.buildings.academy = 0;
   assert.deepEqual(armyCaps(s, k), { size: 5000, count: 2 });
   p.buildings.palace = 3; p.buildings.academy = 6;
-  assert.deepEqual(armyCaps(s, k), { size: 8000, count: 4 });
+  assert.deepEqual(armyCaps(s, k), { size: 8000, count: 5 }); // +1 army per 2 War Academy levels (level cap)
   p.buildings.palace = 0; p.buildings.academy = 0;
   for (const a of armiesOf(s, k.id)) delete s.armies[a.id];
   const a = createArmy(s, k, p.id, { spearman: 4000 }), b = createArmy(s, k, p.id, { spearman: 2000 });
@@ -124,12 +124,12 @@ test('army caps: 5,000 men base (+Palace), 2 armies base (+War Academy); overflo
   assert.match(splitArmy(s, a, { spearman: 100 }).reason, /at most 2 armies/);
 });
 
-test('training buildings give a free 150-man garrison per level that costs no upkeep', async () => {
+test('training buildings give a free garrison (300 per Barracks/Archery level) that costs no upkeep', async () => {
   const { freeGarrisonOf, paidGarrison, refillFreeGarrisons } = await import('../src/military/freegarrison.js');
   const s = smallGame(); const k = player(s); const p = capital(s, k);
   p.buildings.barracks = 2; p.buildings.archery_range = 1; p.garrison = {};
   const free = freeGarrisonOf(k, p);
-  assert.equal(Object.values(free).reduce((a, b) => a + b, 0), 450);
+  assert.equal(Object.values(free).reduce((a, b) => a + b, 0), 900);
   refillFreeGarrisons(s, true);
   for (const t in free) assert.ok(p.garrison[t] >= free[t]);
   assert.deepEqual(paidGarrison(k, p), {}, 'building garrison is unpaid');

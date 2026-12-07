@@ -14,8 +14,11 @@ import { recomputeKingdom } from '../economy/economy.js';
 import { TERRAIN } from '../data/terrain.js';
 import { refillFreeGarrisons } from '../military/freegarrison.js';
 import { generateFlag, sanitizeFlag, flagKey } from '../data/flags.js';
+import { convertOldLevel } from '../data/buildings.js';
+/** Start tables are written in pre-cap levels; convert them to the 1.1 level-cap scale (never less output). */
+const startLevels = (o, isCap) => Object.fromEntries(Object.entries(o).map(([b, L]) => [b, convertOldLevel(b, L, isCap)]));
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4; // 4: 1.1 building level cap (levels converted on load)
 export const DEFAULT_SETTINGS = {
   continents: 0, fog: true, seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
   startingConditions: 'balanced', preset: 'balanced', speed: 1,
@@ -162,7 +165,7 @@ export function createGame(userSettings = {}) {
     p.type = 'independent';
     p.city = { level, growth: 0 };
     p.pop = Math.round((2000 + level * 1500 + rng.int(0, 1500)) * TERRAIN[p.terrain].housing);
-    p.buildings = { farm: 1 + level, lumber_mill: 1 + (level >> 1), quarry: 1 + (level >> 1), houses: 1 + level, fortress: Math.min(6, Math.ceil(level * 0.9)), market: level >= 3 ? 1 : 0 };
+    p.buildings = startLevels({ farm: 1 + level, lumber_mill: 1 + (level >> 1), quarry: 1 + (level >> 1), houses: 1 + level, fortress: Math.min(6, Math.ceil(level * 0.9)), market: level >= 3 ? 1 : 0 }, false);
     p.garrison = { militia: 60 * level, spearman: 50 * level, archer: 30 * level };
   }
   // ---- royal families, relations, initial techs
@@ -226,12 +229,12 @@ function claim(state, k, p, isCapital) {
   p.religion = k.religion; p.culture = k.culture;
   if (isCapital) {
     p.pop = Math.round(9000 * t.housing);
-    p.buildings = { farm: 5, lumber_mill: 3, quarry: 2, iron_mine: 1, houses: 4, warehouse: 2, market: 1, barracks: 2, archery_range: 1, fortress: 2, palace: 1, temple: 1, university: 1, town_hall: 1 };
+    p.buildings = startLevels({ farm: 5, lumber_mill: 3, quarry: 2, iron_mine: 1, houses: 4, warehouse: 2, market: 1, barracks: 2, archery_range: 1, fortress: 2, palace: 1, temple: 1, university: 1, town_hall: 1 }, true);
     p.garrison = { spearman: 350, archer: 250 };
     p.happiness = 75;
   } else {
     p.pop = Math.round(4500 * t.housing);
-    p.buildings = { farm: 3, lumber_mill: 2, quarry: 1, houses: 2, fortress: 1 };
+    p.buildings = startLevels({ farm: 3, lumber_mill: 2, quarry: 1, houses: 2, fortress: 1 }, false);
     p.garrison = { spearman: 140, archer: 100 };
     p.happiness = 65;
   }

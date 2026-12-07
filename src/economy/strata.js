@@ -3,6 +3,7 @@
 // Nobles pay twice the per-head tax, are few, breed slowly and are the only source of
 // Swordsmen, Pikemen and Knights. See DECISION_LOG D-032.
 import { UNITS } from '../data/units.js';
+import { levelScale } from '../data/buildings.js';
 
 export const STRATA = {
   startShare: 0.03,     // nobles as a share of population at the start / when migrating old saves (capped by nobleCap)
@@ -14,11 +15,11 @@ export const STRATA = {
   // growth bonuses per building level, PER MONTH (Rajko, 1.1)
   courtBuildings: ['palace', 'fortress', 'university', 'academy'], courtGrowth: 0.002,
   landBuildings: ['farm', 'houses'], landGrowth: 0.003,
-  // noble ceiling per province: base + per level (approved table); peasants are capped by housing (Houses +1,500/level)
+  // noble ceiling per province: base + per level (approved table); peasants are capped by housing (Houses +3,750/level since the 1.1 level cap)
   nobleBase: 150, nobleCapitalBase: 150, nobleCapPer: { palace: 150, fortress: 100, university: 75 },
 };
 export const isNobleUnit = (type) => UNITS[type]?.stratum === 'noble';
-const lv = (p, b) => p.buildings?.[b] || 0;
+const lv = (p, b) => (p.buildings?.[b] || 0) * levelScale(b); // effect levels (1.1 level cap)
 export function nobleCap(p, isCap = false) {
   let c = STRATA.nobleBase + (isCap ? STRATA.nobleCapitalBase : 0);
   for (const b in STRATA.nobleCapPer) c += lv(p, b) * STRATA.nobleCapPer[b];

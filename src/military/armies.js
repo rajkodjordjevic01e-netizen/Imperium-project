@@ -1,5 +1,6 @@
 // Armies: recruitment, composition management, pathfinding & movement, battles on contact, sieges, occupation,
 // pillage, garrisons, supply & attrition, and generals.
+import { ROLES } from '../data/balance.js';
 import { moveSeason, winterAttrition } from '../world/seasons.js';
 import { UNITS, TRAIN_BUILDING, trainBuildingOf, ARSENAL, gunpowderSlots, fortressStats } from '../data/units.js';
 import { TERRAIN } from '../data/terrain.js';
@@ -419,6 +420,12 @@ function arrive(state, a, rng) {
   // armies on an attack task stop to besiege when they reach a hostile fortress in the path
   return false;
 }
+/** 1.3 Warehouse: armies in or next to an own province with a Warehouse lose supply more slowly. */
+function warehouseSupply(state, owner, p) {
+  let L = p.owner === owner ? lvl(p, 'warehouse') : 0;
+  for (const n of p.neighbors) { const q = state.provinces[n.id]; if (q.owner === owner) L = Math.max(L, lvl(q, 'warehouse')); }
+  return 1 - Math.min(ROLES.warehouseSupplyMax, L * ROLES.warehouseSupply);
+}
 function supplyTick(state, a) {
   const p = state.provinces[a.loc];
   const friendly = p.owner === a.owner || (a.owner !== BARBARIAN && p.owner !== null && alliesOf(state, a.owner).includes(p.owner));
@@ -427,7 +434,7 @@ function supplyTick(state, a) {
   // supply capacity of a province: its farms and population can feed some troops ("foraging")
   const forage = (p.pop / 8 + effLvl(p, 'farm') * 120) * (1 + (k?.mods.supply || 0)) * (1 - p.devastation);
   if (friendly) a.supply = Math.min(1, a.supply + 0.05);
-  else if (n > forage) a.supply = Math.max(0, a.supply - 0.01 * Math.min(3, n / Math.max(1, forage)));
+  else if (n > forage) a.supply = Math.max(0, a.supply - 0.01 * Math.min(3, n / Math.max(1, forage)) * warehouseSupply(state, a.owner, p));
   else a.supply = Math.min(1, a.supply + 0.01);
   if (k && k.res.food <= 0) a.supply = Math.max(0, a.supply - 0.02);
   if (!friendly) a.supply = Math.max(0, a.supply - winterAttrition(state, p, k)); // 1.1 seasons: winter campaigning in hostile land
@@ -702,7 +709,7 @@ export function pillage(state, a, p, rng) {
   const killed = Math.round(p.pop * Math.min(0.15, 0.05 + n / Math.max(1, p.pop) * 0.2) * (lvl(p, 'fortress') ? 0.6 : 1));
   p.pop -= killed; p.devastation = Math.min(1, p.devastation + 0.3); p.happiness = Math.max(0, p.happiness - 15); p.lastPillage = state.day;
   let carry = 0; for (const t in a.units) carry += UNITS[t].carry * a.units[t];
-  const loot = {}; for (const r of ['gold', 'food', 'wood', 'iron']) { const take = Math.min(O.res[r] * 0.08, carry / 4); O.res[r] -= take; loot[r] = Math.round(take); }
+  const loot = {}; for (const r of ['gold', 'food', 'wood', 'iron']) { const take = Math.min(O.res[r] * 0.08, carry / 4) * (1 - Math.min(ROLES.warehouseLootMax, lvl(p, 'warehouse') * ROLES.warehouseLoot)); /* 1.3 Warehouse */ O.res[r] -= take; loot[r] = Math.round(take); }
   if (K) { addRes(K.res, loot); K.honor -= 4; remember(state, O.id, K.id, 'pillaged'); }
   // damage a random building
   const bs = Object.keys(p.buildings).filter((b) => p.buildings[b] > 0 && b !== 'fortress');

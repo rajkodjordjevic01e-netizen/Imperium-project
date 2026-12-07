@@ -35,6 +35,9 @@ export function createHouse(state, rng, k, head = null) {
   }
   return h;
 }
+/** Heraldic colour of a house: stable hash of its name (no RNG, so world generation is unchanged). */
+const HOUSE_COLORS = ['#7a2e2e', '#2e4f7a', '#3d6b35', '#7a6a2e', '#5a2e7a', '#2e7a72', '#8a4a1f', '#4a4a4a', '#9a3d6b', '#1f5a8a'];
+export function houseColor(h) { let x = 0; for (const ch of (h?.name || '') + (h?.id || '')) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return HOUSE_COLORS[x % HOUSE_COLORS.length]; }
 export const houseTarget = (k) => clamp(H.min + Math.floor(k.provinces.length / H.perProvinces), H.min, H.max);
 /** World generation / old saves: give every realm its houses (existing court nobles become house heads) and baronies. */
 export function initHouses(state, rng, k) {

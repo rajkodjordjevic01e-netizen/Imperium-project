@@ -21,7 +21,7 @@ export const ECON = {
 export const PROD = {
   happyFull: 50, happyRiot: 25,        // full output at 50+ happiness; riots (no tax) below 25
   rebellionHappy: 10, rebellionUnrest: 50,
-  guildhall: 0.04, fortress: 0.02, capital: 0.1, // general production bonus per level / capital
+  guildhall: 0, fortress: 0.02, capital: 0.1, // general production bonus per level / capital (1.3: Guildhall is a specialised guild, see ROLES)
   roadsTrade: 0.03, harborTrade: 0.06, // market trade bonus per level
   townHallTax: 0.05,                   // tax bonus per Town Hall level
 };
@@ -52,4 +52,19 @@ export const STAB = {
 export const TRADE = {
   base: 0.06,     // daily gold per agreement = sqrt(goldA x goldB) x base x distance factor
   diminish: 0.5,  // each realm's agreements are scaled by n^-diminish (1.1 balance: total grows with sqrt(n))
+};
+
+/** 1.3 building identity reworks (Nobles & Realm). */
+export const ROLES = {
+  // Guildhall: one guild per province, a strong boost to one product instead of +4% to everything
+  guilds: {
+    smiths: { name: 'Smiths', res: 'iron', per: 0.10 }, masons: { name: 'Masons', res: 'stone', per: 0.10 },
+    carpenters: { name: 'Carpenters', res: 'wood', per: 0.10 }, merchants: { name: 'Merchants', res: 'gold', per: 0.06 },
+    bakers: { name: 'Bakers', res: 'food', per: 0.06 },
+  },
+  // Warehouse: realm food spoilage -2% of the rate per level (max -50%), pillage loot -8% per level here (max -60%),
+  // armies in or next to an own province with a Warehouse lose supply more slowly (-10% per level, max -50%)
+  warehouseSpoil: 0.02, warehouseSpoilMax: 0.5, warehouseLoot: 0.08, warehouseLootMax: 0.6, warehouseSupply: 0.1, warehouseSupplyMax: 0.5,
+  // Town Hall: the local counter to unrest: +0.1 unrest decay a day and -5% unrest growth per level (max -50%)
+  townHallDecay: 0.1, townHallDamp: 0.05, townHallDampMax: 0.5,
 };

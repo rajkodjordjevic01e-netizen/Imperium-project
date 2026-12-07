@@ -6,6 +6,7 @@ import { CULTURE_GROUPS, groupOf } from '../data/cultures.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { peasants } from './strata.js';
 import { clamp } from '../core/util.js';
+import { FOCUS } from '../data/nobles.js';
 
 export const WORK = {
   share: 0.6,          // share of peasants able to work
@@ -77,6 +78,7 @@ export function ensureWork(p, k) {
 }
 /** Set one slider (player). Other sliders are scaled down if the total would exceed 100%. */
 export function setShare(p, sector, value) {
+  if (p.baron && !p.direct) return { ok: false, reason: 'A baron runs this province. Take it under direct rule to set the work sliders.' };
   ensureWork(p, null);
   p.workAuto = false;
   value = clamp(value, 0, 1);
@@ -104,6 +106,9 @@ export function autoWorkMonthly(state, k) {
   const pref = k.isPlayer ? {} : (AI_WORK[k.personality] || {});
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
+    // 1.3: provinces run by a baron staff their own jobs by the baron's focus; sliders only in the capital and direct rule
+    const baron = p.baron && !p.direct && pid !== k.capital;
+    if (baron) { p.work = autoShares(p, k, { ...pref, ...(FOCUS[p.focus] || FOCUS.economy).work }); p.workAuto = true; continue; }
     if (!p.work || p.workAuto || !k.isPlayer) { p.work = autoShares(p, k, pref); p.workAuto = k.isPlayer ? true : p.workAuto; }
   }
 }

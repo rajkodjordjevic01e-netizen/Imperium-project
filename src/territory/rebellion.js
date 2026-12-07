@@ -1,3 +1,4 @@
+import { loyaltyFormula } from '../nobles/houses.js';
 // Rebellions, separatism, civil wars and vassal independence. Rebels become real kingdoms (with rulers, armies and
 // provinces) so they use every normal system; they can win their war, be crushed, or survive as new realms.
 import { clamp } from '../core/util.js';
@@ -137,7 +138,11 @@ export function rebellionMonthly(state, rng) {
     const so = strength(armyUnits(state, O.id), O.mods) + 1, sv = strength(armyUnits(state, V.id), V.mods) + 1;
     const ratio = sv / so;
     const op = rel(state, V.id, O.id);
-    V.liberty = clamp(25 + ratio * 50 + op.hostility * 0.4 - op.trust * 0.3 + (t.data.rate || 0.15) * 100 - (O.prestige / 10) + (warsOf(state, O.id).length ? 10 : 0), 0, 100);
+    // 1.3: one loyalty formula for houses, barons and vassals; liberty desire = 100 - loyalty
+    const L = loyaltyFormula({ base: 75, attitude: op.trust * 0.3 - op.hostility * 0.4, powerShare: ratio / (1 + ratio), fairShare: 0.25,
+      cultureMatch: V.culture === O.culture, faithMatch: V.religion === O.religion,
+      extra: [['Tribute', -(t.data.rate || 0.15) * 100], ['Overlord prestige', O.prestige / 10], ['Overlord at war', warsOf(state, O.id).length ? -10 : 0]] });
+    V.liberty = 100 - L.value; V.libertyParts = L.parts;
     if (!V.isPlayer && V.liberty > 70 && ratio > 0.55 && rng.chance(0.15)) {
       chronicle(state, 'independence', `${V.name} rose up against its overlord ${O.name}.`, [V.id, O.id], 3);
       declareWar(state, V.id, O.id, 'independence', { name: `${V.short} War of Independence` });

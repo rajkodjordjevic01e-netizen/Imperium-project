@@ -8,7 +8,7 @@ import { icon, portrait } from '../icons.js';
 import { flagEl, kchip, bar, kv, section, costList, nice, pct } from '../common.js';
 import { fmtNum, fmtDate, DAYS_PER_YEAR } from '../../core/util.js';
 import { TAX_LEVELS, GOVERNMENTS, GOV_CHANGE, RELIGIONS, SPECIAL_RESOURCES } from '../../data/politics.js';
-import { stabilityBreakdown, overextension, lvl, isCapital } from '../../economy/economy.js';
+import { stabilityBreakdown, overextension, lvl, isCapital, spoilRate } from '../../economy/economy.js';
 import { victoryProgress, VICTORIES } from '../../sim/victory.js';
 import { changeGovernment, govRequirementsMet } from '../../ai/ai.js';
 import { age, findHeir } from '../../dynasty/characters.js';
@@ -95,7 +95,7 @@ export const economy = {
       ['Army & garrison upkeep', -st.armyUpkeep.food, 0, 0, -(st.armyUpkeep.iron || 0), -st.armyUpkeep.gold],
       ['Building maintenance (1% of build price a month)', 0, 0, 0, 0, -(st.maintenance || 0)],
       ['Corruption (1%/month above ' + fmtNum(st.treasuryCap || 0) + ')', 0, 0, 0, 0, -(st.treasuryLoss || 0)],
-      ['Food spoilage (2% of stores a month)', -(k.res.food * 0.02) / 30, 0, 0, 0, 0],
+      [`Food spoilage (${(spoilRate(s, k) * 100).toFixed(1)}% of stores a month)`, -(k.res.food * spoilRate(s, k)) / 30, 0, 0, 0, 0],
     ].map((r) => [r[0], ...r.slice(1).map((v) => v * 30)]); // 1.1: the economy is shown per month
     const tbl = h('table', { class: 'tbl' }, h('tr', null, h('th', null, 'Per month'), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('th', { class: 'right' }, icon(r), ' ', nice(r)))));
     for (const r of rows) tbl.append(h('tr', null, h('td', null, r[0]), r.slice(1).map((v) => h('td', { class: 'right ' + (v < 0 ? 'bad' : v > 0 ? 'good' : 'muted') }, v ? fmtNum(v) : '—'))));

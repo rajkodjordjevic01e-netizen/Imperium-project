@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { smallGame, player, capital } from './helpers.js';
-import { recomputeKingdom, economyTick, maintenanceOf, unitUpkeep, stabilityBreakdown, happinessBreakdown, housingOf, ECON } from '../src/economy/economy.js';
+import { recomputeKingdom, economyTick, maintenanceOf, unitUpkeep, stabilityBreakdown, happinessBreakdown, housingOf, ECON, spoilRate } from '../src/economy/economy.js';
 import { PROD, HAPPY, STAB, SHORTAGE } from '../src/data/balance.js';
 import { STRATA, nobleCap, nobles, peasants, recruitPool, strataTaxMult, isNobleUnit } from '../src/economy/strata.js';
 import { buildCost, canBuild, queueBuilding, cancelBuilding, hurryCost, hurryConstruction } from '../src/economy/construction.js';
@@ -75,13 +75,14 @@ test('corruption takes 1% a month of a hoard above 12 months of income', () => {
   economyTick(s, k, rng);
   assert.ok(k.res.gold < before + k.stats.prod.gold - 900, 'about 1,000 of the 100,000 excess was lost');
 });
-test('stored food spoils 2% each month', () => {
+test('stored food spoils 2% each month, less with Warehouses (1.3)', () => {
   const s = smallGame(); const k = player(s); const rng = new Rng(6);
   while (s.day % 30 !== 0) s.day++;
   k.res.food = 2000;
   economyTick(s, k, rng);
   assert.ok(k.lastSpoiled > 0 && near(k.lastSpoiled, Math.round(k.lastSpoiled)));
-  assert.ok(Math.abs(k.lastSpoiled - (k.res.food + k.lastSpoiled) * 0.02) <= 1);
+  assert.ok(Math.abs(k.lastSpoiled - (k.res.food + k.lastSpoiled) * spoilRate(s, k)) <= 1);
+  assert.ok(spoilRate(s, k) <= 0.02 && spoilRate(s, k) >= 0.01);
 });
 test('stability breakdown sums to the target the tick drifts toward', () => {
   const s = smallGame(); const k = player(s); recomputeKingdom(s, k);

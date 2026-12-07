@@ -51,7 +51,7 @@ export function cancelBuilding(state, k, p, index) {
   const q = p.queue[index]; if (!q || p.owner !== k.id) return { ok: false, reason: 'Nothing to cancel.' };
   // cancelling an earlier level of the same building also removes later levels of it (they depend on it)
   const removed = p.queue.filter((x, i) => i === index || (i > index && x.b === q.b));
-  for (const x of removed) addRes(k.res, x.cost, x === p.queue[0] && x.left < x.days ? 0.6 : 1);
+  for (const x of removed) { const f = x === p.queue[0] && x.left < x.days ? 0.6 : 1; addRes(k.res, x.cost, f); if (x.baron) p.purse = (p.purse || 0) + x.baron * f; } // 1.3: baron orders refund the baron's purse
   p.queue = p.queue.filter((x) => !removed.includes(x));
   return { ok: true, removed: removed.length };
 }

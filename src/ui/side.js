@@ -10,13 +10,16 @@ import { freeGarrisonOf } from '../military/freegarrison.js';
 import { nobles, peasants, recruitPool, isNobleUnit, courtLevels } from '../economy/strata.js';
 import { kchip, costList, bar, tabs, kv, unitsLine, withRng, nice } from './common.js';
 import { fmtNum, fmtDate } from '../core/util.js';
+import { houseOf, housesOf, headOf, crownShare, canTakeDirect, takeDirectRule, grantProvince, setFocus, directSlots, directUsed, levyFactor, houseColor } from '../nobles/houses.js';
+import { FOCUS } from '../data/nobles.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
 import { UNITS, UNIT_IDS, TRAIN_BUILDING, FORMATIONS, fortressStats } from '../data/units.js';
 import { TERRAIN } from '../data/terrain.js';
 import { RELIGIONS, SPECIAL_RESOURCES, TAX_LEVELS, PERSONALITIES, GOVERNMENTS } from '../data/politics.js';
 import { canBuild, queueBuilding, maxLevel, cancelBuilding, MAX_QUEUE, hurryCost, hurryConstruction } from '../economy/construction.js';
 import { WORK, SECTORS, SECTOR_NAME, sectorMult, slotsOf, workforceOf, ensureWork, setShare, autoShares } from '../economy/workforce.js';
-import { lvl, isCapital, garrisonSize, happinessBreakdown, housingOf } from '../economy/economy.js';
+import { lvl, isCapital, garrisonSize, happinessBreakdown, housingOf, guildOf } from '../economy/economy.js';
+import { ROLES } from '../data/balance.js';
 import { canRecruit, recruit, cancelRecruit, trainingCapacity, armiesAt, armySpeed, estimateDays, mergeArmies, splitArmy, disband, toGarrison, fromGarrison, assignGeneral, releaseGeneral, hostile, canAttackProvince, BARBARIAN } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
 import { canAnnex, annex, canColonize, colonize } from '../territory/expansion.js';
@@ -78,6 +81,14 @@ function workTab(app, p) {
   const s = app.state, k = app.me;
   ensureWork(p, k);
   const el = h('div');
+  el.append(baronCard(app, p));
+  if (lvl(p, 'guildhall')) {
+    const g = guildOf(p);
+    el.append(h('div', { class: 'row wrap card tight' }, h('span', { class: 'small', tip: 'A Guildhall houses one guild that boosts one product per Guildhall level.' }, `Guild: `),
+      h('button', { class: 'btn small' + (!p.guild ? ' active' : ''), tip: `Follow what the province makes most (now ${ROLES.guilds[g].name}).`, onclick: () => { p.guild = null; app.refreshSide(); } }, 'Auto'),
+      Object.entries(ROLES.guilds).map(([id, d]) => h('button', { class: 'btn small' + (p.guild === id ? ' active' : ''), tip: `+${Math.round(d.per * 100)}% ${d.res} per Guildhall level (now +${Math.round(d.per * lvl(p, 'guildhall') * 100)}%).`, onclick: () => { p.guild = id; app.refreshSide(); } }, d.name))));
+  }
+  if (p.baron && !p.direct && p.id !== k.capital) { el.append(h('div', { class: 'small muted' }, 'The baron staffs this province by their focus. Take it under direct rule to set the sliders yourself.')); return el; }
   const W = workforceOf(p), sl = slotsOf(p);
   const used = SECTORS.reduce((a, x) => a + (p.work[x] || 0), 0);
   el.append(h('div', { class: 'small' }, `Workforce: ${fmtNum(W)} (60% of ${fmtNum(peasants(p))} peasants; nobles never work). Idle: ${Math.round(Math.max(0, 1 - used) * 100)}% planned, ${fmtNum(Math.max(0, W - SECTORS.reduce((a, x) => a + (p.workers[x] || 0), 0)))} now. Idle hands pay half tax and are the pool for recruits. Workers move 15% of the way to new targets each day.`));
@@ -95,6 +106,29 @@ function workTab(app, p) {
       h('span', { style: { minWidth: '86px' } }, SECTOR_NAME[x]), r, h('span', { class: 'small', style: { minWidth: '36px' } }, Math.round((p.work[x] || 0) * 100) + '%'), val));
   }
   el.append(tbl);
+  return el;
+}
+// 1.3: who runs this province, its focus, and the direct-rule / grant actions
+export function baronCard(app, p) {
+  const s = app.state, k = s.kingdoms[p.owner];
+  if (!k) return h('span');
+  if (p.id === k.capital) return h('div', { class: 'card tight small' }, h('b', null, 'Crown land'), ' — the capital is always ruled directly.');
+  const hs = housesOf(s, k), hh = houseOf(s, p.baron);
+  const el = h('div', { class: 'card tight' });
+  if (p.direct || !hh) {
+    el.append(h('div', { class: 'small' }, h('b', null, 'Direct rule'), ` — full yield, you set the work sliders. Slots used ${directUsed(s, k)} / ${directSlots(s, k)}.`));
+    if (k === app.me && hs.length) el.append(h('div', { class: 'row wrap' }, h('span', { class: 'small muted' }, 'Grant to: '), hs.filter((x) => !x.gone).map((x) => h('button', { class: 'btn small', tip: `${x.name}: loyalty ${Math.round(x.loyalty)}. The house gains goodwill.`, onclick: () => { grantProvince(s, k, p, x.id); app.refreshSide(); app.map.dirty = true; } }, x.name))));
+    return el;
+  }
+  const head = headOf(s, hh), share = crownShare(s, p);
+  el.append(h('div', { class: 'small', tip: `The baron keeps 10% to build with (purse ${fmtNum(p.purse || 0)} gold) and skims more when disloyal. Noble levies: ${Math.round(levyFactor(s, p) * 100)}%.` },
+    h('span', { class: 'dot', style: { background: houseColor(hh), display: 'inline-block', width: '9px', height: '9px', borderRadius: '50%', marginRight: '4px' } }),
+    h('b', null, `Baron: ${head ? head.name + ' of ' : ''}${hh.name}`), ` — loyalty ${Math.round(hh.loyalty)}, crown receives ${Math.round(share * 100)}%.`));
+  if (k === app.me) {
+    el.append(h('div', { class: 'row wrap' }, h('span', { class: 'small muted' }, 'Focus: '), Object.entries(FOCUS).map(([f, d]) => h('button', { class: 'btn small' + (p.focus === f ? ' active' : ''), tip: `The baron builds: ${d.builds.map((b) => BUILDINGS[b]?.name || b).join(', ')}.`, onclick: () => { setFocus(s, k, p, f); p.focusSetByAi = false; app.refreshSide(); } }, d.name))));
+    const c = canTakeDirect(s, k, p);
+    el.append(h('button', { class: 'btn small', disabled: !c.ok, tip: c.ok ? `Take ${p.name} from ${hh.name}: full yield and sliders, but the house resents it.` : c.reason, onclick: () => { takeDirectRule(s, k, p); app.refreshSide(); app.map.dirty = true; } }, 'Take direct rule'));
+  }
   return el;
 }
 function armyRow(app, a) {

@@ -18,7 +18,7 @@ import { computeMods } from '../core/modifiers.js';
 import { restlessness } from './monthly.js';
 import { WORK, SECTORS, sectorMult, slotsOf, workforceOf, ensureWork, workforceTick } from './workforce.js';
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
-import { ECON, PROD, HAPPY, STAB, SHORTAGE } from '../data/balance.js';
+import { ECON, PROD, HAPPY, STAB, SHORTAGE, ROLES } from '../data/balance.js';
 
 export { ECON, PROD, HAPPY, STAB, SHORTAGE } from '../data/balance.js';
 
@@ -81,6 +81,8 @@ export function provinceEconomy(state, p, k) {
   prod.iron = (workers.iron_mine || 0) * W.iron_mine.iron * sectorMult(p, 'iron_mine') * (1 + (m.iron || 0)) * general;
   const tradeMult = (1 + (m.trade || 0) + lvl(p, 'roads') * PROD.roadsTrade + lvl(p, 'harbor') * PROD.harborTrade) * (p.coastal ? COAST_MODS.trade : 1);
   prod.gold += ((workers.market || 0) * W.market.gold * sectorMult(p, 'market') + (workers.harbor || 0) * W.harbor.gold) * tradeMult * general;
+  // 1.3 Guildhall: a specialised guild boosts one product
+  const guild = guildOf(p); if (guild) prod[ROLES.guilds[guild].res] *= 1 + lvl(p, 'guildhall') * ROLES.guilds[guild].per;
   const taxLevel = p.taxOverride ?? k.taxLevel;
   const tax = riot || occupied ? 0 : (employed + unemployed * WORK.idleTax) * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * PROD.townHallTax + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p) * (foreignCulture(state, p) ? 1 + CULTURE_RULES.foreignTax : 1) * (p.pop > 0 ? 1 - (p.clergy || 0) / p.pop : 1); // 1.2: clergy pay no tax
   prod.gold += tax;
@@ -178,7 +180,7 @@ export function economyTick(state, k, rng) {
   }
   const foodNet = s.prod.food - s.foodUse - s.armyUpkeep.food;
   k.res.food = Math.min(cap, k.res.food + foodNet);
-  if (state.day % 30 === 0 && k.res.food > 0) { s.foodSpoiled = k.res.food * ECON.foodSpoil; k.res.food -= s.foodSpoiled; k.lastSpoiled = Math.round(s.foodSpoiled); }
+  if (state.day % 30 === 0 && k.res.food > 0) { s.foodSpoiled = k.res.food * spoilRate(state, k); k.res.food -= s.foodSpoiled; k.lastSpoiled = Math.round(s.foodSpoiled); }
   k.foodPriority = k.res.food < (s.foodUse + s.armyUpkeep.food) * 30;
   k.lastNet = { food: foodNet, gold: s.prod.gold - s.armyUpkeep.gold - s.maintenance - s.treasuryLoss, wood: s.prod.wood, stone: s.prod.stone, iron: s.prod.iron };
   // food shortage: progressive consequences
@@ -235,13 +237,31 @@ export function populationTick(state, p, k, rng) {
   const diff = p.happyTarget - p.happiness;
   p.happiness = clamp(p.happiness + Math.sign(diff) * Math.min(Math.abs(diff), 0.5 + Math.abs(diff) * 0.02), 0, 120);
   // unrest accumulates when unhappy, decays otherwise
+  const th = lvl(p, 'town_hall'), damp = 1 - Math.min(ROLES.townHallDampMax, th * ROLES.townHallDamp); // 1.3 Town Hall counters unrest
+  const u0 = p.unrest;
   if (p.happiness < 30) p.unrest = Math.min(150, p.unrest + (30 - p.happiness) * 0.04 * (1 + (m.rebellion || 0) + (e.gov.rebellion || 0)));
-  else p.unrest = Math.max(0, p.unrest - 0.4);
+  else p.unrest = Math.max(0, p.unrest - 0.4 - th * ROLES.townHallDecay);
   // 1.1: provinces beyond administrative capacity slowly build unrest (non-core lands twice as fast)
   if (e.ox > 0) p.unrest = Math.min(150, p.unrest + overextension(state, k) * 0.015 * (p.coreOf.includes(k.id) ? 1 : 2));
   // a weak crown lets local grievances grow even in content provinces (non-core and foreign lands first)
   if (k.stability < 35) p.unrest = Math.min(150, p.unrest + (35 - k.stability) * 0.012 * (p.coreOf.includes(k.id) ? 1 : 2) * (p.culture !== k.culture ? 1.5 : 1));
+  if (p.unrest > u0) p.unrest = u0 + (p.unrest - u0) * damp;
   if (p.devastation > 0) p.devastation = Math.max(0, p.devastation - 0.002);
+}
+/** 1.3: the guild of a province's Guildhall: chosen by the ruler, else the product it makes most of (by value). */
+const GUILD_VALUE = { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4, gold: 1 };
+export function guildOf(p) {
+  if (!lvl(p, 'guildhall')) return null;
+  if (p.guild && ROLES.guilds[p.guild]) return p.guild;
+  const w = p.workers || {}, out = { food: (w.farm || 0) * 0.042 + (w.harbor || 0) * 0.035, wood: (w.lumber_mill || 0) * 0.025, stone: (w.quarry || 0) * 0.02, iron: (w.iron_mine || 0) * 0.015, gold: (w.market || 0) * 0.035 };
+  let best = 'merchants', bv = -1;
+  for (const g in ROLES.guilds) { const v = out[ROLES.guilds[g].res] * GUILD_VALUE[ROLES.guilds[g].res] * ROLES.guilds[g].per; if (v > bv) { bv = v; best = g; } }
+  return best;
+}
+/** 1.3 Warehouse: monthly food spoilage rate of a realm. */
+export function spoilRate(state, k) {
+  let w = 0; for (const pid of k.provinces) w += lvl(state.provinces[pid], 'warehouse');
+  return ECON.foodSpoil * (1 - Math.min(ROLES.warehouseSpoilMax, w * ROLES.warehouseSpoil));
 }
 
 export function happinessBreakdown(state, p, k) {

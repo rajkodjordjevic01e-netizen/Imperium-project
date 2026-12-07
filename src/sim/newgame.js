@@ -138,6 +138,18 @@ export function createGame(userSettings = {}) {
       if (best) claim(state, k, best, false);
     }
   }
+  // 1.3 start fairness: capitals are never desert or tundra (good land only, since 1.0); a realm whose starting land
+  // scores under 80% of the median gets the best free neighbouring province, or +2 Farm levels if none is free (no RNG used)
+  { const sc = (k) => k.provinces.reduce((a, pid) => a + provinceValue(P[pid]), 0);
+    const sorted = state.kingdoms.map(sc).sort((a, b) => a - b), median = sorted[Math.floor(sorted.length / 2)] || 0;
+    for (const k of state.kingdoms) {
+      if (sc(k) >= median * FAIR_START) continue;
+      let best = null, bs = -Infinity;
+      for (const pid of k.provinces) for (const n of P[pid].neighbors) { const q = P[n.id]; if (q.owner === null && !n.sea && q.type !== 'barbarian' && provinceValue(q) > bs) { bs = provinceValue(q); best = q; } }
+      if (best) claim(state, k, best, false); else { const c = P[k.capital]; c.buildings.farm = (c.buildings.farm || 0) + 2; }
+      k.fairStart = true;
+    }
+  }
   // balance: compensate weaker starts with resources (transparent, documented)
   const scores = state.kingdoms.map((k) => k.provinces.reduce((s, pid) => s + provinceValue(P[pid]), 0));
   const maxS = Math.max(...scores);
@@ -225,6 +237,7 @@ function campUnits(camp, rng, mult) {
 }
 export { campUnits };
 
+export const FAIR_START = 0.8;
 export function provinceValue(p) {
   const t = TERRAIN[p.terrain];
   return (t.food * 1.5 + t.wood + t.stone + t.iron + t.housing * 1.5) * Math.sqrt(p.cells / 40) + (p.river ? 0.6 : 0) + (p.coastal ? 0.3 : 0) + (p.special ? 0.8 : 0);

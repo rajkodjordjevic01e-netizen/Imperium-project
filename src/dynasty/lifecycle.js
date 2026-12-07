@@ -78,7 +78,7 @@ export function lifecycleMonthly(state, rng) {
     if (nobles < cap && rng.chance(0.08)) createNoble(state, rng, K);
     // ambitious disloyal nobles plot
     for (const c of courtOf(state, K)) {
-      if (c.id === K.rulerId || !isAdult(state, c) || c.loyalty > 20) continue;
+      if (c.id === K.rulerId || !isAdult(state, c) || c.loyalty > 20 || c.house) continue; // 1.3: house members plot through their house's conspiracy instead
       if (rng.chance(0.02 * (1 + (50 - K.stability) / 50))) {
         state.events.queued = state.events.queued || [];
         state.events.queued.push({ kid: K.id, type: 'conspiracy', char: c.id });

@@ -269,7 +269,7 @@ function chooseBuilding(state, k, ctx, dp, rng) {
         case 'houses': need = p.pop > e.housing * 0.85 ? 2.2 : p.pop > e.housing * 0.7 ? 0.8 : 0.1; why = 'Overcrowding.'; break;
         case 'warehouse': need = storageTight ? (k.res.gold > 5000 ? 0.6 : 2.0) / (L >= 3 ? 3 : 1) : 0.05; why = 'Storage nearly full.'; if (!cap && L >= 2) need *= 0.3; break;
         case 'market': need = (cap ? 1 : 0.5) * P.trade * (freeLabor > 50 ? 1.1 : 0.7); why = 'Commerce and trade capacity.'; break;
-        case 'guildhall': need = L < 3 && p.pop > 8000 ? 0.8 * P.economy : 0.1; why = 'Boosting all production.'; break;
+        case 'guildhall': need = L < 3 && p.pop > 8000 ? 0.8 * P.economy : 0.1; why = 'A guild for the main product.'; break;
         case 'town_hall': need = (overextension(state, k) > 0 ? 2 : 0.3) + (p.happiness < 50 ? 0.6 : 0);
         why = overextension(state, k) > 0 ? 'Overextended administration.' : 'Better governance.';
         break;

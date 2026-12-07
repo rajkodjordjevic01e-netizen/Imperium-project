@@ -153,3 +153,25 @@ test('Negotiation tech makes the winner\'s peace demands cheaper', () => {
   me.mods.peaceTerms = 0.15; const c1 = peaceCost(s, w, terms);
   assert.ok(Math.abs(c1 - c0 * 0.85) < 1e-6);
 });
+
+import { joinWar } from '../src/diplomacy/wars.js';
+import { hasTreaty } from '../src/diplomacy/treaties.js';
+
+test('honouring a call to arms lets a clashing treaty lapse without dishonour (1.4 sim fix)', () => {
+  const s = smallGame(); const [a, b, c] = ai(s);
+  addTreaty(s, 'nap', c.id, b.id, { years: 10 });
+  const w = { id: 99, att: [a.id], def: [b.id], attLeader: a.id, defLeader: b.id, active: true };
+  s.wars.push(w); const h0 = c.honor ?? 50;
+  joinWar(s, w, c.id, 'att');
+  assert.equal(hasTreaty(s, 'nap', c.id, b.id), false);
+  assert.equal(c.honor ?? 50, h0);
+});
+
+test('a network mission whose target changed finds nothing to do instead of failing', () => {
+  const s = smallGame(); const me = player(s); const [a] = ai(s);
+  for (const h of Object.values(s.houses || {})) if (h.kingdomId === a.id) h.gone = true;
+  const txt = (await_import_free_apply())(s, me, a);
+  assert.match(txt, /nothing to do/);
+  function await_import_free_apply() { return (st, k, T) => applyNet(st, k, T, { type: 'bribe_baron' }, new Rng('x')); }
+});
+import { applyNetMission as applyNet } from '../src/intel/networks.js';

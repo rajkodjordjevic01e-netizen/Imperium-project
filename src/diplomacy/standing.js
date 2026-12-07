@@ -10,6 +10,7 @@ import { chronicle } from '../events/history.js';
 export function addHonor(state, k, delta, why) {
   if (!k || k.id < 0) return;
   k.honor = clamp((k.honor ?? HONOR.start) + delta, HONOR.min, HONOR.max);
+  if (state.stats) { const t = (state.stats.honorWhy = state.stats.honorWhy || {}); const w = why || (delta > 0 ? 'regain/other gain' : 'pillage/other'); t[w] = Math.round(((t[w] || 0) + delta) * 10) / 10; } // dev: honour sources
   if (delta <= -5 && why) (k.honorLog = k.honorLog || []).push({ day: state.day, v: delta, why });
   if (k.honorLog?.length > 12) k.honorLog.shift();
 }

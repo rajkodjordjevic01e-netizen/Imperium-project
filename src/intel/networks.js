@@ -108,6 +108,8 @@ export const netChanceBonus = (state, k, t, type) => spymasterBonus(state, k) + 
 
 /** Effects of a successful network mission. Returns the report text. */
 export function applyNetMission(state, k, T, m, rng) {
+  // conditions may have changed while the agents worked (houses gone, vault emptied, roads destroyed)
+  const none = (why) => `Our agents in ${T.name} found nothing to do: ${why}.`;
   const border = T.provinces.filter((pid) => pid !== T.capital && state.provinces[pid].neighbors.some((n) => state.provinces[n.id].owner === k.id));
   switch (m.type) {
     case 'fabricate_claim': {
@@ -116,20 +118,22 @@ export function applyNetMission(state, k, T, m, rng) {
       return `Our forgers produced a claim on ${state.provinces[pid].name} (${T.name}).`;
     }
     case 'bribe_baron': {
+      if (!housesOf(state, T).length) return none('no noble houses');
       const h = rng.pick(housesOf(state, T)); addGrievance(state, h, 15, 'bribed by foreign agents');
       return `${h.name} of ${T.name} took our gold and turns against its king.`;
     }
     case 'stir_feud': {
-      const hs = housesOf(state, T); const a = rng.pick(hs); const b = rng.pick(hs.filter((x) => x !== a));
+      const hs = housesOf(state, T); if (hs.length < 2) return none('too few noble houses'); const a = rng.pick(hs); const b = rng.pick(hs.filter((x) => x !== a));
       addGrudge(state, a, b, 20);
       return `Our agents turned ${a.name} and ${b.name} of ${T.name} against each other.`;
     }
     case 'steal_vault': {
-      const f = federationOf(state, T.id); const g = Math.round((f.vault.gold || 0) * 0.05);
+      const f = federationOf(state, T.id); if (!f?.vault?.gold) return none('no vault to rob'); const g = Math.round((f.vault.gold || 0) * 0.05);
       f.vault.gold -= g; k.res.gold += g;
       return `Our thieves took ${g} gold from the vault of the ${f.name}.`;
     }
     case 'sabotage_roads': {
+      if (!T.provinces.some((pid) => (state.provinces[pid].buildings.roads || 0) > 0)) return none('no roads left');
       const p = state.provinces[T.provinces.filter((pid) => (state.provinces[pid].buildings.roads || 0) > 0).sort((a, b) => (state.provinces[b].buildings.roads || 0) - (state.provinces[a].buildings.roads || 0))[0]];
       p.buildings.roads--; T.modsDirty = true;
       return `Saboteurs wrecked the roads of ${p.name} (${T.name}).`;

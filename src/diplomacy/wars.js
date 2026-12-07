@@ -100,13 +100,17 @@ export function callToArms(state, w, kid, side, caller) {
   }
 }
 const enemiesOfCount = (state, kid) => warsOf(state, kid).length;
-export function joinWar(state, w, kid, side) {
+export function joinWar(state, w, kid, side, opts = { obligated: true }) {
   if (w.att.includes(kid) || w.def.includes(kid)) return;
   const other = side === 'att' ? w.def : w.att;
-  // can't fight one's own ally on the other side: leaves that alliance
+  // can't fight one's own ally on the other side: leaves that alliance. 1.4 (sim fix): when the realm joins because
+  // it is bound to (call to arms, overlord, guarantee), the clashing treaty lapses without dishonour; only a
+  // voluntary join breaks it with the full honour cost.
   for (const o of other) {
     const t = findTreaty(state, 'alliance', kid, o) || findTreaty(state, 'nap', kid, o) || findTreaty(state, 'truce', kid, o);
-    if (t) breakTreaty(state, t, kid, 'by joining a war against them');
+    if (!t) continue;
+    if (opts.obligated) { removeTreaty(state, t); remember(state, o, kid, 'broke_treaty', 0.3); chronicle(state, 'treaty', `${state.kingdoms[kid].name} let its ${TREATY_TYPES[t.type].name.toLowerCase()} with ${state.kingdoms[o].name} lapse to honour an obligation.`, [kid, o], 1); }
+    else breakTreaty(state, t, kid, 'by joining a war against them');
   }
   w[side].push(kid);
   state.kingdoms[kid].wars++;

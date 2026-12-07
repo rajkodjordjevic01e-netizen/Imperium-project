@@ -1,7 +1,8 @@
 // Save/load: versioned JSON snapshots with integrity checksums and migrations. The browser layer (ui/storage.js)
 // stores them in IndexedDB (gzip-compressed when CompressionStream exists) with slot rotation and atomic writes.
 import { SAVE_VERSION } from '../sim/newgame.js';
-import { hashString } from '../core/rng.js';
+import { hashString, Rng } from '../core/rng.js';
+import { placeHolySites, clergyOf } from '../faith/faith.js';
 import { generateFlag, flagKey } from '../data/flags.js';
 import { refillFreeGarrisons } from '../military/freegarrison.js';
 import { buildSeaGraph } from '../naval/fleets.js';
@@ -19,6 +20,8 @@ export const MIGRATIONS = {
   3: (s) => { migrate3to4(s); s.version = 4; return s; },
   // 4 -> 5 (1.2): named cultures in five culture groups, accepted cultures, assimilation progress
   4: (s) => { migrate4to5(s); s.version = 5; return s; },
+  // 5 -> 6 (1.2): faith (piety, clergy, conversion, holy sites, leagues, player-founded faiths)
+  5: (s) => { migrate5to6(s); s.version = 6; return s; },
 };
 /** Landmass ids from land adjacency (sea lanes excluded); 0 = the largest. Islands are landmasses of <= 3 provinces. */
 export function assignLandmasses(provinces) {
@@ -36,6 +39,12 @@ export function assignLandmasses(provinces) {
  * 1.1 level cap: convert every building level to the new scale (rounded up, so no province loses output) and
  * rewrite queued orders. An order whose converted level is already reached is dropped and fully refunded.
  */
+export function migrate5to6(s) {
+  for (const p of s.provinces) { p.conv = p.conv || 0; p.convTo = p.convTo || null; p.clergy = clergyOf(p); }
+  for (const k of s.kingdoms) { k.piety = k.piety || 0; k.tolerant = !!k.tolerant; k.excommunicated = k.excommunicated || 0; k.modsDirty = true; }
+  s.leagues = s.leagues || {}; s.customFaiths = s.customFaiths || {};
+  if (!s.holySites) placeHolySites(s, new Rng('holy:' + s.seed));
+}
 export function migrate4to5(s) {
   for (const p of s.provinces) { if (p.culture) p.culture = migrateCulture(p.culture); p.assim = p.assim || 0; }
   for (const k of s.kingdoms) { k.culture = migrateCulture(k.culture); k.acceptedCultures = k.acceptedCultures || []; if (k.government === 'tribal_confederation') k.tribal = true; k.modsDirty = true; }

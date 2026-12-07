@@ -69,7 +69,7 @@ export function createBattle(a, d, opts = {}) {
     b.sides.push(side);
     for (const blk of makeBlocks(s.units, i, !!s.general)) {
       const u = UNITS[blk.type];
-      const m0 = clamp(u.morale + (side.morale0 - 100) * 0.3 + gen.morale * 0.5 + (s.mods?.morale || 0) * 0.5, 20, 130);
+      const m0 = clamp(u.morale + (side.morale0 - 100) * 0.3 + gen.morale * 0.5 + (s.mods?.morale || 0) * 0.5 + (u.holy ? s.mods?.holyOrderMorale || 0 : 0), 20, 130);
       b.blocks.push({ ...blk, max: blk.men, x: 0, y: 0, face: i === 0 ? -Math.PI / 2 : Math.PI / 2, morale: m0, morale0: m0,
         state: 'idle', order: null, path: null, target: null, cool: Math.random() * 0, ammo: AMMO[blk.type] ?? 0, reload: 0, moveT: 0, charge: 0, rallied: false, hold: false, lost: 0, engagedT: 0 });
     }
@@ -355,7 +355,7 @@ function meleeHit(b, x, tgt, dt) {
   const S = b.sides[x.side];
   const bonus = (u.bonus?.[v.cls] || 1);
   const fl = flankMult(x, tgt);
-  let m = u.att * bonus * classMult(S, u.cls) * (1 + S.gen.att) * fl.m * (HEAVY_INF.has(x.type) ? 1 + (S.mods.heavyInf || 0) : 1);
+  let m = u.att * bonus * classMult(S, u.cls) * (1 + S.gen.att) * fl.m * (HEAVY_INF.has(x.type) ? 1 + (S.mods.heavyInf || 0) : 1) * (u.holy ? 1 + (S.mods.holyOrder || 0) : 1);
   const kx = terrainAt(b, x), kt = terrainAt(b, tgt);
   if (u.cls === 'cavalry' && kx === K.forest) m *= 0.7;
   if (kt === K.ford || kt === K.river) m *= 1.2; // the target is floundering in the water
@@ -372,7 +372,7 @@ function meleeHit(b, x, tgt, dt) {
     }
   }
   if (u.cls === 'cavalry' && tgt.type === 'cannon') m *= 4; // horsemen among the guns cut down the crews
-  const pierce = u.pierce || 0; const def = v.def * (1 - pierce * 0.5) * (tgt.onWall ? 1.4 : 1) * (tgt.surround === 3 ? SURROUND.three.def : tgt.surround === 2 ? SURROUND.two.def : 1);
+  const pierce = u.pierce || 0; const def = v.def * (1 - pierce * 0.5) * (tgt.onWall ? 1.4 : 1) * (tgt.surround === 3 ? SURROUND.three.def : tgt.surround === 2 ? SURROUND.two.def : 1) * (v.holy ? 1 + (b.sides[tgt.side]?.mods.holyOrder || 0) : 1);
   if (tgt.onWall && !x.onWall) m *= 0.3; // fighting up ladders onto the wall walk
   const front = Math.min(x.men, 40 + x.men * 0.6); // only the front ranks fight
   hit(b, tgt, front * m * T.melee * dt / (1 + def / 22) * 22 / 1, x);

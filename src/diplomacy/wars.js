@@ -4,6 +4,7 @@ import { remember, adjust, opinion } from './relations.js';
 import { chronicle } from '../events/history.js';
 import { addTreaty, findTreaty, breakTreaty, defendersOf, alliesOf, removeAllBetween, removeTreaty, overlordOf, coalitionAgainst, treatiesOf, TREATY_TYPES } from './treaties.js';
 import { provinceValue } from '../sim/newgame.js';
+import { FAITH } from '../data/faiths.js';
 
 export const WAR_GOALS = {
   conquest: { name: 'Conquest', desc: 'Seize the target\'s provinces.' },
@@ -134,16 +135,19 @@ export function warTick(state) {
     if (state.day % 10 === 0) computeWarScore(state, w);
     for (const kid of [...w.att, ...w.def]) {
       const K = state.kingdoms[kid];
+      const hw = holyMult(state, kid);
       let occ = 0; for (const pid of K.provinces) if (state.provinces[pid].controller !== kid) occ++;
-      K.warExhaustion = clamp(K.warExhaustion + 0.012 + occ / Math.max(1, K.provinces.length) * 0.06 + (K.foodShortageDays > 0 ? 0.02 : 0), 0, 100);
+      K.warExhaustion = clamp(K.warExhaustion + (0.012 + occ / Math.max(1, K.provinces.length) * 0.06 + (K.foodShortageDays > 0 ? 0.02 : 0)) * hw, 0, 100);
     }
   }
 }
 export function addCasualtyExhaustion(state, kid, lost) {
   const K = state.kingdoms[kid]; if (!K || kid < 0) return;
   const pop = Math.max(1, K.stats?.pop || 1);
-  K.warExhaustion = clamp(K.warExhaustion + (lost / pop) * 250, 0, 100);
+  K.warExhaustion = clamp(K.warExhaustion + (lost / pop) * 250 * holyMult(state, kid), 0, 100);
 }
+/** 1.2: realms fighting a holy war tire half as fast. */
+function holyMult(state, kid) { return state.wars.some((w) => w.active && w.holy && (w.att.includes(kid) || w.def.includes(kid))) ? FAITH.holyWarExhaustion : 1; }
 
 /**
  * Peace terms: { type: 'white' | 'cede' | 'vassalize' | 'tribute' | 'independence' | 'release', provinces: [], gold, winner: 'att'|'def' }
@@ -203,6 +207,7 @@ export function makePeace(state, w, terms) {
     const rebel = state.kingdoms[w.attLeader];
     if (rebel && rebel.rebelOf === w.defLeader) for (const pid of rebel.provinces.slice()) transferProvince(state, state.provinces[pid], w.defLeader, 'reconquest');
   }
+  if (w.holy) for (const a of winners) { const K = state.kingdoms[a]; K.piety = (K.piety || 0) + FAITH.holyWarWinPiety; K.modsDirty = true; } // 1.2
   for (const a of winners) { state.kingdoms[a].prestige += 5; for (const b of losers) remember(state, b, a, 'peace_made'); }
   for (const b of losers) { state.kingdoms[b].prestige -= 5; const K = state.kingdoms[b]; K.legitimacy = Math.max(0, K.legitimacy - 5); }
   addTreaty(state, 'truce', wl, ll, { years: 5 });

@@ -2,12 +2,15 @@
 // Dimensions: trust, hostility, fear, respect, alignment (each roughly -100..100), plus structured memories that
 // decay over time. opinion() condenses them into one number for quick decisions; AI also reads dimensions directly.
 import { cultureOpinion } from '../culture/culture.js';
+import { FAITH } from '../data/faiths.js';
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
 
 export const MEMORY_TYPES = {
   broke_treaty:      { name: 'Broke a treaty with us', trust: -45, hostility: 25, decay: 6 },
   betrayed_ally:     { name: 'Betrayed an ally', trust: -30, decay: 6 },
   declared_war:      { name: 'Declared war on us', hostility: 40, trust: -20, decay: 8 },
+  missionaries:      { name: 'Sent missionaries into our land', hostility: 8, trust: -4, decay: 10 },
+  excommunicated:    { name: 'Excommunicated us', hostility: 35, trust: -25, respect: -5, decay: 6 },
   attacked_friend:   { name: 'Attacked our friend', hostility: 15, trust: -8, decay: 10 },
   helped_in_war:     { name: 'Fought by our side', trust: 30, alignment: 10, decay: 6 },
   refused_call:      { name: 'Ignored our call to arms', trust: -25, decay: 8 },
@@ -61,7 +64,9 @@ export function opinion(state, a, b) {
   let o = d.trust * 0.6 + d.respect * 0.25 + d.alignment * 0.5 - d.hostility * 0.8 + (ka?.mods?.relations || 0) * 0;
   const kb = state.kingdoms[b];
   if (kb && kb.mods) o += (kb.mods.relations || 0) * 0.5; // charismatic rulers/diplomacy tech of b make others like b
-  if (ka && kb && ka.religion === kb.religion) o += 10 + (ka.mods?.relationsSameFaith || 0); else o -= 8;
+  // 1.2 faith: an excommunicated realm counts as a foreign faith; members of the same religious league like each other more
+  const exc = (k) => (k.excommunicated || 0) > state.day;
+  if (ka && kb && ka.religion === kb.religion && !exc(ka) && !exc(kb)) { o += 10 + (ka.mods?.relationsSameFaith || 0); const L = state.leagues?.[ka.religion]; if (L && L.members.includes(a) && L.members.includes(b)) o += FAITH.leagueOpinion; } else o -= 8;
   o += cultureOpinion(ka, kb); // 1.2: same culture group +5, opposite groups -5 (flavour)
   if (kb && kb.honor < -50) o -= 10;
   return Math.round(clamp(o, -100, 100));

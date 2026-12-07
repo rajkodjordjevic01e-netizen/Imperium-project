@@ -19,13 +19,14 @@ export function unitCard(id, opts = {}) {
     h('div', { class: 'ustats' }, statBar('Attack', d.att, MAX.att, 'red'), statBar('Defence', d.def, MAX.def, 'blue'), statBar('Health', d.hp, MAX.hp, 'green'), statBar('Morale', d.morale, 100, 'purple'), statBar('March', d.speed, MAX.speed, 'gold'), statBar('Battle spd', d.bspeed, MAX.bspeed, 'gold')),
     h('div', { class: 'small utags' },
       d.stratum === 'noble' ? h('span', { class: 'pill', style: { background: '#6a4a8a' }, tip: 'Raised only from the nobility' }, 'nobility') : null,
+      d.holy ? h('span', { class: 'pill', style: { background: '#8a7a3a' }, tip: 'Paid in piety; the faith bonus raises attack, toughness and morale' }, 'holy order') : null,
       d.volleys ? h('span', { class: 'pill' }, `${d.volleys} volleys`) : null,
       d.pierce ? h('span', { class: 'pill', tip: 'Ignores part of the target\'s armour' }, `pierces ${Math.round(d.pierce * 100)}% armour`) : null,
       d.wallDmg ? h('span', { class: 'pill' }, `walls ${d.wallDmg}`) : null,
       d.bonus ? Object.entries(d.bonus).map(([c, v]) => h('span', { class: 'pill good' }, `×${v} vs ${c}`)) : null),
     h('div', { class: 'small udesc' }, d.desc),
-    d.noRecruit ? h('div', { class: 'small muted' }, 'Accompanies every army led by a general. Not recruited.') : h('div', { class: 'small' }, 'Cost each: ', costList(d.cost, opts.have)),
-    d.noRecruit ? null : h('div', { class: 'small muted' }, `Upkeep per 100/day: ${(d.upkeep.gold * 100).toFixed(1)} gold, ${(d.upkeep.food * 100).toFixed(1)} food · trains in ${d.days} days`),
+    d.noRecruit ? h('div', { class: 'small muted' }, 'Accompanies every army led by a general. Not recruited.') : h('div', { class: 'small' }, 'Cost each: ', costList(d.cost, opts.have), d.pietyCost ? ` + ${d.pietyCost} piety` : ''),
+    d.noRecruit ? null : h('div', { class: 'small muted' }, d.pietyUpkeep ? `Upkeep each/month: ${d.pietyUpkeep} piety (more with a stronger faith bonus), ${(d.upkeep.food * 30).toFixed(1)} food · trains in ${d.days} days` : `Upkeep per 100/day: ${(d.upkeep.gold * 100).toFixed(1)} gold, ${(d.upkeep.food * 100).toFixed(1)} food · trains in ${d.days} days`),
     opts.locked ? h('div', { class: 'small bad' }, opts.locked) : null,
     opts.extra || null);
 }

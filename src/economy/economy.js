@@ -2,6 +2,7 @@
 // All economic formulas live in this file + data tables. ECON holds the tunable constants.
 import { foreignCulture, cultureName } from '../culture/culture.js';
 import { CULTURE_RULES } from '../data/cultures.js';
+import { FAITH } from '../data/faiths.js';
 import { foodSeason } from '../world/seasons.js';
 import { fleetUpkeepDaily } from '../naval/fleets.js';
 import { TERRAIN, RIVER_MODS, COAST_MODS } from '../data/terrain.js';
@@ -72,7 +73,7 @@ export function provinceEconomy(state, p, k) {
   const tradeMult = (1 + (m.trade || 0) + lvl(p, 'roads') * PROD.roadsTrade + lvl(p, 'harbor') * PROD.harborTrade) * (p.coastal ? COAST_MODS.trade : 1);
   prod.gold += ((workers.market || 0) * W.market.gold * sectorMult(p, 'market') + (workers.harbor || 0) * W.harbor.gold) * tradeMult * general;
   const taxLevel = p.taxOverride ?? k.taxLevel;
-  const tax = riot || occupied ? 0 : (employed + unemployed * WORK.idleTax) * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * PROD.townHallTax + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p) * (foreignCulture(state, p) ? 1 + CULTURE_RULES.foreignTax : 1);
+  const tax = riot || occupied ? 0 : (employed + unemployed * WORK.idleTax) * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * PROD.townHallTax + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p) * (foreignCulture(state, p) ? 1 + CULTURE_RULES.foreignTax : 1) * (p.pop > 0 ? 1 - (p.clergy || 0) / p.pop : 1); // 1.2: clergy pay no tax
   prod.gold += tax;
   const consumption = { food: p.pop * ECON.foodPerPop };
   return { labor, jobs: totalJobs, employed, unemployed, workers, prod, tax, consumption, housing: housingOf(state, p, k), riot, rebellion, gov, happyEff, taxLevel, ox };
@@ -210,7 +211,7 @@ export function populationTick(state, p, k, rng) {
   if (crowd > 0.95 && !p.plague && rng && rng.chance(0.0003)) p.plague = state.day + 60; // crowding breeds disease
   if (p.pop > 0) { // strata: nobles and peasants grow separately; p.pop stays their sum
     const n0 = nobles(p), pe0 = p.pop - n0, other = delta - natural;
-    const bonus = nobleTick(p, births / p.pop, deaths / p.pop, other, isCapital(state, p));
+    const bonus = nobleTick(p, births / p.pop, deaths / p.pop, other, isCapital(state, p), m.nobleGrowth || 0);
     let pd = natural * pe0 / p.pop + other * (1 - 0.5 * n0 / p.pop);
     if (crowd < 1 && health > 0) pd += bonus * room; // farms and houses: extra growth on top of a healthy base
     delta = pd + (p.nobles - n0);
@@ -246,7 +247,8 @@ export function happinessBreakdown(state, p, k) {
   add('Kingdom modifiers', m.happiness || 0);
   add('Governor', e.gov.happiness);
   add('Stability', (k.stability - 50) * HAPPY.stability);
-  add(p.religion === k.religion ? 'State faith' : 'Foreign faith', p.religion === k.religion ? HAPPY.stateFaith : HAPPY.foreignFaith + lvl(p, 'temple'));
+  add(p.religion === k.religion ? 'State faith' : k.tolerant ? 'Foreign faith (tolerated)' : 'Foreign faith', p.religion === k.religion ? HAPPY.stateFaith : HAPPY.foreignFaith * (k.tolerant ? 0.5 : 1) + lvl(p, 'temple'));
+  add('Clergy', Math.min(FAITH.clergyHappyMax, (p.clergy || 0) / 100 * FAITH.clergyHappyPer100)); // 1.2
   add('Idle workers', -clamp(e.unemployed / Math.max(1, e.labor) - 0.2, 0, 1) * 30); // 1.1: some idle hands are normal
   add('Quarry and mine work', -((p.workers?.quarry || 0) * WORK.quarryUnhappy + (p.workers?.iron_mine || 0) * WORK.ironUnhappy) / 1000);
   add('Famine', -(p.famine || 0) * HAPPY.famine);

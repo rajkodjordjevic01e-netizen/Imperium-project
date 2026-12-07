@@ -7,6 +7,7 @@ const I = {
   iron: '<path d="M4 16l3-6h10l3 6z" fill="#8fa0ad"/><path d="M7 10h10l3 6H4z" fill="none" stroke="#56636d"/><path d="M8 12h8" stroke="#c4d2dc"/>',
   gold: '<circle cx="12" cy="12" r="8" fill="#e2b54a" stroke="#8a6416" stroke-width="1.5"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4" stroke="#8a6416" fill="none" stroke-width="1.4"/>',
   pop: '<circle cx="9" cy="8" r="3" fill="#d9c8a2"/><path d="M3 19c0-4 3-6 6-6s6 2 6 6z" fill="#d9c8a2"/><circle cx="16.5" cy="9" r="2.4" fill="#a8977a"/><path d="M13 19c.5-3 2-5 4-5s4 2 4 5z" fill="#a8977a"/>',
+  piety: '<path d="M12 2v20M7 7h10" stroke="#e8d9a8" stroke-width="2.2" fill="none"/><circle cx="12" cy="7" r="5.5" fill="none" stroke="#c9a54a" stroke-width="1.2"/>',
   crown: '<path d="M3 18l2-10 4 5 3-7 3 7 4-5 2 10z" fill="#d4a94a" stroke="#6b4a12"/><rect x="3" y="18" width="18" height="2.5" fill="#d4a94a"/>',
   map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="1.2"/>',
   realm: '<path d="M5 3h14v9c0 5-7 9-7 9s-7-4-7-9z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v10M8 11h8" stroke="currentColor" stroke-width="1.6"/>',

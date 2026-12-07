@@ -287,7 +287,7 @@ function drawFigure(g, cls, type, fx, fy, c1, c2, front) {
     g.fillStyle = '#3b2a1c'; g.beginPath(); g.ellipse(fx, fy + 1, 2.1, 3.6, 0, 0, 7); g.fill(); // horse seen from above
     g.fillStyle = c1; g.beginPath(); g.arc(fx, fy + 0.5, 1.5, 0, 7); g.fill();
     g.fillStyle = front ? c2 : '#d9c7a0'; g.beginPath(); g.arc(fx, fy - 0.4, 0.8, 0, 7); g.fill();
-    if (type === 'knight' || type === 'bodyguard') { g.strokeStyle = '#ddd'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(fx + 1.2, fy + 1); g.lineTo(fx + 1.2, fy - 5); g.stroke(); }
+    if (type === 'knight' || type === 'holy_knight' || type === 'bodyguard') { g.strokeStyle = '#ddd'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(fx + 1.2, fy + 1); g.lineTo(fx + 1.2, fy - 5); g.stroke(); }
     return;
   }
   g.fillStyle = c1; g.beginPath(); g.arc(fx, fy + 0.6, 1.35, 0, 7); g.fill();

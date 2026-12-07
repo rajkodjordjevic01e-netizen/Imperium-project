@@ -73,7 +73,7 @@ function horse(x, y, o, c1, c2) { // hooves at y, centre x
   s += `<path d="M${x + 19} ${y - 39} L${x + 31} ${y - 33} L${x + 29} ${y - 30} L${x + 20} ${y - 32} Z" fill="${coat}"/>`; // head
   s += `<path d="M${x + 18} ${y - 38} L${x + 14} ${y - 26}" stroke="${DARK}" stroke-width="2.4"/>`; // mane
   s += `<path d="M${x - 17} ${y - 23} q-8 4 -6 14" stroke="${DARK}" stroke-width="2.6" fill="none"/>`; // tail
-  if (o.barding) s += `<path d="M${x - 18} ${y - 22} Q${x} ${y - 30} ${x + 18} ${y - 22} L${x + 16} ${y - 10} L${x - 16} ${y - 10} Z" fill="${c1}" stroke="${DARK}" stroke-width=".6"/><path d="M${x - 16} ${y - 12} H${x + 16}" stroke="${c2}" stroke-width="2.2"/>`;
+  if (o.barding) s += `<path d="M${x - 18} ${y - 22} Q${x} ${y - 30} ${x + 18} ${y - 22} L${x + 16} ${y - 10} L${x - 16} ${y - 10} Z" fill="${o.caparison || c1}" stroke="${DARK}" stroke-width=".6"/><path d="M${x - 16} ${y - 12} H${x + 16}" stroke="${o.caparison ? '#c9a54a' : c2}" stroke-width="2.2"/>`; // 1.2: Holy Order wear white
   else s += `<path d="M${x - 7} ${y - 27} h12 l-1 8 h-10 Z" fill="${c1}"/>`; // saddle cloth
   return s;
 }
@@ -113,6 +113,7 @@ const ART = {
   handgunner: { kind: 'foot', p: { helmet: 'hat', armor: 'gambeson', weapon: 'gun' }, bg: 'smoke' },
   light_cavalry: { kind: 'horse', p: { helmet: 'cap', armor: 'none', weapon: 'spear', shield: 'round' }, h: { coat: '#9a6b3f' }, bg: 'field' },
   knight: { kind: 'horse', p: { helmet: 'great', armor: 'plate', weapon: 'lance', shield: 'heater' }, h: { barding: true, coat: '#4a3a30' }, bg: 'field' },
+  holy_knight: { kind: 'horse', p: { helmet: 'great', armor: 'plate', weapon: 'lance', shield: 'heater' }, h: { barding: true, coat: '#4a3a30', caparison: '#f2eee4' }, bg: 'field', banner: true },
   bodyguard: { kind: 'horse', p: { helmet: 'great', armor: 'plate', weapon: 'sword', shield: 'heater' }, h: { barding: true, coat: '#e8e2d6' }, bg: 'field', banner: true },
   pistoleer: { kind: 'horse', p: { helmet: 'hat', armor: 'mail', weapon: 'pistol' }, h: { coat: '#2f2722' }, bg: 'smoke' },
   ram: { kind: 'engine', e: 'ram', bg: 'wall' },

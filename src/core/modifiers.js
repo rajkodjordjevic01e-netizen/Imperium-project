@@ -3,6 +3,7 @@
 // Multiplicative keys are stored as additive fractions (0.1 = +10%); flat keys (adminCap, stability, morale,
 // happiness, spyAtt, spyDef, colonies, vassals, acceptance, relations*) are plain numbers.
 import { CULTURE_GROUPS, groupOf } from '../data/cultures.js';
+import { FAITH_IDENTITY, FAITH } from '../data/faiths.js';
 import { TECHS, techTotal, MOD_CAPS } from '../data/techs.js';
 import { GOVERNMENTS, SPECIAL_RESOURCES, DIFFICULTY } from '../data/politics.js';
 import { TRAITS } from '../data/characters.js';
@@ -36,6 +37,11 @@ export function computeMods(state, k, trace = null) {
     put('ruler admin skill', 'stability', Math.floor(ruler.skills.admin / 6));
   }
   const cg = CULTURE_GROUPS[groupOf(k.culture)]; if (cg) add(cg.mods, 1, `culture group ${groupOf(k.culture)}`); // 1.2 culture groups
+  // 1.2 faith: identity bonuses, holy war (morale, attack), excommunication
+  const fid = FAITH_IDENTITY[k.religion] || state.customFaiths?.[k.religion]?.identity; if (fid) add(fid.mods, 1, `faith ${k.religion}`);
+  if (state.wars?.some((w) => w.active && w.holy && (w.att.includes(k.id) || w.def.includes(k.id)))) { put('holy war', 'morale', FAITH.holyWarMorale); for (const key of ['infAtt', 'rangedAtt', 'cavAtt']) put('holy war', key, FAITH.holyWarAtt); }
+  if ((k.excommunicated || 0) > state.day) put('excommunicated', 'stability', -3);
+  if (k.holyOrder) { put('faith bonus (Holy Order)', 'holyOrder', k.holyOrder.att); put('holy sites (Holy Order)', 'holyOrderMorale', k.holyOrder.morale); }
   for (const mod of k.modifiers) add(mod.mods, 1, `modifier ${mod.id || mod.name || '?'}`);
   // 1.1 (approved): AI conquerors raise troops more cheaply
   if (!k.isPlayer && k.personality === 'conqueror') put('AI conqueror', 'recruitCost', -0.15);

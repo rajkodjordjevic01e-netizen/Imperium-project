@@ -7,6 +7,8 @@
 // It uses exactly the same action functions and rules as the player. Difficulty changes decision quality only.
 import { devLog } from '../dev/log.js';
 import { seasonOf } from '../world/seasons.js';
+import { aiMaybeHolyWar, holySiteTargetBonus } from '../faith/faith.js';
+import { ZEAL } from '../data/faiths.js';
 import { perceivedPower, perceivedBloc, hasFreshIntel } from './intel.js';
 import { navalAI, transportTick, planSeaInvasion } from './naval.js';
 import { recruitPool, isNobleUnit } from '../economy/strata.js';
@@ -280,7 +282,7 @@ function chooseBuilding(state, k, ctx, dp, rng) {
         case 'fortress': need = (cap ? 1.1 : border ? 0.9 : 0.2) * (fortNeed ? 2 : 0.6) * P.defense * (L < 3 ? 1.3 : L < 6 ? 0.8 : 0.4);
         why = border ? 'Fortifying the border.' : 'Securing the realm.';
         break;
-        case 'temple': need = (p.happiness < 50 ? 1.6 : 0.3) + (p.religion !== k.religion ? 1 : 0);
+        case 'temple': need = (p.happiness < 50 ? 1.6 : 0.3) + (p.religion !== k.religion ? 1 : 0) + 0.3 * (ZEAL[k.personality] ?? 1); // 1.2: piety
         why = p.religion !== k.religion ? 'Converting a foreign-faith province.' : 'Unhappy population.';
         break;
         case 'palace': need = 0.5 + (overextension(state, k) > 0 ? 1 : 0); why = 'Court and administration.'; break;
@@ -585,7 +587,7 @@ function considerWar(state, k, ctx, dp, rng) {
     const ratio = myBloc / theirBloc;
     const d = dims(state, k.id, t);
     const borderVal = T.provinces.filter((pid) => bordersProvince(state, k, state.provinces[pid])).reduce((s, pid) => s + provinceValue(state.provinces[pid]), 0);
-    let score = (ratio - 1.4) * 40 * aggression + d.hostility * 0.4 - d.trust * 0.3 + borderVal * 2 + (warsOf(state, t).length ? 15 : 0) + (T.stability < 30 ? 10 : 0) - k.warExhaustion - breaks.length * 25 * P.honor - (T.isPlayer ? 0 : 0);
+    let score = (ratio - 1.4) * 40 * aggression + d.hostility * 0.4 - d.trust * 0.3 + borderVal * 2 + (warsOf(state, t).length ? 15 : 0) + (T.stability < 30 ? 10 : 0) + holySiteTargetBonus(state, k, t) - ((T.deterUntil || 0) > state.day ? 30 : 0) - k.warExhaustion - breaks.length * 25 * P.honor - (T.isPlayer ? 0 : 0);
     if (aggression > 1.4) score += Math.min(40, (ratio - 2) * 15) + (T.stability < 40 ? 10 : 0) + (warsOf(state, t).length ? 10 : 0); // 1.1: conquerors pick weak, distracted prey
     score *= dp.planning + (1 - dp.planning) * rng.next();
     // without a fresh spy report the AI wants a clearer edge (1.1: AI uses its own intel)
@@ -625,6 +627,7 @@ function warPreparation(state, k, ctx, dp, rng) {
   if (seasonOf(state.day) === 'winter' && ['arctic', 'cold'].includes(state.provinces[k.capital]?.climate)) { plan.day = state.day + 30; return; }
   k.warPlan = null;
   const goal = W(k).diplomacy > 1.4 && T.provinces.length <= 4 ? 'subjugation' : 'conquest';
+  if (goal === 'conquest' && aiMaybeHolyWar(state, k, plan.target)) return; // 1.2: zealous realms proclaim a holy war instead
   const r = declareWar(state, k.id, plan.target, goal);
   if (r.ok) activity(state, k.id, `Declared war on ${T.name}.`, `Our forces are ${plan.ratio.toFixed(1)}× theirs; border land is valuable; relations ${opinion(state, k.id, plan.target)}.`);
 }

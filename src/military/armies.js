@@ -33,6 +33,11 @@ export function canRecruit(state, k, p, type, count) {
   const capacity = trainingCapacity(p, bld);
   const inQueue = p.recruitQueue.filter((q) => trainBuildingOf(q.type) === bld).reduce((s, q) => s + q.count, 0);
   if (inQueue + count > capacity) return r(`${BUILDINGS[bld].name} can train ${capacity} at once (${capacity - inQueue} free).`);
+  if (d.holy) { // 1.2 Holy Order: piety cost and 80 knights per Temple level in the realm
+    const cap = holyKnightCap(state, k), used = holyKnightsOf(state, k);
+    if (used + count > cap) return r(`Your Temples support ${cap} Holy Order Knights (80 per Temple level); ${Math.max(0, cap - used)} free.`);
+    if ((k.piety || 0) < d.pietyCost * count) return r(`Needs ${d.pietyCost * count} piety (you have ${Math.floor(k.piety || 0)}).`);
+  }
   if (d.gunpowder) {
     const cap = gunpowderCap(state, k), used = gunpowderUsed(state, k);
     if (used + gunpowderSlots(type, count) > cap) return r(`Your Arsenals support ${cap} gunpowder troops (2 cannon count as 300); ${Math.max(0, cap - used)} free.`);
@@ -44,6 +49,14 @@ export function canRecruit(state, k, p, type, count) {
   if (p.happiness < 10 && p.unrest > 50) return r('The province is in open rebellion.');
   if (!hasRes(k.res, cost)) return r('Not enough resources.');
   return { ok: true, cost, days: trainDays(state, k, p, type), popNeed };
+}
+/** 1.2 Holy Order Knights: 80 per Temple level across the realm; count includes armies, garrisons and training queues. */
+export function holyKnightCap(state, k) { let n = 0; for (const pid of k.provinces) n += lvl(state.provinces[pid], 'temple'); return n * 80; }
+export function holyKnightsOf(state, k) {
+  let n = 0;
+  for (const id in state.armies) { const a = state.armies[id]; if (a.owner === k.id) n += a.units.holy_knight || 0; }
+  for (const pid of k.provinces) { const p = state.provinces[pid]; n += p.garrison.holy_knight || 0; for (const q of p.recruitQueue) if (q.type === 'holy_knight') n += q.count; }
+  return n;
 }
 /** Gunpowder troop slots supported by all Arsenals of the realm (1.1). */
 export function gunpowderCap(state, k) { let n = 0; for (const pid of k.provinces) n += lvl(state.provinces[pid], 'arsenal'); return n * ARSENAL.slotsPerLevel; }
@@ -72,6 +85,7 @@ export function trainDays(state, k, p, type) {
 export function recruit(state, k, p, type, count, dest = 'army') {
   const c = canRecruit(state, k, p, type, count); if (!c.ok) return c;
   payRes(k.res, c.cost);
+  if (UNITS[type].pietyCost) k.piety -= UNITS[type].pietyCost * Math.floor(count);
   p.pop -= c.popNeed; if (isNobleUnit(type)) p.nobles = nobles(p) - c.popNeed;
   p.happiness = Math.max(0, p.happiness - Math.min(5, c.popNeed / Math.max(1, p.pop) * 100 * 0.3));
   p.recruitQueue.push({ type, count: Math.floor(count), left: c.days, days: c.days, dest, cost: c.cost, pop: c.popNeed });
@@ -79,7 +93,7 @@ export function recruit(state, k, p, type, count, dest = 'army') {
 }
 export function cancelRecruit(state, k, p, i) {
   const q = p.recruitQueue[i]; if (!q) return { ok: false };
-  addRes(k.res, q.cost, 0.75); p.pop += q.pop; if (isNobleUnit(q.type)) p.nobles = nobles(p) + q.pop; p.recruitQueue.splice(i, 1); return { ok: true };
+  addRes(k.res, q.cost, 0.75); if (UNITS[q.type].pietyCost) k.piety = (k.piety || 0) + UNITS[q.type].pietyCost * q.count * 0.75; p.pop += q.pop; if (isNobleUnit(q.type)) p.nobles = nobles(p) + q.pop; p.recruitQueue.splice(i, 1); return { ok: true };
 }
 export function recruitmentTick(state, k) {
   for (const pid of k.provinces) {

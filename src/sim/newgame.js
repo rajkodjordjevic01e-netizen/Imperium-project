@@ -1,5 +1,6 @@
 // Builds a complete initial game state from campaign settings.
 import { placeCultures } from '../culture/culture.js';
+import { placeHolySites } from '../faith/faith.js';
 import { groupOf } from '../data/cultures.js';
 import { updateFogMemory } from '../intel/fog.js';
 import { buildSeaGraph } from '../naval/fleets.js';
@@ -20,7 +21,7 @@ import { convertOldLevel } from '../data/buildings.js';
 /** Start tables are written in pre-cap levels; convert them to the 1.1 level-cap scale (never less output). */
 const startLevels = (o, isCap) => Object.fromEntries(Object.entries(o).map(([b, L]) => [b, convertOldLevel(b, L, isCap)]));
 
-export const SAVE_VERSION = 5; // 4: 1.1 building level cap; 5: 1.2 culture groups
+export const SAVE_VERSION = 6; // 4: 1.1 building level cap; 5: 1.2 culture groups; 6: 1.2 faith
 export const DEFAULT_SETTINGS = {
   continents: 0, fog: true, seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
   startingConditions: 'balanced', preset: 'balanced', speed: 1,
@@ -65,6 +66,8 @@ export function createGame(userSettings = {}) {
     relSeeds.forEach((s, i) => { const d = (s.cx - p.cx) ** 2 + (s.cy - p.cy) ** 2; if (d < bd) { bd = d; best = i; } });
     p.religion = RELIGION_IDS[best];
   }
+  placeHolySites(state, new Rng('holy:' + seed)); // 1.2: three holy sites per faith (own stream: the rest of world generation is unchanged)
+  state.leagues = {}; state.customFaiths = {};
   // special resources
   for (const p of P) if (rng.chance(preset.specialChance)) p.special = rng.pick(SPECIAL_IDS);
   // ---- capitals via farthest-point sampling over good provinces
@@ -109,7 +112,7 @@ export function createGame(userSettings = {}) {
     const personality = rng.pick(PERSONALITY_IDS);
     const k = {
       id: i, name: i === 0 && settings.playerName ? settings.playerName : nm.name, short: nm.short, isPlayer: i === 0 && !settings.observer,
-      alive: true, capital: cap.id, culture, religion: i === 0 && RELIGION_IDS.includes(settings.playerReligion) ? settings.playerReligion : cap.religion, government: i === 0 && STARTING_GOVS.includes(settings.playerGov) ? settings.playerGov : 'feudal_monarchy', acceptedCultures: [], // 1.2: Tribal government is for settled tribes only (roadmap 1.4) govChanged: -99999,
+      alive: true, capital: cap.id, culture, religion: i === 0 && RELIGION_IDS.includes(settings.playerReligion) ? settings.playerReligion : cap.religion, government: i === 0 && STARTING_GOVS.includes(settings.playerGov) ? settings.playerGov : 'feudal_monarchy', acceptedCultures: [], piety: 0, tolerant: false, excommunicated: 0, // 1.2: Tribal government is for settled tribes only (roadmap 1.4) govChanged: -99999,
       personality, aiStrategy: null, color: `hsl(${Math.round((i * hueStep) % 360)}, ${55 + (i % 3) * 10}%, ${42 + (i % 4) * 6}%)`,
       res: { food: 1500, wood: 1200, stone: 900, iron: 500, gold: 1500 }, techs: {}, research: { civil: null, military: null }, researchQueue: [],
       taxLevel: 2, provinces: [], stability: 60, legitimacy: 70, warExhaustion: 0, prestige: 0, honor: 0, spies: 2, spyMissions: [],

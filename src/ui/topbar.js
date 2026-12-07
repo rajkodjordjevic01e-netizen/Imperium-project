@@ -5,6 +5,7 @@ import { icon } from './icons.js';
 import { fmtNum } from '../core/util.js';
 import { TAX_LEVELS } from '../data/politics.js';
 import { stabilityBreakdown } from '../economy/economy.js';
+import { pietyBreakdown } from '../faith/faith.js';
 import { nobles } from '../economy/strata.js';
 
 const M = 30; // days per month
@@ -79,5 +80,7 @@ export function topResources(s, k, app) {
   out.push(chip('realm', 'Stability', Math.round(k.stability), undefined, target > k.stability + 1 ? 'trend-up' : target < k.stability - 1 ? (k.stability < 30 ? 'trend-crit' : 'trend-down') : '',
     () => breakdown('Stability', sb, { total: false, unit: '', note: `Current ${Math.round(k.stability)}, drifting toward ${Math.round(Math.max(0, Math.min(100, target)))}.` }),
     app && (() => app.openScreen('realm'))));
+  const pb = pietyBreakdown(s, k), pn = pb.reduce((a, [, v]) => a + v, 0); // 1.2 faith
+  out.push(chip('piety', 'Piety', fmtNum(Math.floor(k.piety || 0)), pn, '', () => breakdown('Piety per month', pb, { unit: '' }), app && (() => app.openScreen('realm'))));
   return out;
 }

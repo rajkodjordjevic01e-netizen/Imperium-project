@@ -1,6 +1,7 @@
 // Fixed-step simulation: one call to tick() advances exactly one in-game day. Rendering never drives the
 // simulation; the UI calls tick() from a clock at the chosen speed. Monthly/yearly systems run on day boundaries.
 import { cultureMonthly, aiAcceptCultures } from '../culture/culture.js';
+import { faithMonthly, aiFaithMonthly } from '../faith/faith.js';
 import { updateFogMemory } from '../intel/fog.js';
 import { fleetTick } from '../naval/fleets.js';
 import { rngFromState } from '../core/rng.js';
@@ -71,6 +72,8 @@ export function tick(state) {
     independentsMonthly(state, rng);
     driftRelations(state);
     cultureMonthly(state); // 1.2 assimilation
+    faithMonthly(state); // 1.2 piety, clergy, conversion, holy sites
+    for (const k of state.kingdoms) if (k.alive) aiFaithMonthly(state, k, rng);
     if (yearly) for (const k of state.kingdoms) if (k.alive && !k.isPlayer) aiAcceptCultures(state, k);
     updateVisibility(state);
     checkVictory(state);

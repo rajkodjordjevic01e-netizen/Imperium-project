@@ -1,5 +1,6 @@
 // Diplomacy: realm list, kingdom detail (relations, intel, proposals, war), war detail with peace offers,
 // vassals/federations/coalitions, espionage.
+import { faithName } from '../../faith/faith.js';
 import { CULTURE_GROUPS, groupOf } from '../../data/cultures.js';
 import { cultureName } from '../../culture/culture.js';
 import { knowsKingdom } from '../../intel/fog.js';
@@ -71,7 +72,7 @@ export const kingdom = {
     const r = s.chars[K.rulerId];
     const observer = s.playerId == null;
     left.append(h('div', { class: 'card row' }, r ? portrait(r, 64) : null, h('div', { class: 'grow' }, h('h3', null, flagEl(K, 36, 24), K.name, K.alive ? '' : ' (fallen)'), h('div', null, r ? `${r.name} of ${K.dynasty}, age ${age(s, r)}` : '—'),
-      h('div', { class: 'small muted' }, `${GOVERNMENTS[K.government].name} · ${RELIGIONS[K.religion].name} · ${cultureName(K.culture)} culture (${CULTURE_GROUPS[groupOf(K.culture)]?.name}) · ${K.provinces.length} provinces · capital ${s.provinces[K.capital]?.name}`),
+      h('div', { class: 'small muted' }, `${GOVERNMENTS[K.government].name} · ${faithName(s, K.religion)} · ${cultureName(K.culture)} culture (${CULTURE_GROUPS[groupOf(K.culture)]?.name}) · ${K.provinces.length} provinces · capital ${s.provinces[K.capital]?.name}`),
       h('div', null, statusPills(app, kid)),
       h('button', { class: 'btn small', onclick: () => { app.closeScreen(); app.focusProvince(K.capital); } }, 'Show on map'))));
     if (me && kid !== me.id && K.alive) {

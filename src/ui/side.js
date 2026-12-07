@@ -1,4 +1,5 @@
 // Right-hand context panel: selected army, or selected province (with build/recruit/garrison tabs for own provinces).
+import { faithName, faithColor, conversionRate } from '../faith/faith.js';
 import { CULTURE_GROUPS, groupOf } from '../data/cultures.js';
 import { cultureName, isAccepted, assimilationRate } from '../culture/culture.js';
 import { fogged, seenOwner } from '../intel/fog.js';
@@ -115,7 +116,7 @@ function provinceOverview(app, p) {
     'Nobility · Peasants', h('span', { tip: 'Nobles pay twice the tax of a peasant but are few and have fewer children. Swordsmen, Pikemen and Knights can only be raised from the nobility. Palace, Fortress, University and War Academy levels here add +0.2% noble growth per month each. Nobles never work in the fields or workshops.' }, `${fmtNum(nobles(p))} · ${fmtNum(peasants(p))}${courtLevels(p) ? ` (+${(courtLevels(p) * 0.2).toFixed(1)}%/month)` : ''}`),
     'Happiness', k ? h('div', { tip: () => happyTip(s, p, k) }, h('span', { class: p.happiness < 25 ? 'bad' : p.happiness > 60 ? 'good' : '' }, Math.round(p.happiness)), bar(p.happiness, 100, p.happiness < 25 ? 'red' : 'green')) : '—',
     'Unrest', k ? h('div', null, h('span', { class: p.unrest > 50 ? 'bad' : '' }, Math.round(p.unrest)), bar(p.unrest, 100, 'red')) : '—',
-    'Faith', h('span', { style: { color: RELIGIONS[p.religion]?.color } }, RELIGIONS[p.religion]?.name || '—'),
+    'Faith', faithCell(s, p, k),
     'Culture', cultureCell(s, p, k),
     'Terrain', h('span', { tip: `Food ×${t.food}, wood ×${t.wood}, stone ×${t.stone}, iron ×${t.iron}, housing ×${t.housing}, defence ×${t.defense ?? 1}, movement cost ×${t.move ?? 1}` }, nice(p.terrain)),
     'Special resource', p.special ? h('span', { tip: Object.entries(SPECIAL_RESOURCES[p.special].mods).map(([m, v]) => `${m} ${v > 0 ? '+' : ''}${v}`).join(', ') }, SPECIAL_RESOURCES[p.special].icon + ' ' + SPECIAL_RESOURCES[p.special].name) : 'none',
@@ -208,7 +209,7 @@ function recruitTab(app, p) {
     el.append(h('div', { class: 'card tight', style: { opacity: locked ? 0.55 : 1 } },
       h('div', { class: 'row', style: { alignItems: 'flex-start' } }, unitThumb(u, me.flag),
         h('div', { class: 'grow' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, d.name), h('span', { class: 'small muted' }, `${d.att}/${d.def}/${d.hp} · ${c.days || '?'}d`)),
-          h('div', { class: 'small' }, 'per unit: ', costList(d.cost, null)),
+          h('div', { class: 'small' }, 'per unit: ', costList(d.cost, null), d.pietyCost ? ` + ${d.pietyCost} piety` : ''),
           h('div', { class: 'small muted' }, isNobleUnit(u) ? `From the nobility: ${fmtNum(recruitPool(p, u))} available` : `From the peasantry: ${fmtNum(recruitPool(p, u))} available`))),
       locked ? h('div', { class: 'small bad' }, c.reason) : h('div', { class: 'row', style: { marginTop: '3px' } }, inp,
         h('button', { class: 'btn small primary', disabled: !c.ok, tip: c.ok ? 'Total: ' + Object.entries(c.cost).map(([r, v]) => `${fmtNum(v)} ${r}`).join(', ') : c.reason, onclick: () => go('army') }, 'To army'),
@@ -243,7 +244,7 @@ export function kingdomCard(app, k) {
   const s = app.state, me = app.me;
   const r = s.chars[k.rulerId];
   const el = h('div', { class: 'card' }, h('div', { class: 'row' }, r ? portrait(r, 40) : null, h('div', { class: 'grow' }, kchip(app, k.id), h('div', { class: 'small muted' }, `${r ? r.name + ', age ' + age(s, r) : 'no ruler'} · ${GOVERNMENTS[k.government]?.name}`))));
-  el.append(kv('Provinces', k.provinces.length, 'Faith', RELIGIONS[k.religion]?.name, me && me.id !== k.id ? 'Opinion of you' : null, me && me.id !== k.id ? opinion(s, k.id, me.id) : '', me && me.id !== k.id ? 'Status' : null, me && isAtWar(s, me.id, k.id) ? h('span', { class: 'pill war' }, 'AT WAR') : 'peace'));
+  el.append(kv('Provinces', k.provinces.length, 'Faith', faithName(s, k.religion) + ((k.excommunicated || 0) > s.day ? ' (excommunicated)' : ''), me && me.id !== k.id ? 'Opinion of you' : null, me && me.id !== k.id ? opinion(s, k.id, me.id) : '', me && me.id !== k.id ? 'Status' : null, me && isAtWar(s, me.id, k.id) ? h('span', { class: 'pill war' }, 'AT WAR') : 'peace'));
   el.append(h('div', { class: 'row', style: { marginTop: '6px' } }, h('button', { class: 'btn small', onclick: () => app.openScreen('kingdom', k.id) }, 'Details & diplomacy')));
   return el;
 }
@@ -294,6 +295,13 @@ function armyPanel(app, a) {
   el.append(h('h4', { style: { marginTop: '8px' } }, 'Orders'), ordersBox);
   if (a.path.length) el.append(h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Route: ' + a.path.map((pid) => s.provinces[pid].name).join(' → ')));
   return el;
+}
+/** 1.2: faith with conversion progress, clergy and holy site. */
+function faithCell(s, p, k) {
+  const rate = k ? conversionRate(s, p, k) : 0;
+  const tip = `<h4>${faithName(s, p.religion)}</h4>` + (p.holySite ? `Holy site of the ${faithName(s, p.holySite)}.<br>` : '') + `Clergy: ${Math.round(p.clergy || 0)} (no tax, a little happiness).` +
+    (p.convTo && p.conv > 0 ? `<br>Turning toward the ${faithName(s, p.convTo)}: ${Math.round(p.conv * 100)}%` : '') + (rate > 0 ? `<br>Conversion to the state faith: about ${(rate * 100).toFixed(1)}% a year (temples and clergy; missionaries add 25%).` : k && p.religion !== k.religion && k.tolerant ? '<br>Tolerated: no conversion.' : '');
+  return h('span', { style: { color: faithColor(s, p.religion) }, tip }, faithName(s, p.religion) + (p.holySite ? ' ✦' : '') + (p.convTo && p.conv > 0 ? ` (${Math.round(p.conv * 100)}%)` : ''));
 }
 /** 1.2: culture with its group, whether the owner accepts it, and assimilation progress. */
 function cultureCell(s, p, k) {

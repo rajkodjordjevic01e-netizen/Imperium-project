@@ -51,9 +51,9 @@ export const peasantBonus = (p) => landLevels(p) * STRATA.landGrowth;
  * Daily noble change, called by populationTick with the province's per-head daily rates. Returns the daily
  * peasant bonus births (farms/houses) so the caller can add them to the total while there is housing.
  */
-export function nobleTick(p, birthRate, deathRate, otherLoss, isCap) {
+export function nobleTick(p, birthRate, deathRate, otherLoss, isCap, growthMod = 0) {
   const n = nobles(p), cap = nobleCap(p, isCap);
-  let d = n * (birthRate * STRATA.birthMult - deathRate * STRATA.deathMult + nobleBonus(p) / 30);
+  let d = n * (birthRate * STRATA.birthMult * (1 + growthMod) - deathRate * STRATA.deathMult + nobleBonus(p) / 30); // growthMod: 1.2 Way of the Ancestors
   if (n < Math.min(cap, p.pop * STRATA.startShare)) d += 0.2; // slow ennoblement where nobles are scarce
   if (otherLoss < 0 && p.pop > 0) d += otherLoss * (n / p.pop) * 0.5; // nobles flee hardship less readily
   let next = n + d;

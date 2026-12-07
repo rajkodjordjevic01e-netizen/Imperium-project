@@ -1,6 +1,8 @@
 // 1.1 UI overhaul: right-click context menu on the map. With an army or fleet selected, right-click still
 // orders it straight away (fast play); with nothing selected it opens this menu of province actions.
 import { isAccepted, canAcceptCulture, acceptCulture, cultureName } from '../culture/culture.js';
+import { canSendMissionaries, sendMissionaries, canHolyWar, declareHolyWar, holyWarCost, canExcommunicate, excommunicate, faithName } from '../faith/faith.js';
+import { FAITH } from '../data/faiths.js';
 import { h, hideTip } from './dom.js';
 import { fogged, knowsKingdom } from '../intel/fog.js';
 import { canColonize, colonize } from '../territory/expansion.js';
@@ -29,6 +31,15 @@ export function mapContextMenu(app, hit, x, y) {
       const c = canAcceptCulture(s, me, p.culture);
       items.push(h('button', { disabled: !c.ok, tip: c.ok ? 'Removes the foreign-culture penalty (-5 happiness, -10% tax) in every province of this culture.' : c.reason, onclick: () => { closeContextMenu(); app.act(acceptCulture(s, me, p.culture), `The ${cultureName(p.culture)} culture is now accepted.`); } }, `Accept ${cultureName(p.culture)} culture`));
     }
+  }
+  // 1.2 faith actions (greyed with the reason; piety cost inline)
+  const btn = (label, c, tip, fn) => items.push(h('button', { disabled: !c.ok, tip: c.ok ? tip : c.reason, onclick: () => { closeContextMenu(); fn(); } }, label));
+  if (me && !hidden && p.religion && p.religion !== me.religion && (mine || p.neighbors.some((n) => s.provinces[n.id]?.owner === me.id))) {
+    sep(); btn(`Send missionaries (${FAITH.cost.missionary} piety)`, canSendMissionaries(s, me, p), `+25% conversion of ${p.name} toward the ${faithName(s, me.religion)}.`, () => app.act(sendMissionaries(s, me, p), `Missionaries set out for ${p.name}.`));
+  }
+  if (me && ownerK && ownerK.id !== me.id && !hidden) {
+    if (ownerK.religion !== me.religion || (ownerK.excommunicated || 0) > s.day) { sep(); btn(`Declare holy war on ${ownerK.short} (${holyWarCost(s, me)} piety)`, canHolyWar(s, me, ownerK.id), 'No prestige loss; co-religionists and your league may join; +10 morale, +5% attack, half war exhaustion.', () => app.act(declareHolyWar(s, me, ownerK.id), `Holy war proclaimed against ${ownerK.name}.`)); }
+    else { sep(); btn(`Excommunicate ${ownerK.short} (${FAITH.cost.excommunicate} piety)`, canExcommunicate(s, me, ownerK.id), 'For five years they count as a foreign faith: -10 stability, open to holy war by co-religionists.', () => app.act(excommunicate(s, me, ownerK.id), `${ownerK.name} has been excommunicated.`)); }
   }
   if (me && !hidden && p.owner == null && p.type === 'wild') {
     const c = canColonize(s, me, p);

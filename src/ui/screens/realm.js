@@ -1,4 +1,5 @@
 // Realm overview, economy & population, government & religion screens.
+
 import { h, modal } from '../dom.js';
 import { flagEditor } from '../menu.js';
 import { sanitizeFlag } from '../../data/flags.js';
@@ -15,6 +16,9 @@ import { TECHS } from '../../data/techs.js';
 import { BUILDINGS } from '../../data/buildings.js';
 import { lineChart } from './charts.js';
 import { CULTURE_GROUPS, groupOf } from '../../data/cultures.js';
+import { faithName, faithColor, identityOf, pietyBreakdown, holySitesHeld, headOfFaith, isExcommunicated, setTolerance, canFoundLeague, foundLeague, canJoinLeague, joinLeague, leaveLeague, inLeague } from '../../faith/faith.js';
+import { FAITH, FOUNDING, TENETS } from '../../data/faiths.js';
+import { canFoundFaith, foundFaith } from '../../faith/faith.js';
 import { cultureName, isAccepted, acceptedSlots, canAcceptCulture, acceptCulture, revokeCulture } from '../../culture/culture.js';
 
 const breakdownTip = (title, rows) => `<h4>${title}</h4>` + rows.map(([n, v]) => `${n}: <b>${v > 0 ? '+' : ''}${v}</b>`).join('<br>');
@@ -28,7 +32,7 @@ export const realm = {
     const left = h('div');
     left.append(h('div', { class: 'card row' }, ruler ? portrait(ruler, 64) : null, h('div', { class: 'grow' },
       h('h3', null, flagEl(k, 36, 24), k.name, k.isPlayer && h('button', { class: 'btn small', style: { marginLeft: '8px' }, tip: 'Redesign your flag (purely cosmetic).', onclick: () => editFlag(app, k) }, 'Change flag')), h('div', null, ruler ? `${ruler.name} of ${k.dynasty}, age ${age(s, ruler)}` : 'Interregnum', k.regent ? h('span', { class: 'pill' }, 'regency') : null),
-      h('div', { class: 'small muted' }, `${GOVERNMENTS[k.government].name} · ${RELIGIONS[k.religion].name} · capital ${s.provinces[k.capital].name}`),
+      h('div', { class: 'small muted' }, `${GOVERNMENTS[k.government].name} · ${faithName(s, k.religion)} · capital ${s.provinces[k.capital].name}`),
       h('div', { class: 'small muted' }, `Heir: ${heir ? heir.name + ' (age ' + age(s, heir) + ', ' + heirClaim + ')' : 'none — a succession crisis looms!'}`))));
     const sb = stabilityBreakdown(s, k);
     const ox = overextension(s, k);
@@ -135,9 +139,25 @@ export const government = {
     const right = h('div');
     const counts = {}; let total = 0;
     for (const pid of k.provinces) { const p = s.provinces[pid]; counts[p.religion] = (counts[p.religion] || 0) + p.pop; total += p.pop; }
-    right.append(section('State faith: ' + RELIGIONS[k.religion].name,
-      Object.entries(counts).map(([r, n]) => h('div', null, h('div', { class: 'row' }, h('span', { class: 'grow', style: { color: RELIGIONS[r].color } }, RELIGIONS[r].name), h('span', null, pct(n / Math.max(1, total)))), bar(n, total))),
-      h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Provinces of another faith are less happy and more rebellious. Temples slowly convert them. Realms of your faith like you more; others distrust you.')));
+    // 1.2 faith: identity, piety, holy sites, tolerance, league, excommunication
+    const pb = pietyBreakdown(s, k), net = pb.reduce((a, [, v]) => a + v, 0);
+    const head = headOfFaith(s, k.religion), L = s.leagues?.[k.religion];
+    const sites = (s.holySites || []).filter((x) => x.faith === k.religion);
+    right.append(section('State faith: ' + faithName(s, k.religion),
+      h('div', { class: 'small muted' }, identityOf(s, k.religion)?.desc || ''),
+      kv('Piety', h('span', { tip: pb.map(([l, v]) => `${l}: ${v > 0 ? '+' : ''}${v}`).join('\n') }, `${fmtNum(Math.floor(k.piety || 0))} (${net >= 0 ? '+' : ''}${Math.round(net)}/month)`)),
+      kv('Holy sites', sites.map((x) => s.provinces[x.pid].name + (x.holder === k.id ? ' ✓' : x.holder != null ? ` (${s.kingdoms[x.holder].short})` : '')).join(', ') || 'none'),
+      kv('Head of the faith', head ? head.name : 'none (no realm holds a holy site)'),
+      isExcommunicated(s, k) ? h('div', { class: 'small bad' }, `Excommunicated until ${fmtDate(k.excommunicated)}.`) : null,
+      Object.entries(counts).map(([r, n]) => h('div', null, h('div', { class: 'row' }, h('span', { class: 'grow', style: { color: faithColor(s, r) } }, faithName(s, r)), h('span', null, pct(n / Math.max(1, total)))), bar(n, total))),
+      h('div', { class: 'row', style: { marginTop: '6px', gap: '6px', flexWrap: 'wrap' } },
+        h('button', { class: 'btn small', tip: k.tolerant ? 'End tolerance: temples convert again; foreign-faith unhappiness back to full.' : 'Tolerance: no conversion at home, foreign-faith unhappiness halved, -25% piety.', onclick: () => app.act(setTolerance(s, k, !k.tolerant), k.tolerant ? 'Other faiths are now tolerated.' : 'Tolerance revoked.') }, k.tolerant ? 'Revoke tolerance' : 'Proclaim tolerance'),
+        L ? (inLeague(s, k.id, k.religion) ? h('button', { class: 'btn small', onclick: () => app.act(leaveLeague(s, k), 'You left the league.') }, 'Leave league') : (() => { const c = canJoinLeague(s, k); return h('button', { class: 'btn small', disabled: !c.ok, tip: c.ok ? 'Members defend each other in holy wars and like each other more.' : c.reason, onclick: () => app.act(joinLeague(s, k), 'You joined the league.') }, 'Join league'); })())
+          : (() => { const c = canFoundLeague(s, k); return h('button', { class: 'btn small', disabled: !c.ok, tip: c.ok ? 'Members defend each other in holy wars and like each other more.' : c.reason, onclick: () => app.act(foundLeague(s, k), 'League founded.') }, `Found a league (${FAITH.cost.league} piety)`); })()),
+      (() => { const c = canFoundFaith(s, k); return h('button', { class: 'btn small', style: { marginTop: '4px' }, disabled: !c.ok, tip: c.ok ? 'Found your own faith: your provinces convert, and the strongest realm of every other faith declares a holy war on you.' : c.reason, onclick: () => foundFaithDialog(app, k) }, `Found a new faith… (${fmtNum(FOUNDING.cost)} piety)`); })(),
+      k.founding && !k.founding.done ? h('div', { class: 'small bad' }, 'Founding wars in progress: lose one and your realm returns to its old faith with half its piety.') : null,
+      L ? h('div', { class: 'small' }, `League of the ${faithName(s, k.religion)}: ${L.members.map((id) => s.kingdoms[id].short).join(', ')}`) : null,
+      h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Temples give 60 piety a month per level and keep clergy (about 1% of the people, no tax, a little happiness) who convert foreign believers. Right-click a province or realm for missionaries, holy war and excommunication.')));
     { // 1.2 cultures: population by culture, accepted slots, accept/revoke
       const cc = {}; for (const pid of k.provinces) { const p = s.provinces[pid]; cc[p.culture] = (cc[p.culture] || 0) + p.pop; }
       const slots = acceptedSlots(s, k), used = (k.acceptedCultures || []).length;
@@ -149,7 +169,7 @@ export const government = {
         h('div', { class: 'small muted', style: { marginTop: '6px' } }, `Accepted cultures: ${used} of ${slots} (1 + 1 per 3 Palace levels). Foreign cultures give -5 happiness and -10% tax until they assimilate (about 1% a year, twice as fast within a group).`)));
     }
     const world = {}; for (const kk of s.kingdoms) if (kk.alive) world[kk.religion] = (world[kk.religion] || 0) + 1;
-    right.append(section('Faiths of the world', Object.entries(world).map(([r, n]) => h('div', { style: { color: RELIGIONS[r].color } }, `${RELIGIONS[r].name}: ${n} realms`))));
+    right.append(section('Faiths of the world', Object.entries(world).map(([r, n]) => h('div', { style: { color: faithColor(s, r) } }, `${faithName(s, r)}: ${n} realms`))));
     right.append(section('Stability factors', h('table', { class: 'tbl' }, stabilityBreakdown(s, k).map(([n, v]) => h('tr', null, h('td', null, n), h('td', { class: 'right ' + (v < 0 ? 'bad' : 'good') }, (v > 0 ? '+' : '') + v))))));
     root.append(right);
     return root;
@@ -163,4 +183,20 @@ function editFlag(app, k) {
     h('div', { class: 'row', style: { marginTop: '10px', justifyContent: 'flex-end' } },
       h('button', { class: 'btn', onclick: () => m.close() }, 'Cancel'),
       h('button', { class: 'btn primary', onclick: () => { const f = sanitizeFlag(st.playerFlag); if (f) k.flag = f; m.close(); app.refreshAll(); } }, 'Raise this flag'))));
+}
+
+/** 1.2: name, colour and two tenets for a player-founded faith. */
+function foundFaithDialog(app, k) {
+  const s = app.state; const pick = new Set(); let m;
+  const name = h('input', { type: 'text', maxlength: 40, placeholder: 'Name of the faith', style: { width: '100%' } });
+  const color = h('input', { type: 'color', value: '#b07ad8' });
+  const err = h('div', { class: 'small bad' });
+  const boxes = Object.entries(TENETS).map(([id, t]) => { const cb = h('input', { type: 'checkbox', onchange: () => { if (cb.checked) pick.add(id); else pick.delete(id); if (pick.size > FOUNDING.tenetCount) { cb.checked = false; pick.delete(id); } } }); return h('label', { class: 'row small', style: { gap: '6px' } }, cb, h('b', null, t.name), h('span', { class: 'muted' }, t.desc)); });
+  m = modal(h('div', { style: { minWidth: '420px' } }, h('h2', null, 'Found a new faith'),
+    h('div', { class: 'small muted' }, `Costs ${fmtNum(FOUNDING.cost)} piety. Your realm and all provinces of your current faith convert at once and your capital becomes its first holy site. The strongest realm of every other faith will declare a holy war on you. Survive them all: 5 years of +10 happiness and faster spread, +20 legitimacy, and others hesitate to attack. Lose one: you return to your old faith and lose half your piety.`),
+    h('div', { class: 'row', style: { gap: '8px', margin: '8px 0' } }, name, color),
+    h('div', { class: 'small' }, `Choose ${FOUNDING.tenetCount} tenets:`), ...boxes, err,
+    h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '6px', marginTop: '8px' } },
+      h('button', { class: 'btn', onclick: () => m.close() }, 'Cancel'),
+      h('button', { class: 'btn primary', onclick: () => { const r = foundFaith(s, k, { name: name.value, color: color.value, tenets: [...pick] }); if (!r.ok) { err.textContent = r.reason; return; } m.close(); app.act(r, `The ${name.value} is founded.`); } }, 'Found it'))));
 }

@@ -63,7 +63,7 @@ function attackDamage(side, zone, targetZone, mult, rng, ranged = false) {
   for (const t in zone) {
     const n = zone[t]; if (!n) continue; const d = UNITS[t];
     let bonus = 0; for (const c in comp) bonus += comp[c] * (d.bonus?.[c] || 1) * (c === 'cavalry' && side.mods.antiCav && d.bonus?.cavalry ? 1 + side.mods.antiCav : 1);
-    let a = d.att * n * bonus * classMult(side, d.cls) * (HEAVY_INF.has(t) ? 1 + (side.mods.heavyInf || 0) : 1); // 1.2: Maritime/Southern heavy infantry -10%
+    let a = d.att * n * bonus * classMult(side, d.cls) * (HEAVY_INF.has(t) ? 1 + (side.mods.heavyInf || 0) : 1) * (d.holy ? 1 + (side.mods.holyOrder || 0) : 1); // 1.2: Maritime/Southern heavy infantry -10%
     if (ranged && d.volleys) a *= 1; else if (ranged) a = 0;
     dmg += d.pierce ? a * (1 + zd) / (1 + zd * (1 - d.pierce)) : a; // gunpowder ignores part of the armour
   }
@@ -74,7 +74,7 @@ function applyDamage(side, zone, dmg, losses) {
   let pool = 0; for (const t in zone) pool += zone[t] * UNITS[t].hp * hpm;
   if (pool <= 0 || dmg <= 0) return;
   for (const t in zone) {
-    const share = zone[t] * UNITS[t].hp * hpm / pool;
+    const share = zone[t] * UNITS[t].hp * hpm / pool / (UNITS[t].holy ? 1 + (side.mods.holyOrder || 0) : 1); // 1.2: the faith bonus also hardens Holy Order Knights
     const killed = Math.min(zone[t], Math.round(dmg * share / (UNITS[t].hp * hpm)));
     zone[t] -= killed; losses[t] = (losses[t] || 0) + killed;
   }
@@ -92,7 +92,7 @@ export function resolveBattle(a, d, ctx, rng) {
   const sides = [a, d].map((s, i) => ({ ...s, units: { ...s.units }, z: null, losses: {}, gen: generalEffects(s.general), role: i === 0 ? 'attacker' : 'defender' }));
   const [A, D] = sides;
   for (const s of sides) { if (s.general) s.units.bodyguard = GUARD_SIZE; s.unitMorale = avgUnitMorale(s.units); }
-  for (const s of sides) { s.z = deploy(s); s.morale = clamp((s.morale ?? 100) + s.gen.morale + (s.mods.morale || 0), 10, 160); s.start = unitCount(s.units); s.startStr = strength(s.units, s.mods); }
+  for (const s of sides) { s.z = deploy(s); s.morale = clamp((s.morale ?? 100) + s.gen.morale + (s.mods.morale || 0) + (s.mods.holyOrderMorale || 0) * (s.units.holy_knight || 0) / Math.max(1, unitCount(s.units)), 10, 160); s.start = unitCount(s.units); s.startStr = strength(s.units, s.mods); }
   // terrain & fortification multipliers
   const defMult = T.defense * (ctx.river ? 1.15 : 1) * (ctx.pass ? 1.1 : 1);
   const wallRatio = ctx.fort && ctx.fort.wallMax ? clamp(ctx.fort.wallHp / ctx.fort.wallMax, 0, 1) : 0;

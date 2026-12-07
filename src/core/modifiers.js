@@ -7,43 +7,41 @@ import { GOVERNMENTS, SPECIAL_RESOURCES, DIFFICULTY } from '../data/politics.js'
 import { TRAITS } from '../data/characters.js';
 
 const LINEAR_KEYS = new Set(['adminCap', 'colonies', 'vassals', 'spyAtt', 'spyDef', 'fleeThreshold']);
-export function computeMods(state, k) {
+/** trace (optional, developer mode): array that receives { source, key, value } for every contribution. */
+export function computeMods(state, k, trace = null) {
   const m = Object.create(null);
-  const add = (src, mult = 1) => { for (const key in src) m[key] = (m[key] || 0) + src[key] * mult; };
+  const put = (source, key, v) => { m[key] = (m[key] || 0) + v; if (trace && v) trace.push({ source, key, value: v }); };
+  const add = (src, mult = 1, source = '?') => { for (const key in src) put(source, key, src[key] * mult); };
   // research: diminishing returns per level (1.1); all bonuses are summed, then applied to the base once
   // counts (admin capacity, colonies, vassal slots, spy levels) stay linear
   for (const t in k.techs) {
     const lvl = k.techs[t];
     if (!lvl || !TECHS[t]) continue;
-    for (const key in TECHS[t].per) m[key] = (m[key] || 0) + TECHS[t].per[key] * (LINEAR_KEYS.has(key) ? lvl : techTotal(lvl));
+    for (const key in TECHS[t].per) put(`tech ${t} ${lvl}`, key, TECHS[t].per[key] * (LINEAR_KEYS.has(key) ? lvl : techTotal(lvl)));
   }
-  const gov = GOVERNMENTS[k.government]; if (gov) add(gov.mods);
+  const gov = GOVERNMENTS[k.government]; if (gov) add(gov.mods, 1, `government ${k.government}`);
   // special resources (non-stacking per type)
   const specials = new Set();
   for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.special && p.controller === k.id) specials.add(p.special); }
-  for (const s of specials) add(SPECIAL_RESOURCES[s].mods);
+  for (const s of specials) add(SPECIAL_RESOURCES[s].mods, 1, `special ${s}`);
   // ruler
   const ruler = state.chars[k.rulerId];
   if (ruler && ruler.alive) {
-    for (const t of ruler.traits) if (TRAITS[t]?.ruler) add(TRAITS[t].ruler);
-    m.adminCap = (m.adminCap || 0) + Math.floor(ruler.skills.admin / 5);
-    m.relations = (m.relations || 0) + ruler.skills.diplomacy * 0.4;
-    m.morale = (m.morale || 0) + Math.floor(ruler.skills.martial / 4);
-    m.spyAtt = (m.spyAtt || 0) + Math.floor(ruler.skills.intrigue / 6);
-    m.stability = (m.stability || 0) + Math.floor(ruler.skills.admin / 6);
+    for (const t of ruler.traits) if (TRAITS[t]?.ruler) add(TRAITS[t].ruler, 1, `ruler trait ${t}`);
+    put('ruler admin skill', 'adminCap', Math.floor(ruler.skills.admin / 5));
+    put('ruler diplomacy skill', 'relations', ruler.skills.diplomacy * 0.4);
+    put('ruler martial skill', 'morale', Math.floor(ruler.skills.martial / 4));
+    put('ruler intrigue skill', 'spyAtt', Math.floor(ruler.skills.intrigue / 6));
+    put('ruler admin skill', 'stability', Math.floor(ruler.skills.admin / 6));
   }
-  for (const mod of k.modifiers) add(mod.mods);
+  for (const mod of k.modifiers) add(mod.mods, 1, `modifier ${mod.id || mod.name || '?'}`);
   // 1.1 (approved): AI conquerors raise troops more cheaply
-  if (!k.isPlayer && k.personality === 'conqueror') m.recruitCost = (m.recruitCost || 0) - 0.15;
+  if (!k.isPlayer && k.personality === 'conqueror') put('AI conqueror', 'recruitCost', -0.15);
   if (!k.isPlayer) {
     const d = DIFFICULTY[state.settings.difficulty] || DIFFICULTY.normal;
     const b = state.settings.aiBonus || d.resourceBonus || 0;
     if (b) {
-      m.food = (m.food || 0) + b;
-      m.wood = (m.wood || 0) + b;
-      m.stone = (m.stone || 0) + b;
-      m.iron = (m.iron || 0) + b;
-      m.tax = (m.tax || 0) + b;
+      for (const key of ['food', 'wood', 'stone', 'iron', 'tax']) put('AI difficulty bonus', key, b);
     }
   }
   // gunpowder corps get cheaper to keep with Arsenal levels (handled in unit upkeep); research caps (approved)

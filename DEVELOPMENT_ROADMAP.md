@@ -323,3 +323,7 @@ Rules:
 
 ### Simulation rule (Rajko 2026-12-07 00:50, replaces the 10x50-year plan)
 - ONE 50-year sim per update, starting with 1.2 once developer mode exists. Representative setup (e.g. Large map, balanced preset); dev-mode snapshots extract the most from it. Every report states it is a single seed. No short runs.
+
+## 1.2 Seasonal visuals (APPROVED by Rajko 2026-12-07; small, tints and overlays only)
+- Today only winter snow exists (map, settlement). Add: map spring green, summer gold with the hot south drought-brown, autumn colours; mud tint on roads/rivers in spring and autumn; frozen rivers in cold/arctic winters.
+- Settlement scene ground and trees follow the season. Battle ground follows season + climate (autumn leaves, mud, dry summer grass, winter snow in cold climates).

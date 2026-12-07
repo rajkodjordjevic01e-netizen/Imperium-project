@@ -46,7 +46,7 @@ export function pendingDialog(app, p, onDone) {
     if (!ev) opts.append(h('button', { class: 'btn', onclick: () => { remove(); finish(); } }, 'Dismiss'));
     body.append(opts);
   } else if (p.type === 'proposal') {
-    const a = ACTIONS[p.kind] || { name: p.kind, desc: '' };
+    const a = ACTIONS[p.kind] || { gp_tribute: { name: 'Great Power tribute', desc: '' }, gp_enforce_peace: { name: 'Great Power peace', desc: '' } }[p.kind] || { name: p.kind, desc: '' };
     body.append(h('h2', null, a.name.replace(/^(Propose|Demand|Request|Invite to|Offer) /, '') + ' proposed'), fromLine);
     let detail = a.desc;
     if (p.kind === 'peace') { const w = s.wars.find((x) => x.id === p.data.war); detail = `${from.name} offers to end the ${w?.name || 'war'}: ${describeTerms(s, p.data.terms)}.`; }
@@ -54,6 +54,8 @@ export function pendingDialog(app, p, onDone) {
     if (p.kind === 'tribute') detail = `${from.name} demands ${fmtNum(p.data.gold || 0)} gold per month for 5 years. Refusing will anger them.`;
     if (p.kind === 'vassalize') detail = `${from.name} demands that you submit as their vassal: you would pay tribute and follow them to war.`;
     if (p.kind === 'transfer') detail = `${from.name} offers ${fmtNum(p.data.gold || 0)} gold for ${s.provinces[p.data.pid]?.name}.`;
+    if (p.kind === 'gp_tribute') detail = `${from.name}, a Great Power, demands ${Math.round((p.data.rate || 0) * 100)}% of your income for 5 years. Refusing gives them a casus belli (Retribution).`;
+    if (p.kind === 'gp_enforce_peace') { const w = s.wars.find((x) => x.id === p.data.war); detail = `${from.name}, a Great Power, demands that you make white peace in the ${w?.name || 'war'}. Refusing gives them a casus belli (Retribution).`; }
     if (p.kind === 'coalition') detail = `Join a coalition against ${s.kingdoms[p.data.target]?.name}. Members fight together if the target attacks any of them.`;
     body.append(h('p', null, detail));
     body.append(h('div', { class: 'opts' },

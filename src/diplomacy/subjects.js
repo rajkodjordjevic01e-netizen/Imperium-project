@@ -153,7 +153,9 @@ export function federationsMonthly(state, rng) {
     f.members = f.members.filter((m) => state.kingdoms[m]?.alive);
     if (f.members.length < 2) { splitFederation(state, f, 'too few members'); continue; }
     // the largest member presides
-    const pres = f.members.slice().sort((a, b) => powerScore(state, b) - powerScore(state, a))[0];
+    // (1.4: a member that hosted an election with prestige presides for 5 years)
+    const elected = f.elected && f.elected.until > state.day && f.members.includes(f.elected.kid) ? f.elected.kid : null;
+    const pres = elected ?? f.members.slice().sort((a, b) => powerScore(state, b) - powerScore(state, a))[0];
     if (pres !== f.leader) { f.leader = pres; const a = fedArmy(state, f); if (a) a.owner = pres; }
     // mandatory deposits 2% of income; merchants add more
     for (const m of f.members) {

@@ -291,7 +291,7 @@ function chooseBuilding(state, k, ctx, dp, rng) {
         why = p.religion !== k.religion ? 'Converting a foreign-faith province.' : 'Unhappy population.';
         break;
         case 'palace': need = 0.5 + (overextension(state, k) > 0 ? 1 : 0); why = 'Court and administration.'; break;
-        case 'embassy': need = 0.4 * P.diplomacy; why = 'Better relations.'; break;
+        case 'embassy': need = 0.6 * P.diplomacy; why = 'Better relations and more envoys.'; break;
         case 'spy_guild': need = 0.4 * P.espionage; why = 'Espionage and counter-espionage.'; break;
       }
       if (need <= 0.05) continue;

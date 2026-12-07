@@ -1,6 +1,7 @@
 import { admissionPasses } from './subjects.js';
 import { addHonor, honorAcceptance, honorRefuses } from './standing.js';
-import { HONOR } from '../data/diplo.js';
+import { HONOR, PRESTIGE } from '../data/diplo.js';
+import { envoysFree, useEnvoy, needsEnvoy, embassyAcceptance, applyDemand, refuseDemand } from './greatpowers.js';
 // Diplomatic actions available to every kingdom (player and AI alike). Each proposal is evaluated by the receiver
 // with an explainable score: a list of [reason, value] pairs whose sum decides acceptance.
 import { clamp } from '../core/util.js';
@@ -59,7 +60,7 @@ function baseReasons(state, from, to) {
   if (d.trust) out.push(['Trust', Math.round(d.trust * 0.3)]);
   const F = state.kingdoms[from], T = state.kingdoms[to];
   out.push(['Diplomatic reputation', Math.round((F.mods.acceptance || 0) + honorAcceptance(F))]);
-  const emb = lvl(state.provinces[F.capital], 'embassy'); if (emb) out.push(['Your embassy', emb * 2]);
+  const emb = lvl(state.provinces[F.capital], 'embassy'); if (emb) out.push(['Your embassy', emb * 2 + embassyAcceptance(state, F)]); // 1.4: +5 per level on top of +2
   if (T.isPlayer === false) { const P = PERSONALITIES[T.personality]; out.push(['Personality: ' + P.name, Math.round((P.diplomacy - 1) * 10)]); }
   return out;
 }
@@ -181,6 +182,10 @@ export function canPropose(state, from, to, type, data = {}) {
   if (type === 'transfer' && (state.provinces[data.pid]?.owner !== to)) return { ok: false, reason: 'They do not own that province.' };
   if (type === 'transfer' && F.res.gold < (data.gold || 0)) return { ok: false, reason: 'Not enough gold.' };
   if (type === 'coalition' && (data.target === to || data.target === from)) return { ok: false, reason: 'Invalid coalition target.' };
+  // 1.4: demanding vassalage and guaranteeing cost prestige; every proposal ties up an envoy for 30 days
+  if (type === 'vassalize' && (F.prestige || 0) < PRESTIGE.demandVassal) return { ok: false, reason: `Needs ${PRESTIGE.demandVassal} prestige.` };
+  if (type === 'guarantee' && (F.prestige || 0) < 5) return { ok: false, reason: 'Needs 5 prestige.' };
+  if (needsEnvoy(type) && envoysFree(state, F) <= 0) return { ok: false, reason: 'No free envoys (each proposal ties one up for 30 days; build an Embassy).' };
   return { ok: true };
 }
 export function marriageCandidates(state, from, to) {
@@ -196,6 +201,8 @@ export function marriageCandidates(state, from, to) {
 export function propose(state, from, to, type, data = {}, rng) {
   const c = canPropose(state, from, to, type, data); if (!c.ok) return c;
   const F = state.kingdoms[from], T = state.kingdoms[to];
+  if (needsEnvoy(type)) useEnvoy(state, F);
+  if (type === 'guarantee') F.prestige -= 5;
   if (type === 'gift') {
     F.res.gold -= data.gold;
     T.res.gold += data.gold;
@@ -228,7 +235,7 @@ export function applyProposal(state, from, to, type, data = {}) {
     case 'alliance': case 'defensive_pact': case 'nap': case 'trade': case 'military_access':
       addTreaty(state, type, from, to); chronicle(state, 'treaty', `${F.name} and ${T.name} signed a ${TREATY_TYPES[type].name}.`, [from, to], type === 'alliance' ? 3 : 2); break;
     case 'marriage': { const pair = marriageCandidates(state, from, to); if (pair) royalMarriage(state, from, to, pair[0], pair[1]); break; }
-    case 'vassalize': addTreaty(state, 'vassal', from, to, { rate: 0.15, since: state.day });
+    case 'vassalize': F.prestige = (F.prestige || 0) - PRESTIGE.demandVassal; addTreaty(state, 'vassal', from, to, { rate: 0.15, since: state.day });
     T.overlord = from;
     for (const t of state.treaties.filter((x) => x.type === 'alliance' && (x.a === to || x.b === to))) removeTreaty(state, t);
     leaveFederation(state, to);
@@ -265,8 +272,10 @@ export function answerPending(state, pendingId, accept, rng) {
       if (p.kind === 'peace') {
         const w = state.wars.find((x) => x.id === p.data.war);
         if (w && w.active) makePeace(state, w, p.data.terms);
-      } else applyProposal(state, p.from, me, p.kind, p.data);
+      } else if (p.kind.startsWith('gp_')) applyDemand(state, p.from, me, p.kind, p.data);
+      else applyProposal(state, p.from, me, p.kind, p.data);
     }
+    else if (p.kind.startsWith('gp_')) refuseDemand(state, p.from, me, p.kind);
     else remember(state, p.from, me, 'rejected_proposal', 0.5);
     return { ok: true };
   }

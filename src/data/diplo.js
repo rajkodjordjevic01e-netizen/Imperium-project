@@ -45,7 +45,7 @@ export const GREAT_POWER = {
   },
 };
 /** Prestige spending (existing number, earned from wins, buildings, holy sites). */
-export const PRESTIGE = { demandVassal: 20, coronation: 30, coronationLegit: 10, coronationYears: 10, marriageClaim: 15, hostElection: 10 };
+export const PRESTIGE = { demandVassal: 20, coronation: 30, coronationLegit: 10, coronationYears: 10, marriageClaim: 15, hostElection: 10, electionYears: 5 };
 
 /** Envoys: 2 + Embassy level, one per running diplomatic action. */
 export const ENVOYS = { base: 2, perEmbassy: 1, proposalDays: 30, gpActionDays: 30, acceptPerLevel: 5, revealCbLevel: 5 };

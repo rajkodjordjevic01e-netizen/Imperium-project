@@ -1,6 +1,7 @@
 import { vassalJoins, sackVault } from './subjects.js';
 import { addHonor } from './standing.js';
 import { bestCasusBelli, applyDeclarationCosts, termsMultiplier, applyPeaceStanding } from './casusbelli.js';
+import { sphereHolder } from './greatpowers.js';
 import { HONOR } from '../data/diplo.js';
 // Wars: declaration, calls to arms, war score, war exhaustion, peace terms and their consequences.
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
@@ -32,6 +33,9 @@ export function canDeclareWar(state, a, b) {
   if (overlordOf(state, a) === b) return { ok: false, reason: 'Use a war of independence against your overlord.', independence: true };
   if (overlordOf(state, a) !== null) return { ok: false, reason: 'Vassals cannot declare their own wars.' };
   if (overlordOf(state, b) === a) return { ok: false, reason: 'They are your vassal.' };
+  // 1.4: a realm in another Great Power's sphere of influence can only be attacked with a casus belli
+  const holder = sphereHolder(state, b);
+  if (holder != null && holder !== a && bestCasusBelli(state, a, b).type === 'none') return { ok: false, reason: `In ${state.kingdoms[holder].name}'s sphere of influence: needs a casus belli.` };
   const breaks = treatiesOf(state, a).filter((t) => (t.a === b || t.b === b) && ['alliance', 'nap', 'truce', 'marriage', 'defensive_pact', 'military_access', 'guarantee'].includes(t.type));
   return { ok: true, breaks };
 }
@@ -52,6 +56,7 @@ export function declareWar(state, a, b, goal = 'conquest', opts = {}) {
   if (!['civil_war', 'independence'].includes(goal)) {
     const cb = opts.cb || (goal === 'coalition' ? { type: 'coalition', provinces: [] } : bestCasusBelli(state, a, b, goal));
     applyDeclarationCosts(state, w, a, b, cb);
+    const sh = sphereHolder(state, b); if (sh != null && sh !== a) w.sphere = sh; // +50% war-score cost of terms
   }
   chronicle(state, 'war', `${A.name} declared war on ${B.name} (${WAR_GOALS[goal]?.name || goal}).`, [a, b], 3, { war: w.id });
   if (goal !== 'civil_war' && goal !== 'independence') {
@@ -172,7 +177,7 @@ export function peaceCost(state, w, terms) {
   if (terms.type === 'tribute') cost += 15 + (terms.gold || 0) / 200;
   if (terms.type === 'independence') cost += 40;
   if (terms.gold && terms.type !== 'tribute') cost += terms.gold / 150;
-  return cost * termsMultiplier(state, w, terms); // 1.4: cheap under the casus belli, double without one
+  return cost * termsMultiplier(state, w, terms) * (w.sphere != null && terms.type !== 'white' ? 1.5 : 1); // 1.4: cheap under the casus belli, double without one; +50% in a sphere
 }
 export function evaluatePeace(state, w, judge, terms) {
   const side = sideOf(w, judge); if (!side) return -999;

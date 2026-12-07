@@ -19,12 +19,14 @@ export const TREATY_TYPES = {
   military_access: { name: 'Military Access', desc: 'Armies may cross each other\'s land.', years: 10 },
   tribute:         { name: 'Tribute', desc: 'One side pays the other gold every month.', years: 5 },
   guarantee:       { name: 'Guarantee of Independence', desc: 'The guarantor defends the protected kingdom.' },
+  gp_tribute:      { name: 'Great Power Tribute', desc: 'The weaker realm pays 5-10% of its income to a Great Power.', years: 5 },
+  sphere:          { name: 'Sphere of Influence', desc: 'Others need a casus belli to attack, and pay +50% war score for terms.' },
 };
 
 export function findTreaty(state, type, a, b) {
   return state.treaties.find((t) => t.type === type && ((t.a === a && t.b === b) || (t.a === b && t.b === a && !directional(type))));
 }
-const directional = (type) => type === 'vassal' || type === 'tribute' || type === 'guarantee';
+const directional = (type) => type === 'vassal' || type === 'tribute' || type === 'guarantee' || type === 'gp_tribute' || type === 'sphere';
 export function hasTreaty(state, type, a, b) { return !!findTreaty(state, type, a, b); }
 export function treatiesOf(state, kid) { return state.treaties.filter((t) => t.a === kid || t.b === kid); }
 export function addTreaty(state, type, a, b, data = {}) {

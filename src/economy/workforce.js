@@ -78,7 +78,7 @@ export function ensureWork(p, k) {
 }
 /** Set one slider (player). Other sliders are scaled down if the total would exceed 100%. */
 export function setShare(p, sector, value) {
-  if (p.baron && !p.direct) return { ok: false, reason: 'A baron runs this province. Take it under direct rule to set the work sliders.' };
+  if (!p.direct) return { ok: false, reason: 'Only the capital is managed directly; this province\'s manager staffs the jobs by its focus.' }; // 1.4.2
   ensureWork(p, null);
   p.workAuto = false;
   value = clamp(value, 0, 1);
@@ -107,8 +107,8 @@ export function autoWorkMonthly(state, k) {
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
     // 1.3: provinces run by a baron staff their own jobs by the baron's focus; sliders only in the capital and direct rule
-    const baron = p.baron && !p.direct && pid !== k.capital;
-    if (baron) { p.work = autoShares(p, k, { ...pref, ...(FOCUS[p.focus] || FOCUS.economy).work }); p.workAuto = true; continue; }
+    const managed = pid !== k.capital; // 1.4.2: every province but the capital staffs itself by its focus
+    if (managed) { p.work = autoShares(p, k, { ...pref, ...(FOCUS[p.focus] || FOCUS.economy).work }); p.workAuto = true; continue; }
     if (!p.work || p.workAuto || !k.isPlayer) { p.work = autoShares(p, k, pref); p.workAuto = k.isPlayer ? true : p.workAuto; }
   }
 }

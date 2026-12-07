@@ -1,3 +1,4 @@
+import { isAutonomous, managedReason } from '../territory/autonomy.js';
 // Construction queues (per province) and building prerequisites. Resources are paid when an order is queued;
 // cancelling refunds 100% of waiting orders and 60% of the order under construction.
 import { CULTURE_GROUPS, groupOf } from '../data/cultures.js';
@@ -40,7 +41,9 @@ export function canBuild(state, k, p, b) {
   if (!hasRes(k.res, cost)) return r('Not enough resources.');
   return { ok: true, cost, days, level };
 }
-export function queueBuilding(state, k, p, b) {
+export function queueBuilding(state, k, p, b, opts = {}) {
+  // 1.4.2: the player orders buildings only in the capital; elsewhere the province's manager builds by its policy
+  if (!opts.steward && k.isPlayer && !k.autoManage && isAutonomous(k, p)) return { ok: false, reason: managedReason(state, p) };
   const c = canBuild(state, k, p, b);
   if (!c.ok) return c;
   payRes(k.res, c.cost);
@@ -48,6 +51,7 @@ export function queueBuilding(state, k, p, b) {
   return c;
 }
 export function cancelBuilding(state, k, p, index) {
+  if (k.isPlayer && !k.autoManage && isAutonomous(k, p)) return { ok: false, reason: managedReason(state, p) };
   const q = p.queue[index]; if (!q || p.owner !== k.id) return { ok: false, reason: 'Nothing to cancel.' };
   // cancelling an earlier level of the same building also removes later levels of it (they depend on it)
   const removed = p.queue.filter((x, i) => i === index || (i > index && x.b === q.b));
@@ -63,6 +67,7 @@ export function hurryCost(state, k, p) {
   return Math.ceil(v * 1.5 * Math.max(0, q.left) / Math.max(1, q.days)) + 50;
 }
 export function hurryConstruction(state, k, p) {
+  if (k.isPlayer && !k.autoManage && isAutonomous(k, p)) return { ok: false, reason: managedReason(state, p) };
   const q = p.queue[0]; if (!q || p.owner !== k.id || p.controller !== k.id) return { ok: false, reason: 'Nothing is being built.' };
   const c = hurryCost(state, k, p);
   if (k.res.gold < c) return { ok: false, reason: `Hurrying costs ${c} gold.` };

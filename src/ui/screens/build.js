@@ -25,7 +25,8 @@ export const build = {
     const d = BUILDINGS[chosenBuilding];
     const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Province', 'Level', 'Next level cost', 'Days', ''].map((t) => h('th', null, t))));
     for (const pid of k.provinces) {
-      const p = s.provinces[pid]; const c = canBuild(s, k, p, chosenBuilding);
+      const p = s.provinces[pid]; if (k.isPlayer && !k.autoManage && pid !== k.capital) continue; // 1.4.2: only the capital is built by hand
+      const c = canBuild(s, k, p, chosenBuilding);
       if (!c.ok && /capital|coastal/i.test(c.reason)) continue;
       tbl.append(h('tr', null, h('td', null, p.name), h('td', null, lvl(p, chosenBuilding), p.queue.some((q) => q.b === chosenBuilding) ? h('span', { class: 'muted' }, ' (+queued)') : null), h('td', null, costList(c.cost, k.res)), h('td', null, c.days),
         h('td', null, h('button', { class: 'btn small' + (c.ok ? ' primary' : ''), disabled: !c.ok, tip: c.ok ? '' : c.reason, onclick: () => app.act(queueBuilding(s, k, p, chosenBuilding), `${d.name} ${c.level} queued in ${p.name}.`) }, 'Build'))));

@@ -8,12 +8,13 @@ import { runDays } from '../src/sim/engine.js';
 import { HOUSES, BARONS, FOCUS, LEGIT } from '../src/data/nobles.js';
 import { ROLES } from '../src/data/balance.js';
 import {
-  housesOf, houseLoyalty, crownShare, canTakeDirect, takeDirectRule, grantProvince, directSlots, giftHouse, setSeat, councilSeats,
+  housesOf, houseLoyalty, crownShare, setFocus, canTakeDirect, takeDirectRule, grantProvince, directSlots, giftHouse, setSeat, councilSeats,
   legitimacyBreakdown, loyaltyFormula, imprison, exile, canChangeLaw, changeLaw, lawOf, election, commonwealthReady, answerDemand, levyFactor,
 } from '../src/nobles/houses.js';
 import { provinceEconomy, recomputeKingdom, adminBreakdown, spoilRate, guildOf } from '../src/economy/economy.js';
 import { setShare } from '../src/economy/workforce.js';
-import { cancelBuilding } from '../src/economy/construction.js';
+import { cancelBuilding, queueBuilding } from '../src/economy/construction.js';
+import { setInvest } from '../src/territory/autonomy.js';
 import { findHeir } from '../src/dynasty/characters.js';
 import { serialize, deserialize } from '../src/persistence/save.js';
 import { hashString } from '../src/core/rng.js';
@@ -37,26 +38,23 @@ test('a baron province pays the crown 90% (less skim) and keeps 10% of gold in i
   const e = provinceEconomy(s, p, k); assert.ok(e.baronGold >= 0);
 });
 
-test('direct rule: slots, full yield, sliders only under direct rule, house grievance', () => {
+test('1.4.2 autonomy: no direct rule; the player sets policy only, builds only in the capital', () => {
   const s = smallGame(); const k = player(s);
   const p = s.provinces[k.provinces.find((pid) => pid !== k.capital)];
-  assert.equal(setShare(p, 'farm', 0.5).ok, false, 'sliders locked under a baron');
-  const hh = s.houses[p.baron]; const before = houseLoyalty(s, hh).value;
-  assert.ok(directSlots(s, k) >= 1);
-  assert.ok(takeDirectRule(s, k, p).ok);
-  assert.equal(crownShare(s, p), 1);
-  assert.equal(setShare(p, 'farm', 0.5).ok, true);
-  assert.ok(houseLoyalty(s, hh).value < before);
-  // slots run out
-  const q = s.provinces[k.provinces.find((pid) => pid !== k.capital && pid !== p.id)];
-  if (q && directSlots(s, k) === 1) assert.equal(canTakeDirect(s, k, q).ok, false);
-  // admin: direct rule counts extra
-  assert.ok(adminBreakdown(s, k).some(([l]) => l === 'Direct rule'));
-  assert.ok(grantProvince(s, k, p, hh.id).ok); assert.equal(p.direct, false);
+  assert.equal(setShare(p, 'farm', 0.5).ok, false, 'sliders only in the capital');
+  assert.equal(setShare(s.provinces[k.capital], 'farm', 0.5).ok, true);
+  assert.equal(takeDirectRule(s, k, p).ok, false);
+  assert.equal(canTakeDirect(s, k, p).ok, false);
+  assert.equal(directSlots(s, k), 0);
+  k.res.gold = 1e6; k.res.wood = k.res.stone = k.res.iron = 1e5;
+  assert.equal(queueBuilding(s, k, p, 'farm').ok, false);
+  assert.equal(setInvest(s, k, p, 'high').ok, true); assert.equal(p.invest, 'high');
+  assert.equal(setFocus(s, k, p, 'growth').ok, true);
+  const hh = s.houses[p.baron]; if (hh) { assert.ok(grantProvince(s, k, p, hh.id).ok); assert.equal(p.direct, false); }
 });
 
 test('cancelling a baron order refunds the baron purse', () => {
-  const s = smallGame(); const k = player(s);
+  const s = smallGame(); const k = player(s); k.autoManage = true;
   const p = s.provinces[k.provinces.find((pid) => pid !== k.capital)];
   p.purse = 0; p.queue.push({ b: 'farm', level: (p.buildings.farm || 0) + 1, days: 30, left: 30, cost: {}, baron: 400 });
   assert.ok(cancelBuilding(s, k, p, p.queue.length - 1).ok);

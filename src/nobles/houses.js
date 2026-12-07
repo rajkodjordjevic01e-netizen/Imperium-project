@@ -53,11 +53,12 @@ export function initHouses(state, rng, k) {
 }
 /** Provinces without a baron (other than the capital and direct rule) go to the least loyal house, which pleases it. */
 export function assignBaronies(state, k) {
+  for (const pid of k.provinces) { const p = state.provinces[pid]; p.direct = pid === k.capital; if (!p.focus && pid !== k.capital) p.focus = defaultFocus(state, k, p, null); } // 1.4.2
   const hs = housesOf(state, k).filter((h) => !h.imprisoned); if (!hs.length) return;
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
     if (pid === k.capital) { p.baron = null; p.direct = true; continue; }
-    if (p.direct || (p.baron && houseOf(state, p.baron)?.kingdomId === k.id && !houseOf(state, p.baron).gone)) continue;
+    if ((p.baron && houseOf(state, p.baron)?.kingdomId === k.id && !houseOf(state, p.baron).gone)) continue;
     const h = hs.slice().sort((a, b) => a.loyalty - b.loyalty || baronies(state, a).length - baronies(state, b).length)[0];
     p.baron = h.id; p.direct = false; p.focus = p.focus || defaultFocus(state, k, p, h);
     addGift(state, h, B.grantGift, 'granted land');
@@ -115,10 +116,12 @@ export function houseLoyalty(state, h) {
 }
 
 // ---------------------------------------------------------------- barons
-export function directSlots(state, k) {
+/** 1.4.2: no direct-rule slots any more (the capital only). */
+export function directSlotsLegacy(state, k) {
   const cap = state.provinces[k.capital]; let th = 0; for (const pid of k.provinces) th += state.provinces[pid].buildings.town_hall || 0;
   return Math.floor(B.directSlotsBase + (cap?.buildings.palace || 0) * B.directPerPalace + th * B.directPerTownHall);
 }
+export const directSlots = () => 0;
 export const directUsed = (state, k) => k.provinces.filter((pid) => pid !== k.capital && state.provinces[pid].direct).length;
 /** Share of a baron province's yield the crown receives (1 for the capital and direct rule). */
 export function crownShare(state, p) {
@@ -127,17 +130,9 @@ export function crownShare(state, p) {
   const skim = B.skimMax * clamp((H.loyal - h.loyalty) / (H.loyal - 10), 0, 1);
   return 1 - B.withheld - skim;
 }
-export function canTakeDirect(state, k, p) {
-  if (p.owner !== k.id) return { ok: false, reason: 'Not your province.' };
-  if (p.id === k.capital || p.direct) return { ok: false, reason: 'Already under direct rule.' };
-  if (directUsed(state, k) >= directSlots(state, k)) return { ok: false, reason: `All ${directSlots(state, k)} direct-rule slots are used (1, +1 per 3 Palace levels, +1 per 5 Town Hall levels).` };
-  return { ok: true };
-}
-export function takeDirectRule(state, k, p) {
-  const c = canTakeDirect(state, k, p); if (!c.ok) return c;
-  const h = houseOf(state, p.baron); if (h) addGrievance(state, h, -B.directGrievance, `lost ${p.name}`);
-  p.baron = null; p.direct = true; return { ok: true };
-}
+/** 1.4.2: direct rule was removed (Rajko): only the capital is ruled directly; kept for old callers. */
+export function canTakeDirect() { return { ok: false, reason: 'Only the capital is ruled directly; other provinces govern themselves by their policy.' }; }
+export function takeDirectRule() { return canTakeDirect(); }
 export function grantProvince(state, k, p, hid) {
   const h = houseOf(state, hid); if (!h || h.kingdomId !== k.id || p.owner !== k.id || p.id === k.capital) return { ok: false, reason: 'Cannot grant this province.' };
   const old = houseOf(state, p.baron); if (old && old !== h) addGrievance(state, old, 10, `lost ${p.name}`);
@@ -441,12 +436,9 @@ export function aiNoblesMonthly(state, k, rng) {
   // conspirators: schemers and the cruel arrest, others buy them off
   for (const h of hs) if (h.conspiracy > 60 && !h.imprisoned) { const r = state.chars[k.rulerId]; if (r && (r.skills.intrigue >= 8 || r.traits.includes('cruel'))) imprison(state, k, h); else giftHouse(state, k, h, Math.min(5000, Math.max(500, Math.floor(k.res.gold / 10)))); }
   for (const h of hs) if (h.imprisoned && rng.chance(0.05)) release(state, k, h);
-  // direct rule: the richest provinces up to the slots
-  const free = directSlots(state, k) - directUsed(state, k);
-  if (free > 0) { const p = k.provinces.map((pid) => state.provinces[pid]).filter((q) => q.id !== k.capital && !q.direct && q.controller === k.id).sort((a, b) => b.pop - a.pop)[0]; if (p && (!p.baron || !isLoyal(houseOf(state, p.baron)))) takeDirectRule(state, k, p); }
   // focus by personality
   const pf = { conqueror: 'military', expansionist: 'growth', merchant: 'economy', diplomat: 'economy', defender: 'military', manipulator: 'economy' }[k.personality] || 'economy';
-  for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.baron && !p.focusSetByAi) { p.focus = p.focus === 'faith' ? 'faith' : pf; p.focusSetByAi = true; } }
+  for (const pid of k.provinces) { const p = state.provinces[pid]; if (pid !== k.capital && !p.focusSetByAi) { p.focus = p.focus === 'faith' ? 'faith' : pf; p.focusSetByAi = true; } }
   // Royal Court by personality (diplomats and defenders spend most)
   const want2 = { diplomat: 6, defender: 5, merchant: 3, manipulator: 4, expansionist: 3, conqueror: 3 }[k.personality] || 3;
   if (k.legitimacy < 60 || k.res.gold > 50000) setCourtSpend(state, k, want2 + (k.legitimacy < 50 ? 3 : 0)); else if (k.legitimacy > 85) setCourtSpend(state, k, 0);

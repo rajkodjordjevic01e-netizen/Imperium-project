@@ -10,7 +10,8 @@ import { freeGarrisonOf } from '../military/freegarrison.js';
 import { nobles, peasants, recruitPool, isNobleUnit, courtLevels } from '../economy/strata.js';
 import { kchip, costList, bar, tabs, kv, unitsLine, withRng, nice, charLabel } from './common.js';
 import { fmtNum, fmtDate } from '../core/util.js';
-import { houseOf, housesOf, headOf, crownShare, canTakeDirect, takeDirectRule, grantProvince, setFocus, directSlots, directUsed, levyFactor, houseColor } from '../nobles/houses.js';
+import { houseOf, housesOf, headOf, crownShare, grantProvince, setFocus, levyFactor, houseColor } from '../nobles/houses.js';
+import { isAutonomous, managedReason, INVEST, setInvest } from '../territory/autonomy.js';
 import { FOCUS } from '../data/nobles.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
 import { UNITS, UNIT_IDS, TRAIN_BUILDING, FORMATIONS, fortressStats } from '../data/units.js';
@@ -88,7 +89,7 @@ function workTab(app, p) {
       h('button', { class: 'btn small' + (!p.guild ? ' active' : ''), tip: `Follow what the province makes most (now ${ROLES.guilds[g].name}).`, onclick: () => { p.guild = null; app.refreshSide(); } }, 'Auto'),
       Object.entries(ROLES.guilds).map(([id, d]) => h('button', { class: 'btn small' + (p.guild === id ? ' active' : ''), tip: `+${Math.round(d.per * 100)}% ${d.res} per Guildhall level (now +${Math.round(d.per * lvl(p, 'guildhall') * 100)}%).`, onclick: () => { p.guild = id; app.refreshSide(); } }, d.name))));
   }
-  if (p.baron && !p.direct && p.id !== k.capital) { el.append(h('div', { class: 'small muted' }, 'The baron staffs this province by their focus. Take it under direct rule to set the sliders yourself.')); return el; }
+  if (p.id !== k.capital) { el.append(h('div', { class: 'small muted' }, 'Its manager staffs the jobs by the province focus. Only the capital\'s work sliders are set by hand.')); return el; }
   const W = workforceOf(p), sl = slotsOf(p);
   const used = SECTORS.reduce((a, x) => a + (p.work[x] || 0), 0);
   el.append(h('div', { class: 'small' }, `Workforce: ${fmtNum(W)} (60% of ${fmtNum(peasants(p))} peasants; nobles never work). Idle: ${Math.round(Math.max(0, 1 - used) * 100)}% planned, ${fmtNum(Math.max(0, W - SECTORS.reduce((a, x) => a + (p.workers[x] || 0), 0)))} now. Idle hands pay half tax and are the pool for recruits. Workers move 15% of the way to new targets each day.`));
@@ -108,26 +109,25 @@ function workTab(app, p) {
   el.append(tbl);
   return el;
 }
-// 1.3: who runs this province, its focus, and the direct-rule / grant actions
+// 1.3 barons / 1.4.2 autonomy: who runs this province and its policy (focus, investment, tax band)
 export function baronCard(app, p) {
   const s = app.state, k = s.kingdoms[p.owner];
   if (!k) return h('span');
-  if (p.id === k.capital) return h('div', { class: 'card tight small' }, h('b', null, 'Crown land'), ' — the capital is always ruled directly.');
+  if (p.id === k.capital) return h('div', { class: 'card tight small' }, h('b', null, 'Crown land'), ' — the capital is the only province you manage directly.');
   const hs = housesOf(s, k), hh = houseOf(s, p.baron);
   const el = h('div', { class: 'card tight' });
-  if (p.direct || !hh) {
-    el.append(h('div', { class: 'small' }, h('b', null, 'Direct rule'), ` — full yield, you set the work sliders. Slots used ${directUsed(s, k)} / ${directSlots(s, k)}.`));
-    if (k === app.me && hs.length) el.append(h('div', { class: 'row wrap' }, h('span', { class: 'small muted' }, 'Grant to: '), hs.filter((x) => !x.gone).map((x) => h('button', { class: 'btn small', tip: `${x.name}: loyalty ${Math.round(x.loyalty)}. The house gains goodwill.`, onclick: () => { grantProvince(s, k, p, x.id); app.refreshSide(); app.map.dirty = true; } }, x.name))));
-    return el;
+  if (!hh) {
+    el.append(h('div', { class: 'small' }, h('b', null, 'Crown governor'), ' — no house holds this land; a crown official runs it by its policy. Full yield to the crown.'));
+    if (k === app.me && hs.length) el.append(h('div', { class: 'row wrap' }, h('span', { class: 'small muted' }, 'Grant to: '), hs.filter((x) => !x.gone).map((x) => h('button', { class: 'btn small', tip: `${x.name}: loyalty ${Math.round(x.loyalty)}. The house is grateful.`, onclick: () => { grantProvince(s, k, p, x.id); app.refreshSide(); app.map.dirty = true; } }, x.name))));
+  } else {
+    const head = headOf(s, hh), share = crownShare(s, p);
+    el.append(h('div', { class: 'small', tip: `The baron keeps 10% to build with (purse ${fmtNum(p.purse || 0)} gold) and skims more when disloyal. Noble levies: ${Math.round(levyFactor(s, p) * 100)}%.` },
+      h('span', { class: 'dot', style: { background: houseColor(hh), display: 'inline-block', width: '9px', height: '9px', borderRadius: '50%', marginRight: '4px' } }),
+      h('b', null, `Baron: ${head ? head.name + ' of ' : ''}${hh.name}`), ` — loyalty ${Math.round(hh.loyalty)}, crown receives ${Math.round(share * 100)}%.`));
   }
-  const head = headOf(s, hh), share = crownShare(s, p);
-  el.append(h('div', { class: 'small', tip: `The baron keeps 10% to build with (purse ${fmtNum(p.purse || 0)} gold) and skims more when disloyal. Noble levies: ${Math.round(levyFactor(s, p) * 100)}%.` },
-    h('span', { class: 'dot', style: { background: houseColor(hh), display: 'inline-block', width: '9px', height: '9px', borderRadius: '50%', marginRight: '4px' } }),
-    h('b', null, `Baron: ${head ? head.name + ' of ' : ''}${hh.name}`), ` — loyalty ${Math.round(hh.loyalty)}, crown receives ${Math.round(share * 100)}%.`));
   if (k === app.me) {
-    el.append(h('div', { class: 'row wrap' }, h('span', { class: 'small muted' }, 'Focus: '), Object.entries(FOCUS).map(([f, d]) => h('button', { class: 'btn small' + (p.focus === f ? ' active' : ''), tip: `The baron builds: ${d.builds.map((b) => BUILDINGS[b]?.name || b).join(', ')}.`, onclick: () => { setFocus(s, k, p, f); p.focusSetByAi = false; app.refreshSide(); } }, d.name))));
-    const c = canTakeDirect(s, k, p);
-    el.append(h('button', { class: 'btn small', disabled: !c.ok, tip: c.ok ? `Take ${p.name} from ${hh.name}: full yield and sliders, but the house resents it.` : c.reason, onclick: () => { takeDirectRule(s, k, p); app.refreshSide(); app.map.dirty = true; } }, 'Take direct rule'));
+    el.append(h('div', { class: 'row wrap' }, h('span', { class: 'small muted' }, 'Focus: '), Object.entries(FOCUS).map(([f, d]) => h('button', { class: 'btn small' + (p.focus === f ? ' active' : ''), tip: `Builds first: ${d.builds.map((b) => BUILDINGS[b]?.name || b).join(', ')}.`, onclick: () => { setFocus(s, k, p, f); p.focusSetByAi = false; app.refreshSide(); } }, d.name))));
+    el.append(h('div', { class: 'row wrap' }, h('span', { class: 'small muted' }, 'Investment: '), Object.entries(INVEST).map(([v, d]) => h('button', { class: 'btn small' + ((p.invest || 'normal') === v ? ' active' : ''), tip: `${d.desc} Paid from the treasury.`, onclick: () => { setInvest(s, k, p, v); app.refreshSide(); } }, d.name))));
   }
   return el;
 }
@@ -170,10 +170,13 @@ function provinceOverview(app, p) {
   if (mine) {
     // governor
     const gov = p.governor != null ? s.chars[p.governor] : null;
-    const sel = h('select', { onchange: () => { const v = sel.value; if (v === '') { if (gov) { gov.post = null; p.governor = null; } app.refreshAll(); } else app.act(appointGovernor(s, me, p, s.chars[v]), 'Governor appointed.'); } },
+    if (isAutonomous(me, p) && !me.autoManage) { // 1.4.2: the manager appoints the governor
+      el.append(h('div', { class: 'sep' }), h('div', { class: 'field' }, h('label', null, 'Governor'), h('div', { class: 'row small' }, gov ? portrait(gov, 28) : null, gov ? charLabel(s, me, gov, 'admin') : 'none yet (the manager will appoint one)')));
+    }
+    const sel = isAutonomous(me, p) && !me.autoManage ? null : h('select', { onchange: () => { const v = sel.value; if (v === '') { if (gov) { gov.post = null; p.governor = null; } app.refreshAll(); } else app.act(appointGovernor(s, me, p, s.chars[v]), 'Governor appointed.'); } },
       h('option', { value: '' }, '— no governor —'), gov ? h('option', { value: gov.id, selected: true }, charLabel(s, me, gov, 'admin')) : null,
       availableForPost(s, me, 'governor').map((c) => h('option', { value: c.id }, charLabel(s, me, c, 'admin'))));
-    el.append(h('div', { class: 'sep' }), h('div', { class: 'field' }, h('label', null, 'Governor'), h('div', { class: 'row' }, gov ? portrait(gov, 28) : null, sel)));
+    if (sel) el.append(h('div', { class: 'sep' }), h('div', { class: 'field' }, h('label', null, 'Governor'), h('div', { class: 'row' }, gov ? portrait(gov, 28) : null, sel)));
     const tax = h('select', { onchange: () => { p.taxOverride = tax.value === '' ? null : +tax.value; app.refreshAll(); } }, h('option', { value: '' }, `Realm default (${TAX_LEVELS[me.taxLevel].name})`), TAX_LEVELS.map((t, i) => h('option', { value: i, selected: p.taxOverride === i }, `${t.name} (${t.happy >= 0 ? '+' : ''}${t.happy} happiness)`)));
     el.append(h('div', { class: 'field' }, h('label', null, 'Local tax rate'), tax));
   }
@@ -207,8 +210,12 @@ function buildTab(app, p) {
   el.append(h('h4', null, `Construction queue (${p.queue.length}/${MAX_QUEUE})`));
   if (!p.queue.length) el.append(h('div', { class: 'muted small' }, 'Nothing under construction.'));
   p.queue.forEach((q, i) => el.append(h('div', { class: 'card tight row' }, h('span', { class: 'grow' }, `${BUILDINGS[q.b].name} → ${q.level}`, i === 0 ? bar(q.days - q.left, q.days, 'green') : h('div', { class: 'small muted' }, 'waiting')),
-    h('span', { class: 'small' }, `${Math.ceil(q.left)}d`), i === 0 ? h('button', { class: 'btn small', tip: `Hurry: pay ${fmtNum(hurryCost(s, me, p))} gold to finish now (1.5× the value of the remaining work).`, onclick: () => app.act(hurryConstruction(s, me, p), 'Construction hurried.') }, '⚡') : null, h('button', { class: 'btn small', tip: i === 0 ? 'Cancel (60% refund)' : 'Cancel (full refund)', onclick: () => app.act(cancelBuilding(s, me, p, i)) }, '✕'))));
+    h('span', { class: 'small' }, `${Math.ceil(q.left)}d`), i === 0 && !(isAutonomous(me, p) && !me.autoManage) ? h('button', { class: 'btn small', tip: `Hurry: pay ${fmtNum(hurryCost(s, me, p))} gold to finish now (1.5× the value of the remaining work).`, onclick: () => app.act(hurryConstruction(s, me, p), 'Construction hurried.') }, '⚡') : null, h('button', { class: 'btn small', tip: i === 0 ? 'Cancel (60% refund)' : 'Cancel (full refund)', onclick: () => app.act(cancelBuilding(s, me, p, i)) }, '✕'))));
   el.append(h('div', { class: 'sep' }));
+  if (!me.autoManage && isAutonomous(me, p)) { // 1.4.2: the manager builds by the province's policy
+    el.append(h('div', { class: 'small muted' }, managedReason(s, p)), baronCard(app, p));
+    return el;
+  }
   for (const cat of ['economy', 'admin', 'research', 'military', 'special']) {
     const ids = BUILDING_IDS.filter((b) => BUILDINGS[b].cat === cat);
     const box = h('div', { class: 'card' }, h('h4', null, nice(cat)));

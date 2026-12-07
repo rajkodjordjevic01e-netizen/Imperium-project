@@ -1,6 +1,7 @@
 // 1.1 UI overhaul: right-click context menu on the map. With an army or fleet selected, right-click still
 // orders it straight away (fast play); with nothing selected it opens this menu of province actions.
-import { houseOf, housesOf, setFocus, canTakeDirect, takeDirectRule, grantProvince } from '../nobles/houses.js';
+import { houseOf, housesOf, setFocus, grantProvince } from '../nobles/houses.js';
+import { INVEST, setInvest } from '../territory/autonomy.js';
 import { FOCUS } from '../data/nobles.js';
 import { canHoldFestival, holdFestival, festivalCost, FESTIVAL } from '../economy/festival.js';
 import { isAccepted, canAcceptCulture, acceptCulture, cultureName } from '../culture/culture.js';
@@ -33,17 +34,16 @@ export function mapContextMenu(app, hit, x, y) {
     for (const [tab, label] of [['build', 'Build here…'], ['recruit', 'Recruit here…'], ['work', 'Assign workers…'], ['garrison', 'Garrison…']]) add(label, () => { app.sideTab.prov = tab; app.focusProvince(p.id); });
     { const c = canHoldFestival(s, me); items.push(h('button', { disabled: !c.ok, tip: c.ok ? `+${FESTIVAL.happiness} happiness in every province for a year.` : c.reason, onclick: () => { closeContextMenu(); app.act(holdFestival(s, me), 'A year of festivals begins.'); } }, `Hold a festival (${festivalCost(me)} gold)`)); } // 1.2.1
     if (p.coastal) add('Shipyard…', () => { app.sideTab.prov = 'ships'; app.focusProvince(p.id); });
-    // 1.3 barons: who runs the province, focus, direct rule / grant (greyed with the reason)
+    // 1.3 barons / 1.4.2 autonomy: the province's policy (focus, investment); grant crown-governed land to a house
     if (p.id !== me.capital && !me.tribal) {
       sep();
       const hh = houseOf(s, p.baron);
-      if (hh && !p.direct) {
-        items.push(h('div', { class: 'ctx-sub small muted' }, `Baron: ${hh.name} (loyalty ${Math.round(hh.loyalty)}, ${FOCUS[p.focus]?.name || 'Economy'} focus)`));
-        for (const [f, d] of Object.entries(FOCUS)) if (f !== p.focus) add(`Focus: ${d.name}`, () => { setFocus(s, me, p, f); p.focusSetByAi = false; app.refreshSide(); });
-        const c = canTakeDirect(s, me, p); btn('Take direct rule', c, `Full yield and work sliders; ${hh.name} resents it.`, () => app.act(takeDirectRule(s, me, p), `${p.name} is now under direct rule.`));
-      } else {
+      items.push(h('div', { class: 'ctx-sub small muted' }, `${hh ? `Baron: ${hh.name} (loyalty ${Math.round(hh.loyalty)})` : 'Crown governor'} · ${FOCUS[p.focus]?.name || 'Economy'} focus · ${INVEST[p.invest || 'normal'].name} investment`));
+      for (const [f, d] of Object.entries(FOCUS)) if (f !== p.focus) add(`Focus: ${d.name}`, () => { setFocus(s, me, p, f); p.focusSetByAi = false; app.refreshSide(); });
+      for (const [v, d] of Object.entries(INVEST)) if (v !== (p.invest || 'normal')) add(`Investment: ${d.name}`, () => { setInvest(s, me, p, v); app.refreshSide(); });
+      if (!hh) {
         const hs = housesOf(s, me).filter((x) => !x.imprisoned);
-        btn('Grant to the least loyal house', { ok: hs.length > 0, reason: 'No house can take it.' }, 'Goodwill for the house; frees a direct-rule slot.', () => { const x = hs.sort((a, b) => a.loyalty - b.loyalty)[0]; app.act(grantProvince(s, me, p, x.id), `${p.name} granted to ${x.name}.`); });
+        btn('Grant to the least loyal house', { ok: hs.length > 0, reason: 'No house can take it.' }, 'Goodwill for the house; it keeps 10% of the yield.', () => { const x = hs.sort((a, b) => a.loyalty - b.loyalty)[0]; app.act(grantProvince(s, me, p, x.id), `${p.name} granted to ${x.name}.`); });
       }
     }
     if (p.culture && !isAccepted(me, p.culture)) { // 1.2 culture: greyed with the reason when no slot is free

@@ -8,9 +8,9 @@
  "preset": "balanced",
  "continents": 0,
  "resumedChunks": false,
- "generationMs": 167,
- "avgMsPerDay": 2.41,
- "maxMsPerDay": 33,
+ "generationMs": 134,
+ "avgMsPerDay": 2.19,
+ "maxMsPerDay": 26,
  "saveSizeKB": 1392,
  "saveLoadDeterministic": true,
  "armyCapOverChecks": 0,
@@ -854,7 +854,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 2.83,
+   "msPerDay": 2.23,
    "goldShares": {
     "troops": 17.3,
     "buildings": 14.9,
@@ -955,7 +955,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 2.55,
+   "msPerDay": 2.09,
    "goldShares": {
     "troops": 17.2,
     "buildings": 14.5,
@@ -1056,7 +1056,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 2.48,
+   "msPerDay": 2.08,
    "goldShares": {
     "troops": 17.9,
     "buildings": 15.5,
@@ -1157,7 +1157,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 2.4,
+   "msPerDay": 2.04,
    "goldShares": {
     "troops": 19.6,
     "buildings": 16.8,
@@ -1258,7 +1258,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 2.27,
+   "msPerDay": 1.97,
    "goldShares": {
     "troops": 23.3,
     "buildings": 17.9,
@@ -1359,7 +1359,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 2.28,
+   "msPerDay": 2.05,
    "goldShares": {
     "troops": 22.1,
     "buildings": 20.1,
@@ -1460,7 +1460,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 2.35,
+   "msPerDay": 2.09,
    "goldShares": {
     "troops": 20.9,
     "buildings": 23,
@@ -1561,7 +1561,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 2.36,
+   "msPerDay": 2.1,
    "goldShares": {
     "troops": 21.1,
     "buildings": 25.4,
@@ -1662,7 +1662,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 2.37,
+   "msPerDay": 2.14,
    "goldShares": {
     "troops": 21.2,
     "buildings": 26.2,
@@ -1763,7 +1763,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 2.41,
+   "msPerDay": 2.19,
    "goldShares": {
     "troops": 19.4,
     "buildings": 28.5,

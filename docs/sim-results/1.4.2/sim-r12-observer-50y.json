@@ -8,96 +8,45 @@
  "preset": "balanced",
  "continents": 0,
  "resumedChunks": false,
- "generationMs": 366,
- "avgMsPerDay": 27.66,
- "maxMsPerDay": 287,
- "saveSizeKB": 8345,
- "saveLoadDeterministic": false,
- "armyCapOverChecks": 2,
- "invariantViolations": 50,
- "violations": [
-  "day 12360: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12390: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12420: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12450: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12480: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12510: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12540: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12570: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12600: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12630: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12660: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12690: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12720: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12750: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12780: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12810: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12840: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12870: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12900: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12930: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12960: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 12990: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13020: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13050: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13080: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13110: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13140: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13170: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13200: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13230: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13260: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13290: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13320: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13350: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13380: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13410: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13440: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13470: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13500: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13530: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13560: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13590: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13620: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13650: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13680: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13710: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13740: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13770: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13800: dead-owns-land: fallen Regnum of Veseona still owns provinces",
-  "day 13830: dead-owns-land: fallen Regnum of Veseona still owns provinces"
- ],
+ "generationMs": 343,
+ "avgMsPerDay": 25.97,
+ "maxMsPerDay": 331,
+ "saveSizeKB": 7775,
+ "saveLoadDeterministic": true,
+ "armyCapOverChecks": 1,
+ "invariantViolations": 0,
+ "violations": [],
  "realmsStart": 41,
- "realmsCreated": 169,
- "realmsAlive": 70,
+ "realmsCreated": 149,
+ "realmsAlive": 59,
  "events": {
-  "wars": 178,
-  "peaces": 98,
-  "battles": 4923,
-  "rebellions": 125,
-  "successions": 56,
-  "deaths": 84,
-  "marriages": 115,
-  "treaties": 2413,
-  "federations": 1463,
+  "wars": 158,
+  "peaces": 93,
+  "battles": 4273,
+  "rebellions": 105,
+  "successions": 49,
+  "deaths": 66,
+  "marriages": 110,
+  "treaties": 1977,
+  "federations": 1267,
   "coalitions": 52,
   "conquests": 3,
   "annexations": 113,
-  "colonies": 170,
-  "governments": 14,
+  "colonies": 159,
+  "governments": 12,
   "victories": 0,
-  "fallen": 99,
-  "greatPowerActs": 315,
-  "intrigue": 101,
-  "privateWars": 852,
+  "fallen": 90,
+  "greatPowerActs": 312,
+  "intrigue": 105,
+  "privateWars": 862,
   "tribes": 8,
   "warsByCb": {
-   "liberation": 9,
-   "civil_war": 111,
-   "retribution": 7,
-   "claim": 11,
-   "subjugation": 21,
-   "holy": 15,
+   "liberation": 11,
+   "civil_war": 96,
+   "retribution": 6,
+   "claim": 9,
+   "subjugation": 18,
+   "holy": 14,
    "coalition": 2,
    "independence": 1,
    "none": 1
@@ -106,108 +55,107 @@
  "historyTypes": {
   "start": 1,
   "founding": 41,
-  "treaty": 2413,
-  "royal_marriage": 89,
-  "char_died": 835,
+  "treaty": 1977,
+  "royal_marriage": 102,
+  "char_died": 841,
   "char_born": 2241,
-  "marriage": 115,
-  "event": 4339,
+  "marriage": 110,
+  "event": 4273,
   "tribe": 8,
-  "federation": 1463,
-  "birth": 159,
-  "nobles": 194,
+  "federation": 1267,
+  "birth": 155,
+  "nobles": 180,
   "barbarian": 82,
-  "battle": 4923,
-  "colony": 170,
-  "intrigue": 101,
-  "siege": 2249,
-  "faith": 1041,
-  "war": 194,
-  "war_join": 705,
-  "prisoners": 2865,
-  "occupation": 2271,
+  "battle": 4273,
+  "colony": 159,
+  "intrigue": 105,
+  "siege": 1961,
+  "faith": 1004,
+  "war": 173,
+  "war_join": 645,
+  "prisoners": 2517,
+  "occupation": 2056,
   "annexation": 113,
-  "festival": 752,
-  "death": 84,
-  "rebellion": 125,
-  "capital": 34,
-  "fall": 99,
-  "peace": 98,
-  "assassination": 15,
-  "private_war": 852,
-  "pillage": 52,
-  "treaty_broken": 22,
-  "great_power": 315,
-  "title": 63,
-  "succession": 56,
-  "crown": 38,
+  "festival": 740,
+  "death": 66,
+  "rebellion": 105,
+  "capital": 25,
+  "fall": 90,
+  "peace": 93,
+  "assassination": 16,
+  "private_war": 862,
+  "pillage": 41,
+  "treaty_broken": 19,
+  "great_power": 312,
+  "title": 57,
+  "succession": 49,
+  "crown": 40,
   "conquest": 3,
-  "unrest": 699,
-  "economy": 796,
+  "unrest": 762,
+  "economy": 747,
   "coalition": 52,
-  "vassal": 48,
-  "intervention": 3,
-  "court": 7,
-  "rival": 31,
+  "vassal": 40,
+  "intervention": 2,
+  "court": 9,
+  "rival": 22,
   "independence": 2,
-  "government": 14,
+  "government": 12,
   "culture": 2
  },
  "countsPartial": false,
  "aiUsage": {
   "war": {
    "war_plan": {
-    "n": 77,
+    "n": 75,
     "by": {
-     "conqueror": 12,
-     "diplomat": 28,
-     "manipulator": 5,
-     "defender": 8,
-     "expansionist": 14,
-     "merchant": 10
+     "conqueror": 10,
+     "diplomat": 38,
+     "manipulator": 4,
+     "defender": 7,
+     "expansionist": 8,
+     "merchant": 8
     }
    },
    "war_plan_claim_stage": {
-    "n": 24,
+    "n": 23,
     "by": {
      "conqueror": 4,
-     "diplomat": 11,
+     "diplomat": 13,
      "merchant": 2,
-     "expansionist": 3,
-     "defender": 4
+     "expansionist": 1,
+     "defender": 3
     }
    },
    "war_plan_cancelled": {
     "n": 9,
     "by": {
      "conqueror": 2,
-     "diplomat": 2,
+     "diplomat": 3,
      "expansionist": 2,
      "merchant": 1,
-     "defender": 1,
-     "manipulator": 1
+     "defender": 1
     }
    },
    "war_declared": {
-    "n": 47,
+    "n": 44,
     "by": {
-     "diplomat": 20,
-     "conqueror": 5,
+     "diplomat": 25,
+     "conqueror": 4,
      "manipulator": 3,
-     "defender": 5,
-     "expansionist": 6,
-     "merchant": 8
+     "defender": 2,
+     "expansionist": 3,
+     "merchant": 7
     }
    },
    "war_declared_with_cb": {
-    "n": 46,
+    "n": 43,
     "by": {
-     "diplomat": 20,
-     "conqueror": 5,
+     "diplomat": 25,
+     "conqueror": 4,
      "manipulator": 3,
-     "defender": 5,
-     "expansionist": 5,
-     "merchant": 8
+     "defender": 2,
+     "expansionist": 2,
+     "merchant": 7
     }
    },
    "war_declared_no_cb": {
@@ -217,202 +165,204 @@
     }
    },
    "holy_war": {
-    "n": 15,
+    "n": 14,
     "by": {
-     "diplomat": 6,
+     "diplomat": 7,
      "manipulator": 1,
      "conqueror": 3,
-     "expansionist": 4,
-     "defender": 1
+     "expansionist": 3
     }
    },
    "federation_war": {
-    "n": 2,
+    "n": 1,
     "by": {
-     "conqueror": 1,
-     "merchant": 1
+     "conqueror": 1
     }
    },
    "peace_made": {
-    "n": 78,
+    "n": 75,
     "by": {
-     "diplomat": 13,
-     "conqueror": 19,
-     "defender": 25,
-     "manipulator": 6,
-     "merchant": 9,
-     "expansionist": 6
+     "diplomat": 17,
+     "conqueror": 16,
+     "defender": 27,
+     "manipulator": 7,
+     "merchant": 5,
+     "expansionist": 3
     }
    }
   },
   "intrigue": {
    "scout": {
-    "n": 5230,
+    "n": 4851,
     "by": {
-     "diplomat": 688,
-     "merchant": 395,
-     "conqueror": 923,
-     "defender": 2073,
-     "expansionist": 598,
-     "manipulator": 553
+     "diplomat": 676,
+     "merchant": 319,
+     "conqueror": 842,
+     "defender": 1837,
+     "expansionist": 609,
+     "manipulator": 568
     }
    },
    "fabricate_claim": {
-    "n": 249,
+    "n": 300,
     "by": {
-     "expansionist": 78,
-     "conqueror": 102,
-     "manipulator": 49,
-     "merchant": 9,
-     "diplomat": 9,
-     "defender": 2
+     "expansionist": 85,
+     "conqueror": 123,
+     "manipulator": 72,
+     "merchant": 8,
+     "diplomat": 11,
+     "defender": 1
     }
    },
    "false_intel": {
-    "n": 420,
+    "n": 390,
     "by": {
-     "conqueror": 31,
-     "expansionist": 19,
-     "defender": 256,
-     "diplomat": 107,
-     "merchant": 3,
-     "manipulator": 4
+     "conqueror": 23,
+     "expansionist": 13,
+     "defender": 188,
+     "diplomat": 143,
+     "merchant": 4,
+     "manipulator": 19
     }
    },
    "bribe_baron": {
-    "n": 2217,
+    "n": 2141,
     "by": {
-     "manipulator": 284,
-     "diplomat": 911,
-     "conqueror": 465,
-     "merchant": 307,
-     "expansionist": 250
+     "manipulator": 285,
+     "diplomat": 896,
+     "conqueror": 446,
+     "merchant": 322,
+     "expansionist": 192
     }
    },
    "stir_feud": {
-    "n": 231,
+    "n": 252,
     "by": {
-     "manipulator": 197,
-     "expansionist": 20,
+     "manipulator": 218,
+     "expansionist": 22,
      "merchant": 2,
-     "conqueror": 12
+     "conqueror": 10
     }
    },
    "steal_vault": {
-    "n": 0,
-    "by": {}
+    "n": 2,
+    "by": {
+     "merchant": 2
+    }
    },
    "sabotage_roads": {
-    "n": 1476,
+    "n": 1343,
     "by": {
-     "defender": 672,
-     "merchant": 133,
-     "expansionist": 99,
-     "conqueror": 289,
-     "manipulator": 283
+     "defender": 595,
+     "merchant": 106,
+     "expansionist": 105,
+     "conqueror": 267,
+     "manipulator": 270
     }
    },
    "expose_fabrication": {
-    "n": 158,
+    "n": 170,
     "by": {
-     "conqueror": 30,
-     "diplomat": 30,
-     "defender": 84,
+     "conqueror": 35,
+     "diplomat": 39,
+     "defender": 77,
      "expansionist": 3,
-     "merchant": 8,
+     "merchant": 13,
      "manipulator": 3
     }
    },
    "poison_wells": {
-    "n": 0,
-    "by": {}
+    "n": 3,
+    "by": {
+     "manipulator": 3
+    }
    },
    "incite": {
-    "n": 247,
+    "n": 266,
     "by": {
-     "manipulator": 247
+     "manipulator": 266
     }
    },
    "sabotage": {
-    "n": 230,
+    "n": 218,
     "by": {
-     "manipulator": 230
+     "manipulator": 218
     }
    },
    "steal_tech": {
-    "n": 93,
+    "n": 89,
     "by": {
-     "manipulator": 93
+     "manipulator": 89
     }
    },
    "assassinate": {
-    "n": 40,
+    "n": 46,
     "by": {
-     "manipulator": 40
+     "manipulator": 46
     }
    },
    "agents_assigned": {
-    "n": 41,
+    "n": 33,
     "by": {
-     "conqueror": 10,
-     "diplomat": 13,
+     "conqueror": 9,
+     "diplomat": 15,
      "merchant": 4,
-     "expansionist": 5,
-     "defender": 9
+     "expansionist": 2,
+     "defender": 3
     }
    }
   },
   "diplomacy": {
    "proposal": {
-    "n": 9950,
+    "n": 8671,
     "by": {
-     "defender": 3389,
-     "diplomat": 2863,
-     "merchant": 326,
-     "manipulator": 797,
-     "expansionist": 1190,
-     "conqueror": 1385
+     "defender": 2318,
+     "diplomat": 2808,
+     "merchant": 333,
+     "manipulator": 796,
+     "expansionist": 1053,
+     "conqueror": 1363
     }
    },
    "gp_action": {
-    "n": 294,
+    "n": 292,
     "by": {
      "conqueror": 5,
-     "manipulator": 32,
-     "defender": 80,
-     "merchant": 103,
-     "diplomat": 61,
-     "expansionist": 13
+     "manipulator": 34,
+     "defender": 75,
+     "merchant": 91,
+     "diplomat": 70,
+     "expansionist": 17
     }
    },
    "coronation": {
-    "n": 6,
+    "n": 8,
     "by": {
-     "defender": 3,
-     "conqueror": 2,
+     "defender": 4,
+     "conqueror": 3,
      "expansionist": 1
     }
    },
    "rank_coronation": {
-    "n": 54,
+    "n": 49,
     "by": {
      "manipulator": 2,
-     "merchant": 10,
-     "defender": 14,
-     "diplomat": 16,
+     "merchant": 8,
+     "defender": 13,
+     "diplomat": 14,
      "conqueror": 8,
      "expansionist": 4
     }
    },
    "crown_take": {
-    "n": 38,
+    "n": 40,
     "by": {
-     "defender": 11,
+     "defender": 15,
      "diplomat": 10,
-     "conqueror": 6,
+     "conqueror": 7,
      "merchant": 5,
-     "expansionist": 3,
-     "manipulator": 3
+     "expansionist": 2,
+     "manipulator": 1
     }
    },
    "guarantee": {
@@ -428,19 +378,18 @@
     }
    },
    "vassal_tribute_set": {
-    "n": 48,
+    "n": 38,
     "by": {
-     "diplomat": 32,
-     "merchant": 7,
-     "expansionist": 6,
+     "diplomat": 27,
+     "merchant": 6,
+     "expansionist": 2,
      "conqueror": 3
     }
    },
    "vassal_ward": {
-    "n": 12,
+    "n": 10,
     "by": {
-     "diplomat": 10,
-     "expansionist": 2
+     "diplomat": 10
     }
    },
    "vassal_annex_start": {
@@ -465,33 +414,33 @@
   },
   "realm": {
    "house_demand_answered": {
-    "n": 1923,
+    "n": 1907,
     "by": {
-     "expansionist": 324,
-     "merchant": 182,
-     "defender": 435,
-     "diplomat": 459,
-     "conqueror": 347,
-     "manipulator": 176
+     "expansionist": 326,
+     "merchant": 173,
+     "defender": 433,
+     "diplomat": 468,
+     "conqueror": 352,
+     "manipulator": 155
     }
    },
    "title_granted": {
-    "n": 153,
+    "n": 159,
     "by": {
-     "expansionist": 21,
-     "manipulator": 13,
-     "diplomat": 43,
-     "defender": 35,
-     "conqueror": 30,
-     "merchant": 11
+     "expansionist": 20,
+     "manipulator": 12,
+     "diplomat": 42,
+     "defender": 38,
+     "conqueror": 37,
+     "merchant": 10
     }
    },
    "title_revoked": {
-    "n": 10,
+    "n": 11,
     "by": {
      "defender": 2,
-     "conqueror": 6,
-     "diplomat": 2
+     "conqueror": 8,
+     "diplomat": 1
     }
    },
    "succession_law": {
@@ -517,22 +466,22 @@
     }
    },
    "feud_marriage": {
-    "n": 783,
+    "n": 786,
     "by": {
-     "conqueror": 126,
-     "diplomat": 208,
-     "defender": 229,
-     "merchant": 63,
-     "manipulator": 61,
-     "expansionist": 96
+     "conqueror": 131,
+     "diplomat": 206,
+     "defender": 230,
+     "merchant": 61,
+     "manipulator": 57,
+     "expansionist": 101
     }
    },
    "private_war_forbid": {
-    "n": 11,
+    "n": 9,
     "by": {
      "manipulator": 1,
-     "expansionist": 8,
-     "defender": 2
+     "expansionist": 7,
+     "defender": 1
     }
    },
    "private_war_arbitrate": {
@@ -542,167 +491,167 @@
     }
    },
    "private_war_back": {
-    "n": 14,
+    "n": 20,
     "by": {
-     "expansionist": 8,
-     "conqueror": 6
+     "expansionist": 13,
+     "conqueror": 7
     }
    },
    "private_war_allow": {
-    "n": 11,
+    "n": 10,
     "by": {
      "defender": 3,
      "diplomat": 1,
      "expansionist": 5,
-     "conqueror": 2
+     "conqueror": 1
     }
    },
    "festival": {
-    "n": 752,
+    "n": 740,
     "by": {
-     "defender": 310,
-     "conqueror": 128,
-     "merchant": 120,
-     "manipulator": 32,
-     "diplomat": 138,
-     "expansionist": 24
+     "defender": 291,
+     "conqueror": 121,
+     "merchant": 117,
+     "manipulator": 30,
+     "diplomat": 156,
+     "expansionist": 25
     }
    },
    "culture_accepted": {
-    "n": 85,
+    "n": 83,
     "by": {
-     "conqueror": 11,
+     "conqueror": 8,
      "expansionist": 8,
      "merchant": 13,
      "defender": 27,
      "diplomat": 24,
-     "manipulator": 2
+     "manipulator": 3
     }
    },
    "government_change": {
-    "n": 14,
+    "n": 12,
     "by": {
-     "defender": 11,
-     "conqueror": 3
+     "defender": 10,
+     "conqueror": 2
     }
    },
    "hurry_build": {
-    "n": 2956,
+    "n": 3041,
     "by": {
-     "defender": 1259,
-     "conqueror": 411,
-     "merchant": 585,
+     "defender": 1265,
+     "conqueror": 467,
+     "merchant": 575,
      "manipulator": 69,
-     "expansionist": 49,
-     "diplomat": 583
+     "expansionist": 48,
+     "diplomat": 617
     }
    }
   },
   "army": {
    "army_split": {
-    "n": 858,
+    "n": 1012,
     "by": {
-     "diplomat": 361,
-     "merchant": 204,
-     "expansionist": 164,
-     "manipulator": 90,
-     "defender": 29,
-     "conqueror": 10
+     "diplomat": 585,
+     "merchant": 141,
+     "expansionist": 197,
+     "manipulator": 83,
+     "conqueror": 4,
+     "defender": 2
     }
    },
    "army_merge": {
-    "n": 5137,
+    "n": 4475,
     "by": {
-     "conqueror": 118,
-     "defender": 884,
-     "diplomat": 1171,
-     "manipulator": 380,
-     "merchant": 493,
-     "expansionist": 2091
+     "conqueror": 87,
+     "defender": 439,
+     "diplomat": 1547,
+     "manipulator": 373,
+     "merchant": 400,
+     "expansionist": 1629
     }
    },
    "army_disband": {
-    "n": 92,
+    "n": 79,
     "by": {
      "expansionist": 19,
-     "diplomat": 39,
-     "defender": 33,
+     "diplomat": 22,
+     "defender": 37,
      "conqueror": 1
     }
    },
    "recruit": {
-    "n": 30136,
+    "n": 26440,
     "by": {
-     "expansionist": 8344,
-     "diplomat": 8505,
-     "conqueror": 2485,
-     "defender": 6850,
-     "merchant": 2264,
-     "manipulator": 1688
+     "expansionist": 8030,
+     "diplomat": 8314,
+     "conqueror": 1860,
+     "defender": 4420,
+     "merchant": 2061,
+     "manipulator": 1755
     }
    }
   }
  },
  "aiUsageAll": {
   "recruit": {
-   "n": 30136,
+   "n": 26440,
    "by": {
-    "expansionist": 8344,
-    "diplomat": 8505,
-    "conqueror": 2485,
-    "defender": 6850,
-    "merchant": 2264,
-    "manipulator": 1688
+    "expansionist": 8030,
+    "diplomat": 8314,
+    "conqueror": 1860,
+    "defender": 4420,
+    "merchant": 2061,
+    "manipulator": 1755
    }
   },
   "proposal": {
-   "n": 9950,
+   "n": 8671,
    "by": {
-    "defender": 3389,
-    "diplomat": 2863,
-    "merchant": 326,
-    "manipulator": 797,
-    "expansionist": 1190,
-    "conqueror": 1385
+    "defender": 2318,
+    "diplomat": 2808,
+    "merchant": 333,
+    "manipulator": 796,
+    "expansionist": 1053,
+    "conqueror": 1363
    }
   },
   "scout": {
-   "n": 5230,
+   "n": 4851,
    "by": {
-    "diplomat": 688,
-    "merchant": 395,
-    "conqueror": 923,
-    "defender": 2073,
-    "expansionist": 598,
-    "manipulator": 553
+    "diplomat": 676,
+    "merchant": 319,
+    "conqueror": 842,
+    "defender": 1837,
+    "expansionist": 609,
+    "manipulator": 568
    }
   },
   "incite": {
-   "n": 247,
+   "n": 266,
    "by": {
-    "manipulator": 247
+    "manipulator": 266
    }
   },
   "house_demand_answered": {
-   "n": 1923,
+   "n": 1907,
    "by": {
-    "expansionist": 324,
-    "merchant": 182,
-    "defender": 435,
-    "diplomat": 459,
-    "conqueror": 347,
-    "manipulator": 176
+    "expansionist": 326,
+    "merchant": 173,
+    "defender": 433,
+    "diplomat": 468,
+    "conqueror": 352,
+    "manipulator": 155
    }
   },
   "title_granted": {
-   "n": 153,
+   "n": 159,
    "by": {
-    "expansionist": 21,
-    "manipulator": 13,
-    "diplomat": 43,
-    "defender": 35,
-    "conqueror": 30,
-    "merchant": 11
+    "expansionist": 20,
+    "manipulator": 12,
+    "diplomat": 42,
+    "defender": 38,
+    "conqueror": 37,
+    "merchant": 10
    }
   },
   "succession_law": {
@@ -744,185 +693,184 @@
    }
   },
   "army_merge": {
-   "n": 5137,
+   "n": 4475,
    "by": {
-    "conqueror": 118,
-    "defender": 884,
-    "diplomat": 1171,
-    "manipulator": 380,
-    "merchant": 493,
-    "expansionist": 2091
+    "conqueror": 87,
+    "defender": 439,
+    "diplomat": 1547,
+    "manipulator": 373,
+    "merchant": 400,
+    "expansionist": 1629
    }
   },
   "bribe_baron": {
-   "n": 2217,
+   "n": 2141,
    "by": {
-    "manipulator": 284,
-    "diplomat": 911,
-    "conqueror": 465,
-    "merchant": 307,
-    "expansionist": 250
+    "manipulator": 285,
+    "diplomat": 896,
+    "conqueror": 446,
+    "merchant": 322,
+    "expansionist": 192
    }
   },
   "fabricate_claim": {
-   "n": 249,
+   "n": 300,
    "by": {
-    "expansionist": 78,
-    "conqueror": 102,
-    "manipulator": 49,
-    "merchant": 9,
-    "diplomat": 9,
-    "defender": 2
+    "expansionist": 85,
+    "conqueror": 123,
+    "manipulator": 72,
+    "merchant": 8,
+    "diplomat": 11,
+    "defender": 1
    }
   },
   "sabotage_roads": {
-   "n": 1476,
+   "n": 1343,
    "by": {
-    "defender": 672,
-    "merchant": 133,
-    "expansionist": 99,
-    "conqueror": 289,
-    "manipulator": 283
+    "defender": 595,
+    "merchant": 106,
+    "expansionist": 105,
+    "conqueror": 267,
+    "manipulator": 270
    }
   },
   "stir_feud": {
-   "n": 231,
+   "n": 252,
    "by": {
-    "manipulator": 197,
-    "expansionist": 20,
+    "manipulator": 218,
+    "expansionist": 22,
     "merchant": 2,
-    "conqueror": 12
+    "conqueror": 10
    }
   },
   "hurry_build": {
-   "n": 2956,
+   "n": 3041,
    "by": {
-    "defender": 1259,
-    "conqueror": 411,
-    "merchant": 585,
+    "defender": 1265,
+    "conqueror": 467,
+    "merchant": 575,
     "manipulator": 69,
-    "expansionist": 49,
-    "diplomat": 583
+    "expansionist": 48,
+    "diplomat": 617
    }
   },
   "war_plan": {
-   "n": 77,
+   "n": 75,
    "by": {
-    "conqueror": 12,
-    "diplomat": 28,
-    "manipulator": 5,
-    "defender": 8,
-    "expansionist": 14,
-    "merchant": 10
+    "conqueror": 10,
+    "diplomat": 38,
+    "manipulator": 4,
+    "defender": 7,
+    "expansionist": 8,
+    "merchant": 8
    }
   },
   "war_plan_claim_stage": {
-   "n": 24,
+   "n": 23,
    "by": {
     "conqueror": 4,
-    "diplomat": 11,
+    "diplomat": 13,
     "merchant": 2,
-    "expansionist": 3,
-    "defender": 4
+    "expansionist": 1,
+    "defender": 3
    }
   },
   "agents_assigned": {
-   "n": 41,
+   "n": 33,
    "by": {
-    "conqueror": 10,
-    "diplomat": 13,
+    "conqueror": 9,
+    "diplomat": 15,
     "merchant": 4,
-    "expansionist": 5,
-    "defender": 9
+    "expansionist": 2,
+    "defender": 3
    }
   },
   "sabotage": {
-   "n": 230,
+   "n": 218,
    "by": {
-    "manipulator": 230
+    "manipulator": 218
    }
   },
   "expose_fabrication": {
-   "n": 158,
+   "n": 170,
    "by": {
-    "conqueror": 30,
-    "diplomat": 30,
-    "defender": 84,
+    "conqueror": 35,
+    "diplomat": 39,
+    "defender": 77,
     "expansionist": 3,
-    "merchant": 8,
+    "merchant": 13,
     "manipulator": 3
    }
   },
   "false_intel": {
-   "n": 420,
+   "n": 390,
    "by": {
-    "conqueror": 31,
-    "expansionist": 19,
-    "defender": 256,
-    "diplomat": 107,
-    "merchant": 3,
-    "manipulator": 4
+    "conqueror": 23,
+    "expansionist": 13,
+    "defender": 188,
+    "diplomat": 143,
+    "merchant": 4,
+    "manipulator": 19
    }
   },
   "steal_tech": {
-   "n": 93,
+   "n": 89,
    "by": {
-    "manipulator": 93
+    "manipulator": 89
    }
   },
   "war_declared": {
-   "n": 47,
+   "n": 44,
    "by": {
-    "diplomat": 20,
-    "conqueror": 5,
+    "diplomat": 25,
+    "conqueror": 4,
     "manipulator": 3,
-    "defender": 5,
-    "expansionist": 6,
-    "merchant": 8
+    "defender": 2,
+    "expansionist": 3,
+    "merchant": 7
    }
   },
   "war_declared_with_cb": {
-   "n": 46,
+   "n": 43,
    "by": {
-    "diplomat": 20,
-    "conqueror": 5,
+    "diplomat": 25,
+    "conqueror": 4,
     "manipulator": 3,
-    "defender": 5,
-    "expansionist": 5,
-    "merchant": 8
+    "defender": 2,
+    "expansionist": 2,
+    "merchant": 7
    }
   },
   "war_plan_cancelled": {
    "n": 9,
    "by": {
     "conqueror": 2,
-    "diplomat": 2,
+    "diplomat": 3,
     "expansionist": 2,
     "merchant": 1,
-    "defender": 1,
-    "manipulator": 1
+    "defender": 1
    }
   },
   "festival": {
-   "n": 752,
+   "n": 740,
    "by": {
-    "defender": 310,
-    "conqueror": 128,
-    "merchant": 120,
-    "manipulator": 32,
-    "diplomat": 138,
-    "expansionist": 24
+    "defender": 291,
+    "conqueror": 121,
+    "merchant": 117,
+    "manipulator": 30,
+    "diplomat": 156,
+    "expansionist": 25
    }
   },
   "culture_accepted": {
-   "n": 85,
+   "n": 83,
    "by": {
-    "conqueror": 11,
+    "conqueror": 8,
     "expansionist": 8,
     "merchant": 13,
     "defender": 27,
     "diplomat": 24,
-    "manipulator": 2
+    "manipulator": 3
    }
   },
   "tribe_gift": {
@@ -935,29 +883,29 @@
    }
   },
   "assassinate": {
-   "n": 40,
+   "n": 46,
    "by": {
-    "manipulator": 40
+    "manipulator": 46
    }
   },
   "peace_made": {
-   "n": 78,
+   "n": 75,
    "by": {
-    "diplomat": 13,
-    "conqueror": 19,
-    "defender": 25,
-    "manipulator": 6,
-    "merchant": 9,
-    "expansionist": 6
+    "diplomat": 17,
+    "conqueror": 16,
+    "defender": 27,
+    "manipulator": 7,
+    "merchant": 5,
+    "expansionist": 3
    }
   },
   "private_war_allow": {
-   "n": 11,
+   "n": 10,
    "by": {
     "defender": 3,
     "diplomat": 1,
     "expansionist": 5,
-    "conqueror": 2
+    "conqueror": 1
    }
   },
   "tribe_horse": {
@@ -969,157 +917,154 @@
    }
   },
   "federation_war": {
-   "n": 2,
+   "n": 1,
    "by": {
-    "conqueror": 1,
-    "merchant": 1
+    "conqueror": 1
    }
   },
   "private_war_back": {
-   "n": 14,
+   "n": 20,
    "by": {
-    "expansionist": 8,
-    "conqueror": 6
+    "expansionist": 13,
+    "conqueror": 7
    }
   },
   "title_revoked": {
-   "n": 10,
+   "n": 11,
    "by": {
     "defender": 2,
-    "conqueror": 6,
-    "diplomat": 2
+    "conqueror": 8,
+    "diplomat": 1
    }
   },
   "feud_marriage": {
-   "n": 783,
+   "n": 786,
    "by": {
-    "conqueror": 126,
-    "diplomat": 208,
-    "defender": 229,
-    "merchant": 63,
-    "manipulator": 61,
-    "expansionist": 96
+    "conqueror": 131,
+    "diplomat": 206,
+    "defender": 230,
+    "merchant": 61,
+    "manipulator": 57,
+    "expansionist": 101
    }
   },
   "private_war_forbid": {
-   "n": 11,
+   "n": 9,
    "by": {
     "manipulator": 1,
-    "expansionist": 8,
-    "defender": 2
+    "expansionist": 7,
+    "defender": 1
    }
   },
   "army_disband": {
-   "n": 92,
+   "n": 79,
    "by": {
     "expansionist": 19,
-    "diplomat": 39,
-    "defender": 33,
+    "diplomat": 22,
+    "defender": 37,
     "conqueror": 1
    }
   },
   "coronation": {
-   "n": 6,
+   "n": 8,
    "by": {
-    "defender": 3,
-    "conqueror": 2,
+    "defender": 4,
+    "conqueror": 3,
     "expansionist": 1
    }
   },
   "rank_coronation": {
-   "n": 54,
+   "n": 49,
    "by": {
     "manipulator": 2,
-    "merchant": 10,
-    "defender": 14,
-    "diplomat": 16,
+    "merchant": 8,
+    "defender": 13,
+    "diplomat": 14,
     "conqueror": 8,
     "expansionist": 4
    }
   },
   "gp_action": {
-   "n": 294,
+   "n": 292,
    "by": {
     "conqueror": 5,
-    "manipulator": 32,
-    "defender": 80,
-    "merchant": 103,
-    "diplomat": 61,
-    "expansionist": 13
+    "manipulator": 34,
+    "defender": 75,
+    "merchant": 91,
+    "diplomat": 70,
+    "expansionist": 17
    }
   },
   "gp_arbitrate": {
-   "n": 9,
+   "n": 5,
    "by": {
     "conqueror": 1,
-    "merchant": 6,
-    "diplomat": 1,
-    "manipulator": 1
+    "merchant": 2,
+    "diplomat": 2
    }
   },
   "gp_sphere": {
-   "n": 67,
+   "n": 65,
    "by": {
     "manipulator": 3,
-    "merchant": 18,
+    "merchant": 17,
     "conqueror": 1,
     "defender": 17,
-    "diplomat": 24,
-    "expansionist": 4
-   }
-  },
-  "gp_demand_tribute": {
-   "n": 152,
-   "by": {
-    "defender": 37,
-    "merchant": 61,
-    "manipulator": 26,
-    "conqueror": 2,
-    "diplomat": 22,
-    "expansionist": 4
-   }
-  },
-  "army_split": {
-   "n": 858,
-   "by": {
-    "diplomat": 361,
-    "merchant": 204,
-    "expansionist": 164,
-    "manipulator": 90,
-    "defender": 29,
-    "conqueror": 10
-   }
-  },
-  "crown_take": {
-   "n": 38,
-   "by": {
-    "defender": 11,
-    "diplomat": 10,
-    "conqueror": 6,
-    "merchant": 5,
-    "expansionist": 3,
-    "manipulator": 3
-   }
-  },
-  "gp_guarantee": {
-   "n": 35,
-   "by": {
-    "conqueror": 1,
-    "merchant": 10,
-    "defender": 9,
-    "diplomat": 11,
-    "manipulator": 2,
+    "diplomat": 25,
     "expansionist": 2
    }
   },
-  "holy_war": {
-   "n": 15,
+  "gp_demand_tribute": {
+   "n": 157,
    "by": {
-    "diplomat": 6,
+    "defender": 34,
+    "merchant": 54,
+    "manipulator": 30,
+    "conqueror": 2,
+    "diplomat": 28,
+    "expansionist": 9
+   }
+  },
+  "army_split": {
+   "n": 1012,
+   "by": {
+    "diplomat": 585,
+    "merchant": 141,
+    "expansionist": 197,
+    "manipulator": 83,
+    "conqueror": 4,
+    "defender": 2
+   }
+  },
+  "crown_take": {
+   "n": 40,
+   "by": {
+    "defender": 15,
+    "diplomat": 10,
+    "conqueror": 7,
+    "merchant": 5,
+    "expansionist": 2,
+    "manipulator": 1
+   }
+  },
+  "gp_guarantee": {
+   "n": 33,
+   "by": {
+    "conqueror": 1,
+    "merchant": 10,
+    "defender": 6,
+    "diplomat": 12,
+    "manipulator": 1,
+    "expansionist": 3
+   }
+  },
+  "holy_war": {
+   "n": 14,
+   "by": {
+    "diplomat": 7,
     "manipulator": 1,
     "conqueror": 3,
-    "expansionist": 4,
-    "defender": 1
+    "expansionist": 3
    }
   },
   "coalition_join": {
@@ -1138,26 +1083,25 @@
    }
   },
   "gp_congress": {
-   "n": 20,
+   "n": 18,
    "by": {
     "merchant": 7,
-    "defender": 10,
-    "diplomat": 3
+    "defender": 9,
+    "diplomat": 2
    }
   },
   "vassal_ward": {
-   "n": 12,
+   "n": 10,
    "by": {
-    "diplomat": 10,
-    "expansionist": 2
+    "diplomat": 10
    }
   },
   "vassal_tribute_set": {
-   "n": 48,
+   "n": 38,
    "by": {
-    "diplomat": 32,
-    "merchant": 7,
-    "expansionist": 6,
+    "diplomat": 27,
+    "merchant": 6,
+    "expansionist": 2,
     "conqueror": 3
    }
   },
@@ -1168,17 +1112,18 @@
    }
   },
   "gp_enforce_peace": {
-   "n": 8,
+   "n": 9,
    "by": {
-    "defender": 5,
+    "defender": 6,
     "expansionist": 3
    }
   },
   "gp_coronation": {
-   "n": 3,
+   "n": 5,
    "by": {
-    "defender": 2,
-    "merchant": 1
+    "defender": 3,
+    "merchant": 1,
+    "diplomat": 1
    }
   },
   "vassal_release": {
@@ -1194,10 +1139,10 @@
    }
   },
   "government_change": {
-   "n": 14,
+   "n": 12,
    "by": {
-    "defender": 11,
-    "conqueror": 3
+    "defender": 10,
+    "conqueror": 2
    }
   },
   "war_declared_no_cb": {
@@ -1205,86 +1150,98 @@
    "by": {
     "expansionist": 1
    }
+  },
+  "poison_wells": {
+   "n": 3,
+   "by": {
+    "manipulator": 3
+   }
+  },
+  "steal_vault": {
+   "n": 2,
+   "by": {
+    "merchant": 2
+   }
   }
  },
- "ticksOver40ms": 3064,
+ "ticksOver40ms": 2177,
  "worstTicks": [
   {
-   "day": 18128,
-   "ms": 287
+   "day": 18219,
+   "ms": 331
   },
   {
-   "day": 15450,
-   "ms": 274
+   "day": 17489,
+   "ms": 305
   },
   {
-   "day": 16606,
-   "ms": 265
+   "day": 17245,
+   "ms": 301
   },
   {
-   "day": 16180,
-   "ms": 264
+   "day": 17671,
+   "ms": 280
   },
   {
-   "day": 17155,
-   "ms": 264
+   "day": 17793,
+   "ms": 272
   },
   {
-   "day": 17640,
+   "day": 18097,
    "ms": 261
   },
   {
-   "day": 18005,
-   "ms": 261
+   "day": 14965,
+   "ms": 255
   },
   {
-   "day": 16637,
-   "ms": 260
+   "day": 16303,
+   "ms": 255
   },
   {
-   "day": 17398,
-   "ms": 260
+   "day": 14235,
+   "ms": 247
   },
   {
-   "day": 17610,
-   "ms": 258
+   "day": 17336,
+   "ms": 245
   }
  ],
  "profileMs": null,
  "top5": [
   {
-   "name": "Regnum of Casorona",
+   "name": "Imperium of Casorona",
    "personality": "diplomat",
-   "provinces": 25,
-   "gold": 250021,
-   "gov": "feudal_monarchy"
-  },
-  {
-   "name": "Autokratoria of Kyreopolis",
-   "personality": "merchant",
-   "provinces": 20,
-   "gold": 938942,
+   "provinces": 31,
+   "gold": 695652,
    "gov": "feudal_monarchy"
   },
   {
    "name": "Crown of Girareda",
    "personality": "merchant",
    "provinces": 19,
-   "gold": 1029113,
+   "gold": 839108,
    "gov": "feudal_monarchy"
   },
   {
    "name": "Most Serene Republic of Marenezza",
    "personality": "defender",
    "provinces": 19,
-   "gold": 602210,
+   "gold": 725416,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Autokratoria of Kyreopolis",
+   "personality": "merchant",
+   "provinces": 18,
+   "gold": 461705,
    "gov": "feudal_monarchy"
   },
   {
    "name": "Crown of Tararares",
    "personality": "diplomat",
-   "provinces": 18,
-   "gold": 1116460,
+   "provinces": 17,
+   "gold": 899186,
    "gov": "feudal_monarchy"
   }
  ],
@@ -1292,32 +1249,32 @@
   "conqueror": {
    "start": 7,
    "alive": 7,
-   "avgProv": 7.1
+   "avgProv": 8
   },
   "merchant": {
    "start": 5,
    "alive": 5,
-   "avgProv": 13
+   "avgProv": 12.8
   },
   "diplomat": {
    "start": 11,
    "alive": 11,
-   "avgProv": 10.5
+   "avgProv": 11.2
   },
   "defender": {
    "start": 10,
    "alive": 9,
-   "avgProv": 10.8
+   "avgProv": 10.4
   },
   "manipulator": {
    "start": 3,
    "alive": 3,
-   "avgProv": 6.7
+   "avgProv": 7.3
   },
   "expansionist": {
    "start": 5,
    "alive": 5,
-   "avgProv": 6.8
+   "avgProv": 6.6
   }
  },
  "player": null,
@@ -1406,7 +1363,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 7.47,
+   "msPerDay": 6.43,
    "goldShares": {
     "troops": 17.7,
     "buildings": 14.1,
@@ -1507,7 +1464,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 8,
+   "msPerDay": 6.52,
    "goldShares": {
     "troops": 19.6,
     "buildings": 15.3,
@@ -1608,7 +1565,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 8.48,
+   "msPerDay": 7,
    "goldShares": {
     "troops": 19.1,
     "buildings": 16.6,
@@ -1709,7 +1666,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 8.85,
+   "msPerDay": 7.36,
    "goldShares": {
     "troops": 19.1,
     "buildings": 17.8,
@@ -1810,7 +1767,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 9.28,
+   "msPerDay": 7.77,
    "goldShares": {
     "troops": 19.4,
     "buildings": 18.3,
@@ -1911,7 +1868,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 9.66,
+   "msPerDay": 8.13,
    "goldShares": {
     "troops": 22.1,
     "buildings": 19.8,
@@ -2012,7 +1969,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 9.81,
+   "msPerDay": 8.41,
    "goldShares": {
     "troops": 22.3,
     "buildings": 21.9,
@@ -2113,7 +2070,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 10,
+   "msPerDay": 8.8,
    "goldShares": {
     "troops": 21.8,
     "buildings": 24.3,
@@ -2214,7 +2171,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 10.27,
+   "msPerDay": 9.18,
    "goldShares": {
     "troops": 21.1,
     "buildings": 23.7,
@@ -2315,7 +2272,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 10.46,
+   "msPerDay": 9.47,
    "goldShares": {
     "troops": 22.7,
     "buildings": 27.8,
@@ -2416,7 +2373,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 10.83,
+   "msPerDay": 9.83,
    "goldShares": {
     "troops": 22.8,
     "buildings": 31.6,
@@ -2517,7 +2474,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 11.19,
+   "msPerDay": 10.37,
    "goldShares": {
     "troops": 22.7,
     "buildings": 33.9,
@@ -2618,7 +2575,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 11.57,
+   "msPerDay": 10.86,
    "goldShares": {
     "troops": 21.2,
     "buildings": 32.9,
@@ -2719,7 +2676,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 11.93,
+   "msPerDay": 11.16,
    "goldShares": {
     "troops": 24.2,
     "buildings": 36,
@@ -2820,7 +2777,7 @@
    "tribesInCamp": 6,
    "tribesSettled": 0,
    "armiesOverCap": 0,
-   "msPerDay": 12.38,
+   "msPerDay": 11.6,
    "goldShares": {
     "troops": 23.5,
     "buildings": 40.1,
@@ -2922,14 +2879,14 @@
    "tribesInCamp": 5,
    "tribesSettled": 1,
    "armiesOverCap": 0,
-   "msPerDay": 12.8,
+   "msPerDay": 12.04,
    "goldShares": {
     "troops": 23.3,
     "buildings": 38.6,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 36.6,
-    "saved": 0.1
+    "other": 36.4,
+    "saved": 0
    },
    "medianPiety": 10524,
    "food": {
@@ -3024,10 +2981,10 @@
    "tribesInCamp": 5,
    "tribesSettled": 1,
    "armiesOverCap": 0,
-   "msPerDay": 13.18,
+   "msPerDay": 12.37,
    "goldShares": {
-    "troops": 22.5,
-    "buildings": 41.1,
+    "troops": 24.7,
+    "buildings": 42.6,
     "corruption": 0,
     "ironBuy": 0,
     "other": 33.2,
@@ -3126,13 +3083,13 @@
    "tribesInCamp": 5,
    "tribesSettled": 1,
    "armiesOverCap": 0,
-   "msPerDay": 13.59,
+   "msPerDay": 12.71,
    "goldShares": {
     "troops": 25.8,
     "buildings": 41.5,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 32.2,
+    "other": 31.9,
     "saved": 0
    },
    "medianPiety": 12648,
@@ -3228,14 +3185,14 @@
    "tribesInCamp": 5,
    "tribesSettled": 1,
    "armiesOverCap": 0,
-   "msPerDay": 13.84,
+   "msPerDay": 13.04,
    "goldShares": {
     "troops": 28.6,
     "buildings": 45,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 27.6,
-    "saved": 1.5
+    "other": 27.2,
+    "saved": 0.7
    },
    "medianPiety": 14241,
    "food": {
@@ -3330,14 +3287,14 @@
    "tribesInCamp": 4,
    "tribesSettled": 2,
    "armiesOverCap": 0,
-   "msPerDay": 14.08,
+   "msPerDay": 13.29,
    "goldShares": {
     "troops": 28.7,
     "buildings": 46.3,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 25.9,
-    "saved": 1.2
+    "other": 25.4,
+    "saved": 0.7
    },
    "medianPiety": 14483,
    "food": {
@@ -3432,13 +3389,13 @@
    "tribesInCamp": 4,
    "tribesSettled": 2,
    "armiesOverCap": 0,
-   "msPerDay": 14.3,
+   "msPerDay": 13.69,
    "goldShares": {
     "troops": 25.9,
     "buildings": 45.5,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 29.1,
+    "other": 29,
     "saved": 0.5
    },
    "medianPiety": 16360,
@@ -3534,7 +3491,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 2,
    "armiesOverCap": 0,
-   "msPerDay": 14.52,
+   "msPerDay": 13.97,
    "goldShares": {
     "troops": 25.2,
     "buildings": 44.7,
@@ -3636,14 +3593,14 @@
    "tribesInCamp": 4,
    "tribesSettled": 2,
    "armiesOverCap": 0,
-   "msPerDay": 14.7,
+   "msPerDay": 14.25,
    "goldShares": {
-    "troops": 23.2,
-    "buildings": 48,
+    "troops": 23.1,
+    "buildings": 47.5,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 27.7,
-    "saved": 1.5
+    "other": 25.4,
+    "saved": 1.4
    },
    "medianPiety": 18356,
    "food": {
@@ -3738,14 +3695,14 @@
    "tribesInCamp": 4,
    "tribesSettled": 2,
    "armiesOverCap": 0,
-   "msPerDay": 15.07,
+   "msPerDay": 14.64,
    "goldShares": {
-    "troops": 21.9,
-    "buildings": 49.9,
+    "troops": 21.8,
+    "buildings": 48.9,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 32,
-    "saved": 1.1
+    "other": 31.3,
+    "saved": 0.4
    },
    "medianPiety": 20041,
    "food": {
@@ -3840,14 +3797,14 @@
    "tribesInCamp": 4,
    "tribesSettled": 2,
    "armiesOverCap": 0,
-   "msPerDay": 15.31,
+   "msPerDay": 14.9,
    "goldShares": {
-    "troops": 22.1,
-    "buildings": 49.1,
+    "troops": 21.9,
+    "buildings": 48.8,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 28.9,
-    "saved": 3.2
+    "other": 22,
+    "saved": 2.8
    },
    "medianPiety": 22375,
    "food": {
@@ -3942,7 +3899,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 2,
    "armiesOverCap": 0,
-   "msPerDay": 15.58,
+   "msPerDay": 15.17,
    "goldShares": {
     "troops": 22.2,
     "buildings": 48.6,
@@ -4044,7 +4001,7 @@
    "tribesInCamp": 4,
    "tribesSettled": 2,
    "armiesOverCap": 0,
-   "msPerDay": 15.88,
+   "msPerDay": 15.48,
    "goldShares": {
     "troops": 21.4,
     "buildings": 51.3,
@@ -4146,10 +4103,10 @@
    "tribesInCamp": 4,
    "tribesSettled": 2,
    "armiesOverCap": 0,
-   "msPerDay": 16.36,
+   "msPerDay": 16.05,
    "goldShares": {
-    "troops": 22.4,
-    "buildings": 55.9,
+    "troops": 21.3,
+    "buildings": 53.8,
     "corruption": 0,
     "ironBuy": 0,
     "other": 30.5,
@@ -4248,14 +4205,14 @@
    "tribesInCamp": 4,
    "tribesSettled": 2,
    "armiesOverCap": 0,
-   "msPerDay": 16.75,
+   "msPerDay": 16.43,
    "goldShares": {
-    "troops": 22,
-    "buildings": 61.8,
+    "troops": 21.9,
+    "buildings": 59.8,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 15.9,
-    "saved": 3.4
+    "other": 11,
+    "saved": 2.6
    },
    "medianPiety": 22648,
    "food": {
@@ -4350,14 +4307,14 @@
    "tribesInCamp": 4,
    "tribesSettled": 2,
    "armiesOverCap": 1,
-   "msPerDay": 17.21,
+   "msPerDay": 16.89,
    "goldShares": {
-    "troops": 21.5,
-    "buildings": 55.4,
+    "troops": 19.4,
+    "buildings": 52.5,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 28.9,
-    "saved": 0
+    "other": 28.2,
+    "saved": -0.1
    },
    "medianPiety": 19218,
    "food": {
@@ -4452,14 +4409,14 @@
    "tribesInCamp": 3,
    "tribesSettled": 3,
    "armiesOverCap": 1,
-   "msPerDay": 17.8,
+   "msPerDay": 17.55,
    "goldShares": {
-    "troops": 22.5,
-    "buildings": 67.4,
+    "troops": 19.9,
+    "buildings": 63.1,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 19.6,
-    "saved": 1.7
+    "other": 10.6,
+    "saved": 0.2
    },
    "medianPiety": 23815,
    "food": {
@@ -4554,14 +4511,14 @@
    "tribesInCamp": 3,
    "tribesSettled": 3,
    "armiesOverCap": 1,
-   "msPerDay": 18.19,
+   "msPerDay": 17.98,
    "goldShares": {
-    "troops": 20.7,
-    "buildings": 52.3,
+    "troops": 18.2,
+    "buildings": 50.8,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 22.2,
-    "saved": 7.4
+    "other": 20.5,
+    "saved": 6.6
    },
    "medianPiety": 22096,
    "food": {
@@ -4656,14 +4613,14 @@
    "tribesInCamp": 3,
    "tribesSettled": 3,
    "armiesOverCap": 1,
-   "msPerDay": 18.74,
+   "msPerDay": 18.55,
    "goldShares": {
-    "troops": 19.9,
-    "buildings": 53.9,
+    "troops": 19.4,
+    "buildings": 50.9,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 29.1,
-    "saved": 0.7
+    "other": 26.2,
+    "saved": 0.2
    },
    "medianPiety": 23354,
    "food": {
@@ -4675,22 +4632,22 @@
   },
   {
    "year": 34,
-   "alive": 54,
-   "pop": 16423759,
-   "gold": 169929,
-   "soldiers": 347030,
-   "activeWars": 2,
-   "totalWars": 104,
-   "treaties": 1102,
-   "alliances": 83,
+   "alive": 57,
+   "pop": 16501816,
+   "gold": 170168,
+   "soldiers": 347972,
+   "activeWars": 3,
+   "totalWars": 105,
+   "treaties": 1131,
+   "alliances": 86,
    "federations": 7,
    "coalitions": 2,
-   "vassals": 15,
+   "vassals": 16,
    "top": [
     {
      "name": "Imperium of Casorona",
-     "prov": 29,
-     "score": 41595
+     "prov": 30,
+     "score": 41830
     },
     {
      "name": "Crown of Girareda",
@@ -4700,39 +4657,39 @@
     {
      "name": "Autokratoria of Kyreopolis",
      "prov": 18,
-     "score": 29301
+     "score": 29286
     }
    ],
-   "maxProv": 29,
-   "rebellions": 70,
-   "battles": 2589,
+   "maxProv": 30,
+   "rebellions": 71,
+   "battles": 2590,
    "player": null,
-   "medianGold": 168574,
-   "maxGold": 1127137,
-   "medianIncome": 1928,
+   "medianGold": 84498,
+   "maxGold": 1129458,
+   "medianIncome": 1583.8,
    "medianProv": 7,
-   "debt": 2,
-   "medianStability": 69,
+   "debt": 4,
+   "medianStability": 68,
    "prices": {
     "food": 0.22,
     "wood": 0.2,
-    "stone": 0.25,
-    "iron": 0.97
+    "stone": 0.24,
+    "iron": 0.96
    },
-   "armies": 129,
-   "avgArmy": 2690,
+   "armies": 132,
+   "avgArmy": 2636,
    "gov": {
-    "feudal_monarchy": 52,
-    "tribal": 2
+    "feudal_monarchy": 56,
+    "tribal": 1
    },
-   "chars": 1470,
-   "historyLen": 5285,
-   "totalPop": 16479151,
+   "chars": 1468,
+   "historyLen": 5289,
+   "totalPop": 16502111,
    "nobleShare": 3,
-   "medianHappy": 75,
-   "medianTreasuryMonths": 1.8,
+   "medianHappy": 74,
+   "medianTreasuryMonths": 1.7,
    "maintenanceShare": 67,
-   "medianLegit": 76,
+   "medianLegit": 75,
    "gunpowder": 0,
    "techLeaderPct": 57,
    "techMedianPct": 44,
@@ -4746,100 +4703,100 @@
    "ships": 187,
    "navalBattles": 55,
    "seaInvasions": 6,
-   "medianHonor": 60,
+   "medianHonor": 59,
    "maxThreat": 22,
    "greatPowers": 8,
-   "claims": 114,
-   "fabricated": 4,
+   "claims": 113,
+   "fabricated": 3,
    "spheres": 16,
    "gpTribute": 1,
-   "spyNetworks": 158,
+   "spyNetworks": 159,
    "privateWars": 1,
    "tribesInCamp": 3,
    "tribesSettled": 3,
    "armiesOverCap": 1,
-   "msPerDay": 19.18,
+   "msPerDay": 18.97,
    "goldShares": {
-    "troops": 20.1,
-    "buildings": 52.3,
+    "troops": 19.6,
+    "buildings": 50.1,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 29.3,
-    "saved": 4.8
+    "other": 28.9,
+    "saved": 2.2
    },
-   "medianPiety": 24848,
+   "medianPiety": 22867,
    "food": {
-    "prod": 2736,
-    "use": 3070,
-    "spoiledMonth": 1410,
-    "storedMonths": 2.4
+    "prod": 2121,
+    "use": 2408,
+    "spoiledMonth": 1254,
+    "storedMonths": 2.3
    }
   },
   {
    "year": 35,
-   "alive": 54,
-   "pop": 16864867,
-   "gold": 172064,
-   "soldiers": 298656,
+   "alive": 57,
+   "pop": 17030365,
+   "gold": 169769,
+   "soldiers": 296947,
    "activeWars": 3,
-   "totalWars": 108,
-   "treaties": 1149,
-   "alliances": 89,
+   "totalWars": 107,
+   "treaties": 1144,
+   "alliances": 95,
    "federations": 7,
    "coalitions": 2,
-   "vassals": 15,
+   "vassals": 17,
    "top": [
     {
      "name": "Crown of Girareda",
      "prov": 19,
-     "score": 34982
+     "score": 35229
+    },
+    {
+     "name": "Imperium of Casorona",
+     "prov": 31,
+     "score": 33294
     },
     {
      "name": "Autokratoria of Kyreopolis",
      "prov": 18,
-     "score": 29488
-    },
-    {
-     "name": "Imperium of Tiburana",
-     "prov": 15,
-     "score": 28768
+     "score": 30480
     }
    ],
    "maxProv": 31,
    "rebellions": 72,
    "battles": 2769,
    "player": null,
-   "medianGold": 85118,
-   "maxGold": 978647,
-   "medianIncome": 2541.6,
+   "medianGold": 55427,
+   "maxGold": 922495,
+   "medianIncome": 1665.1,
    "medianProv": 7,
-   "debt": 3,
-   "medianStability": 66,
+   "debt": 5,
+   "medianStability": 65,
    "prices": {
-    "food": 0.24,
-    "wood": 0.21,
+    "food": 0.26,
+    "wood": 0.2,
     "stone": 0.23,
     "iron": 0.57
    },
-   "armies": 129,
-   "avgArmy": 2315,
+   "armies": 123,
+   "avgArmy": 2414,
    "gov": {
-    "feudal_monarchy": 53,
+    "feudal_monarchy": 56,
     "tribal": 1
    },
-   "chars": 1506,
-   "historyLen": 4034,
-   "totalPop": 16917969,
+   "chars": 1486,
+   "historyLen": 4049,
+   "totalPop": 17027476,
    "nobleShare": 3,
    "medianHappy": 69,
-   "medianTreasuryMonths": 1.5,
-   "maintenanceShare": 68,
-   "medianLegit": 76,
+   "medianTreasuryMonths": 1.3,
+   "maintenanceShare": 72,
+   "medianLegit": 75,
    "gunpowder": 0,
    "techLeaderPct": 58,
    "techMedianPct": 44,
    "charsFromNothing": 0,
-   "ranksAbove0": 32,
+   "ranksAbove0": 31,
    "maxMilPtsTotal": 338429,
    "maxMilRate": 43.2,
    "gpProgress": 0,
@@ -4848,45 +4805,45 @@
    "ships": 214,
    "navalBattles": 57,
    "seaInvasions": 6,
-   "medianHonor": 60,
+   "medianHonor": 59,
    "maxThreat": 23,
    "greatPowers": 8,
-   "claims": 122,
-   "fabricated": 3,
-   "spheres": 18,
+   "claims": 124,
+   "fabricated": 8,
+   "spheres": 16,
    "gpTribute": 2,
-   "spyNetworks": 162,
-   "privateWars": 0,
+   "spyNetworks": 165,
+   "privateWars": 1,
    "tribesInCamp": 3,
    "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 19.59,
+   "armiesOverCap": 1,
+   "msPerDay": 19.5,
    "goldShares": {
-    "troops": 19.4,
-    "buildings": 53.7,
+    "troops": 19.3,
+    "buildings": 49.7,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 32.6,
-    "saved": 0.4
+    "other": 30.5,
+    "saved": 0
    },
-   "medianPiety": 24748,
+   "medianPiety": 23659,
    "food": {
-    "prod": 2802,
-    "use": 3039,
-    "spoiledMonth": 1485,
+    "prod": 1517,
+    "use": 2396,
+    "spoiledMonth": 1277,
     "storedMonths": 2.2
    }
   },
   {
    "year": 36,
-   "alive": 55,
-   "pop": 17015796,
-   "gold": 168480,
-   "soldiers": 303221,
-   "activeWars": 4,
-   "totalWars": 110,
-   "treaties": 794,
-   "alliances": 85,
+   "alive": 57,
+   "pop": 17111646,
+   "gold": 164010,
+   "soldiers": 285905,
+   "activeWars": 5,
+   "totalWars": 112,
+   "treaties": 838,
+   "alliances": 103,
    "federations": 7,
    "coalitions": 2,
    "vassals": 16,
@@ -4894,306 +4851,101 @@
     {
      "name": "Crown of Girareda",
      "prov": 19,
-     "score": 35190
+     "score": 34288
     },
     {
      "name": "Autokratoria of Kyreopolis",
      "prov": 18,
-     "score": 31158
+     "score": 30681
     },
     {
      "name": "Imperium of Tiburana",
      "prov": 15,
-     "score": 28930
+     "score": 28843
     }
    ],
    "maxProv": 31,
-   "rebellions": 73,
-   "battles": 2884,
+   "rebellions": 74,
+   "battles": 2916,
    "player": null,
-   "medianGold": 81756,
-   "maxGold": 1109153,
-   "medianIncome": 1828.8,
-   "medianProv": 7,
-   "debt": 6,
-   "medianStability": 69,
-   "prices": {
-    "food": 0.23,
-    "wood": 0.22,
-    "stone": 0.24,
-    "iron": 0.64
-   },
-   "armies": 128,
-   "avgArmy": 2369,
-   "gov": {
-    "feudal_monarchy": 54,
-    "tribal": 1
-   },
-   "chars": 1529,
-   "historyLen": 4630,
-   "totalPop": 17065314,
-   "nobleShare": 3.1,
-   "medianHappy": 76,
-   "medianTreasuryMonths": 1.7,
-   "maintenanceShare": 71,
-   "medianLegit": 75,
-   "gunpowder": 0,
-   "techLeaderPct": 59,
-   "techMedianPct": 44,
-   "charsFromNothing": 0,
-   "ranksAbove0": 34,
-   "maxMilPtsTotal": 355371,
-   "maxMilRate": 43.6,
-   "gpProgress": 0,
-   "gpReady": 0,
-   "fleets": 18,
-   "ships": 215,
-   "navalBattles": 73,
-   "seaInvasions": 6,
-   "medianHonor": 60,
-   "maxThreat": 23,
-   "greatPowers": 8,
-   "claims": 150,
-   "fabricated": 4,
-   "spheres": 18,
-   "gpTribute": 3,
-   "spyNetworks": 156,
-   "privateWars": 0,
-   "tribesInCamp": 3,
-   "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 20.02,
-   "goldShares": {
-    "troops": 20.9,
-    "buildings": 55.8,
-    "corruption": 0,
-    "ironBuy": 0,
-    "other": 29.3,
-    "saved": 0.5
-   },
-   "medianPiety": 25032,
-   "food": {
-    "prod": 2153,
-    "use": 2439,
-    "spoiledMonth": 1329,
-    "storedMonths": 2.2
-   }
-  },
-  {
-   "year": 37,
-   "alive": 56,
-   "pop": 17269907,
-   "gold": 157089,
-   "soldiers": 276453,
-   "activeWars": 3,
-   "totalWars": 116,
-   "treaties": 844,
-   "alliances": 92,
-   "federations": 7,
-   "coalitions": 2,
-   "vassals": 15,
-   "top": [
-    {
-     "name": "Imperium of Tiburana",
-     "prov": 15,
-     "score": 29133
-    },
-    {
-     "name": "Crown of Tararares",
-     "prov": 17,
-     "score": 28484
-    },
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 18,
-     "score": 28472
-    }
-   ],
-   "maxProv": 30,
-   "rebellions": 77,
-   "battles": 3076,
-   "player": null,
-   "medianGold": 66303,
-   "maxGold": 1152049,
-   "medianIncome": 1959,
+   "medianGold": 60987,
+   "maxGold": 713241,
+   "medianIncome": 1784.5,
    "medianProv": 7,
    "debt": 9,
-   "medianStability": 69,
+   "medianStability": 64,
    "prices": {
-    "food": 0.24,
-    "wood": 0.21,
+    "food": 0.25,
+    "wood": 0.18,
     "stone": 0.26,
-    "iron": 0.54
+    "iron": 0.66
    },
-   "armies": 134,
-   "avgArmy": 2063,
+   "armies": 118,
+   "avgArmy": 2423,
    "gov": {
-    "feudal_monarchy": 55,
+    "feudal_monarchy": 56,
     "tribal": 1
    },
-   "chars": 1562,
-   "historyLen": 5562,
-   "totalPop": 17322587,
+   "chars": 1496,
+   "historyLen": 4788,
+   "totalPop": 17112808,
    "nobleShare": 3.1,
    "medianHappy": 72,
-   "medianTreasuryMonths": 1.4,
-   "maintenanceShare": 74,
-   "medianLegit": 77,
+   "medianTreasuryMonths": 1,
+   "maintenanceShare": 72,
+   "medianLegit": 73,
    "gunpowder": 0,
    "techLeaderPct": 59,
    "techMedianPct": 45,
    "charsFromNothing": 0,
-   "ranksAbove0": 33,
-   "maxMilPtsTotal": 371058,
-   "maxMilRate": 43.7,
+   "ranksAbove0": 31,
+   "maxMilPtsTotal": 355374,
+   "maxMilRate": 43.6,
    "gpProgress": 0,
    "gpReady": 0,
-   "fleets": 23,
-   "ships": 246,
-   "navalBattles": 82,
-   "seaInvasions": 9,
+   "fleets": 19,
+   "ships": 220,
+   "navalBattles": 57,
+   "seaInvasions": 6,
    "medianHonor": 60,
-   "maxThreat": 21,
-   "greatPowers": 7,
-   "claims": 149,
-   "fabricated": 3,
-   "spheres": 16,
-   "gpTribute": 3,
-   "spyNetworks": 154,
+   "maxThreat": 24,
+   "greatPowers": 8,
+   "claims": 132,
+   "fabricated": 9,
+   "spheres": 17,
+   "gpTribute": 2,
+   "spyNetworks": 158,
    "privateWars": 0,
    "tribesInCamp": 3,
    "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 20.49,
+   "armiesOverCap": 1,
+   "msPerDay": 19.98,
    "goldShares": {
-    "troops": 21.3,
-    "buildings": 55.7,
+    "troops": 20.6,
+    "buildings": 52.2,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 32.5,
-    "saved": 1
+    "other": 28.9,
+    "saved": 0
    },
-   "medianPiety": 24287,
+   "medianPiety": 24934,
    "food": {
-    "prod": 2163,
-    "use": 2471,
-    "spoiledMonth": 1453,
+    "prod": 2151,
+    "use": 2435,
+    "spoiledMonth": 1329,
     "storedMonths": 2.4
    }
   },
   {
-   "year": 38,
-   "alive": 56,
-   "pop": 17621322,
-   "gold": 159959,
-   "soldiers": 286556,
-   "activeWars": 1,
-   "totalWars": 116,
-   "treaties": 818,
-   "alliances": 91,
-   "federations": 7,
-   "coalitions": 2,
-   "vassals": 16,
-   "top": [
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 33985
-    },
-    {
-     "name": "Crown of Girareda",
-     "prov": 19,
-     "score": 29399
-    },
-    {
-     "name": "Most Serene Republic of Marenezza",
-     "prov": 18,
-     "score": 29209
-    }
-   ],
-   "maxProv": 30,
-   "rebellions": 77,
-   "battles": 3188,
-   "player": null,
-   "medianGold": 90785,
-   "maxGold": 1035348,
-   "medianIncome": 1835,
-   "medianProv": 7,
-   "debt": 9,
-   "medianStability": 68,
-   "prices": {
-    "food": 0.26,
-    "wood": 0.19,
-    "stone": 0.24,
-    "iron": 0.5
-   },
-   "armies": 132,
-   "avgArmy": 2171,
-   "gov": {
-    "feudal_monarchy": 54,
-    "absolute_monarchy": 1,
-    "tribal": 1
-   },
-   "chars": 1606,
-   "historyLen": 4227,
-   "totalPop": 17668883,
-   "nobleShare": 3.1,
-   "medianHappy": 70,
-   "medianTreasuryMonths": 1.3,
-   "maintenanceShare": 77,
-   "medianLegit": 76,
-   "gunpowder": 0,
-   "techLeaderPct": 60,
-   "techMedianPct": 47,
-   "charsFromNothing": 0,
-   "ranksAbove0": 33,
-   "maxMilPtsTotal": 386895,
-   "maxMilRate": 44.2,
-   "gpProgress": 0,
-   "gpReady": 0,
-   "fleets": 23,
-   "ships": 246,
-   "navalBattles": 82,
-   "seaInvasions": 12,
-   "medianHonor": 61,
-   "maxThreat": 22,
-   "greatPowers": 8,
-   "claims": 137,
-   "fabricated": 4,
-   "spheres": 16,
-   "gpTribute": 4,
-   "spyNetworks": 156,
-   "privateWars": 0,
-   "tribesInCamp": 3,
-   "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 21.05,
-   "goldShares": {
-    "troops": 23.2,
-    "buildings": 58.1,
-    "corruption": 0,
-    "ironBuy": 0,
-    "other": 28.2,
-    "saved": 0.1
-   },
-   "medianPiety": 24974,
-   "food": {
-    "prod": 2168,
-    "use": 2545,
-    "spoiledMonth": 1657,
-    "storedMonths": 2.1
-   }
-  },
-  {
-   "year": 39,
-   "alive": 61,
-   "pop": 17814806,
-   "gold": 182377,
-   "soldiers": 306759,
+   "year": 37,
+   "alive": 57,
+   "pop": 17614918,
+   "gold": 167816,
+   "soldiers": 288925,
    "activeWars": 3,
-   "totalWars": 121,
-   "treaties": 1072,
-   "alliances": 92,
+   "totalWars": 114,
+   "treaties": 839,
+   "alliances": 103,
    "federations": 7,
    "coalitions": 2,
    "vassals": 17,
@@ -5201,1223 +4953,1428 @@
     {
      "name": "Crown of Girareda",
      "prov": 19,
-     "score": 35802
+     "score": 34785
     },
     {
      "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 34626
+     "prov": 18,
+     "score": 30855
     },
     {
-     "name": "Most Serene Republic of Marenezza",
-     "prov": 18,
-     "score": 30190
+     "name": "Imperium of Tiburana",
+     "prov": 15,
+     "score": 28940
     }
    ],
-   "maxProv": 26,
-   "rebellions": 82,
-   "battles": 3313,
+   "maxProv": 31,
+   "rebellions": 76,
+   "battles": 2961,
    "player": null,
-   "medianGold": 69156,
-   "maxGold": 972990,
-   "medianIncome": 1626.5,
-   "medianProv": 6,
-   "debt": 6,
-   "medianStability": 70,
-   "prices": {
-    "food": 0.24,
-    "wood": 0.19,
-    "stone": 0.23,
-    "iron": 0.65
-   },
-   "armies": 144,
-   "avgArmy": 2130,
-   "gov": {
-    "feudal_monarchy": 58,
-    "absolute_monarchy": 2,
-    "tribal": 1
-   },
-   "chars": 1634,
-   "historyLen": 4994,
-   "totalPop": 17868108,
-   "nobleShare": 3.1,
-   "medianHappy": 77,
-   "medianTreasuryMonths": 1.8,
-   "maintenanceShare": 67,
-   "medianLegit": 74,
-   "gunpowder": 0,
-   "techLeaderPct": 60,
-   "techMedianPct": 48,
-   "charsFromNothing": 0,
-   "ranksAbove0": 33,
-   "maxMilPtsTotal": 402819,
-   "maxMilRate": 44.3,
-   "gpProgress": 0,
-   "gpReady": 0,
-   "fleets": 24,
-   "ships": 268,
-   "navalBattles": 84,
-   "seaInvasions": 14,
-   "medianHonor": 55,
-   "maxThreat": 23,
-   "greatPowers": 7,
-   "claims": 135,
-   "fabricated": 6,
-   "spheres": 17,
-   "gpTribute": 3,
-   "spyNetworks": 160,
-   "privateWars": 0,
-   "tribesInCamp": 3,
-   "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 21.5,
-   "goldShares": {
-    "troops": 22,
-    "buildings": 53.2,
-    "corruption": 0,
-    "ironBuy": 0,
-    "other": 30.6,
-    "saved": 1.9
-   },
-   "medianPiety": 25027,
-   "food": {
-    "prod": 1718,
-    "use": 2034,
-    "spoiledMonth": 1277,
-    "storedMonths": 2.4
-   }
-  },
-  {
-   "year": 40,
-   "alive": 60,
-   "pop": 17943384,
-   "gold": 174720,
-   "soldiers": 330255,
-   "activeWars": 2,
-   "totalWars": 124,
-   "treaties": 1077,
-   "alliances": 96,
-   "federations": 7,
-   "coalitions": 2,
-   "vassals": 18,
-   "top": [
-    {
-     "name": "Crown of Girareda",
-     "prov": 19,
-     "score": 35740
-    },
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 34218
-    },
-    {
-     "name": "Most Serene Republic of Marenezza",
-     "prov": 18,
-     "score": 30947
-    }
-   ],
-   "maxProv": 26,
-   "rebellions": 83,
-   "battles": 3452,
-   "player": null,
-   "medianGold": 56974,
-   "maxGold": 1311979,
-   "medianIncome": 1443.3,
+   "medianGold": 62365,
+   "maxGold": 1041082,
+   "medianIncome": 1870.6,
    "medianProv": 7,
-   "debt": 9,
-   "medianStability": 70,
+   "debt": 7,
+   "medianStability": 69,
    "prices": {
-    "food": 0.25,
-    "wood": 0.2,
-    "stone": 0.28,
-    "iron": 0.59
+    "food": 0.22,
+    "wood": 0.19,
+    "stone": 0.24,
+    "iron": 0.51
    },
-   "armies": 131,
-   "avgArmy": 2521,
+   "armies": 112,
+   "avgArmy": 2580,
    "gov": {
     "feudal_monarchy": 56,
-    "absolute_monarchy": 3,
     "tribal": 1
    },
-   "chars": 1667,
-   "historyLen": 5705,
-   "totalPop": 17992960,
-   "nobleShare": 3.2,
-   "medianHappy": 78,
-   "medianTreasuryMonths": 1.7,
-   "maintenanceShare": 73,
-   "medianLegit": 72,
-   "gunpowder": 0,
-   "techLeaderPct": 61,
-   "techMedianPct": 48,
-   "charsFromNothing": 0,
-   "ranksAbove0": 33,
-   "maxMilPtsTotal": 418785,
-   "maxMilRate": 44.5,
-   "gpProgress": 0,
-   "gpReady": 0,
-   "fleets": 22,
-   "ships": 284,
-   "navalBattles": 87,
-   "seaInvasions": 14,
-   "medianHonor": 59,
-   "maxThreat": 24,
-   "greatPowers": 8,
-   "claims": 132,
-   "fabricated": 5,
-   "spheres": 17,
-   "gpTribute": 3,
-   "spyNetworks": 157,
-   "privateWars": 0,
-   "tribesInCamp": 3,
-   "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 21.85,
-   "goldShares": {
-    "troops": 21.7,
-    "buildings": 53.7,
-    "corruption": 0,
-    "ironBuy": 0,
-    "other": 30.7,
-    "saved": 2
-   },
-   "medianPiety": 22074,
-   "food": {
-    "prod": 1693,
-    "use": 2310,
-    "spoiledMonth": 1131,
-    "storedMonths": 2.1
-   }
-  },
-  {
-   "year": 41,
-   "alive": 64,
-   "pop": 18135581,
-   "gold": 177068,
-   "soldiers": 311291,
-   "activeWars": 6,
-   "totalWars": 133,
-   "treaties": 1150,
-   "alliances": 106,
-   "federations": 7,
-   "coalitions": 2,
-   "vassals": 19,
-   "top": [
-    {
-     "name": "Crown of Girareda",
-     "prov": 19,
-     "score": 35752
-    },
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 33930
-    },
-    {
-     "name": "Most Serene Republic of Marenezza",
-     "prov": 18,
-     "score": 31369
-    }
-   ],
-   "maxProv": 26,
-   "rebellions": 90,
-   "battles": 3590,
-   "player": null,
-   "medianGold": 41831,
-   "maxGold": 1577279,
-   "medianIncome": 1486,
-   "medianProv": 5,
-   "debt": 14,
-   "medianStability": 63,
-   "prices": {
-    "food": 0.23,
-    "wood": 0.21,
-    "stone": 0.24,
-    "iron": 0.44
-   },
-   "armies": 135,
-   "avgArmy": 2306,
-   "gov": {
-    "feudal_monarchy": 58,
-    "absolute_monarchy": 5,
-    "tribal": 1
-   },
-   "chars": 1694,
-   "historyLen": 4735,
-   "totalPop": 18155632,
-   "nobleShare": 3.2,
-   "medianHappy": 72,
+   "chars": 1531,
+   "historyLen": 5207,
+   "totalPop": 17570940,
+   "nobleShare": 3.1,
+   "medianHappy": 76,
    "medianTreasuryMonths": 1.6,
-   "maintenanceShare": 77,
-   "medianLegit": 70,
+   "maintenanceShare": 70,
+   "medianLegit": 73,
    "gunpowder": 0,
-   "techLeaderPct": 62,
-   "techMedianPct": 50,
+   "techLeaderPct": 60,
+   "techMedianPct": 46,
    "charsFromNothing": 0,
-   "ranksAbove0": 32,
-   "maxMilPtsTotal": 434811,
-   "maxMilRate": 44.6,
+   "ranksAbove0": 31,
+   "maxMilPtsTotal": 371070,
+   "maxMilRate": 43.9,
    "gpProgress": 0,
    "gpReady": 0,
-   "fleets": 25,
-   "ships": 317,
-   "navalBattles": 87,
-   "seaInvasions": 15,
-   "medianHonor": 56,
+   "fleets": 19,
+   "ships": 220,
+   "navalBattles": 57,
+   "seaInvasions": 6,
+   "medianHonor": 60,
    "maxThreat": 25,
-   "greatPowers": 8,
-   "claims": 118,
-   "fabricated": 5,
-   "spheres": 17,
-   "gpTribute": 3,
-   "spyNetworks": 167,
-   "privateWars": 0,
+   "greatPowers": 7,
+   "claims": 138,
+   "fabricated": 8,
+   "spheres": 15,
+   "gpTribute": 2,
+   "spyNetworks": 153,
+   "privateWars": 1,
    "tribesInCamp": 3,
    "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 22.27,
+   "armiesOverCap": 1,
+   "msPerDay": 20.44,
    "goldShares": {
-    "troops": 23.5,
-    "buildings": 57.4,
+    "troops": 19.8,
+    "buildings": 51.7,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 31.3,
-    "saved": 0.7
+    "other": 25.7,
+    "saved": 1.2
    },
-   "medianPiety": 18386,
+   "medianPiety": 24938,
    "food": {
-    "prod": 1642,
-    "use": 1979,
-    "spoiledMonth": 1062,
+    "prod": 2164,
+    "use": 2470,
+    "spoiledMonth": 1372,
     "storedMonths": 2.3
    }
   },
   {
-   "year": 42,
-   "alive": 65,
-   "pop": 18632942,
-   "gold": 191475,
-   "soldiers": 357437,
-   "activeWars": 4,
-   "totalWars": 138,
-   "treaties": 1036,
-   "alliances": 104,
+   "year": 38,
+   "alive": 55,
+   "pop": 17743738,
+   "gold": 164775,
+   "soldiers": 274301,
+   "activeWars": 3,
+   "totalWars": 115,
+   "treaties": 809,
+   "alliances": 103,
    "federations": 7,
    "coalitions": 2,
-   "vassals": 20,
+   "vassals": 16,
    "top": [
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 33733
-    },
     {
      "name": "Crown of Girareda",
      "prov": 19,
-     "score": 33689
+     "score": 34854
     },
     {
-     "name": "Regnum of Casorona",
-     "prov": 26,
-     "score": 31399
+     "name": "Autokratoria of Kyreopolis",
+     "prov": 18,
+     "score": 30935
+    },
+    {
+     "name": "Crown of Tararares",
+     "prov": 17,
+     "score": 29081
     }
    ],
-   "maxProv": 26,
-   "rebellions": 94,
-   "battles": 3620,
+   "maxProv": 31,
+   "rebellions": 76,
+   "battles": 3077,
    "player": null,
-   "medianGold": 62780,
-   "maxGold": 1596230,
-   "medianIncome": 1407.8,
-   "medianProv": 5,
-   "debt": 6,
+   "medianGold": 58280,
+   "maxGold": 1308149,
+   "medianIncome": 1960.3,
+   "medianProv": 7,
+   "debt": 8,
    "medianStability": 67,
    "prices": {
-    "food": 0.21,
-    "wood": 0.19,
-    "stone": 0.25,
-    "iron": 0.45
+    "food": 0.24,
+    "wood": 0.2,
+    "stone": 0.24,
+    "iron": 0.55
    },
-   "armies": 152,
-   "avgArmy": 2352,
+   "armies": 119,
+   "avgArmy": 2305,
    "gov": {
-    "feudal_monarchy": 58,
-    "absolute_monarchy": 6,
+    "feudal_monarchy": 53,
+    "absolute_monarchy": 1,
     "tribal": 1
    },
-   "chars": 1722,
-   "historyLen": 5199,
-   "totalPop": 18682133,
+   "chars": 1548,
+   "historyLen": 5896,
+   "totalPop": 17743718,
    "nobleShare": 3.1,
-   "medianHappy": 77,
-   "medianTreasuryMonths": 2,
-   "maintenanceShare": 70,
-   "medianLegit": 68,
+   "medianHappy": 72,
+   "medianTreasuryMonths": 1.4,
+   "maintenanceShare": 71,
+   "medianLegit": 75,
    "gunpowder": 0,
-   "techLeaderPct": 63,
-   "techMedianPct": 50,
+   "techLeaderPct": 61,
+   "techMedianPct": 47,
    "charsFromNothing": 0,
-   "ranksAbove0": 32,
-   "maxMilPtsTotal": 452186,
-   "maxMilRate": 44.6,
+   "ranksAbove0": 31,
+   "maxMilPtsTotal": 386928,
+   "maxMilRate": 44.2,
    "gpProgress": 0,
    "gpReady": 0,
-   "fleets": 28,
-   "ships": 382,
-   "navalBattles": 87,
-   "seaInvasions": 17,
-   "medianHonor": 56,
-   "maxThreat": 27,
-   "greatPowers": 7,
-   "claims": 140,
-   "fabricated": 9,
-   "spheres": 17,
-   "gpTribute": 4,
-   "spyNetworks": 184,
+   "fleets": 19,
+   "ships": 220,
+   "navalBattles": 57,
+   "seaInvasions": 8,
+   "medianHonor": 61,
+   "maxThreat": 26,
+   "greatPowers": 8,
+   "claims": 137,
+   "fabricated": 10,
+   "spheres": 16,
+   "gpTribute": 2,
+   "spyNetworks": 166,
    "privateWars": 0,
    "tribesInCamp": 3,
    "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 22.69,
+   "armiesOverCap": 1,
+   "msPerDay": 20.84,
    "goldShares": {
-    "troops": 21.6,
+    "troops": 21.3,
     "buildings": 54.7,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 29.6,
-    "saved": 4.4
+    "other": 30.4,
+    "saved": -1.9
    },
-   "medianPiety": 21086,
+   "medianPiety": 22835,
    "food": {
-    "prod": 1559,
-    "use": 1901,
-    "spoiledMonth": 1132,
+    "prod": 2120,
+    "use": 3244,
+    "spoiledMonth": 1242,
+    "storedMonths": 1.9
+   }
+  },
+  {
+   "year": 39,
+   "alive": 57,
+   "pop": 17664482,
+   "gold": 172502,
+   "soldiers": 270199,
+   "activeWars": 4,
+   "totalWars": 119,
+   "treaties": 1009,
+   "alliances": 105,
+   "federations": 7,
+   "coalitions": 2,
+   "vassals": 16,
+   "top": [
+    {
+     "name": "Crown of Girareda",
+     "prov": 19,
+     "score": 35861
+    },
+    {
+     "name": "Autokratoria of Kyreopolis",
+     "prov": 18,
+     "score": 30975
+    },
+    {
+     "name": "Crown of Tararares",
+     "prov": 17,
+     "score": 29398
+    }
+   ],
+   "maxProv": 30,
+   "rebellions": 80,
+   "battles": 3156,
+   "player": null,
+   "medianGold": 54695,
+   "maxGold": 1119624,
+   "medianIncome": 1812.1,
+   "medianProv": 7,
+   "debt": 13,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.21,
+    "stone": 0.23,
+    "iron": 0.52
+   },
+   "armies": 115,
+   "avgArmy": 2350,
+   "gov": {
+    "feudal_monarchy": 54,
+    "absolute_monarchy": 2,
+    "tribal": 1
+   },
+   "chars": 1583,
+   "historyLen": 4541,
+   "totalPop": 17656785,
+   "nobleShare": 3.2,
+   "medianHappy": 70,
+   "medianTreasuryMonths": 1.2,
+   "maintenanceShare": 71,
+   "medianLegit": 76,
+   "gunpowder": 0,
+   "techLeaderPct": 62,
+   "techMedianPct": 48,
+   "charsFromNothing": 0,
+   "ranksAbove0": 31,
+   "maxMilPtsTotal": 402855,
+   "maxMilRate": 44.3,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 19,
+   "ships": 220,
+   "navalBattles": 57,
+   "seaInvasions": 12,
+   "medianHonor": 61,
+   "maxThreat": 24,
+   "greatPowers": 8,
+   "claims": 119,
+   "fabricated": 9,
+   "spheres": 19,
+   "gpTribute": 2,
+   "spyNetworks": 167,
+   "privateWars": 0,
+   "tribesInCamp": 3,
+   "tribesSettled": 3,
+   "armiesOverCap": 1,
+   "msPerDay": 21.36,
+   "goldShares": {
+    "troops": 21.9,
+    "buildings": 53.5,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 23.4,
+    "saved": -0.4
+   },
+   "medianPiety": 27346,
+   "food": {
+    "prod": 2205,
+    "use": 2525,
+    "spoiledMonth": 1271,
+    "storedMonths": 2
+   }
+  },
+  {
+   "year": 40,
+   "alive": 59,
+   "pop": 18102675,
+   "gold": 185481,
+   "soldiers": 305186,
+   "activeWars": 5,
+   "totalWars": 129,
+   "treaties": 1047,
+   "alliances": 105,
+   "federations": 7,
+   "coalitions": 2,
+   "vassals": 16,
+   "top": [
+    {
+     "name": "Crown of Girareda",
+     "prov": 19,
+     "score": 35526
+    },
+    {
+     "name": "Most Serene Republic of Marenezza",
+     "prov": 19,
+     "score": 31119
+    },
+    {
+     "name": "Autokratoria of Kyreopolis",
+     "prov": 18,
+     "score": 30151
+    }
+   ],
+   "maxProv": 31,
+   "rebellions": 90,
+   "battles": 3188,
+   "player": null,
+   "medianGold": 102446,
+   "maxGold": 1476146,
+   "medianIncome": 1712.8,
+   "medianProv": 7,
+   "debt": 6,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.19,
+    "stone": 0.24,
+    "iron": 0.63
+   },
+   "armies": 125,
+   "avgArmy": 2441,
+   "gov": {
+    "feudal_monarchy": 55,
+    "absolute_monarchy": 3,
+    "tribal": 1
+   },
+   "chars": 1623,
+   "historyLen": 5061,
+   "totalPop": 18103752,
+   "nobleShare": 3.1,
+   "medianHappy": 76,
+   "medianTreasuryMonths": 2.2,
+   "maintenanceShare": 70,
+   "medianLegit": 72,
+   "gunpowder": 0,
+   "techLeaderPct": 62,
+   "techMedianPct": 48,
+   "charsFromNothing": 0,
+   "ranksAbove0": 31,
+   "maxMilPtsTotal": 418812,
+   "maxMilRate": 44.5,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 19,
+   "ships": 220,
+   "navalBattles": 57,
+   "seaInvasions": 12,
+   "medianHonor": 60,
+   "maxThreat": 25,
+   "greatPowers": 8,
+   "claims": 119,
+   "fabricated": 5,
+   "spheres": 18,
+   "gpTribute": 1,
+   "spyNetworks": 173,
+   "privateWars": 0,
+   "tribesInCamp": 3,
+   "tribesSettled": 3,
+   "armiesOverCap": 1,
+   "msPerDay": 21.76,
+   "goldShares": {
+    "troops": 19.1,
+    "buildings": 51.1,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 27.3,
+    "saved": 3
+   },
+   "medianPiety": 27307,
+   "food": {
+    "prod": 1819,
+    "use": 2206,
+    "spoiledMonth": 1259,
+    "storedMonths": 2.3
+   }
+  },
+  {
+   "year": 41,
+   "alive": 58,
+   "pop": 18409190,
+   "gold": 180205,
+   "soldiers": 343804,
+   "activeWars": 4,
+   "totalWars": 134,
+   "treaties": 1014,
+   "alliances": 107,
+   "federations": 7,
+   "coalitions": 2,
+   "vassals": 17,
+   "top": [
+    {
+     "name": "Crown of Girareda",
+     "prov": 19,
+     "score": 36786
+    },
+    {
+     "name": "Most Serene Republic of Marenezza",
+     "prov": 19,
+     "score": 31924
+    },
+    {
+     "name": "Autokratoria of Kyreopolis",
+     "prov": 18,
+     "score": 30357
+    }
+   ],
+   "maxProv": 31,
+   "rebellions": 94,
+   "battles": 3243,
+   "player": null,
+   "medianGold": 101795,
+   "maxGold": 1818002,
+   "medianIncome": 2072.7,
+   "medianProv": 7,
+   "debt": 7,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.24,
+    "wood": 0.18,
+    "stone": 0.23,
+    "iron": 0.49
+   },
+   "armies": 134,
+   "avgArmy": 2566,
+   "gov": {
+    "feudal_monarchy": 52,
+    "absolute_monarchy": 5,
+    "tribal": 1
+   },
+   "chars": 1649,
+   "historyLen": 5543,
+   "totalPop": 18410116,
+   "nobleShare": 3.1,
+   "medianHappy": 77,
+   "medianTreasuryMonths": 1.9,
+   "maintenanceShare": 70,
+   "medianLegit": 72,
+   "gunpowder": 0,
+   "techLeaderPct": 63,
+   "techMedianPct": 49,
+   "charsFromNothing": 0,
+   "ranksAbove0": 31,
+   "maxMilPtsTotal": 434871,
+   "maxMilRate": 44.8,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 19,
+   "ships": 220,
+   "navalBattles": 57,
+   "seaInvasions": 12,
+   "medianHonor": 62,
+   "maxThreat": 26,
+   "greatPowers": 8,
+   "claims": 133,
+   "fabricated": 6,
+   "spheres": 19,
+   "gpTribute": 1,
+   "spyNetworks": 169,
+   "privateWars": 0,
+   "tribesInCamp": 3,
+   "tribesSettled": 3,
+   "armiesOverCap": 1,
+   "msPerDay": 22.13,
+   "goldShares": {
+    "troops": 18.6,
+    "buildings": 49.9,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 29.9,
+    "saved": 0.4
+   },
+   "medianPiety": 37043,
+   "food": {
+    "prod": 2149,
+    "use": 2551,
+    "spoiledMonth": 1359,
+    "storedMonths": 2.4
+   }
+  },
+  {
+   "year": 42,
+   "alive": 57,
+   "pop": 18528199,
+   "gold": 180021,
+   "soldiers": 290372,
+   "activeWars": 3,
+   "totalWars": 138,
+   "treaties": 881,
+   "alliances": 110,
+   "federations": 7,
+   "coalitions": 2,
+   "vassals": 16,
+   "top": [
+    {
+     "name": "Crown of Girareda",
+     "prov": 19,
+     "score": 36933
+    },
+    {
+     "name": "Most Serene Republic of Marenezza",
+     "prov": 19,
+     "score": 32782
+    },
+    {
+     "name": "Imperium of Tiburana",
+     "prov": 15,
+     "score": 28914
+    }
+   ],
+   "maxProv": 30,
+   "rebellions": 95,
+   "battles": 3388,
+   "player": null,
+   "medianGold": 82120,
+   "maxGold": 2055519,
+   "medianIncome": 2361.7,
+   "medianProv": 7,
+   "debt": 11,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.25,
+    "wood": 0.22,
+    "stone": 0.23,
+    "iron": 0.51
+   },
+   "armies": 132,
+   "avgArmy": 2200,
+   "gov": {
+    "feudal_monarchy": 51,
+    "absolute_monarchy": 5,
+    "tribal": 1
+   },
+   "chars": 1672,
+   "historyLen": 4471,
+   "totalPop": 18527611,
+   "nobleShare": 3.1,
+   "medianHappy": 74,
+   "medianTreasuryMonths": 1.6,
+   "maintenanceShare": 72,
+   "medianLegit": 73,
+   "gunpowder": 0,
+   "techLeaderPct": 64,
+   "techMedianPct": 50,
+   "charsFromNothing": 0,
+   "ranksAbove0": 31,
+   "maxMilPtsTotal": 452327,
+   "maxMilRate": 44.9,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 18,
+   "ships": 218,
+   "navalBattles": 58,
+   "seaInvasions": 12,
+   "medianHonor": 63,
+   "maxThreat": 25,
+   "greatPowers": 8,
+   "claims": 139,
+   "fabricated": 9,
+   "spheres": 20,
+   "gpTribute": 2,
+   "spyNetworks": 170,
+   "privateWars": 1,
+   "tribesInCamp": 3,
+   "tribesSettled": 3,
+   "armiesOverCap": 1,
+   "msPerDay": 22.55,
+   "goldShares": {
+    "troops": 18.9,
+    "buildings": 51.9,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 29.7,
+    "saved": -2.2
+   },
+   "medianPiety": 35006,
+   "food": {
+    "prod": 2187,
+    "use": 2589,
+    "spoiledMonth": 1316,
     "storedMonths": 2.4
    }
   },
   {
    "year": 43,
-   "alive": 64,
-   "pop": 18965649,
-   "gold": 201785,
-   "soldiers": 386399,
-   "activeWars": 3,
-   "totalWars": 145,
-   "treaties": 1027,
-   "alliances": 110,
+   "alive": 61,
+   "pop": 18648172,
+   "gold": 195898,
+   "soldiers": 309142,
+   "activeWars": 4,
+   "totalWars": 142,
+   "treaties": 1067,
+   "alliances": 111,
    "federations": 7,
    "coalitions": 2,
-   "vassals": 19,
+   "vassals": 16,
    "top": [
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 35314
-    },
-    {
-     "name": "Regnum of Casorona",
-     "prov": 26,
-     "score": 34393
-    },
     {
      "name": "Crown of Girareda",
      "prov": 19,
-     "score": 34087
+     "score": 37481
+    },
+    {
+     "name": "Most Serene Republic of Marenezza",
+     "prov": 19,
+     "score": 33608
+    },
+    {
+     "name": "Imperium of Tiburana",
+     "prov": 15,
+     "score": 29913
     }
    ],
-   "maxProv": 26,
+   "maxProv": 30,
    "rebellions": 99,
-   "battles": 3648,
+   "battles": 3450,
    "player": null,
-   "medianGold": 72351,
-   "maxGold": 1430838,
-   "medianIncome": 1740,
-   "medianProv": 5,
-   "debt": 5,
-   "medianStability": 69,
+   "medianGold": 77901,
+   "maxGold": 2315588,
+   "medianIncome": 1788,
+   "medianProv": 7,
+   "debt": 7,
+   "medianStability": 64,
    "prices": {
-    "food": 0.21,
-    "wood": 0.2,
-    "stone": 0.25,
-    "iron": 0.46
+    "food": 0.22,
+    "wood": 0.21,
+    "stone": 0.23,
+    "iron": 0.47
    },
-   "armies": 154,
-   "avgArmy": 2509,
+   "armies": 135,
+   "avgArmy": 2290,
    "gov": {
-    "feudal_monarchy": 57,
+    "feudal_monarchy": 54,
     "absolute_monarchy": 6,
     "tribal": 1
    },
-   "chars": 1759,
-   "historyLen": 5623,
-   "totalPop": 19019829,
-   "nobleShare": 3.1,
-   "medianHappy": 79,
-   "medianTreasuryMonths": 1.7,
-   "maintenanceShare": 70,
-   "medianLegit": 69,
+   "chars": 1700,
+   "historyLen": 5050,
+   "totalPop": 18638392,
+   "nobleShare": 3.2,
+   "medianHappy": 73,
+   "medianTreasuryMonths": 1.5,
+   "maintenanceShare": 68,
+   "medianLegit": 73,
    "gunpowder": 0,
-   "techLeaderPct": 63,
-   "techMedianPct": 51,
+   "techLeaderPct": 64,
+   "techMedianPct": 50,
    "charsFromNothing": 0,
    "ranksAbove0": 32,
-   "maxMilPtsTotal": 468254,
-   "maxMilRate": 44.7,
+   "maxMilPtsTotal": 468527,
+   "maxMilRate": 45.2,
    "gpProgress": 0,
-   "gpReady": 0,
-   "fleets": 28,
-   "ships": 457,
-   "navalBattles": 87,
-   "seaInvasions": 17,
+   "gpReady": 2,
+   "fleets": 20,
+   "ships": 220,
+   "navalBattles": 58,
+   "seaInvasions": 12,
    "medianHonor": 57,
-   "maxThreat": 26,
-   "greatPowers": 8,
-   "claims": 156,
-   "fabricated": 11,
-   "spheres": 19,
-   "gpTribute": 3,
-   "spyNetworks": 181,
+   "maxThreat": 27,
+   "greatPowers": 9,
+   "claims": 151,
+   "fabricated": 10,
+   "spheres": 20,
+   "gpTribute": 2,
+   "spyNetworks": 176,
    "privateWars": 0,
    "tribesInCamp": 3,
    "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 23.14,
+   "armiesOverCap": 1,
+   "msPerDay": 22.93,
    "goldShares": {
-    "troops": 21.3,
-    "buildings": 52.4,
+    "troops": 18,
+    "buildings": 51.8,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 30.4,
-    "saved": 3.2
+    "other": 28.1,
+    "saved": 3.5
    },
-   "medianPiety": 26131,
+   "medianPiety": 27342,
    "food": {
-    "prod": 1703,
-    "use": 2150,
-    "spoiledMonth": 1295,
+    "prod": 2040,
+    "use": 2610,
+    "spoiledMonth": 1307,
     "storedMonths": 2.3
    }
   },
   {
    "year": 44,
-   "alive": 63,
-   "pop": 19071114,
-   "gold": 176674,
-   "soldiers": 310684,
+   "alive": 62,
+   "pop": 18988239,
+   "gold": 203565,
+   "soldiers": 336528,
    "activeWars": 3,
+   "totalWars": 143,
+   "treaties": 1114,
+   "alliances": 111,
+   "federations": 7,
+   "coalitions": 2,
+   "vassals": 19,
+   "top": [
+    {
+     "name": "Crown of Girareda",
+     "prov": 19,
+     "score": 36554
+    },
+    {
+     "name": "Most Serene Republic of Marenezza",
+     "prov": 19,
+     "score": 34368
+    },
+    {
+     "name": "Autokratoria of Kyreopolis",
+     "prov": 18,
+     "score": 31763
+    }
+   ],
+   "maxProv": 30,
+   "rebellions": 100,
+   "battles": 3453,
+   "player": null,
+   "medianGold": 189088,
+   "maxGold": 2610880,
+   "medianIncome": 2137.2,
+   "medianProv": 7,
+   "debt": 4,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.22,
+    "wood": 0.21,
+    "stone": 0.23,
+    "iron": 0.51
+   },
+   "armies": 138,
+   "avgArmy": 2439,
+   "gov": {
+    "feudal_monarchy": 54,
+    "absolute_monarchy": 7,
+    "tribal": 1
+   },
+   "chars": 1747,
+   "historyLen": 5375,
+   "totalPop": 18989077,
+   "nobleShare": 3.2,
+   "medianHappy": 81,
+   "medianTreasuryMonths": 2.3,
+   "maintenanceShare": 69,
+   "medianLegit": 72,
+   "gunpowder": 0,
+   "techLeaderPct": 65,
+   "techMedianPct": 50,
+   "charsFromNothing": 0,
+   "ranksAbove0": 32,
+   "maxMilPtsTotal": 484781,
+   "maxMilRate": 45.2,
+   "gpProgress": 0,
+   "gpReady": 2,
+   "fleets": 21,
+   "ships": 223,
+   "navalBattles": 58,
+   "seaInvasions": 12,
+   "medianHonor": 58,
+   "maxThreat": 28,
+   "greatPowers": 8,
+   "claims": 166,
+   "fabricated": 10,
+   "spheres": 23,
+   "gpTribute": 1,
+   "spyNetworks": 174,
+   "privateWars": 0,
+   "tribesInCamp": 3,
+   "tribesSettled": 3,
+   "armiesOverCap": 1,
+   "msPerDay": 23.37,
+   "goldShares": {
+    "troops": 18.1,
+    "buildings": 51.6,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 26.9,
+    "saved": 2.9
+   },
+   "medianPiety": 27871,
+   "food": {
+    "prod": 2142,
+    "use": 2242,
+    "spoiledMonth": 1381,
+    "storedMonths": 2.6
+   }
+  },
+  {
+   "year": 45,
+   "alive": 60,
+   "pop": 19192283,
+   "gold": 205810,
+   "soldiers": 371174,
+   "activeWars": 3,
+   "totalWars": 145,
+   "treaties": 1056,
+   "alliances": 106,
+   "federations": 7,
+   "coalitions": 2,
+   "vassals": 18,
+   "top": [
+    {
+     "name": "Imperium of Casorona",
+     "prov": 30,
+     "score": 38386
+    },
+    {
+     "name": "Crown of Girareda",
+     "prov": 19,
+     "score": 36341
+    },
+    {
+     "name": "Most Serene Republic of Marenezza",
+     "prov": 19,
+     "score": 35031
+    }
+   ],
+   "maxProv": 30,
+   "rebellions": 100,
+   "battles": 3566,
+   "player": null,
+   "medianGold": 202198,
+   "maxGold": 2857933,
+   "medianIncome": 2386.2,
+   "medianProv": 7,
+   "debt": 6,
+   "medianStability": 73,
+   "prices": {
+    "food": 0.23,
+    "wood": 0.22,
+    "stone": 0.23,
+    "iron": 0.43
+   },
+   "armies": 139,
+   "avgArmy": 2670,
+   "gov": {
+    "feudal_monarchy": 52,
+    "absolute_monarchy": 7,
+    "tribal": 1
+   },
+   "chars": 1790,
+   "historyLen": 5973,
+   "totalPop": 19189687,
+   "nobleShare": 3.1,
+   "medianHappy": 79,
+   "medianTreasuryMonths": 2,
+   "maintenanceShare": 70,
+   "medianLegit": 72,
+   "gunpowder": 0,
+   "techLeaderPct": 65,
+   "techMedianPct": 52,
+   "charsFromNothing": 0,
+   "ranksAbove0": 32,
+   "maxMilPtsTotal": 501065,
+   "maxMilRate": 45.3,
+   "gpProgress": 0,
+   "gpReady": 2,
+   "fleets": 17,
+   "ships": 153,
+   "navalBattles": 66,
+   "seaInvasions": 12,
+   "medianHonor": 58,
+   "maxThreat": 29,
+   "greatPowers": 8,
+   "claims": 169,
+   "fabricated": 11,
+   "spheres": 20,
+   "gpTribute": 1,
+   "spyNetworks": 177,
+   "privateWars": 0,
+   "tribesInCamp": 3,
+   "tribesSettled": 3,
+   "armiesOverCap": 1,
+   "msPerDay": 23.84,
+   "goldShares": {
+    "troops": 18.3,
+    "buildings": 51,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 31.6,
+    "saved": 0.4
+   },
+   "medianPiety": 40644,
+   "food": {
+    "prod": 2361,
+    "use": 2737,
+    "spoiledMonth": 1937,
+    "storedMonths": 2.7
+   }
+  },
+  {
+   "year": 46,
+   "alive": 59,
+   "pop": 19353785,
+   "gold": 185328,
+   "soldiers": 343765,
+   "activeWars": 2,
+   "totalWars": 148,
+   "treaties": 952,
+   "alliances": 103,
+   "federations": 7,
+   "coalitions": 2,
+   "vassals": 18,
+   "top": [
+    {
+     "name": "Imperium of Casorona",
+     "prov": 30,
+     "score": 40014
+    },
+    {
+     "name": "Crown of Girareda",
+     "prov": 19,
+     "score": 36107
+    },
+    {
+     "name": "Most Serene Republic of Marenezza",
+     "prov": 19,
+     "score": 35740
+    }
+   ],
+   "maxProv": 30,
+   "rebellions": 101,
+   "battles": 3919,
+   "player": null,
+   "medianGold": 98675,
+   "maxGold": 3027318,
+   "medianIncome": 2458.4,
+   "medianProv": 7,
+   "debt": 5,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.25,
+    "wood": 0.21,
+    "stone": 0.28,
+    "iron": 0.45
+   },
+   "armies": 132,
+   "avgArmy": 2604,
+   "gov": {
+    "feudal_monarchy": 51,
+    "absolute_monarchy": 7,
+    "tribal": 1
+   },
+   "chars": 1840,
+   "historyLen": 5541,
+   "totalPop": 19353723,
+   "nobleShare": 3.1,
+   "medianHappy": 74,
+   "medianTreasuryMonths": 1.8,
+   "maintenanceShare": 71,
+   "medianLegit": 73,
+   "gunpowder": 0,
+   "techLeaderPct": 65,
+   "techMedianPct": 52,
+   "charsFromNothing": 0,
+   "ranksAbove0": 32,
+   "maxMilPtsTotal": 517367,
+   "maxMilRate": 45.4,
+   "gpProgress": 0,
+   "gpReady": 3,
+   "fleets": 14,
+   "ships": 174,
+   "navalBattles": 74,
+   "seaInvasions": 12,
+   "medianHonor": 59,
+   "maxThreat": 31,
+   "greatPowers": 9,
+   "claims": 164,
+   "fabricated": 10,
+   "spheres": 20,
+   "gpTribute": 1,
+   "spyNetworks": 188,
+   "privateWars": 0,
+   "tribesInCamp": 3,
+   "tribesSettled": 3,
+   "armiesOverCap": 1,
+   "msPerDay": 24.3,
+   "goldShares": {
+    "troops": 20.7,
+    "buildings": 52.8,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 31.7,
+    "saved": 0
+   },
+   "medianPiety": 31424,
+   "food": {
+    "prod": 2361,
+    "use": 2745,
+    "spoiledMonth": 1809,
+    "storedMonths": 2.4
+   }
+  },
+  {
+   "year": 47,
+   "alive": 60,
+   "pop": 19527517,
+   "gold": 209467,
+   "soldiers": 368044,
+   "activeWars": 4,
    "totalWars": 152,
-   "treaties": 924,
-   "alliances": 105,
+   "treaties": 1105,
+   "alliances": 107,
    "federations": 7,
    "coalitions": 2,
    "vassals": 20,
    "top": [
     {
-     "name": "Most Serene Republic of Marenezza",
-     "prov": 19,
-     "score": 33656
-    },
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 33612
+     "name": "Imperium of Casorona",
+     "prov": 30,
+     "score": 50587
     },
     {
      "name": "Crown of Girareda",
      "prov": 19,
-     "score": 33114
+     "score": 36351
+    },
+    {
+     "name": "Most Serene Republic of Marenezza",
+     "prov": 19,
+     "score": 35823
     }
    ],
-   "maxProv": 26,
+   "maxProv": 30,
    "rebellions": 103,
-   "battles": 3973,
+   "battles": 4061,
    "player": null,
-   "medianGold": 50661,
-   "maxGold": 1474950,
-   "medianIncome": 1491.2,
-   "medianProv": 5,
-   "debt": 8,
-   "medianStability": 69,
-   "prices": {
-    "food": 0.22,
-    "wood": 0.19,
-    "stone": 0.23,
-    "iron": 0.59
-   },
-   "armies": 151,
-   "avgArmy": 2058,
-   "gov": {
-    "feudal_monarchy": 56,
-    "absolute_monarchy": 6,
-    "tribal": 1
-   },
-   "chars": 1795,
-   "historyLen": 5161,
-   "totalPop": 19121389,
-   "nobleShare": 3.1,
-   "medianHappy": 70,
-   "medianTreasuryMonths": 1.2,
-   "maintenanceShare": 73,
-   "medianLegit": 70,
-   "gunpowder": 0,
-   "techLeaderPct": 64,
-   "techMedianPct": 51,
-   "charsFromNothing": 0,
-   "ranksAbove0": 32,
-   "maxMilPtsTotal": 484406,
-   "maxMilRate": 45.1,
-   "gpProgress": 0,
-   "gpReady": 0,
-   "fleets": 25,
-   "ships": 393,
-   "navalBattles": 96,
-   "seaInvasions": 19,
-   "medianHonor": 57,
-   "maxThreat": 28,
-   "greatPowers": 8,
-   "claims": 153,
-   "fabricated": 6,
-   "spheres": 18,
-   "gpTribute": 4,
-   "spyNetworks": 177,
-   "privateWars": 0,
-   "tribesInCamp": 3,
-   "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 23.67,
-   "goldShares": {
-    "troops": 20.3,
-    "buildings": 52.3,
-    "corruption": 0,
-    "ironBuy": 0,
-    "other": 35.8,
-    "saved": -0.8
-   },
-   "medianPiety": 25047,
-   "food": {
-    "prod": 1570,
-    "use": 2182,
-    "spoiledMonth": 1232,
-    "storedMonths": 2.3
-   }
-  },
-  {
-   "year": 45,
-   "alive": 64,
-   "pop": 18928149,
-   "gold": 174321,
-   "soldiers": 279500,
-   "activeWars": 3,
-   "totalWars": 156,
-   "treaties": 958,
-   "alliances": 101,
-   "federations": 7,
-   "coalitions": 2,
-   "vassals": 22,
-   "top": [
-    {
-     "name": "Most Serene Republic of Marenezza",
-     "prov": 19,
-     "score": 34441
-    },
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 33035
-    },
-    {
-     "name": "Crown of Girareda",
-     "prov": 19,
-     "score": 32249
-    }
-   ],
-   "maxProv": 26,
-   "rebellions": 107,
-   "battles": 4245,
-   "player": null,
-   "medianGold": 69388,
-   "maxGold": 1665407,
-   "medianIncome": 1412.6,
-   "medianProv": 5,
-   "debt": 11,
-   "medianStability": 64,
-   "prices": {
-    "food": 0.23,
-    "wood": 0.22,
-    "stone": 0.25,
-    "iron": 0.53
-   },
-   "armies": 153,
-   "avgArmy": 1827,
-   "gov": {
-    "feudal_monarchy": 55,
-    "absolute_monarchy": 8,
-    "tribal": 1
-   },
-   "chars": 1844,
-   "historyLen": 4532,
-   "totalPop": 18977935,
-   "nobleShare": 3.2,
-   "medianHappy": 73,
-   "medianTreasuryMonths": 1.6,
-   "maintenanceShare": 75,
-   "medianLegit": 69,
-   "gunpowder": 0,
-   "techLeaderPct": 64,
-   "techMedianPct": 52,
-   "charsFromNothing": 0,
-   "ranksAbove0": 32,
-   "maxMilPtsTotal": 500639,
-   "maxMilRate": 45.2,
-   "gpProgress": 0,
-   "gpReady": 1,
-   "fleets": 30,
-   "ships": 475,
-   "navalBattles": 122,
-   "seaInvasions": 25,
-   "medianHonor": 57,
-   "maxThreat": 30,
-   "greatPowers": 8,
-   "claims": 149,
-   "fabricated": 6,
-   "spheres": 16,
-   "gpTribute": 4,
-   "spyNetworks": 177,
-   "privateWars": 0,
-   "tribesInCamp": 3,
-   "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 24.52,
-   "goldShares": {
-    "troops": 23.4,
-    "buildings": 56.8,
-    "corruption": 0,
-    "ironBuy": 0,
-    "other": 29.8,
-    "saved": 0.8
-   },
-   "medianPiety": 25444,
-   "food": {
-    "prod": 1491,
-    "use": 2148,
-    "spoiledMonth": 1142,
-    "storedMonths": 2.3
-   }
-  },
-  {
-   "year": 46,
-   "alive": 62,
-   "pop": 18559667,
-   "gold": 174795,
-   "soldiers": 249289,
-   "activeWars": 2,
-   "totalWars": 160,
-   "treaties": 1254,
-   "alliances": 102,
-   "federations": 7,
-   "coalitions": 2,
-   "vassals": 21,
-   "top": [
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 36152
-    },
-    {
-     "name": "Most Serene Republic of Marenezza",
-     "prov": 19,
-     "score": 34829
-    },
-    {
-     "name": "Crown of Girareda",
-     "prov": 19,
-     "score": 32337
-    }
-   ],
-   "maxProv": 26,
-   "rebellions": 109,
-   "battles": 4466,
-   "player": null,
-   "medianGold": 36769,
-   "maxGold": 1827836,
-   "medianIncome": 1484.8,
-   "medianProv": 6,
-   "debt": 14,
-   "medianStability": 64,
-   "prices": {
-    "food": 0.24,
-    "wood": 0.23,
-    "stone": 0.23,
-    "iron": 0.55
-   },
-   "armies": 137,
-   "avgArmy": 1820,
-   "gov": {
-    "feudal_monarchy": 51,
-    "absolute_monarchy": 10,
-    "tribal": 1
-   },
-   "chars": 1868,
-   "historyLen": 5577,
-   "totalPop": 18604620,
-   "nobleShare": 3.3,
-   "medianHappy": 69,
-   "medianTreasuryMonths": 0.9,
-   "maintenanceShare": 74,
-   "medianLegit": 71,
-   "gunpowder": 0,
-   "techLeaderPct": 64,
-   "techMedianPct": 52,
-   "charsFromNothing": 0,
-   "ranksAbove0": 32,
-   "maxMilPtsTotal": 516893,
-   "maxMilRate": 45.2,
-   "gpProgress": 0,
-   "gpReady": 1,
-   "fleets": 29,
-   "ships": 476,
-   "navalBattles": 128,
-   "seaInvasions": 31,
-   "medianHonor": 58,
-   "maxThreat": 28,
-   "greatPowers": 7,
-   "claims": 161,
-   "fabricated": 7,
-   "spheres": 17,
-   "gpTribute": 3,
-   "spyNetworks": 184,
-   "privateWars": 0,
-   "tribesInCamp": 3,
-   "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 25.23,
-   "goldShares": {
-    "troops": 22.8,
-    "buildings": 56.4,
-    "corruption": 0,
-    "ironBuy": 0,
-    "other": 29,
-    "saved": 0.1
-   },
-   "medianPiety": 28280,
-   "food": {
-    "prod": 1492,
-    "use": 1906,
-    "spoiledMonth": 1088,
-    "storedMonths": 2.2
-   }
-  },
-  {
-   "year": 47,
-   "alive": 66,
-   "pop": 19261233,
-   "gold": 213563,
-   "soldiers": 332988,
-   "activeWars": 1,
-   "totalWars": 168,
-   "treaties": 1684,
-   "alliances": 104,
-   "federations": 7,
-   "coalitions": 2,
-   "vassals": 22,
-   "top": [
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 36285
-    },
-    {
-     "name": "Crown of Girareda",
-     "prov": 19,
-     "score": 36153
-    },
-    {
-     "name": "Most Serene Republic of Marenezza",
-     "prov": 19,
-     "score": 35490
-    }
-   ],
-   "maxProv": 25,
-   "rebellions": 117,
-   "battles": 4510,
-   "player": null,
-   "medianGold": 92926,
-   "maxGold": 2123221,
-   "medianIncome": 1521.8,
-   "medianProv": 4,
-   "debt": 5,
-   "medianStability": 67,
-   "prices": {
-    "food": 0.22,
-    "wood": 0.21,
-    "stone": 0.25,
-    "iron": 0.52
-   },
-   "armies": 156,
-   "avgArmy": 2135,
-   "gov": {
-    "feudal_monarchy": 54,
-    "absolute_monarchy": 11,
-    "tribal": 1
-   },
-   "chars": 1923,
-   "historyLen": 4566,
-   "totalPop": 19315540,
-   "nobleShare": 3.2,
-   "medianHappy": 79,
-   "medianTreasuryMonths": 2,
-   "maintenanceShare": 65,
-   "medianLegit": 68,
-   "gunpowder": 0,
-   "techLeaderPct": 66,
-   "techMedianPct": 52,
-   "charsFromNothing": 0,
-   "ranksAbove0": 32,
-   "maxMilPtsTotal": 533186,
-   "maxMilRate": 45.4,
-   "gpProgress": 0,
-   "gpReady": 2,
-   "fleets": 32,
-   "ships": 565,
-   "navalBattles": 133,
-   "seaInvasions": 31,
-   "medianHonor": 58,
-   "maxThreat": 26,
-   "greatPowers": 7,
-   "claims": 146,
-   "fabricated": 7,
-   "spheres": 18,
-   "gpTribute": 2,
-   "spyNetworks": 189,
-   "privateWars": 0,
-   "tribesInCamp": 3,
-   "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 25.69,
-   "goldShares": {
-    "troops": 19.3,
-    "buildings": 55.6,
-    "corruption": 0,
-    "ironBuy": 0,
-    "other": 27.8,
-    "saved": 7.6
-   },
-   "medianPiety": 22931,
-   "food": {
-    "prod": 1503,
-    "use": 1473,
-    "spoiledMonth": 1368,
-    "storedMonths": 2.6
-   }
-  },
-  {
-   "year": 48,
-   "alive": 66,
-   "pop": 19790251,
-   "gold": 217126,
-   "soldiers": 391999,
-   "activeWars": 1,
-   "totalWars": 172,
-   "treaties": 1663,
-   "alliances": 104,
-   "federations": 7,
-   "coalitions": 2,
-   "vassals": 23,
-   "top": [
-    {
-     "name": "Regnum of Casorona",
-     "prov": 25,
-     "score": 40683
-    },
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 36325
-    },
-    {
-     "name": "Crown of Girareda",
-     "prov": 19,
-     "score": 35959
-    }
-   ],
-   "maxProv": 25,
-   "rebellions": 120,
-   "battles": 4531,
-   "player": null,
-   "medianGold": 194054,
-   "maxGold": 2327700,
-   "medianIncome": 1685.8,
-   "medianProv": 4,
-   "debt": 4,
-   "medianStability": 71,
-   "prices": {
-    "food": 0.19,
-    "wood": 0.21,
-    "stone": 0.27,
-    "iron": 0.46
-   },
-   "armies": 162,
-   "avgArmy": 2420,
-   "gov": {
-    "feudal_monarchy": 54,
-    "absolute_monarchy": 11,
-    "tribal": 1
-   },
-   "chars": 1983,
-   "historyLen": 4908,
-   "totalPop": 19840452,
-   "nobleShare": 3.2,
-   "medianHappy": 78,
-   "medianTreasuryMonths": 2.1,
-   "maintenanceShare": 68,
-   "medianLegit": 70,
-   "gunpowder": 0,
-   "techLeaderPct": 66,
-   "techMedianPct": 52,
-   "charsFromNothing": 0,
-   "ranksAbove0": 32,
-   "maxMilPtsTotal": 550872,
-   "maxMilRate": 45.4,
-   "gpProgress": 0,
-   "gpReady": 3,
-   "fleets": 25,
-   "ships": 551,
-   "navalBattles": 148,
-   "seaInvasions": 31,
-   "medianHonor": 59,
-   "maxThreat": 30,
-   "greatPowers": 7,
-   "claims": 152,
-   "fabricated": 6,
-   "spheres": 18,
-   "gpTribute": 3,
-   "spyNetworks": 184,
-   "privateWars": 0,
-   "tribesInCamp": 3,
-   "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 26.15,
-   "goldShares": {
-    "troops": 19.7,
-    "buildings": 53.9,
-    "corruption": 0,
-    "ironBuy": 0,
-    "other": 37.2,
-    "saved": 3.6
-   },
-   "medianPiety": 25377,
-   "food": {
-    "prod": 1593,
-    "use": 1970,
-    "spoiledMonth": 1146,
-    "storedMonths": 2.5
-   }
-  },
-  {
-   "year": 49,
-   "alive": 66,
-   "pop": 19806024,
-   "gold": 204593,
-   "soldiers": 340217,
-   "activeWars": 2,
-   "totalWars": 175,
-   "treaties": 1003,
-   "alliances": 104,
-   "federations": 7,
-   "coalitions": 2,
-   "vassals": 23,
-   "top": [
-    {
-     "name": "Autokratoria of Kyreopolis",
-     "prov": 20,
-     "score": 36350
-    },
-    {
-     "name": "Most Serene Republic of Marenezza",
-     "prov": 19,
-     "score": 36210
-    },
-    {
-     "name": "Regnum of Casorona",
-     "prov": 25,
-     "score": 35876
-    }
-   ],
-   "maxProv": 25,
-   "rebellions": 121,
-   "battles": 4844,
-   "player": null,
-   "medianGold": 89725,
-   "maxGold": 2451834,
-   "medianIncome": 1465.8,
-   "medianProv": 4,
-   "debt": 7,
+   "medianGold": 164490,
+   "maxGold": 3182643,
+   "medianIncome": 2671.1,
+   "medianProv": 7,
+   "debt": 6,
    "medianStability": 68,
    "prices": {
-    "food": 0.23,
-    "wood": 0.2,
-    "stone": 0.26,
-    "iron": 0.49
+    "food": 0.24,
+    "wood": 0.18,
+    "stone": 0.25,
+    "iron": 0.46
    },
-   "armies": 158,
-   "avgArmy": 2153,
+   "armies": 136,
+   "avgArmy": 2706,
    "gov": {
-    "feudal_monarchy": 53,
-    "absolute_monarchy": 12,
+    "feudal_monarchy": 52,
+    "absolute_monarchy": 7,
     "tribal": 1
    },
-   "chars": 2022,
-   "historyLen": 4950,
-   "totalPop": 19840487,
-   "nobleShare": 3.2,
-   "medianHappy": 77,
-   "medianTreasuryMonths": 1.8,
-   "maintenanceShare": 72,
-   "medianLegit": 71,
+   "chars": 1907,
+   "historyLen": 4661,
+   "totalPop": 19527822,
+   "nobleShare": 3.1,
+   "medianHappy": 72,
+   "medianTreasuryMonths": 1.9,
+   "maintenanceShare": 69,
+   "medianLegit": 72,
    "gunpowder": 0,
-   "techLeaderPct": 68,
+   "techLeaderPct": 65,
    "techMedianPct": 53,
    "charsFromNothing": 0,
-   "ranksAbove0": 31,
-   "maxMilPtsTotal": 567237,
-   "maxMilRate": 46.3,
+   "ranksAbove0": 32,
+   "maxMilPtsTotal": 533693,
+   "maxMilRate": 45.4,
    "gpProgress": 0,
    "gpReady": 3,
-   "fleets": 23,
-   "ships": 515,
-   "navalBattles": 163,
-   "seaInvasions": 37,
+   "fleets": 17,
+   "ships": 219,
+   "navalBattles": 74,
+   "seaInvasions": 12,
    "medianHonor": 59,
-   "maxThreat": 31,
-   "greatPowers": 8,
-   "claims": 154,
-   "fabricated": 6,
+   "maxThreat": 32,
+   "greatPowers": 9,
+   "claims": 158,
+   "fabricated": 11,
    "spheres": 20,
-   "gpTribute": 2,
+   "gpTribute": 1,
    "spyNetworks": 185,
    "privateWars": 0,
    "tribesInCamp": 3,
    "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 26.97,
+   "armiesOverCap": 1,
+   "msPerDay": 24.69,
    "goldShares": {
-    "troops": 21.8,
-    "buildings": 54.4,
+    "troops": 21.5,
+    "buildings": 54.7,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 38.6,
-    "saved": -0.2
+    "other": 24.4,
+    "saved": 0
    },
-   "medianPiety": 29830,
+   "medianPiety": 30046,
    "food": {
-    "prod": 1503,
-    "use": 2053,
-    "spoiledMonth": 1131,
-    "storedMonths": 2.3
+    "prod": 2370,
+    "use": 2748,
+    "spoiledMonth": 1875,
+    "storedMonths": 2.7
    }
   },
   {
-   "year": 50,
-   "alive": 70,
-   "pop": 19766311,
-   "gold": 220707,
-   "soldiers": 347557,
+   "year": 48,
+   "alive": 60,
+   "pop": 19772900,
+   "gold": 226210,
+   "soldiers": 391008,
    "activeWars": 3,
-   "totalWars": 178,
-   "treaties": 1417,
-   "alliances": 110,
+   "totalWars": 155,
+   "treaties": 1160,
+   "alliances": 109,
    "federations": 7,
    "coalitions": 2,
-   "vassals": 25,
+   "vassals": 19,
    "top": [
     {
      "name": "Regnum of Casorona",
-     "prov": 25,
-     "score": 42335
-    },
-    {
-     "name": "Crown of Girareda",
-     "prov": 19,
-     "score": 36857
+     "prov": 30,
+     "score": 53050
     },
     {
      "name": "Most Serene Republic of Marenezza",
      "prov": 19,
-     "score": 36450
+     "score": 36152
+    },
+    {
+     "name": "Crown of Girareda",
+     "prov": 19,
+     "score": 36024
     }
    ],
-   "maxProv": 25,
-   "rebellions": 125,
-   "battles": 4921,
+   "maxProv": 30,
+   "rebellions": 105,
+   "battles": 4084,
    "player": null,
-   "medianGold": 65780,
-   "maxGold": 2575112,
-   "medianIncome": 1530.8,
-   "medianProv": 4,
-   "debt": 8,
-   "medianStability": 67,
+   "medianGold": 210162,
+   "maxGold": 3341649,
+   "medianIncome": 2702.3,
+   "medianProv": 7,
+   "debt": 4,
+   "medianStability": 69,
    "prices": {
-    "food": 0.23,
+    "food": 0.2,
     "wood": 0.19,
-    "stone": 0.26,
-    "iron": 0.5
+    "stone": 0.23,
+    "iron": 0.48
    },
-   "armies": 155,
-   "avgArmy": 2242,
+   "armies": 138,
+   "avgArmy": 2833,
    "gov": {
-    "feudal_monarchy": 55,
-    "absolute_monarchy": 14,
+    "feudal_monarchy": 51,
+    "absolute_monarchy": 8,
     "tribal": 1
    },
-   "chars": 2055,
-   "historyLen": 5497,
-   "totalPop": 19810813,
+   "chars": 1955,
+   "historyLen": 5040,
+   "totalPop": 19769163,
    "nobleShare": 3.2,
-   "medianHappy": 80,
-   "medianTreasuryMonths": 1.6,
+   "medianHappy": 79,
+   "medianTreasuryMonths": 2.4,
    "maintenanceShare": 69,
-   "medianLegit": 66,
+   "medianLegit": 71,
    "gunpowder": 0,
-   "techLeaderPct": 69,
-   "techMedianPct": 53,
+   "techLeaderPct": 66,
+   "techMedianPct": 54,
    "charsFromNothing": 0,
-   "ranksAbove0": 31,
-   "maxMilPtsTotal": 583653,
-   "maxMilRate": 46.4,
+   "ranksAbove0": 32,
+   "maxMilPtsTotal": 551442,
+   "maxMilRate": 45.7,
    "gpProgress": 0,
    "gpReady": 4,
-   "fleets": 23,
-   "ships": 511,
-   "navalBattles": 163,
-   "seaInvasions": 41,
-   "medianHonor": 56,
-   "maxThreat": 37,
-   "greatPowers": 8,
-   "claims": 156,
-   "fabricated": 3,
-   "spheres": 21,
-   "gpTribute": 3,
-   "spyNetworks": 188,
+   "fleets": 17,
+   "ships": 242,
+   "navalBattles": 75,
+   "seaInvasions": 12,
+   "medianHonor": 60,
+   "maxThreat": 30,
+   "greatPowers": 9,
+   "claims": 150,
+   "fabricated": 10,
+   "spheres": 22,
+   "gpTribute": 1,
+   "spyNetworks": 185,
    "privateWars": 0,
    "tribesInCamp": 3,
    "tribesSettled": 3,
-   "armiesOverCap": 2,
-   "msPerDay": 27.66,
+   "armiesOverCap": 1,
+   "msPerDay": 25.12,
    "goldShares": {
-    "troops": 22.3,
-    "buildings": 57.1,
+    "troops": 16.5,
+    "buildings": 51.4,
     "corruption": 0,
     "ironBuy": 0,
-    "other": 11.8,
-    "saved": 2.6
+    "other": 27.8,
+    "saved": 4.5
    },
-   "medianPiety": 27683,
+   "medianPiety": 36534,
    "food": {
-    "prod": 1486,
-    "use": 1538,
-    "spoiledMonth": 1128,
-    "storedMonths": 2.4
+    "prod": 2370,
+    "use": 2762,
+    "spoiledMonth": 2110,
+    "storedMonths": 2.8
+   }
+  },
+  {
+   "year": 49,
+   "alive": 59,
+   "pop": 19974006,
+   "gold": 227984,
+   "soldiers": 419214,
+   "activeWars": 4,
+   "totalWars": 156,
+   "treaties": 1104,
+   "alliances": 112,
+   "federations": 7,
+   "coalitions": 2,
+   "vassals": 19,
+   "top": [
+    {
+     "name": "Regnum of Casorona",
+     "prov": 30,
+     "score": 53740
+    },
+    {
+     "name": "Most Serene Republic of Marenezza",
+     "prov": 19,
+     "score": 36451
+    },
+    {
+     "name": "Crown of Girareda",
+     "prov": 19,
+     "score": 36217
+    }
+   ],
+   "maxProv": 30,
+   "rebellions": 105,
+   "battles": 4093,
+   "player": null,
+   "medianGold": 250442,
+   "maxGold": 3513945,
+   "medianIncome": 2710.8,
+   "medianProv": 7,
+   "debt": 6,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.18,
+    "wood": 0.19,
+    "stone": 0.24,
+    "iron": 0.4
+   },
+   "armies": 144,
+   "avgArmy": 2911,
+   "gov": {
+    "feudal_monarchy": 50,
+    "absolute_monarchy": 8,
+    "tribal": 1
+   },
+   "chars": 2013,
+   "historyLen": 5309,
+   "totalPop": 19974492,
+   "nobleShare": 3.2,
+   "medianHappy": 79,
+   "medianTreasuryMonths": 2.2,
+   "maintenanceShare": 70,
+   "medianLegit": 71,
+   "gunpowder": 0,
+   "techLeaderPct": 67,
+   "techMedianPct": 55,
+   "charsFromNothing": 0,
+   "ranksAbove0": 32,
+   "maxMilPtsTotal": 567876,
+   "maxMilRate": 45.7,
+   "gpProgress": 0,
+   "gpReady": 5,
+   "fleets": 17,
+   "ships": 250,
+   "navalBattles": 75,
+   "seaInvasions": 12,
+   "medianHonor": 60,
+   "maxThreat": 31,
+   "greatPowers": 8,
+   "claims": 152,
+   "fabricated": 11,
+   "spheres": 21,
+   "gpTribute": 1,
+   "spyNetworks": 179,
+   "privateWars": 0,
+   "tribesInCamp": 3,
+   "tribesSettled": 3,
+   "armiesOverCap": 1,
+   "msPerDay": 25.51,
+   "goldShares": {
+    "troops": 18.1,
+    "buildings": 50.2,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 32.6,
+    "saved": 0
+   },
+   "medianPiety": 34125,
+   "food": {
+    "prod": 2377,
+    "use": 2750,
+    "spoiledMonth": 2073,
+    "storedMonths": 2.8
+   }
+  },
+  {
+   "year": 50,
+   "alive": 59,
+   "pop": 20025117,
+   "gold": 226357,
+   "soldiers": 369964,
+   "activeWars": 5,
+   "totalWars": 158,
+   "treaties": 995,
+   "alliances": 113,
+   "federations": 7,
+   "coalitions": 2,
+   "vassals": 19,
+   "top": [
+    {
+     "name": "Imperium of Casorona",
+     "prov": 31,
+     "score": 55923
+    },
+    {
+     "name": "Most Serene Republic of Marenezza",
+     "prov": 19,
+     "score": 36701
+    },
+    {
+     "name": "Crown of Girareda",
+     "prov": 19,
+     "score": 36651
+    }
+   ],
+   "maxProv": 31,
+   "rebellions": 105,
+   "battles": 4251,
+   "player": null,
+   "medianGold": 230960,
+   "maxGold": 3642533,
+   "medianIncome": 2594.8,
+   "medianProv": 7,
+   "debt": 6,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.19,
+    "wood": 0.22,
+    "stone": 0.25,
+    "iron": 0.59
+   },
+   "armies": 143,
+   "avgArmy": 2587,
+   "gov": {
+    "feudal_monarchy": 49,
+    "absolute_monarchy": 9,
+    "tribal": 1
+   },
+   "chars": 2056,
+   "historyLen": 4528,
+   "totalPop": 20024887,
+   "nobleShare": 3.2,
+   "medianHappy": 75,
+   "medianTreasuryMonths": 2.2,
+   "maintenanceShare": 69,
+   "medianLegit": 71,
+   "gunpowder": 0,
+   "techLeaderPct": 68,
+   "techMedianPct": 55,
+   "charsFromNothing": 0,
+   "ranksAbove0": 32,
+   "maxMilPtsTotal": 584310,
+   "maxMilRate": 45.7,
+   "gpProgress": 0,
+   "gpReady": 5,
+   "fleets": 18,
+   "ships": 255,
+   "navalBattles": 87,
+   "seaInvasions": 14,
+   "medianHonor": 61,
+   "maxThreat": 32,
+   "greatPowers": 8,
+   "claims": 150,
+   "fabricated": 10,
+   "spheres": 21,
+   "gpTribute": 1,
+   "spyNetworks": 179,
+   "privateWars": 0,
+   "tribesInCamp": 3,
+   "tribesSettled": 3,
+   "armiesOverCap": 1,
+   "msPerDay": 25.97,
+   "goldShares": {
+    "troops": 18.1,
+    "buildings": 50.9,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 31.1,
+    "saved": 0.2
+   },
+   "medianPiety": 34970,
+   "food": {
+    "prod": 2397,
+    "use": 2756,
+    "spoiledMonth": 2150,
+    "storedMonths": 2.8
    }
   }
  ]

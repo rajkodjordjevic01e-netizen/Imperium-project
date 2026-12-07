@@ -66,6 +66,12 @@ About 6,700 lines of game code in 54 modules.
 - `MapView` bakes terrain into an offscreen canvas once, caches an overlay keyed by a signature of the map mode and
   ownership, and draws borders, labels, markers and armies. Foreign armies are shown only if visible to the player.
 
+### Localisation (1.4.2)
+`src/i18n/i18n.js` translates at the DOM level: a MutationObserver looks up every text node and the tip, title and placeholder attributes. English is the key; `src/i18n/sr/*.js` hold the hand-written Cyrillic dictionary, Latin is transliterated from it. Lookups try exact text, then numbers as `{0}` templates, then regex templates whose captured parts are translated recursively (pure separators like `{0} · {1}` only count when a part translates). `data-no-i18n` skips a subtree. Composed strings (research effect lines) translate their pieces with `t()` in code.
+
+### Province management (1.4.2)
+`src/territory/autonomy.js` runs every province except the capital and crown lands (`p.direct`) by policy: focus, a gold investment slider into the province purse, tax band. `src/territory/crown.js` handles Crown Lands; `src/culture/ranks.js` realm ranks; `src/dynasty/kin.js` kinship and rivals.
+
 ## Saves
 
 `serialize(state)` → `{ format: 'imperium-save', version, checksum: hash(body), body: JSON }`. `deserialize` checks the

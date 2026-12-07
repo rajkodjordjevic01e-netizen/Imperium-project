@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated 2026-12-07 (1.3). Categories:
+Last updated 2026-12-07 (1.4.2). Categories:
 
 - **Verified:** implemented and checked by automated tests, the headless browser test or the long simulations (evidence column).
 - **Partial:** works, but simplified or only lightly verified (reason given).
@@ -72,6 +72,12 @@ Last updated 2026-12-07 (1.3). Categories:
 | 1.4 Diplomatic map mode, Shift+1-0 hotkeys, right-click actions, CB choice | browser test (`39e`-`39h` screenshots) |
 | 1.2 Seasonal visuals (map, rivers, settlement and battle ground) | `faith.test.js` (tint tables); browser screenshots per season |
 
+| 1.4.2 Realm ranks, native titles, coronations | `ranks.test.js`; 50-year run (rank coronations by the AI) |
+| 1.4.2 Gender law, character persistence, kinship, Rival | `characters142.test.js`; 50-year run (no character from nothing) |
+| 1.4.2 Autonomous provinces, investment slider, recruiting from chosen provinces, Crown Lands | `nobles.test.js`, `v142.test.js`; browser test; 50-year run |
+| 1.4.2 Research slowdown, staged requirements, research screen, pause on completion | `v142.test.js`; 50-year run (tree share by year); browser screenshots |
+| 1.4.2 Serbian (Cyrillic, Latin) translation | `v142.test.js`; browser test (language switch screenshots); coverage via `tools/i18n-strings.mjs` |
+
 ## Partial
 
 | Feature | What is missing or simplified |
@@ -86,6 +92,7 @@ Last updated 2026-12-07 (1.3). Categories:
 | 1.4 Great Power contests | AI Great Powers contest automatically; the player cannot contest a rival's action by hand. |
 | 1.4 Private wars | Fought in the background (no map armies); "killed or jilted member" grudge (+30) not wired. |
 | 1.4 Poison wells | Until plague exists (1.7): population, unrest, happiness and food losses only. |
+| 1.4.2 Translation | Every screen and game message is in the dictionary (about 2,700 phrases). Names of generated people, places and realms stay as generated; dev panel and settlement debug text stay English. Translations were written by Claude, not checked by a native speaker. |
 | 1.4 Vassal and federation orders | In the right-click menu only; the Vassals screen still shows the 1.3 layout. |
 
 ## Deferred

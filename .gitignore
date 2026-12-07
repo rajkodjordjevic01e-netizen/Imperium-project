@@ -3,3 +3,4 @@ node_modules/
 *.log
 test-output/
 tools/shots/
+docs/sim-results/**/*.ckpt.json

@@ -31,8 +31,9 @@ the design target is 30–50), difficulty and victory conditions, then **Begin t
 |---|---|
 | Space | Pause / resume |
 | 1–4 | Speed: 1, 3, 8 or 20 days per second |
-| Left-click | Select a province or army |
-| Right-click | Move the selected army (attacks if the target is hostile) |
+| Left-click | Select a province, army or fleet |
+| Right-click | Move the selected army or fleet (armies attack hostile targets); with nothing selected, open the province menu |
+| Double-click | View the province's settlement |
 | Drag / wheel | Pan / zoom the map |
 | K E B R M D T Y L H | Kingdom, Economy, Build, Research, Military, Diplomacy, Trade, dYnasty, Log, Help |
 | Esc | Close the open screen, or cancel move mode |
@@ -50,10 +51,13 @@ the design target is 30–50), difficulty and victory conditions, then **Begin t
 ## Develop and test
 
 ```sh
-npm test                                         # 34 unit and integration tests (node --test)
+npm test                                         # 97 unit and integration tests (node --test)
 node tools/simulate.js --years 20 --seed demo    # headless campaign with invariant checks (npm run sim -- ...)
 node tools/simulate.js --years 5 --mode passive  # player realm that does nothing
 node tools/simulate.js --years 5 --mode auto     # player realm run by the AI
+node tools/simulate.js --years 50 --seed x --preset rich --continents 3 --checkpoint 5 --chunk-years 10   # long run in resumable chunks
+node tools/dethash.mjs "$PWD"                     # numeric state hash of 3 fixed worlds (compare before/after a refactor)
+node tools/battle-test.mjs http://localhost:8123 # headless Chrome test of manual land and sea battles
 node tools/serve.js 8123 & node tools/browser-test.mjs http://localhost:8123   # headless Chrome UI test (needs Playwright)
 ```
 
@@ -73,5 +77,8 @@ node tools/serve.js 8123 & node tools/browser-test.mjs http://localhost:8123   #
 | `SIMULATION_REPORT.md` | 1, 5, 10 and 20-year simulations and the balance changes they drove |
 | `KNOWN_ISSUES.md` | Open problems and limitations |
 | `DECISION_LOG.md` | Design and technical decisions with reasons |
-| `DEVELOPMENT_LOG.md`, `DEVELOPMENT_ROADMAP.md` | History and next steps |
+| `CHANGELOG.md` | What changed in each version |
+| `docs/INTEGRATION_1_1.md` | 1.1 integration pass: how the new systems interact, conflicts found and fixed |
+| `docs/SIM_REPORT_1_1.md` | Ten 50-year simulations of 1.1 |
+| `DEVELOPMENT_LOG.md`, `DEVELOPMENT_ROADMAP.md` | History and next steps (1.2, 1.3, 1.4 plans) |
 | `FINAL_REPORT.md` | Final implementation report |

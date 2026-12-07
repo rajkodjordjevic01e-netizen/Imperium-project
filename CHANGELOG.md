@@ -1,0 +1,55 @@
+# Changelog
+
+## 1.1 (2026-12-07)
+
+Patch 1.1 is a large content and balance update. v1.0 / v1.0.1 saves still load (they are migrated through save versions 2 and 3).
+
+### World
+- **Continents**: a setup option for 1 to 5 continents separated by ocean channels, with kingdoms shared out fairly between them.
+- **Islands**: random small islands (seeded count and sizes, unclaimed at the start).
+- **Rivers** that follow drainage, drawn as tapered curves with tributaries; river provinces get trade and housing bonuses.
+- **Latitude climate**: cold north (tundra, taiga), hot south (desert); climate affects harvests, marching and battle weather.
+- **Extreme world size**, twice Large, for up to 80 AI realms.
+- **Seasons**: harvests by climate (food averages out over the year), slow winter marches, winter attrition in hostile land, winter storms at sea, rain and snow in battles, snow on the map.
+- **Fog of war**: you see land within two provinces of your own, around your armies and fleets, your allies' and vassals' land, and realms your spies scouted in the last 90 days. Elsewhere the map shows terrain and the last owner you saw. Fog applies to the map, side panels, hover text, rankings, the diplomacy list and battle reports. It can be turned off in setup.
+
+### Economy
+- **Population strata**: nobles and peasants. Nobles pay twice the per-head tax, are few, breed slowly and are the only recruits for Swordsmen, Pikemen and Knights.
+- **Growth rework**: logistic growth that slows near the housing cap, driven by food and happiness, with building bonuses on top; overcrowding hurts happiness and can start plague.
+- **Workforce sliders**: 60% of peasants work. Each province has job slots per sector (farms, harbor, lumber, quarry, iron, market, construction). Workers shift gradually, and idle hands pay half tax and form the recruitment pool. An Auto button fills food first.
+- **Monthly expenses**: troop, garrison and ship gold upkeep, and building maintenance (1% of the level's gold cost), are charged once a month. Food is still eaten daily.
+- **Corruption**: 1% a month of any treasury above 12 months of income.
+- **Food spoilage** of 2% a month, population-based market demand, and iron upkeep for armoured and gunpowder troops.
+- **Hurry construction**: pay 1.5x the value of the remaining work to finish an order now.
+- **Research rebalance**: diminishing returns per level, clear caps and real per-level tooltips.
+- **Governments**: choose the starting government at setup. The new Commonwealth endgame government is added.
+
+### Military
+- **Real-time tactical battles and castle sieges**. When your army fights, the game asks "Auto-resolve or Manual". The battle map reflects the real terrain, rivers and weather; castles scale from level 1 to 10 (walls only).
+- **Battle depth**: generals with a Bodyguard unit and a morale aura (an army routs if its general falls), surrounded penalties and surrender, camps where missile troops refill ammunition, and visible charges, volleys, smoke, routs and bodies.
+- **Late gunpowder**: Handgunners, Pistoleers and Cannon from the new Arsenal building, behind very expensive research.
+- **Prisoners of war**: release, recruit or execute; captured generals can be ransomed, held as hostages or executed.
+- **Army caps**: 5,000 men plus 1,000 per Palace level; 2 field armies plus 1 per 3 War Academy levels.
+- **Free garrisons**: 150 men per level of a training building, with no upkeep.
+- **Illustrated unit cards** for every unit type, tinted in your colours.
+- **Fleets**: Light, Medium and Heavy ships, shipyards, admirals and flagships, embark and land, rivers for Light ships only, and drowning when a laden ship sinks.
+- **Naval battles** by hand or auto-resolve, with **wind**: direction and strength, tacking upwind, weather gauge, strong wind spoiling aim, and slow shifts.
+- **AI navies**: the AI builds patrols and transports, hunts weaker fleets and launches sea invasions.
+- The AI judges rivals from its own vision and spy reports, scouts before war, and buys iron and food before campaigns.
+
+### Interface
+- **Kingdom flags**: a designer at setup, and generated flags for AI realms and rebels.
+- **Hub navigation**: Realm, Military, Diplomacy, Court and World hubs with tabs, plus labelled buttons.
+- **Top bar**: labelled resources, monthly changes, trend colours, and itemised breakdown tooltips. Stability is shown too.
+- **Map**: a right-click province menu, a minimap, a province and realm search box, and a season icon on the date.
+- **Settlement scene**: double-click any province for an illustrated town view. Buildings are drawn by level, from timber through stone to bannered stone.
+
+### Fixes
+- Main-menu confirm dialog (1.0.1). A split army no longer loses men when the army limit refuses it.
+- Building descriptions now match the rules.
+
+### Under the hood
+- Late game runs about 14 times faster, thanks to cached alliances and a single-source AI path search.
+- Dense code was unfolded, and the economy's balance constants moved to `src/data/balance.js`.
+- The test suite grew from 34 to 97 tests. The new determinism tool is `tools/dethash.mjs`.
+- The simulation harness can now checkpoint and resume, so 50-year runs can be split into chunks.

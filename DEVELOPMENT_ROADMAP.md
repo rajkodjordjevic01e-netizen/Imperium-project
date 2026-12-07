@@ -327,3 +327,21 @@ Rules:
 ## 1.2 Seasonal visuals (APPROVED by Rajko 2026-12-07; small, tints and overlays only)
 - Today only winter snow exists (map, settlement). Add: map spring green, summer gold with the hot south drought-brown, autumn colours; mud tint on roads/rivers in spring and autumn; frozen rivers in cold/arctic winters.
 - Settlement scene ground and trees follow the season. Battle ground follows season + climate (autumn leaves, mud, dry summer grass, winter snow in cold climates).
+
+## Coherence fixes (APPROVED by Rajko 2026-12-07 01:04, "put them in respective planned updates")
+**1.3 Nobles & Realm**
+- Commonwealth requirement: Civil Law 8, University 11 in the capital, >= 3 noble houses loyal for 10 years. Gunpowder 1 dropped (until 1.3 the 1.1 requirement stays in code).
+- Commonwealth elections: every 10 years each house votes by attitude; winner's vote share = legitimacy (70% -> 70). Heir/regency penalties do not apply. Pre-election bribes use the 1.4 espionage bribe action.
+- One loyalty formula (attitude, power ratio, culture and faith match, gifts, grievances) shared by barons, vassals and federation members (shown under different names).
+- Realm Ledger panel: internal (stability, legitimacy, unrest), nobles (house loyalty), external (honor, threat, prestige). Happiness stays per province; stability = realm average of happiness plus legitimacy (merges two meters).
+- Admin budget bar (e.g. 12.5/15): province 1, direct rule 2, annexing 3, accepted culture 1; Palace and Town Hall raise it; over budget -> unrest (one source, one consequence).
+**1.4 Diplomacy & Intrigue**
+- Prestige is spendable: vassal demand 20; coronation 30 -> +10 legitimacy (replaces piety coronation, max once per 10 years); royal-marriage claim 15; hosting a federation election 10. Earned from wars, wonders, level-11 buildings, holy sites.
+- Embassy rework: +1 envoy per level, an envoy per active diplomatic action (treaty proposal, improving relations, federation vote); +5% treaty acceptance per level; level 5 reveals rivals' casus belli against you.
+**1.5 Warfare**
+- Single Retinue cap: 40% of the main army cap, +5% per Palace level; covers Holy Order Knights (1.2 cap of 80 per Temple level applies until then), mercenaries and the federation army contribution; free garrisons excluded; one combined bar in the armies tab.
+**1.7 World & Endgame**
+- A settled Nomad Horde becomes a Tribal kingdom (strong cavalry, weak buildings, fast raids), may reform to Feudal Monarchy after 20 years; barbarian tribes stay Tribal.
+**2.0**
+- Settlement scene becomes the building screen: click a building to open its upgrade.
+- Scrapped by Rajko: the "Federation Exchange" idea (not to be built).

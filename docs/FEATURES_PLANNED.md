@@ -35,6 +35,10 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 | Active legitimacy | Changes monthly and on events (Palace, loyal houses, faith, heir; wars, treaties, excommunication). Above 80 gives bonuses. Below 50 weakens stability. Below 30 brings pretenders and civil war. |
 | Building identity reworks | Guildhall becomes a specialised guild. Warehouse also cuts spoilage and raid losses and supplies armies. Training Grounds adds starting veterancy. Town Hall counters unrest. |
 | Start fairness at map generation | ⚠ Intent only, spec before building: score each realm's starting land quality (terrain, food, resources) and reroll or adjust placement so nobody starts in pure desert or tundra. |
+| Commonwealth rework | Requirement becomes Civil Law 8, University 11 in the capital and at least 3 noble houses loyal for 10 years (no Gunpowder). Every 10 years the houses vote by attitude; the winner's vote share becomes legitimacy (70% of the vote = legitimacy 70). No heir or regency penalties. Bribes before an election use the 1.4 espionage bribe. |
+| One loyalty formula | Attitude, power ratio, culture and faith match, gifts and grievances. Barons, vassals and federation members all use it, under different names. |
+| Realm Ledger | One panel: internal (stability, legitimacy, unrest), nobles (house loyalty), external (honor, threat, prestige). Happiness stays per province; stability becomes the realm-wide average of happiness plus legitimacy. |
+| Admin budget | One visible bar (e.g. 12.5 used of 15): each province 1, direct rule 2, annexing 3, each accepted culture 1. Palace and Town Hall raise it. Going over causes unrest, as now. |
 
 ## 1.4 Diplomacy & Intrigue
 
@@ -44,6 +48,8 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 | Casus belli | 9 casus belli, each with its own cheap peace terms, threat, honour and relation effects. Declaring war without one costs 2× everything, +10 threat and −15 honour. Claims can be fabricated. |
 | Espionage depth | Spy networks (0-100) per target realm, a spymaster, and new missions (fabricate claims, bribe barons, steal from vaults, poison wells, sabotage roads, plant false intel). Includes counter-espionage. |
 | Diplomatic map mode | Relations, alliances, federations and coalitions as a map mode (from the map-modes spec). |
+| Prestige as currency | Spend it: demand vassalage 20, coronation 30 for +10 legitimacy (replaces the piety coronation; once per 10 years), claim through royal marriage 15, host a federation election 10. Earned from wars, wonders, level-11 buildings and holy sites. |
+| Embassy rework | +1 envoy per level; every active diplomatic action (treaty proposal, improving relations, federation vote) needs an envoy. +5% treaty acceptance per level; level 5 reveals rivals' casus belli against you. |
 
 ## 1.5 Warfare
 
@@ -56,6 +62,7 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 | Battle fatigue and reinforcements | Four fatigue states, from Fresh to Exhausted. Armies in neighbouring provinces arrive from the map edge, and up to 20 of 70 blocks can be held in reserve. |
 | Mercenary companies | 6 to 10 named companies per world, each 1,000 to 4,000 men. Hiring costs 3 months' pay up front and 2× normal upkeep after that; they need no population and no food. They don't count toward the army cap, but you can hold at most 2 companies (+1 per 5 Palace levels). Loyalty runs 0-100. Contracts last 1, 2 or 5 years. |
 | Battle AI difficulty | Easy, Normal or Hard tactical AI. Higher difficulty plays better, but never gets extra stats. |
+| Retinue cap | One auxiliary cap of 40% of the main army cap, +5% per Palace level, covering Holy Order Knights, mercenaries and the federation army contribution. Free building garrisons stay outside it. The armies tab shows one combined bar (Field army 4,200/7,000, Retinue 1,600/2,800). |
 
 ## 1.6 Seas & Trade
 
@@ -82,6 +89,7 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 | World-map markers and effects | Markers for the Vault, trade roads, castles and capitals; effects for plague, sieges, battles, unrest and seasonal mud. Layers can be toggled and respect fog of war. |
 | Distinct map modes | Political, terrain (with relief shading), diplomatic and heatmap modes, each with its own look and a cross-fade. ⚠ Hotkeys 1-6 clash with the speed keys 1-4; Shift+1-6 is proposed. |
 | Victory and campaign summary | A victory screen with an option to keep playing, end-of-game charts, and a printable history. |
+| Tribal government for settled hordes | A Nomad Horde that settles becomes a Tribal kingdom (strong cavalry, weak buildings, fast raids) and can reform to Feudal Monarchy after 20 years. Barbarian tribes stay Tribal. |
 
 ## 2.0 3D (was "1.4 visual update")
 
@@ -90,6 +98,7 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 | Low-poly 3D | Uses three.js, bundled so it works offline. Built in this order: settlement scene, sieges, naval battles, field battles. Instancing and LOD, with 20-30 figures per block, flag standards, and the agreed unit silhouettes. The 2D views remain as a fallback. |
 | Optional 3D world map | After the 3D battles: a tilted 3D map behind a settings toggle. 2D stays the default. |
 | The Codex | In-game encyclopedia, generated from the data files so every number stays correct. Units (card art, stats, morale, costs, where recruited, counters), buildings (per-level effects, cost tables to level 10/11), research (per-level values, prerequisite chains), governments, terrain and climate, ships, plus each later system (faiths, cultures, casus belli, wonders, crises) and "How it works" pages (growth, morale, siege, wind, fog). Opens with F1, a top-bar book icon, or "Open in Codex" from the right-click menu and tooltips. Search and cross-links; fog-aware (rules only, no foreign realm data); parchment style. A reference, not a tutorial or advisor. |
+| Settlement scene as building screen | Clicking a building in the scene opens its upgrade, so the scene becomes the province's building screen. |
 
 Map markers are built with the release that adds their system: holy sites in 1.2, baron banners in 1.3, the Vault in 1.4, the pirate skull and trade roads in 1.6, the rest in 1.7.
 

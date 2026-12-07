@@ -1,6 +1,9 @@
 // Headless long-run simulation harness. Runs whole campaigns without the browser, checks invariants every month,
 // verifies save/load determinism, and writes per-year metrics.
-// Usage: node tools/simulate.js --years 20 --seed sim-a [--ai 40] [--size medium] [--mode observer|passive|auto] [--difficulty normal] [--out test-output]
+// Usage: node tools/simulate.js --years 20 --seed sim-a [--ai 40] [--size medium] [--mode observer|passive|auto] [--difficulty normal]
+//        [--preset balanced|rich|militarized|fragmented] [--continents 0-5] [--checkpoint 5] [--out test-output]
+// Long runs write a checkpoint every --checkpoint years and resume from it automatically when re-run with the same
+// arguments, so a 50-year campaign can be run in chunks under a time limit (add --chunk-years N to stop after N years).
 import fs from 'node:fs';
 import { createGame } from '../src/sim/newgame.js';
 import { tick } from '../src/sim/engine.js';
@@ -13,15 +16,20 @@ import { RESOURCES, DAYS_PER_YEAR } from '../src/core/util.js';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const years = +arg('years', 5), seed = arg('seed', 'sim'), numAI = +arg('ai', 40), size = arg('size', 'medium'), mode = arg('mode', 'observer'), difficulty = arg('difficulty', 'normal');
 const outDir = arg('out', 'test-output');
+const preset = arg('preset', 'balanced'), continents = +arg('continents', 0), ckptYears = +arg('checkpoint', 5), chunkYears = +arg('chunk-years', 0);
 fs.mkdirSync(outDir, { recursive: true });
 
 const t0 = performance.now();
-const state = createGame({ seed, numAI, size, difficulty, observer: mode === 'observer' });
-if (mode === 'auto') state.kingdoms[0].autoManage = true;
+const runName = `sim-${seed}-${mode}-${years}y`;
+const ckptFile = `${outDir}/${runName}.ckpt.json`;
+let state, resumed = null;
+if (fs.existsSync(ckptFile)) { resumed = JSON.parse(fs.readFileSync(ckptFile, 'utf8')); state = deserialize(resumed.save); console.log(`resumed from day ${state.day}`); }
+else { state = createGame({ seed, numAI, size, difficulty, preset, continents, observer: mode === 'observer' }); if (mode === 'auto') state.kingdoms[0].autoManage = true; }
+state.manualBattles = false;
 const genMs = performance.now() - t0;
 
-const violations = [];
-let capOver = 0;
+const violations = resumed?.violations || [];
+let capOver = resumed?.capOver || 0;
 const bad = (msg) => { if (violations.length < 50) violations.push(`day ${state.day}: ${msg}`); };
 function checkInvariants(s) {
   for (const k of s.kingdoms) {
@@ -49,10 +57,11 @@ function checkInvariants(s) {
   for (const w of s.wars) if (w.active) for (const kid of [...w.att, ...w.def]) if (!s.kingdoms[kid]?.alive) bad(`war ${w.name} has fallen participant`);
 }
 
-const yearly = [];
-let tickMs = 0, maxTick = 0;
+const yearly = resumed?.yearly || [];
+let tickMs = resumed?.tickMs || 0, maxTick = resumed?.maxTick || 0;
+const startDay = state.day;
 const median = (xs) => { const a = xs.slice().sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
-for (let d = 1; d <= years * DAYS_PER_YEAR; d++) {
+for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
   const a = performance.now(); tick(state); const dt = performance.now() - a; tickMs += dt; if (dt > maxTick) maxTick = dt;
   if (state.day % 30 === 0) checkInvariants(state);
   if (state.day % DAYS_PER_YEAR === 0) {
@@ -73,8 +82,14 @@ for (let d = 1; d <= years * DAYS_PER_YEAR; d++) {
       maintenanceShare: Math.round(median(alive.map((k) => ((k.stats.maintenance || 0) + (k.stats.armyUpkeep?.gold || 0)) / Math.max(1, k.stats.prod?.gold || 0))) * 100),
       medianLegit: Math.round(median(alive.map((k) => k.legitimacy))),
       gunpowder: alive.filter((k) => (k.techs?.gunpowder || 0) > 0).length,
+      fleets: Object.keys(state.fleets || {}).length, ships: Object.values(state.fleets || {}).reduce((t, f) => t + Object.values(f.ships || {}).reduce((u, n) => u + n, 0), 0),
+      navalBattles: state.stats.navalBattles || 0, seaInvasions: state.stats.seaInvasions || 0,
       armiesOverCap: capOver, msPerDay: Math.round(tickMs / state.day * 100) / 100 };
     yearly.push(row);
+    if (ckptYears && row.year % ckptYears === 0 && state.day < years * DAYS_PER_YEAR) {
+      fs.writeFileSync(ckptFile, JSON.stringify({ save: serialize(state), yearly, tickMs, maxTick, capOver, violations, genMs }));
+      if (chunkYears && state.day - startDay >= chunkYears * DAYS_PER_YEAR) { console.log(`checkpoint at year ${row.year}; re-run to continue`); process.exit(3); }
+    }
     console.log(`year ${row.year}: alive ${row.alive}, wars ${row.activeWars} active/${row.totalWars} total, alliances ${row.alliances}, vassals ${row.vassals}, federations ${row.federations}, coalitions ${row.coalitions}, rebellions ${row.rebellions}, battles ${row.battles}, max provinces ${row.maxProv}, median gold ${row.medianGold}, in debt ${row.debt}, prices ${JSON.stringify(row.prices)}, ${row.msPerDay} ms/day`);
   }
 }
@@ -88,7 +103,7 @@ const determinism = strip(state) === strip(copy);
 const alive = state.kingdoms.filter((k) => k.alive);
 const counts = (type) => state.history.filter((e) => e.type === type).length;
 const summary = {
-  seed, years, numAI, size, mode, difficulty, generationMs: Math.round(genMs), avgMsPerDay: Math.round(tickMs / (years * DAYS_PER_YEAR) * 100) / 100, maxMsPerDay: Math.round(maxTick),
+  seed, years, numAI, size, mode, difficulty, preset, continents, resumedChunks: !!resumed, generationMs: Math.round(resumed?.genMs ?? genMs), avgMsPerDay: Math.round(tickMs / (years * DAYS_PER_YEAR) * 100) / 100, maxMsPerDay: Math.round(maxTick),
   saveSizeKB: Math.round(text.length / 1024), saveLoadDeterministic: determinism, armyCapOverChecks: capOver, invariantViolations: violations.length, violations,
   realmsStart: state.settings.numAI + 1, realmsCreated: state.kingdoms.length, realmsAlive: alive.length,
   events: { wars: state.wars.length, peaces: counts('peace'), battles: counts('battle'), rebellions: counts('rebellion'), successions: counts('succession'), deaths: counts('death'), marriages: counts('marriage'), treaties: counts('treaty'), federations: counts('federation'), coalitions: counts('coalition'), conquests: counts('conquest'), annexations: counts('annexation'), colonies: counts('colony'), governments: counts('government'), victories: counts('victory'), fallen: counts('fall') + counts('eliminated') },
@@ -98,7 +113,8 @@ const summary = {
   player: state.playerId != null ? { alive: state.kingdoms[0].alive, provinces: state.kingdoms[0].provinces.length } : null,
   yearly,
 };
-const file = `${outDir}/sim-${seed}-${mode}-${years}y.json`;
+const file = `${outDir}/${runName}.json`;
+if (fs.existsSync(ckptFile)) fs.unlinkSync(ckptFile);
 fs.writeFileSync(file, JSON.stringify(summary, null, 1));
 console.log(JSON.stringify({ ...summary, yearly: undefined, violations: violations.slice(0, 10) }, null, 1));
 console.log('written', file);

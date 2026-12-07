@@ -338,6 +338,7 @@ export function retreatFleet(state, f) {
 function navalReport(state, p, res) {
   const name = (k) => (k === BARBARIAN ? 'Raiders' : state.kingdoms[k]?.name || '?');
   const rep = { id: state.nextId++, day: state.day, kind: 'naval', pid: p.id, place: p.name, ...res, attK: res.attacker.owner, defK: res.defender.owner, attName: name(res.attacker.owner), defName: name(res.defender.owner) };
+  state.stats.navalBattles = (state.stats.navalBattles || 0) + 1; // running total (sim reports)
   state.reports.push(rep); if (state.reports.length > 200) state.reports.shift();
   const la = totalOf(res.attacker.lost), ld = totalOf(res.defender.lost);
   const txt = `Sea battle off ${p.name} (${WATER_NAMES[res.water]}): ${res.winner === 'attacker' ? rep.attName : rep.defName} won (${rep.attName} lost ${la} ships, ${rep.defName} lost ${ld}).` +

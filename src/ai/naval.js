@@ -125,7 +125,7 @@ export function transportTick(state, k, rng) {
       if (!stillEnemy) { orderSail(state, f, T.port); T.stage = 'return'; continue; }
       if (f.loc !== T.target) { orderSail(state, f, T.target, f.task); continue; }
       if (canLand(state, f, a).ok) {
-        land(state, f, a.id);
+        land(state, f, a.id); state.stats.seaInvasions = (state.stats.seaInvasions || 0) + 1;
         a.stance = 'attack';
         a.task = { type: 'attack', target: T.target };
         endTransport(state, a, f);

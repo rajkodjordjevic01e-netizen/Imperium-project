@@ -28,6 +28,8 @@ import { strength, unitCount } from '../military/combat.js';
 import { fortressStats, TRAIN_BUILDING, trainBuildingOf } from '../data/units.js';
 import { warsOf, isAtWar, declareWar, canDeclareWar, computeWarScore, sideOf, makePeace, evaluatePeace, enemiesOf, leaveWar, peaceCost } from '../diplomacy/wars.js';
 import { propose, militaryPower, blocPower, averagePower, evaluateProposal, threatsOf, canPropose, marriageCandidates } from '../diplomacy/actions.js';
+import { coalitionWorthy, coalitionCanEnd } from '../diplomacy/standing.js';
+import { bestCasusBelli, casusBelli } from '../diplomacy/casusbelli.js';
 import { alliesOf, hasTreaty, findTreaty, overlordOf, vassalsOf, coalitionAgainst, federationOf, breakTreaty, treatiesOf } from '../diplomacy/treaties.js';
 import { dims, opinion, rel } from '../diplomacy/relations.js';
 import { activity, notify, chronicle } from '../events/history.js';
@@ -528,10 +530,11 @@ function peaceAI(state, k, ctx, dp, rng) {
     if (years < 0.25) continue;
     const E = state.kingdoms[enemyLeader];
     let terms = null;
+    const covered = (pid) => (side === 'att' && w.cb?.provinces?.includes(pid) ? 1 : 0); // 1.4: claimed land first (cheaper)
     const conq = W(k).aggression > 1.4; // 1.1: conquerors cash in gains early instead of fighting to collapse
     if (myScore >= (conq ? 15 : 25)) {
       // demand provinces we occupy from the enemy leader (as many as the score allows)
-      const occ = E.provinces.filter((pid) => state.provinces[pid].controller === k.id || w[side].includes(state.provinces[pid].controller)).sort((a, b) => provinceValue(state.provinces[b]) - provinceValue(state.provinces[a]));
+      const occ = E.provinces.filter((pid) => state.provinces[pid].controller === k.id || w[side].includes(state.provinces[pid].controller)).sort((a, b) => (covered(b) - covered(a)) || provinceValue(state.provinces[b]) - provinceValue(state.provinces[a]));
       const pick = []; let cost = 0;
       for (const pid of occ) { const c = peaceCost(state, w, { type: 'cede', provinces: [pid] }); if (cost + c <= myScore + 10) { pick.push(pid); cost += c; } }
       if (pick.length && pick.length < E.provinces.length) terms = { type: 'cede', provinces: pick, winner: side };
@@ -590,6 +593,10 @@ function considerWar(state, k, ctx, dp, rng) {
     const d = dims(state, k.id, t);
     const borderVal = T.provinces.filter((pid) => bordersProvince(state, k, state.provinces[pid])).reduce((s, pid) => s + provinceValue(state.provinces[pid]), 0);
     let score = (ratio - 1.4) * 40 * aggression + d.hostility * 0.4 - d.trust * 0.3 + borderVal * 2 + (warsOf(state, t).length ? 15 : 0) + (T.stability < 30 ? 10 : 0) + holySiteTargetBonus(state, k, t) - ((T.deterUntil || 0) > state.day ? 30 : 0) - k.warExhaustion - breaks.length * 25 * P.honor - (T.isPlayer ? 0 : 0);
+    // 1.4 casus belli: honourable realms never fight without one; others pay for it in the score
+    const cb = bestCasusBelli(state, k.id, t, 'conquest');
+    if (cb.type === 'none') { if (P.honor >= 1.2 || (k.honor ?? 50) < 30) continue; score -= 30 * P.honor + ((k.threat || 0) > 10 ? 15 : 0); }
+    else if (cb.type === 'claim' || cb.type === 'reconquest') score += 10;
     if (aggression > 1.4) score += Math.min(40, (ratio - 2) * 15) + (T.stability < 40 ? 10 : 0) + (warsOf(state, t).length ? 10 : 0); // 1.1: conquerors pick weak, distracted prey
     score *= dp.planning + (1 - dp.planning) * rng.next();
     // without a fresh spy report the AI wants a clearer edge (1.1: AI uses its own intel)
@@ -628,7 +635,9 @@ function warPreparation(state, k, ctx, dp, rng) {
   // 1.1 seasons: northern realms do not open a campaign in winter
   if (seasonOf(state.day) === 'winter' && ['arctic', 'cold'].includes(state.provinces[k.capital]?.climate)) { plan.day = state.day + 30; return; }
   k.warPlan = null;
-  const goal = W(k).diplomacy > 1.4 && T.provinces.length <= 4 ? 'subjugation' : 'conquest';
+  const cbs = casusBelli(state, k.id, plan.target);
+  const goal = (W(k).diplomacy > 1.4 && T.provinces.length <= 4) || (cbs.some((c) => c.type === 'subjugation') && !cbs.some((c) => ['claim', 'reconquest'].includes(c.type)) && W(k).diplomacy > 1) ? 'subjugation' : 'conquest';
+  if (W(k).honor >= 1.2 && bestCasusBelli(state, k.id, plan.target, goal).type === 'none') return; // 1.4: lost its reason
   if (goal === 'conquest' && aiMaybeHolyWar(state, k, plan.target)) return; // 1.2: zealous realms proclaim a holy war instead
   const r = declareWar(state, k.id, plan.target, goal);
   if (r.ok) activity(state, k.id, `Declared war on ${T.name}.`, `Our forces are ${plan.ratio.toFixed(1)}× theirs; border land is valuable; relations ${opinion(state, k.id, plan.target)}.`);
@@ -703,14 +712,14 @@ function diplomatic(state, k, ctx, dp, rng) {
   espionageAI(state, k, ctx, dp, rng);
 }
 function coalitionAI(state, k, ctx, dp, rng) {
-  const avg = averagePower(state);
   const totalProv = state.provinces.filter((p) => p.owner !== null).length;
   for (const D of state.kingdoms) {
     if (!D.alive || D.id === k.id) continue;
-    const dom = (militaryPower(state, D.id) > avg * 2.5 && D.provinces.length >= 8) || D.provinces.length > state.provinces.length * 0.1;
     const co = coalitionAgainst(state, D.id);
+    // 1.4 (approved): one trigger: threat 15+ with 8% of world power, or 12% of world power alone
+    const dom = coalitionWorthy(state, D);
     if (!dom) {
-      if (co && co.members.includes(k.id) && rng.chance(0.2)) {
+      if (co && co.members.includes(k.id) && coalitionCanEnd(state, D) && rng.chance(0.2)) {
         co.members = co.members.filter((m) => m !== k.id);
         if (co.members.length < 2) state.coalitions = state.coalitions.filter((c) => c !== co);
         activity(state, k.id, `Left the coalition against ${D.name}.`, 'No longer a menace.');

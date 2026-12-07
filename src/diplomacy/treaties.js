@@ -1,3 +1,6 @@
+import { addHonor } from './standing.js';
+import { addClaim } from './casusbelli.js';
+import { HONOR } from '../data/diplo.js';
 // Treaties between kingdoms, federations (multi-member alliances) and coalitions (leagues against one power).
 import { TRADE } from '../data/balance.js';
 import { DAYS_PER_YEAR } from '../core/util.js';
@@ -42,7 +45,8 @@ export function breakTreaty(state, t, breaker, reason = '') {
   { const K = state.kingdoms[breaker]; if (K) K.legitimacy = Math.max(0, (K.legitimacy ?? 60) - (['alliance', 'marriage', 'truce'].includes(t.type) ? 8 : 2)); } // 1.3: -2..-8
   const severe = t.type === 'truce' || t.type === 'alliance' || t.type === 'marriage' || t.type === 'nap';
   for (const k of state.kingdoms) if (k.alive && k.id !== breaker && k.id !== victim) adjust(state, k.id, breaker, { trust: severe ? -8 : -3 });
-  const bk = state.kingdoms[breaker]; bk.honor = Math.max(-500, bk.honor - (severe ? 60 : 20)); bk.legitimacy = Math.max(0, bk.legitimacy - (severe ? 8 : 2));
+  const bk = state.kingdoms[breaker]; addHonor(state, bk, severe ? HONOR.breakSevere : HONOR.breakTreaty, `broke a ${TREATY_TYPES[t.type].name.toLowerCase()}`); bk.lastTreatyBreak = state.day; // 1.4: honour 0-100
+  if (t.type !== 'trade' && t.type !== 'military_access') addClaim(state, victim, breaker, 'retribution', { why: `They broke our ${TREATY_TYPES[t.type].name.toLowerCase()}` }); // 1.4 Retribution casus belli
   chronicle(state, 'treaty_broken', `${bk.name} broke its ${TREATY_TYPES[t.type].name.toLowerCase()} with ${state.kingdoms[victim].name}${reason ? ' ' + reason : ''}.`, [breaker, victim], severe ? 3 : 2);
 }
 // Allies are looked up thousands of times a day by pathfinding and the AI; cache them until treaties,

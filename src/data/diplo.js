@@ -1,0 +1,98 @@
+// 1.4 Diplomacy & Intrigue (approved design: docs/DESIGN_1_4.md). All tunable numbers in one place.
+import { DAYS_PER_YEAR } from '../core/util.js';
+
+/** Honour 0-100 (start 50). Effects: acceptance +0.3 per point above 50, -0.5 per point below; under 30 alliances and federations refuse. */
+export const HONOR = {
+  start: 50, min: 0, max: 100, refuseBelow: 30, accUp: 0.3, accDown: 0.5,
+  goodYears: 2,                 // +1 per 2 years without breaking a treaty
+  breakTreaty: -5, breakSevere: -15, refuseCall: -5, pillage: -1, noCb: -15, exposedFabrication: -10, exposedPoison: -20,
+  releasePrisoners: 1, executePrisoners: -4, executeGeneral: -6,
+};
+/** Threat 0-100 (start 0): decays 1 a year, 1 more a year at peace. Coalition trigger below. */
+export const THREAT = { decayYear: 1, peaceDecayYear: 1, extraProvince: 2, max: 100 };
+export const COALITION = { threat: 15, shareWithThreat: 0.08, shareAlone: 0.12, leaveBelow: 10 };
+
+/** Casus belli (approved table). terms: which peace terms are "cheap" (half war-score cost). */
+export const CB = {
+  claim:       { name: 'Claim', threat: 3, honor: 0, rel: 0, terms: ['cede'], desc: 'A claim on provinces: former cores, dynastic marriage, or forged by a spy.' },
+  reconquest:  { name: 'Reconquest', threat: 1, honor: 0, rel: 5, terms: ['cede'], desc: 'They took a province of yours in the last 25 years.' },
+  holy:        { name: 'Holy war', threat: 4, honor: 0, rel: 0, terms: ['cede', 'tribute'], desc: 'A different faith holds your holy site.' },
+  border:      { name: 'Border friction', threat: 2, honor: 0, rel: 0, terms: ['cede', 'tribute'], maxProvinces: 1, desc: '3+ raids or incidents on your border in 2 years.' },
+  retribution: { name: 'Retribution', threat: 1, honor: 5, rel: 5, terms: ['tribute', 'humiliate'], desc: 'They broke a treaty with you, insulted you, or were caught plotting against you.' },
+  liberation:  { name: 'Liberation', threat: 1, honor: 5, rel: 10, terms: ['cede', 'release', 'independence'], desc: 'They rule people of your faith or culture.' },
+  coalition:   { name: 'Coalition', threat: 0, honor: 0, rel: 0, terms: ['cede', 'tribute', 'release', 'white'], desc: 'You are in a coalition against them.' },
+  subjugation: { name: 'Subjugation', threat: 5, honor: -5, rel: -5, terms: ['vassalize'], desc: 'They have under 30% of your power.' },
+  none:        { name: 'No casus belli', threat: 10, honor: -15, rel: -20, terms: [], desc: 'Everything costs double; -10 legitimacy; their allies always join.' },
+};
+export const CB_RULES = {
+  expiryDays: 5 * DAYS_PER_YEAR, reconquestDays: 25 * DAYS_PER_YEAR, borderIncidents: 3, borderWindow: 2 * DAYS_PER_YEAR,
+  subjugationRatio: 0.3, cheapMult: 0.5, noneMult: 2, extraMult: 1.5, noneLegitimacy: -10,
+  fabricateDays: [180, 360], fabricateExposure: 0.2, exposureRelations: -30,
+};
+
+/** Great Power score: six markers relative to the world average. */
+export const GREAT_POWER = {
+  weights: { military: 0.30, economy: 0.25, population: 0.15, land: 0.10, tech: 0.10, prestige: 0.10 },
+  vassalMilitary: 0.7, nobleWeight: 3, nonCoreLand: 0.5,
+  minProvinces: 8, minStability: 30, count: 5, countLarge: 8, needChecks: 2, graceYears: 1, prestigePerMonth: 1,
+  actions: {
+    enforce_peace: { name: 'Enforce Peace', prestige: 25, threat: 2 },
+    demand_tribute: { name: 'Demand Tribute', prestige: 15, threat: 3, maxRatio: 0.5, rate: [0.05, 0.10], years: 5 },
+    sphere: { name: 'Sphere of Influence', prestige: 10, threat: 0, max: 3 },
+    guarantee: { name: 'Guarantee', prestige: 5, threat: 0 },
+    congress: { name: 'Call a Congress', prestige: 20, threat: 0 },
+    arbitrate: { name: 'Arbitrate', prestige: 5, threat: -1 },
+  },
+};
+/** Prestige spending (existing number, earned from wins, buildings, holy sites). */
+export const PRESTIGE = { demandVassal: 20, coronation: 30, coronationLegit: 10, coronationYears: 10, marriageClaim: 15, hostElection: 10 };
+
+/** Envoys: 2 + Embassy level, one per running diplomatic action. */
+export const ENVOYS = { base: 2, perEmbassy: 1, proposalDays: 30, gpActionDays: 30, acceptPerLevel: 5, revealCbLevel: 5 };
+
+/** Vassal types (existing vassals load as Feudal). */
+export const VASSAL_TYPES = {
+  tributary: { name: 'Tributary', rate: 0.20, levy: 0, desc: '20% tribute, no troops.' },
+  feudal:    { name: 'Feudal', rate: 0.15, levy: 0.20, desc: '15% tribute and a levy of 20% of its army in your wars.' },
+  march:     { name: 'March', rate: 0, levy: 0, defense: 0.2, desc: 'No tribute; guards a border with +20% defence.' },
+};
+export const VASSALS = { powerTerm: 60, powerCap: 40, noTroopsAbove: 50, rebelAbove: 80, annexYears: 10, annexBelow: 30, annexDuration: 5 * DAYS_PER_YEAR, differentFaith: -15 };
+
+/** Federations: council, cohesion, vault, army. */
+export const FEDERATION = {
+  marketFee: 0.5, cohesionStart: 70, rivalry: -1, dominant: -1, dominantShare: 0.5, perVault: 1, splitBelow: 30, baseGain: 0.5,
+  deposit: 0.02, vaultLevels: 5, vaultCost: [5000, 12000, 25000, 45000, 80000], vaultCapacity: [20000, 50000, 100000, 180000, 300000],
+  sackShare: 0.3, embezzle: [0.05, 0.10], embezzleCohesion: -15,
+  armyBase: 5000, armyPerVault: 1000, emptyDesertion: 0.10, recruitCostPerMan: 2, upkeepPerMan: 0.06,
+};
+
+/** Espionage depth. */
+export const SPY_NET = {
+  perSpyMonth: 2, spymasterPerSkill: 0.03, maxNet: 100, caughtLoss: [20, 40], decayMonth: 0.5,
+  missions: {
+    fabricate_claim: { name: 'Fabricate claim', net: 30, days: [180, 360], spies: 2, base: 0.8, cost: 15, desc: 'Forge documents for a claim on one of their provinces (a casus belli).' },
+    bribe_baron:     { name: 'Bribe a baron', net: 40, days: 30, spies: 1, base: 0.6, cost: 10, gold: 1500, desc: '-15 loyalty for one of their noble houses.' },
+    stir_feud:       { name: 'Stir a feud', net: 40, days: 45, spies: 2, base: 0.55, cost: 10, desc: 'Turn two of their houses against each other (+20 grudge).' },
+    steal_vault:     { name: 'Steal from vault', net: 60, days: 60, spies: 3, base: 0.4, cost: 20, desc: 'Take 5% of their federation vault.' },
+    sabotage_roads:  { name: 'Sabotage roads', net: 30, days: 30, spies: 2, base: 0.55, cost: 10, desc: 'Their Roads in a province lose a level.' },
+    expose_fabrication: { name: 'Expose forgery', net: 20, days: 30, spies: 1, base: 0.7, cost: 5, desc: 'Reveal a claim they forged against you; it is void and they lose honour.' },
+    false_intel:     { name: 'Plant false intel', net: 50, days: 45, spies: 2, base: 0.5, cost: 10, desc: 'For a year their AI misjudges your armies by up to 30%.' },
+    poison_wells:    { name: 'Poison wells', net: 70, days: 60, spies: 3, base: 0.35, cost: 25, desc: 'Famine and unrest in a province (plague comes in 1.7). Exposure is a grave crime.' },
+  },
+};
+
+/** Private wars between houses. */
+export const PRIVATE_WAR = {
+  neighbourMonth: 1, rivalOffice: 10, killedJilted: 30, stirred: 20, fadeMonth: 1, threshold: 70,
+  levyPop: 0.025, levyGarrison: 0.25, forbidLegit: 60, forbidFail: -5, kingsPeaceLoyalty: -5, kingsPeaceLegit: 50,
+  usurperShare: 0.4, usurperPlot: 1.5, maxDays: 2 * DAYS_PER_YEAR, devastation: 0.15, arbitratePrestige: 5,
+};
+
+/** Tribes (landless, persistent) and frontier diplomacy. */
+export const TRIBES = {
+  count: { small: 4, medium: 5, large: 6, extreme: 8 }, goodwillStart: 30, noRaidAbove: 50, giftGold: 1000, giftGoodwill: 10, ironGoodwill: 0.02,
+  hireCost: 3000, hireYears: [1, 2], hireMen: 600, horseTradeCost: 2500, horseDiscount: 0.2, raidCost: 4000, marryGoodwill: 20, marryClaimYears: 10,
+  campGrowth: 0.01, campMax: 4000, raidChance: 0.04, rebuildDays: 180,
+};
+/** Retinue cap (pulled forward from 1.5): Holy Order Knights and hired warbands share it. */
+export const RETINUE = { base: 0.40, perPalace: 0.05 };

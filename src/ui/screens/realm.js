@@ -41,7 +41,7 @@ export const realm = {
       'Stability', h('div', { tip: breakdownTip('Stability target', sb) }, Math.round(k.stability), bar(k.stability, 100, k.stability < 30 ? 'red' : 'green')),
       'Legitimacy', h('div', null, Math.round(k.legitimacy), bar(k.legitimacy, 100, 'blue')),
       'War exhaustion', h('div', null, Math.round(k.warExhaustion), bar(k.warExhaustion, 100, 'red')),
-      'Prestige', Math.round(k.prestige), 'Honour', h('span', { class: k.honor < 0 ? 'bad' : '' }, Math.round(k.honor)),
+      'Prestige', Math.round(k.prestige), 'Honour', h('span', { class: (k.honor ?? 50) < 30 ? 'bad' : '' }, Math.round(k.honor ?? 50)), 'Threat', h('span', { class: (k.threat || 0) >= 15 ? 'bad' : '' }, Math.round(k.threat || 0)),
       'Administration', h('span', { tip: 'Provinces beyond your administrative capacity reduce production and stability (overextension). Raise it with Centralization, Palace and Town Halls.' }, `${k.provinces.length} provinces / capacity ${Math.round(k.mods.adminCapTotal)}`, ox > 0 ? h('span', { class: 'bad' }, ` (overextended ${pct(ox)})`) : null),
       'Wars', warsOf(s, k.id).length ? warsOf(s, k.id).map((w) => h('span', { class: 'pill war', style: { cursor: 'pointer' }, onclick: () => app.openScreen('war', w.id) }, w.name)) : 'at peace')));
     // taxation

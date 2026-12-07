@@ -1,3 +1,5 @@
+import { addHonor, honorAcceptance } from './standing.js';
+import { HONOR } from '../data/diplo.js';
 // Diplomatic actions available to every kingdom (player and AI alike). Each proposal is evaluated by the receiver
 // with an explainable score: a list of [reason, value] pairs whose sum decides acceptance.
 import { clamp } from '../core/util.js';
@@ -55,7 +57,7 @@ function baseReasons(state, from, to) {
   const d = dims(state, to, from);
   if (d.trust) out.push(['Trust', Math.round(d.trust * 0.3)]);
   const F = state.kingdoms[from], T = state.kingdoms[to];
-  out.push(['Diplomatic reputation', Math.round((F.mods.acceptance || 0) + clamp(F.honor / 25, -15, 10))]);
+  out.push(['Diplomatic reputation', Math.round((F.mods.acceptance || 0) + honorAcceptance(F))]);
   const emb = lvl(state.provinces[F.capital], 'embassy'); if (emb) out.push(['Your embassy', emb * 2]);
   if (T.isPlayer === false) { const P = PERSONALITIES[T.personality]; out.push(['Personality: ' + P.name, Math.round((P.diplomacy - 1) * 10)]); }
   return out;
@@ -274,7 +276,7 @@ export function answerPending(state, pendingId, accept, rng) {
         const t = findTreaty(state, 'alliance', me, p.from) || findTreaty(state, 'defensive_pact', me, p.from);
         if (t) {
           removeTreaty(state, t);
-          state.kingdoms[me].honor -= 20;
+          addHonor(state, state.kingdoms[me], HONOR.refuseCall, 'refused a call to arms');
           notify(state, `Your pact with ${state.kingdoms[p.from].name} is void because you refused to help.`, 'warning');
         }
       }

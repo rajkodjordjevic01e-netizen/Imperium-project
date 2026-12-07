@@ -1,3 +1,5 @@
+import { addHonor } from '../diplomacy/standing.js';
+import { HONOR } from '../data/diplo.js';
 // Prisoners of war (patch 1.1, approved by Rajko). After every battle between kingdoms, auto-resolved or manual,
 // 10-25% of the loser's dead were in fact taken prisoner (more when the winner's cavalry rode down the fleeing,
 // and every man of a surrounded block that surrendered). The victor decides: Release, Recruit or Execute.
@@ -58,7 +60,7 @@ export function resolvePrisoners(state, pr, choice, rng) {
   const send = (units) => { if (!L?.alive || !unitCount(units)) return; (state.prisonerReturns || (state.prisonerReturns = [])).push({ k: L.id, units, day: state.day + PRISONERS.returnDays }); };
   if (choice.soldiers === 'release') {
     send(pr.units);
-    W.honor = Math.min(500, W.honor + 3); if (L?.alive) { adjust(state, L.id, W.id, { trust: 5, hostility: -4 }); }
+    addHonor(state, W, HONOR.releasePrisoners); if (L?.alive) { adjust(state, L.id, W.id, { trust: 5, hostility: -4 }); }
     out.push(`released ${pr.total} prisoners`);
   } else if (choice.soldiers === 'recruit') {
     const join = {}, back = {};
@@ -84,7 +86,7 @@ export function resolvePrisoners(state, pr, choice, rng) {
     send(back);
     out.push(`pressed ${unitCount(join)} prisoners into service and let ${unitCount(back)} go home`);
   } else if (choice.soldiers === 'execute') {
-    W.honor = Math.max(-500, W.honor - 15);
+    addHonor(state, W, HONOR.executePrisoners, 'executed prisoners');
     for (const k of state.kingdoms) if (k.alive && k.id !== W.id) adjust(state, k.id, W.id, { trust: -3, fear: 4 });
     if (L?.alive) {
       remember(state, L.id, W.id, 'executed_prisoners');
@@ -108,7 +110,7 @@ export function resolvePrisoners(state, pr, choice, rng) {
       } else if (choice.general === 'execute') {
         c.alive = false; c.died = state.day; c.deathCause = 'executed'; state.deathQueue = state.deathQueue || []; state.deathQueue.push(c.id);
         if (L?.alive) { L.legitimacy = Math.max(0, L.legitimacy - 10); remember(state, L.id, W.id, 'assassination'); }
-        W.honor = Math.max(-500, W.honor - 25);
+        addHonor(state, W, HONOR.executeGeneral, 'executed a captured general');
         for (const k of state.kingdoms) if (k.alive && k.id !== W.id) adjust(state, k.id, W.id, { trust: -6 });
         out.push(`executed the captured general ${c.name}`);
       }

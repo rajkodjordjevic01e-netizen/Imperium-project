@@ -181,7 +181,7 @@ export function declareHolyWar(state, k, t, opts = {}) {
   const c = canHolyWar(state, k, t); if (!c.ok) return c;
   k.piety -= holyWarCost(state, k);
   const Tk = state.kingdoms[t];
-  const r = declareWar(state, k.id, t, 'conquest', { name: opts.name || `Holy War of ${k.short} on ${Tk.short}` });
+  const r = declareWar(state, k.id, t, 'conquest', { name: opts.name || `Holy War of ${k.short} on ${Tk.short}`, cb: { type: 'holy', provinces: (state.holySites || []).filter((x) => x.faith === k.religion && state.provinces[x.pid].owner === t).map((x) => x.pid) } });
   if (!r.ok) return r;
   const w = r.war; w.holy = true; w.faith = k.religion; w.targetFaith = Tk.religion;
   k.prestige += 2; // declareWar took 2 prestige for a conquest; a holy war costs none
@@ -273,7 +273,7 @@ export function foundFaith(state, k, { name, color, tenets }) {
   for (const f of faiths) {
     const strongest = alive(state).filter((x) => x.religion === f && x.id !== k.id && canDeclareWar(state, x.id, k.id).ok).sort((a, b) => militaryPower(state, b.id) - militaryPower(state, a.id))[0];
     if (!strongest) continue;
-    const r = declareWar(state, strongest.id, k.id, 'conquest', { name: `War against the ${name}` });
+    const r = declareWar(state, strongest.id, k.id, 'conquest', { name: `War against the ${name}`, cb: { type: 'holy', provinces: [] } });
     if (r.ok) { r.war.holy = true; r.war.faith = f; r.war.targetFaith = id; r.war.founding = k.id; strongest.prestige += 2; wars.push(r.war.id); strongest.modsDirty = true; }
   }
   k.founding = { faith: id, old, day: state.day, wars, done: false, piety0: k.piety };

@@ -22,7 +22,7 @@ import { convertOldLevel } from '../data/buildings.js';
 /** Start tables are written in pre-cap levels; convert them to the 1.1 level-cap scale (never less output). */
 const startLevels = (o, isCap) => Object.fromEntries(Object.entries(o).map(([b, L]) => [b, convertOldLevel(b, L, isCap)]));
 
-export const SAVE_VERSION = 8; // 4: 1.1 building level cap; 5: 1.2 culture groups; 6: 1.2 faith; 7: 1.3 noble houses; 8: 1.3 calendar
+export const SAVE_VERSION = 9; // 9: 1.4 diplomacy; 4: 1.1 building level cap; 5: 1.2 culture groups; 6: 1.2 faith; 7: 1.3 noble houses; 8: 1.3 calendar
 export const DEFAULT_SETTINGS = {
   continents: 0, fog: true, seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
   startingConditions: 'balanced', preset: 'balanced', speed: 1,
@@ -38,7 +38,7 @@ export function createGame(userSettings = {}) {
   const { map, provinces: geo, preset } = generateGeography(seed, settings.size, settings.preset, { continents: settings.continents });
   const rng = new Rng('setup:' + seed);
   const state = {
-    version: SAVE_VERSION, calendar: 'real365', genVersion: GEN_VERSION, seed, settings, preset, day: 0, nextId: 1, rngState: 0,
+    version: SAVE_VERSION, calendar: 'real365', claims: [], incidents: {}, genVersion: GEN_VERSION, seed, settings, preset, day: 0, nextId: 1, rngState: 0,
     map, provinces: [], kingdoms: [], chars: {}, armies: {}, fleets: {}, wars: [], treaties: [], federations: [], coalitions: [],
     relations: {}, market: null, history: [], notes: [], reports: [], intel: {}, spyMissions: [], colonyMissions: [],
     stats: { yearly: [] }, events: { active: [], cooldown: {} }, victory: { achieved: [] }, playerId: settings.observer ? null : 0,
@@ -116,7 +116,7 @@ export function createGame(userSettings = {}) {
       alive: true, capital: cap.id, culture, religion: i === 0 && RELIGION_IDS.includes(settings.playerReligion) ? settings.playerReligion : cap.religion, government: i === 0 && STARTING_GOVS.includes(settings.playerGov) ? settings.playerGov : 'feudal_monarchy', acceptedCultures: [], piety: 0, tolerant: false, excommunicated: 0, // 1.2: Tribal government is for settled tribes only (roadmap 1.4) govChanged: -99999,
       personality, aiStrategy: null, color: `hsl(${Math.round((i * hueStep) % 360)}, ${55 + (i % 3) * 10}%, ${42 + (i % 4) * 6}%)`,
       res: { food: 1500, wood: 1200, stone: 900, iron: 500, gold: 1500 }, techs: {}, research: { civil: null, military: null }, researchQueue: [],
-      taxLevel: 2, provinces: [], stability: 60, legitimacy: 70, warExhaustion: 0, prestige: 0, honor: 0, spies: 2, spyMissions: [],
+      taxLevel: 2, provinces: [], stability: 60, legitimacy: 70, warExhaustion: 0, prestige: 0, honor: 50, threat: 0, spies: 2, spyMissions: [],
       overlord: null, liberty: 0, rulerId: null, dynasty: null, regent: null, modifiers: [], mods: {}, activity: [], aiMemory: { goals: [], lastEval: -1 },
       stats: {}, founded: 0, knownKingdoms: {}, marketTrades: { buy: 0, sell: 0 }, wars: 0, battlesWon: 0, battlesLost: 0, rebelOf: null,
       autoManage: false, armyCounter: 1, foodShortageDays: 0, lastStats: null,

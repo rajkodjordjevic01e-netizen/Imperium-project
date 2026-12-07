@@ -1,3 +1,6 @@
+import { addHonor } from './standing.js';
+import { bestCasusBelli, applyDeclarationCosts, termsMultiplier, applyPeaceStanding } from './casusbelli.js';
+import { HONOR } from '../data/diplo.js';
 // Wars: declaration, calls to arms, war score, war exhaustion, peace terms and their consequences.
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
 import { remember, adjust, opinion } from './relations.js';
@@ -44,6 +47,11 @@ export function declareWar(state, a, b, goal = 'conquest', opts = {}) {
   for (const k of state.kingdoms) if (k.alive && k.id !== a && k.id !== b && opinion(state, k.id, b) > 30) remember(state, k.id, a, 'attacked_friend', 0.5);
   A.wars++; B.wars++;
   A.prestige -= goal === 'conquest' ? 2 : 0;
+  // 1.4 casus belli: every war of choice needs a reason, or it costs double, +10 threat, -15 honour, -10 legitimacy
+  if (!['civil_war', 'independence'].includes(goal)) {
+    const cb = opts.cb || (goal === 'coalition' ? { type: 'coalition', provinces: [] } : bestCasusBelli(state, a, b, goal));
+    applyDeclarationCosts(state, w, a, b, cb);
+  }
   chronicle(state, 'war', `${A.name} declared war on ${B.name} (${WAR_GOALS[goal]?.name || goal}).`, [a, b], 3, { war: w.id });
   if (goal !== 'civil_war' && goal !== 'independence') {
     // defenders' obligations: allies, pacts, guarantors, overlord, coalition partners when the coalition target attacks
@@ -53,6 +61,8 @@ export function declareWar(state, a, b, goal = 'conquest', opts = {}) {
     for (const t of state.treaties) if (t.type === 'vassal') { if (t.a === a) joinWar(state, w, t.b, 'att'); else if (t.a === b) joinWar(state, w, t.b, 'def'); }
     // attacker's allies may join
     for (const al of alliesOf(state, a)) if (al !== b) callToArms(state, w, al, 'att', a);
+    // 1.4: against an unjust war the target's allies always join
+    if (w.cb?.type === 'none') for (const d of defendersOf(state, b)) if (d !== a && !w.def.includes(d) && !w.att.includes(d) && !state.kingdoms[d].isPlayer) joinWar(state, w, d, 'def');
   } else if (goal === 'independence') {
     for (const g of state.treaties.filter((t) => t.type === 'guarantee' && t.b === a)) callToArms(state, w, g.a, 'att', a);
   }
@@ -78,7 +88,7 @@ export function callToArms(state, w, kid, side, caller) {
     remember(state, caller, kid, 'refused_call');
     const t = findTreaty(state, 'alliance', kid, caller) || findTreaty(state, 'defensive_pact', kid, caller);
     if (t) { removeTreaty(state, t); chronicle(state, 'treaty', `${K.name} refused the call to arms of ${state.kingdoms[caller].name}; their pact is void.`, [kid, caller], 2); }
-    K.honor -= 20;
+    addHonor(state, K, HONOR.refuseCall, 'refused a call to arms');
   }
 }
 const enemiesOfCount = (state, kid) => warsOf(state, kid).length;
@@ -161,7 +171,7 @@ export function peaceCost(state, w, terms) {
   if (terms.type === 'tribute') cost += 15 + (terms.gold || 0) / 200;
   if (terms.type === 'independence') cost += 40;
   if (terms.gold && terms.type !== 'tribute') cost += terms.gold / 150;
-  return cost;
+  return cost * termsMultiplier(state, w, terms); // 1.4: cheap under the casus belli, double without one
 }
 export function evaluatePeace(state, w, judge, terms) {
   const side = sideOf(w, judge); if (!side) return -999;
@@ -213,6 +223,7 @@ export function makePeace(state, w, terms) {
   for (const b of losers) { state.kingdoms[b].prestige -= 5; const K = state.kingdoms[b]; K.legitimacy = Math.max(0, K.legitimacy - 5); }
   addTreaty(state, 'truce', wl, ll, { years: 5 });
   for (const a of winners) for (const b of losers) if (!(a === wl && b === ll)) addTreaty(state, 'truce', a, b, { years: 3 });
+  applyPeaceStanding(state, w, terms, winnerSide); // 1.4
   w.result = { winner: winnerSide, terms: { ...terms }, desc };
   chronicle(state, 'peace', `The ${w.name} ended: ${desc}.`, [...winners, ...losers], 3, { war: w.id });
   endWar(state, w);
@@ -243,6 +254,7 @@ export function transferProvince(state, p, newOwner, how = 'conquest') {
   }
   if (old !== null) state.kingdoms[old].modsDirty = true;
   if (newOwner !== null) state.kingdoms[newOwner].modsDirty = true;
+  if (old !== null && newOwner !== null && ['conquest', 'treaty', 'rebellion'].includes(how)) p.lostBy = { kid: old, day: state.day }; // 1.4 Reconquest casus belli
   p.owner = newOwner; p.controller = newOwner; p.occupiedSince = null; p.siege = null; p.queue = []; p.recruitQueue = [];
   p.baron = null; p.direct = false; p.purse = 0; p.focusSetByAi = false; p.annexedDay = how === 'annexation' ? state.day : null; // 1.3: the new owner grants it to a house or rules it
   if (newOwner !== null) {

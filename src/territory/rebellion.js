@@ -27,7 +27,7 @@ export function newKingdom(state, rng, { culture, religion, provinces, ruler, na
     government: P?.government === 'merchant_republic' || P?.government === 'theocracy' ? 'feudal_monarchy' : (P?.government || 'feudal_monarchy'), govChanged: state.day,
     personality: personality || rng.pick(PERSONALITY_IDS), color: `hsl(${Math.round((id * 137.508) % 360)}, 50%, ${38 + (id % 4) * 7}%)`,
     res: { food: 800, wood: 500, stone: 400, iron: 300, gold: 800 }, techs: { ...(P?.techs || {}) }, research: { civil: null, military: null }, researchQueue: [],
-    taxLevel: 2, provinces: [], stability: 45, legitimacy: 40, warExhaustion: 0, prestige: 0, honor: 0, spies: 1, spyMissions: [], overlord: null, liberty: 0,
+    taxLevel: 2, provinces: [], stability: 45, legitimacy: 40, warExhaustion: 0, prestige: 0, honor: 50, threat: 0, spies: 1, spyMissions: [], overlord: null, liberty: 0,
     rulerId: null, dynasty: null, regent: null, modifiers: [], mods: {}, activity: [], aiMemory: { goals: [], lastEval: -1 }, stats: {}, founded: state.day,
     knownKingdoms: {}, marketTrades: { buy: 0, sell: 0 }, wars: 0, battlesWon: 0, battlesLost: 0, rebelOf: parent ?? null, autoManage: false, armyCounter: 1, foodShortageDays: 0,
   };

@@ -307,7 +307,7 @@ export function happinessBreakdown(state, p, k) {
   add('Devastation', -p.devastation * HAPPY.devastation);
   add('Plague', p.plague ? HAPPY.plague : 0);
   add('Garrison', Math.min(5, garrisonSize(p) / 300));
-  add('Honor', clamp(k.honor / 20, -10, 5));
+  add('Honour', clamp(((k.honor ?? 50) - 50) / 8, -5, 3)); // 1.4: honour 0-100
   add('Restless nobles (long peace)', -restlessness(state, k));
   for (const ev of p.modifiers || []) add(ev.name, ev.happiness || 0);
   return out;

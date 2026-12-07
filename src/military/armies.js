@@ -1,3 +1,6 @@
+import { addHonor } from '../diplomacy/standing.js';
+import { addIncident } from '../diplomacy/casusbelli.js';
+import { HONOR } from '../data/diplo.js';
 // Armies: recruitment, composition management, pathfinding & movement, battles on contact, sieges, occupation,
 // pillage, garrisons, supply & attrition, and generals.
 import { ROLES } from '../data/balance.js';
@@ -710,7 +713,7 @@ export function pillage(state, a, p, rng) {
   p.pop -= killed; p.devastation = Math.min(1, p.devastation + 0.3); p.happiness = Math.max(0, p.happiness - 15); p.lastPillage = state.day;
   let carry = 0; for (const t in a.units) carry += UNITS[t].carry * a.units[t];
   const loot = {}; for (const r of ['gold', 'food', 'wood', 'iron']) { const take = Math.min(O.res[r] * 0.08, carry / 4) * (1 - Math.min(ROLES.warehouseLootMax, lvl(p, 'warehouse') * ROLES.warehouseLoot)); /* 1.3 Warehouse */ O.res[r] -= take; loot[r] = Math.round(take); }
-  if (K) { addRes(K.res, loot); K.honor -= 4; remember(state, O.id, K.id, 'pillaged'); }
+  if (K) { addRes(K.res, loot); addHonor(state, K, HONOR.pillage); addIncident(state, O.id, K.id); remember(state, O.id, K.id, 'pillaged'); }
   // damage a random building
   const bs = Object.keys(p.buildings).filter((b) => p.buildings[b] > 0 && b !== 'fortress');
   if (bs.length && rng.chance(0.5)) { const b = rng.pick(bs); p.buildings[b]--; }

@@ -68,7 +68,7 @@ export function opinion(state, a, b) {
   const exc = (k) => (k.excommunicated || 0) > state.day;
   if (ka && kb && ka.religion === kb.religion && !exc(ka) && !exc(kb)) { o += 10 + (ka.mods?.relationsSameFaith || 0); const L = state.leagues?.[ka.religion]; if (L && L.members.includes(a) && L.members.includes(b)) o += FAITH.leagueOpinion; } else o -= 8;
   o += cultureOpinion(ka, kb); // 1.2: same culture group +5, opposite groups -5 (flavour)
-  if (kb && kb.honor < -50) o -= 10;
+  if (kb && (kb.honor ?? 50) < 25) o -= 10; // 1.4: honour 0-100
   return Math.round(clamp(o, -100, 100));
 }
 export function memories(state, a, b) {

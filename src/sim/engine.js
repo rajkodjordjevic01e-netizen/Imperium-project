@@ -1,5 +1,6 @@
 // Fixed-step simulation: one call to tick() advances exactly one in-game day. Rendering never drives the
 // simulation; the UI calls tick() from a clock at the chosen speed. Monthly/yearly systems run on day boundaries.
+import { diplomacyMonthly } from '../diplomacy/monthly14.js';
 import { noblesMonthly } from '../nobles/houses.js';
 import { cultureMonthly, aiAcceptCultures } from '../culture/culture.js';
 import { faithMonthly, aiFaithMonthly } from '../faith/faith.js';
@@ -74,6 +75,7 @@ export function tick(state) {
     barbariansMonthly(state, rng);
     independentsMonthly(state, rng);
     driftRelations(state);
+    diplomacyMonthly(state, rng, yearly); // 1.4 honour, threat, claims, Great Powers
     cultureMonthly(state); // 1.2 assimilation
     faithMonthly(state); // 1.2 piety, clergy, conversion, holy sites
     for (const k of state.kingdoms) if (k.alive && !k.isPlayer) aiFestival(state, k, goldReserve(k)); // 1.2.1 gold sink

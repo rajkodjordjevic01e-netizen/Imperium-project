@@ -28,6 +28,8 @@ export const MIGRATIONS = {
   // 7 -> 8 (1.3 calendar): real month lengths and a 365-day year. Day counters keep their meaning as elapsed days, so every
   // duration (treaties, cooldowns, ages, sieges) is unchanged; only the shown dates move onto the new calendar (from 879).
   7: (s) => { s.calendar = 'real365'; s.version = 8; return s; },
+  // 8 -> 9 (1.4 Diplomacy & Intrigue)
+  8: (s) => { migrate8to9(s); s.version = 9; return s; },
 };
 /** Landmass ids from land adjacency (sea lanes excluded); 0 = the largest. Islands are landmasses of <= 3 provinces. */
 export function assignLandmasses(provinces) {
@@ -45,6 +47,14 @@ export function assignLandmasses(provinces) {
  * 1.1 level cap: convert every building level to the new scale (rounded up, so no province loses output) and
  * rewrite queued orders. An order whose converted level is already reached is dropped and fully refunded.
  */
+/** 1.4: honour rescaled to 0-100 (start 50; old open values /5), threat starts at 0; new diplomacy state. */
+export function migrate8to9(s) {
+  for (const k of s.kingdoms) { k.honor = Math.max(0, Math.min(100, Math.round(50 + (k.honor || 0) / 5))); k.threat = k.threat || 0; }
+  s.claims = s.claims || []; s.incidents = s.incidents || {};
+  for (const fn of MIGRATE_1_4) fn(s);
+}
+/** Later 1.4 systems register their own v9 migration steps here (vassal types, federations, spies, tribes). */
+export const MIGRATE_1_4 = [];
 export function migrate6to7(s) {
   s.houses = s.houses || {};
   const rng = new Rng('houses:' + s.seed);

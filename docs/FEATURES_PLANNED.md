@@ -1,0 +1,65 @@
+# IMPERIUM: Planned Features
+
+Status 2026-12-07. Every feature here is **approved by Rajko and not built yet**. Each line is a short spec; the full numbers are in `DEVELOPMENT_ROADMAP.md`.
+
+Open points are marked ⚠.
+
+## Finishing now, in 1.1
+
+| Feature | Short spec |
+|---|---|
+| Building level cap | Buildings max out at level 10; capital buildings can reach 11. Effect per level is doubled, so end-game totals stay about the same. Cost growth is ×1.55 per level and build time ×1.15 per level. Level 11 gives one more level of effect plus +2 prestige. Old saves are clamped, with effects recalculated so no output is lost. Gunpowder's War Academy requirement becomes 11. The AI turns to other spending once it reaches the cap. |
+| Century pacing | Gunpowder arrives around year 100 or later (800,000 research points; the AI starts it last). Trade agreements give diminishing returns. |
+
+## 1.2: Politics and faith
+
+| Feature | Short spec |
+|---|---|
+| Religion expansion | Three faiths, each with its own identity and bonuses (Radiant, Old Covenant, Way of the Ancestors). Adds a piety resource; a clergy stratum (about 1% of people, capped by Temple level); 3 holy sites per faith; monthly faith spread. Piety actions: missionaries, holy war, excommunication, tolerance, religious leagues. AI zeal depends on personality. |
+| Holy Order Knights | Every faith can raise them. Knight stats, recruited from nobles, 80-man blocks. Each knight costs 10 wood, 35 iron, 30 food and 30 piety, plus monthly piety and food upkeep scaled by a faith bonus. Requires Temple 5, with 80 per Temple level. They desert if piety runs out. |
+| Player-founded faith | Needs Temple 10 and a large piety cost. Pick a name, a colour and 2 of 7 tenets. Your own provinces convert, and the strongest realm of each other faith declares a holy war on you. Holy-war win and loss effects are as specced in the roadmap. |
+| Noble houses | 4 to 8 houses per realm hold the noble shares. Each house head has power, attitude and goals. Houses make demands, can refuse levies and can conspire. A council of 3 to 8 seats, sized by Palace level. Titles, marriages, imprisonment and exile. The AI uses the same rules. |
+| Barons rule the provinces | You rule only the capital directly. A baron runs every other province with the AI's logic and passes on 90% of its yield. You set each province's focus (Economy, Military, Growth or Faith). Direct rule costs 1 administrative capacity and counts double toward unrest; Palace and Town Hall add slots. Disloyal barons skim up to 25%. Workforce sliders apply only to the capital and directly ruled provinces. Barons should yield within about 10% of what a player would get. |
+| Active legitimacy | Changes monthly and on events (Palace, loyal houses, faith, heir; wars, treaties, excommunication). Above 80 gives bonuses. Below 50 weakens stability. Below 30 brings pretenders and civil war. |
+| Pirate Haven | Small chance per game, at most one, on a small island. One Pirate Ship type: attack 45, hull 280, the fastest ship, 250 raiders, ×1.5 against Light ships and harbours. It boards and captures ships. Its fleet grows only from loot. Any realm can pay it off, or pay it to raid others. |
+| Galleon | Late gunpowder warship. Attack 110, hull 800, Medium speed, carries 800 troops, fires long-range broadsides. ×1.5 on open ocean and ×1.3 against harbours and coastal walls. Needs Bombards, Harbor 9 and an Arsenal. Costs 1,500 wood, 500 iron and 1,800 gold, with 500 gold a month upkeep. It turns slowly and depends on wind. |
+| Real boarding | Embarked troops add to boarding strength. A ship beaten by boarding is captured instead of sunk. Auto-resolve gets a capture chance. |
+| 1.2 map markers | Holy sites, the Pirate Haven skull, and baron banners. |
+
+## 1.3: World, war and diplomacy
+
+⚠ Suggested split: **1.3 Diplomacy** (vassals, federations, coalitions, casus belli, espionage) and **1.3b World** (everything else). Not decided yet.
+
+| Feature | Short spec |
+|---|---|
+| Trade roads | Each trade agreement draws a road between the two capitals. Armies move 10% faster on it. Roads can be raided, and war closes them. |
+| Disease and plague | Outbreaks start in crowded, besieged or poor provinces and spread along roads, armies and fleets. New Infirmary building (levels 1-10): −8% plague deaths and −5% infection per level. Actions: quarantine, closing roads, prayer. |
+| Mercenary companies | 6 to 10 named companies per world, each 1,000 to 4,000 men. Hiring costs 3 months' pay up front and 2× normal upkeep after that; they need no population and no food. They don't count toward the army cap, but you can hold at most 2 companies (+1 per 5 Palace levels). Loyalty runs 0-100. Contracts last 1, 2 or 5 years. |
+| Victory and campaign summary | A victory screen with an option to keep playing, end-of-game charts, and a printable history. |
+| Battle AI difficulty | Easy, Normal or Hard tactical AI. Higher difficulty plays better, but never gets extra stats. |
+| Events overhaul | About 80 events in 8 families, triggered by real conditions. Includes event chains, real trade-offs and events built around characters. Cooldowns prevent spam, and event definitions are data-driven. |
+| Battle fatigue and reinforcements | Four fatigue states, from Fresh to Exhausted. Armies in neighbouring provinces arrive from the map edge, and up to 20 of 70 blocks can be held in reserve. |
+| Scaled battlefields | The field grows from 1200×800 to 2400×1600 with battle size, with smooth pan and zoom. |
+| Chance-based melee | Melee hit chance is clamp(0.40 + 0.30 × (att − def)/(att + def), 0.20, 0.75). Percentage bonuses are capped at +35%. Missile volleys and the first impact of a knight charge stay deterministic. The aim is to stop high-tier units steamrolling: a Tier III veteran should still lose 25% or more against an equal basic block. |
+| Unit veterancy | 0 to 3 stars per unit type per army. Each star gives +5% attack, +5% defence and +5 morale. Stars are diluted by recruits and lost to casualties. |
+| Equipment tiers | Weapons and armour upgrade separately through Tiers I-III (+8% and +15%). Refitting takes a month in garrison and raises iron upkeep 25% per tier. ⚠ The spec needs "Smithy 4/8", but there is no Smithy building: add one, or tie the requirement to Barracks levels. |
+| Building identity reworks | Guildhall becomes a specialised guild. Warehouse also cuts spoilage and raid losses and supplies armies. Training Grounds adds starting veterancy. Town Hall counters unrest. |
+| Diplomacy depth | Vassals gain liberty desire (60 × power ratio) and come in three types (Tributary 20%, Feudal 15% plus levy, March). They can be annexed peacefully. Federations get a council, a common market, cohesion, a Federation Vault (levels 1-5) and a Federation Army. Coalitions form at 12% of world power. |
+| Casus belli | 9 casus belli, each with its own cheap peace terms, threat, honour and relation effects. Declaring war without one costs 2× everything, +10 threat and −15 honour. Claims can be fabricated. |
+| Espionage depth | Spy networks (0-100) per target realm, a spymaster, and new missions (fabricate claims, bribe barons, steal from vaults, poison wells, sabotage roads, plant false intel). Includes counter-espionage. |
+| Wonders | Exactly 7 per game: Great Cathedral, Grand Library, Colossus Harbor, Imperial Road, Great Wall, Royal Mint, Hanging Gardens. Built in 5 stages; the first to finish wins, and the losers get back half of what they spent. ⚠ "Fortress 11" and "University/Market/Houses 11" should be read as capital level 11 under the new cap. |
+| World-map markers and effects | Markers for the Vault, trade roads, castles and capitals; effects for plague, sieges, battles, unrest and seasonal mud. Layers can be toggled and respect fog of war. |
+| Distinct map modes | Political, terrain (with relief shading), diplomatic and heatmap modes, each with its own look and a cross-fade. ⚠ Hotkeys 1-6 clash with the speed keys 1-4; Shift+1-6 is proposed. |
+
+## 1.4 and later: visuals
+
+| Feature | Short spec |
+|---|---|
+| 1.4 low-poly 3D | Uses three.js, bundled so it works offline. Built in this order: settlement scene, sieges, naval battles, field battles. Instancing and LOD, with 20-30 figures per block, flag standards, and the agreed unit silhouettes. The 2D views remain as a fallback. |
+| Optional 3D world map | After 1.4: a tilted 3D map behind a settings toggle. 2D stays the default. |
+
+## Standing rules
+
+- The right-click context menu is the main way to act. Every new system adds its actions there. Actions you can't take are greyed with the reason, costs show inline, Shift queues orders, and Ctrl selects several provinces.
+- No advisor alerts, and no tutorial.
+- Simulations stay halted until Rajko says otherwise.

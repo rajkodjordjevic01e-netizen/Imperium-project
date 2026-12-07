@@ -1,41 +1,39 @@
 # Known Issues and Limitations
 
-Status as of 2026-12-06. Severity: **High** affects play noticeably, **Medium** is visible but workable, **Low** is cosmetic or minor.
+Status as of 1.1 (2026-12-07). Severity: **High** affects play noticeably, **Medium** is visible but workable, **Low** is cosmetic or minor.
 
 ## Balance
 
+See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
+
 | Severity | Issue |
 |---|---|
-| Medium | **Late-game growth is fast.** World population grows about 9× and median income about 40× in 20 years (`SIMULATION_REPORT.md`). The treasury soft cap keeps gold in proportion to income, but income itself keeps rising as realms colonise, annex and build houses up to level 25. Possible fixes: stronger housing cost growth, diminishing returns on markets, or a higher death rate in large cities. |
-| Medium | **Merchant AIs end up largest** in every long run, and Conquerors die out most often. Wealth buys armies and aggression invites coalitions, so this is plausible, but it may be too consistent. |
-| Medium | **Food is nearly always at the market price floor.** Food surpluses are common, so selling food earns little. |
-| Medium | **Iron piles up** in AI stockpiles (tens of thousands by year 7). Iron is used only by mid and high-tier units and mines. |
-| Low | Rebellions are still uncommon in normal-difficulty medium worlds (2 in 20 years in `sim-d`; 10 in the hard large world). |
-| Low | The human player has no built-in advisor for early priorities beyond the help screen. |
+| Medium | **Food sits just above the market price floor** in most worlds (about 0.15-0.2 against a floor of 0.125). Population-based demand and 2% spoilage helped only a little, so selling food earns almost nothing. |
+| Medium | **Treasuries grow with income.** Corruption only starts above 12 months of income, and AI realms usually stay below that. Absolute gold reserves still reach millions in long games. |
+| Medium | **Peaceful realms outgrow conquerors.** Merchant and Diplomat realms end largest, and Conqueror realms smallest, as in v1. Wars are frequent but rarely end in large transfers of land. |
+| Low | A few late-game battles take a long time to auto-resolve when very large armies meet (single days up to about 0.5 s in 50-year runs). |
 
 ## AI
 
 | Severity | Issue |
 |---|---|
-| Medium | AI realms judge foreign military power from true values blurred by a difficulty-dependent error, instead of using their own spy reports (DECISION_LOG D-026). They never see exact hidden numbers, but they do not go through the espionage system either. |
-| Low | AI naval movement is the same as land movement over sea lanes; there are no fleets. |
-| Low | AI never uses the market to buy iron or food for a planned campaign; it trades on price signals only. |
+| Medium | **AI fog is partial.** AI realms judge armies through their own vision, spy reports and rumour (D-041), but they still know every province's owner and terrain for pathing and target lists. |
+| Low | The AI fights sea battles only through auto-resolve, and hunts fleets only when clearly stronger. It does not blockade ports on purpose. |
+| Low | The AI does not use the tactical battle map. Its auto-resolve uses the same rules but not the same manoeuvres. A separate battle-AI difficulty is planned for 1.3. |
 
-## Features not implemented (see `IMPLEMENTATION_STATUS.md`)
+## Features moved to later versions (see `DEVELOPMENT_ROADMAP.md`)
 
-- No fleets or naval battles. Armies cross sea lanes at higher movement cost.
-- No seasons or weather system. Weather appears only as events (for example the bountiful harvest).
-- No trading posts or military posts as separate province types.
-- No minimap. Zoom buttons, "fit world" and "go to capital" are provided.
-- No multiplayer (out of scope by design).
-- No sound (by design).
+- **1.2 (politics and faith):** religion expansion, piety, holy sites, Holy Order Knights, player-founded faiths, noble houses and barons, active legitimacy, the Pirate Haven, the Galleon, real boarding with ship capture.
+- **1.3:** trade roads, plague, mercenary companies, the events overhaul, battle fatigue and reinforcements, veterancy, equipment tiers, building identity reworks, and deeper diplomacy (vassal liberty, federation vault and army, coalition rules).
+- **1.4:** a low-poly 3D visual update.
+- No multiplayer, by design. No sound, by design.
 
 ## Technical
 
 | Severity | Issue |
 |---|---|
-| Medium | Uncompressed saves grow to 2–4 MB after 10–20 years (`docs/sim-results`), about 0.3–0.6 MB after gzip. Fine for IndexedDB, slow to export on old machines. |
-| Low | The chronicle keeps all major entries but trims minor ones after 6,000 entries, so very long campaigns lose old minor history (births, colonies). |
-| Low | Simulation cost grows with the number of armies: about 11 ms per day at year 20 in a medium world. The UI caps work per frame, so at top speed in a very large late game the clock may run below 20 days per second. |
-| Low | Only tested in Chrome. CompressionStream needs Safari 16.4+ or Firefox 113+. |
-| Low | The map is redrawn fully when it changes. Fine at the tested sizes, but very large windows on slow machines may drop frames while panning. |
+| Medium | Saves grow to about 4-6 MB uncompressed after 20-50 years, roughly 0.5-1 MB in IndexedDB after gzip. Exporting to a file is slow on old machines. |
+| Low | Simulation cost grows with the number of armies and characters. Medium worlds average about 10 ms per day at year 20. The UI limits work per frame, so the top speed can drop late in very large worlds. |
+| Low | The chronicle trims minor entries after 6,000, so very long campaigns lose old minor history. |
+| Low | Tested in Chrome only. CompressionStream needs Safari 16.4+ or Firefox 113+. |
+| Low | AI activity logs quote technology descriptions, so editing a description changes save text (not game behaviour). |

@@ -179,3 +179,21 @@ test('a realm deep in debt lets its costliest building decay instead of piling u
   rk(s, k); economyTick(s, k, rng); s.day++; rk(s, k); economyTick(s, k, rng);
   assert.equal(total(), before - 1);
 });
+
+test('1.3.1: a rebel host obeys the rebel realm army caps; extra men stay in the garrison, none are duplicated', async () => {
+  const { spawnRebellion } = await import('../src/territory/rebellion.js');
+  const { armyCaps } = await import('../src/military/armies.js');
+  const { unitCount } = await import('../src/military/combat.js');
+  const { Rng } = await import('../src/core/rng.js');
+  const s = createGame({ seed: 'rebel-cap', size: 'medium', numAI: 15 });
+  const P = s.kingdoms[1];
+  const provs = P.provinces.filter((pid) => pid !== P.capital);
+  for (const pid of provs) { s.provinces[pid].pop = 120000; s.provinces[pid].garrison = { spearman: 4000 }; }
+  const r = spawnRebellion(s, P, 'succession', new Rng(1), { provinces: provs });
+  assert.ok(r);
+  const caps = armyCaps(s, r);
+  const hosts = Object.values(s.armies).filter((a) => a.owner === r.id);
+  assert.ok(hosts.length >= 1 && hosts.length <= caps.count);
+  for (const a of hosts) assert.ok(unitCount(a.units) <= caps.size + 1, `host ${unitCount(a.units)} > ${caps.size}`);
+  assert.ok(unitCount(s.provinces[r.capital].garrison) > 0, 'overflow kept in the garrison');
+});

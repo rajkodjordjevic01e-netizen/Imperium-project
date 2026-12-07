@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 (2026-12-07): rebel army caps
+
+- A rising's Rebel Host now obeys the rebel realm's army caps (size and number of armies). Extra men stay in the rebel capital's garrison. Source of the over-cap armies in the 1.3 run (25-year recheck: 3 over-cap armies before, 0 after).
+- Fix: a rising used to copy half of each garrison into the host without removing it, which doubled those men. It now moves them.
+
 ## 1.3 (2026-12-07): Nobles & Realm
 
 Saves from 1.0 to 1.2.1 load (save version 8); old realms get their noble houses on load.

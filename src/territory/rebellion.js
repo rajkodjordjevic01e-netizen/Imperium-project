@@ -9,7 +9,8 @@ import { computeMods } from '../core/modifiers.js';
 import { recomputeKingdom, lvl, garrisonSize } from '../economy/economy.js';
 import { rel } from '../diplomacy/relations.js';
 import { overlordOf, vassalsOf } from '../diplomacy/treaties.js';
-import { strength } from '../military/combat.js';
+import { strength, unitCount } from '../military/combat.js';
+import { armyCaps } from '../military/armies.js';
 import { kingdomName } from '../world/names.js';
 import { PERSONALITY_IDS } from '../data/politics.js';
 import { generateFlag, flagKey } from '../data/flags.js';
@@ -55,12 +56,23 @@ function raiseLevies(state, k, rng) {
     const n = Math.round(p.pop * 0.05);
     p.pop -= n;
     const u = { militia: Math.round(n * 0.5), spearman: Math.round(n * 0.35), archer: Math.round(n * 0.15) };
-    for (const t in p.garrison) u[t] = (u[t] || 0) + Math.round(p.garrison[t] * 0.5);
+    for (const t in p.garrison) { const g = Math.round(p.garrison[t] * 0.5); u[t] = (u[t] || 0) + g; p.garrison[t] -= g; }
     for (const t in u) total[t] = (total[t] || 0) + u[t];
   }
-  const a = { id: state.nextId++, owner: k.id, name: 'Rebel Host', units: total, loc: k.capital, path: [], progress: 0, general: k.rulerId, morale: 110, formation: 'balanced', stance: 'attack', task: null, supply: 1, home: k.capital, created: state.day };
-  state.armies[a.id] = a;
-  return a;
+  // 1.3.1: rebel hosts obey the rebel realm's army caps (size and count); men beyond them stay in the capital garrison
+  const caps = armyCaps(state, k);
+  let left = unitCount(total), made = null;
+  const types = Object.keys(total).filter((t) => total[t] > 0);
+  for (let i = 0; i < caps.count && left > 0; i++) {
+    const take = Math.min(caps.size, left), share = take / left, units = {};
+    for (const t of types) { const n = Math.min(total[t], Math.round(total[t] * share)); if (n > 0) { units[t] = n; total[t] -= n; } }
+    left = unitCount(total);
+    const a = { id: state.nextId++, owner: k.id, name: i ? 'Second Rebel Host' : 'Rebel Host', units, loc: k.capital, path: [], progress: 0, general: i ? null : k.rulerId, morale: 110, formation: 'balanced', stance: 'attack', task: null, supply: 1, home: k.capital, created: state.day };
+    state.armies[a.id] = a; made = made || a;
+  }
+  const cap = state.provinces[k.capital];
+  for (const t of types) if (total[t] > 0) cap.garrison[t] = (cap.garrison[t] || 0) + total[t];
+  return made;
 }
 /**
  * kind: 'succession' (a claimant takes provinces and fights for the crown), 'separatist' (unhappy provinces secede),

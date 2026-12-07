@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated 2026-12-06. Categories:
+Last updated 2026-12-07 (1.1). Categories:
 
 - **Verified:** implemented and checked by automated tests, the headless browser test or the long simulations (evidence column).
 - **Partial:** works, but simplified or only lightly verified (reason given).
@@ -44,26 +44,31 @@ Last updated 2026-12-06. Categories:
 | All 21 management screens render without errors | Browser test |
 | No audio, no network, no external assets | Code review: no audio APIs, no fetch or XHR, no external URLs |
 
+## Added in 1.1: verified
+
+| Feature | How it was verified |
+|---|---|
+| Continents, islands, rivers, latitude climate, Extreme size | World-generation unit tests; map screenshots |
+| Strata, growth rework, workforce sliders, monthly expenses, corruption, spoilage | Economy unit tests (economy2); 50-year runs on earlier code |
+| Building level cap 10 (capital 11) with save conversion | Level-cap unit tests (requirements, conversion, queue refunds, level 11 prestige); browser test |
+| Tactical battles, castle sieges, generals, camps, prisoners, gunpowder units | Military unit tests; scripted battle test (`tools/battle-test.mjs`) |
+| Fleets, naval battles with wind, AI navies, sea invasions | Unit tests; 364-462 naval battles and 45-89 invasions per 50-year run |
+| Seasons, fog of war, minimap, search, hubs, top bar, context menu, settlement scene, flags, unit cards | Browser test screenshots, 0 console errors |
+| v1.0.1 saves load | Real v1.0.1 save fixture in the tests, migrated through versions 2, 3 and 4 |
+
 ## Partial
 
 | Feature | What is missing or simplified |
 |---|---|
-| Espionage | Missions, success chances, accuracy labels and false reports work; the UI was exercised in the browser test, but espionage has no dedicated unit test. The AI does not use its own spy reports to judge rivals (DECISION_LOG D-026). |
-| Victory conditions | Progress is tracked and shown, and the check code runs monthly. No simulation reached a victory (they are hard by design and are only checked for the human player). |
-| Player experience and balance | Judged from simulations and scripted sessions, not from human play-testing. See `KNOWN_ISSUES.md`. |
-| Fog of war | Foreign armies are hidden outside your sight and foreign numbers are estimates; borders and ownership are always visible. |
-| Governors and generals | Appointment, effects and experience work; there is no character screen beyond the court list and tooltips. |
-| Accessibility | Keyboard shortcuts and tooltips exist; no screen-reader labels or high-contrast theme. |
+| Last 1.1 balance changes | Trade diminishing returns, gunpowder at 800,000 points and the level cap are covered by tests but were not measured by simulation, because Rajko halted the sims. See `docs/SIM_REPORT_1_1.md`. |
+| AI fog of war | The AI judges armies from its own vision, spy reports and rumour, but still knows every province's owner and terrain for pathing. |
+| Victory conditions | Tracked and shown; no simulation reached a victory (they are hard by design). |
+| Player experience and balance | Judged from simulations and scripted sessions, not human play-testing. See `KNOWN_ISSUES.md`. |
+| Accessibility | Keyboard shortcuts and tooltips; no screen-reader labels or high-contrast theme. |
 
 ## Deferred
 
-| Feature | Note |
-|---|---|
-| Fleets and naval battles | Armies cross sea lanes at a higher movement cost instead. |
-| Seasons and weather | Only weather-flavoured events exist. |
-| Trading posts and military posts | Not needed by any other system yet. |
-| Minimap | Zoom, fit-to-world and go-to-capital buttons instead. |
-| In-game tutorial or advisor | The help screen explains the systems. |
+All approved but unbuilt features are listed by release in `docs/FEATURES_PLANNED.md`. Rajko rejected a tutorial and advisor alerts; the help screen explains the systems.
 
 ## Not implemented (out of scope)
 

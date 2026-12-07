@@ -2,7 +2,7 @@
 
 ## 1.1 (2026-12-07)
 
-Patch 1.1 is a large content and balance update. v1.0 / v1.0.1 saves still load (they are migrated through save versions 2 and 3).
+Patch 1.1 is a large content and balance update. v1.0 / v1.0.1 saves still load (they are migrated through save versions 2, 3 and 4).
 
 ### World
 - **Continents**: a setup option for 1 to 5 continents separated by ocean channels, with kingdoms shared out fairly between them.
@@ -31,8 +31,8 @@ Patch 1.1 is a large content and balance update. v1.0 / v1.0.1 saves still load 
 - **Battle depth**: generals with a Bodyguard unit and a morale aura (an army routs if its general falls), surrounded penalties and surrender, camps where missile troops refill ammunition, and visible charges, volleys, smoke, routs and bodies.
 - **Late gunpowder**: Handgunners, Pistoleers and Cannon from the new Arsenal building, behind very expensive research.
 - **Prisoners of war**: release, recruit or execute; captured generals can be ransomed, held as hostages or executed.
-- **Army caps**: 5,000 men plus 1,000 per Palace level; 2 field armies plus 1 per 3 War Academy levels.
-- **Free garrisons**: 150 men per level of a training building, with no upkeep.
+- **Army caps**: 5,000 men plus 1,000 per Palace level; 2 field armies plus 1 per 2 War Academy levels.
+- **Free garrisons**: 300 men per Barracks, Archery Range or Stables level (Siege Workshop and Arsenal: 225 and 150 men's worth), with no upkeep.
 - **Illustrated unit cards** for every unit type, tinted in your colours.
 - **Fleets**: Light, Medium and Heavy ships, shipyards, admirals and flagships, embark and land, rivers for Light ships only, and drowning when a laden ship sinks.
 - **Naval battles** by hand or auto-resolve, with **wind**: direction and strength, tacking upwind, weather gauge, strong wind spoiling aim, and slow shifts.
@@ -53,5 +53,5 @@ Patch 1.1 is a large content and balance update. v1.0 / v1.0.1 saves still load 
 ### Under the hood
 - Late game runs about 14 times faster, thanks to cached alliances and a single-source AI path search.
 - Dense code was unfolded, and the economy's balance constants moved to `src/data/balance.js`.
-- The test suite grew from 34 to 97 tests. The new determinism tool is `tools/dethash.mjs`.
+- The test suite grew from 34 to 104 tests. The new determinism tool is `tools/dethash.mjs`.
 - The simulation harness can now checkpoint and resume, so 50-year runs can be split into chunks.

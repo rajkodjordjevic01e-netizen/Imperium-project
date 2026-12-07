@@ -206,7 +206,7 @@ export function excommunicate(state, k, t) {
   const c = canExcommunicate(state, k, t); if (!c.ok) return c;
   const Tk = state.kingdoms[t];
   k.piety -= F.cost.excommunicate; Tk.excommunicated = state.day + F.excommunicationDays;
-  Tk.stability = Math.max(0, Tk.stability - F.excommunicationStability); Tk.modsDirty = true;
+  Tk.stability = Math.max(0, Tk.stability - F.excommunicationStability); Tk.modsDirty = true; Tk.legitimacy = Math.max(0, (Tk.legitimacy ?? 60) - 10); // 1.3
   if (state.leagues?.[k.religion]) state.leagues[k.religion].members = state.leagues[k.religion].members.filter((x) => x !== t);
   remember(state, t, k.id, 'excommunicated');
   chronicle(state, 'faith', `${k.name} excommunicated ${Tk.name} from the ${faithName(state, k.religion)} for five years.`, [k.id, t], 3);

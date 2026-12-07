@@ -1,5 +1,7 @@
 // Economy: production, employment, taxation, consumption, upkeep, population, happiness and stability.
 // All economic formulas live in this file + data tables. ECON holds the tunable constants.
+import { crownShare, legitimacyEffects } from '../nobles/houses.js';
+import { BARONS } from '../data/nobles.js';
 import { foreignCulture, cultureName } from '../culture/culture.js';
 import { CULTURE_RULES } from '../data/cultures.js';
 import { FAITH } from '../data/faiths.js';
@@ -41,8 +43,15 @@ export function housingOf(state, p, k) {
 }
 
 export function overextension(state, k) {
-  const n = k.provinces.length;
-  return Math.max(0, n - k.mods.adminCapTotal);
+  return Math.max(0, adminUsed(state, k) - k.mods.adminCapTotal);
+}
+/** 1.3 admin budget (approved): each province 1, direct rule +1 (2 in all, the capital excepted), a province annexed in
+ *  the last 5 years 3, each accepted culture 1. Palace, Town Hall, techs and the ruler raise the capacity. */
+export function adminUsed(state, k) { return adminBreakdown(state, k).reduce((a, [, v]) => a + v, 0); }
+export function adminBreakdown(state, k) {
+  let direct = 0, annexed = 0;
+  for (const pid of k.provinces) { const p = state.provinces[pid]; if (pid !== k.capital && p.direct) direct++; if (p.annexedDay != null && state.day - p.annexedDay < 1800) annexed++; }
+  return [['Provinces', k.provinces.length], ['Direct rule', direct], ['Recent annexations', annexed * 2], ['Accepted cultures', (k.acceptedCultures || []).length]].filter(([, v]) => v);
 }
 
 /** Compute a province's economy for the day. Pure (no state change), result cached on p.stats. */
@@ -75,8 +84,11 @@ export function provinceEconomy(state, p, k) {
   const taxLevel = p.taxOverride ?? k.taxLevel;
   const tax = riot || occupied ? 0 : (employed + unemployed * WORK.idleTax) * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * PROD.townHallTax + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p) * (foreignCulture(state, p) ? 1 + CULTURE_RULES.foreignTax : 1) * (p.pop > 0 ? 1 - (p.clergy || 0) / p.pop : 1); // 1.2: clergy pay no tax
   prod.gold += tax;
+  // 1.3 barons: the crown gets 90% of a baron province (less what a disloyal baron skims); the baron invests 10% there
+  const share = crownShare(state, p); let baronGold = 0;
+  if (share < 1) { baronGold = prod.gold * BARONS.withheld; for (const r in prod) prod[r] *= share; }
   const consumption = { food: p.pop * ECON.foodPerPop };
-  return { labor, jobs: totalJobs, employed, unemployed, workers, prod, tax, consumption, housing: housingOf(state, p, k), riot, rebellion, gov, happyEff, taxLevel, ox };
+  return { labor, jobs: totalJobs, employed, unemployed, workers, prod, tax, consumption, crownShare: share, baronGold, housing: housingOf(state, p, k), riot, rebellion, gov, happyEff, taxLevel, ox };
 }
 
 /** Daily equivalent of a province's building maintenance (charged monthly). */
@@ -145,6 +157,7 @@ export function recomputeKingdom(state, k) {
 export function economyTick(state, k, rng) {
   for (const pid of k.provinces) workforceTick(state.provinces[pid], k);
   const s = recomputeKingdom(state, k);
+  for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.stats?.baronGold) p.purse = (p.purse || 0) + p.stats.baronGold; } // 1.3 baron purse
   const cap = k.storage;
   for (const r of ['wood', 'stone', 'iron']) k.res[r] = Math.min(cap, k.res[r] + s.prod[r]);
   // 1.1 (approved): income arrives daily, but every expense except food is charged once a month.
@@ -283,6 +296,7 @@ export function stabilityBreakdown(state, k) {
   add('Base', STAB.base);
   add('Government & laws', k.mods.stability || 0);
   add('Legitimacy', (k.legitimacy - 50) * STAB.legitimacy);
+  { const le = legitimacyEffects(k); add(le.label || 'Legitimacy band', le.stability); } // 1.3: 80+ / below 50 / below 30
   add('Average happiness', ((k.stats?.happiness || 50) - 50) * STAB.happiness);
   add('War exhaustion', -k.warExhaustion * STAB.warExhaustion);
   add('Overextension', -overextension(state, k) * STAB.overextension);
@@ -300,9 +314,7 @@ export function stabilityTick(state, k) {
   const target = clamp(stabilityBreakdown(state, k).reduce((s, [, v]) => s + v, 0), 0, 100);
   k.stability = clamp(k.stability + (target - k.stability) * STAB.drift, 0, 100);
   k.stabilityTarget = target;
-  // legitimacy slowly returns toward 70 (+palace)
-  const lt = 60 + Math.min(20, lvl(state.provinces[k.capital], 'palace') * 3) + (state.chars[k.rulerId]?.traits.includes('charismatic') ? 5 : 0);
-  k.legitimacy = clamp(k.legitimacy + (lt - k.legitimacy) * STAB.legitimacyDrift, 0, 100);
+  // 1.3: legitimacy is active (monthly drift and events in nobles/houses.js) instead of returning to 70
   // war exhaustion decays in peace
   const atWar = state.wars.some((w) => w.active && (w.att.includes(k.id) || w.def.includes(k.id)));
   if (!atWar) k.warExhaustion = Math.max(0, k.warExhaustion - STAB.peaceExhaustionDecay);

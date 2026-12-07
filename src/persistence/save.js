@@ -1,5 +1,6 @@
 // Save/load: versioned JSON snapshots with integrity checksums and migrations. The browser layer (ui/storage.js)
 // stores them in IndexedDB (gzip-compressed when CompressionStream exists) with slot rotation and atomic writes.
+import { initHouses } from '../nobles/houses.js';
 import { SAVE_VERSION } from '../sim/newgame.js';
 import { hashString, Rng } from '../core/rng.js';
 import { placeHolySites, clergyOf, refreshHolySites } from '../faith/faith.js';
@@ -22,6 +23,8 @@ export const MIGRATIONS = {
   4: (s) => { migrate4to5(s); s.version = 5; return s; },
   // 5 -> 6 (1.2): faith (piety, clergy, conversion, holy sites, leagues, player-founded faiths)
   5: (s) => { migrate5to6(s); s.version = 6; return s; },
+  // 6 -> 7 (1.3): noble houses own the baronies; active legitimacy; succession laws; Royal Court
+  6: (s) => { migrate6to7(s); s.version = 7; return s; },
 };
 /** Landmass ids from land adjacency (sea lanes excluded); 0 = the largest. Islands are landmasses of <= 3 provinces. */
 export function assignLandmasses(provinces) {
@@ -39,6 +42,11 @@ export function assignLandmasses(provinces) {
  * 1.1 level cap: convert every building level to the new scale (rounded up, so no province loses output) and
  * rewrite queued orders. An order whose converted level is already reached is dropped and fully refunded.
  */
+export function migrate6to7(s) {
+  s.houses = s.houses || {};
+  const rng = new Rng('houses:' + s.seed);
+  for (const k of s.kingdoms) { k.courtSpend = k.courtSpend || 0; if (k.alive) initHouses(s, rng, k); }
+}
 export function migrate5to6(s) {
   for (const p of s.provinces) { p.conv = p.conv || 0; p.convTo = p.convTo || null; p.clergy = clergyOf(p); }
   for (const k of s.kingdoms) { k.piety = k.piety || 0; k.tolerant = !!k.tolerant; k.excommunicated = k.excommunicated || 0; k.modsDirty = true; }

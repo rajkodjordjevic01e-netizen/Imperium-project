@@ -17,10 +17,12 @@ export function lifecycleMonthly(state, rng) {
     const yrs = K.alive && GOVERNMENTS[K.government]?.electionYears;
     if (!yrs || state.day - (K.lastSuccession ?? 0) < yrs * DAYS_PER_YEAR) continue;
     const old = state.chars[K.rulerId];
-    const { heir } = findHeir(state, K, K.rulerId);
+    const { heir, share } = findHeir(state, K, K.rulerId);
     if (!heir) { K.lastSuccession = state.day; continue; }
+    K.lastElectionShare = share ?? null;
     if (old) old.post = null;
     setRuler(state, K, heir, 'elected'); K.regent = null;
+    if (K.lastElectionShare != null) K.legitimacy = Math.round(K.lastElectionShare * 100); // 1.3: the winner's share of the vote
     chronicle(state, 'succession', `${K.name} held its election. ${heir.name} replaces ${old ? old.name : 'the old leader'} at the head of the Commonwealth.`, [K.id], 2);
   }
   const chars = Object.values(state.chars);
@@ -37,6 +39,7 @@ export function lifecycleMonthly(state, rng) {
         const father = state.chars[c.spouse];
         const royalLine = father.dynasty === K.dynasty || c.dynasty === K.dynasty;
         const kid = createChar(state, rng, { culture: K.culture, gender: rng.chance(0.5) ? 'm' : 'f', dynasty: father.dynasty === K.dynasty || !royalLine ? father.dynasty : c.dynasty, kingdomId: father.kingdomId ?? c.kingdomId, born: state.day, father: father.id, mother: c.id, noble: father.noble && c.noble });
+        { const hh = father.house && kid.dynasty === father.dynasty ? father.house : c.house && kid.dynasty === c.dynasty ? c.house : null; if (hh) { kid.house = hh; kid.spec = father.spec || c.spec; kid.noble = true; } } // 1.3 house members
         if (K.rulerId === father.id || K.rulerId === c.id) chronicle(state, 'birth', `A child, ${kid.name}, was born to ${state.chars[K.rulerId].name} of ${K.name}.`, [K.id], 1);
       }
     }
@@ -140,10 +143,10 @@ export function processDeathQueue(state, rng) {
   state.deathQueue = [];
 }
 
-const CLAIM_LEGIT = { direct: 0, elected: 0, seniority: -3, grandchild: -5, sibling: -10, consort: -15, distant: -20, usurper: -35, none: -40 };
+const CLAIM_LEGIT = { direct: 0, elected: 0, tanist: -5, seniority: -3, grandchild: -5, sibling: -10, consort: -15, distant: -20, usurper: -35, none: -40 };
 export function succession(state, K, dead, rng) {
   if (dead) dead.post = null;
-  const { heir, claim } = findHeir(state, K, dead?.id);
+  const { heir, claim, share } = findHeir(state, K, dead?.id);
   const deadName = dead ? dead.name : 'The ruler';
   // dynastic inheritance: no heir at home, but a child/grandchild rules elsewhere -> that realm inherits
   if (!heir || claim === 'usurper') {
@@ -165,6 +168,7 @@ export function succession(state, K, dead, rng) {
   }
   const oldDyn = K.dynasty;
   setRuler(state, K, heir, claim);
+  if (claim === 'elected' && share != null) K.legitimacy = K.government === 'commonwealth' ? Math.round(share * 100) : Math.max(0, K.legitimacy - (share < 0.5 ? 10 : 0)); // 1.3: contested elections cost legitimacy
   if (heir.dynasty !== oldDyn) K.dynasty = heir.dynasty;
   const minor = !isAdult(state, heir);
   if (minor) { K.regent = pickRegent(state, K); }

@@ -33,7 +33,7 @@ export function nobles(p) {
 export const peasants = (p) => Math.max(0, p.pop - nobles(p));
 /** How many recruits of this type the province can still provide. */
 export function recruitPool(p, type) {
-  if (isNobleUnit(type)) return Math.max(0, Math.floor(nobles(p) - STRATA.keepNobles));
+  if (isNobleUnit(type)) return Math.max(0, Math.floor((nobles(p) - STRATA.keepNobles) * (p.levy ?? 1))); // 1.3: house levies (disloyal barons refuse)
   // 1.1 workforce: recruits come from idle hands, plus up to a quarter of the working crews (who leave their jobs)
   const W = peasants(p) * 0.6;
   let busy = 0; if (p.workers) for (const s in p.workers) busy += p.workers[s] || 0;

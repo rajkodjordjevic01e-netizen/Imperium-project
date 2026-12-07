@@ -5,6 +5,7 @@
 //   diplomatic layer -> treaties, marriages, coalitions, federations, vassalisation, espionage
 //   internal layer   -> governors, generals, stability management
 // It uses exactly the same action functions and rules as the player. Difficulty changes decision quality only.
+import { commonwealthReady } from '../nobles/houses.js';
 import { devLog } from '../dev/log.js';
 import { seasonOf } from '../world/seasons.js';
 import { aiMaybeHolyWar, holySiteTargetBonus } from '../faith/faith.js';
@@ -177,6 +178,7 @@ export function govRequirementsMet(state, k, g) {
   const req = GOVERNMENTS[g].req; if (!req) return true;
   for (const t in req.techs || {}) if ((k.techs[t] || 0) < req.techs[t]) return false;
   for (const b in req.buildings || {}) if (lvl(state.provinces[k.capital], b) < req.buildings[b]) return false;
+  if (req.loyalHouses && !commonwealthReady(state, k)) return false; // 1.3
   return true;
 }
 export function changeGovernment(state, k, g) {

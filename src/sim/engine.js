@@ -1,5 +1,6 @@
 // Fixed-step simulation: one call to tick() advances exactly one in-game day. Rendering never drives the
 // simulation; the UI calls tick() from a clock at the chosen speed. Monthly/yearly systems run on day boundaries.
+import { noblesMonthly } from '../nobles/houses.js';
 import { cultureMonthly, aiAcceptCultures } from '../culture/culture.js';
 import { faithMonthly, aiFaithMonthly } from '../faith/faith.js';
 import { updateFogMemory } from '../intel/fog.js';
@@ -66,6 +67,7 @@ export function tick(state) {
     economyMonthly(state, rng);
     prisonersMonthly(state);
     lifecycleMonthly(state, rng);
+    noblesMonthly(state, rng); // 1.3 houses, barons, legitimacy
     processDeathQueue(state, rng);
     rebellionMonthly(state, rng);
     eventsMonthly(state, rng);

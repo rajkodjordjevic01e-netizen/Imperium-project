@@ -208,6 +208,7 @@ export function makePeace(state, w, terms) {
     if (rebel && rebel.rebelOf === w.defLeader) for (const pid of rebel.provinces.slice()) transferProvince(state, state.provinces[pid], w.defLeader, 'reconquest');
   }
   if (w.holy) for (const a of winners) { const K = state.kingdoms[a]; K.piety = (K.piety || 0) + FAITH.holyWarWinPiety; K.modsDirty = true; } // 1.2
+  for (const a of winners) { const K = state.kingdoms[a]; K.legitimacy = Math.min(100, (K.legitimacy ?? 60) + (w.holy ? 10 : 5)); } // 1.3 active legitimacy
   for (const a of winners) { state.kingdoms[a].prestige += 5; for (const b of losers) remember(state, b, a, 'peace_made'); }
   for (const b of losers) { state.kingdoms[b].prestige -= 5; const K = state.kingdoms[b]; K.legitimacy = Math.max(0, K.legitimacy - 5); }
   addTreaty(state, 'truce', wl, ll, { years: 5 });
@@ -243,6 +244,7 @@ export function transferProvince(state, p, newOwner, how = 'conquest') {
   if (old !== null) state.kingdoms[old].modsDirty = true;
   if (newOwner !== null) state.kingdoms[newOwner].modsDirty = true;
   p.owner = newOwner; p.controller = newOwner; p.occupiedSince = null; p.siege = null; p.queue = []; p.recruitQueue = [];
+  p.baron = null; p.direct = false; p.purse = 0; p.focusSetByAi = false; p.annexedDay = how === 'annexation' ? state.day : null; // 1.3: the new owner grants it to a house or rules it
   if (newOwner !== null) {
     const N = state.kingdoms[newOwner];
     if (!N.provinces.includes(p.id)) N.provinces.push(p.id);

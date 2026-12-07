@@ -39,6 +39,7 @@ export function breakTreaty(state, t, breaker, reason = '') {
   const victim = t.a === breaker ? t.b : t.a;
   removeTreaty(state, t);
   remember(state, victim, breaker, 'broke_treaty');
+  { const K = state.kingdoms[breaker]; if (K) K.legitimacy = Math.max(0, (K.legitimacy ?? 60) - (['alliance', 'marriage', 'truce'].includes(t.type) ? 8 : 2)); } // 1.3: -2..-8
   const severe = t.type === 'truce' || t.type === 'alliance' || t.type === 'marriage' || t.type === 'nap';
   for (const k of state.kingdoms) if (k.alive && k.id !== breaker && k.id !== victim) adjust(state, k.id, breaker, { trust: severe ? -8 : -3 });
   const bk = state.kingdoms[breaker]; bk.honor = Math.max(-500, bk.honor - (severe ? 60 : 20)); bk.legitimacy = Math.max(0, bk.legitimacy - (severe ? 8 : 2));

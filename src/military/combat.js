@@ -21,6 +21,7 @@ export function generalEffects(c) {
   if (!c) return g;
   g.att += c.skills.martial * 0.012; g.morale += Math.floor(c.skills.martial / 3);
   for (const t of c.traits) { const e = TRAITS[t]?.general; if (e) for (const k in e) g[k] = (g[k] || 0) + e[k]; }
+  if (c.spec === 'martial') g.att += 0.05; // 1.3: Martial houses
   return g;
 }
 /** Estimate an army's fighting strength (used by AI and UI). */

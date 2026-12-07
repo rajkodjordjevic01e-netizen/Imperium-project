@@ -1,4 +1,5 @@
 // Builds a complete initial game state from campaign settings.
+import { initHouses } from '../nobles/houses.js';
 import { placeCultures } from '../culture/culture.js';
 import { placeHolySites, refreshHolySites } from '../faith/faith.js';
 import { groupOf } from '../data/cultures.js';
@@ -21,7 +22,7 @@ import { convertOldLevel } from '../data/buildings.js';
 /** Start tables are written in pre-cap levels; convert them to the 1.1 level-cap scale (never less output). */
 const startLevels = (o, isCap) => Object.fromEntries(Object.entries(o).map(([b, L]) => [b, convertOldLevel(b, L, isCap)]));
 
-export const SAVE_VERSION = 6; // 4: 1.1 building level cap; 5: 1.2 culture groups; 6: 1.2 faith
+export const SAVE_VERSION = 7; // 4: 1.1 building level cap; 5: 1.2 culture groups; 6: 1.2 faith; 7: 1.3 noble houses
 export const DEFAULT_SETTINGS = {
   continents: 0, fog: true, seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
   startingConditions: 'balanced', preset: 'balanced', speed: 1,
@@ -195,6 +196,8 @@ export function createGame(userSettings = {}) {
     state.armies[army.id] = army; k.armyCounter = 2;
     k.mods = computeMods(state, k);
   }
+  // 1.3 noble houses and baronies (own random stream so the rest of world generation is unchanged)
+  state.houses = {}; { const hr = new Rng('houses:' + seed); for (const k of state.kingdoms) { initHouses(state, hr, k); k.courtSpend = 0; } }
   // relations: neighbours wary, shared faith/culture friendlier, random rivalries
   for (const a of state.kingdoms) for (const b of state.kingdoms) {
     if (a.id === b.id) continue;

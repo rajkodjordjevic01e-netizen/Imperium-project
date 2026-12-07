@@ -23,7 +23,7 @@ test('no requirement asks for more than level 10 (11 only for capital-only build
   for (const b of BUILDING_IDS) for (const r in BUILDINGS[b].req || {}) check(r, BUILDINGS[b].req[r], b);
   for (const u in UNITS) for (const r in UNITS[u].req?.b || {}) check(r, UNITS[u].req.b[r], u);
   for (const t in TECHS) for (const r in TECHS[t].req || {}) if (BUILDINGS[r]) check(r, TECHS[t].req[r], t);
-  for (const g in GOVERNMENTS) for (const r in GOVERNMENTS[g].req?.buildings || {}) check(r, GOVERNMENTS[g].req.buildings[r], g);
+  for (const g in GOVERNMENTS) for (const r in GOVERNMENTS[g].req?.buildings || {}) assert.ok(GOVERNMENTS[g].req.buildings[r] <= 11, g); // government requirements are in the capital, which reaches 11
   assert.equal(TECHS.gunpowder.req.academy, 11);
 });
 test('scaled buildings keep their old full-build totals', () => {

@@ -1,4 +1,5 @@
 // Characters, families, aging, births, deaths, marriage and succession.
+import { election } from '../nobles/houses.js';
 import { TRAITS, TRAIT_IDS, ADULT_AGE } from '../data/characters.js';
 import { personName, dynastyName } from '../world/names.js';
 import { DAYS_PER_YEAR, clamp } from '../core/util.js';
@@ -82,11 +83,19 @@ export function deathChance(state, c, mortalityMod) {
 
 /** Determine the heir under the kingdom's succession law. Returns { heir, claim } */
 export function findHeir(state, k, excludeId = null) {
-  const law = GOVERNMENTS[k.government]?.succession || 'primogeniture';
+  // 1.3: the realm's succession law (Primogeniture, Seniority, Elective, Tanistry) overrides the government default
+  const law = k.succession === 'elective' ? 'election' : k.succession || GOVERNMENTS[k.government]?.succession || 'primogeniture';
   const ruler = state.chars[k.rulerId];
   const alive = (id) => id != null && state.chars[id] && state.chars[id].alive && state.chars[id].id !== excludeId && state.chars[id].kingdomId === k.id;
   const byAge = (a, b) => a.born - b.born;
   const court = courtOf(state, k).filter((c) => c.id !== excludeId && c.id !== k.rulerId);
+  if (law === 'election' && state.houses && Object.values(state.houses).some((h) => h.kingdomId === k.id && !h.gone)) {
+    const e = election(state, k, excludeId); if (e?.heir) return { heir: e.heir, claim: 'elected', share: e.share };
+  }
+  if (law === 'tanistry') { // the clan picks the strongest adult of the dynasty
+    const fam = court.filter((c) => c.dynasty === k.dynasty && isAdult(state, c)).sort((a, b) => (b.skills.martial + b.skills.admin) - (a.skills.martial + a.skills.admin) || a.id - b.id);
+    if (fam.length) return { heir: fam[0], claim: 'tanist' };
+  }
   if (law === 'election') {
     const cands = court.filter((c) => isAdult(state, c));
     if (!cands.length) return { heir: null, claim: 'none' };

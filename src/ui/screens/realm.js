@@ -133,7 +133,7 @@ export const government = {
     for (const [id, g] of Object.entries(GOVERNMENTS)) {
       if (id === k.government) continue;
       const met = govRequirementsMet(s, k, id);
-      const req = g.req ? [...Object.entries(g.req.techs || {}).map(([t, l]) => `${TECHS[t].name} ${l}`), ...Object.entries(g.req.buildings || {}).map(([b, l]) => `${BUILDINGS[b].name} ${l} in capital`)].join(', ') : 'none';
+      const req = g.req ? [...Object.entries(g.req.techs || {}).map(([t, l]) => `${TECHS[t].name} ${l}`), ...Object.entries(g.req.buildings || {}).map(([b, l]) => `${BUILDINGS[b].name} ${l} in capital`), ...(g.req.loyalHouses ? [`${g.req.loyalHouses} noble houses loyal for 10 years`] : [])].join(', ') : 'none';
       left.append(h('div', { class: 'card' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, g.name), h('button', { class: 'btn small' + (met ? ' primary' : ''), disabled: !met || cool > 0, onclick: () => app.act(changeGovernment(s, k, id), `Your realm is now a ${g.name}.`) }, 'Reform')),
         h('div', { class: 'small' }, g.desc), h('div', { class: 'small' }, Object.entries(g.mods).map(([m, v]) => h('span', { class: 'pill' }, `${m} ${v > 0 ? '+' : ''}${v}`))), h('div', { class: 'small ' + (met ? 'good' : 'bad') }, 'Requires: ' + req)));
     }

@@ -253,3 +253,8 @@ table.tbl tr.me td { background: #d4a94a18; }
 /* developer mode (1.2) */
 .devpre { max-height: 60vh; overflow: auto; font: 11px/1.35 ui-monospace, Consolas, monospace; background: #0003; padding: 8px; white-space: pre; }
 .ctx-sub { padding: 3px 10px; }
+/* 1.4.2 unit card information */
+.ucard .urole { font-style: italic; color: #e8dcc4; }
+.ucard .upro b { color: #8fc46a; } .ucard .ucon b { color: #d9785f; }
+.ucard .ueff { color: #9fd07a; }
+.ucard .pill.noble { background: #6a4a8a; } .ucard .pill.holy { background: #8a7a3a; }

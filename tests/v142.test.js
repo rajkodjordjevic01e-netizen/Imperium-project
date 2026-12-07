@@ -66,3 +66,15 @@ test('war plan: cancelled when the odds turn or the plan is stale', () => {
   assert.equal(b.k.warPlan, null, 'timed out');
   assert.ok((b.s.stats.aiUse?.war_plan_cancelled?.n || 0) >= 1);
 });
+
+import { upkeepText, reqText } from '../src/ui/unitcard.js';
+import { UNITS, UNIT_IDS } from '../src/data/units.js';
+import { UNIT_DESC } from '../src/data/unitdesc.js';
+test('unit cards: monthly upkeep with iron and piety, requirements, one description per unit', () => {
+  assert.match(upkeepText(UNITS.swordsman), /a month, per 100: .*gold.*food.*iron/);
+  assert.match(upkeepText(UNITS.trebuchet), /a month, each:/);
+  assert.match(upkeepText(UNITS.holy_knight), /piety/);
+  assert.match(reqText(UNITS.knight), /Stables 3/);
+  for (const id of UNIT_IDS) { const d = UNIT_DESC[id]; assert.ok(d && d.role && d.pros && d.cons, `description for ${id}`); }
+  assert.ok(!/armour-piercing/i.test(UNIT_DESC.crossbowman.role + UNIT_DESC.crossbowman.pros + UNITS.crossbowman.desc), 'crossbows have no pierce attribute');
+});

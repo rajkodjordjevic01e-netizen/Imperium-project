@@ -42,7 +42,7 @@ export const military = {
         section('Upkeep', kv('Gold per day', fmtNum(ups.gold), 'Food per day', fmtNum(ups.food), 'Share of income', Math.round(ups.gold / Math.max(1, k.stats.prod.gold) * 100) + '%'), h('div', { class: 'small muted' }, 'If the treasury runs dry, troops desert.')),
         section('Wars', warsOf(s, k.id).length ? warsOf(s, k.id).map((w) => h('div', { class: 'row card tight', style: { cursor: 'pointer' }, onclick: () => app.openScreen('war', w.id) }, h('span', { class: 'grow' }, w.name), h('span', { class: (w.att.includes(k.id) ? w.score : -w.score) >= 0 ? 'good' : 'bad' }, `score ${Math.round(w.att.includes(k.id) ? w.score : -w.score)}`))) : h('div', { class: 'muted' }, 'At peace.')),
         section('Formations', Object.values(FORMATIONS).map((f) => h('div', { class: 'small' + ((k.techs.tactics || 0) < f.tactics ? ' muted' : '') }, h('b', null, f.name), ` — ${f.desc}${f.tactics ? ` (Tactics ${f.tactics})` : ''}`))))));
-    const ut = h('div', { class: 'ucards' }, UNIT_IDS.map((u) => unitCard(u, { flag: k.flag, have: k.res })));
+    const ut = h('div', { class: 'ucards' }, UNIT_IDS.map((u) => unitCard(u, { flag: k.flag, have: k.res, mods: k.mods })));
     root.append(section('Unit cards', ut, h('div', { class: 'small muted' }, 'Battles are fought in zones: ranged volleys first, then the centre and flanks clash while reserves refill broken lines. Cavalry flanks, spears and pikes counter cavalry, siege engines break walls. Morale breaks armies before they are destroyed.')));
     return root;
   },

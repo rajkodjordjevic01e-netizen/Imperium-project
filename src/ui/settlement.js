@@ -5,6 +5,7 @@
 import { h, modal } from './dom.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { colorHex } from '../data/flags.js';
+import { houseColor } from '../nobles/houses.js';
 import { seasonOf, SEASONS, seasonalGround } from '../world/seasons.js';
 import { fmtNum } from '../core/util.js';
 import { kchip, nice } from './common.js';
@@ -111,6 +112,9 @@ export function drawSettlement(g, s, p, hidden = false) {
     items.push({ d: x + y + w + d, f: () => building(g, id, x, y, w * scale, d * scale, lv, c1, c2, snowy) });
     pushHit(hits, id, lv, x, y, w, d);
   }
+  // 1.3: the baron's banner in the house colours beside the realm's (crown land shows none)
+  const baronH = p.baron && !p.direct && s.houses ? s.houses[p.baron] : null;
+  if (baronH && k && p.id !== k.capital) items.push({ d: 12.2, f: () => banner(g, iso(10.6, 1.6, 0), houseColor(baronH), c2) });
   items.filter((i) => i.wall).forEach((i) => i.f());
   items.filter((i) => !i.wall).sort((a, b) => a.d - b.d).forEach((it) => it.f());
   if (snowy) { g.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 160; i++) g.fillRect(rnd() * W, rnd() * H, 2, 2); }

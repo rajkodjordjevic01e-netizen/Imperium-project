@@ -1,5 +1,7 @@
 // 1.1 UI overhaul: right-click context menu on the map. With an army or fleet selected, right-click still
 // orders it straight away (fast play); with nothing selected it opens this menu of province actions.
+import { houseOf, housesOf, setFocus, canTakeDirect, takeDirectRule, grantProvince } from '../nobles/houses.js';
+import { FOCUS } from '../data/nobles.js';
 import { canHoldFestival, holdFestival, festivalCost, FESTIVAL } from '../economy/festival.js';
 import { isAccepted, canAcceptCulture, acceptCulture, cultureName } from '../culture/culture.js';
 import { canSendMissionaries, sendMissionaries, canHolyWar, declareHolyWar, holyWarCost, canExcommunicate, excommunicate, faithName } from '../faith/faith.js';
@@ -24,18 +26,31 @@ export function mapContextMenu(app, hit, x, y) {
   const sub = hidden ? 'Hidden by the fog of war' : ownerK ? ownerK.name : p.type === 'independent' ? 'Free city' : p.type === 'barbarian' ? 'Barbarians' : 'Unclaimed';
   add('Province details', () => app.focusProvince(p.id));
   add('View settlement', () => app.openSettlement(p.id));
+  const btn = (label, c, tip, fn) => items.push(h('button', { disabled: !c.ok, tip: c.ok ? tip : c.reason, onclick: () => { closeContextMenu(); fn(); } }, label));
   if (mine) {
     sep();
     for (const [tab, label] of [['build', 'Build here…'], ['recruit', 'Recruit here…'], ['work', 'Assign workers…'], ['garrison', 'Garrison…']]) add(label, () => { app.sideTab.prov = tab; app.focusProvince(p.id); });
     { const c = canHoldFestival(s, me); items.push(h('button', { disabled: !c.ok, tip: c.ok ? `+${FESTIVAL.happiness} happiness in every province for a year.` : c.reason, onclick: () => { closeContextMenu(); app.act(holdFestival(s, me), 'A year of festivals begins.'); } }, `Hold a festival (${festivalCost(me)} gold)`)); } // 1.2.1
     if (p.coastal) add('Shipyard…', () => { app.sideTab.prov = 'ships'; app.focusProvince(p.id); });
+    // 1.3 barons: who runs the province, focus, direct rule / grant (greyed with the reason)
+    if (p.id !== me.capital && !me.tribal) {
+      sep();
+      const hh = houseOf(s, p.baron);
+      if (hh && !p.direct) {
+        items.push(h('div', { class: 'ctx-sub small muted' }, `Baron: ${hh.name} (loyalty ${Math.round(hh.loyalty)}, ${FOCUS[p.focus]?.name || 'Economy'} focus)`));
+        for (const [f, d] of Object.entries(FOCUS)) if (f !== p.focus) add(`Focus: ${d.name}`, () => { setFocus(s, me, p, f); p.focusSetByAi = false; app.refreshSide(); });
+        const c = canTakeDirect(s, me, p); btn('Take direct rule', c, `Full yield and work sliders; ${hh.name} resents it.`, () => app.act(takeDirectRule(s, me, p), `${p.name} is now under direct rule.`));
+      } else {
+        const hs = housesOf(s, me).filter((x) => !x.imprisoned);
+        btn('Grant to the least loyal house', { ok: hs.length > 0, reason: 'No house can take it.' }, 'Goodwill for the house; frees a direct-rule slot.', () => { const x = hs.sort((a, b) => a.loyalty - b.loyalty)[0]; app.act(grantProvince(s, me, p, x.id), `${p.name} granted to ${x.name}.`); });
+      }
+    }
     if (p.culture && !isAccepted(me, p.culture)) { // 1.2 culture: greyed with the reason when no slot is free
       const c = canAcceptCulture(s, me, p.culture);
       items.push(h('button', { disabled: !c.ok, tip: c.ok ? 'Removes the foreign-culture penalty (-5 happiness, -10% tax) in every province of this culture.' : c.reason, onclick: () => { closeContextMenu(); app.act(acceptCulture(s, me, p.culture), `The ${cultureName(p.culture)} culture is now accepted.`); } }, `Accept ${cultureName(p.culture)} culture`));
     }
   }
   // 1.2 faith actions (greyed with the reason; piety cost inline)
-  const btn = (label, c, tip, fn) => items.push(h('button', { disabled: !c.ok, tip: c.ok ? tip : c.reason, onclick: () => { closeContextMenu(); fn(); } }, label));
   if (me && !hidden && p.religion && p.religion !== me.religion && (mine || p.neighbors.some((n) => s.provinces[n.id]?.owner === me.id))) {
     sep(); btn(`Send missionaries (${FAITH.cost.missionary} piety)`, canSendMissionaries(s, me, p), `+25% conversion of ${p.name} toward the ${faithName(s, me.religion)}.`, () => app.act(sendMissionaries(s, me, p), `Missionaries set out for ${p.name}.`));
   }

@@ -250,3 +250,4 @@ table.tbl tr.me td { background: #d4a94a18; }
 
 /* developer mode (1.2) */
 .devpre { max-height: 60vh; overflow: auto; font: 11px/1.35 ui-monospace, Consolas, monospace; background: #0003; padding: 8px; white-space: pre; }
+.ctx-sub { padding: 3px 10px; }

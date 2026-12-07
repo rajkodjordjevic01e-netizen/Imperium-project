@@ -1,3 +1,4 @@
+import { housesOf, directUsed, lawOf } from '../nobles/houses.js';
 // Developer mode (1.2): machine-readable insight into a running world, built mainly for automated analysis.
 // Pure functions over game state (no DOM), shared by tools/dev.js, tools/simulate.js and the in-game inspector.
 // Nothing here changes the game: it only reads state (computeMods is re-run with a trace, never stored).
@@ -69,6 +70,12 @@ export function explainKingdom(state, k, { logTail = 30 } = {}) {
 
 // ---------------------------------------------------------------- snapshots, diffs, outliers
 /** Compact per-kingdom row plus world aggregates; small enough to keep one per year for a 50-year run. */
+// 1.3 nobles: houses, loyalty, direct rule, court spending, succession law
+function nobleRow(state, k) {
+  const hs = housesOf(state, k);
+  return { houses: hs.length, loyalH: hs.filter((h) => h.loyalty >= 60).length, disloyalH: hs.filter((h) => h.loyalty < 35).length,
+    avgLoy: hs.length ? Math.round(hs.reduce((a, h) => a + h.loyalty, 0) / hs.length) : 0, direct: directUsed(state, k), court: k.courtSpend || 0, law: lawOf(k) };
+}
 export function snapshot(state) {
   const alive = state.kingdoms.filter((k) => k.alive);
   const realms = alive.map((k) => {
@@ -78,13 +85,14 @@ export function snapshot(state) {
       happy: Math.round(s.happiness || 0), legit: Math.round(k.legitimacy || 0), techs: Object.values(k.techs || {}).reduce((a, b) => a + b, 0), milRate: r1(researchRates(state, k).military),
       gp: k.techs?.gunpowder || 0, gpProgress: k.research?.military?.id === 'gunpowder' ? r1(k.research.military.progress / k.research.military.need) : 0,
       wars: state.wars.filter((w) => w.active && (w.att.includes(k.id) || w.def.includes(k.id))).length,
-      faith: k.religion, piety: Math.round(k.piety || 0), holyKnights: holyKnightsOf(state, k), tolerant: !!k.tolerant, excomm: (k.excommunicated || 0) > state.day, holyWars: state.wars.filter((w) => w.active && w.holy && (w.att.includes(k.id) || w.def.includes(k.id))).length };
+      faith: k.religion, piety: Math.round(k.piety || 0), holyKnights: holyKnightsOf(state, k), tolerant: !!k.tolerant, excomm: (k.excommunicated || 0) > state.day, holyWars: state.wars.filter((w) => w.active && w.holy && (w.att.includes(k.id) || w.def.includes(k.id))).length,
+      ...nobleRow(state, k) };
   });
   const sum = (f) => realms.reduce((a, x) => a + (x[f] || 0), 0);
   return { day: state.day, year: Math.floor(state.day / 360), realms,
     world: { alive: alive.length, pop: sum('pop'), gold: sum('gold'), soldiers: sum('soldiers'), medianGold: median(realms.map((x) => x.gold)), medianIncome: median(realms.map((x) => x.income)),
       medianTreasuryMonths: r1(median(realms.map((x) => x.gold / Math.max(1, x.income)))), medianHappy: median(realms.map((x) => x.happy)), medianStab: median(realms.map((x) => x.stab)),
-      activeWars: state.wars.filter((w) => w.active).length, holyWarsTotal: state.wars.filter((w) => w.holy).length, foundedFaiths: Object.keys(state.customFaiths || {}).length,
+      activeWars: state.wars.filter((w) => w.active).length, holyWarsTotal: state.wars.filter((w) => w.holy).length, nobleRevolts: state.nobleRevolts || 0, foundedFaiths: Object.keys(state.customFaiths || {}).length,
       leagues: Object.values(state.leagues || {}).reduce((a, L) => a + L.members.length, 0), provincesByFaith: state.provinces.reduce((o, p) => { if (p.religion) o[p.religion] = (o[p.religion] || 0) + 1; return o; }, {}),
       cultureGroupsByProvince: state.provinces.reduce((o, p) => { if (p.culture) { const g = groupOf(p.culture); o[g] = (o[g] || 0) + 1; } return o; }, {}), prices: Object.fromEntries(Object.entries(state.market?.goods || {}).map(([g, x]) => [g, r1(x.price)])),
       armies: Object.keys(state.armies).length, fleets: Object.keys(state.fleets || {}).length, gunpowderRealms: realms.filter((x) => x.gp > 0).length } };
@@ -158,6 +166,7 @@ export function digest(series, violations = [], { title = 'Run digest', notes = 
   L.push('', `## Top realms at year ${last.year}`, '', '| Realm | Personality | Gov | Prov | Pop | Gold | Income/mo | Soldiers | Stab | Gunpowder progress |', '|---|---|---|---|---|---|---|---|---|---|');
   for (const x of top) L.push(`| ${x.name} | ${x.pers} | ${x.gov} | ${x.prov} | ${x.pop} | ${x.gold} | ${x.income} | ${x.soldiers} | ${x.stab} | ${x.gp ? 'done ' + x.gp : x.gpProgress} |`);
   const byP = {}; for (const x of last.realms) (byP[x.pers] = byP[x.pers] || []).push(x.prov);
+  { const R = last.realms.filter((r) => r.houses); if (R.length) L.push('', '## Nobles at the end', '', `Realms with houses: ${R.length}. Median houses ${median(R.map((r) => r.houses))}, median house loyalty ${median(R.map((r) => r.avgLoy))}, median legitimacy ${median(last.realms.map((r) => r.legit))}. Loyal houses ${R.reduce((a, r) => a + r.loyalH, 0)}, disloyal ${R.reduce((a, r) => a + r.disloyalH, 0)}. Provinces under direct rule: ${R.reduce((a, r) => a + r.direct, 0)}. Realms paying a Royal Court: ${R.filter((r) => r.court).length}. Succession laws: ${Object.entries(R.reduce((m, r) => ((m[r.law] = (m[r.law] || 0) + 1), m), {})).map(([l, n]) => `${l} ${n}`).join(', ')}. Noble revolts so far: ${(last.world || {}).nobleRevolts || 0}.`); }
   { const w = last.world || {}; if (w.provincesByFaith) L.push('', '## Faith and culture at the end', '', `Provinces by faith: ${Object.entries(w.provincesByFaith).map(([f, n]) => `${f} ${n}`).join(', ')}. Holy wars so far: ${w.holyWarsTotal}. Founded faiths: ${w.foundedFaiths}. League members: ${w.leagues}. Holy Order Knights: ${last.realms.reduce((a, r) => a + (r.holyKnights || 0), 0)}. Median piety: ${median(last.realms.map((r) => r.piety || 0))}. Tolerant realms: ${last.realms.filter((r) => r.tolerant).length}.`, `Culture groups by province: ${Object.entries(w.cultureGroupsByProvince || {}).map(([g, n]) => `${g} ${n}`).join(', ')}.`); }
   L.push('', '## Personalities (alive, average provinces)', '', Object.entries(byP).map(([p, v]) => `${p} ${v.length}, ${r1(v.reduce((a, b) => a + b, 0) / v.length)}`).join('; '));
   const o = outliers(series); L.push('', '## Outliers', '', o.length ? o.map((x) => `- ${x}`).join('\n') : 'None.');

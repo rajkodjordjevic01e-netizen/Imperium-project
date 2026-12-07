@@ -27,7 +27,7 @@ await step('close help', () => page.click('.screen .close'));
 await shot('04-map');
 { const f = await page.evaluate(() => window.imperium.state.kingdoms[0].flag); console.log('player flag:', JSON.stringify(f)); if (f.colors[0] !== 'red' || f.sym !== 'star') throw new Error('flag editor choice not applied'); }
 await page.evaluate(() => { const a = window.imperium; a.focusProvince(a.me.capital); }); await page.mouse.move(700, 400); for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, -300); await page.waitForTimeout(80); } await shot('04b-map-flags');
-const screens = ['help', 'realm', 'economy', 'build', 'research', 'military', 'battles', 'diplomacy', 'vassals', 'market', 'espionage', 'dynasty', 'government', 'rankings', 'history', 'log', 'saves', 'settings'];
+const screens = ['help', 'realm', 'economy', 'build', 'research', 'military', 'battles', 'diplomacy', 'vassals', 'market', 'espionage', 'dynasty', 'government', 'nobles', 'ledger', 'rankings', 'history', 'log', 'saves', 'settings'];
 for (const [i, id] of screens.entries()) await step(id, async () => { await page.evaluate((x) => window.imperium.openScreen(x), id); await page.waitForTimeout(200); await shot(String(10 + i).padStart(2, '0') + '-' + id); });
 await step('unit-cards', async () => { await page.evaluate(() => window.imperium.openScreen('military')); await page.evaluate(() => document.querySelector('.ucards')?.scrollIntoView()); await shot('29-unit-cards'); });
 await step('kingdom', async () => { await page.evaluate(() => window.imperium.openScreen('kingdom', 1)); await shot('30-kingdom'); });
@@ -107,6 +107,17 @@ await step('faith', async () => {
   await page.evaluate(() => document.querySelectorAll('.modal-back').forEach((x) => x.remove()));
   await page.evaluate(() => window.imperium.closeScreen());
   for (const [d, n] of [[150, 'spring'], [240, 'summer'], [300, 'autumn'], [360, 'winter']]) { await page.evaluate((day) => { const a = window.imperium; a.state.day = day; a.setMapMode('religion'); a.map.dirty = true; }, d); await page.waitForTimeout(300); await shot('39h-season-' + n); }
+});
+// 1.3 nobles: houses screen, ledger, a baron province's side panel and the house-demand dialog
+await step('nobles', async () => {
+  await page.evaluate(() => { const a = window.imperium; a.me.res.gold = 20000; a.openScreen('nobles'); });
+  await page.waitForTimeout(200); await shot('39i-nobles');
+  await page.evaluate(() => window.imperium.openScreen('ledger')); await page.waitForTimeout(200); await shot('39j-ledger');
+  await page.evaluate(() => { const a = window.imperium; a.closeScreen(); const p = a.state.provinces.find((x) => x.owner === a.me.id && x.baron); if (p) { a.sideTab.prov = 'work'; a.focusProvince(p.id); } });
+  await page.waitForTimeout(200); await shot('39k-baron-province');
+  const ok = await page.evaluate(() => { const a = window.imperium, s = a.state; const hh = Object.values(s.houses).find((x) => x.kingdomId === a.me.id); hh.demand = { kind: 'gold', gold: 500, until: s.day + 100 }; s.pending.push({ id: s.nextId++, type: 'house_demand', house: hh.id, day: s.day, text: `House ${hh.name} demands 500 gold.` }); a.showPending?.(); return true; });
+  await page.waitForTimeout(300); await shot('39l-house-demand');
+  await page.evaluate(() => document.querySelectorAll('.modal-back').forEach((x) => x.remove()));
 });
 // settlement scenes: capital (built up), a provincial town, an unclaimed province; plus a real double-click
 await step('settlement', async () => {

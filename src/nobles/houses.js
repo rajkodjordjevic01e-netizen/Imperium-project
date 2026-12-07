@@ -194,14 +194,14 @@ export function arrangeMarriage(state, k, h, dowry) {
   if (k.res.gold < dowry) return { ok: false, reason: `Needs a dowry of ${dowry} gold.` };
   k.res.gold -= dowry; marry(state, pair[0], pair[1]);
   const i = DOWRIES.indexOf(dowry); h.marriage = { a: pair[0].id, b: pair[1].id, bonus: [10, 15, 20][i] }; h.renown = Math.min(100, h.renown + [3, 5, 8][i]); h.feud = false;
-  chronicle(state, 'marriage', `${pair[0].name} of ${k.name} married ${pair[1].name} of house ${h.name}.`, [k.id], 1);
+  chronicle(state, 'marriage', `${pair[0].name} of ${k.name} married ${pair[1].name} of ${h.name}.`, [k.id], 1);
   return { ok: true };
 }
 export function imprison(state, k, h) {
   if (h.imprisoned) return { ok: false, reason: 'Already imprisoned.' };
   h.imprisoned = true; h.conspiracy = 0; h.seat = false; h.feud = true; k.modsDirty = true;
   for (const o of housesOf(state, k)) if (o !== h) addGrievance(state, o, 4, `the arrest of ${h.name}`);
-  chronicle(state, 'nobles', `${k.name} threw the head of house ${h.name} into prison.`, [k.id], 1);
+  chronicle(state, 'nobles', `${k.name} threw the head of ${h.name} into prison.`, [k.id], 1);
   return { ok: true };
 }
 export function release(state, k, h) { if (!h.imprisoned) return { ok: false }; h.imprisoned = false; return { ok: true }; }
@@ -213,7 +213,7 @@ export function exile(state, k, h) {
   k.legitimacy = Math.max(0, k.legitimacy - 5);
   for (const o of housesOf(state, k)) addGrievance(state, o, 10, `the exile of ${h.name}`);
   assignBaronies(state, k); k.modsDirty = true;
-  chronicle(state, 'nobles', `${k.name} exiled house ${h.name}; its lands passed to other houses.`, [k.id], 2);
+  chronicle(state, 'nobles', `${k.name} exiled ${h.name}; its lands passed to other houses.`, [k.id], 2);
   return { ok: true };
 }
 export function setCourtSpend(state, k, pct) { k.courtSpend = pct <= 0 ? 0 : clamp(Math.round(pct), COURT.minPct, COURT.maxPct); return { ok: true }; }
@@ -221,10 +221,10 @@ export const courtCost = (k) => Math.round((k.stats?.prod?.gold || 0) * 30 * (k.
 
 // ---------------------------------------------------------------- demands and conspiracies
 const DEMANDS = {
-  seat: { text: (h) => `House ${h.name} demands a seat on the council.`, ok: (state, k, h) => !h.seat },
-  gold: { text: (h, d) => `House ${h.name} demands ${d.gold} gold for its services.`, ok: () => true },
-  title: { text: (h) => `House ${h.name} demands a title.`, ok: (state, k, h) => !h.title },
-  land: { text: (h, d, state) => `House ${h.name} demands the province of ${state.provinces[d.pid]?.name}.`, ok: (state, k, h, d) => d.pid != null },
+  seat: { text: (h) => `${h.name} demands a seat on the council.`, ok: (state, k, h) => !h.seat },
+  gold: { text: (h, d) => `${h.name} demands ${d.gold} gold for its services.`, ok: () => true },
+  title: { text: (h) => `${h.name} demands a title.`, ok: (state, k, h) => !h.title },
+  land: { text: (h, d, state) => `${h.name} demands the province of ${state.provinces[d.pid]?.name}.`, ok: (state, k, h, d) => d.pid != null },
 };
 function makeDemand(state, k, h, rng) {
   const kinds = h.goal === 'land' ? ['land', 'gold'] : h.goal === 'office' ? ['seat', 'title'] : h.goal === 'wealth' ? ['gold', 'title'] : ['seat', 'gold'];
@@ -278,8 +278,9 @@ function revolt(state, k, h, rng, why) {
   const leader = headOf(state, h); if (leader) { leader.post = null; leader.kingdomId = k.id; }
   const r = spawnRebellion(state, k, 'succession', rng, { leader, provinces: provs });
   if (r) {
+    state.nobleRevolts = (state.nobleRevolts || 0) + 1;
     for (const x of plotters) { x.kingdomId = r.id; for (const c of membersOf(state, x)) c.kingdomId = r.id; }
-    chronicle(state, 'nobles', `${why === 'pretender' ? 'A pretender' : 'A conspiracy'} of house ${h.name}${plotters.length > 1 ? ` and ${plotters.length - 1} other houses` : ''} rose against ${k.name}.`, [k.id, r.id], 3);
+    chronicle(state, 'nobles', `${why === 'pretender' ? 'A pretender' : 'A conspiracy'} of ${h.name}${plotters.length > 1 ? ` and ${plotters.length - 1} other houses` : ''} rose against ${k.name}.`, [k.id, r.id], 3);
   }
   return r;
 }
@@ -404,11 +405,11 @@ function splitCadet(state, rng, k, h) {
   founder.dynasty = `${h.name} the Younger`.slice(0, 40);
   const nh = createHouse(state, rng, k, founder); nh.renown = Math.round(h.renown / 2); nh.specialty = h.specialty; founder.spec = h.specialty;
   for (const cid of founder.children) { const c = state.chars[cid]; if (c?.alive && c.house === h.id) c.house = nh.id; }
-  chronicle(state, 'nobles', `A cadet branch of house ${h.name} founded house ${nh.name}.`, [k.id], 1);
+  chronicle(state, 'nobles', `A cadet branch of ${h.name} founded ${nh.name}.`, [k.id], 1);
 }
 /** Council bonuses from seated houses' specialties and the legitimacy tax bonus, for computeMods. */
 export function nobleMods(state, k, put) {
-  for (const h of housesOf(state, k)) if (h.seat && !h.imprisoned) for (const key in COUNCIL.bonus[h.specialty] || {}) put(`council: house ${h.name}`, key, COUNCIL.bonus[h.specialty][key]);
+  for (const h of housesOf(state, k)) if (h.seat && !h.imprisoned) for (const key in COUNCIL.bonus[h.specialty] || {}) put(`council: ${h.name}`, key, COUNCIL.bonus[h.specialty][key]);
   const e = legitimacyEffects(k); if (e.tax) put('legitimacy 80+', 'tax', e.tax);
 }
 

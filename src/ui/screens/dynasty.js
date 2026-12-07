@@ -6,6 +6,8 @@ import { fmtDate } from '../../core/util.js';
 import { TRAITS } from '../../data/characters.js';
 import { GOVERNMENTS } from '../../data/politics.js';
 import { courtOf, findHeir, age, isAdult, charLevel } from '../../dynasty/characters.js';
+import { lawOf } from '../../nobles/houses.js';
+import { SUCCESSION_LAWS } from '../../data/nobles.js';
 
 const traitPills = (c) => c.traits.map((t) => h('span', { class: 'pill', tip: `<h4>${TRAITS[t]?.name}</h4>${TRAITS[t]?.desc}` }, TRAITS[t]?.name || t));
 function personCard(app, c, ruler) {
@@ -33,7 +35,7 @@ export const dynasty = {
     const root = h('div', { class: 'cols' });
     const left = h('div');
     left.append(section('The crown', h('div', { class: 'row' }, ruler ? personCard(app, ruler, k.rulerId) : h('div', { class: 'muted' }, 'The throne is empty.'), heir ? h('div', null, h('div', { class: 'small muted' }, `Heir (${heirClaim})`), personCard(app, heir, -1)) : h('div', { class: 'bad' }, 'No heir! The realm faces a succession crisis.')),
-      kv('House', k.dynasty, 'Succession law', nice(GOVERNMENTS[k.government].succession), 'Legitimacy', Math.round(k.legitimacy), 'Regent', k.regent != null && s.chars[k.regent] ? s.chars[k.regent].name : 'none'),
+      kv('House', k.dynasty, 'Succession law', SUCCESSION_LAWS[lawOf(k)]?.name || nice(GOVERNMENTS[k.government].succession), 'Legitimacy', Math.round(k.legitimacy), 'Regent', k.regent != null && s.chars[k.regent] ? s.chars[k.regent].name : 'none'),
       h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'When the ruler dies, the heir inherits. A child heir rules under a regent. With no heir, a noble claims the throne or the realm passes through marriage to another dynasty. Disputed successions can spark civil war.')));
     // family tree: ruler's parents, ruler+spouse, children, grandchildren
     const tree = h('div', { class: 'tree' });

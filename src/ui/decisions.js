@@ -9,6 +9,7 @@ import { WAR_GOALS } from '../diplomacy/wars.js';
 import { opinion } from '../diplomacy/relations.js';
 import { fmtDate, fmtNum } from '../core/util.js';
 import { notify } from '../events/history.js';
+import { houseOf, canAnswerDemand, answerDemand } from '../nobles/houses.js';
 
 export function pendingDialog(app, p, onDone) {
   const s = app.state, me = app.me;
@@ -19,7 +20,18 @@ export function pendingDialog(app, p, onDone) {
   const from = p.from != null ? s.kingdoms[p.from] : null;
   const fromLine = from ? h('p', { class: 'muted' }, `From ${from.name} · ${fmtDate(p.day)} · their opinion of you: ${opinion(s, p.from, s.playerId)}`) : null;
 
-  if (p.type === 'event') {
+  if (p.type === 'house_demand') {
+    const hh = houseOf(s, p.house);
+    body.append(h('h2', null, 'A noble house demands'), h('p', null, p.text),
+      h('p', { class: 'small muted' }, hh ? `Loyalty ${Math.round(hh.loyalty)}. Refusing adds a grievance (−15 loyalty, fading over 5 years); ignoring it until it expires counts as a refusal.` : 'The house is gone.'));
+    const opts = h('div', { class: 'opts' });
+    if (hh?.demand) {
+      const c = canAnswerDemand(s, me, hh, true);
+      opts.append(h('button', { class: 'btn', disabled: !c.ok, tip: c.ok ? '' : c.reason, onclick: () => { answerDemand(s, me, hh, true); remove(); notify(s, `You granted ${hh.name}'s demand.`, 'info', 'nobles'); finish(); } }, 'Grant it'),
+        h('button', { class: 'btn', onclick: () => { answerDemand(s, me, hh, false); remove(); notify(s, `You refused ${hh.name}.`, 'warn', 'nobles'); finish(); } }, 'Refuse'));
+    } else opts.append(h('button', { class: 'btn', onclick: () => { remove(); finish(); } }, 'Dismiss'));
+    body.append(opts);
+  } else if (p.type === 'event') {
     const ev = EVENTS[p.event];
     body.append(h('h2', null, p.title || ev?.title || 'Event'), h('p', null, p.text));
     const opts = h('div', { class: 'opts' });

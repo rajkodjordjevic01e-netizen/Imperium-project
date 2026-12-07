@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.4 (2026-12-07): Diplomacy & Intrigue
+
+Saves from 1.0 to 1.3.1 load (save version 9). Old honour converts to the new 0-100 scale; old vassals become Feudal vassals; barbarian camps become the new tribes.
+
+### Standing and casus belli
+- **Honour 0-100** and **threat 0-100** with real jobs: honour changes acceptance, stability and who will ally with you (under 30, nobody); threat drives coalitions and fades in peace.
+- **Casus belli**: Claim, Reconquest, Holy war, Border friction, Retribution, Liberation, Coalition, Subjugation. Each has its own threat and honour cost and makes some peace terms cheap. War without one: -10 legitimacy, terms cost double, their allies always join. Pick the casus belli when you declare war.
+- **One coalition rule**: threat 15 with 8% of world power, or 12% of world power alone.
+
+### Great Powers
+- **Power score** from military, income, population, land, technology and prestige; the top 5 (8 on Large and Extreme) are Great Powers and gain +1 prestige a month.
+- **Actions** (prestige): Enforce Peace, Demand Tribute, Sphere of Influence, Guarantee, Congress, Arbitrate. A rival Great Power may contest; the stronger wins. Refusing a demand gives the Great Power a casus belli.
+- **Prestige spending**: demand vassalage 20, coronation 30 (+10 legitimacy, once per 10 years), marriage claim 15, host a federation election 10.
+- **Envoys**: 2 + Embassy level; each proposal or action ties one up for 30 days. Embassy also +5 acceptance per level, and at level 5 shows the casus belli rivals hold against you.
+
+### Vassals and federations
+- **Vassal types**: Tributary (20% tribute), Feudal (15% and a levy), March (no tribute, +20% defence). Liberty uses the shared loyalty formula; vassals over 80 liberty rise. Peaceful integration over 5 years.
+- **Federations**: council votes, cohesion, a vault (2% deposits, levels 1-5, can be sacked or robbed) and a Federation Army paid by the vault; common market (lower market fee).
+
+### Espionage
+- **Spy networks** (0-100) per target, built by assigned agents and a **spymaster** (+3% success per Intrigue point). Agents can be caught: executed, turned or traded.
+- **New missions**: fabricate claim, bribe a baron, stir a feud, steal from a federation vault, sabotage roads, expose forgery, plant false intel, poison wells. An exposed plot gives the victim a casus belli.
+
+### Noble houses
+- **Private wars**: grudges between neighbouring houses lead to war at 70. Allow, arbitrate, forbid (legitimacy 60) or back a side. **King's Peace** law bans them at -5 loyalty per house. A house holding over 40% of the realm's nobles plots faster.
+
+### Frontier tribes
+- A fixed set of **named tribes** (4-8 by map size) live in camps in the wilds; a destroyed camp scatters the tribe and it rebuilds elsewhere. No camps spawn at random any more.
+- **Goodwill**: above 50 they stop raiding you. Gift gold or iron, hire a warband, trade horses (-20% Light Cavalry), pay them to raid a rival, marry into the chieftain's kin (absorb the tribe after 10 years), or settle them on your frontier as a **Tribal March** vassal.
+- **Retinue cap**: Holy Order Knights and warbands share 40% of the army size cap (+5% per Palace level).
+
+### Interface
+- **Diplomatic map mode** (Shift+5): spheres, federation and coalition stripes, Great Power crowns. Map modes now have hotkeys Shift+1 to Shift+0.
+- **Right-click** a realm, a tribe camp or your capital for the new actions, greyed out with the reason and with costs shown.
+- Espionage screen shows networks and agents; the Realm Ledger has a fuller External section.
+
+### Fixes
+- The Negotiation technology now improves peace terms (5% cheaper demands per level).
+- Legitimacy changes from wars, lost capitals, broken treaties and excommunication read the balance table and notify you.
+- River crossings: the +15% defence now applies against attackers who just crossed a river (it used to apply to any battle in a river province).
+- Unused code removed.
+
 ## 1.3.1 (2026-12-07): rebel army caps
 
 - A rising's Rebel Host now obeys the rebel realm's army caps (size and number of armies). Extra men stay in the rebel capital's garrison. Source of the over-cap armies in the 1.3 run (25-year recheck: 3 over-cap armies before, 0 after).

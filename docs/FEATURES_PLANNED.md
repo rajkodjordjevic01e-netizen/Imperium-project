@@ -45,6 +45,8 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 
 ## 1.4 Diplomacy & Intrigue
 
+**Built in 1.4** (see CHANGELOG and docs/DESIGN_1_4.md). The table is kept as the reference spec.
+
 | Feature | Short spec |
 |---|---|
 | Diplomacy depth | Vassals gain liberty desire (60 × power ratio) and come in three types (Tributary 20%, Feudal 15% plus levy, March). They can be annexed peacefully. Federations get a council, a common market, cohesion, a Federation Vault (levels 1-5) and a Federation Army. Coalitions form at 12% of world power. |

@@ -63,6 +63,13 @@ Last updated 2026-12-07 (1.3). Categories:
 | 1.3 Barons: crown share, purse building, focus, direct rule slots, levies, admin budget | `nobles.test.js`; browser test (baron province panel) |
 | 1.3 Legitimacy, succession laws, Royal Court, Commonwealth rework, Realm Ledger | `nobles.test.js`; browser test (Realm ledger) |
 | 1.3 Building reworks (Guildhall guilds, Warehouse, Town Hall) and start fairness | `nobles.test.js`, `economy2.test.js` |
+| 1.4 Honour, threat, casus belli, coalitions, Great Power status | `diplomacy14.test.js`, `diplomacy_ai.test.js`; 50-year run (`docs/SIM_REPORT_1_4.md`) |
+| 1.4 Great Power actions, prestige spending, envoys | `diplomacy14.test.js`; browser test (right-click as a Great Power) |
+| 1.4 Vassal types, liberty, integration; federation council, vault, army | unit tests in `diplomacy14.test.js` and smoke runs; 50-year run |
+| 1.4 Spy networks, spymaster, network missions, counter-espionage | `diplomacy14.test.js`; 50-year run |
+| 1.4 Private wars, King's Peace, usurper risk | `diplomacy14.test.js`; 50-year run |
+| 1.4 Tribes, Retinue cap, camp migration | `diplomacy14.test.js`, `compat_v1.test.js` (old saves); browser test (tribe menu) |
+| 1.4 Diplomatic map mode, Shift+1-0 hotkeys, right-click actions, CB choice | browser test (`39e`-`39h` screenshots) |
 | 1.2 Seasonal visuals (map, rivers, settlement and battle ground) | `faith.test.js` (tint tables); browser screenshots per season |
 
 ## Partial
@@ -75,6 +82,11 @@ Last updated 2026-12-07 (1.3). Categories:
 | Player experience and balance | Judged from simulations and scripted sessions, not human play-testing. See `KNOWN_ISSUES.md`. |
 | Accessibility | Keyboard shortcuts and tooltips; no screen-reader labels or high-contrast theme. |
 | 1.2 faith balance over a long game | Measured by the single 50-year run only (one seed). Holy-war bonuses apply to all battles while a realm fights a holy war, not only against the other faith (D-054). |
+
+| 1.4 Great Power contests | AI Great Powers contest automatically; the player cannot contest a rival's action by hand. |
+| 1.4 Private wars | Fought in the background (no map armies); "killed or jilted member" grudge (+30) not wired. |
+| 1.4 Poison wells | Until plague exists (1.7): population, unrest, happiness and food losses only. |
+| 1.4 Vassal and federation orders | In the right-click menu only; the Vassals screen still shows the 1.3 layout. |
 
 ## Deferred
 

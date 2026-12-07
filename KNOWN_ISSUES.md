@@ -1,6 +1,6 @@
 # Known Issues and Limitations
 
-Status as of 1.3 (2026-12-07). Severity: **High** affects play noticeably, **Medium** is visible but workable, **Low** is cosmetic or minor.
+Status as of 1.4 (2026-12-07). Severity: **High** affects play noticeably, **Medium** is visible but workable, **Low** is cosmetic or minor.
 
 ## Balance
 
@@ -13,10 +13,8 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 | Medium | **Treasuries grow with income.** Corruption only starts above 12 months of income, and AI realms usually stay below that. Absolute gold reserves still reach millions in long games. |
 | Medium | **Peaceful realms outgrow conquerors.** Merchant and Diplomat realms end largest, and Conqueror realms smallest, as in v1. Wars are frequent but rarely end in large transfers of land. |
 | Low | **Piety is plentiful**: median 66,000 at year 50 in the 1.3 run. |
-| Medium | **Armies over their size cap**: 107 checks in the 1.3 run (1.2: 10), plus one realm with 4 field armies against a cap of 2. Not traced yet. |
 | Low | **Nobles are calm in AI hands**: 2 noble revolts in 50 years, 11 disloyal houses at the end; the AI never changes its succession law. |
 | Low | Game speed: 47 ms per day at year 50 on a Large world (1.2: 30), from more realms and houses. |
-| Low | The debt-decay fix (buildings lose a level when a realm is deep in debt) came after the 50-year run and is covered by a unit test only. |
 | Low | The level-cap conversion rounds levels up, so new games and converted saves start with slightly more jobs and housing than before. |
 | Low | A few late-game battles take a long time to auto-resolve when very large armies meet (single days up to about 0.5 s in 50-year runs). |
 

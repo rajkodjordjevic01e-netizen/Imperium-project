@@ -414,3 +414,6 @@ One model for the royal dynasty, noble houses and tribal clans (today only court
 - Performance: only characters who matter are fully simulated; minor members summarised; dead archived.
 - Integration: barons are house members (specialty shapes the province, e.g. Mercantile builds Markets; loyalty = shared formula + feuds/marriages); legitimacy (succession law, heir quality, contested successions -> pretenders/Usurper); Commonwealth vote weight = renown; families have culture and faith (cross marriages speed assimilation/conversion, upset purists); 1.4 royal marriages -> alliances and claims (CBs), prestige coronations, spies bribe/assassinate specific members; 1.5 generals and admirals from families with specialty bonuses, captured generals ransomed by family, execution starts a feud; tribes/horde Tanistry splits; 1.7 events star real family members.
 - Risks handled: families act on their own (AI), player steps in when wanted; renown is the only new meter; performance as above.
+
+### Gold sinks (approved 2026-12-07)
+1.2.1 (shipped): +10% building gold cost, maintenance 2%/month, festivals. 1.3: Royal Court slider (3-10% of income), dowries and gifts to houses (500-5,000). 1.5: training drills (20% of unit cost, small veterancy), fortification upkeep by castle level (neglect decays a level), mercenary contracts. 1.7: wonders (50k-200k).

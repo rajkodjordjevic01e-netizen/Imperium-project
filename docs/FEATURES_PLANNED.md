@@ -39,6 +39,8 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 | One loyalty formula | Attitude, power ratio, culture and faith match, gifts and grievances. Barons, vassals and federation members all use it, under different names. |
 | Realm Ledger | One panel: internal (stability, legitimacy, unrest), nobles (house loyalty), external (honor, threat, prestige). Happiness stays per province; stability becomes the realm-wide average of happiness plus legitimacy. |
 | Admin budget | One visible bar (e.g. 12.5 used of 15): each province 1, direct rule 2, annexing 3, each accepted culture 1. Palace and Town Hall raise it. Going over causes unrest, as now. |
+| Royal Court (gold sink, approved 2026-12-07) | A slider spending 3-10% of income: higher legitimacy, noble house loyalty, better court characters. |
+| Dowries and gifts to houses (gold sink, approved) | 500-5,000 gold: better marriages, a baron's loyalty, family renown. |
 | Family system | One model for the royal dynasty, noble houses and tribal clans: a head and members with traits (children inherit some), renown 0-100 (the only new number), a specialty (Martial, Mercantile, Pious, Scholarly, Intrigue) giving a small bonus where members serve, holdings (baron provinces, warband and camp, the crown), marriages, feuds and cadet branches. Succession laws per realm: Primogeniture, Seniority, Elective (Commonwealth), Tanistry (tribal; rival claimants can split the warband on a chieftain's death). The Legendary Warlord founds a family whose heirs' disputes can break the horde. Ties: barons are house members (specialty shapes their province), legitimacy and contested successions feed pretenders and the Usurper, renown is Commonwealth vote weight, cross-culture and cross-faith marriages speed assimilation or conversion, royal marriages make alliances and claims, spies target specific members, generals get specialty bonuses, capture means family ransom and execution starts a feud, events use real family members. Family tree view, family panel and chronicle entries. Families act on their own. Minor members summarised and the dead archived for performance. |
 
 ## 1.4 Diplomacy & Intrigue
@@ -62,6 +64,8 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 
 | Feature | Short spec |
 |---|---|
+| Training drills (gold sink, approved 2026-12-07) | Pay 20% of a unit's cost for a small permanent veterancy gain. |
+| Fortification upkeep (gold sink, approved) | Upkeep rises with castle level; neglected walls decay a level. |
 | Unit veterancy | 0 to 3 stars per unit type per army. Each star gives +5% attack, +5% defence and +5 morale. Stars are diluted by recruits and lost to casualties. |
 | Equipment tiers | Weapons and armour upgrade separately through Tiers I-III (+8% and +15%). Refitting takes a month in garrison and raises iron upkeep 25% per tier. ⚠ The spec needs "Smithy 4/8", but there is no Smithy building: add one, or tie the requirement to Barracks levels. |
 | Chance-based melee | Melee hit chance is clamp(0.40 + 0.30 × (att − def)/(att + def), 0.20, 0.75). Percentage bonuses are capped at +35%. Missile volleys and the first impact of a knight charge stay deterministic. The aim is to stop high-tier units steamrolling: a Tier III veteran should still lose 25% or more against an equal basic block. |

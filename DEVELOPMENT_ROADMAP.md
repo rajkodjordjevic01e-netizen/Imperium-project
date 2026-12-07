@@ -129,6 +129,26 @@ Also needs: a ship card, auto-resolve values, AI build rules (only rich kingdoms
    - Links: barons (1.2) use the same loyalty math as vassals; holy wars (1.2) can grow into faith coalitions.
    - **Federation Vault** (approved 2026-12-07; replaces the plain 2% war chest): a building in the president's capital, levels 1-5, each adding capacity and +1 cohesion. Members deposit 2% of income (mandatory) and may deposit more; voluntary deposits add council vote weight. Council votes on spending: fund a joint war, bail out a besieged or starving member, hire mercenaries for the alliance, pay a coalition or the Pirate Haven to leave the federation alone. Taking the host capital loots 30% of the vault. The president can embezzle 5-10%, costing cohesion if spies uncover it. If the federation splits, the vault is divided by deposits. AI: merchants deposit more, militarists push for war spending.
    - **Federation Army** (approved 2026-12-07): commanded by the president with a federation general. Members send men from their own populations in proportion to their deposits; the vault pays recruitment and monthly upkeep. Cap 5,000 + 1,000 per vault level, separate from members' own army caps. Empty vault: 10% desertion per month. Fights only declared federation wars, never against members (doing so dissolves the federation); the council can recall the general or the president. Passes to each new president with its veterancy. AI: militarist presidents use it aggressively, merchants defensively.
+   - **Casus belli** (approved 2026-12-07). Today anyone may declare on anyone (only vassals cannot); this adds reasons for war with costs and benefits.
+
+     | Casus belli | How you get it | Cheap peace terms | Threat | Honour | Others' relations |
+     |---|---|---|---|---|---|
+     | Claim | former core, dynastic marriage, or fabricated by a spy | the claimed provinces | +3 | 0 | 0 |
+     | Reconquest | lost a province in the last 25 years | that province | +1 | 0 | +5 sympathy |
+     | Holy war (1.2) | a different faith holds your holy site, or piety | holy site, conversion, tribute | +4 | 0 | same faith +10, target's faith -15 |
+     | Border friction | 3+ raids or incidents in 2 years | 1 border province, gold | +2 | 0 | 0 |
+     | Retribution | they broke a treaty with you or insulted you | gold, prestige, humiliation | +1 | +5 | +5 |
+     | Liberation | your faith or culture is ruled by them | release as vassal or independent | +1 | +5 | +10 |
+     | Coalition | you are a member against them | coalition war goals | 0 | 0 | 0 |
+     | Subjugation | they are under 30% of your power | vassalize | +5 | -5 | -5 |
+     | None | always available | everything costs 2x | +10 | -15 | -20 |
+
+     - Declaring without a casus belli also costs -10 legitimacy; nobles and barons may refuse levies; the target's allies always join.
+     - Taking more than the casus belli covers: +50% war score cost and +2 threat per extra province.
+     - Claim fabrication: a spy takes 6-12 months, 20% exposure chance; exposure costs -10 honour and -30 relations with the target.
+     - Casus belli expire after 5 years, except holy war and coalition.
+     - Threat decays 1 per year; at 15+ nearby kingdoms start forming coalitions. Honour below 30 makes alliances and federations refuse you.
+     - AI fabricates claims and builds a casus belli before attacking; honourable personalities never declare without one.
 
 After 1.3 is built: 10 simulations of 50 years, a findings report, and a separate `imperium-1.3.zip`.
 

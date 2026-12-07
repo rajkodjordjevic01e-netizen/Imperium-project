@@ -5,6 +5,7 @@ import { claimsMonthly } from './casusbelli.js';
 import { gpTributeMonthly, greatPowerAI } from './greatpowers.js';
 import { networksMonthly } from '../intel/networks.js';
 import { privateWarsMonthly } from '../nobles/privatewars.js';
+import { tribesAI } from '../territory/tribes.js';
 
 export function diplomacyMonthly(state, rng, yearly) {
   standingMonthly(state);
@@ -16,4 +17,5 @@ export function diplomacyMonthly(state, rng, yearly) {
   greatPowerAI(state, rng);
   networksMonthly(state, rng);
   privateWarsMonthly(state, rng);
+  for (const k of state.kingdoms) if (k.alive && k.id >= 0 && !k.tribal && (!k.isPlayer || k.autoManage)) tribesAI(state, k, rng);
 }

@@ -1,3 +1,4 @@
+import { initTribes } from '../territory/tribes.js';
 // Builds a complete initial game state from campaign settings.
 import { initHouses } from '../nobles/houses.js';
 import { placeCultures } from '../culture/culture.js';
@@ -219,6 +220,7 @@ export function createGame(userSettings = {}) {
   }
   for (const k of state.kingdoms) k.knownKingdoms = Object.fromEntries(neighborsOf(state, k).map((n) => [n, true]));
   state.market = initMarket(state);
+  initTribes(state, settings.size); // 1.4: fixed named tribes; other camps return to the wilds
   refillFreeGarrisons(state, true);
   for (const k of state.kingdoms) recomputeKingdom(state, k);
   refreshHolySites(state);

@@ -7,9 +7,11 @@ import { garrisonSize, lvl } from '../economy/economy.js';
 import { campUnits } from '../sim/newgame.js';
 import { barbarianName } from '../world/names.js';
 import { chronicle } from '../events/history.js';
+import { raidAllowed, paidRaidLanded, tribesMonthly } from './tribes.js';
 
 const CAP_PER_LEVEL = 380;
 export function barbariansMonthly(state, rng) {
+  tribesMonthly(state, rng);
   const camps = state.provinces.filter((p) => p.type === 'barbarian' && p.camp);
   if (state.campTarget == null) state.campTarget = camps.length;
   for (const p of camps) {
@@ -45,7 +47,7 @@ function launchRaid(state, p, rng) {
     for (const id of frontier) for (const n of state.provinces[id].neighbors) {
       if (seen.has(n.id)) continue; seen.add(n.id); nf.push(n.id);
       const q = state.provinces[n.id];
-      if (q.owner !== null && q.controller === q.owner) targets.push({ q, d });
+      if (q.owner !== null && q.controller === q.owner && raidAllowed(state, p, q.owner)) targets.push({ q, d }); // 1.4 tribe goodwill
     }
     frontier = nf;
   }
@@ -58,6 +60,7 @@ function launchRaid(state, p, rng) {
   army.path = path;
   state.armies[army.id] = army;
   c.threat = 0; c.raidCooldown = 240;
+  paidRaidLanded(state, p, rng);
   if (pick.q.owner !== null) chronicle(state, 'barbarian', `The ${c.name} rode out to raid ${pick.q.name} (${state.kingdoms[pick.q.owner].name}).`, [pick.q.owner], 2);
 }
 /** Daily: raiding barbarians whose task is done head home and rejoin the camp; stranded bands disperse */

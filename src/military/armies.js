@@ -20,6 +20,7 @@ import { charLevel } from '../dynasty/characters.js';
 import { recruitPool, isNobleUnit, nobles, STRATA } from '../economy/strata.js';
 import { paidGarrison } from './freegarrison.js';
 import { takePrisoners, resolvePrisoners, aiPrisonerChoice } from './prisoners.js';
+import { scatterTribe, horseDiscount, retinueCap, retinueUsed } from '../territory/tribes.js';
 export const BARBARIAN = -1;
 export const MAX_REPORTS = 200;
 
@@ -27,7 +28,7 @@ export const MAX_REPORTS = 200;
 export function canRecruit(state, k, p, type, count) {
   const d = UNITS[type]; if (!d || d.noRecruit) return { ok: false, reason: 'This unit cannot be recruited.' };
   count = Math.floor(count);
-  const cost = scaleRes(d.cost, count * Math.max(0.5, 1 + (k.mods.recruitCost || 0)));
+  const cost = scaleRes(d.cost, count * Math.max(0.5, 1 + (k.mods.recruitCost || 0)) * horseDiscount(state, k, type)); // 1.4 horse trade
   const r = (reason) => ({ ok: false, reason, cost });
   if (count <= 0) return r('Choose how many to recruit.');
   if (p.owner !== k.id || p.controller !== k.id) return r('You must control this province.');
@@ -40,6 +41,8 @@ export function canRecruit(state, k, p, type, count) {
   if (d.holy) { // 1.2 Holy Order: piety cost and 80 knights per Temple level in the realm
     const cap = holyKnightCap(state, k), used = holyKnightsOf(state, k);
     if (used + count > cap) return r(`Your Temples support ${cap} Holy Order Knights (80 per Temple level); ${Math.max(0, cap - used)} free.`);
+    const rc = retinueCap(state, k), ru = retinueUsed(state, k); // 1.4 Retinue cap shared with warbands
+    if (ru + count > rc) return r(`Retinue cap: ${Math.max(0, rc - ru)} of ${rc} free (Holy Order Knights and warbands share 40% of the army cap, +5% per Palace level).`);
     if ((k.piety || 0) < d.pietyCost * count) return r(`Needs ${d.pietyCost * count} piety (you have ${Math.floor(k.piety || 0)}).`);
   }
   if (d.gunpowder) {
@@ -139,7 +142,7 @@ export function createArmy(state, k, loc, units, name) {
 }
 const ordinal = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
 /** 1.4: the Federation Army is outside its president's own army caps. */
-export function fieldArmiesOf(state, kid) { return Object.values(state.armies).filter((a) => a.owner === kid && !a.fed); }
+export function fieldArmiesOf(state, kid) { return Object.values(state.armies).filter((a) => a.owner === kid && !a.fed && a.warband == null); }
 export function armiesOf(state, kid) { return Object.values(state.armies).filter((a) => a.owner === kid); }
 export function armiesAt(state, pid) { return Object.values(state.armies).filter((a) => a.loc === pid && a.embarked == null); }
 export function mergeArmies(state, into, from) {
@@ -595,6 +598,7 @@ function attackCamp(state, a, p, rng) {
     const loot = { gold: 300 * camp.level + Math.round(camp.loot.gold || 0), food: 200 * camp.level, iron: 80 * camp.level };
     addRes(k.res, loot); k.prestige += camp.level;
     chronicle(state, 'barbarian', `${k.name} destroyed the ${camp.name} at ${p.name} and took ${loot.gold} gold in plunder.`, [k.id], 2);
+    scatterTribe(state, p, a.owner); // 1.4: the tribe scatters and rebuilds elsewhere
     p.camp = null; p.type = 'wild';
     state.barbarianDefeats = (state.barbarianDefeats || 0) + 1;
   }

@@ -141,6 +141,7 @@ export function recomputeKingdom(state, k) {
   }
   for (const id in state.armies) {
     const a = state.armies[id]; if (a.owner !== k.id) continue;
+    if (a.warband != null) { for (const t in a.units) s.soldiers += a.units[t]; continue; } // 1.4: warbands are paid upfront
     const away = state.provinces[a.loc].owner !== k.id;
     const au = unitUpkeep(state, k, a.units, away ? ECON.campaignUpkeepMult : 1);
     s.armyUpkeep.gold += au.gold;

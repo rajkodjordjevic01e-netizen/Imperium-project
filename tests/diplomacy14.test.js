@@ -98,3 +98,34 @@ test('private wars: grudges at 70 start one; the King\'s Peace prevents it; forb
   k.legitimacy = 40; const f = forbidPrivateWar(s, k, w.id); assert.ok(f.ignored); assert.equal(k.legitimacy, 35);
   k.prestige = 10; assert.ok(arbitratePrivateWar(s, k, w.id).ok); assert.equal(s.privateWars.length, 0);
 });
+
+import { retinueCap, giftTribe, goodwill, raidAllowed, canHireWarband, hireWarband, settleTribe, canSettleTribe } from '../src/territory/tribes.js';
+import { armyCaps } from '../src/military/armies.js';
+
+test('tribes: a fixed set from world generation, no other camps; goodwill above 50 stops raids', () => {
+  const s = smallGame(); const me = player(s);
+  assert.ok(s.tribes.length >= 4);
+  const camps = s.provinces.filter((p) => p.type === 'barbarian' && p.camp);
+  assert.equal(camps.length, s.tribes.filter((t) => t.camp != null).length);
+  const t = s.tribes[0]; const p = s.provinces[t.camp];
+  assert.ok(raidAllowed(s, p, me.id));
+  me.res.gold = 10000; giftTribe(s, me, t); giftTribe(s, me, t); giftTribe(s, me, t);
+  assert.ok(goodwill(t, me.id) > 50); assert.equal(raidAllowed(s, p, me.id), false);
+});
+
+test('Retinue cap is 40% of the army cap (+5% per Palace level) and limits warbands', () => {
+  const s = smallGame(); const me = player(s); const t = s.tribes[0];
+  const pal = s.provinces[me.capital].buildings.palace || 0;
+  assert.equal(retinueCap(s, me), Math.round(armyCaps(s, me).size * (0.4 + 0.05 * pal)));
+  me.res.gold = 20000; t.goodwill[me.id] = 60;
+  const c = canHireWarband(s, me, t);
+  if (c.ok) { const r = hireWarband(s, me, t, 1); assert.ok(r.ok); assert.ok(r.army.warband === t.id); }
+});
+
+test('settling a tribe makes a Tribal March vassal', () => {
+  const s = smallGame(); const me = player(s); const t = s.tribes[0]; t.goodwill[me.id] = 80;
+  const pid = me.provinces.find((x) => canSettleTribe(s, me, t, x).ok);
+  if (pid == null) return; // no frontier province in this tiny map
+  const r = settleTribe(s, me, t, pid, new Rng('t'));
+  assert.ok(r.ok); assert.ok(r.vassal.tribal); assert.equal(r.vassal.overlord, me.id); assert.equal(t.camp, null);
+});

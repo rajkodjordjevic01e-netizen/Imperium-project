@@ -1,3 +1,4 @@
+import { initTribes } from '../territory/tribes.js';
 // Save/load: versioned JSON snapshots with integrity checksums and migrations. The browser layer (ui/storage.js)
 // stores them in IndexedDB (gzip-compressed when CompressionStream exists) with slot rotation and atomic writes.
 import { initHouses } from '../nobles/houses.js';
@@ -54,7 +55,9 @@ export function migrate8to9(s) {
   for (const fn of MIGRATE_1_4) fn(s);
 }
 /** Later 1.4 systems register their own v9 migration steps here (vassal types, federations, spies, tribes). */
-export const MIGRATE_1_4 = [];
+export const MIGRATE_1_4 = [
+  (s) => { if (!s.tribes) initTribes(s, s.settings?.size || 'medium'); }, // barbarian camps -> persistent tribes
+];
 export function migrate6to7(s) {
   s.houses = s.houses || {};
   const rng = new Rng('houses:' + s.seed);

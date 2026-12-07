@@ -88,6 +88,12 @@ Also needs: a ship card, auto-resolve values, AI build rules (only rich kingdoms
    - Fatigue states Fresh, Winded, Tired, Exhausted. Running, charging and melee tire blocks; standing and walking recover slowly. Heavy armour, hot climate, summer, uphill movement, snow and mud speed it up. Winded -5% attack; Tired -15% attack and speed, cavalry cannot charge; Exhausted -30% and faster morale loss.
    - Reinforcements: friendly armies in neighbouring provinces join after a delay from distance and speed, entering from their side's map edge. Each side may hold up to 20 of its 70 blocks in reserve at deployment and bring them in from the edge.
    - Auto-resolve mirrors both: fatigue as a late-round penalty, neighbours joining in later rounds.
+8. **Unit veterancy** (approved 2026-12-07).
+   - Each army tracks experience per unit type (e.g. "Spearmen of the First Army: 2 stars"), ranks 0-3 stars.
+   - Gains: fighting battles, more for victories and hard fights, a little from long sieges.
+   - Each star: +5% attack, +5% defence, +5 morale (tactical and auto-resolve).
+   - New recruits merged in dilute the average; heavy casualties lower it; disbanding loses it.
+   - Stars shown on unit cards and battle blocks. The AI protects veteran armies and avoids mixing in recruits.
 
 After 1.3 is built: 10 simulations of 50 years, a findings report, and a separate `imperium-1.3.zip`.
 

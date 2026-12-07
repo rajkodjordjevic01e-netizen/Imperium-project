@@ -16,6 +16,10 @@ import { WAR_GOALS, isAtWar, warsOf, canDeclareWar, declareWar, sideOf, leaveWar
 import { describeTerms } from '../../ai/ai.js';
 import { age } from '../../dynasty/characters.js';
 import { MISSIONS, SPY_COST, spyCapacity, recruitSpy, successChance, sendMission, classifyIntel, publicInfo } from '../../intel/espionage.js';
+import { netOf, agentsOn, agentsAssigned, assignAgents, isNetMission, canNetMission, spymasterOf } from '../../intel/networks.js';
+import { casusBelli } from '../../diplomacy/casusbelli.js';
+import { revealsCb } from '../../diplomacy/greatpowers.js';
+import { CB } from '../../data/diplo.js';
 import { canAnnexVassal, annexVassal, releaseVassal } from '../../territory/expansion.js';
 import { TECHS } from '../../data/techs.js';
 import { BARBARIAN } from '../../military/armies.js';
@@ -127,18 +131,23 @@ export const kingdom = {
           extra.length ? h('div', { class: 'small row', style: { marginTop: '3px' } }, extra) : null,
           !c.ok ? h('div', { class: 'small muted' }, c.reason) : null));
       }
+      // 1.4: Embassy 5 reveals the casus belli they hold against you
+      if (revealsCb(s, me)) { const theirs = casusBelli(s, kid, me.id).filter((c) => c.type !== 'none'); right.append(h('div', { class: 'card tight small' }, h('b', null, 'Their casus belli against you: '), theirs.length ? theirs.map((c) => `${CB[c.type].name} (${c.why})`).join('; ') : 'none')); }
       // declare war
       const cw = canDeclareWar(s, me.id, kid);
       if (!isAtWar(s, me.id, kid)) {
         const goals = cw.independence ? ['independence'] : ['conquest', 'subjugation', 'humiliation'];
         const gsel = h('select', null, goals.map((g) => h('option', { value: g }, `${WAR_GOALS[g].name} — ${WAR_GOALS[g].desc}`)));
-        right.append(h('div', { class: 'card', style: { borderColor: '#8e3a2a' } }, h('h4', null, 'Declare war'), gsel,
+        // 1.4 casus belli: pick the reason; each has its own threat, honour and cheap peace terms
+        const cbs = cw.independence ? [] : casusBelli(s, me.id, kid);
+        const cbsel = cbs.length ? h('select', { style: { marginTop: '4px' } }, cbs.map((c, i) => { const d = CB[c.type]; return h('option', { value: i }, `${d.name}: ${c.why} (threat +${d.threat}${d.honor ? `, honour ${d.honor > 0 ? '+' : ''}${d.honor}` : ''}${c.type === 'none' ? ', -10 legitimacy, terms cost double' : ''})`); })) : null;
+        right.append(h('div', { class: 'card', style: { borderColor: '#8e3a2a' } }, h('h4', null, 'Declare war'), gsel, cbsel,
           cw.breaks?.length ? h('div', { class: 'small bad' }, 'This breaks: ' + cw.breaks.map((t) => TREATY_TYPES[t.type].name).join(', ') + '. Breaking treaties costs honour, trust and stability, and others will remember it.') : null,
           !cw.ok && !cw.independence ? h('div', { class: 'small muted' }, cw.reason) : null,
           h('div', { class: 'small muted' }, `Their allies who may join: ${alliesOf(s, kid).map((x) => s.kingdoms[x].name).join(', ') || 'none known'}.`),
           h('button', { class: 'btn danger', style: { marginTop: '6px' }, disabled: !cw.ok && !cw.independence, onclick: async () => {
             if (!(await confirmDialog(`Declare war on ${K.name}?`, 'Your armies must march into their land to besiege and occupy it. Peace is negotiated from the war screen.', 'Declare war', true))) return;
-            const res = declareWar(s, me.id, kid, gsel.value); app.act(res, res.ok === false ? null : `War declared on ${K.name}!`); if (res.war) app.openScreen('war', res.war.id);
+            const res = declareWar(s, me.id, kid, gsel.value, cbsel ? { cb: cbs[+cbsel.value] } : {}); app.act(res, res.ok === false ? null : `War declared on ${K.name}!`); if (res.war) app.openScreen('war', res.war.id);
           } }, 'Declare war')));
       }
     }
@@ -262,10 +271,11 @@ export const espionage = {
     const s = app.state, me = app.me;
     if (preset != null) spyForm.target = preset;
     const capN = spyCapacity(s, me);
-    const busy = me.spyMissions.reduce((a, m) => a + m.spies, 0);
+    const busy = me.spyMissions.reduce((a, m) => a + m.spies, 0) + agentsAssigned(me);
+    const sm = spymasterOf(s, me);
     const root = h('div', { class: 'cols' });
     const left = h('div');
-    left.append(section('Spy network', kv('Available spies', me.spies, 'On missions', busy, 'Capacity', capN, 'Espionage level', me.mods.spyAtt || 0, 'Counter-espionage', me.mods.spyDef || 0),
+    left.append(section('Spy network', kv('Available spies', me.spies, 'On missions and networks', busy, 'Capacity', capN, 'Spymaster', sm ? `${sm.name} (Intrigue ${sm.skills.intrigue}: +${sm.skills.intrigue * 3}% success)` : 'none', 'Espionage level', me.mods.spyAtt || 0, 'Counter-espionage', me.mods.spyDef || 0),
       h('button', { class: 'btn primary', style: { marginTop: '6px' }, disabled: me.spies + busy >= capN || me.res.gold < SPY_COST.gold, onclick: () => app.act(recruitSpy(s, me), 'A new spy joins your network.') }, `Recruit spy (${SPY_COST.gold} gold)`),
       h('div', { class: 'small muted', style: { marginTop: '4px' } }, 'Build a Spy Guild in your capital for more capacity; research Espionage and Counter-Espionage. Caught spies are lost and anger the target. Reports can be inaccurate, and some may even be deliberately false.')));
     const targets = s.kingdoms.filter((k) => k.alive && k.id !== me.id && me.knownKingdoms?.[k.id]);
@@ -275,18 +285,22 @@ export const espionage = {
     const chance = spyForm.target != null ? successChance(s, me, spyForm.target, spyForm.type, spies) : 0;
     left.append(section('New mission',
       h('div', { class: 'field' }, h('label', null, 'Target'), h('select', { onchange: (e) => { spyForm.target = +e.target.value; app.renderScreen(); } }, targets.map((t) => h('option', { value: t.id, selected: t.id === spyForm.target }, t.name)))),
-      h('div', { class: 'field' }, h('label', null, 'Mission'), h('select', { onchange: (e) => { spyForm.type = e.target.value; app.renderScreen(); } }, Object.entries(MISSIONS).map(([id, x]) => h('option', { value: id, selected: id === spyForm.type }, `${x.name} (min ${x.spies} spies, ${x.days} days)`))), h('div', { class: 'small muted' }, m.desc)),
+      spyForm.target != null ? h('div', { class: 'row small', style: { margin: '4px 0' } }, h('span', { class: 'grow', tip: 'Each agent on a target builds the network by about 2 a month (more with a skilled spymaster); without agents it fades. Network missions need a minimum network and spend some of it. Agents risk capture every month.' }, `Network in ${s.kingdoms[spyForm.target].short}: `, h('b', null, Math.floor(netOf(me, spyForm.target))), ` / 100 · agents ${agentsOn(me, spyForm.target)}`),
+        h('button', { class: 'btn small', disabled: me.spies < 1, tip: me.spies < 1 ? 'No free spies.' : 'Assign an agent', onclick: () => app.act(assignAgents(s, me, spyForm.target, agentsOn(me, spyForm.target) + 1), 'Agent assigned.') }, '+ agent'),
+        h('button', { class: 'btn small', disabled: !agentsOn(me, spyForm.target), onclick: () => app.act(assignAgents(s, me, spyForm.target, agentsOn(me, spyForm.target) - 1), 'Agent recalled.') }, '- agent')) : null,
+      h('div', { class: 'field' }, h('label', null, 'Mission'), h('select', { onchange: (e) => { spyForm.type = e.target.value; app.renderScreen(); } }, Object.entries(MISSIONS).map(([id, x]) => h('option', { value: id, selected: id === spyForm.type }, `${x.name} (min ${x.spies} spies, ${Array.isArray(x.days) ? x.days.join('-') : x.days} days${x.net ? `, network ${x.net}` : ''})`))), h('div', { class: 'small muted' }, m.desc)),
       h('div', { class: 'field' }, h('label', null, 'Spies to send'), h('input', { type: 'number', value: spies, min: m.spies, max: Math.max(m.spies, me.spies), onchange: (e) => { spyForm.spies = +e.target.value | 0; app.renderScreen(); } })),
       h('div', { class: 'row' }, h('span', { class: 'grow' }, 'Estimated success: ', h('b', { class: chance > 0.6 ? 'good' : chance < 0.35 ? 'bad' : 'warn' }, Math.round(chance * 100) + '%')),
-        h('button', { class: 'btn primary', disabled: spyForm.target == null || me.spies < spies, onclick: () => app.act(sendMission(s, me, spyForm.target, spyForm.type, spies), 'Spies dispatched.') }, 'Dispatch'))));
+        (() => { const nc = spyForm.target != null && isNetMission(spyForm.type) ? canNetMission(s, me, spyForm.target, spyForm.type) : { ok: true }; return nc.ok ? null : h('span', { class: 'small bad' }, nc.reason + ' '); })(),
+        h('button', { class: 'btn primary', disabled: spyForm.target == null || me.spies < spies || (isNetMission(spyForm.type) && !canNetMission(s, me, spyForm.target, spyForm.type).ok), onclick: () => app.act(sendMission(s, me, spyForm.target, spyForm.type, spies), 'Spies dispatched.') }, 'Dispatch'))));
     left.append(section('Missions under way', me.spyMissions.length ? me.spyMissions.map((x) => h('div', { class: 'row small card tight' }, h('span', { class: 'grow' }, `${MISSIONS[x.type].name} → ${s.kingdoms[x.target].name}`), `${x.spies} spies · ${Math.max(0, x.done - s.day)}d · ${Math.round(x.chance * 100)}%`)) : h('div', { class: 'muted small' }, 'None.')));
     root.append(left);
     const right = h('div');
-    const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Realm', 'Armies', 'Economy', 'Tech', 'Court'].map((t) => h('th', null, t))));
+    const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Realm', 'Network', 'Armies', 'Economy', 'Tech', 'Court'].map((t) => h('th', null, t))));
     const cls = { confirmed: 'good', estimated: 'warn', outdated: 'muted', incomplete: 'bad', unknown: 'muted' };
     for (const t of targets) {
       const cells = ['scout_military', 'scout_economy', 'scout_tech', 'scout_court'].map((kind) => { const c = classifyIntel(s, me.id, t.id, kind); return h('td', { class: 'small ' + cls[c.status] }, c.status === 'unknown' ? '—' : c.status); });
-      tbl.append(h('tr', { class: 'click', onclick: () => app.openScreen('kingdom', t.id) }, h('td', null, kchip(app, t.id, { short: true })), cells));
+      tbl.append(h('tr', { class: 'click', onclick: () => app.openScreen('kingdom', t.id) }, h('td', null, kchip(app, t.id, { short: true })), h('td', { class: 'small' }, netOf(me, t.id) ? `${Math.floor(netOf(me, t.id))}${agentsOn(me, t.id) ? ` (${agentsOn(me, t.id)})` : ''}` : '—'), cells));
     }
     right.append(section('Intelligence files', tbl, h('div', { class: 'small muted' }, 'Confirmed: accurate and recent. Estimated: approximate. Outdated: older than about six months. Unreliable: poor-quality report.')));
     root.append(right);

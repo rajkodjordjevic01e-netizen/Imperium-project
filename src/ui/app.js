@@ -149,6 +149,7 @@ export class App {
     if (!this.state || e.target.matches('input, textarea, select')) return;
     if (e.ctrlKey && e.shiftKey && e.code === 'KeyD') { e.preventDefault(); openDevPanel(this); return; } // developer mode (1.2)
     if (e.code === 'Space') { e.preventDefault(); this.togglePause(); }
+    else if (e.shiftKey && /^Digit[0-9]$/.test(e.code)) { const ids = Object.keys(MAP_MODES); const i = (+e.code.slice(5) + 9) % 10; if (ids[i]) this.setMapMode(ids[i]); } // map modes Shift+1-0 (Diplomacy Shift+5)
     else if (/^Digit[1-4]$/.test(e.code)) this.setSpeed(+e.code.slice(5));
     else if (e.key === 'Escape') { if (this.moveMode) { this.moveMode = false; this.refreshSide(); } else this.closeScreen(); }
     else { const map = { k: 'realm', e: 'economy', b: 'build', r: 'research', m: 'military', d: 'diplomacy', t: 'market', y: 'dynasty', l: 'log', h: 'help' }; const sc = map[e.key.toLowerCase()]; if (sc && (this.me || ['log', 'help'].includes(sc))) this.toggleScreen(sc); }

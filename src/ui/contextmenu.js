@@ -10,6 +10,7 @@ import { h, hideTip } from './dom.js';
 import { fogged, knowsKingdom } from '../intel/fog.js';
 import { canColonize, colonize } from '../territory/expansion.js';
 import { landArmiesOf } from './ctxhelpers.js';
+import { ctx14 } from './ctx14.js';
 
 let open = null;
 export function closeContextMenu() { if (open) { open.remove(); open = null; } }
@@ -58,6 +59,8 @@ export function mapContextMenu(app, hit, x, y) {
     if (ownerK.religion !== me.religion || (ownerK.excommunicated || 0) > s.day) { sep(); btn(`Declare holy war on ${ownerK.short} (${holyWarCost(s, me)} piety)`, canHolyWar(s, me, ownerK.id), 'No prestige loss; co-religionists and your league may join; +10 morale, +5% attack, half war exhaustion.', () => app.act(declareHolyWar(s, me, ownerK.id), `Holy war proclaimed against ${ownerK.name}.`)); }
     else { sep(); btn(`Excommunicate ${ownerK.short} (${FAITH.cost.excommunicate} piety)`, canExcommunicate(s, me, ownerK.id), 'For five years they count as a foreign faith: -10 stability, open to holy war by co-religionists.', () => app.act(excommunicate(s, me, ownerK.id), `${ownerK.name} has been excommunicated.`)); }
   }
+  // 1.4 diplomacy & intrigue: Great Power actions, prestige, vassals, federation, tribes, private wars, spy networks
+  if (me) ctx14(app, p, ownerK, hidden, { btn, sep, note: (t) => items.push(h('div', { class: 'ctx-sub small muted' }, t)) });
   if (me && !hidden && p.owner == null && p.type === 'wild') {
     const c = canColonize(s, me, p);
     if (c.ok) { sep(); add(`Found a colony (${c.days} days)`, () => app.act(colonize(s, me, p), `Colonists set out for ${p.name}.`)); }

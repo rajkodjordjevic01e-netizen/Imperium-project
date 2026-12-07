@@ -246,6 +246,8 @@ table.tbl tr.me td { background: #d4a94a18; }
 .ctxmenu button { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--parch); padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; }
 .ctxmenu button:hover { background: #d4a94a2a; }
 .ctxmenu button.danger { color: #ff9a80; }
+.ctxmenu button:disabled { color: #8d816c; cursor: default; }
+.ctxmenu button:disabled:hover { background: none; }
 .ctxmenu .ctx-sep { border-top: 1px solid var(--edge); margin: 3px 0; }
 
 /* developer mode (1.2) */

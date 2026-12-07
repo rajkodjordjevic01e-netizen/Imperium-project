@@ -92,6 +92,25 @@ await step('ui context menu', async () => {
   await page.click('.ctxmenu button:has-text("Build here")'); await page.waitForTimeout(200);
   if (await page.locator('.ctxmenu').count()) throw new Error('context menu did not close');
 });
+await step('1.4 diplomatic map mode and right-click actions', async () => {
+  await page.keyboard.press('Shift+Digit5'); await page.waitForTimeout(300);
+  const mode = await page.evaluate(() => window.imperium.map.mode); if (mode !== 'diplomatic') throw new Error('Shift+5 gave map mode ' + mode);
+  await shot('39e-diplomatic-map');
+  const box = await page.locator('.mapwrap canvas').first().boundingBox();
+  const rclick = async (pid, name) => {
+    await page.evaluate((id) => { const a = window.imperium; a.selectedArmy = null; a.selectedFleet = null; a.focusProvince(id); a.selectedProvince = null; a.refreshSide(); }, pid);
+    await page.waitForTimeout(300); await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' });
+    await page.waitForSelector('.ctxmenu', { timeout: 2000 }); await shot(name); await page.keyboard.press('Escape');
+  };
+  await page.evaluate(() => { const s = window.imperium.state; s.settings.fog = false; s.greatPowers = [window.imperium.me.id]; window.imperium.me.prestige = 40; });
+  await rclick(await page.evaluate(() => window.imperium.me.capital), '39f-ctx-capital-crown');
+  const foreign = await page.evaluate(() => { const s = window.imperium.state, me = window.imperium.me; for (const pid of me.provinces) for (const n of s.provinces[pid].neighbors) { const q = s.provinces[n.id]; if (q.owner != null && q.owner !== me.id) return q.id; } return s.kingdoms.find((k) => k.alive && k.id !== me.id).capital; });
+  await rclick(foreign, '39g-ctx-foreign-realm');
+  const camp = await page.evaluate(() => window.imperium.state.tribes.find((t) => t.camp != null)?.camp ?? null);
+  if (camp != null) await rclick(camp, '39h-ctx-tribe');
+  await page.evaluate(() => { const s = window.imperium.state; s.settings.fog = true; s.greatPowers = []; });
+  await page.keyboard.press('Shift+Digit1');
+});
 await step('developer mode panel', async () => {
   await page.evaluate(() => document.querySelectorAll('.modal-back').forEach((x) => x.remove()));
   await page.keyboard.press('Control+Shift+KeyD'); await page.waitForSelector('.devpre', { timeout: 2000 });

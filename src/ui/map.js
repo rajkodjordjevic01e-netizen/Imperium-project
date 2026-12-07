@@ -12,6 +12,9 @@ import { unitCount } from '../military/combat.js';
 import { isAtWar } from '../diplomacy/wars.js';
 import { alliesOf, hasTreaty, overlordOf } from '../diplomacy/treaties.js';
 import { opinion } from '../diplomacy/relations.js';
+import { sphereHolder } from '../diplomacy/greatpowers.js';
+import { isGreatPower } from '../diplomacy/standing.js';
+import { federationOf, coalitionAgainst } from '../diplomacy/treaties.js';
 import { BARBARIAN } from '../military/armies.js';
 import { drawFlag } from '../data/flags.js';
 import { shipCount } from '../naval/fleets.js';
@@ -19,8 +22,8 @@ import { fogOn, fogged, seenOwner, visionSig, isVisible, knowsKingdom } from '..
 
 const CS = 6; // base terrain pixels per cell
 export const MAP_MODES = {
-  political: 'Political', terrain: 'Terrain', economic: 'Economy', resource: 'Resources', military: 'Military',
-  diplomatic: 'Diplomacy', religion: 'Religion', culture: 'Culture', population: 'Population', unrest: 'Unrest',
+  political: 'Political', terrain: 'Terrain', economic: 'Economy', resource: 'Resources', diplomatic: 'Diplomacy',
+  military: 'Military', religion: 'Religion', culture: 'Culture', population: 'Population', unrest: 'Unrest',
 };
 export const TCOL = { ocean: [44, 82, 108], lake: [62, 112, 140], plains: [176, 170, 104], fertile: [134, 168, 86], forest: [72, 112, 58], hills: [158, 136, 92], mountains: [132, 124, 114], steppe: [196, 178, 120], tundra: [184, 188, 172], taiga: [66, 98, 80], desert: [222, 196, 138] };
 /** Smooth river polylines (generated in world/generator.js) drawn as tapered curves. scale = pixels per map cell. */
@@ -151,7 +154,7 @@ export class MapView {
     let acc = 0; for (const p of s.provinces) acc = (acc * 31 + (p.owner ?? 99) * 7 + (p.controller ?? 99) + (p.type.length)) % 1e9;
     sig += acc;
     if (['economic', 'population', 'unrest', 'military', 'resource', 'religion', 'culture'].includes(this.mode)) sig += ':' + Math.floor(s.day / 15);
-    if (this.mode === 'diplomatic') sig += ':' + s.treaties.length + ':' + s.wars.filter((w) => w.active).length + ':' + Math.floor(s.day / 30);
+    if (this.mode === 'diplomatic') sig += ':' + (s.greatPowers || []).join(',') + ':' + s.coalitions.length + ':' + s.treaties.length + ':' + s.wars.filter((w) => w.active).length + ':' + Math.floor(s.day / 30);
     sig += ':f' + visionSig(s) + ':' + seasonOf(s.day);
     return sig;
   }
@@ -184,11 +187,22 @@ export class MapView {
     if (m === 'diplomatic') {
       const me = this.app.selectedKingdom ?? s.playerId ?? 0; const K = s.kingdoms[me]; if (!K) return null;
       if (p.owner === me) return { c: [230, 190, 70], a: 0.7 };
-      const o = p.owner;
+      const o = p.owner; if (o == null) return null;
+      // 1.4: federation partners carry a green stripe, coalition members against you a red one
+      const fed = federationOf(s, me), co = coalitionAgainst(s, me);
+      const stripe = co && co.members.includes(o) ? [200, 40, 30] : fed && fed.members.includes(o) ? [70, 170, 70] : null;
+      const col = this.diploColor(s, me, o); return col ? { ...col, stripe } : null;
+    }
+    return null;
+  }
+  diploColor(s, me, o) {
+    {
       if (isAtWar(s, me, o)) return { c: [200, 40, 30], a: 0.7 };
       if (overlordOf(s, o) === me) return { c: [80, 140, 210], a: 0.65 };
       if (overlordOf(s, me) === o) return { c: [120, 80, 180], a: 0.65 };
       if (alliesOf(s, me).includes(o)) return { c: [70, 170, 70], a: 0.65 };
+      if (sphereHolder(s, o) === me) return { c: [60, 170, 170], a: 0.65 }; // 1.4 your sphere of influence
+      if (sphereHolder(s, o) != null) return { c: [150, 150, 175], a: 0.55 }; // another Great Power's sphere
       if (hasTreaty(s, 'truce', me, o) || hasTreaty(s, 'nap', me, o)) return { c: [200, 150, 90], a: 0.55 };
       const op = opinion(s, o, me); return { c: op >= 0 ? lerpC([200, 200, 190], [120, 190, 110], op / 100) : lerpC([200, 200, 190], [190, 90, 70], -op / 100), a: 0.5 };
     }
@@ -383,6 +397,7 @@ export class MapView {
       const isCap = p.owner !== null && s.kingdoms[p.owner].capital === p.id && (!fog || so.owner === p.owner);
       if (isCap) {
         this.crown(g, x, y - 2, 7 * sc, p.owner === s.playerId);
+        if (this.mode === 'diplomatic' && isGreatPower(s, p.owner)) { g.font = `bold ${13 * sc}px serif`; g.fillStyle = '#f3d36b'; g.strokeStyle = '#1a140c'; g.lineWidth = 2.5; g.strokeText('♛', x - 16 * sc, y - 6 * sc); g.fillText('♛', x - 16 * sc, y - 6 * sc); } // 1.4 Great Power
         const k = s.kingdoms[p.owner];
         if (k.flag && v.s >= 2.2) { // flag on a pole beside the capital crown
           const fw = 15 * sc, fh = 10 * sc, px = x + 6 * sc, py = y - 20 * sc;

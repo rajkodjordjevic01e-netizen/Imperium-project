@@ -3,6 +3,10 @@
 import { colorHex } from '../data/flags.js';
 
 const SKIN = '#e0b48c', STEEL = '#b9c0c8', DARK = '#3a3028', WOOD = '#7a5230', LEATHER = '#6e4a2a', IRON = '#5b6168';
+// 1.4.2 polish (approved direction: same geometric style, more deliberate): one outline weight, ground contact shadows,
+// rear ranks hazed toward the sky instead of made see-through, rear lances raised so silhouettes stay inside the frame.
+const LINE = 0.7;
+const shadow = (x, y, rx) => `<ellipse cx="${x}" cy="${y + 0.5}" rx="${rx}" ry="${(rx * 0.2).toFixed(1)}" fill="#1e1a12" opacity=".22"/>`;
 
 // ---- person -----------------------------------------------------------------------------------------------
 function helmet(kind, x, y, c2) {
@@ -25,6 +29,7 @@ function weapon(kind, x, y) { // (x,y) = right hand
     case 'axe': return `<line x1="${x}" y1="${y + 3}" x2="${x + 3}" y2="${y - 22}" stroke="${WOOD}" stroke-width="2.4"/><path d="M${x + 2} ${y - 21} Q${x + 11} ${y - 24} ${x + 10} ${y - 13} L${x + 3} ${y - 15} Z" fill="${STEEL}"/>`;
     case 'club': return `<path d="M${x} ${y + 2} L${x + 6} ${y - 18}" stroke="${WOOD}" stroke-width="3.5" stroke-linecap="round"/>`;
     case 'lance': return `<line x1="${x - 14}" y1="${y + 6}" x2="${x + 40}" y2="${y - 10}" stroke="${WOOD}" stroke-width="2.6"/><path d="M${x + 39} ${y - 12} L${x + 47} ${y - 12.5} L${x + 40} ${y - 7} Z" fill="${STEEL}"/>`;
+    case 'lance_up': return `<line x1="${x - 2}" y1="${y + 10}" x2="${x + 6}" y2="${y - 46}" stroke="${WOOD}" stroke-width="2.2"/><path d="M${x + 4.6} ${y - 45} L${x + 7} ${y - 53} L${x + 8.4} ${y - 44.5} Z" fill="${STEEL}"/>`;
     case 'bow': return `<path d="M${x + 2} ${y - 20} Q${x + 13} ${y} ${x + 2} ${y + 18}" stroke="${WOOD}" stroke-width="2" fill="none"/><line x1="${x + 2}" y1="${y - 20}" x2="${x + 2}" y2="${y + 18}" stroke="#ddd" stroke-width="0.6"/><line x1="${x - 8}" y1="${y}" x2="${x + 9}" y2="${y}" stroke="${DARK}" stroke-width="1"/>`;
     case 'crossbow': return `<rect x="${x - 6}" y="${y - 2}" width="18" height="3" fill="${WOOD}"/><path d="M${x + 10} ${y - 9} Q${x + 14} ${y} ${x + 10} ${y + 9}" stroke="${IRON}" stroke-width="2" fill="none"/>`;
     case 'gun': return `<rect x="${x - 8}" y="${y - 2.5}" width="10" height="4" fill="${WOOD}"/><rect x="${x + 1}" y="${y - 2}" width="18" height="2.6" fill="${IRON}"/><circle cx="${x + 20}" cy="${y - 3}" r="1.5" fill="#f5d27a" opacity=".9"/><path d="M${x + 20} ${y - 1} q7 -4 4 -10 q6 2 6 9 q-2 5 -10 1 Z" fill="#d8d2c4" opacity=".75"/>`;
@@ -48,12 +53,12 @@ function person(x, y, o, c1, c2) {
   let s = '';
   if (o.shield === 'pavise') s += shield('pavise', x - 10, y - 18, c1, c2);
   s += `<rect x="${x - 4}" y="${y - 17}" width="3.4" height="17" fill="${legs}"/><rect x="${x + 0.6}" y="${y - 17}" width="3.4" height="17" fill="${legs}"/>`;
-  s += `<path d="M${x - 6} ${y - 34} L${x + 6} ${y - 34} L${x + 7.5} ${y - 15} L${x - 7.5} ${y - 15} Z" fill="${tunic}" stroke="${DARK}" stroke-width=".6"/>`;
+  s += `<path d="M${x - 6} ${y - 34} L${x + 6} ${y - 34} L${x + 7.5} ${y - 15} L${x - 7.5} ${y - 15} Z" fill="${tunic}" stroke="${DARK}" stroke-width="${LINE}"/>`;
   if (o.armor === 'mail') s += `<path d="M${x - 6} ${y - 34} L${x + 6} ${y - 34} L${x + 6.6} ${y - 24} L${x - 6.6} ${y - 24} Z" fill="${STEEL}" opacity=".85"/>`;
   if (o.armor === 'plate') s += `<path d="M${x - 5} ${y - 32} L${x + 5} ${y - 32} L${x + 6.5} ${y - 22} L${x - 6.5} ${y - 22} Z" fill="${c1}" opacity=".9"/>`; // surcoat
   if (o.armor === 'gambeson') s += `<path d="M${x - 6} ${y - 30} H${x + 6} M${x - 6.5} ${y - 25} H${x + 6.5} M${x - 7} ${y - 20} H${x + 7}" stroke="${DARK}" stroke-width=".5" opacity=".6"/>`;
   s += `<rect x="${x - 6}" y="${y - 17}" width="12" height="2" fill="${LEATHER}"/>`; // belt
-  s += `<circle cx="${x}" cy="${y - 39}" r="5" fill="${SKIN}"/>`;
+  s += `<circle cx="${x}" cy="${y - 39}" r="5" fill="${SKIN}" stroke="${DARK}" stroke-width="${LINE}"/>`;
   s += helmet(o.helmet, x, y - 41, c2);
   const hx = x + 9, hy = y - 26; // right hand
   s += `<path d="M${x + 5} ${y - 32} L${hx} ${hy}" stroke="${tunic}" stroke-width="3.4" stroke-linecap="round"/>`;
@@ -73,7 +78,7 @@ function horse(x, y, o, c1, c2) { // hooves at y, centre x
   s += `<path d="M${x + 19} ${y - 39} L${x + 31} ${y - 33} L${x + 29} ${y - 30} L${x + 20} ${y - 32} Z" fill="${coat}"/>`; // head
   s += `<path d="M${x + 18} ${y - 38} L${x + 14} ${y - 26}" stroke="${DARK}" stroke-width="2.4"/>`; // mane
   s += `<path d="M${x - 17} ${y - 23} q-8 4 -6 14" stroke="${DARK}" stroke-width="2.6" fill="none"/>`; // tail
-  if (o.barding) s += `<path d="M${x - 18} ${y - 22} Q${x} ${y - 30} ${x + 18} ${y - 22} L${x + 16} ${y - 10} L${x - 16} ${y - 10} Z" fill="${o.caparison || c1}" stroke="${DARK}" stroke-width=".6"/><path d="M${x - 16} ${y - 12} H${x + 16}" stroke="${o.caparison ? '#c9a54a' : c2}" stroke-width="2.2"/>`; // 1.2: Holy Order wear white
+  if (o.barding) s += `<path d="M${x - 18} ${y - 22} Q${x} ${y - 30} ${x + 18} ${y - 22} L${x + 16} ${y - 10} L${x - 16} ${y - 10} Z" fill="${o.caparison || c1}" stroke="${DARK}" stroke-width="${LINE}"/><path d="M${x - 16} ${y - 12} H${x + 16}" stroke="${o.caparison ? '#c9a54a' : c2}" stroke-width="2.2"/>`; // 1.2: Holy Order wear white
   else s += `<path d="M${x - 7} ${y - 27} h12 l-1 8 h-10 Z" fill="${c1}"/>`; // saddle cloth
   return s;
 }
@@ -81,10 +86,10 @@ function rider(x, y, o, c1, c2) { // seated on horse whose hooves are at y
   const sy = y - 26;
   const tunic = o.armor === 'plate' ? STEEL : c1;
   let s = `<path d="M${x - 2} ${sy} L${x + 2} ${sy + 10}" stroke="${o.armor === 'plate' ? STEEL : DARK}" stroke-width="3.4"/>`;
-  s += `<path d="M${x - 5.5} ${sy - 17} L${x + 5.5} ${sy - 17} L${x + 6.5} ${sy} L${x - 6.5} ${sy} Z" fill="${tunic}" stroke="${DARK}" stroke-width=".6"/>`;
+  s += `<path d="M${x - 5.5} ${sy - 17} L${x + 5.5} ${sy - 17} L${x + 6.5} ${sy} L${x - 6.5} ${sy} Z" fill="${tunic}" stroke="${DARK}" stroke-width="${LINE}"/>`;
   if (o.armor === 'plate') s += `<path d="M${x - 5} ${sy - 15} H${x + 5} L${x + 6} ${sy - 6} H${x - 6} Z" fill="${c1}"/>`;
   if (o.armor === 'mail') s += `<path d="M${x - 5.5} ${sy - 17} H${x + 5.5} L${x + 6} ${sy - 9} H${x - 6} Z" fill="${STEEL}" opacity=".85"/>`;
-  s += `<circle cx="${x}" cy="${sy - 22}" r="4.6" fill="${SKIN}"/>` + helmet(o.helmet, x, sy - 24, c2);
+  s += `<circle cx="${x}" cy="${sy - 22}" r="4.6" fill="${SKIN}" stroke="${DARK}" stroke-width="${LINE}"/>` + helmet(o.helmet, x, sy - 24, c2);
   s += `<path d="M${x + 4} ${sy - 15} L${x + 10} ${sy - 9}" stroke="${tunic}" stroke-width="3.2" stroke-linecap="round"/>`;
   s += weapon(o.weapon, x + 10, sy - 9);
   if (o.shield) s += shield(o.shield, x - 7, sy - 8, c1, c2);
@@ -136,17 +141,23 @@ export function unitArt(id, flag, w = 160, h = 110) {
   const a = ART[id]; if (!a) return '';
   const c1 = flag ? colorHex(flag.colors[0]) : '#8a3a2a', c2 = flag ? colorHex(flag.colors[1]) : '#e2c56a';
   const W = 160, H = 110, gy = H * 0.9;
-  let fig = '';
+  let fig = '', defs = '';
+  const sky = a.bg === 'smoke' ? '#b9b4a8' : '#a9c4d6';
+  // haze tints only the rear figures' own pixels (flood composited atop the figure), never the backdrop
+  const fid = a.bg === 'smoke' ? 'uhz-s' : 'uhz-a';
+  const hz = (o, inner) => `<g filter="url(#${fid}${Math.round(o * 100)})">${inner}</g>`;
+  defs += [0.15, 0.28, 0.3].map((o) => `<filter id="${fid}${Math.round(o * 100)}"><feFlood flood-color="${sky}" flood-opacity="${o}"/><feComposite in2="SourceGraphic" operator="in"/><feComposite in2="SourceGraphic" operator="over"/></filter>`).join('');
   if (a.kind === 'foot') {
-    // three ranks for depth: back figures smaller and hazier
-    fig += `<g opacity=".55" transform="translate(28 -6) scale(.8)">${person(110, gy + 18, a.p, c1, c2)}</g>`;
-    fig += `<g opacity=".75" transform="translate(10 -3) scale(.9)">${person(40, gy + 8, a.p, c1, c2)}</g>`;
-    fig += person(70, gy, a.p, c1, c2);
+    // three ranks for depth: rear figures smaller and hazed toward the sky (solid, not see-through)
+    fig += `<g transform="translate(28 -6) scale(.8)">${shadow(110, gy + 18, 9)}${hz(0.3, person(110, gy + 18, a.p, c1, c2))}</g>`;
+    fig += `<g transform="translate(10 -3) scale(.9)">${shadow(40, gy + 8, 9)}${hz(0.15, person(40, gy + 8, a.p, c1, c2))}</g>`;
+    fig += shadow(70, gy, 10) + person(70, gy, a.p, c1, c2);
   } else if (a.kind === 'horse') {
-    fig += `<g opacity=".55" transform="translate(38 -10) scale(.75)">${horse(120, gy + 20, a.h, c1, c2)}${rider(116, gy + 20, a.p, c1, c2)}</g>`;
-    fig += horse(66, gy, a.h, c1, c2) + rider(62, gy, a.p, c1, c2);
-    if (a.banner) fig += `<line x1="40" y1="${gy - 20}" x2="40" y2="${gy - 78}" stroke="${WOOD}" stroke-width="2"/><path d="M40 ${gy - 78} h22 l-6 7 l6 7 h-22 Z" fill="${c1}" stroke="${DARK}" stroke-width=".6"/><path d="M40 ${gy - 71} h17" stroke="${c2}" stroke-width="3"/>`;
-  } else fig += engine(a.e, 62, gy, c1, c2) + person(122, gy, { helmet: 'cap', armor: 'gambeson', weapon: 'none' }, c1, c2);
+    const rear = a.p.weapon === 'lance' ? { ...a.p, weapon: 'lance_up' } : a.p;
+    fig += `<g transform="translate(38 -10) scale(.75)">${shadow(120, gy + 20, 22)}${hz(0.28, horse(120, gy + 20, a.h, c1, c2) + rider(116, gy + 20, rear, c1, c2))}</g>`;
+    fig += shadow(68, gy, 24) + horse(66, gy, a.h, c1, c2) + rider(62, gy, a.p, c1, c2);
+    if (a.banner) fig += `<line x1="40" y1="${gy - 20}" x2="40" y2="${gy - 78}" stroke="${WOOD}" stroke-width="2"/><path d="M40 ${gy - 78} h22 l-6 7 l6 7 h-22 Z" fill="${c1}" stroke="${DARK}" stroke-width="${LINE}"/><path d="M40 ${gy - 71} h17" stroke="${c2}" stroke-width="2"/>`;
+  } else fig += shadow(62, gy, 34) + engine(a.e, 62, gy, c1, c2) + shadow(122, gy, 8) + person(122, gy, { helmet: 'cap', armor: 'gambeson', weapon: 'none' }, c1, c2);
   const k = a.kind === 'engine' ? 1.15 : 1.3; // enlarge figures around the ground line
-  return `<svg class="unit-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${h}">${backdrop(a.bg, W, H)}<g transform="translate(${80 * (1 - k)} ${gy * (1 - k)}) scale(${k})">${fig}</g></svg>`;
+  return `<svg class="unit-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${h}">${defs ? `<defs>${defs}</defs>` : ''}${backdrop(a.bg, W, H)}<g transform="translate(${80 * (1 - k)} ${gy * (1 - k)}) scale(${k})">${fig}</g></svg>`;
 }

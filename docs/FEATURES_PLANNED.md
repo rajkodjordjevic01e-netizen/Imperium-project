@@ -63,6 +63,14 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 | Tribe AI | Tribes stay in the steppe homeland (guaranteed at world generation), fight each other, form and break alliances among themselves and raid each other's camps. They rarely cross into kingdoms; at most occasional border raids when goodwill is low. |
 | Private wars between houses (approved 2026-12-07) | Grudges build from neighbouring baronies, competing for the same office, or a killed or jilted member. Past a threshold two houses raise levies (rebel levy formula at 2.5% of barony population plus a share of the garrisons) and fight; battles devastate their provinces and the winner takes a barony. Crown options: allow (free, land burns), arbitrate (prestige decides, loser resents), forbid (needs legitimacy over 60, else ignored and legitimacy lost), back a side (winner loyal, loser feuds). A "King's Peace" law bans private wars at a house-loyalty cost and cannot be enforced by a weak crown. Marriages end feuds, spies can stir feuds in rival realms, and an over-strong house becomes a usurper risk. |
 
+## Approved 2026-12-07, version TBD (likely 1.4.2; paused, not built)
+
+| Feature | Spec |
+|---|---|
+| Localization: English and Serbian | All UI text moves to language files. Languages: English, Serbian Cyrillic, Serbian Latin; a quick switch button in Options. Serbian must be a faithful, hand-checked translation with proper medieval terms (кнез, жупа, властела, војвода, ...), never literal machine output. Serbian Latin is transliterated automatically from the Cyrillic. Generated world names (people, places) are not translated. |
+| Culture expansion | Every culture gets an original invented name; the real inspiration is only the hidden flavour of its name pools (people, dynasties, provinces, cities) and ruler titles, never shown in game. Renames (old saves migrate): Aldmeric -> Aurelian (Roman, Imperator); Velikan -> Vasilean (Byzantine, Basileus); Cairnish -> Eadmark (Anglo-Saxon, Cyning); Gorvan -> Dunvaric (Gaelic, Rí); Tidewater -> Serenese (Venetian, Doge); Skerrish stays (Norse sea-raiders, Jarl); Corsani stays (Iberian, Comte); Nordmarker -> Hrodmark (Old Norse, Konung); Taigan -> Kalevan (Finnic, Kuningas); Solari -> Zahiri (Arabic, Emir -> Sultan); Qaradi -> Farsani (Persian, Shah). Steppe tribes: Tarkhai (Turkic/Mongol, Khan). |
+| Sixth culture group: Drevan (Slavic) | Cultures: Rasan (Serbian flavour; Župan -> Knez -> Car), Volodan (Rus'; Knyaz -> Tsar), Lechan (Polish/Czech; Kníže -> Král). Placed on forested river plains and hills between the Imperial heartland and the north. Bonus: +10% wood, +10% light cavalry and spearmen attack, +25% recovery from devastation, +1 house loyalty (zadruga). Malus: −10% tax, +10% noble grudge growth. |
+
 ## 1.5 Warfare
 
 | Feature | Short spec |

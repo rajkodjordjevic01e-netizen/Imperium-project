@@ -296,7 +296,7 @@ The gunpowder leader is at 78% at year 50. The approved target is no one at Gunp
 3. Coalition formula (item 3).
 4. AI overhaul: staged plans, weights, neglected mechanics, the player-realm hooks fix (items 2, 8, 15).
 5. Unit card information and descriptions (items 5, 10), with screenshots.
-6. Translation (English, Serbian Cyrillic, Serbian Latin) and cultures (renames and Drevan).
+6. Translation (English, Serbian Cyrillic, Serbian Latin) and cultures (renames and Drevan), plus the Cultures tab and mixed per-province culture shares with extremely slow assimilation (0.25% a year, 0.5% within the same group).
 7. JSDoc types on touched files, ARCHITECTURE.md, docs clean-up (items 9, 19).
 8. One 50-year run, report, then ship the imperium-1.4.2 zip and stop.
 

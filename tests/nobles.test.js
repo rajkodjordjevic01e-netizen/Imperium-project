@@ -166,3 +166,16 @@ test('a few years run cleanly with nobles active', () => {
   const s = smallGame({ seed: 'nobles-run' }); runDays(s, 360 * 3);
   for (const k of s.kingdoms.filter((x) => x.alive)) { assert.ok(k.legitimacy >= 0 && k.legitimacy <= 100); for (const hh of housesOf(s, k)) assert.ok(hh.loyalty >= 0 && hh.loyalty <= 100); }
 });
+
+test('a realm deep in debt lets its costliest building decay instead of piling up maintenance debt', async () => {
+  const { economyTick, recomputeKingdom: rk } = await import('../src/economy/economy.js');
+  const { isMonthStart } = await import('../src/core/util.js');
+  const { Rng } = await import('../src/core/rng.js');
+  const s = smallGame(); const k = player(s); const rng = new Rng(9);
+  k.res.gold = -100000; k.debtDays = 999;
+  const total = () => k.provinces.reduce((a, pid) => a + Object.values(s.provinces[pid].buildings).reduce((x, y) => x + y, 0), 0);
+  const before = total();
+  while (!isMonthStart(s.day + 1)) s.day++;
+  rk(s, k); economyTick(s, k, rng); s.day++; rk(s, k); economyTick(s, k, rng);
+  assert.equal(total(), before - 1);
+});

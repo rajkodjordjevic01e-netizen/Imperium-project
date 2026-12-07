@@ -9,6 +9,7 @@ import { foodSeason } from '../world/seasons.js';
 import { fleetUpkeepDaily } from '../naval/fleets.js';
 import { TERRAIN, RIVER_MODS, COAST_MODS } from '../data/terrain.js';
 import { BUILDINGS, levelScale } from '../data/buildings.js';
+import { chronicle } from '../events/history.js';
 import { UNITS } from '../data/units.js';
 import { TAX_LEVELS, GOVERNMENTS } from '../data/politics.js';
 import { paidGarrison } from '../military/freegarrison.js';
@@ -164,13 +165,22 @@ export function economyTick(state, k, rng) {
   for (const r of ['wood', 'stone', 'iron']) k.res[r] = Math.min(cap, k.res[r] + s.prod[r]);
   // 1.1 (approved): income arrives daily, but every expense except food is charged once a month.
   k.res.gold += s.prod.gold;
-  k.upkeepDue = (k.upkeepDue || 0) + s.armyUpkeep.gold + s.maintenance;
+  k.upkeepDue = (k.upkeepDue || 0) + s.armyUpkeep.gold + s.maintenance; k.maintDue = (k.maintDue || 0) + s.maintenance;
   k.ironDue = (k.ironDue || 0) + s.armyUpkeep.iron;
   // Corruption: a treasury above 12 months of income loses 1% of the excess each month (charged with upkeep).
   const softCap = Math.max(ECON.treasuryMin, s.prod.gold * DAYS_PER_YEAR);
   s.treasuryCap = softCap;
   s.treasuryLoss = k.res.gold > softCap ? (k.res.gold - softCap) * ECON.corruption / 30 : 0; // daily equivalent, for display and AI
   if (isMonthStart(state.day)) {
+    // 1.3 fix (50-year run: a ruined realm sank to -22M gold): a realm in debt cannot pay its builders. Maintenance goes
+    // unpaid and the costliest building falls one level instead, so debt only grows from troops (who then desert).
+    if (k.res.gold < 0 && (k.debtDays || 0) > SHORTAGE.debtGraceDays) {
+      k.upkeepDue = Math.max(0, k.upkeepDue - (k.maintDue || 0));
+      let worst = null, wv = 0;
+      for (const pid of k.provinces) { const p = state.provinces[pid]; for (const b in p.buildings) { const L = p.buildings[b], d = BUILDINGS[b]; if (!L || !d?.cost.gold) continue; const v = d.cost.gold * Math.pow(d.growth, L - 1); if (v > wv) { wv = v; worst = [p, b]; } } }
+      if (worst) { worst[0].buildings[worst[1]]--; k.modsDirty = true; chronicle(state, 'economy', `Unpaid builders let the ${BUILDINGS[worst[1]].name} of ${worst[0].name} fall into disrepair.`, [k.id], 1); }
+    }
+    k.maintDue = 0;
     k.res.gold -= k.upkeepDue + (k.res.gold > softCap ? (k.res.gold - softCap) * ECON.corruption : 0);
     k.lastUpkeepPaid = Math.round(k.upkeepDue); k.upkeepDue = 0;
     // iron for repairs and shot; any shortfall is bought by the smiths at 1.5x the market price

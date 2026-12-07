@@ -35,6 +35,13 @@ Rajko split the scope on 2026-12-06: 1.1 is frozen, and the following systems ar
 4. **Noble houses:** 4-8 per kingdom owning noble shares; heads are court characters with power, attitude and goals; demands, refused levies, conspiracies that take nobles and provinces; council of 3-8 seats by Palace level; titles, marriages, imprison, exile. AI uses the same rules.
 5. **Active legitimacy:** monthly +0.1 per Palace level, +0.3 per loyal house, +0.2 faith above 80%, +0.2 ruler 40+ with adult heir; -0.4 per disloyal house, -0.3 no heir, -0.2 regency. One-off: war win +5, holy war +10, piety coronation +10 (once per 10 years), defeat or capital lost -5 to -15, treaty break -2 to -8, excommunication -10. Effects: 80+ gives +2 stability, +5% tax, houses demand less; 30-49 gives -2 stability and doubled conspiracies; below 30 spawns pretenders and civil war backed by disloyal houses or foreigners.
 6. **Pirate Haven** (Rajko, 2026-12-06): small chance at world generation that a pirate republic spawns on one small island, at most one per game. One unique ship type, the **Pirate Ship**: attack 45 / hull 280, faster than any regular ship, carries 250 pirate raiders, sails coasts and open sea, may enter river mouths but never sails upriver; x1.5 against Light ships and harbors; boards beaten ships to capture them; +20% when outnumbering the enemy; flees below 40% morale. The pirate fleet grows only from loot and captured ships and shrinks when raids fail (no free spawning). Raids harbors and attacks small fleets. Diplomacy: any kingdom (player or AI) can pay or negotiate for the pirates to leave it alone and/or to attack another kingdom's fleets and raid its coasts.
+7. **Barons rule the provinces** (approved 2026-12-07, part of noble houses).
+   - The capital is ruled directly. Every other province is run by a baron (a house head or vassal of one) using the AI's build and workforce logic, yielding 90% of its resources and tax to the crown.
+   - The ruler sets a focus per province (Economy, Military, Growth, Faith) and the baron follows it.
+   - Direct rule: a province can be taken under direct rule for full yield; it uses 1 administrative capacity and lowers that house's attitude. Palace and Town Hall add direct-rule slots.
+   - Loyalty: loyal barons build well; disloyal ones skim more (up to 25%), refuse levies and can join conspiracies.
+   - The AI plays by the same rules.
+   - Integration notes: (1) workforce sliders only in the capital and direct-rule provinces, barons set the rest from the focus; (2) direct-rule provinces count double in the administrative-capacity unrest calculation; (3) a conquered province goes to a house (which pleases it) or into direct rule, AI likewise; (4) nobles in a baron's province come as house levies, so a disloyal house means fewer noble troops; (5) capital-only buildings unchanged; (6) the settlement scene shows the baron's banner; (7) 1.2 sims check that baron yield stays within about 10% of player-optimal.
 
 After 1.2 is built: 10 simulations of 50 years, a findings report, and a separate `imperium-1.2.zip`.
 
@@ -107,6 +114,11 @@ Also needs: a ship card, auto-resolve values, AI build rules (only rich kingdoms
    - AI picks tiers by personality (militarists heavy, merchants cheap). Tiers stack with veterancy.
    - Visuals: card art variant per tier (I leather and plain spears; II mail and painted shield; III plate, crested helm, banner); battle-block figures get a brighter metal tint, Tier III blocks carry a standard; per-tier armour/helmet meshes in 1.4.
    - Open point for build time: there is no Smithy building yet. Either add one (fits iron economy) or map the requirement to Barracks/Arsenal levels; decide when 1.3 starts.
+10. **Building identity reworks** (approved 2026-12-07; Embassy excluded while diplomacy is on hold).
+   - Guildhall: a specialised guild per province (e.g. Smiths, Masons, Weavers), each a stronger boost to one resource instead of a flat +4% to all.
+   - Warehouse: also reduces food spoilage and raid losses, and supplies nearby armies.
+   - Training Grounds: raises the starting veterancy of new recruits (ties into veterancy).
+   - Town Hall: becomes the local counter to unrest and rebellion (ties into 1.2 politics); stops overlapping with the Palace on administration.
 
 After 1.3 is built: 10 simulations of 50 years, a findings report, and a separate `imperium-1.3.zip`.
 

@@ -81,6 +81,22 @@ Also needs: a ship card, auto-resolve values, AI build rules (only rich kingdoms
 - Permanent markers: Federation Vault chest on the host capital (glows by vault level, "looted" mark after a sack); trade roads drawn capital to capital, thicker with more trade, dashed when war closes them, red where raided; holy sites as faith symbols in the holder's faith colour (1.2); Pirate Haven skull flag once not fogged (1.2); castle wall icon sized by Fortress level; capital crown and small baron banners on other provinces (1.2).
 - Dynamic effects: plague tint spreading between provinces with a quarantine hatch; crossed swords on active battles, smoke over besieged provinces, scorched tint on raided land for a few months; seasonal snow (exists) and spring mud on roads; small fires on provinces near rebellion; diplomatic map mode with federations as shared borders, coalitions as a red outline around the target, vassals striped in the overlord's colour.
 - Rules: everything respects fog of war; layers toggle in a map-layer menu; icons and tints only, nothing heavier than smoke.
+
+**Espionage depth** (approved 2026-12-07, 1.3). Today: Spy Guild in the capital (+4 spies, +1 counter-espionage per level), spies reveal fog, 8 one-shot missions.
+- Spy networks per target kingdom (0-100), built over months; missions need network strength; getting caught damages the network.
+- A named spymaster court character whose skill and traits affect success; can be bribed or turned.
+- New missions: fabricate a claim (casus belli), bribe a baron or noble house (1.2), steal from a Federation Vault, poison water to start a plague (high risk, huge honour loss if exposed), sabotage trade roads, expose a fabricated claim, plant false intel so the AI misjudges your army.
+- Counter-espionage: caught spies executed, turned into double agents, or traded; an exposed mission gives the victim a free Retribution casus belli.
+- Map: your networks show as an eye icon, discovered enemy networks in red; fog rules apply.
+- AI: schemers use it heavily, honourable rulers only scout.
+
+## Standing UX rule (approved 2026-12-07, all future versions)
+
+The map's right-click context menu is the main way to act.
+- Actions depend on what is clicked: own province (build/upgrade with top 3 suggestions plus "more", recruit, garrison, baron focus or direct rule, quarantine, settlement); foreign province or kingdom (declare war with available casus belli, propose treaty, gift, spy missions, fabricate claim); own army or fleet (move, attack, siege, embark, merge/split, stance, return to camp); enemy army (attack, intercept, scout); map markers (vault deposit/view, trade road close/protect, holy site holy war).
+- Only actions possible now are shown; unavailable ones are greyed with a short reason ("needs Barracks 3"). Costs show inline; hotkeys next to actions.
+- Shift-right-click queues army orders; Ctrl-click selects several provinces to apply one action to all ("build Farms in all").
+- Every new 1.2 and 1.3 system adds its actions to this menu instead of a new menu.
 3. **Mercenary companies** (detailed design approved 2026-12-06).
    - Companies: 6-10 named companies per world (e.g. "The Grey Lances"), each with a captain with traits, a home region and a fixed troop mix; 1,000-4,000 men in normal 150/80 blocks. Types: infantry, crossbow or handgun, cavalry, and a rare siege company.
    - Hiring: any company whose camp is within reach of your territory. Up-front cost 3 months of pay. Pay 2x normal gold upkeep, monthly. No population and no food (they forage). Outside the army cap, but at most 2 companies plus 1 per 5 Palace levels.

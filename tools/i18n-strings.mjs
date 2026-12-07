@@ -23,6 +23,7 @@ for (const f of files) {
   for (const m of src.matchAll(/`((?:[^`\\]|\\.)*)`/g)) { let i = 0; const tpl = m[1].replace(/\$\{[^}]*\}/g, () => `{${i++}}`); if (!/\{\d\}\s*$/.test(tpl) || /[A-Za-z]{3}/.test(tpl)) add(tpl, f); }
 }
 const list = [...found.keys()].sort();
+if (process.argv.includes("--dump")) { const skip = /cultures\.js|flags\.js|unitart\.js|devpanel\.js/; const by = {}; for (const [s, fs2] of found) { const f = [...fs2].find((x) => !skip.test(x)); if (f && !(s in SR)) (by[f] = by[f] || []).push(s); } fs.writeFileSync(process.argv[process.argv.indexOf("--dump") + 1], JSON.stringify(by, null, 1)); }
 if (process.argv.includes("--by-file")) { const by = {}; for (const [s, fs2] of found) for (const f of fs2) (by[f] = by[f] || []).push(s); for (const f of Object.keys(by).sort()) console.log(f, by[f].filter((s) => !(s in SR)).length); process.exit(0); }
 const missing = list.filter((s) => !(s in SR));
 if (process.argv.includes('--json')) console.log(JSON.stringify(process.argv.includes('--missing') ? missing : list, null, 1));

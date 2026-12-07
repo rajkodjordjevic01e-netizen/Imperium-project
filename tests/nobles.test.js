@@ -14,7 +14,7 @@ import {
 import { provinceEconomy, recomputeKingdom, adminBreakdown, spoilRate, guildOf } from '../src/economy/economy.js';
 import { setShare } from '../src/economy/workforce.js';
 import { cancelBuilding, queueBuilding } from '../src/economy/construction.js';
-import { setInvest } from '../src/territory/autonomy.js';
+import { setInvest, autonomyMonthly } from '../src/territory/autonomy.js';
 import { findHeir } from '../src/dynasty/characters.js';
 import { serialize, deserialize } from '../src/persistence/save.js';
 import { hashString } from '../src/core/rng.js';
@@ -48,7 +48,10 @@ test('1.4.2 autonomy: no direct rule; the player sets policy only, builds only i
   assert.equal(directSlots(s, k), 0);
   k.res.gold = 1e6; k.res.wood = k.res.stone = k.res.iron = 1e5;
   assert.equal(queueBuilding(s, k, p, 'farm').ok, false);
-  assert.equal(setInvest(s, k, p, 'high').ok, true); assert.equal(p.invest, 'high');
+  assert.equal(setInvest(s, k, p, 0.75).ok, true); assert.equal(p.invest, 0.75);
+  // investment is gold only: the fund grows, crown wood/stone/iron are untouched
+  p.stats = { ...(p.stats || {}), prod: { ...(p.stats?.prod || {}), gold: 10 } }; const w0 = k.res.wood, g0 = k.res.gold, f0 = p.purse || 0;
+  autonomyMonthly(s); assert.equal(k.res.wood, w0); assert.ok(k.res.gold < g0); assert.ok((p.purse || 0) + p.queue.reduce((a, q) => a + (q.baron || 0), 0) > f0);
   assert.equal(setFocus(s, k, p, 'growth').ok, true);
   const hh = s.houses[p.baron]; if (hh) { assert.ok(grantProvince(s, k, p, hh.id).ok); assert.equal(p.direct, false); }
 });

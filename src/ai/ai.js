@@ -31,7 +31,7 @@ import { alliesOf, hasTreaty, findTreaty, overlordOf, vassalsOf, coalitionAgains
 import { dims, opinion, rel } from '../diplomacy/relations.js';
 import { activity, notify, chronicle } from '../events/history.js';
 import { availableForPost, isAdult, canHold } from '../dynasty/characters.js';
-import { isAutonomous, investOf, policyNeed } from '../territory/autonomy.js';
+import { isAutonomous } from '../territory/autonomy.js';
 import { canAnnex, annex, canColonize, colonize } from '../territory/expansion.js';
 import { recruitSpy, sendMission, MISSIONS, spyCapacity, SPY_COST } from '../intel/espionage.js';
 import { networksAI, agentsAssigned } from '../intel/networks.js';
@@ -114,20 +114,9 @@ export const modeName = (m) => ({ develop: 'developing its economy', militarize:
 
 // ---------------------------------------------------------------- economic layer
 // 1.1: upkeep is charged monthly, so the working reserve covers what is already due plus next month
-/**
- * 1.4.2 autonomous provinces in the player's realm: each month the managers (barons, crown governors) build by their
- * province's policy with crown money, using the same judgement as AI realms, and appoint their own governors.
- * The player builds only in the capital.
- */
-export function stewardMonthly(state, k, rng) {
-  if (!k.alive || aiControlled(k) || !k.stats) return;
-  const dp = diffParams(state); const ctx = assess(state, k, dp, rng);
-  const only = (p) => isAutonomous(k, p);
-  const builds = Math.min(2 * k.provinces.length, Math.round(1 + Math.floor(Math.max(0, goldSurplus(k)) / 3000)));
-  for (let i = 0; i < builds; i++) {
-    const choice = chooseBuilding(state, k, ctx, dp, rng, only); if (!choice) break;
-    if (!queueBuilding(state, k, state.provinces[choice.pid], choice.b, { steward: true }).ok) break;
-  }
+/** 1.4.2 autonomous provinces in the player's realm: managers appoint their own governors each month. */
+export function stewardMonthly(state, k) {
+  if (!k.alive || aiControlled(k)) return;
   appointManagedGovernors(state, k);
 }
 /** Governors of autonomous provinces: a member of the baron's house if one is free, else a courtier. */
@@ -267,7 +256,7 @@ function marketAI(state, k, ctx, rng) {
   // a war chest of iron for armies
   if (ctx.mode === 'militarize' || ctx.mode === 'war') if (k.res.iron < 300 && k.res.gold > 1500 && room > 300) trade(state, k, 'iron', 300, rng);
 }
-function chooseBuilding(state, k, ctx, dp, rng, only = null) {
+function chooseBuilding(state, k, ctx, dp, rng) {
   const P = W(k); const reserve = goldReserve(k); const rich = goldSurplus(k) > 0;
   const alts = state._dev ? [] : null; // developer mode: scored alternatives
   const fortNeed = ctx.threat > 0.6 || P.defense > 1.4;
@@ -276,8 +265,8 @@ function chooseBuilding(state, k, ctx, dp, rng, only = null) {
   const scarce = (r) => (k.res[r] < 400 ? 1.6 : k.res[r] < 1500 ? 1.2 : 0.9);
   let best = null;
   for (const pid of k.provinces) {
-    const p = state.provinces[pid]; if (p.controller !== k.id || (only && !only(p))) continue;
-    if (p.queue.length >= (isAutonomous(k, p) ? Math.min(investOf(p).queue, rich ? 3 : 2) : rich ? 3 : 2)) continue; // 1.4.2 policy
+    const p = state.provinces[pid]; if (p.controller !== k.id || p.queue.length >= (rich ? 3 : 2)) continue;
+    if (isAutonomous(k, p)) continue; // 1.4.2: only the capital is built by hand; other provinces build from their funds
     const e = p.stats; if (!e) continue;
     const cap = isCapital(state, p);
     const t = TERRAIN[p.terrain];
@@ -321,7 +310,6 @@ function chooseBuilding(state, k, ctx, dp, rng, only = null) {
         case 'embassy': need = 0.6 * P.diplomacy; why = 'Better relations and more envoys.'; break;
         case 'spy_guild': need = 0.4 * P.espionage; why = 'Espionage and counter-espionage.'; break;
       }
-      need *= policyNeed(k, p, b); // 1.4.2: focus and investment policy of autonomous provinces
       if (need <= 0.05) continue;
       const c = canBuild(state, k, p, b); if (!c.ok) continue;
       if ((k.res.gold - (c.cost.gold || 0)) < reserve && need < 2) continue;

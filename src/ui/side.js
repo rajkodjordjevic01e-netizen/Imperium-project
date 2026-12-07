@@ -11,7 +11,7 @@ import { nobles, peasants, recruitPool, isNobleUnit, courtLevels } from '../econ
 import { kchip, costList, bar, tabs, kv, unitsLine, withRng, nice, charLabel } from './common.js';
 import { fmtNum, fmtDate } from '../core/util.js';
 import { houseOf, housesOf, headOf, crownShare, grantProvince, setFocus, levyFactor, houseColor } from '../nobles/houses.js';
-import { isAutonomous, managedReason, INVEST, setInvest } from '../territory/autonomy.js';
+import { isAutonomous, managedReason, setInvest, investOf, investGold, provinceGoldMonth } from '../territory/autonomy.js';
 import { FOCUS } from '../data/nobles.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
 import { UNITS, UNIT_IDS, TRAIN_BUILDING, FORMATIONS, fortressStats } from '../data/units.js';
@@ -109,6 +109,15 @@ function workTab(app, p) {
   el.append(tbl);
   return el;
 }
+/** 1.4.2 investment slider (gold only): share of the province's own gold income the crown pays into its building fund. */
+export function investSlider(app, k, p) {
+  const s = app.state; const lbl = h('span', { class: 'small', style: { minWidth: '150px' } });
+  const show = () => { lbl.textContent = `${Math.round(investOf(p) * 100)}% = ${fmtNum(investGold(p))} gold/month`; };
+  const r = h('input', { type: 'range', min: 0, max: 200, step: 5, value: Math.round(investOf(p) * 100), oninput: () => { setInvest(s, k, p, +r.value / 100); p.investSetByPlayer = true; show(); } });
+  show();
+  return h('div', { class: 'row', tip: `<h4>Investment</h4>Each month the crown pays this share of the province's gold income (${fmtNum(provinceGoldMonth(p))} gold/month) into its building fund. The manager buys materials with it: your wood, stone and iron are never used. Fund now: ${fmtNum(p.purse || 0)} gold.` },
+    h('span', { class: 'small muted' }, 'Investment: '), r, lbl);
+}
 // 1.3 barons / 1.4.2 autonomy: who runs this province and its policy (focus, investment, tax band)
 export function baronCard(app, p) {
   const s = app.state, k = s.kingdoms[p.owner];
@@ -127,7 +136,7 @@ export function baronCard(app, p) {
   }
   if (k === app.me) {
     el.append(h('div', { class: 'row wrap' }, h('span', { class: 'small muted' }, 'Focus: '), Object.entries(FOCUS).map(([f, d]) => h('button', { class: 'btn small' + (p.focus === f ? ' active' : ''), tip: `Builds first: ${d.builds.map((b) => BUILDINGS[b]?.name || b).join(', ')}.`, onclick: () => { setFocus(s, k, p, f); p.focusSetByAi = false; app.refreshSide(); } }, d.name))));
-    el.append(h('div', { class: 'row wrap' }, h('span', { class: 'small muted' }, 'Investment: '), Object.entries(INVEST).map(([v, d]) => h('button', { class: 'btn small' + ((p.invest || 'normal') === v ? ' active' : ''), tip: `${d.desc} Paid from the treasury.`, onclick: () => { setInvest(s, k, p, v); app.refreshSide(); } }, d.name))));
+    el.append(investSlider(app, k, p));
   }
   return el;
 }

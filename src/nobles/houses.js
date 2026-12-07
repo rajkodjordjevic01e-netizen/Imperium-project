@@ -145,24 +145,6 @@ export function levyFactor(state, p) {
   if (!p.baron || p.direct) return 1; const h = houseOf(state, p.baron); if (!h) return 1;
   return isLoyal(h) ? B.levyLoyal : isDisloyal(h) ? B.levyDisloyal : B.levyNeutral;
 }
-/** Monthly: each baron invests his purse (the withheld 10%) in a building that fits the province focus. */
-function baronBuild(state, k, p) {
-  const h = houseOf(state, p.baron); if (!h || p.queue.length >= 2) return;
-  const list = (FOCUS[p.focus] || FOCUS.economy).builds.slice();
-  if (h.specialty === 'mercantile' && !list.includes('market')) list.unshift('market');
-  let best = null;
-  for (const b of list) {
-    const c = canBuild(state, k, p, b);
-    if (!c.ok && !/Not enough resources|debt/.test(c.reason)) continue;
-    let v = 0; for (const r in c.cost) v += (c.cost[r] || 0) * (VALUE[r] || 1);
-    const score = (p.buildings[b] || 0) + list.indexOf(b) * 0.5;
-    if (!best || score < best.score) best = { b, c, v, score };
-  }
-  if (!best || (p.purse || 0) < best.v) return;
-  p.purse -= best.v;
-  p.queue.push({ b: best.b, level: best.c.level, days: best.c.days, left: best.c.days, cost: {}, baron: best.v });
-}
-
 // ---------------------------------------------------------------- council, gifts, titles, marriages, prison, exile
 export const councilSeats = (state, k) => clamp(Math.floor(COUNCIL.base + (state.provinces[k.capital]?.buildings.palace || 0) * COUNCIL.perPalace), COUNCIL.base, COUNCIL.max);
 export function setSeat(state, k, h, on) {
@@ -393,7 +375,7 @@ export function noblesMonthly(state, rng) {
     }
     for (const pid of k.provinces) state.provinces[pid].levy = levyFactor(state, state.provinces[pid]);
     // barons: purse from the withheld share is accrued in the economy; invest it
-    for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.baron && !p.direct && p.controller === k.id) baronBuild(state, k, p); }
+    // 1.4.2: baron and crown-governor building moved to territory/autonomy.js (province funds)
     // Royal Court spending (gold sink, approved)
     if (k.courtSpend) { const c = courtCost(k); if (k.res.gold >= c) k.res.gold -= c; else k.courtSpend = 0; }
     // active legitimacy

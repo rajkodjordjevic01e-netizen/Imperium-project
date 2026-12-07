@@ -29,24 +29,48 @@ export function toLatin(s) {
   return out;
 }
 
-// ---------- dictionary with number templates ----------
+// ---------- dictionary with templates ----------
+// Keys may hold {0}, {1}... placeholders (written from the code's template literals). Lookup order: exact; numbers
+// only ("Needs 30 gold." -> "Needs {0} gold."); then any text in the placeholders ("Baron: Vuk of House X"), longest
+// template first. A captured part that is itself in the dictionary (a building or unit name) is translated too.
 const NUM = /-?\d[\d,.]*\d|-?\d/g;
-const exact = new Map(), templ = new Map();
-for (const [en, sr] of Object.entries(SR)) { if (/\{\d\}/.test(en)) templ.set(en, sr); else exact.set(en, sr); }
-const latinCache = new Map();
+const exact = new Map(), templ = new Map(), rx = [];
+const esc = (s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+for (const [en, sr] of Object.entries(SR)) {
+  if (!/\{\d\}/.test(en)) { exact.set(en, sr); continue; }
+  templ.set(en, sr);
+  if (/[A-Za-z]{2}/.test(en.replace(/\{\d\}/g, ''))) {
+    const order = []; const src = '^' + en.split(/(\{\d\})/).map((part) => { const m = /^\{(\d)\}$/.exec(part); if (m) { order.push(+m[1]); return '(.+?)'; } return esc(part); }).join('') + '$';
+    rx.push({ re: new RegExp(src, 's'), sr, order, len: en.length });
+  }
+}
+rx.sort((a, b) => b.len - a.len);
+const latinCache = new Map(), memo = new Map();
 const out = (sr) => { if (lang !== 'sr-Latn') return sr; let l = latinCache.get(sr); if (l === undefined) { l = toLatin(sr); latinCache.set(sr, l); } return l; };
+function lookup(core, depth = 0) {
+  let r = exact.get(core);
+  if (r !== undefined) return r;
+  if (/\d/.test(core)) {
+    const nums = []; const key = core.replace(NUM, (m) => `{${nums.push(m) - 1}}`);
+    const tr = templ.get(key);
+    if (tr !== undefined) return tr.replace(/\{(\d)\}/g, (_, i) => nums[+i] ?? '');
+  }
+  if (depth > 1) return undefined;
+  for (const x of rx) {
+    const m = x.re.exec(core); if (!m) continue;
+    const parts = []; x.order.forEach((idx, j) => { const v = m[j + 1]; const sub = lookup(v.trim(), depth + 1); parts[idx] = sub !== undefined ? v.replace(v.trim(), sub) : v; });
+    return x.sr.replace(/\{(\d)\}/g, (_, i) => parts[+i] ?? '');
+  }
+  return undefined;
+}
 
-/** Translate one English string (exact, or with numbers via a {0} template). Returns the input when unknown. */
+/** Translate one English string (exact, or through a {0} template). Returns the input when unknown. */
 export function t(en) {
   if (lang === 'en' || en == null) return en;
   const s = String(en); const core = s.trim(); if (!core) return s;
-  let r = exact.get(core);
-  if (r === undefined && /\d/.test(core)) {
-    const nums = []; const key = core.replace(NUM, (m) => `{${nums.push(m) - 1}}`);
-    const tr = templ.get(key);
-    if (tr !== undefined) r = tr.replace(/\{(\d)\}/g, (_, i) => nums[+i] ?? '');
-  }
-  if (r === undefined) { if (missing) missing.add(core); return s; }
+  let r = memo.get(core);
+  if (r === undefined) { r = lookup(core); r = r === undefined ? null : r; if (memo.size > 20000) memo.clear(); memo.set(core, r); }
+  if (r === null) { if (missing) missing.add(core); return s; }
   const lead = s.slice(0, s.indexOf(core[0])), trail = s.slice(s.lastIndexOf(core[core.length - 1]) + 1);
   return lead + out(r) + trail;
 }

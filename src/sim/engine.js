@@ -5,6 +5,7 @@ import { noblesMonthly } from '../nobles/houses.js';
 import { cultureMonthly, aiAcceptCultures } from '../culture/culture.js';
 import { ranksMonthly } from '../culture/ranks.js';
 import { stewardMonthly } from '../ai/ai.js';
+import { autonomyMonthly } from '../territory/autonomy.js';
 import { faithMonthly, aiFaithMonthly } from '../faith/faith.js';
 import { updateFogMemory } from '../intel/fog.js';
 import { fleetTick } from '../naval/fleets.js';
@@ -82,7 +83,8 @@ export function tick(state) {
     prof('diplomacyMonthly', () => diplomacyMonthly(state, rng, yearly)); // 1.4 honour, threat, claims, Great Powers
     cultureMonthly(state); // 1.2 assimilation
     ranksMonthly(state); // 1.4.2 realm ranks
-    for (const k of state.kingdoms) if (k.isPlayer && !k.autoManage) stewardMonthly(state, k, rng); // 1.4.2 autonomous provinces
+    autonomyMonthly(state); // 1.4.2 province funds and managers
+    for (const k of state.kingdoms) if (k.isPlayer && !k.autoManage) stewardMonthly(state, k); // 1.4.2 managers appoint governors
     prof('faith', () => faithMonthly(state)); // 1.2 piety, clergy, conversion, holy sites
     for (const k of state.kingdoms) if (k.alive && aiControlled(k)) aiFestival(state, k, goldReserve(k)); // 1.2.1 gold sink
     for (const k of state.kingdoms) if (k.alive) aiFaithMonthly(state, k, rng);

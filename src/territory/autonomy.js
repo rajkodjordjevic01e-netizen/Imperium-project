@@ -1,27 +1,74 @@
 // @ts-check
 // 1.4.2 autonomous provinces (Rajko 2026-12-07): only the capital is managed directly. Every other province is run by
 // its baron (a noble house) or, where no house holds it, by a crown governor. The realm sets only a POLICY per
-// province: focus (what to build and staff), investment (how much crown money its manager may spend) and the local tax
-// band. The manager builds, staffs the jobs and appoints the governor itself. AI realms follow the same rule.
+// province: focus (what to build and staff), an investment slider and the local tax band. The manager builds, staffs
+// the jobs and appoints the governor itself. AI realms follow the same rule.
+// Investment is money only (Rajko): each month the crown pays the slider's share of the province's own gold income
+// into the province fund (p.purse, which a baron also fills with the 10% he withholds). The manager buys whatever
+// the building needs out of that fund; crown wood, stone and iron are never drawn.
 import { FOCUS } from '../data/nobles.js';
+import { canBuild } from '../economy/construction.js';
+import { goldSurplus } from '../ai/ai.js';
+import { aiControlled } from '../core/util.js';
 
-export const INVEST = {
-  low: { name: 'Low', queue: 1, need: 0.6, desc: 'Builds only what is badly needed; at most one project at a time.' },
-  normal: { name: 'Normal', queue: 2, need: 1, desc: 'Steady development; up to two projects at a time.' },
-  high: { name: 'High', queue: 3, need: 1.4, desc: 'Builds eagerly with crown money; up to three projects at a time.' },
-};
-export const FOCUS_BUILD_BONUS = 1.3; // a building that fits the province focus is preferred by this much
+export const INVEST_DEFAULT = 0.5;
+export const INVEST_MAX = 2; // up to twice the province's own gold income
+export const VALUE = { gold: 1, wood: 0.7, stone: 0.9, iron: 1.4, food: 0.5 }; // gold price the manager pays per unit
+const GENERAL = ['houses', 'farm', 'market', 'roads', 'town_hall', 'warehouse', 'temple', 'fortress'];
+const MAX_QUEUE = 2;
 
 export const isAutonomous = (k, p) => !!k && p.owner === k.id && p.id !== k.capital;
-export const investOf = (p) => INVEST[p.invest] || INVEST.normal;
-/** Multiplier on the build need of building b in province p under its policy (1 for the capital). */
-export function policyNeed(k, p, b) {
-  if (!isAutonomous(k, p)) return 1;
-  const f = FOCUS[p.focus];
-  return investOf(p).need * (f && f.builds.includes(b) ? FOCUS_BUILD_BONUS : 1);
-}
-export function setInvest(state, k, p, v) {
-  if (!INVEST[v] || !isAutonomous(k, p)) return { ok: false, reason: 'Invalid investment policy.' };
-  p.invest = v; return { ok: true };
+/** Investment share 0..1 (old saves stored 'low' / 'normal' / 'high'). */
+export const investOf = (p) => typeof p.invest === 'number' ? p.invest : ({ low: 0.25, normal: 0.5, high: 0.75 })[p.invest] ?? INVEST_DEFAULT;
+/** The province's own gold income per month (the crown's share of it). */
+export const provinceGoldMonth = (p) => Math.max(0, (p.stats?.prod?.gold || 0) * 30);
+/** Gold the crown pays into this province's fund each month at the current slider. */
+export const investGold = (p) => Math.round(provinceGoldMonth(p) * investOf(p));
+export function setInvest(state, k, p, share) {
+  if (!isAutonomous(k, p) || !(share >= 0 && share <= INVEST_MAX)) return { ok: false, reason: 'Invalid investment.' };
+  p.invest = Math.round(share * 20) / 20; return { ok: true };
 }
 export const managedReason = (state, p) => (p.baron && state.houses?.[p.baron] ? `${state.houses[p.baron].name} runs this province` : 'A crown governor runs this province') + '; set its policy (focus, investment, tax) instead.';
+
+/** Gold price of a build order (materials bought by the manager). */
+const goldValue = (cost) => { let v = 0; for (const r in cost) v += (cost[r] || 0) * (VALUE[r] || 1); return Math.round(v); };
+/** The manager starts the best affordable building for the focus (urgent housing first). */
+export function managerBuild(state, k, p) {
+  if (p.queue.length >= MAX_QUEUE || p.controller !== k.id) return;
+  const focus = (FOCUS[p.focus] || FOCUS.economy).builds;
+  const h = p.baron ? state.houses?.[p.baron] : null;
+  const list = [...focus, ...GENERAL.filter((b) => !focus.includes(b))];
+  if (h?.specialty === 'mercantile' && !list.includes('market')) list.unshift('market');
+  const crowded = p.stats?.housing && p.pop > p.stats.housing * 0.85;
+  let best = null;
+  list.forEach((b, i) => {
+    const c = canBuild(state, k, p, b);
+    if (!c.ok && !/Not enough resources|debt/.test(c.reason || '')) return;
+    if (!c.cost) return;
+    const inFocus = focus.includes(b);
+    const score = (p.buildings[b] || 0) + p.queue.filter((q) => q.b === b).length * 2 + i * 0.4 - (inFocus ? 2 : 0) - (b === 'houses' && crowded ? 6 : 0);
+    if (!best || score < best.score) best = { b, c, v: goldValue(c.cost), score };
+  });
+  if (!best || (p.purse || 0) < best.v) return;
+  p.purse -= best.v;
+  p.queue.push({ b: best.b, level: best.c.level, days: best.c.days, left: best.c.days, cost: {}, baron: best.v });
+}
+/** AI realms set the slider from their treasury: rich realms invest most of the income, poor ones little. */
+function aiInvest(state, k) {
+  const v = goldSurplus(k) > 0 ? 1.5 : k.res.gold < 0 ? 0.1 : 0.5;
+  const bonus = k.personality === 'merchant' || k.personality === 'expansionist' ? 0.1 : 0;
+  for (const pid of k.provinces) { const p = state.provinces[pid]; if (pid !== k.capital && !p.investSetByPlayer) p.invest = Math.min(INVEST_MAX, Math.round((v + bonus) * 20) / 20); }
+}
+/** Monthly, every realm: pay the investment into each province fund, then let the managers build. */
+export function autonomyMonthly(state) {
+  for (const k of state.kingdoms) {
+    if (!k.alive || k.tribal) continue;
+    if (aiControlled(k) && (state.day + k.id) % 90 < 31) aiInvest(state, k);
+    for (const pid of k.provinces) {
+      const p = state.provinces[pid]; if (!isAutonomous(k, p) || p.controller !== k.id) continue;
+      const pay = Math.min(investGold(p), Math.max(0, Math.floor(k.res.gold)));
+      if (pay > 0) { k.res.gold -= pay; p.purse = (p.purse || 0) + pay; (k.ledger = k.ledger || {}).invest = (k.ledger.invest || 0) + pay; }
+      for (let i = 0; i < MAX_QUEUE; i++) { const n = p.queue.length; managerBuild(state, k, p); if (p.queue.length === n) break; }
+    }
+  }
+}

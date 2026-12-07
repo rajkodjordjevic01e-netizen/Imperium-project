@@ -360,3 +360,26 @@ Rules:
 | Call a Congress | after a big war, Great Powers vote on peace terms (weighted by power); can block land grabs | 20 prestige |
 | Arbitrate | settle a border-friction CB between two realms; both gain relations with you | 5 prestige, -1 threat |
 **Checks:** rival Great Powers can contest an action by paying the same prestige; the stronger one wins. Threat from actions feeds coalitions; the Usurper crisis still triggers at 50% of the land. AI: dominant personalities enforce and demand; honourable ones arbitrate and guarantee.
+
+## Frontier diplomacy (APPROVED by Rajko 2026-12-07 01:07): tribes in 1.4, horde in 1.7
+Tribes and hordes do not use normal treaties.
+**Barbarian tribes (1.4):** Goodwill 0-100 (> 50 stops raids on you). Gifts (gold/iron -> goodwill). Hire warband: tribal cavalry/infantry for 1-2 years, in the Retinue cap, cheap, low loyalty. Horse trade: gold for a -20% Light Cavalry recruit discount (ties to 1.6 deposits). Turn them on a rival: pay them to raid a neighbour; exposed by spies -> that neighbour gets a Retribution CB. Marry the chieftain's kin: +goodwill, peaceful-annexation claim after 10 years. Settle them: grant a frontier province; they become a March vassal, your culture spreads slowly (costs a province, gains a buffer).
+**Nomad Horde (1.7):** Pay tribute (spared 2-5 years; horde grows richer/stronger). Give hostages (court member; no attack while they live; breaking the deal kills them and costs legitimacy). Point them elsewhere (pay to aim at a rival; huge honour loss if discovered). Offer land (crisis ends; horde settles as a Tribal vassal on land you give up). Kill the Khan (only military victory; horde splinters into tribes; goodwill with remnants if spared).
+**AI:** greedy realms buy off and redirect; honourable realms fight or settle; Great Powers can Enforce Peace on a horde only if they are the strongest militarily.
+
+## 1.7 Horde-exclusive units (APPROVED by Rajko 2026-12-07 01:08)
+| Unit | Att | Def | HP | Morale | Range | Battle speed | Map speed | Block |
+|---|---|---|---|---|---|---|---|---|
+| Archer (ref) | 8 | 2 | 35 | 55 | 1 | 1.05 | 3.2 | 150 |
+| Nomad Foot Archer | 9 | 3 | 40 | 58 | 2 | 1.15 | 3.4 | 150 |
+| Light Cavalry (ref) | 11 | 4 | 75 | 65 | - | 2.6 | 6 | 80 |
+| Nomad Horse Archer | 10 | 4 | 70 | 66 | 2 | 2.8 | 6.5 | 80 |
+| Knight (ref) | 22 | 14 | 130 | 90 | - | 2.0 | 4.5 | 80 |
+| Nomad Warlord | 20 | 12 | 120 | 92 | 1 | 2.3 | 5.5 | 80 |
+- Foot Archer: composite bow outranges normal archers, +25% ammo; weak in melee; morale breaks fast on cavalry contact.
+- Horse Archer: shoots while moving (-25% accuracy on the move); skirmish/feigned retreat; ammo refills only at the horde camp; weak vs crossbows, handgunners and pikes in melee; its charge is half a normal cavalry charge.
+- Warlord: elite heavy horse with lance and bow, lamellar; full charge counts as heavy cavalry (first impact is a deterministic stat check); +5 morale aura to nearby horde units; max 1 Warlord block per 10 horde blocks.
+- Horde only, no building; paid from loot, not upkeep: no raids for 6 months -> -5% men per month. The Khan is the general with the normal bodyguard rule (Khan dies -> horde splinters).
+- Settled horde (Tribal kingdom) keeps recruiting them for 20 years at normal upkeep from Stables; after reforming to Feudal it loses access (existing units stay).
+- 1.5 mercenaries: "Steppe riders" companies offer Horse Archers to anyone.
+- Unit cards: new parchment art (recurve bow, fur hat, Warlord's horsetail standard).

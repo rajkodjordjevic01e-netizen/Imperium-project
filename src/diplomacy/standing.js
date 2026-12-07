@@ -49,12 +49,19 @@ export const powerScore = (state, kid) => powerScores(state)[kid] || 0;
 export function powerShare(state, kid) { const s = powerScores(state); const tot = Object.values(s).reduce((a, b) => a + b, 0) || 1; return (s[kid] || 0) / tot; }
 export function markersOf(state, k) { return markers(state, k); }
 
-/** Coalition trigger (1.4, approved): threat >= 15 with 8% of world power, or 12% of world power alone. */
-export function coalitionWorthy(state, D) {
-  const sh = powerShare(state, D.id);
-  return ((D.threat || 0) >= COALITION.threat && sh >= COALITION.shareWithThreat) || sh >= COALITION.shareAlone;
+/** 1.4.2: coalition share thresholds scaled to the number of real powers (realms holding >= 1% of world power). */
+export function coalitionThresholds(state) {
+  const s = powerScores(state); const tot = Object.values(s).reduce((a, b) => a + b, 0) || 1;
+  const n = Math.max(1, Object.values(s).filter((v) => v / tot >= COALITION.realPowerMin).length);
+  const at = (r) => clamp(r.mult / n, r.min, r.max);
+  return { n, withThreat: at(COALITION.withThreat), alone: at(COALITION.alone) };
 }
-export const coalitionCanEnd = (state, D) => (D.threat || 0) < COALITION.leaveBelow && powerShare(state, D.id) < COALITION.shareAlone;
+/** Coalition trigger: threat >= 12 with the scaled share, or the larger scaled share alone. */
+export function coalitionWorthy(state, D) {
+  const sh = powerShare(state, D.id), T = coalitionThresholds(state);
+  return ((D.threat || 0) >= COALITION.threat && sh >= T.withThreat) || sh >= T.alone;
+}
+export const coalitionCanEnd = (state, D) => (D.threat || 0) < COALITION.leaveBelow && powerShare(state, D.id) < coalitionThresholds(state).alone;
 
 /** Great Power gates and yearly ranking. */
 export function gpEligible(state, k) {

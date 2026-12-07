@@ -7,8 +7,6 @@
 // It uses exactly the same action functions and rules as the player. Difficulty changes decision quality only.
 import { commonwealthReady } from '../nobles/houses.js';
 import { devLog } from '../dev/log.js';
-import { seasonOf } from '../world/seasons.js';
-import { aiMaybeHolyWar, holySiteTargetBonus } from '../faith/faith.js';
 import { ZEAL } from '../data/faiths.js';
 import { perceivedPower, perceivedBloc, hasFreshIntel } from './intel.js';
 import { navalAI, transportTick, planSeaInvasion } from './naval.js';
@@ -26,18 +24,17 @@ import { trade, priceFor, transportCap } from '../economy/market.js';
 import { canRecruit, recruit, armiesOf, mergeArmies, orderMove, findPath, pathHops, createArmy, assignGeneral, toGarrison, trainingCapacity, estimateDays, armiesAt, hostile } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
 import { fortressStats, TRAIN_BUILDING, trainBuildingOf } from '../data/units.js';
-import { warsOf, isAtWar, declareWar, canDeclareWar, computeWarScore, sideOf, makePeace, evaluatePeace, enemiesOf, leaveWar, peaceCost } from '../diplomacy/wars.js';
+import { warsOf, isAtWar, declareWar, computeWarScore, sideOf, makePeace, evaluatePeace, enemiesOf, leaveWar, peaceCost } from '../diplomacy/wars.js';
 import { propose, militaryPower, blocPower, averagePower, evaluateProposal, threatsOf, canPropose, marriageCandidates } from '../diplomacy/actions.js';
 import { coalitionWorthy, coalitionCanEnd } from '../diplomacy/standing.js';
-import { federationWar } from '../diplomacy/subjects.js';
-import { bestCasusBelli, casusBelli } from '../diplomacy/casusbelli.js';
 import { alliesOf, hasTreaty, findTreaty, overlordOf, vassalsOf, coalitionAgainst, federationOf, breakTreaty, treatiesOf } from '../diplomacy/treaties.js';
 import { dims, opinion, rel } from '../diplomacy/relations.js';
 import { activity, notify, chronicle } from '../events/history.js';
 import { availableForPost, isAdult } from '../dynasty/characters.js';
-import { canAnnex, annex, canColonize, colonize, bordersProvince } from '../territory/expansion.js';
+import { canAnnex, annex, canColonize, colonize } from '../territory/expansion.js';
 import { recruitSpy, sendMission, MISSIONS, spyCapacity, SPY_COST } from '../intel/espionage.js';
 import { networksAI, agentsAssigned } from '../intel/networks.js';
+import { considerWar, warPreparation } from './warplan.js';
 import { bordering, neighborsOf, provinceValue } from '../sim/newgame.js';
 
 export function diffParams(state) { return DIFFICULTY[state.settings.difficulty] || DIFFICULTY.normal; }
@@ -572,79 +569,7 @@ export function describeTerms(state, t) {
   return t.type;
 }
 /** Decide whether to start a war */
-function considerWar(state, k, ctx, dp, rng) {
-  if (state.day < DAYS_PER_YEAR || ctx.mode === 'recover' || overlordOf(state, k.id) !== null) return;
-  if (state.day - (k.lastPeace ?? -9999) < DAYS_PER_YEAR * (2 - W(k).aggression * 0.5)) return;
-  const P = W(k);
-  const aggression = P.aggression * dp.aggressionMult * (state.settings.aggression ?? 1) * (1 + (state.preset.aggressionBonus || 0));
-  if (rng.next() > 0.07 * aggression) return;
-  if (k.res.gold < goldReserve(k) || ctx.soldiers < 500) return;
-  let best = null;
-  const cands = new Set(ctx.neighbors);
-  for (const t of cands) {
-    const T = state.kingdoms[t]; if (!T?.alive || T.id === k.id) continue;
-    const can = canDeclareWar(state, k.id, t); if (!can.ok) continue;
-    const breaks = can.breaks || [];
-    if (breaks.some((b) => b.type === 'alliance' || b.type === 'marriage') && P.honor > 0.7) continue;
-    if (breaks.some((b) => b.type === 'truce' || b.type === 'nap') && P.honor > 0.5) continue;
-    const myBloc = blocPower(state, k.id, 0.4);
-    let theirBloc = perceivedBloc(state, k.id, t, 0.7);
-    // coalition partners against us would join
-    const co = coalitionAgainst(state, k.id); if (co) for (const m of co.members) if (m !== t) theirBloc += perceivedPower(state, k.id, m) * 0.5;
-    const ratio = myBloc / theirBloc;
-    const d = dims(state, k.id, t);
-    const borderVal = T.provinces.filter((pid) => bordersProvince(state, k, state.provinces[pid])).reduce((s, pid) => s + provinceValue(state.provinces[pid]), 0);
-    let score = (ratio - 1.4) * 40 * aggression + d.hostility * 0.4 - d.trust * 0.3 + borderVal * 2 + (warsOf(state, t).length ? 15 : 0) + (T.stability < 30 ? 10 : 0) + holySiteTargetBonus(state, k, t) - ((T.deterUntil || 0) > state.day ? 30 : 0) - k.warExhaustion - breaks.length * 25 * P.honor - (T.isPlayer ? 0 : 0);
-    // 1.4 casus belli: honourable realms never fight without one; others pay for it in the score
-    const cb = bestCasusBelli(state, k.id, t, 'conquest');
-    if (cb.type === 'none') { if (P.honor >= 1.2 || (k.honor ?? 50) < 30) continue; score -= 30 * P.honor + ((k.threat || 0) > 10 ? 15 : 0); }
-    else if (cb.type === 'claim' || cb.type === 'reconquest') score += 10;
-    if (aggression > 1.4) score += Math.min(40, (ratio - 2) * 15) + (T.stability < 40 ? 10 : 0) + (warsOf(state, t).length ? 10 : 0); // 1.1: conquerors pick weak, distracted prey
-    score *= dp.planning + (1 - dp.planning) * rng.next();
-    // without a fresh spy report the AI wants a clearer edge (1.1: AI uses its own intel)
-    const sure = hasFreshIntel(state, k.id, t);
-    if (ratio < (sure ? 1.3 : 1.6)) { if (!sure && ratio >= 1.15) k.aiScout = { t, day: state.day }; continue; }
-    // 1.1: a realm across the water can only be fought with a fleet: needs a harbor, and the crossing costs effort
-    const myLands = new Set(k.provinces.map((pid) => state.provinces[pid].landmass));
-    if (T.provinces.every((pid) => !myLands.has(state.provinces[pid].landmass))) {
-      if (!k.provinces.some((pid) => state.provinces[pid].coastal && (state.provinces[pid].buildings.harbor || 0) > 0)) continue;
-      score -= 15;
-    }
-    if (!best || score > best.score) best = { t, score, ratio };
-  }
-  if (best && best.score > 40) {
-    // 1.1: plan the war first and stock up on iron and food on the market for ~2 months, then strike
-    if (!k.warPlan || k.warPlan.target !== best.t) {
-      k.warPlan = { target: best.t, day: state.day + 45 + Math.floor(rng.next() * 30), ratio: best.ratio };
-      activity(state, k.id, `Preparing for war against ${state.kingdoms[best.t].name}.`, 'Buying iron and food for the campaign.');
-    }
-  }
-}
-/** Pre-war preparations (approved): buy supplies before planned wars, then declare when ready. */
-function warPreparation(state, k, ctx, dp, rng) {
-  const plan = k.warPlan; if (!plan) return;
-  const T = state.kingdoms[plan.target];
-  if (!T?.alive || ctx.mode === 'recover' || !canDeclareWar(state, k.id, plan.target).ok) { k.warPlan = null; return; }
-  let room = transportCap(state, k) - k.marketTrades.buy - k.marketTrades.sell;
-  const armyFood = (k.stats.armyUpkeep?.food || 0) * 120 + (k.stats.foodUse || 0) * 30;
-  const needs = { food: Math.min(k.storage * 0.8, armyFood), iron: Math.min(k.storage * 0.5, 600 + ctx.soldiers * 0.4) };
-  for (const g of ['iron', 'food']) {
-    if (room <= 100) break;
-    const q = Math.min(room, Math.round(needs[g] - k.res[g]), Math.floor(Math.max(0, k.res.gold - goldReserve(k)) / Math.max(0.05, state.market.goods[g].price * 1.2)));
-    if (q > 100) { const r = trade(state, k, g, q, rng); if (r.ok) { room -= q; if (rng.chance(0.4)) activity(state, k.id, `Bought ${q} ${g} for the coming campaign.`, 'War preparations.'); } }
-  }
-  if (state.day < plan.day) return;
-  // 1.1 seasons: northern realms do not open a campaign in winter
-  if (seasonOf(state.day) === 'winter' && ['arctic', 'cold'].includes(state.provinces[k.capital]?.climate)) { plan.day = state.day + 30; return; }
-  k.warPlan = null;
-  const cbs = casusBelli(state, k.id, plan.target);
-  const goal = (W(k).diplomacy > 1.4 && T.provinces.length <= 4) || (cbs.some((c) => c.type === 'subjugation') && !cbs.some((c) => ['claim', 'reconquest'].includes(c.type)) && W(k).diplomacy > 1) ? 'subjugation' : 'conquest';
-  if (W(k).honor >= 1.2 && bestCasusBelli(state, k.id, plan.target, goal).type === 'none') return; // 1.4: lost its reason
-  if (goal === 'conquest' && aiMaybeHolyWar(state, k, plan.target)) return; // 1.2: zealous realms proclaim a holy war instead
-  { const f = federationOf(state, k.id); if (f && f.leader === k.id && goal === 'conquest') { const fr = federationWar(state, k, plan.target); if (fr.ok) { activity(state, k.id, `Led the ${f.name} to war against ${T.name}.`, 'The council voted for war.'); return; } } } // 1.4
-  const r = declareWar(state, k.id, plan.target, goal);
-  if (r.ok) activity(state, k.id, `Declared war on ${T.name}.`, `Our forces are ${plan.ratio.toFixed(1)}× theirs; border land is valuable; relations ${opinion(state, k.id, plan.target)}.`);
-}
+// considerWar / warPreparation moved to ./warplan.js (1.4.2 staged war plans)
 
 // ---------------------------------------------------------------- diplomatic layer
 function diplomatic(state, k, ctx, dp, rng) {

@@ -10,7 +10,10 @@ export const HONOR = {
 };
 /** Threat 0-100 (start 0): decays 1 a year, 1 more a year at peace. Coalition trigger below. */
 export const THREAT = { decayYear: 1, peaceDecayYear: 1, extraProvince: 2, max: 100 };
-export const COALITION = { threat: 12, shareWithThreat: 0.08, shareAlone: 0.12, leaveBelow: 8 }; // 1.4.1: trigger 15 -> 12
+// 1.4.1: trigger 15 -> 12. 1.4.2 (approved): shares scale with the number of real powers n (realms with >= 1% of world
+// power): with threat 2/n clamped 4-12%, alone 3/n clamped 6-18%. The caps keep a late-game giant from escaping by killing
+// smaller realms (which would otherwise raise the bar to 20%/30% at 10 survivors).
+export const COALITION = { threat: 12, leaveBelow: 8, realPowerMin: 0.01, withThreat: { mult: 2, min: 0.04, max: 0.12 }, alone: { mult: 3, min: 0.06, max: 0.18 } };
 
 /** Casus belli (approved table). terms: which peace terms are "cheap" (half war-score cost). */
 export const CB = {

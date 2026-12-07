@@ -34,7 +34,7 @@ One theme per release, built one step at a time: ship 1.1, then build only 1.2 o
 | **1.2 Faith & Culture** | Developer mode first (tooling); then Religion expansion, piety, holy sites; player-founded faith; Holy Order Knights; culture groups (5 groups by geography, assimilation, relations); culture map mode; holy-site markers |
 | **1.3 Nobles & Realm** | Noble houses; barons rule the provinces; active legitimacy; building identity reworks (Town Hall unrest, Training Grounds, Warehouse, Guildhall); start fairness at map generation (spec to be recorded) |
 | **1.4 Diplomacy & Intrigue** | Diplomacy depth (vassals, federations, coalitions); Federation Vault and Army; casus belli, threat and honour; espionage networks and spymaster; diplomatic map mode |
-| **1.5 Warfare** | Veterancy; equipment tiers (Smithy decision first); chance-based melee and bonus cap; scaled battlefields; fatigue and reinforcements; mercenaries; battle AI difficulty |
+| **1.5 Warfare** | Veterancy; equipment tiers (Smithy decision first); chance-based melee and bonus cap; scaled battlefields; fatigue and reinforcements; mercenaries; battle AI difficulty; supply wagons, size-scaled supply, withdraw, ambush, supply raids, partisans (spec in docs/FEATURES_PLANNED.md) |
 | **1.6 Seas & Trade** | Pirate Haven; Galleon; real boarding; trade roads; resource deposits (spec to be recorded) |
 | **1.7 World & Endgame** | Plague and Infirmary; events overhaul; 7 wonders; the 3 crises with Crises Off/Normal/Brutal; world-map markers; distinct map modes with relief shading; victory screen and campaign history |
 | **2.0 3D** | The former "1.4 visual update": settlement, sieges, naval, field battles, then the optional 3D world map; plus the Codex |

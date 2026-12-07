@@ -23,6 +23,8 @@ Patch 1.1 is a large content and balance update. v1.0 / v1.0.1 saves still load 
 - **Hurry construction**: pay 1.5x the value of the remaining work to finish an order now.
 - **Research rebalance**: diminishing returns per level, clear caps and real per-level tooltips.
 - **Governments**: choose the starting government at setup. The new Commonwealth endgame government is added.
+- **Building level cap**: every building stops at level 10; capital buildings can reach 11, and finishing a level 11 gives +2 prestige. Buildings that used to go to 15-25 levels now give more per level (Farms 800 jobs, Houses 3,750 housing, Warehouse 3,750 storage, Market 180 jobs, University +1.5 and War Academy +2.25 research, 300 free garrison per Barracks, Archery Range or Stables level), so a fully built province is about as strong as before. Costs grow at least x1.55 and build times x1.15 per level. Unit, building and research requirements were rescaled; Gunpowder needs War Academy 11. One extra field army per 2 War Academy levels. Old saves are converted on load, rounding levels up so no province loses output.
+- **Century pacing**: gunpowder is meant to arrive around year 100 (800,000 research points; the AI starts it only when nothing else is left). Trade agreements give diminishing returns.
 
 ### Military
 - **Real-time tactical battles and castle sieges**. When your army fights, the game asks "Auto-resolve or Manual". The battle map reflects the real terrain, rivers and weather; castles scale from level 1 to 10 (walls only).

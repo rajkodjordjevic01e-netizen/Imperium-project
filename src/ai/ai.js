@@ -141,7 +141,8 @@ function economic(state, k, ctx, dp, rng) {
   const builds = Math.min(3 * k.provinces.length, Math.round(1 + dp.econEfficiency * 2 + Math.floor(Math.max(0, k.res.gold) / 3000) + Math.max(0, surplus) / 15000));
   for (let i = 0; i < builds; i++) {
     const choice = chooseBuilding(state, k, ctx, dp, rng);
-    if (!choice) break;
+    if (!choice) { if (i === 0) k.aiBuiltOut = state.day; break; } // nothing left worth building (level cap): see military()
+    if (i === 0) k.aiBuiltOut = 0;
     const r = queueBuilding(state, k, state.provinces[choice.pid], choice.b);
     if (!r.ok) break;
     if (choice.score > 2.5 || rng.chance(0.15)) activity(state, k.id, `Building ${BUILDINGS[choice.b].name} ${r.level} in ${state.provinces[choice.pid].name}.`, choice.why);
@@ -361,6 +362,8 @@ function military(state, k, ctx, dp, rng) {
   let share = 0.18 + 0.14 * P.military + (ctx.mode === 'militarize' ? 0.15 : 0) + (ctx.mode === 'war' ? 0.2 : 0) - (ctx.mode === 'recover' ? 0.15 : 0);
   // rich realms keep bigger armies: the surplus above the 6-month reserve raises the budget (capped by army caps)
   share += clamp(goldSurplus(k) / Math.max(1, ctx.grossGold * 360), 0, 0.15);
+  // 1.1 level cap: a realm with nothing left to build puts more of its surplus into the army (still capped below)
+  if (k.aiBuiltOut && state.day - k.aiBuiltOut < 90) share += clamp(goldSurplus(k) / Math.max(1, ctx.grossGold * 180), 0, 0.1);
   share = clamp(share, 0.1, 0.75);
   const perSoldier = 0.017 * (1 + (k.mods.upkeep || 0));
   const budgetSoldiers = (ctx.grossGold * share) / perSoldier;

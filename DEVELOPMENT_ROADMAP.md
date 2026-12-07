@@ -275,3 +275,7 @@ Rules:
 
 ## 1.3 Crises setup option
 - "Crises: Off / Normal / Brutal" covers all three crises (Nomad Horde, Famine/Uprising, Usurper). Brutal = higher odds and bigger magnitudes; exact numbers at 1.3 start.
+
+### 1.2 Culture groups: additions (Rajko 2026-12-07)
+- Relations: same culture group +5, opposite groups -5; flavour only, not decisive. Opposite pairs are an INTERPRETATION open to change: Northern vs Southern, Imperial vs Highland; Maritime has none; all other pairs 0.
+- Geography: starting cultures follow location at world generation (Northern = cold north, Southern = hot/desert south, Highland = hills/mountains, Maritime = coasts/islands, Imperial = central fertile plains). Realms take the group of their capital's location; the setup pick is limited to groups fitting the player's start (or the start is placed to fit). Cultures spread outside their region only through conquest/settlement, then assimilate. INTERPRETATION: Rajko wrote "you can have southerner in the north", read as "can't" (at start).

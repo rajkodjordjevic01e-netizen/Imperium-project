@@ -404,3 +404,13 @@ Tribes and hordes do not use normal treaties.
 - Unification absorbs existing tribes; when the Khan dies the horde splinters back into the original tribes that joined it, names restored, never new ones.
 - A tribe settled as a vassal keeps its name and becomes a Tribal kingdom.
 - Tribe identity and state are saved (persist across sessions). Note: today's barbarian camps respawn (territory/barbarians.js); 1.4 replaces that.
+
+## 1.3 Family system (APPROVED by Rajko 2026-12-07 01:12)
+One model for the royal dynasty, noble houses and tribal clans (today only court characters, a dynasty name and heirs exist).
+- Every family: head and members (real characters; traits, ages, skills; children inherit some traits); Renown 0-100 (victories, high offices, wonders, good marriages); Specialty Martial/Mercantile/Pious/Scholarly/Intrigue (small bonus where members serve, e.g. Martial general +5% attack); holdings (house -> baron provinces, tribe -> warband and camp, dynasty -> crown); relations: marriages (alliances, claims), feuds (killings, broken betrothals, stolen titles), cadet branches split from large families.
+- Succession laws per realm: Primogeniture (eldest child; stable, weak-heir risk), Seniority (eldest member; experienced, often old), Elective (houses vote, Commonwealth; best candidate, contested -> legitimacy cost), Tanistry (tribal; clan picks the strongest; strife and splits on every death).
+- Tribal clans: each persistent tribe is a clan with Tanistry; rival claimants can split the warband (pre-Warlord infighting). The Legendary Warlord founds his own legendary family; his heirs' disputes can break the horde.
+- UI: family tree view for any family; family panel (renown, specialty, members, feuds); chronicle records births, marriages, deaths, feuds.
+- Performance: only characters who matter are fully simulated; minor members summarised; dead archived.
+- Integration: barons are house members (specialty shapes the province, e.g. Mercantile builds Markets; loyalty = shared formula + feuds/marriages); legitimacy (succession law, heir quality, contested successions -> pretenders/Usurper); Commonwealth vote weight = renown; families have culture and faith (cross marriages speed assimilation/conversion, upset purists); 1.4 royal marriages -> alliances and claims (CBs), prestige coronations, spies bribe/assassinate specific members; 1.5 generals and admirals from families with specialty bonuses, captured generals ransomed by family, execution starts a feud; tribes/horde Tanistry splits; 1.7 events star real family members.
+- Risks handled: families act on their own (AI), player steps in when wanted; renown is the only new meter; performance as above.

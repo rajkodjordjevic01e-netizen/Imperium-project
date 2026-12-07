@@ -25,7 +25,23 @@
 9. **Cross-browser check** in Firefox and Safari.
 10. **Performance:** incremental overlay redraws for very large maps; profile sieges in late-game large worlds.
 
-## Patch 1.2: politics and faith (approved, not built in 1.1)
+## Release plan (approved by Rajko 2026-12-07; supersedes the version numbers in the sections below)
+
+One theme per release, built one step at a time: ship 1.1, then build only 1.2 on its own branch, ship it with a report, and stop until Rajko says go. No sims until Rajko lifts the halt. The detailed specs below keep their original headings; this table says which release each one now belongs to. `docs/FEATURES_PLANNED.md` has the same grouping in short form.
+
+| Release | Contents (spec sections below) |
+|---|---|
+| **1.2 Faith & Culture** | Religion expansion, piety, holy sites; player-founded faith; Holy Order Knights; culture groups (5 groups by geography, assimilation, relations); culture map mode; holy-site markers |
+| **1.3 Nobles & Realm** | Noble houses; barons rule the provinces; active legitimacy; building identity reworks (Town Hall unrest, Training Grounds, Warehouse, Guildhall); start fairness at map generation (spec to be recorded) |
+| **1.4 Diplomacy & Intrigue** | Diplomacy depth (vassals, federations, coalitions); Federation Vault and Army; casus belli, threat and honour; espionage networks and spymaster; diplomatic map mode |
+| **1.5 Warfare** | Veterancy; equipment tiers (Smithy decision first); chance-based melee and bonus cap; scaled battlefields; fatigue and reinforcements; mercenaries; battle AI difficulty |
+| **1.6 Seas & Trade** | Pirate Haven; Galleon; real boarding; trade roads; resource deposits (spec to be recorded) |
+| **1.7 World & Endgame** | Plague and Infirmary; events overhaul; 7 wonders; the 3 crises with Crises Off/Normal/Brutal; world-map markers; distinct map modes with relief shading; victory screen and campaign history |
+| **2.0 3D** | The former "1.4 visual update": settlement, sieges, naval, field battles, then the optional 3D world map |
+
+Standing rule for every release: new actions go in the right-click context menu.
+
+## Patch 1.2: politics and faith (now split: faith -> 1.2, nobles/legitimacy/barons -> 1.3, Pirate Haven/Galleon/boarding -> 1.6) (approved, not built in 1.1)
 
 Rajko split the scope on 2026-12-06: 1.1 is frozen, and the following systems are designed together as one politics-and-faith system with a single path into stability and rebellion. Build on a new branch after 1.1 ships.
 
@@ -69,7 +85,7 @@ Also needs: a ship card, auto-resolve values, AI build rules (only rich kingdoms
 - A ship beaten by boarding is captured into the winner's fleet instead of sunk, with a damaged hull and low morale. Applies to all ship types, matching the Pirate Ship rule.
 - Naval auto-resolve mirrors this as a capture chance for ships lost while boarded.
 
-## Patch 1.3 plan (approved by Rajko 2026-12-06; build after 1.2 ships)
+## Former 1.3 plan (now spread over 1.3-1.7, see Release plan) (approved by Rajko 2026-12-06; build after 1.2 ships)
 
 1. **Trade routes.** Each trade agreement creates a visible road on the map from one capital to the other (merchant sea lanes where the path crosses water), following the shortest safe path. Each route earns gold for both sides monthly, based on distance, both markets' size, and Roads or Harbors along the way. Armies moving along a trade road move 10% faster (stacking with the Roads building up to a cap; invaders benefit too). Enemies, barbarians and pirates can raid a route for loot; protect it with an escort army or fleet or forts along the path. War closes routes through enemy land, so blockades matter.
 2. **Disease and plague.** Outbreaks start in crowded, poor or besieged provinces and spread along trade routes, armies and fleets. Infected provinces lose population monthly and production falls; armies passing through can catch it. Counters: Medicine tech, quarantine (closes a province's trade and movement), Temples for morale. Rare great plagues sweep a whole continent.
@@ -206,7 +222,7 @@ The map's right-click context menu is the main way to act.
 
 After 1.3 is built: 10 simulations of 50 years, a findings report, and a separate `imperium-1.3.zip`.
 
-## Patch 1.4 plan: visual update (approved 2026-12-06, build after 1.3)
+## 2.0 3D (formerly Patch 1.4 plan: visual update) (approved 2026-12-06, build after 1.3)
 
 Low-poly 3D rendering. Drawing only; the simulation, saves and balance do not change.
 
@@ -249,7 +265,7 @@ Rules:
 - Setup: player picks a group with the kingdom; AI groups come from capital terrain/climate.
 - Nomadic group REJECTED by Rajko: nomads will be a separate crisis system (spec to follow). Tribal government stays as is.
 
-## 1.3 Endgame crisis: Nomad Horde (APPROVED by Rajko 2026-12-07)
+## 1.7 Endgame crisis: Nomad Horde (APPROVED by Rajko 2026-12-07)
 - Trigger: possible after year 40; more likely when the world is rich and peaceful and the steppe/map edge has no strong kingdom. At most one horde at a time.
 - Force: 15-40k horse archers and cavalry led by a named Khan, entering from the map edge or the steppe. Grows by absorbing beaten armies and looted gold.
 - Behaviour: raids and razes rather than holding land (scorched provinces lose population); may demand tribute instead of attacking; payers are spared for a while.
@@ -258,7 +274,7 @@ Rules:
 - Map: dust-cloud marker; the horde's path stays visible (fog-aware).
 - Note: with century pacing (gunpowder ~y100) year 40 is mid-game; revisit the trigger year when 1.3 starts if it feels early.
 
-## 1.3 Endgame crisis: Great Famine and Peasant Uprising (APPROVED by Rajko 2026-12-07, with his changes)
+## 1.7 Endgame crisis: Great Famine and Peasant Uprising (APPROVED by Rajko 2026-12-07, with his changes)
 - Trigger: after year 50, when world population > ~80% of total housing, or after 2 bad harvest years in a row.
 - Famine: 2-4 years of crop failure; Farms -40%, food prices x3, plague more likely.
 - Uprising: spawns in the 3 most powerful realms overall (Rajko). A named peasant leader ("Bread and land"); revolts spread to low-happiness neighbouring provinces, across borders too; can found a peasant republic.
@@ -266,14 +282,14 @@ Rules:
 - Responses: open granaries (Warehouse/food reserves), cut taxes, crush (-legitimacy, nobles approve), grant reforms (+peasant happiness, -noble loyalty; ties to 1.2 houses).
 - Counters: food reserves, high happiness. Gives the Warehouse rework teeth.
 
-## 1.3 Endgame crisis: Usurper Empire (APPROVED by Rajko 2026-12-07, with his changes)
+## 1.7 Endgame crisis: Usurper Empire (APPROVED by Rajko 2026-12-07, with his changes)
 - Trigger: one realm owns 50% of the world's land (Rajko; replaces the 25%-of-power proposal).
 - A charismatic pretender with a claim to the old empire appears inside that realm, backed by disloyal houses, rival kingdoms and the faith head (if excommunicated).
 - Civil war: pretender takes 30-50% of the realm's provinces and armies.
 - Outcomes: win (+legitimacy, purge disloyal houses), negotiate a split (new rival), lose (pretender takes the throne).
 - Counters: high legitimacy, loyal houses, secure heir.
 
-## 1.3 Crises setup option
+## 1.7 Crises setup option
 - "Crises: Off / Normal / Brutal" covers all three crises (Nomad Horde, Famine/Uprising, Usurper). Brutal = higher odds and bigger magnitudes; exact numbers at 1.3 start.
 
 ### 1.2 Culture groups: additions (Rajko 2026-12-07)

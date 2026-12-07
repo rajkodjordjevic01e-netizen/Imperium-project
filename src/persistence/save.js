@@ -6,6 +6,7 @@ import { generateFlag, flagKey } from '../data/flags.js';
 import { refillFreeGarrisons } from '../military/freegarrison.js';
 import { buildSeaGraph } from '../naval/fleets.js';
 import { BUILDINGS, convertOldLevel, levelScale } from '../data/buildings.js';
+import { migrateCulture } from '../culture/culture.js';
 
 export const MIGRATIONS = {
   // example: 0 -> 1 (pre-release saves without colonyMissions/coalitions)
@@ -16,6 +17,8 @@ export const MIGRATIONS = {
   2: (s) => { migrate2to3(s); s.version = 3; return s; },
   // 3 -> 4 (patch 1.1): building level cap 10 (capital 11); old 15-25 level buildings converted to the new scale
   3: (s) => { migrate3to4(s); s.version = 4; return s; },
+  // 4 -> 5 (1.2): named cultures in five culture groups, accepted cultures, assimilation progress
+  4: (s) => { migrate4to5(s); s.version = 5; return s; },
 };
 /** Landmass ids from land adjacency (sea lanes excluded); 0 = the largest. Islands are landmasses of <= 3 provinces. */
 export function assignLandmasses(provinces) {
@@ -33,6 +36,11 @@ export function assignLandmasses(provinces) {
  * 1.1 level cap: convert every building level to the new scale (rounded up, so no province loses output) and
  * rewrite queued orders. An order whose converted level is already reached is dropped and fully refunded.
  */
+export function migrate4to5(s) {
+  for (const p of s.provinces) { if (p.culture) p.culture = migrateCulture(p.culture); p.assim = p.assim || 0; }
+  for (const k of s.kingdoms) { k.culture = migrateCulture(k.culture); k.acceptedCultures = k.acceptedCultures || []; if (k.government === 'tribal_confederation') k.tribal = true; k.modsDirty = true; }
+  for (const id in s.chars || {}) { const c = s.chars[id]; if (c.culture) c.culture = migrateCulture(c.culture); }
+}
 export function migrate3to4(s) {
   const caps = new Set(s.kingdoms.filter((k) => k.capital != null).map((k) => k.capital));
   for (const p of s.provinces) {

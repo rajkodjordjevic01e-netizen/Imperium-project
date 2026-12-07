@@ -1,6 +1,7 @@
 // Canvas world map. Reads the live simulation state every frame: ownership, armies, sieges, camps and treaties are
 // never faked. Layers: baked terrain (once per world) -> mode overlay (rebuilt when ownership/data change) ->
 // borders (Path2D in world coordinates) -> markers & labels in screen space.
+import { CULTURE_GROUPS, CULTURES, groupOf } from '../data/cultures.js';
 import { seasonOf } from '../world/seasons.js';
 import { TERRAIN_BY_ID } from '../world/generator.js';
 import { TERRAIN } from '../data/terrain.js';
@@ -18,7 +19,7 @@ import { fogOn, fogged, seenOwner, visionSig, isVisible, knowsKingdom } from '..
 const CS = 6; // base terrain pixels per cell
 export const MAP_MODES = {
   political: 'Political', terrain: 'Terrain', economic: 'Economy', resource: 'Resources', military: 'Military',
-  diplomatic: 'Diplomacy', religion: 'Religion', population: 'Population', unrest: 'Unrest',
+  diplomatic: 'Diplomacy', religion: 'Religion', culture: 'Culture', population: 'Population', unrest: 'Unrest',
 };
 export const TCOL = { ocean: [44, 82, 108], lake: [62, 112, 140], plains: [176, 170, 104], fertile: [134, 168, 86], forest: [72, 112, 58], hills: [158, 136, 92], mountains: [132, 124, 114], steppe: [196, 178, 120], tundra: [184, 188, 172], taiga: [66, 98, 80], desert: [222, 196, 138] };
 /** Smooth river polylines (generated in world/generator.js) drawn as tapered curves. scale = pixels per map cell. */
@@ -148,7 +149,7 @@ export class MapView {
     const s = this.state; let sig = this.mode + ':' + (this.app.selectedKingdom ?? '') + ':';
     let acc = 0; for (const p of s.provinces) acc = (acc * 31 + (p.owner ?? 99) * 7 + (p.controller ?? 99) + (p.type.length)) % 1e9;
     sig += acc;
-    if (['economic', 'population', 'unrest', 'military', 'resource', 'religion'].includes(this.mode)) sig += ':' + Math.floor(s.day / 15);
+    if (['economic', 'population', 'unrest', 'military', 'resource', 'religion', 'culture'].includes(this.mode)) sig += ':' + Math.floor(s.day / 15);
     if (this.mode === 'diplomatic') sig += ':' + s.treaties.length + ':' + s.wars.filter((w) => w.active).length + ':' + Math.floor(s.day / 30);
     sig += ':f' + visionSig(s) + ':' + seasonOf(s.day);
     return sig;
@@ -167,6 +168,7 @@ export class MapView {
       return null;
     }
     if (m === 'religion') return { c: parseColor(RELIGIONS[p.religion]?.color || '#888'), a: 0.55 };
+    if (m === 'culture') { const base = parseColor(CULTURE_GROUPS[groupOf(p.culture)]?.color || '#888'); const sib = Object.keys(CULTURES).filter((c) => CULTURES[c].group === groupOf(p.culture)); const f = 0.8 + 0.2 * sib.indexOf(p.culture); return { c: base.map((v) => Math.min(255, Math.round(v * f))), a: 0.55 }; } // 1.2
     if (m === 'population') { const t = Math.min(1, p.pop / 40000); return { c: lerpC([240, 230, 200], [120, 30, 60], t), a: 0.6 }; }
     if (p.owner === null) return { c: [40, 40, 40], a: 0.25 };
     if (m === 'economic') { const g = p.stats ? p.stats.prod.gold : 0; return { c: heat(Math.min(1, g / 60)), a: 0.6 }; }
@@ -510,6 +512,7 @@ export class MapView {
       case 'military': return `Fortification & garrison: ${sw('rgb(220,210,180)')}weak ${sw('rgb(150,30,30)')}strong &nbsp; F# = fortress level`;
       case 'diplomatic': return `${sw('rgb(230,190,70)')}Selected realm ${sw('rgb(70,170,70)')}Ally ${sw('rgb(80,140,210)')}Vassal ${sw('rgb(200,40,30)')}At war ${sw('rgb(200,150,90)')}Truce/NAP; others by opinion`;
       case 'religion': return Object.values(RELIGIONS).map((r) => sw(r.color) + r.name).join(' ');
+      case 'culture': return Object.values(CULTURE_GROUPS).map((g) => sw(g.color) + g.name).join(' ') + ' (shades: named cultures)';
       case 'population': return `${sw('rgb(240,230,200)')}sparse ${sw('rgb(120,30,60)')}dense (40k+)`;
       case 'unrest': return `Happiness: ${sw('rgb(170,50,40)')}miserable ${sw('rgb(220,200,90)')} ${sw('rgb(70,160,70)')}content`;
     }

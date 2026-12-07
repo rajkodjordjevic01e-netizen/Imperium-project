@@ -1,4 +1,6 @@
 // Right-hand context panel: selected army, or selected province (with build/recruit/garrison tabs for own provinces).
+import { CULTURE_GROUPS, groupOf } from '../data/cultures.js';
+import { cultureName, isAccepted, assimilationRate } from '../culture/culture.js';
 import { fogged, seenOwner } from '../intel/fog.js';
 import { h, confirmDialog, promptDialog } from './dom.js';
 import { icon, portrait, UNIT_GLYPH } from './icons.js';
@@ -114,7 +116,7 @@ function provinceOverview(app, p) {
     'Happiness', k ? h('div', { tip: () => happyTip(s, p, k) }, h('span', { class: p.happiness < 25 ? 'bad' : p.happiness > 60 ? 'good' : '' }, Math.round(p.happiness)), bar(p.happiness, 100, p.happiness < 25 ? 'red' : 'green')) : '—',
     'Unrest', k ? h('div', null, h('span', { class: p.unrest > 50 ? 'bad' : '' }, Math.round(p.unrest)), bar(p.unrest, 100, 'red')) : '—',
     'Faith', h('span', { style: { color: RELIGIONS[p.religion]?.color } }, RELIGIONS[p.religion]?.name || '—'),
-    'Culture', nice(p.culture),
+    'Culture', cultureCell(s, p, k),
     'Terrain', h('span', { tip: `Food ×${t.food}, wood ×${t.wood}, stone ×${t.stone}, iron ×${t.iron}, housing ×${t.housing}, defence ×${t.defense ?? 1}, movement cost ×${t.move ?? 1}` }, nice(p.terrain)),
     'Special resource', p.special ? h('span', { tip: Object.entries(SPECIAL_RESOURCES[p.special].mods).map(([m, v]) => `${m} ${v > 0 ? '+' : ''}${v}`).join(', ') }, SPECIAL_RESOURCES[p.special].icon + ' ' + SPECIAL_RESOURCES[p.special].name) : 'none',
     'Fortress', `level ${lvl(p, 'fortress')}`,
@@ -292,4 +294,12 @@ function armyPanel(app, a) {
   el.append(h('h4', { style: { marginTop: '8px' } }, 'Orders'), ordersBox);
   if (a.path.length) el.append(h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Route: ' + a.path.map((pid) => s.provinces[pid].name).join(' → ')));
   return el;
+}
+/** 1.2: culture with its group, whether the owner accepts it, and assimilation progress. */
+function cultureCell(s, p, k) {
+  const g = CULTURE_GROUPS[groupOf(p.culture)];
+  const foreign = k && !isAccepted(k, p.culture);
+  const rate = k ? assimilationRate(s, p, k) : 0;
+  const tip = `<h4>${cultureName(p.culture)} (${g?.name || '?'} group)</h4>${g?.desc || ''}` + (k ? (p.culture === k.culture ? '<br>The ruler\'s own culture.' : (foreign ? '<br><b>Foreign culture:</b> -5 happiness and -10% tax here until it assimilates or you accept it.' : '<br>Accepted culture: no penalty.') + `<br>Assimilation toward ${cultureName(k.culture)}: ${Math.round((p.assim || 0) * 100)}% (about ${(rate * 100).toFixed(1)}% a year; twice as fast within a group, faster with Temple, Town Hall and nobles).`) : '');
+  return h('span', { tip, class: foreign ? 'bad' : '' }, cultureName(p.culture), h('span', { class: 'muted' }, ` · ${g?.name || ''}`));
 }

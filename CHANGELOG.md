@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2 (in progress)
+
+### Developer mode
+- `tools/dev.js` query CLI, causal modifier traces, AI decision log with scored alternatives, yearly snapshots, diffs, outlier detection, invariant checks with context, markdown digests and a system interaction map (`docs/DEV_MODE.md`). In game: Ctrl+Shift+D.
+
+### Culture
+- **Five culture groups** placed by geography: Imperial (central plains), Highland (hills and mountains), Maritime (coasts and islands), Northern (cold north), Southern (deserts and the hot south), each with 2-3 named cultures and its own bonuses and weaknesses.
+- **Foreign culture**: -5 happiness and -10% tax in provinces whose culture the ruler does not share or accept. Provinces assimilate about 1% a year (twice as fast within a group, faster with Temple, Town Hall and nobles).
+- **Accepted cultures**: 1 plus 1 per 3 Palace levels; accept from the Realm screen or the right-click menu.
+- Same culture group +5 relations, opposite groups (Northern and Southern, Imperial and Highland) -5.
+- Pick your culture group at setup; your start is placed in a matching region. New **Culture** map mode.
+- Armies campaigning in the hot south now suffer summer heat attrition (Southern realms are immune; Northern realms ignore winter attrition).
+
 ## 1.1 (2026-12-07)
 
 Patch 1.1 is a large content and balance update. v1.0 / v1.0.1 saves still load (they are migrated through save versions 2, 3 and 4).

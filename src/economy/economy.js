@@ -1,5 +1,7 @@
 // Economy: production, employment, taxation, consumption, upkeep, population, happiness and stability.
 // All economic formulas live in this file + data tables. ECON holds the tunable constants.
+import { foreignCulture, cultureName } from '../culture/culture.js';
+import { CULTURE_RULES } from '../data/cultures.js';
 import { foodSeason } from '../world/seasons.js';
 import { fleetUpkeepDaily } from '../naval/fleets.js';
 import { TERRAIN, RIVER_MODS, COAST_MODS } from '../data/terrain.js';
@@ -63,14 +65,14 @@ export function provinceEconomy(state, p, k) {
   const general = (1 + lvl(p, 'guildhall') * PROD.guildhall + lvl(p, 'fortress') * PROD.fortress + gov.prod + (isCapital(state, p) ? PROD.capital : 0)) * happyEff * (1 - p.devastation * 0.7) * Math.max(0.3, 1 - ox) * colonyEff * (state.preset.resourceMult || 1) * (rebellion || occupied ? 0 : 1);
   const prod = { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 };
   const W = WORK.out;
-  prod.food = ((workers.farm || 0) * W.farm.food * sectorMult(p, 'farm') * foodSeason(state, p) + (workers.harbor || 0) * W.harbor.food) * (1 + (m.food || 0)) * general; // 1.1 seasons: harvests by climate
+  prod.food = ((workers.farm || 0) * W.farm.food * sectorMult(p, 'farm', k) * foodSeason(state, p) + (workers.harbor || 0) * W.harbor.food) * (1 + (m.food || 0)) * general; // 1.1 seasons: harvests by climate
   prod.wood = (workers.lumber_mill || 0) * W.lumber_mill.wood * sectorMult(p, 'lumber_mill') * (1 + (m.wood || 0)) * general;
   prod.stone = (workers.quarry || 0) * W.quarry.stone * sectorMult(p, 'quarry') * (1 + (m.stone || 0)) * general;
   prod.iron = (workers.iron_mine || 0) * W.iron_mine.iron * sectorMult(p, 'iron_mine') * (1 + (m.iron || 0)) * general;
   const tradeMult = (1 + (m.trade || 0) + lvl(p, 'roads') * PROD.roadsTrade + lvl(p, 'harbor') * PROD.harborTrade) * (p.coastal ? COAST_MODS.trade : 1);
   prod.gold += ((workers.market || 0) * W.market.gold * sectorMult(p, 'market') + (workers.harbor || 0) * W.harbor.gold) * tradeMult * general;
   const taxLevel = p.taxOverride ?? k.taxLevel;
-  const tax = riot || occupied ? 0 : (employed + unemployed * WORK.idleTax) * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * PROD.townHallTax + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p);
+  const tax = riot || occupied ? 0 : (employed + unemployed * WORK.idleTax) * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * PROD.townHallTax + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p) * (foreignCulture(state, p) ? 1 + CULTURE_RULES.foreignTax : 1);
   prod.gold += tax;
   const consumption = { food: p.pop * ECON.foodPerPop };
   return { labor, jobs: totalJobs, employed, unemployed, workers, prod, tax, consumption, housing: housingOf(state, p, k), riot, rebellion, gov, happyEff, taxLevel, ox };
@@ -237,6 +239,7 @@ export function happinessBreakdown(state, p, k) {
   // 1.1: Temple and University bonuses shrink at higher levels (each level gives 85% of the one before)
   add('Temple', HAPPY.temple * dimin(lvl(p, 'temple')) * (1 + (m.templePower || 0)));
   add('University', dimin(effLvl(p, 'university')));
+  if (foreignCulture(state, p)) add('Foreign culture (' + cultureName(p.culture) + ')', CULTURE_RULES.foreignHappy); // 1.2
   add('Fortress', lvl(p, 'fortress') * HAPPY.fortress);
   add('Town hall', lvl(p, 'town_hall') * HAPPY.townHall);
   add('Capital', isCapital(state, p) ? HAPPY.capital : 0);

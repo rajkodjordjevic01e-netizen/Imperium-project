@@ -72,7 +72,7 @@ const sum = await page.evaluate(() => { const s = window.imperium.state; return 
 console.log('state after run:', JSON.stringify(sum));
 console.log((await page.evaluate(() => window.imperium.state.history.filter((e) => e.k?.includes(0)).slice(-12).map((e) => e.day + ' ' + e.text))).join('\n'));
 await step('report', async () => { const id = await page.evaluate(() => { const s = window.imperium.state; const r = s.reports.find((x) => x.attK === 0 || x.defK === 0) || s.reports[0]; return r?.id; }); if (id) { await page.evaluate((x) => window.imperium.openScreen('report', x), id); await shot('43-battle-report'); await page.evaluate(() => window.imperium.closeScreen()); } });
-for (const m of ['economic', 'diplomatic', 'military', 'unrest', 'terrain']) await step('mode ' + m, async () => { await page.evaluate((x) => window.imperium.setMapMode(x), m); await shot('41-map-' + m); });
+for (const m of ['economic', 'diplomatic', 'military', 'unrest', 'culture', 'terrain']) await step('mode ' + m, async () => { await page.evaluate((x) => window.imperium.setMapMode(x), m); await shot('41-map-' + m); });
 await step('pending', async () => { const n = await page.evaluate(() => window.imperium.state.pending.length); console.log('pending decisions:', n); if (n) { await page.evaluate(() => window.imperium.showPending()); await shot('42-decision'); } });
 // 1.1 UI overhaul: hub tabs, top-bar breakdown tooltip, right-click context menu
 await step('ui hubs', async () => {

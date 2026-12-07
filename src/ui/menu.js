@@ -1,4 +1,5 @@
 // Main menu, campaign setup (with live world preview and difficulty inspector), load screen.
+import { CULTURE_GROUPS, GROUP_IDS } from '../data/cultures.js';
 import { h, toast, confirmDialog } from './dom.js';
 import { generateGeography, WORLD_SIZES, TERRAIN_BY_ID } from '../world/generator.js';
 import { createGame, DEFAULT_SETTINGS } from '../sim/newgame.js';
@@ -109,6 +110,7 @@ function showSetup(app) {
   const rulerIn = h('input', { placeholder: '(generated)', oninput: () => { st.rulerName = rulerIn.value.trim() || null; } });
   const dynIn = h('input', { placeholder: '(generated)', oninput: () => { st.dynastyName = dynIn.value.trim() || null; } });
   const relSel = h('select', { onchange: () => { st.playerReligion = relSel.value || null; } }, h('option', { value: '' }, 'Faith of your homeland'), Object.entries(RELIGIONS).map(([id, r]) => h('option', { value: id }, r.name)));
+  const culSel = h('select', { onchange: () => { st.playerCultureGroup = culSel.value || null; } }, h('option', { value: '' }, 'Wherever you start'), GROUP_IDS.map((g) => h('option', { value: g, title: CULTURE_GROUPS[g].desc }, `${CULTURE_GROUPS[g].name} (${CULTURE_GROUPS[g].where.toLowerCase()})`)));
   const govSel = h('select', { onchange: () => { st.playerGov = govSel.value || null; } }, h('option', { value: '' }, 'Feudal Monarchy (default)'), STARTING_GOVS.filter((g) => g !== 'feudal_monarchy').map((g) => h('option', { value: g, title: GOVERNMENTS[g].desc }, GOVERNMENTS[g].name)));
   const diffBox = h('div', { class: 'card small' });
   const showDiff = () => { const d = DIFFICULTY[st.difficulty]; diffBox.innerHTML = ''; diffBox.append(h('b', null, d.name + ': '), d.desc, h('div', { class: 'muted', style: { marginTop: '4px' } }, `AI re-plans every ${d.evalInterval} days · threat accuracy ${Math.round(d.threatAccuracy * 100)}% · ally coordination ${Math.round(d.coordination * 100)}% · economic efficiency ${Math.round(d.econEfficiency * 100)}% · decision noise ±${Math.round(d.noise * 100)}% · aggression ×${d.aggressionMult}. Resource bonus: none. The AI never sees hidden information or gets free resources.`)); };
@@ -129,7 +131,8 @@ function showSetup(app) {
         field('Your realm\'s name', nameIn),
         field('Your ruler and dynasty', h('div', { class: 'row' }, rulerIn, dynIn), 'First name of your ruler, and the name of your house.'),
         field('State religion', relSel, 'Your starting provinces follow the state faith.'),
-        field('Government', govSel, 'Your starting form of rule. Its usual requirements are waived at the start. Merchant Republic and Commonwealth must be reached by reform; Tribal Confederation is for steppe tribes only.'),
+        field('Culture', culSel, 'Cultures follow geography: your start is placed in a region of the chosen group. Imperial: +10% tax, +1 admin. Highland: hill defence, iron. Maritime: trade, cheap ships. Northern: morale, no winter attrition. Southern: trade, no heat attrition, desert farms.'),
+        field('Government', govSel, 'Your starting form of rule. Its usual requirements are waived at the start. Merchant Republic and Commonwealth must be reached by reform; Tribal Confederation is only for settled tribes.'),
         field('World size', choice('size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['extreme', 'Extreme', 'Twice the area of Large: about 1,000 provinces. Slower on older computers.']], refreshPreview)),
         field('World type', h('div', null, choice('preset', Object.entries(PRESETS).map(([id, p]) => [id, p.name, p.desc]), () => { showPreset(); refreshPreview(); }), presetBox)),
         field('Continents', choice('continents', [[0, 'By world type'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], refreshPreview), 'Separate landmasses divided by open sea, plus scattered small islands. Crossing between continents needs a fleet. Kingdoms are shared out fairly between continents.'),

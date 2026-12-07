@@ -6,6 +6,7 @@ import { TERRAIN } from '../data/terrain.js';
 import { TRAITS } from '../data/characters.js';
 import { clamp } from '../core/util.js';
 
+export const HEAVY_INF = new Set(['swordsman', 'pikeman', 'man_at_arms']);
 export const COMBAT = { maxRounds: 9, rangedRounds: 2, fatigue: 4, fleeThreshold: 45, flankBonus: 0.2, pursuit: 0.12, defenseScale: 22, damageScale: 1.0, towerDamage: 1 };
 
 function classMult(side, cls) {
@@ -62,7 +63,7 @@ function attackDamage(side, zone, targetZone, mult, rng, ranged = false) {
   for (const t in zone) {
     const n = zone[t]; if (!n) continue; const d = UNITS[t];
     let bonus = 0; for (const c in comp) bonus += comp[c] * (d.bonus?.[c] || 1) * (c === 'cavalry' && side.mods.antiCav && d.bonus?.cavalry ? 1 + side.mods.antiCav : 1);
-    let a = d.att * n * bonus * classMult(side, d.cls);
+    let a = d.att * n * bonus * classMult(side, d.cls) * (HEAVY_INF.has(t) ? 1 + (side.mods.heavyInf || 0) : 1); // 1.2: Maritime/Southern heavy infantry -10%
     if (ranged && d.volleys) a *= 1; else if (ranged) a = 0;
     dmg += d.pierce ? a * (1 + zd) / (1 + zd * (1 - d.pierce)) : a; // gunpowder ignores part of the armour
   }
@@ -96,7 +97,8 @@ export function resolveBattle(a, d, ctx, rng) {
   const defMult = T.defense * (ctx.river ? 1.15 : 1) * (ctx.pass ? 1.1 : 1);
   const wallRatio = ctx.fort && ctx.fort.wallMax ? clamp(ctx.fort.wallHp / ctx.fort.wallMax, 0, 1) : 0;
   const fortMult = ctx.fort ? 1 + (ctx.fort.defBonus - 1) * (0.35 + 0.65 * wallRatio) : 1;
-  const mult = { attacker: 1 / (defMult * fortMult), defender: 1 };
+  const hill = ctx.terrain === 'hills' || ctx.terrain === 'mountains' ? 1 + (D.mods.hillDef || 0) : 1; // 1.2: Highland defenders
+  const mult = { attacker: 1 / (defMult * fortMult * hill), defender: 1 };
   const cavMult = T.cavalry, archMultAtt = T.archer < 1 ? T.archer : 1, archMultDef = T.archer > 1 ? T.archer : 1;
   const log = [];
   let rounds = 0, winner = null, reason = '';

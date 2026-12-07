@@ -1,6 +1,6 @@
-import { devLog } from '../dev/log.js';
 // World chronicle (permanent history), per-kingdom AI activity feed, and player notifications.
 // Bounded storage: minor entries are trimmed, major ones kept.
+import { devLog } from '../dev/log.js';
 import { fmtDate } from '../core/util.js';
 export const IMPORTANCE = { minor: 1, normal: 2, major: 3 };
 const MAX_HISTORY = 6000, MAX_NOTES = 300, MAX_ACTIVITY = 40;

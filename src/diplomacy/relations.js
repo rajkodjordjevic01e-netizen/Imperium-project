@@ -1,6 +1,7 @@
 // Directional, multi-dimensional relations: rel(a,b) is how kingdom a regards kingdom b.
 // Dimensions: trust, hostility, fear, respect, alignment (each roughly -100..100), plus structured memories that
 // decay over time. opinion() condenses them into one number for quick decisions; AI also reads dimensions directly.
+import { cultureOpinion } from '../culture/culture.js';
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
 
 export const MEMORY_TYPES = {
@@ -61,6 +62,7 @@ export function opinion(state, a, b) {
   const kb = state.kingdoms[b];
   if (kb && kb.mods) o += (kb.mods.relations || 0) * 0.5; // charismatic rulers/diplomacy tech of b make others like b
   if (ka && kb && ka.religion === kb.religion) o += 10 + (ka.mods?.relationsSameFaith || 0); else o -= 8;
+  o += cultureOpinion(ka, kb); // 1.2: same culture group +5, opposite groups -5 (flavour)
   if (kb && kb.honor < -50) o -= 10;
   return Math.round(clamp(o, -100, 100));
 }

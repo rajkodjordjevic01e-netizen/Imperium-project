@@ -6,7 +6,7 @@ import { SEASON_FX } from '../world/seasons.js';
 import { UNITS, GUARD_SIZE } from '../data/units.js';
 import { Rng, hashString } from '../core/rng.js';
 import { makeField, FW, FH, CELL, GW, K, PASSABLE, cellAt, findPath } from './field.js';
-import { generalEffects, strength } from '../military/combat.js';
+import { generalEffects, strength, HEAVY_INF } from '../military/combat.js';
 
 export const BLOCK = { infantry: 150, ranged: 150, cavalry: 80, siege: 3 };
 export const T = {
@@ -355,7 +355,7 @@ function meleeHit(b, x, tgt, dt) {
   const S = b.sides[x.side];
   const bonus = (u.bonus?.[v.cls] || 1);
   const fl = flankMult(x, tgt);
-  let m = u.att * bonus * classMult(S, u.cls) * (1 + S.gen.att) * fl.m;
+  let m = u.att * bonus * classMult(S, u.cls) * (1 + S.gen.att) * fl.m * (HEAVY_INF.has(x.type) ? 1 + (S.mods.heavyInf || 0) : 1);
   const kx = terrainAt(b, x), kt = terrainAt(b, tgt);
   if (u.cls === 'cavalry' && kx === K.forest) m *= 0.7;
   if (kt === K.ford || kt === K.river) m *= 1.2; // the target is floundering in the water

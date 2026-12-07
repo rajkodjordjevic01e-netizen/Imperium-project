@@ -109,7 +109,7 @@ export function createFleet(state, k, loc, ships = {}, name) {
 const ordinal = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
 
 // ---------------------------------------------------------------- shipbuilding
-export function shipCost(type, count) { return scaleRes(SHIPS[type].cost, count); }
+export function shipCost(type, count, k = null) { return scaleRes(SHIPS[type].cost, count * (1 + (k?.mods?.fleetCost || 0))); } // Maritime culture: cheaper ships (1.2)
 export function canBuildShips(state, k, p, type, count = 1) {
   const S = SHIPS[type]; const r = (reason) => ({ ok: false, reason });
   if (!S) return r('Unknown ship type.');
@@ -117,8 +117,8 @@ export function canBuildShips(state, k, p, type, count = 1) {
   if (!p.coastal) return r('Ships are built in coastal provinces.');
   if (lvl(p, 'harbor') < S.harbor) return r(`${S.name} needs Harbor level ${S.harbor}.`);
   if (count < 1) return r('Choose how many.');
-  if (!hasRes(k.res, shipCost(type, count))) return r('Not enough resources.');
-  return { ok: true, cost: shipCost(type, count), days: S.days };
+  if (!hasRes(k.res, shipCost(type, count, k))) return r('Not enough resources.');
+  return { ok: true, cost: shipCost(type, count, k), days: S.days };
 }
 export function buildShips(state, k, p, type, count = 1) {
   const c = canBuildShips(state, k, p, type, count); if (!c.ok) return c;
@@ -128,7 +128,7 @@ export function buildShips(state, k, p, type, count = 1) {
 }
 export function cancelShips(state, k, p, i) {
   const q = p.shipQueue?.[i]; if (!q || p.owner !== k.id) return;
-  for (const [r, v] of Object.entries(shipCost(q.type, q.count))) k.res[r] += Math.round(v * 0.75);
+  for (const [r, v] of Object.entries(shipCost(q.type, q.count, k))) k.res[r] += Math.round(v * 0.75);
   p.shipQueue.splice(i, 1);
 }
 function shipyardTick(state) {

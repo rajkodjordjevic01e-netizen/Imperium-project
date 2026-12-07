@@ -27,14 +27,15 @@ export const SEASON_FX = {
     autumn: { arctic: 0.9, cold: 0.95, temperate: 0.92, warm: 1, hot: 1 },
   },
   // extra daily supply drain for armies outside friendly land
-  attrition: { winter: { arctic: 0.02, cold: 0.012, temperate: 0.005, warm: 0, hot: 0 } },
+  attrition: { winter: { arctic: 0.02, cold: 0.012, temperate: 0.005, warm: 0, hot: 0 }, summer: { hot: 0.006, warm: 0.002 } }, // 1.2: summer heat in the south
   rain: { winter: 0.8, spring: 1.3, summer: 0.6, autumn: 1.5 },
   sea: { winterSpeed: 0.85, stormChance: 0.02, stormDamage: 0.04 },
 };
 const cl = (p) => p?.climate || 'temperate';
 export const foodSeason = (state, p) => SEASON_FX.food[seasonOf(state.day)][cl(p)] ?? 1;
 export const moveSeason = (state, p) => SEASON_FX.move[seasonOf(state.day)][cl(p)] ?? 1;
-export const winterAttrition = (state, p) => SEASON_FX.attrition[seasonOf(state.day)]?.[cl(p)] || 0;
+/** Seasonal supply drain for armies in hostile land: winter cold (Northern culture immune) and, since 1.2, summer heat (Southern immune). */
+export const winterAttrition = (state, p, k = null) => { const s = seasonOf(state.day); if ((s === 'winter' && k?.mods?.noWinterAttrition) || (s === 'summer' && k?.mods?.noHeatAttrition)) return 0; return SEASON_FX.attrition[s]?.[cl(p)] || 0; };
 /** Battle weather roll for a province today: 'clear', 'rain' or 'snow'. */
 export function battleWeather(state, p, rng) {
   const s = seasonOf(state.day); const base = { arctic: 0.1, cold: 0.2, temperate: 0.18, warm: 0.1, hot: 0.04 }[cl(p)] ?? 0.15;

@@ -1,5 +1,6 @@
 // Construction queues (per province) and building prerequisites. Resources are paid when an order is queued;
 // cancelling refunds 100% of waiting orders and 60% of the order under construction.
+import { CULTURE_GROUPS, groupOf } from '../data/cultures.js';
 import { constructionBonus } from './workforce.js';
 import { BUILDINGS, maxLevelOf, CAP_PRESTIGE } from '../data/buildings.js';
 import { hasRes, payRes, addRes, scaleRes } from '../core/util.js';
@@ -11,7 +12,8 @@ export const MAX_QUEUE = 4;
 export function maxLevel(state, p, b) { return maxLevelOf(b, isCapital(state, p)); }
 export function plannedLevel(p, b) { return lvl(p, b) + p.queue.filter((q) => q.b === b).length; }
 export function buildCost(k, b, level) {
-  const d = BUILDINGS[b]; return scaleRes(d.cost, Math.pow(d.growth, level - 1) * Math.max(0.5, 1 + (k.mods.buildCost || 0)));
+  const d = BUILDINGS[b]; const cg = CULTURE_GROUPS[groupOf(k.culture)]?.buildCost?.[b] || 0; // 1.2 culture discounts (e.g. Imperial Palace -15%)
+  return scaleRes(d.cost, Math.pow(d.growth, level - 1) * Math.max(0.5, 1 + (k.mods.buildCost || 0) + cg));
 }
 export function buildDays(state, k, p, b, level) {
   const d = BUILDINGS[b]; const gov = governorOf(state, p);

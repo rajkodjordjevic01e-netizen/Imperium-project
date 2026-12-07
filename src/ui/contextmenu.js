@@ -1,5 +1,6 @@
 // 1.1 UI overhaul: right-click context menu on the map. With an army or fleet selected, right-click still
 // orders it straight away (fast play); with nothing selected it opens this menu of province actions.
+import { isAccepted, canAcceptCulture, acceptCulture, cultureName } from '../culture/culture.js';
 import { h, hideTip } from './dom.js';
 import { fogged, knowsKingdom } from '../intel/fog.js';
 import { canColonize, colonize } from '../territory/expansion.js';
@@ -24,6 +25,10 @@ export function mapContextMenu(app, hit, x, y) {
     sep();
     for (const [tab, label] of [['build', 'Build here…'], ['recruit', 'Recruit here…'], ['work', 'Assign workers…'], ['garrison', 'Garrison…']]) add(label, () => { app.sideTab.prov = tab; app.focusProvince(p.id); });
     if (p.coastal) add('Shipyard…', () => { app.sideTab.prov = 'ships'; app.focusProvince(p.id); });
+    if (p.culture && !isAccepted(me, p.culture)) { // 1.2 culture: greyed with the reason when no slot is free
+      const c = canAcceptCulture(s, me, p.culture);
+      items.push(h('button', { disabled: !c.ok, tip: c.ok ? 'Removes the foreign-culture penalty (-5 happiness, -10% tax) in every province of this culture.' : c.reason, onclick: () => { closeContextMenu(); app.act(acceptCulture(s, me, p.culture), `The ${cultureName(p.culture)} culture is now accepted.`); } }, `Accept ${cultureName(p.culture)} culture`));
+    }
   }
   if (me && !hidden && p.owner == null && p.type === 'wild') {
     const c = canColonize(s, me, p);

@@ -2,6 +2,7 @@
 // Each province has target shares per sector (sliders). Jobs are limited by building slots. Workers drift toward
 // the targets by 15% of the gap per day. Idle workers pay half tax and form the recruitment pool.
 // See DECISION_LOG D-036.
+import { CULTURE_GROUPS, groupOf } from '../data/cultures.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { peasants } from './strata.js';
 import { clamp } from '../core/util.js';
@@ -25,9 +26,9 @@ const FARM_T = { plains: 1.5, fertile: 1.6, steppe: 1.0, forest: 0.8, hills: 0.9
 const WOOD_T = { forest: 1.75, taiga: 1.5, plains: 0.9, fertile: 0.9, hills: 1.0, mountains: 0.9, steppe: 0.5, tundra: 0.5, desert: 0.25 };
 const STONE_T = { hills: 1.75, mountains: 1.75, desert: 1.15, tundra: 1.0, plains: 0.9, fertile: 0.8, forest: 1.0, taiga: 1.0, steppe: 0.9 };
 const IRON_T = { mountains: 1.75, hills: 1.25, tundra: 1.05, taiga: 1.0, forest: 0.9, desert: 0.9, steppe: 0.9, plains: 0.8, fertile: 0.7 };
-export function sectorMult(p, s) {
+export function sectorMult(p, s, k = null) {
   const t = p.terrain;
-  if (s === 'farm') return Math.max(FARM_T[t] ?? 1, p.river ? 1.5 : 0);
+  if (s === 'farm') return Math.max(t === 'desert' && k ? CULTURE_GROUPS[groupOf(k.culture)]?.desertFarm || FARM_T[t] : FARM_T[t] ?? 1, p.river ? 1.5 : 0); // Southern: desert farms x0.75
   if (s === 'lumber_mill') return WOOD_T[t] ?? 1;
   if (s === 'quarry') return STONE_T[t] ?? 1;
   if (s === 'iron_mine') return IRON_T[t] ?? 1;

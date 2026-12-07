@@ -1,4 +1,5 @@
 // Procedural name generation from syllable sets. All names are generated, none are taken from the original game.
+import { nameSetOf } from '../data/cultures.js';
 const CULTURES = {
   north: { pre: ['Ska', 'Thor', 'Ul', 'Hal', 'Bjor', 'Fen', 'Rav', 'Grim', 'Sig', 'Vald', 'Hed', 'Ey', 'Jor', 'Kar'], mid: ['', 'ra', 'en', 'lo', 'vi', 'ga', 'th'], suf: ['heim', 'mark', 'vik', 'gard', 'stad', 'fjell', 'by', 'nes'],
     male: ['Ragnar', 'Eirik', 'Halvard', 'Sten', 'Torvald', 'Ulf', 'Sigurd', 'Bjarne', 'Arne', 'Leif', 'Gunnar', 'Ivar', 'Knut', 'Orm'], female: ['Astrid', 'Sigrid', 'Ingrid', 'Ragna', 'Thyra', 'Gudrun', 'Helga', 'Solveig', 'Ylva', 'Runa', 'Dagny', 'Freydis'] },
@@ -16,7 +17,7 @@ const TITLES = ['Kingdom', 'Duchy', 'Principality', 'Realm', 'Grand Duchy', 'Mar
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function placeName(rng, culture) {
-  const c = CULTURES[culture];
+  const c = CULTURES[nameSetOf(culture)] || CULTURES.west;
   return cap(rng.pick(c.pre) + rng.pick(c.mid) + rng.pick(c.suf));
 }
 export function kingdomName(rng, culture, used) {
@@ -28,11 +29,11 @@ export function kingdomName(rng, culture, used) {
   const base = placeName(rng, culture) + used.size; used.add(base); return { name: 'Realm of ' + base, short: base };
 }
 export function dynastyName(rng, culture) {
-  const c = CULTURES[culture];
+  const c = CULTURES[nameSetOf(culture)] || CULTURES.west;
   return 'House ' + cap(rng.pick(c.pre) + rng.pick(['ard', 'ing', 'ell', 'ov', 'ez', 'an', 'or', 'ik']));
 }
 export function personName(rng, culture, gender) {
-  const c = CULTURES[culture] || CULTURES.west;
+  const c = CULTURES[nameSetOf(culture)] || CULTURES.west;
   return rng.pick(gender === 'f' ? c.female : c.male);
 }
 export function barbarianName(rng, kind) {

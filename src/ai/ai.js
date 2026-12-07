@@ -171,7 +171,7 @@ function economic(state, k, ctx, dp, rng) {
   if (ctx.mode !== 'war' && ctx.mode !== 'recover') expansionAI(state, k, ctx, dp, rng);
 }
 export function govRequirementsMet(state, k, g) {
-  if (GOVERNMENTS[g].tribesOnly && k.culture !== 'steppe') return false;
+  if (GOVERNMENTS[g].tribesOnly && !k.tribal) return false; // 1.2: only settled tribes and hordes (roadmap 1.4/1.7)
   const req = GOVERNMENTS[g].req; if (!req) return true;
   for (const t in req.techs || {}) if ((k.techs[t] || 0) < req.techs[t]) return false;
   for (const b in req.buildings || {}) if (lvl(state.provinces[k.capital], b) < req.buildings[b]) return false;
@@ -380,7 +380,7 @@ function military(state, k, ctx, dp, rng) {
   if (current < target * 0.95 && k.res.gold > goldReserve(k) * 0.5 && ctx.mode !== 'recover') {
     const deficit = target - current;
     const recruitProv = k.provinces.map((pid) => state.provinces[pid]).filter((p) => p.controller === k.id && lvl(p, 'barracks') > 0).sort((a, b) => lvl(b, 'barracks') - lvl(a, 'barracks'));
-    const mix = { infantry: 0.5, ranged: 0.28, cavalry: 0.17 * (P.aggression > 1 ? 1.3 : 1) * (k.culture === 'steppe' ? 2 : 1), siege: ctx.mode === 'war' || P.aggression > 1.3 ? 0.05 : 0 };
+    const mix = { infantry: 0.5, ranged: 0.28, cavalry: 0.17 * (P.aggression > 1 ? 1.3 : 1), siege: ctx.mode === 'war' || P.aggression > 1.3 ? 0.05 : 0 };
     let made = 0;
     for (const p of recruitProv) {
       for (const cls in mix) {

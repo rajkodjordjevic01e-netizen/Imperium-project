@@ -1,4 +1,6 @@
 // Builds a complete initial game state from campaign settings.
+import { placeCultures } from '../culture/culture.js';
+import { groupOf } from '../data/cultures.js';
 import { updateFogMemory } from '../intel/fog.js';
 import { buildSeaGraph } from '../naval/fleets.js';
 import { Rng } from '../core/rng.js';
@@ -18,7 +20,7 @@ import { convertOldLevel } from '../data/buildings.js';
 /** Start tables are written in pre-cap levels; convert them to the 1.1 level-cap scale (never less output). */
 const startLevels = (o, isCap) => Object.fromEntries(Object.entries(o).map(([b, L]) => [b, convertOldLevel(b, L, isCap)]));
 
-export const SAVE_VERSION = 4; // 4: 1.1 building level cap (levels converted on load)
+export const SAVE_VERSION = 5; // 4: 1.1 building level cap; 5: 1.2 culture groups
 export const DEFAULT_SETTINGS = {
   continents: 0, fog: true, seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
   startingConditions: 'balanced', preset: 'balanced', speed: 1,
@@ -43,11 +45,9 @@ export function createGame(userSettings = {}) {
   const nK = settings.numAI + 1;
   // ---- province base data
   const H = map.h, W = map.w;
-  const cultureAt = (p) => {
-    if (p.terrain === 'steppe' || (p.mix.steppe || 0) > 0.4) return 'steppe';
-    const nx = p.cx / W, ny = p.cy / H;
-    if (ny < 0.3) return 'north'; if (ny > 0.72) return 'south'; return nx < 0.5 ? 'west' : 'east';
-  };
+  // 1.2: cultures follow geography (cold north Northern, hot south Southern, hills Highland, coasts Maritime, plains Imperial)
+  const placed = placeCultures(geo, W, H);
+  const cultureAt = (g) => placed[g.id];
   for (const g of geo) {
     const t = TERRAIN[g.terrain];
     state.provinces.push({
@@ -94,6 +94,8 @@ export function createGame(userSettings = {}) {
     caps.push(best); quota.set(best.landmass || 0, (quota.get(best.landmass || 0) || 0) - 1);
   }
   // pick player capital among the more central ones for a fair start (not on the very edge)
+  // 1.2: the player's chosen culture group decides where they start (the start is placed to fit the culture)
+  if (settings.playerCultureGroup && !settings.observer) { const j = caps.findIndex((c) => groupOf(c.culture) === settings.playerCultureGroup); if (j > 0) [caps[0], caps[j]] = [caps[j], caps[0]]; }
   // ---- kingdoms
   const used = new Set();
   const takenFlags = new Set();
@@ -107,7 +109,7 @@ export function createGame(userSettings = {}) {
     const personality = rng.pick(PERSONALITY_IDS);
     const k = {
       id: i, name: i === 0 && settings.playerName ? settings.playerName : nm.name, short: nm.short, isPlayer: i === 0 && !settings.observer,
-      alive: true, capital: cap.id, culture, religion: i === 0 && RELIGION_IDS.includes(settings.playerReligion) ? settings.playerReligion : cap.religion, government: i === 0 && STARTING_GOVS.includes(settings.playerGov) ? settings.playerGov : culture === 'steppe' ? 'tribal_confederation' : 'feudal_monarchy', govChanged: -99999,
+      alive: true, capital: cap.id, culture, religion: i === 0 && RELIGION_IDS.includes(settings.playerReligion) ? settings.playerReligion : cap.religion, government: i === 0 && STARTING_GOVS.includes(settings.playerGov) ? settings.playerGov : 'feudal_monarchy', acceptedCultures: [], // 1.2: Tribal government is for settled tribes only (roadmap 1.4) govChanged: -99999,
       personality, aiStrategy: null, color: `hsl(${Math.round((i * hueStep) % 360)}, ${55 + (i % 3) * 10}%, ${42 + (i % 4) * 6}%)`,
       res: { food: 1500, wood: 1200, stone: 900, iron: 500, gold: 1500 }, techs: {}, research: { civil: null, military: null }, researchQueue: [],
       taxLevel: 2, provinces: [], stability: 60, legitimacy: 70, warExhaustion: 0, prestige: 0, honor: 0, spies: 2, spyMissions: [],
@@ -181,13 +183,11 @@ export function createGame(userSettings = {}) {
       }
     }
     k.techs = { agriculture: 1, forestry: rng.int(0, 1), mining: rng.int(0, 1), smithing: rng.int(0, 1), centralization: 1 };
-    if (k.culture === 'steppe') k.techs.horsemanship = 1;
     const cap = P[k.capital];
     // starting field army (in capital)
     const am = (preset.startArmyMult || 1);
     const units = { spearman: Math.round(220 * am), archer: Math.round(120 * am), militia: Math.round(150 * am) };
     if (cap.buildings.stables) units.light_cavalry = Math.round(40 * am);
-    if (k.culture === 'steppe') units.light_cavalry = Math.round(120 * am);
     const army = { id: state.nextId++, owner: k.id, name: '1st Army', units, loc: cap.id, path: [], progress: 0, general: null, morale: 100, formation: 'balanced', stance: 'defend', task: null, supply: 1, inBattle: false, home: cap.id, created: 0 };
     state.armies[army.id] = army; k.armyCounter = 2;
     k.mods = computeMods(state, k);
@@ -196,7 +196,7 @@ export function createGame(userSettings = {}) {
   for (const a of state.kingdoms) for (const b of state.kingdoms) {
     if (a.id === b.id) continue;
     const r = rel(state, a.id, b.id);
-    r.alignment = (a.culture === b.culture ? 12 : 0) + (a.religion === b.religion ? 10 : -6) + rng.int(-8, 8);
+    r.alignment = (a.culture === b.culture ? 6 : 0) + (a.religion === b.religion ? 10 : -6) + rng.int(-8, 8);
     if (bordering(state, a, b)) { r.hostility = 8 + rng.int(0, 12); r.fear = 5; }
   }
   for (const k of state.kingdoms) k.knownKingdoms = Object.fromEntries(neighborsOf(state, k).map((n) => [n, true]));

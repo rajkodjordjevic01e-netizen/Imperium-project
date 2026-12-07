@@ -2,6 +2,7 @@
 // resources, ruler traits/skills, temporary event modifiers and explicit difficulty bonuses.
 // Multiplicative keys are stored as additive fractions (0.1 = +10%); flat keys (adminCap, stability, morale,
 // happiness, spyAtt, spyDef, colonies, vassals, acceptance, relations*) are plain numbers.
+import { CULTURE_GROUPS, groupOf } from '../data/cultures.js';
 import { TECHS, techTotal, MOD_CAPS } from '../data/techs.js';
 import { GOVERNMENTS, SPECIAL_RESOURCES, DIFFICULTY } from '../data/politics.js';
 import { TRAITS } from '../data/characters.js';
@@ -34,6 +35,7 @@ export function computeMods(state, k, trace = null) {
     put('ruler intrigue skill', 'spyAtt', Math.floor(ruler.skills.intrigue / 6));
     put('ruler admin skill', 'stability', Math.floor(ruler.skills.admin / 6));
   }
+  const cg = CULTURE_GROUPS[groupOf(k.culture)]; if (cg) add(cg.mods, 1, `culture group ${groupOf(k.culture)}`); // 1.2 culture groups
   for (const mod of k.modifiers) add(mod.mods, 1, `modifier ${mod.id || mod.name || '?'}`);
   // 1.1 (approved): AI conquerors raise troops more cheaply
   if (!k.isPlayer && k.personality === 'conqueror') put('AI conqueror', 'recruitCost', -0.15);

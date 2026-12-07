@@ -14,6 +14,8 @@ import { warsOf } from '../../diplomacy/wars.js';
 import { TECHS } from '../../data/techs.js';
 import { BUILDINGS } from '../../data/buildings.js';
 import { lineChart } from './charts.js';
+import { CULTURE_GROUPS, groupOf } from '../../data/cultures.js';
+import { cultureName, isAccepted, acceptedSlots, canAcceptCulture, acceptCulture, revokeCulture } from '../../culture/culture.js';
 
 const breakdownTip = (title, rows) => `<h4>${title}</h4>` + rows.map(([n, v]) => `${n}: <b>${v > 0 ? '+' : ''}${v}</b>`).join('<br>');
 
@@ -136,6 +138,16 @@ export const government = {
     right.append(section('State faith: ' + RELIGIONS[k.religion].name,
       Object.entries(counts).map(([r, n]) => h('div', null, h('div', { class: 'row' }, h('span', { class: 'grow', style: { color: RELIGIONS[r].color } }, RELIGIONS[r].name), h('span', null, pct(n / Math.max(1, total)))), bar(n, total))),
       h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Provinces of another faith are less happy and more rebellious. Temples slowly convert them. Realms of your faith like you more; others distrust you.')));
+    { // 1.2 cultures: population by culture, accepted slots, accept/revoke
+      const cc = {}; for (const pid of k.provinces) { const p = s.provinces[pid]; cc[p.culture] = (cc[p.culture] || 0) + p.pop; }
+      const slots = acceptedSlots(s, k), used = (k.acceptedCultures || []).length;
+      right.append(section(`Culture: ${cultureName(k.culture)} (${CULTURE_GROUPS[groupOf(k.culture)].name})`,
+        h('div', { class: 'small muted' }, CULTURE_GROUPS[groupOf(k.culture)].desc),
+        Object.entries(cc).sort((a, b) => b[1] - a[1]).map(([c, n]) => { const acc = isAccepted(k, c), prim = c === k.culture; const can = canAcceptCulture(s, k, c);
+          return h('div', null, h('div', { class: 'row' }, h('span', { class: 'grow' + (acc ? '' : ' bad') }, `${cultureName(c)} · ${CULTURE_GROUPS[groupOf(c)].name}`, prim ? h('span', { class: 'muted' }, ' (primary)') : acc ? h('span', { class: 'muted' }, ' (accepted)') : null), h('span', null, pct(n / Math.max(1, total))),
+            !prim ? h('button', { class: 'btn small', disabled: !acc && !can.ok, tip: acc ? 'Stop accepting this culture.' : can.ok ? 'Accept: no foreign-culture penalty.' : can.reason, onclick: () => app.act(acc ? revokeCulture(s, k, c) : acceptCulture(s, k, c), acc ? 'Culture no longer accepted.' : 'Culture accepted.') }, acc ? 'Revoke' : 'Accept') : null), bar(n, total)); }),
+        h('div', { class: 'small muted', style: { marginTop: '6px' } }, `Accepted cultures: ${used} of ${slots} (1 + 1 per 3 Palace levels). Foreign cultures give -5 happiness and -10% tax until they assimilate (about 1% a year, twice as fast within a group).`)));
+    }
     const world = {}; for (const kk of s.kingdoms) if (kk.alive) world[kk.religion] = (world[kk.religion] || 0) + 1;
     right.append(section('Faiths of the world', Object.entries(world).map(([r, n]) => h('div', { style: { color: RELIGIONS[r].color } }, `${RELIGIONS[r].name}: ${n} realms`))));
     right.append(section('Stability factors', h('table', { class: 'tbl' }, stabilityBreakdown(s, k).map(([n, v]) => h('tr', null, h('td', null, n), h('td', { class: 'right ' + (v < 0 ? 'bad' : 'good') }, (v > 0 ? '+' : '') + v))))));

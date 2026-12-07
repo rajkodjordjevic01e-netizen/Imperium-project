@@ -35,12 +35,7 @@ Details: `IMPLEMENTATION_STATUS.md`.
 
 ## Simulation findings
 
-From 3 complete 50-year runs and 5 partial runs, all on code from before the last fixes (`docs/SIM_REPORT_1_1.md`):
-- Stable: 0 invariant violations, save/load identical, about 14 ms per game day at year 50.
-- Gold hoarding (about 170 months of income at year 50) came from trade; fixed with diminishing returns (a 30-year check after the fix showed about 9.5 months).
-- Gunpowder came at years 17-19; fixed. Estimate with the new cost: first realm around year 70-110 (not measured).
-- Navies are active: 364-462 naval battles and 45-89 sea invasions per run.
-- Happiness and stability sit inside the target band; conquerors still end smallest.
+Sims were halted, so 1.1 has no new runs. The earlier runs (stable, about 14 ms per game day at year 50) found gold hoarding from trade and gunpowder by year 17-19; both were fixed (trade diminishing returns, gunpowder at 800,000 points), but the fixes are not yet measured by simulation.
 
 ## Known issues
 

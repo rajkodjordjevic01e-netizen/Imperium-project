@@ -17,7 +17,7 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 
 | Feature | Short spec |
 |---|---|
-| Developer mode (built first) | Tooling, not gameplay; hidden key or launch flag. In-game: inspector with raw state and full number breakdowns, an AI "why" decision log, live per-kingdom graphs, god tools (gold/troops, reveal map, set relations, spawn events/crises, jump ahead). Headless: compact JSON state snapshots with outlier reports, and automated interaction asserts (negative population, army over cap, faith without holy sites). No short targeted runs: Rajko prefers long games so systems mature; sims stay off until he says otherwise. |
+| Developer mode (built first) | Tooling, not gameplay; hidden key or launch flag. In-game: inspector with raw state and full number breakdowns, an AI "why" decision log, live per-kingdom graphs, god tools (gold/troops, reveal map, set relations, spawn events/crises, jump ahead). Headless: compact JSON state snapshots with outlier reports, and automated interaction asserts (negative population, army over cap, faith without holy sites). Built mainly for Claude's own analysis (Rajko: "molded for you by you"): query CLI with causal breakdowns, causal trace, AI decision log with scored alternatives, snapshot time series, diffs between snapshots/seeds, a system interaction map, outlier detector and markdown digest. No short runs; long sims (e.g. 50 years) resume once this exists. |
 | Religion expansion | Three faiths, each with its own identity and bonuses (Radiant, Old Covenant, Way of the Ancestors). Adds a piety resource; a clergy stratum (about 1% of people, capped by Temple level); 3 holy sites per faith; monthly faith spread. Piety actions: missionaries, holy war, excommunication, tolerance, religious leagues. AI zeal depends on personality. |
 | Player-founded faith | Needs Temple 10 and a large piety cost. Pick a name, a colour and 2 of 7 tenets. Your own provinces convert, and the strongest realm of each other faith declares a holy war on you. Holy-war win and loss effects are as specced in the roadmap. |
 | Holy Order Knights | Every faith can raise them. Knight stats, recruited from nobles, 80-man blocks. Each knight costs 10 wood, 35 iron, 30 food and 30 piety, plus monthly piety and food upkeep scaled by a faith bonus. Requires Temple 5, with 80 per Temple level. They desert if piety runs out. |
@@ -96,4 +96,4 @@ Map markers are built with the release that adds their system: holy sites in 1.2
 
 - The right-click context menu is the main way to act. Every new system adds its actions there. Actions you can't take are greyed with the reason, costs show inline, Shift queues orders, and Ctrl selects several provinces.
 - No advisor alerts, and no tutorial.
-- Simulations stay halted until Rajko says otherwise.
+- Simulations stay halted until developer mode exists (start of 1.2); then long runs (e.g. 50 years) resume. No short runs.

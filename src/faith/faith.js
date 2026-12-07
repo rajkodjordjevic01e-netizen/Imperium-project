@@ -1,3 +1,4 @@
+import { aiControlled } from '../core/util.js';
 import { legitimacyEvent } from '../nobles/houses.js';
 import { LEGIT } from '../data/nobles.js';
 // Faith (1.2): piety, clergy, conversion and spread, holy sites, holy wars, excommunication, tolerance, leagues.
@@ -321,7 +322,7 @@ export function aiFaithMonthly(state, k, rng) {
   const foreign = k.provinces.filter((pid) => state.provinces[pid].religion !== k.religion);
   const share = k.provinces.length ? foreign.length / k.provinces.length : 0;
   // tolerance: pragmatic realms ruling many foreign believers
-  if (!k.isPlayer) {
+  if (aiControlled(k)) {
     if (!k.tolerant && share > 0.45 && z < 1) setTolerance(state, k, true);
     else if (k.tolerant && (share < 0.25 || z >= 1)) setTolerance(state, k, false);
     // missionaries: biggest foreign-faith province at home, else a border province

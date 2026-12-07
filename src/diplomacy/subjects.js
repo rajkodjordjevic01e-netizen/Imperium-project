@@ -1,6 +1,6 @@
 // 1.4 subjects and blocs: vassal types and liberty (the shared 1.3 loyalty formula), peaceful annexation,
 // federation council, cohesion, common market, Federation Vault and Federation Army.
-import { clamp, DAYS_PER_YEAR } from '../core/util.js';
+import { clamp, DAYS_PER_YEAR, aiControlled } from '../core/util.js';
 import { VASSAL_TYPES, VASSALS, FEDERATION } from '../data/diplo.js';
 import { loyaltyFormula } from '../nobles/houses.js';
 import { rel, opinion } from './relations.js';
@@ -76,7 +76,7 @@ export function vassalsMonthly(state, rng) {
     const O = state.kingdoms[t.a], V = state.kingdoms[t.b];
     if (!O?.alive || !V?.alive) continue;
     t.data.vtype = vtypeOf(t);
-    if (!O.isPlayer && !t.data.aiTyped) { // AI overlords pick a type by personality and geography
+    if (aiControlled(O) && !t.data.aiTyped) { // AI overlords pick a type by personality and geography
       const P = PERSONALITIES[O.personality] || {};
       const frontier = V.provinces.some((pid) => state.provinces[pid].neighbors.some((n) => { const q = state.provinces[n.id]; return q.owner != null && q.owner !== O.id && q.owner !== V.id && opinion(state, O.id, q.owner) < -20; }));
       t.data.vtype = P.defense > 1.5 && frontier ? 'march' : P.trade > 1.5 ? 'tributary' : 'feudal'; t.data.aiTyped = true;
@@ -95,8 +95,8 @@ export function vassalsMonthly(state, rng) {
       }
     }
     // AI overlords integrate loyal vassals when they can; AI vassals over 80 liberty rise, rivals may back them
-    if (!O.isPlayer && t.data.annexStart == null && canIntegrate(state, O, V.id).ok && rng.chance(0.3)) startIntegration(state, O, V.id);
-    if (!V.isPlayer && V.liberty > VASSALS.rebelAbove && rng.chance(0.15)) {
+    if (aiControlled(O) && t.data.annexStart == null && canIntegrate(state, O, V.id).ok && rng.chance(0.3)) startIntegration(state, O, V.id);
+    if (aiControlled(V) && V.liberty > VASSALS.rebelAbove && rng.chance(0.15)) {
       chronicle(state, 'independence', `${V.name} rose up against its overlord ${O.name}.`, [V.id, O.id], 3);
       const r = declareWar(state, V.id, O.id, 'independence', { name: `${V.short} War of Independence` });
       if (r.ok) { // a rival Great Power that dislikes the overlord may back the rising

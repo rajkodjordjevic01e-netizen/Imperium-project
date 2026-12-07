@@ -98,7 +98,7 @@ const strip = (s) => { const t = JSON.parse(serialize(s)); return hashString(t.b
 const determinism = strip(state) === strip(copy);
 
 const alive = state.kingdoms.filter((k) => k.alive);
-const counts = (type) => state.history.filter((e) => e.type === type).length;
+const counts = (type) => state.stats.counts?.[type] || 0; // 1.4.2: cumulative counters, not the pruned chronicle
 const summary = {
   seed, years, numAI, size, mode, difficulty, preset, continents, resumedChunks: !!resumed, generationMs: Math.round(resumed?.genMs ?? genMs), avgMsPerDay: Math.round(tickMs / (years * DAYS_PER_YEAR) * 100) / 100, maxMsPerDay: Math.round(maxTick),
   saveSizeKB: Math.round(text.length / 1024), saveLoadDeterministic: determinism, armyCapOverChecks: capOver, invariantViolations: violations.length, violations,
@@ -106,7 +106,7 @@ const summary = {
   events: { wars: state.wars.length, peaces: counts('peace'), battles: counts('battle'), rebellions: counts('rebellion'), successions: counts('succession'), deaths: counts('death'), marriages: counts('marriage'), treaties: counts('treaty'), federations: counts('federation'), coalitions: counts('coalition'), conquests: counts('conquest'), annexations: counts('annexation'), colonies: counts('colony'), governments: counts('government'), victories: counts('victory'), fallen: counts('fall') + counts('eliminated'),
     greatPowerActs: counts('great_power'), intrigue: counts('intrigue'), privateWars: counts('private_war'), tribes: counts('tribe'),
     warsByCb: state.wars.reduce((m, w) => { const t = w.cb?.type || w.goal; m[t] = (m[t] || 0) + 1; return m; }, {}) },
-  historyTypes: state.history.reduce((m, e) => { m[e.type] = (m[e.type] || 0) + 1; return m; }, {}),
+  historyTypes: { ...(state.stats.counts || {}) }, countsPartial: !!state.stats.countsPartial,
   top5: alive.slice().sort((a, b) => b.provinces.length - a.provinces.length).slice(0, 5).map((k) => ({ name: k.name, personality: k.personality, provinces: k.provinces.length, gold: Math.round(k.res.gold), gov: k.government })),
   byPersonality: Object.fromEntries(['conqueror', 'merchant', 'diplomat', 'defender', 'manipulator', 'expansionist'].map((p) => { const ks = state.kingdoms.filter((k) => k.personality === p && k.id < state.settings.numAI + 1); return [p, { start: ks.length, alive: ks.filter((k) => k.alive).length, avgProv: Math.round(ks.filter((k) => k.alive).reduce((s2, k) => s2 + k.provinces.length, 0) / Math.max(1, ks.filter((k) => k.alive).length) * 10) / 10 }]; })),
   player: state.playerId != null ? { alive: state.kingdoms[0].alive, provinces: state.kingdoms[0].provinces.length } : null,

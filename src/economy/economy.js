@@ -167,6 +167,10 @@ export function economyTick(state, k, rng) {
   for (const r of ['wood', 'stone', 'iron']) k.res[r] = Math.min(cap, k.res[r] + s.prod[r]);
   // 1.1 (approved): income arrives daily, but every expense except food is charged once a month.
   k.res.gold += s.prod.gold;
+  // 1.4.2 telemetry: a running gold ledger per realm (income, troop upkeep, building upkeep, corruption); the sim report
+  // derives "other spending" (construction, recruiting, diplomacy) as income minus the change in the treasury.
+  const led = k.ledger || (k.ledger = { income: 0, troops: 0, buildings: 0, corruption: 0, ironBuy: 0 });
+  led.income += s.prod.gold; led.troops += s.armyUpkeep.gold; led.buildings += s.maintenance;
   k.upkeepDue = (k.upkeepDue || 0) + s.armyUpkeep.gold + s.maintenance; k.maintDue = (k.maintDue || 0) + s.maintenance;
   k.ironDue = (k.ironDue || 0) + s.armyUpkeep.iron;
   // Corruption: a treasury above 12 months of income loses 1% of the excess each month (charged with upkeep).
@@ -183,11 +187,13 @@ export function economyTick(state, k, rng) {
       if (worst) { worst[0].buildings[worst[1]]--; k.modsDirty = true; chronicle(state, 'economy', `Unpaid builders let the ${BUILDINGS[worst[1]].name} of ${worst[0].name} fall into disrepair.`, [k.id], 1); }
     }
     k.maintDue = 0;
-    k.res.gold -= k.upkeepDue + (k.res.gold > softCap ? (k.res.gold - softCap) * ECON.corruption : 0);
+    const corr = k.res.gold > softCap ? (k.res.gold - softCap) * ECON.corruption : 0;
+    if (k.ledger) k.ledger.corruption += corr;
+    k.res.gold -= k.upkeepDue + corr;
     k.lastUpkeepPaid = Math.round(k.upkeepDue); k.upkeepDue = 0;
     // iron for repairs and shot; any shortfall is bought by the smiths at 1.5x the market price
     const ironPaid = Math.min(k.res.iron, k.ironDue || 0), short = (k.ironDue || 0) - ironPaid;
-    k.res.iron -= ironPaid; if (short > 0) k.res.gold -= short * (state.market?.goods.iron.price || 1.4) * 1.5;
+    k.res.iron -= ironPaid; if (short > 0) { const g = short * (state.market?.goods.iron.price || 1.4) * 1.5; k.res.gold -= g; if (k.ledger) k.ledger.ironBuy += g; }
     k.lastIronUpkeep = Math.round(k.ironDue || 0); k.ironDue = 0;
   }
   const foodNet = s.prod.food - s.foodUse - s.armyUpkeep.food;

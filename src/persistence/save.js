@@ -31,7 +31,19 @@ export const MIGRATIONS = {
   7: (s) => { s.calendar = 'real365'; s.version = 8; return s; },
   // 8 -> 9 (1.4 Diplomacy & Intrigue)
   8: (s) => { migrate8to9(s); s.version = 9; return s; },
+  // 9 -> 10 (1.4.2): cumulative event counters (seeded from the surviving chronicle, marked partial), culture shares
+  9: (s) => { migrate9to10(s); s.version = 10; return s; },
 };
+export const MIGRATE_1_4_2 = [
+  (s) => {
+    s.stats = s.stats || { yearly: [] };
+    if (!s.stats.counts) {
+      const c = {}; for (const e of s.history || []) c[e.type] = (c[e.type] || 0) + 1;
+      s.stats.counts = c; s.stats.countsPartial = true; // older events were pruned before counters existed: totals are "at least"
+    }
+  },
+];
+function migrate9to10(s) { for (const f of MIGRATE_1_4_2) f(s); }
 /** Landmass ids from land adjacency (sea lanes excluded); 0 = the largest. Islands are landmasses of <= 3 provinces. */
 export function assignLandmasses(provinces) {
   const comp = new Array(provinces.length).fill(-1); const groups = [];

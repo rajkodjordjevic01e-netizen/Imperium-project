@@ -27,11 +27,11 @@ import { eventsMonthly } from '../events/events.js';
 import { aiTick, diffParams, goldReserve } from '../ai/ai.js';
 import { aiFestival } from '../economy/festival.js';
 import { checkVictory, rankings } from './victory.js';
-import { notify, chronicle } from '../events/history.js';
+import { notify, chronicle, eventCount } from '../events/history.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { TECHS } from '../data/techs.js';
 import { unitCount } from '../military/combat.js';
-import { DAYS_PER_YEAR, isMonthStart } from '../core/util.js';
+import { DAYS_PER_YEAR, isMonthStart, aiControlled } from '../core/util.js';
 import { refillFreeGarrisons } from '../military/freegarrison.js';
 
 export const PROFILE = { enabled: false, t: {} };
@@ -78,9 +78,9 @@ export function tick(state) {
     diplomacyMonthly(state, rng, yearly); // 1.4 honour, threat, claims, Great Powers
     cultureMonthly(state); // 1.2 assimilation
     faithMonthly(state); // 1.2 piety, clergy, conversion, holy sites
-    for (const k of state.kingdoms) if (k.alive && !k.isPlayer) aiFestival(state, k, goldReserve(k)); // 1.2.1 gold sink
+    for (const k of state.kingdoms) if (k.alive && aiControlled(k)) aiFestival(state, k, goldReserve(k)); // 1.2.1 gold sink
     for (const k of state.kingdoms) if (k.alive) aiFaithMonthly(state, k, rng);
-    if (yearly) for (const k of state.kingdoms) if (k.alive && !k.isPlayer) aiAcceptCultures(state, k);
+    if (yearly) for (const k of state.kingdoms) if (k.alive && aiControlled(k)) aiAcceptCultures(state, k);
     updateVisibility(state);
     checkVictory(state);
     for (const k of state.kingdoms) { k.lastTradeIncome = k.tradeIncome || 0; k.tradeIncome = 0; }
@@ -107,7 +107,7 @@ export function yearlyStats(state) {
     totalWars: state.wars.length, treaties: state.treaties.length, alliances: state.treaties.filter((t) => t.type === 'alliance').length,
     federations: state.federations.length, coalitions: state.coalitions.length, vassals: state.treaties.filter((t) => t.type === 'vassal').length,
     top: r.slice(0, 3).map((x) => ({ name: x.name, prov: x.provinces, score: x.score })), maxProv: Math.max(...alive.map((k) => k.provinces.length)),
-    rebellions: state.history.filter((h) => h.type === 'rebellion').length, battles: state.history.filter((h) => h.type === 'battle').length,
+    rebellions: eventCount(state, 'rebellion'), battles: eventCount(state, 'battle'),
     player: state.playerId != null ? { prov: state.kingdoms[state.playerId].provinces.length, alive: state.kingdoms[state.playerId].alive } : null,
   });
 }

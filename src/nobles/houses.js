@@ -7,7 +7,7 @@ import { dynastyName } from '../world/names.js';
 import { chronicle, notify } from '../events/history.js';
 import { canBuild } from '../economy/construction.js';
 import { spawnRebellion } from '../territory/rebellion.js';
-import { clamp, DAYS_PER_YEAR } from '../core/util.js';
+import { clamp, DAYS_PER_YEAR, aiControlled } from '../core/util.js';
 
 const VALUE = { gold: 1, wood: 0.7, stone: 0.9, iron: 1.4, food: 0.5 };
 const alive = (state) => state.kingdoms.filter((k) => k.alive);
@@ -235,7 +235,7 @@ function makeDemand(state, k, h, rng) {
   if (kind === 'land') { const p = k.provinces.map((pid) => state.provinces[pid]).filter((q) => q.id !== k.capital && q.baron !== h.id).sort((a, b) => b.pop - a.pop)[0]; d.pid = p?.id ?? null; }
   if (!DEMANDS[kind].ok(state, k, h, d)) return;
   h.demand = d;
-  if (k.isPlayer) state.pending.push({ id: state.nextId++, type: 'house_demand', house: h.id, day: state.day, text: DEMANDS[kind].text(h, d, state) });
+  if (!aiControlled(k)) state.pending.push({ id: state.nextId++, type: 'house_demand', house: h.id, day: state.day, text: DEMANDS[kind].text(h, d, state) });
   else answerDemand(state, k, h, aiAcceptsDemand(state, k, h, d));
 }
 function aiAcceptsDemand(state, k, h, d) {

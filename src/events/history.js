@@ -8,6 +8,10 @@ export function chronicle(state, type, text, kingdoms = [], importance = 2, extr
   const e = { day: state.day, type, text, k: kingdoms, imp: importance };
   if (extra) e.x = extra;
   state.history.push(e);
+  // 1.4.2: authoritative cumulative counters; the chronicle below is pruned, these are not
+  const st = state.stats || (state.stats = { yearly: [] });
+  const counts = st.counts || (st.counts = {});
+  counts[type] = (counts[type] || 0) + 1;
   if (state.history.length > MAX_HISTORY) {
     const keep = state.history.filter((h, i) => h.imp >= 3 || i > state.history.length - MAX_HISTORY / 2);
     state.history = keep;
@@ -37,3 +41,6 @@ export function activity(state, kid, text, reason = null) {
   if (state._dev) devLog(state, { k: kid, kind: 'activity', choice: text, why: reason });
   if (k.activity.length > MAX_ACTIVITY) k.activity.splice(0, k.activity.length - MAX_ACTIVITY);
 }
+
+/** 1.4.2: how many events of a type ever happened (survives chronicle pruning). Old saves start from what history held. */
+export function eventCount(state, type) { return state.stats?.counts?.[type] || 0; }

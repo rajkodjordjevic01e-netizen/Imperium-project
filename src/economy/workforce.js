@@ -5,7 +5,7 @@
 import { CULTURE_GROUPS, groupOf } from '../data/cultures.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { peasants } from './strata.js';
-import { clamp } from '../core/util.js';
+import { clamp, aiControlled } from '../core/util.js';
 import { FOCUS } from '../data/nobles.js';
 
 export const WORK = {
@@ -103,7 +103,7 @@ export function workforceTick(p, k) {
 }
 /** Monthly: provinces on Auto (and every AI province) re-plan their sliders. */
 export function autoWorkMonthly(state, k) {
-  const pref = k.isPlayer ? {} : (AI_WORK[k.personality] || {});
+  const pref = !aiControlled(k) ? {} : (AI_WORK[k.personality] || {});
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
     // 1.3: provinces run by a baron staff their own jobs by the baron's focus; sliders only in the capital and direct rule

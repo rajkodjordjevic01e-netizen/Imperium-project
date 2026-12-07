@@ -32,3 +32,5 @@ export function fmtNum(n) {
   if (a >= 100) return Math.round(n).toString();
   return (Math.round(n * 10) / 10).toString();
 }
+/** 1.4.2: true when the AI makes this realm's decisions (every AI realm, and the player's realm when delegated). */
+export const aiControlled = (k) => !!k && (!k.isPlayer || !!k.autoManage);

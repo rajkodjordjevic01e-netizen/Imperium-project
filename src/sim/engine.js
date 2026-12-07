@@ -56,10 +56,12 @@ export function tick(state) {
   });
   prof('military', () => { militaryTick(state, rng); fleetTick(state, rng); barbarianArmiesTick(state); });
   prof('diplomacy', () => { warTick(state); treatyTick(state, monthly); });
-  updateFogMemory(state); // 1.1 fog of war: what the player has seen
-  espionageTick(state, rng);
-  colonyTick(state);
-  processDeathQueue(state, rng);
+  prof('other', () => {
+    updateFogMemory(state); // 1.1 fog of war: what the player has seen
+    espionageTick(state, rng);
+    colonyTick(state);
+    processDeathQueue(state, rng);
+  });
   prof('market', () => marketTick(state));
   prof('ai', () => { for (const k of state.kingdoms) if (k.alive) aiTick(state, k, rng); });
   if (monthly) prof('monthly', () => {
@@ -68,16 +70,16 @@ export function tick(state) {
     economyMonthly(state, rng);
     prisonersMonthly(state);
     lifecycleMonthly(state, rng);
-    noblesMonthly(state, rng); // 1.3 houses, barons, legitimacy
+    prof('nobles', () => noblesMonthly(state, rng)); // 1.3 houses, barons, legitimacy
     processDeathQueue(state, rng);
     rebellionMonthly(state, rng);
     eventsMonthly(state, rng);
     barbariansMonthly(state, rng);
     independentsMonthly(state, rng);
     driftRelations(state);
-    diplomacyMonthly(state, rng, yearly); // 1.4 honour, threat, claims, Great Powers
+    prof('diplomacyMonthly', () => diplomacyMonthly(state, rng, yearly)); // 1.4 honour, threat, claims, Great Powers
     cultureMonthly(state); // 1.2 assimilation
-    faithMonthly(state); // 1.2 piety, clergy, conversion, holy sites
+    prof('faith', () => faithMonthly(state)); // 1.2 piety, clergy, conversion, holy sites
     for (const k of state.kingdoms) if (k.alive && aiControlled(k)) aiFestival(state, k, goldReserve(k)); // 1.2.1 gold sink
     for (const k of state.kingdoms) if (k.alive) aiFaithMonthly(state, k, rng);
     if (yearly) for (const k of state.kingdoms) if (k.alive && aiControlled(k)) aiAcceptCultures(state, k);

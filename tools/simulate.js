@@ -6,7 +6,8 @@
 // arguments, so a 50-year campaign can be run in chunks under a time limit (add --chunk-years N to stop after N years).
 import fs from 'node:fs';
 import { createGame } from '../src/sim/newgame.js';
-import { tick } from '../src/sim/engine.js';
+import { tick, PROFILE } from '../src/sim/engine.js';
+import { AI_USAGE_KEYS } from '../src/dev/usage.js';
 import { serialize, deserialize } from '../src/persistence/save.js';
 import { hashString } from '../src/core/rng.js';
 import { unitCount } from '../src/military/combat.js';
@@ -39,6 +40,9 @@ function checkInvariants(s) {
 }
 
 const yearly = resumed?.yearly || [];
+const ledgerPrev = resumed?.ledgerPrev || {};
+if (process.argv.includes('--profile')) PROFILE.enabled = true;
+let worstTicks = resumed?.worstTicks || [], slowTicks = resumed?.slowTicks || 0;
 const snaps = resumed?.snaps || [snapshot(state)]; // developer-mode snapshot per year (1.2)
 if (process.argv.includes('--devlog')) enableDevLog(state, 5000);
 let tickMs = resumed?.tickMs || 0, maxTick = resumed?.maxTick || 0;
@@ -46,6 +50,7 @@ const startDay = state.day;
 const median = (xs) => { const a = xs.slice().sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
 for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
   const a = performance.now(); tick(state); const dt = performance.now() - a; tickMs += dt; if (dt > maxTick) maxTick = dt;
+  if (dt > 40) { slowTicks++; worstTicks.push({ day: state.day, ms: Math.round(dt) }); if (worstTicks.length > 40) { worstTicks.sort((x, y) => y.ms - x.ms); worstTicks = worstTicks.slice(0, 20); } }
   if (state.day % 30 === 0) {
     checkInvariants(state);
     // cumulative military research per realm (gunpowder pacing, 1.1)
@@ -82,9 +87,24 @@ for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
       spyNetworks: alive.reduce((t, k) => t + Object.keys(k.spyNet || {}).length, 0), privateWars: (state.privateWars || []).length,
       tribesInCamp: (state.tribes || []).filter((t) => t.camp != null).length, tribesSettled: (state.tribes || []).filter((t) => t.settled != null).length,
       armiesOverCap: capOver, msPerDay: Math.round(tickMs / state.day * 100) / 100 };
+    // 1.4.2 telemetry: gold ledger shares of income over the year (troops, buildings, corruption, iron bought, other =
+    // construction, recruiting, diplomacy), food flows and piety
+    const shares = { troops: [], buildings: [], corruption: [], ironBuy: [], other: [], saved: [] };
+    for (const k of alive) {
+      const L = k.ledger || {}, P0 = ledgerPrev[k.id] || { income: 0, troops: 0, buildings: 0, corruption: 0, ironBuy: 0, gold: k.res.gold };
+      const inc = (L.income || 0) - P0.income; if (inc <= 0) { ledgerPrev[k.id] = { ...L, gold: k.res.gold }; continue; }
+      const d = (x) => ((L[x] || 0) - P0[x]) / inc, saved = (k.res.gold - P0.gold) / inc;
+      shares.troops.push(d('troops')); shares.buildings.push(d('buildings')); shares.corruption.push(d('corruption')); shares.ironBuy.push(d('ironBuy'));
+      shares.saved.push(saved); shares.other.push(1 - d('troops') - d('buildings') - d('corruption') - d('ironBuy') - saved);
+      ledgerPrev[k.id] = { ...L, gold: k.res.gold };
+    }
+    row.goldShares = Object.fromEntries(Object.entries(shares).map(([x, v]) => [x, Math.round(median(v) * 1000) / 10]));
+    row.medianPiety = Math.round(median(alive.map((k) => k.piety || 0)));
+    row.food = { prod: Math.round(median(alive.map((k) => k.stats.prod?.food || 0))), use: Math.round(median(alive.map((k) => (k.stats.foodUse || 0) + (k.stats.armyUpkeep?.food || 0)))),
+      spoiledMonth: Math.round(median(alive.map((k) => k.lastSpoiled || 0))), storedMonths: Math.round(median(alive.map((k) => k.res.food / Math.max(1, ((k.stats.foodUse || 0) + (k.stats.armyUpkeep?.food || 0)) * 30))) * 10) / 10 };
     yearly.push(row); snaps.push(snapshot(state));
     if (ckptYears && row.year % ckptYears === 0 && state.day < years * DAYS_PER_YEAR) {
-      fs.writeFileSync(ckptFile, JSON.stringify({ save: serialize(state), yearly, snaps, tickMs, maxTick, capOver, violations, genMs }));
+      fs.writeFileSync(ckptFile, JSON.stringify({ save: serialize(state), yearly, snaps, tickMs, maxTick, capOver, violations, genMs, ledgerPrev, worstTicks, slowTicks }));
       if (chunkYears && state.day - startDay >= chunkYears * DAYS_PER_YEAR) { console.log(`checkpoint at year ${row.year}; re-run to continue`); process.exit(3); }
     }
     console.log(`year ${row.year}: alive ${row.alive}, wars ${row.activeWars} active/${row.totalWars} total, alliances ${row.alliances}, vassals ${row.vassals}, federations ${row.federations}, coalitions ${row.coalitions}, rebellions ${row.rebellions}, battles ${row.battles}, max provinces ${row.maxProv}, median gold ${row.medianGold}, in debt ${row.debt}, prices ${JSON.stringify(row.prices)}, ${row.msPerDay} ms/day`);
@@ -107,6 +127,10 @@ const summary = {
     greatPowerActs: counts('great_power'), intrigue: counts('intrigue'), privateWars: counts('private_war'), tribes: counts('tribe'),
     warsByCb: state.wars.reduce((m, w) => { const t = w.cb?.type || w.goal; m[t] = (m[t] || 0) + 1; return m; }, {}) },
   historyTypes: { ...(state.stats.counts || {}) }, countsPartial: !!state.stats.countsPartial,
+  aiUsage: Object.fromEntries(Object.entries(AI_USAGE_KEYS).map(([g, keys]) => [g, Object.fromEntries(keys.map((x) => [x, state.stats.aiUse?.[x] || { n: 0, by: {} }]))])),
+  aiUsageAll: state.stats.aiUse || {},
+  ticksOver40ms: slowTicks, worstTicks: worstTicks.sort((x, y) => y.ms - x.ms).slice(0, 10),
+  profileMs: PROFILE.enabled ? Object.fromEntries(Object.entries(PROFILE.t).map(([x, v]) => [x, Math.round(v)])) : null,
   top5: alive.slice().sort((a, b) => b.provinces.length - a.provinces.length).slice(0, 5).map((k) => ({ name: k.name, personality: k.personality, provinces: k.provinces.length, gold: Math.round(k.res.gold), gov: k.government })),
   byPersonality: Object.fromEntries(['conqueror', 'merchant', 'diplomat', 'defender', 'manipulator', 'expansionist'].map((p) => { const ks = state.kingdoms.filter((k) => k.personality === p && k.id < state.settings.numAI + 1); return [p, { start: ks.length, alive: ks.filter((k) => k.alive).length, avgProv: Math.round(ks.filter((k) => k.alive).reduce((s2, k) => s2 + k.provinces.length, 0) / Math.max(1, ks.filter((k) => k.alive).length) * 10) / 10 }]; })),
   player: state.playerId != null ? { alive: state.kingdoms[0].alive, provinces: state.kingdoms[0].provinces.length } : null,
@@ -117,6 +141,19 @@ if (fs.existsSync(ckptFile)) fs.unlinkSync(ckptFile);
 fs.writeFileSync(file, JSON.stringify(summary, null, 1));
 fs.writeFileSync(`${outDir}/${runName}.snapshots.json`, JSON.stringify({ snapshots: snaps, violations }));
 fs.writeFileSync(`${outDir}/${runName}.digest.md`, digest(snaps, violations.map((m) => { const x = /^day (\d+): ([^:]+): (.*)$/.exec(m); return x ? { day: +x[1], check: x[2], msg: x[3] } : { day: 0, check: 'other', msg: m }; }), { title: `${runName} digest`, notes: [`Single seed "${seed}", ${size}, ${preset}, ${numAI} AI, ${years} years.`, `Invariant violations: ${violations.length}; armies over cap: ${capOver}; save/load identical: ${determinism}.`] }));
+// 1.4.2: AI usage table (mechanics the AI never used show 0)
+{
+  const P = ['conqueror', 'expansionist', 'manipulator', 'merchant', 'diplomat', 'defender'];
+  const all = state.stats.aiUse || {};
+  const listed = new Set(Object.values(AI_USAGE_KEYS).flat());
+  const rows = [];
+  for (const [g, keys] of Object.entries(AI_USAGE_KEYS)) for (const x of keys) rows.push([g, x, all[x]]);
+  for (const x of Object.keys(all).sort()) if (!listed.has(x)) rows.push(['detail', x, all[x]]);
+  const md = [`# AI usage: ${runName}`, '', `Counts over ${years} years, AI-controlled realms only. 0 = the AI never used it.`, '',
+    `| Group | Mechanic | Total | ${P.join(' | ')} |`, `|---|---|---|${P.map(() => '---').join('|')}|`,
+    ...rows.map(([g, x, r]) => `| ${g} | ${x} | ${r?.n || 0} | ${P.map((p) => r?.by?.[p] || 0).join(' | ')} |`)].join('\n');
+  fs.writeFileSync(`${outDir}/${runName}.ai-usage.md`, md + '\n');
+}
 console.log(JSON.stringify({ ...summary, yearly: undefined, violations: violations.slice(0, 10) }, null, 1));
 console.log('written', file);
 process.exit(violations.length || !determinism ? 1 : 0);

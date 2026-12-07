@@ -449,7 +449,7 @@ export function aiNoblesMonthly(state, k, rng) {
   }
   // 1.4.2: succession law. A weak or missing heir under Primogeniture pushes realms with loyal houses toward Elective
   // (diplomats readily, others less); an old ruler with only child heirs prefers Seniority. Once a decade at most.
-  if (rng.chance(0.1) && !k.tribal && k.government !== 'commonwealth') {
+  if (rng.chance(0.03) && !k.tribal && k.government !== 'commonwealth') {
     const law = lawOf(k), heir = findHeir(state, k), ruler = state.chars[k.rulerId];
     const weakHeir = !heir || !isAdult(state, heir) || (heir.skills.admin + heir.skills.diplomacy + heir.skills.martial) < 10;
     const loyalShare = hs.length ? hs.filter((h) => h.loyalty >= 50).length / hs.length : 0;

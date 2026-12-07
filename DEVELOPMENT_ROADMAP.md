@@ -94,6 +94,19 @@ Also needs: a ship card, auto-resolve values, AI build rules (only rich kingdoms
    - Each star: +5% attack, +5% defence, +5 morale (tactical and auto-resolve).
    - New recruits merged in dilute the average; heavy casualties lower it; disbanding loses it.
    - Stars shown on unit cards and battle blocks. The AI protects veteran armies and avoids mixing in recruits.
+9. **Unit equipment tiers** (approved 2026-12-07). On top of global research; weapons and armour upgraded separately per unit type per kingdom.
+
+   | Tier | Weapons | Armour | Needs | Refit cost per 100 men |
+   |---|---|---|---|---|
+   | I (standard) | base | base | none | none |
+   | II (improved) | +8% attack | +8% HP | Smithy 4, Smithing/Armour 3 | 60 iron, 150 gold |
+   | III (master) | +15% attack | +15% HP, -5% cavalry speed | Smithy 8, Smithing/Armour 6 | 150 iron, 400 gold |
+
+   - New recruits arrive at the kingdom's current tier; existing men refit in garrison over about a month.
+   - Iron upkeep +25% per tier. Gunpowder units get armour tiers only.
+   - AI picks tiers by personality (militarists heavy, merchants cheap). Tiers stack with veterancy.
+   - Visuals: card art variant per tier (I leather and plain spears; II mail and painted shield; III plate, crested helm, banner); battle-block figures get a brighter metal tint, Tier III blocks carry a standard; per-tier armour/helmet meshes in 1.4.
+   - Open point for build time: there is no Smithy building yet. Either add one (fits iron economy) or map the requirement to Barracks/Arsenal levels; decide when 1.3 starts.
 
 After 1.3 is built: 10 simulations of 50 years, a findings report, and a separate `imperium-1.3.zip`.
 

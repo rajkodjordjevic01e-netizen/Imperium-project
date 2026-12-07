@@ -78,3 +78,18 @@ test('unit cards: monthly upkeep with iron and piety, requirements, one descript
   for (const id of UNIT_IDS) { const d = UNIT_DESC[id]; assert.ok(d && d.role && d.pros && d.cons, `description for ${id}`); }
   assert.ok(!/armour-piercing/i.test(UNIT_DESC.crossbowman.role + UNIT_DESC.crossbowman.pros + UNITS.crossbowman.desc), 'crossbows have no pierce attribute');
 });
+
+test('1.4.2 recruiting draws manpower from the chosen provinces', async () => {
+  const { createGame } = await import('../src/sim/newgame.js');
+  const { recruit, drawPlan } = await import('../src/military/armies.js');
+  const s = createGame({ seed: 'draw', numAI: 6, size: 'small', preset: 'balanced' });
+  const k = s.kingdoms[0]; const cap = s.provinces[k.capital]; const other = s.provinces[k.provinces.find((id) => id !== k.capital)];
+  k.res.gold = 1e6; k.res.iron = 1e5; k.res.wood = 1e5; k.res.food = 1e5;
+  const p0 = cap.pop, p1 = other.pop;
+  const plan = drawPlan(s, k, cap, 'militia', 100, [cap.id, other.id]);
+  assert.ok(plan && Object.values(plan).reduce((a, b) => a + b, 0) === 100);
+  const r = recruit(s, k, cap, 'militia', 50, 'army', [cap.id, other.id]);
+  assert.ok(r.ok, r.reason);
+  assert.equal((p0 - cap.pop) + (p1 - other.pop), r.popNeed);
+  assert.ok(p1 - other.pop > 0, 'the other province gave men');
+});

@@ -21,7 +21,7 @@ import { canBuild, queueBuilding, maxLevel, cancelBuilding, MAX_QUEUE, hurryCost
 import { WORK, SECTORS, SECTOR_NAME, sectorMult, slotsOf, workforceOf, ensureWork, setShare, autoShares } from '../economy/workforce.js';
 import { lvl, isCapital, garrisonSize, happinessBreakdown, housingOf, guildOf } from '../economy/economy.js';
 import { ROLES } from '../data/balance.js';
-import { canRecruit, recruit, cancelRecruit, trainingCapacity, armiesAt, armySpeed, estimateDays, mergeArmies, splitArmy, disband, toGarrison, fromGarrison, assignGeneral, releaseGeneral, hostile, canAttackProvince, BARBARIAN } from '../military/armies.js';
+import { canRecruit, recruit, cancelRecruit, trainingCapacity, armiesAt, armySpeed, estimateDays, mergeArmies, splitArmy, disband, toGarrison, fromGarrison, assignGeneral, releaseGeneral, hostile, canAttackProvince, BARBARIAN, drawPool } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
 import { canAnnex, annex, canColonize, colonize } from '../territory/expansion.js';
 import { availableForPost, age, mayCommand } from '../dynasty/characters.js';
@@ -241,6 +241,7 @@ function buildTab(app, p) {
   return el;
 }
 const recruitAmount = {};
+const recruitFrom = {}; // muster province id -> provinces giving the manpower
 function recruitTab(app, p) {
   const s = app.state, me = app.me; const el = h('div');
   const caps = ['barracks', 'archery_range', 'stables', 'siege_workshop', 'arsenal'].filter((b) => b !== 'arsenal' || lvl(p, b)).map((b) => `${BUILDINGS[b].name}: ${fmtNum(trainingCapacity(p, b))}`).join(' · ');
@@ -250,17 +251,32 @@ function recruitTab(app, p) {
     p.recruitQueue.forEach((q, i) => el.append(h('div', { class: 'card tight row' }, h('span', { class: 'grow' }, `${fmtNum(q.count)} ${UNITS[q.type].name} → ${q.dest}`, bar(q.days - q.left, q.days, 'green')), h('span', { class: 'small' }, `${Math.ceil(q.left)}d`), h('button', { class: 'btn small', tip: 'Cancel (75% refund)', onclick: () => app.act(cancelRecruit(s, me, p, i)) }, '✕'))));
   }
   el.append(h('div', { class: 'sep' }));
+  // 1.4.2 (Rajko): choose which provinces give the manpower; the troops train and muster here
+  const from = (recruitFrom[p.id] = (recruitFrom[p.id] || [p.id]).filter((id) => s.provinces[id]?.owner === me.id));
+  if (!from.length) from.push(p.id);
+  const box = h('div', { class: 'card tight' }, h('h4', null, 'Draw manpower from'), h('div', { class: 'small muted' }, `Troops train and gather in ${p.name}. Men are taken from the ticked provinces in proportion to what each can spare.`));
+  const rows = me.provinces.map((id) => s.provinces[id]).filter((q) => q.controller === me.id).sort((a, b) => (b.id === p.id) - (a.id === p.id) || recruitPool(b, 'spearman') - recruitPool(a, 'spearman'));
+  for (const q of rows) {
+    const on = from.includes(q.id);
+    const hh = q.baron ? houseOf(s, q.baron) : null;
+    box.append(h('label', { class: 'row small', style: { gap: '6px' }, tip: `Drafting 100 men here costs about ${(100 / Math.max(1, q.pop) * 100 * 0.3).toFixed(1)} happiness (now ${Math.round(q.happiness)}, unrest ${Math.round(q.unrest || 0)}).${hh ? ` ${hh.name} gives ${Math.round(levyFactor(s, q) * 100)}% of its nobles as levies.` : ''}` },
+      h('input', { type: 'checkbox', checked: on, onchange: (e) => { if (e.target.checked) { if (!from.includes(q.id)) from.push(q.id); } else if (from.length > 1) from.splice(from.indexOf(q.id), 1); app.refreshSide(); } }),
+      h('span', { class: 'grow' }, q.name, q.id === p.id ? ' (muster)' : ''),
+      h('span', null, `peasants ${fmtNum(recruitPool(q, 'spearman'))}`), h('span', null, ` · nobles ${fmtNum(recruitPool(q, 'knight'))}`),
+      h('span', { class: q.happiness < 40 ? 'bad' : 'muted' }, ` · happy ${Math.round(q.happiness)}`)));
+  }
+  el.append(box);
   for (const u of UNIT_IDS) {
     const d = UNITS[u]; if (d.noRecruit) continue; const n = recruitAmount[u] ?? 100;
-    const c = canRecruit(s, me, p, u, n);
+    const c = canRecruit(s, me, p, u, n, from);
     const locked = !c.ok && /Requires/.test(c.reason);
     const inp = h('input', { type: 'number', value: n, min: 1, step: 10, style: { width: '64px' }, oninput: () => { recruitAmount[u] = Math.max(1, +inp.value | 0); } });
-    const go = (dest) => { recruitAmount[u] = Math.max(1, +inp.value | 0); app.act(recruit(s, me, p, u, recruitAmount[u], dest), `${recruitAmount[u]} ${d.name} in training.`); };
+    const go = (dest) => { recruitAmount[u] = Math.max(1, +inp.value | 0); app.act(recruit(s, me, p, u, recruitAmount[u], dest, from), `${recruitAmount[u]} ${d.name} in training.`); };
     el.append(h('div', { class: 'card tight', style: { opacity: locked ? 0.55 : 1 } },
       h('div', { class: 'row', style: { alignItems: 'flex-start' } }, unitThumb(u, me.flag),
         h('div', { class: 'grow' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, d.name), h('span', { class: 'small muted' }, `${d.att}/${d.def}/${d.hp} · ${c.days || '?'}d`)),
           h('div', { class: 'small' }, 'per unit: ', costList(d.cost, null), d.pietyCost ? ` + ${d.pietyCost} piety` : ''),
-          h('div', { class: 'small muted' }, isNobleUnit(u) ? `From the nobility: ${fmtNum(recruitPool(p, u))} available` : `From the peasantry: ${fmtNum(recruitPool(p, u))} available`))),
+          h('div', { class: 'small muted' }, isNobleUnit(u) ? `From the nobility: ${fmtNum(drawPool(s, me, p, u, from))} available` : `From the peasantry: ${fmtNum(drawPool(s, me, p, u, from))} available`))),
       locked ? h('div', { class: 'small bad' }, c.reason) : h('div', { class: 'row', style: { marginTop: '3px' } }, inp,
         h('button', { class: 'btn small primary', disabled: !c.ok, tip: c.ok ? 'Total: ' + Object.entries(c.cost).map(([r, v]) => `${fmtNum(v)} ${r}`).join(', ') : c.reason, onclick: () => go('army') }, 'To army'),
         h('button', { class: 'btn small', disabled: !c.ok, tip: c.ok ? 'Troops join the province garrison.' : c.reason, onclick: () => go('garrison') }, 'To garrison')),

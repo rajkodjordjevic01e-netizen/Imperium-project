@@ -21,7 +21,7 @@ import { lvl, isCapital, overextension, garrisonSize, ECON, distance } from '../
 import { hurryCost, hurryConstruction, canBuild, queueBuilding } from '../economy/construction.js';
 import { canResearch, startResearch } from '../economy/research.js';
 import { trade, priceFor, transportCap } from '../economy/market.js';
-import { canRecruit, recruit, armiesOf, mergeArmies, splitArmy, dismissUnits, orderMove, findPath, pathHops, createArmy, assignGeneral, toGarrison, trainingCapacity, estimateDays, armiesAt, hostile } from '../military/armies.js';
+import { canRecruit, recruit, armiesOf, mergeArmies, splitArmy, dismissUnits, orderMove, findPath, pathHops, createArmy, assignGeneral, toGarrison, trainingCapacity, estimateDays, armiesAt, hostile, drawPool } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
 import { fortressStats, TRAIN_BUILDING, trainBuildingOf } from '../data/units.js';
 import { warsOf, isAtWar, declareWar, computeWarScore, sideOf, makePeace, evaluatePeace, enemiesOf, leaveWar, peaceCost } from '../diplomacy/wars.js';
@@ -410,10 +410,12 @@ function military(state, k, ctx, dp, rng) {
         const u = bestUnit(state, k, p, cls); if (!u) continue;
         const cap = trainingCapacity(p, trainBuildingOf(u));
         const inQ = p.recruitQueue.filter((q) => trainBuildingOf(q.type) === trainBuildingOf(u)).reduce((s, q) => s + q.count, 0);
-        let n = Math.floor(Math.min(cap - inQ, deficit * mix[cls] / Math.max(1, UNITS[u].pop), recruitPool(p, u) / Math.max(1, UNITS[u].pop)));
+        // 1.4.2: draw manpower from the muster province and the three provinces that can spare the most
+        const from = [p.id, ...k.provinces.filter((id) => id !== p.id && state.provinces[id].controller === k.id).sort((a, b) => recruitPool(state.provinces[b], u) - recruitPool(state.provinces[a], u) || a - b).slice(0, 3)];
+        let n = Math.floor(Math.min(cap - inQ, deficit * mix[cls] / Math.max(1, UNITS[u].pop), drawPool(state, k, p, u, from) / Math.max(1, UNITS[u].pop)));
         // limit by resources
         while (n > 5 && !hasRes(k.res, Object.fromEntries(Object.entries(UNITS[u].cost).map(([r, v]) => [r, v * n * (1 + (k.mods.recruitCost || 0))])))) n = Math.floor(n / 2);
-        if (n > 5) { const r = recruit(state, k, p, u, n); if (r.ok) { made += n; aiUse(state, k, "recruit"); } }
+        if (n > 5) { const r = recruit(state, k, p, u, n, 'army', from); if (r.ok) { made += n; aiUse(state, k, "recruit"); } }
       }
       if (made >= deficit) break;
     }

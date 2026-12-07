@@ -25,7 +25,23 @@ export const BARBARIAN = -1;
 export const MAX_REPORTS = 200;
 
 // ---------------- recruitment
-export function canRecruit(state, k, p, type, count) {
+/**
+ * 1.4.2 (Rajko): when raising troops the player chooses which provinces give the manpower. The troops train at the
+ * muster province p (its buildings decide what and how many); the men come from the chosen provinces in proportion
+ * to what each can spare (house levies still cap nobles). Returns { pid: men } or null when they cannot cover need.
+ */
+export function drawPlan(state, k, p, type, need, from = null) {
+  const ids = (from && from.length ? from : [p.id]).filter((id) => { const q = state.provinces[id]; return q && q.owner === k.id && q.controller === k.id; });
+  const pools = ids.map((id) => [id, recruitPool(state.provinces[id], type)]).filter(([, n]) => n > 0);
+  const total = pools.reduce((a, [, n]) => a + n, 0);
+  if (total < need) return null;
+  const plan = {}; let left = need;
+  pools.forEach(([id, n], i) => { const take = i === pools.length - 1 ? left : Math.min(n, left, Math.round(need * n / total)); if (take > 0) { plan[id] = take; left -= take; } });
+  for (const [id, n] of pools) { if (left <= 0) break; const more = Math.min(left, n - (plan[id] || 0)); if (more > 0) { plan[id] = (plan[id] || 0) + more; left -= more; } }
+  return left > 0 ? null : plan;
+}
+export const drawPool = (state, k, p, type, from = null) => (from && from.length ? from : [p.id]).reduce((a, id) => { const q = state.provinces[id]; return a + (q && q.owner === k.id && q.controller === k.id ? recruitPool(q, type) : 0); }, 0);
+export function canRecruit(state, k, p, type, count, from = null) {
   const d = UNITS[type]; if (!d || d.noRecruit) return { ok: false, reason: 'This unit cannot be recruited.' };
   count = Math.floor(count);
   const cost = scaleRes(d.cost, count * Math.max(0.5, 1 + (k.mods.recruitCost || 0)) * horseDiscount(state, k, type)); // 1.4 horse trade
@@ -50,12 +66,13 @@ export function canRecruit(state, k, p, type, count) {
     if (used + gunpowderSlots(type, count) > cap) return r(`Your Arsenals support ${cap} gunpowder troops (2 cannon count as 300); ${Math.max(0, cap - used)} free.`);
   }
   const popNeed = count * d.pop;
-  const pool = recruitPool(p, type);
-  if (popNeed > pool) return r(isNobleUnit(type) ? `Recruited only from the nobility: ${pool} nobles available here (needs ${popNeed}).` : `Not enough peasants (needs ${popNeed}, ${pool} available after keeping ${STRATA.keepPeasants} villagers).`);
+  const pool = drawPool(state, k, p, type, from);
+  if (popNeed > pool) return r(isNobleUnit(type) ? `Recruited only from the nobility: ${pool} nobles available in the chosen provinces (needs ${popNeed}).` : `Not enough peasants (needs ${popNeed}, ${pool} available after keeping ${STRATA.keepPeasants} villagers).`);
   if (k.res.gold < 0) return r('The treasury is in debt: recruitment is suspended.');
   if (p.happiness < 10 && p.unrest > 50) return r('The province is in open rebellion.');
   if (!hasRes(k.res, cost)) return r('Not enough resources.');
-  return { ok: true, cost, days: trainDays(state, k, p, type), popNeed };
+  const plan = drawPlan(state, k, p, type, popNeed, from); if (!plan) return r('The chosen provinces cannot spare enough men.');
+  return { ok: true, cost, days: trainDays(state, k, p, type), popNeed, plan };
 }
 /** 1.2 Holy Order Knights: 80 per Temple level across the realm; count includes armies, garrisons and training queues. */
 export function holyKnightCap(state, k) { let n = 0; for (const pid of k.provinces) n += lvl(state.provinces[pid], 'temple'); return n * 80; }
@@ -89,18 +106,20 @@ export function trainDays(state, k, p, type) {
   const d = UNITS[type]; const L = effLvl(p, trainBuildingOf(type));
   return Math.max(1, Math.round(d.days * (1 - L * 0.02) * (1 - lvl(p, 'training_grounds') * 0.05) * Math.max(0.4, 1 + (k.mods.trainTime || 0))));
 }
-export function recruit(state, k, p, type, count, dest = 'army') {
-  const c = canRecruit(state, k, p, type, count); if (!c.ok) return c;
+export function recruit(state, k, p, type, count, dest = 'army', from = null) {
+  const c = canRecruit(state, k, p, type, count, from); if (!c.ok) return c;
   payRes(k.res, c.cost);
   if (UNITS[type].pietyCost) k.piety -= UNITS[type].pietyCost * Math.floor(count);
-  p.pop -= c.popNeed; if (isNobleUnit(type)) p.nobles = nobles(p) - c.popNeed;
-  p.happiness = Math.max(0, p.happiness - Math.min(5, c.popNeed / Math.max(1, p.pop) * 100 * 0.3));
-  p.recruitQueue.push({ type, count: Math.floor(count), left: c.days, days: c.days, dest, cost: c.cost, pop: c.popNeed });
+  for (const [id, n] of Object.entries(c.plan)) { // men leave their home provinces; drafting hurts happiness there
+    const q = state.provinces[id]; q.pop -= n; if (isNobleUnit(type)) q.nobles = nobles(q) - n;
+    q.happiness = Math.max(0, q.happiness - Math.min(5, n / Math.max(1, q.pop) * 100 * 0.3));
+  }
+  p.recruitQueue.push({ type, count: Math.floor(count), left: c.days, days: c.days, dest, cost: c.cost, pop: c.popNeed, from: c.plan });
   return c;
 }
 export function cancelRecruit(state, k, p, i) {
   const q = p.recruitQueue[i]; if (!q) return { ok: false };
-  addRes(k.res, q.cost, 0.75); if (UNITS[q.type].pietyCost) k.piety = (k.piety || 0) + UNITS[q.type].pietyCost * q.count * 0.75; p.pop += q.pop; if (isNobleUnit(q.type)) p.nobles = nobles(p) + q.pop; p.recruitQueue.splice(i, 1); return { ok: true };
+  addRes(k.res, q.cost, 0.75); if (UNITS[q.type].pietyCost) k.piety = (k.piety || 0) + UNITS[q.type].pietyCost * q.count * 0.75; for (const [id, n] of Object.entries(q.from || { [p.id]: q.pop })) { const o = state.provinces[id]; if (!o) continue; o.pop += n; if (isNobleUnit(q.type)) o.nobles = nobles(o) + n; } p.recruitQueue.splice(i, 1); return { ok: true };
 }
 export function recruitmentTick(state, k) {
   for (const pid of k.provinces) {

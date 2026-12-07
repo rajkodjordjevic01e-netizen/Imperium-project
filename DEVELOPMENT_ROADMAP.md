@@ -119,6 +119,14 @@ Also needs: a ship card, auto-resolve values, AI build rules (only rich kingdoms
    - Warehouse: also reduces food spoilage and raid losses, and supplies nearby armies.
    - Training Grounds: raises the starting veterancy of new recruits (ties into veterancy).
    - Town Hall: becomes the local counter to unrest and rebellion (ties into 1.2 politics); stops overlapping with the Palace on administration.
+11. **Diplomacy depth: vassals, federations, coalitions** (approved 2026-12-07, with the math-check fixes).
+   - Vassals: liberty desire 0-100. Power part = 60 x (vassal power / overlord power); plus tribute rate, different faith (+15) and the overlord's wars; reduced by overlord power, shared faith, marriages and gifts. Above 50 no troops sent; above 80 may declare independence, rivals may back it.
+   - Vassal types: Tributary (20% tribute, no troops); Feudal (15% tribute plus a levy of 20% of its army; existing vassals migrate to Feudal so old saves load); March (no tribute, guards a border, +20% defence).
+   - Integration: after 10 years at liberty under 30, peaceful annexation over 5 years, costing administrative capacity.
+   - Overlord actions: raise or lower tribute, call to war, demand the heir as a ward.
+   - Federations: council with power-weighted votes on joint wars, admissions and expulsions; largest member presides. Common market (-50% trade fees between members, capped at each member's own trade capacity), joint war chest of 2% of income (a gold sink), passage rights. Cohesion falls with internal rivalries and dominant members; below 30 the federation splits.
+   - Coalitions: threat from conquests, broken treaties and power share; forms at 12% of world power, or 8% with a recent conquest streak. War goals: return conquered provinces, cap the target's army, reparations. Members leave one by one as the threat falls.
+   - Links: barons (1.2) use the same loyalty math as vassals; holy wars (1.2) can grow into faith coalitions.
 
 After 1.3 is built: 10 simulations of 50 years, a findings report, and a separate `imperium-1.3.zip`.
 

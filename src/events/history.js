@@ -2,7 +2,6 @@
 // Bounded storage: minor entries are trimmed, major ones kept.
 import { devLog } from '../dev/log.js';
 import { fmtDate } from '../core/util.js';
-export const IMPORTANCE = { minor: 1, normal: 2, major: 3 };
 const MAX_HISTORY = 6000, MAX_NOTES = 300, MAX_ACTIVITY = 40;
 
 export function chronicle(state, type, text, kingdoms = [], importance = 2, extra = null) {
@@ -38,4 +37,3 @@ export function activity(state, kid, text, reason = null) {
   if (state._dev) devLog(state, { k: kid, kind: 'activity', choice: text, why: reason });
   if (k.activity.length > MAX_ACTIVITY) k.activity.splice(0, k.activity.length - MAX_ACTIVITY);
 }
-export const fmtEntry = (e) => `${fmtDate(e.day)} — ${e.text}`;

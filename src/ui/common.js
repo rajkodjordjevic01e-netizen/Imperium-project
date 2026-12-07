@@ -47,10 +47,5 @@ export function unitsLine(units) {
   const parts = Object.entries(units || {}).filter(([, n]) => n > 0).map(([t, n]) => `${fmtNum(n)} ${t.replace(/_/g, ' ')}`);
   return parts.length ? parts.join(', ') : 'none';
 }
-export function numInput(value, min = 0, max = 1e9, step = 1, onChange) {
-  const el = h('input', { type: 'number', value, min, max, step });
-  if (onChange) el.addEventListener('input', () => onChange(+el.value));
-  return el;
-}
 export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export const nice = (id) => cap(String(id).replace(/_/g, ' '));

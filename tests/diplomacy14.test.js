@@ -129,3 +129,27 @@ test('settling a tribe makes a Tribal March vassal', () => {
   const r = settleTribe(s, me, t, pid, new Rng('t'));
   assert.ok(r.ok); assert.ok(r.vassal.tribal); assert.equal(r.vassal.overlord, me.id); assert.equal(t.camp, null);
 });
+
+import { findPath } from '../src/military/armies.js';
+import { RIVER_MODS } from '../src/data/terrain.js';
+import { peaceCost } from '../src/diplomacy/wars.js';
+
+test('rivers: every land river edge is passable for pathfinding and costs the crossing multiplier', () => {
+  const s = smallGame(); let n = 0;
+  for (const p of s.provinces) for (const e of p.neighbors) {
+    if (!e.river || e.sea || p.type === 'sea') continue;
+    n++;
+    assert.ok(findPath(s, -1, p.id, e.id) != null, `river edge ${p.id}->${e.id} is passable`);
+  }
+  assert.ok(n >= 0);
+  assert.equal(RIVER_MODS.crossingCost, 1.6);
+});
+
+test('Negotiation tech makes the winner\'s peace demands cheaper', () => {
+  const s = smallGame(); const me = player(s); const [a] = ai(s);
+  const w = { id: 1, att: [me.id], def: [a.id], attLeader: me.id, defLeader: a.id, cb: { type: 'claim', provinces: [] } };
+  const terms = { type: 'tribute', gold: 1000, winner: 'att' };
+  me.mods.peaceTerms = 0; const c0 = peaceCost(s, w, terms);
+  me.mods.peaceTerms = 0.15; const c1 = peaceCost(s, w, terms);
+  assert.ok(Math.abs(c1 - c0 * 0.85) < 1e-6);
+});

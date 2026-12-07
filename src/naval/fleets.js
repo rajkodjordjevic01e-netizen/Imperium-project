@@ -67,7 +67,6 @@ export function buildSeaGraph(state) {
     if (!p.seaWater) p.seaWater = 'river'; if (!r.seaWater) r.seaWater = 'river';
   }
 }
-export const isPort = (p) => !!p.seaWater;
 /** Water a battle at this province is fought on. */
 export const waterAt = (p) => p.seaWater || 'coast';
 

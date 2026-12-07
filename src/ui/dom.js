@@ -15,7 +15,6 @@ export function h(tag, attrs, ...kids) {
   for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return el;
 }
-export const frag = (...kids) => { const f = document.createDocumentFragment(); for (const c of kids.flat(Infinity)) if (c != null && c !== false) f.append(c instanceof Node ? c : document.createTextNode(String(c))); return f; };
 export function svgIcon(markup, cls = '') { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); if (cls) s.setAttribute('class', cls); s.innerHTML = markup; return s; }
 
 // ---- tooltips (data-tip text or el._tip() returning html/node)

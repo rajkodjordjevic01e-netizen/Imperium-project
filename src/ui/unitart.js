@@ -150,4 +150,3 @@ export function unitArt(id, flag, w = 160, h = 110) {
   const k = a.kind === 'engine' ? 1.15 : 1.3; // enlarge figures around the ground line
   return `<svg class="unit-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${h}">${backdrop(a.bg, W, H)}<g transform="translate(${80 * (1 - k)} ${gy * (1 - k)}) scale(${k})">${fig}</g></svg>`;
 }
-export const HAS_ART = (id) => !!ART[id];

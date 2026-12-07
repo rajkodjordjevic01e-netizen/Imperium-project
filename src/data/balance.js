@@ -2,7 +2,6 @@
 // never touches game logic). Values are unchanged from the formulas they came from.
 
 export const ECON = {
-  laborShare: 0.6,          // share of population that works
   treasuryMin: 6000, corruption: 0.01, // 1.1: corruption 1%/month of the treasury above 12 months of income
   foodSpoil: 0.02,          // 1.1: share of stored food that rots each month
   maintenance: 0.02,        // 1.2.1 (approved): buildings cost 2% of the gold price of their current level per month to maintain (was 1%)
@@ -13,7 +12,6 @@ export const ECON = {
   baseStorage: 3500, emigrationRate: 0.004,
   overextensionProd: 0.05, overextensionHappy: 3,
   garrisonUpkeepMult: 0.5, campaignUpkeepMult: 1.2,
-  subsistencePerUnemployed: 0.0, // unemployed do not pay tax
   colonyBaseEff: 0.85,
 };
 
@@ -45,7 +43,7 @@ export const HAPPY = {
 export const STAB = {
   base: 50, legitimacy: 0.3, happiness: 0.4, warExhaustion: 0.35, overextension: 3,
   sizeFree: 6, sizePerProvince: 0.6, foreignSubjects: 15, debt: -15, regency: -8,
-  drift: 0.02, legitimacyDrift: 0.005, peaceExhaustionDecay: 0.05,
+  drift: 0.02, peaceExhaustionDecay: 0.05,
 };
 
 /** Trade agreements (diplomacy/treaties.js) */

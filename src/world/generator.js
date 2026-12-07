@@ -2,7 +2,7 @@
 // GEN_VERSION must be bumped whenever output for a given seed changes.
 import { Rng } from '../core/rng.js';
 import { makeNoise } from './noise.js';
-import { TERRAIN, LAND_TERRAINS, climateOf } from '../data/terrain.js';
+import { TERRAIN, LAND_TERRAINS, climateOf, RIVER_MODS } from '../data/terrain.js';
 import { PRESETS, PERSONALITY_IDS, SPECIAL_IDS, RELIGION_IDS } from '../data/politics.js';
 import { kingdomName, placeName, CULTURE_IDS, barbarianName } from './names.js';
 
@@ -244,7 +244,7 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
   for (const p of provinces) for (const n of p.neighbors) {
     const q2 = provinces[n.id]; const d = Math.hypot(p.cx - q2.cx, p.cy - q2.cy);
     const tm = (TERRAIN[q2.terrain].move + TERRAIN[p.terrain].move) / 2;
-    n.dist = Math.round(d * 10) / 10; n.cost = Math.round(d * tm * (n.river ? 1.6 : 1) * 10) / 10;
+    n.dist = Math.round(d * 10) / 10; n.cost = Math.round(d * tm * (n.river ? RIVER_MODS.crossingCost : 1) * 10) / 10;
   }
   // sea lanes connect coastal provinces of disconnected landmasses (and long coasts) so every land is reachable
   const compOf = linkLandmasses(provinces, rng);

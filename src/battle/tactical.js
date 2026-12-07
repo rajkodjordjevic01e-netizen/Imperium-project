@@ -2,7 +2,7 @@
 // browser view (ui/battleview.js). Armies are split into blocks (150 men infantry/ranged, 80 cavalry, 3 engines);
 // blocks move, face, fight in melee, shoot, charge, flank, waver and rout. A general rides with a bodyguard block:
 // if it is destroyed the general falls and the whole army breaks. Sieges add walls that must be breached.
-import { SEASON_FX } from '../world/seasons.js';
+import { weatherRoll } from '../world/seasons.js';
 import { UNITS, GUARD_SIZE } from '../data/units.js';
 import { Rng, hashString } from '../core/rng.js';
 import { makeField, FW, FH, CELL, GW, K, PASSABLE, cellAt, findPath } from './field.js';
@@ -58,10 +58,7 @@ export function createBattle(a, d, opts = {}) {
     aiTimer: [0, 0], wallDamage: 0, smoke: [], fx: [], surrendered: [0, 0], shake: 0,
     weather: opts.weather || null,
   };
-  if (!b.weather) { // 1.1 seasons: rain by climate and season; snow in northern winters
-    const cl = opts.province?.climate; const wet = ({ arctic: 0.1, cold: 0.2, temperate: 0.18, warm: 0.1, hot: 0.04 }[cl] ?? 0.15) * (SEASON_FX.rain[opts.season] ?? 1);
-    b.weather = opts.season === 'winter' && (cl === 'arctic' || cl === 'cold') && b.rng.chance(0.55) ? 'snow' : b.rng.chance(Math.min(0.8, wet)) ? 'rain' : 'clear';
-  }
+  if (!b.weather) b.weather = weatherRoll(opts.season, opts.province?.climate, b.rng); // 1.1 seasons: rain by climate and season; snow in northern winters
   [a, d].forEach((s, i) => {
     const gen = generalEffects(s.general);
     const side = { idx: i, name: s.name || (i ? 'Defender' : 'Attacker'), flag: s.flag, mods: s.mods || {}, gen, general: s.general || null, generalSlain: false,

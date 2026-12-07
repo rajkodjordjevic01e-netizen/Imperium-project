@@ -1,3 +1,5 @@
+import { legitimacyEvent } from '../nobles/houses.js';
+import { LEGIT } from '../data/nobles.js';
 import { vassalJoins, sackVault } from './subjects.js';
 import { addHonor } from './standing.js';
 import { bestCasusBelli, applyDeclarationCosts, termsMultiplier, applyPeaceStanding } from './casusbelli.js';
@@ -177,7 +179,10 @@ export function peaceCost(state, w, terms) {
   if (terms.type === 'tribute') cost += 15 + (terms.gold || 0) / 200;
   if (terms.type === 'independence') cost += 40;
   if (terms.gold && terms.type !== 'tribute') cost += terms.gold / 150;
-  return cost * termsMultiplier(state, w, terms) * (w.sphere != null && terms.type !== 'white' ? 1.5 : 1); // 1.4: cheap under the casus belli, double without one; +50% in a sphere
+  // 1.4: Negotiation tech (peaceTerms 0.05 per level) makes the winner's demands cheaper
+  const wl = terms.winner ? state.kingdoms[terms.winner === 'att' ? w.attLeader : w.defLeader] : null;
+  const neg = Math.max(0.5, 1 - (wl?.mods?.peaceTerms || 0));
+  return cost * neg * termsMultiplier(state, w, terms) * (w.sphere != null && terms.type !== 'white' ? 1.5 : 1); // 1.4: cheap under the casus belli, double without one; +50% in a sphere
 }
 export function evaluatePeace(state, w, judge, terms) {
   const side = sideOf(w, judge); if (!side) return -999;
@@ -224,9 +229,9 @@ export function makePeace(state, w, terms) {
     if (rebel && rebel.rebelOf === w.defLeader) for (const pid of rebel.provinces.slice()) transferProvince(state, state.provinces[pid], w.defLeader, 'reconquest');
   }
   if (w.holy) for (const a of winners) { const K = state.kingdoms[a]; K.piety = (K.piety || 0) + FAITH.holyWarWinPiety; K.modsDirty = true; } // 1.2
-  for (const a of winners) { const K = state.kingdoms[a]; K.legitimacy = Math.min(100, (K.legitimacy ?? 60) + (w.holy ? 10 : 5)); } // 1.3 active legitimacy
+  for (const a of winners) legitimacyEvent(state, state.kingdoms[a], w.holy ? LEGIT.holyWarWin : LEGIT.warWin, 'victory in war'); // 1.3 active legitimacy (1.4: from LEGIT)
   for (const a of winners) { state.kingdoms[a].prestige += 5; for (const b of losers) remember(state, b, a, 'peace_made'); }
-  for (const b of losers) { state.kingdoms[b].prestige -= 5; const K = state.kingdoms[b]; K.legitimacy = Math.max(0, K.legitimacy - 5); }
+  for (const b of losers) { state.kingdoms[b].prestige -= 5; legitimacyEvent(state, state.kingdoms[b], LEGIT.warLoss, 'defeat in war'); }
   addTreaty(state, 'truce', wl, ll, { years: 5 });
   for (const a of winners) for (const b of losers) if (!(a === wl && b === ll)) addTreaty(state, 'truce', a, b, { years: 3 });
   applyPeaceStanding(state, w, terms, winnerSide); // 1.4
@@ -287,7 +292,7 @@ export function relocateCapital(state, K) {
   if (!pool.length) return;
   pool.sort((a, b) => b.pop - a.pop);
   K.capital = pool[0].id;
-  K.legitimacy = Math.max(0, K.legitimacy - 15); K.stability = Math.max(0, K.stability - 10);
+  legitimacyEvent(state, K, LEGIT.capitalLost, 'the capital was lost'); K.stability = Math.max(0, K.stability - 10);
   chronicle(state, 'capital', `${K.name} moved its capital to ${pool[0].name}.`, [K.id], 2);
 }
 export function eliminate(state, K, by) {

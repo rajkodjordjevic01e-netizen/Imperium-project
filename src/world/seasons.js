@@ -57,9 +57,10 @@ export const moveSeason = (state, p) => SEASON_FX.move[seasonOf(state.day)][cl(p
 /** Seasonal supply drain for armies in hostile land: winter cold (Northern culture immune) and, since 1.2, summer heat (Southern immune). */
 export const winterAttrition = (state, p, k = null) => { const s = seasonOf(state.day); if ((s === 'winter' && k?.mods?.noWinterAttrition) || (s === 'summer' && k?.mods?.noHeatAttrition)) return 0; return SEASON_FX.attrition[s]?.[cl(p)] || 0; };
 /** Battle weather roll for a province today: 'clear', 'rain' or 'snow'. */
-export function battleWeather(state, p, rng) {
-  const s = seasonOf(state.day); const base = { arctic: 0.1, cold: 0.2, temperate: 0.18, warm: 0.1, hot: 0.04 }[cl(p)] ?? 0.15;
-  const wet = rng.chance(Math.min(0.8, base * SEASON_FX.rain[s]));
-  if (s === 'winter' && (cl(p) === 'arctic' || cl(p) === 'cold')) return rng.chance(0.55) ? 'snow' : wet ? 'rain' : 'clear';
-  return wet ? 'rain' : 'clear';
+export function battleWeather(state, p, rng) { return weatherRoll(seasonOf(state.day), cl(p), rng); }
+/** The weather roll itself (shared with the tactical battle, which knows only the season and climate). */
+export function weatherRoll(s, climate, rng) {
+  const base = { arctic: 0.1, cold: 0.2, temperate: 0.18, warm: 0.1, hot: 0.04 }[climate] ?? 0.15;
+  if (s === 'winter' && (climate === 'arctic' || climate === 'cold') && rng.chance(0.55)) return 'snow';
+  return rng.chance(Math.min(0.8, base * (SEASON_FX.rain[s] ?? 1))) ? 'rain' : 'clear';
 }

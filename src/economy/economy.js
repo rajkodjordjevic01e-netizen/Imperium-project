@@ -1,3 +1,4 @@
+import { arsenalUpkeepCut } from '../military/armies.js';
 // Economy: production, employment, taxation, consumption, upkeep, population, happiness and stability.
 // All economic formulas live in this file + data tables. ECON holds the tunable constants.
 import { crownShare, legitimacyEffects } from '../nobles/houses.js';
@@ -122,7 +123,7 @@ export function recomputeKingdom(state, k) {
   // modifiers are recomputed every 5 days, or immediately when something marked them dirty
   if (k.modsDirty || !k.mods || k.mods.adminCapTotal === undefined || (state.day + k.id) % 5 === 0) { k.mods = computeMods(state, k); k.modsDirty = false; }
   k.storage = storageCap(state, k);
-  { let L = 0; for (const pid of k.provinces) L = Math.max(L, lvl(state.provinces[pid], 'arsenal')); k.arsenalCut = Math.min(0.3, L * 0.03); } // Arsenal: -3% gunpowder gold upkeep per level
+  k.arsenalCut = arsenalUpkeepCut(state, k); // Arsenal: -3% gunpowder gold upkeep per level (max 30%)
   const s = { pop: 0, prod: { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 }, tax: 0, foodUse: 0, armyUpkeep: { gold: 0, food: 0, iron: 0 }, maintenance: 0, employed: 0, unemployed: 0, labor: 0, happiness: 0, soldiers: 0, garrison: 0, provinces: k.provinces.length };
   for (const pid of k.provinces) {
     const p = state.provinces[pid];

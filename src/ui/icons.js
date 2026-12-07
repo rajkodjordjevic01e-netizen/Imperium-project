@@ -35,7 +35,6 @@ const I = {
   help: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17v.5" fill="none" stroke="currentColor" stroke-width="1.6"/>',
 };
 export function icon(name, cls = '') { const el = svgIcon(I[name] || I.help, cls); el.setAttribute('width', 16); el.setAttribute('height', 16); return el; }
-export const RES_ICON = (r) => icon(r);
 
 /** Deterministic procedural portrait from a character (no external art) */
 export function portrait(c, size = 34) {

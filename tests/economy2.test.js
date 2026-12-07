@@ -17,7 +17,7 @@ const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps * Math.max(1, Math.abs
 test('balance data is re-exported unchanged through economy.js', async () => {
   const econ = await import('../src/economy/economy.js');
   assert.equal(econ.PROD, PROD); assert.equal(econ.HAPPY, HAPPY); assert.equal(econ.STAB, STAB); assert.equal(econ.SHORTAGE, SHORTAGE);
-  assert.equal(ECON.laborShare, 0.6); assert.equal(ECON.maintenance, 0.02); assert.equal(ECON.foodSpoil, 0.02);
+  assert.equal(ECON.maintenance, 0.02); assert.equal(ECON.foodSpoil, 0.02);
 });
 test('noble ceiling follows the approved table (base, capital, Palace/Fortress/University per level)', () => {
   const p = { buildings: { palace: 2, fortress: 1, university: 3 } };

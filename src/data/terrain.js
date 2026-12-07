@@ -16,9 +16,5 @@ export const TERRAIN = {
 export const LAND_TERRAINS = ['plains', 'fertile', 'forest', 'hills', 'mountains', 'steppe', 'tundra', 'taiga', 'desert'];
 /** Climate bands from a province's temperature (0 = polar north, 1 = torrid south). */
 export function climateOf(temp) { return temp < 0.16 ? 'arctic' : temp < 0.32 ? 'cold' : temp < 0.66 ? 'temperate' : temp < 0.82 ? 'warm' : 'hot'; }
-export const CLIMATES = {
-  arctic: { name: 'Arctic', desc: 'Long, killing winters.' }, cold: { name: 'Cold', desc: 'Harsh winters, short summers.' },
-  temperate: { name: 'Temperate', desc: 'Mild seasons.' }, warm: { name: 'Warm', desc: 'Hot summers, gentle winters.' }, hot: { name: 'Hot', desc: 'Scorching summers; winter is the growing season.' },
-};
 export const RIVER_MODS = { food: 1.15, trade: 1.15, crossingCost: 1.6, defenseAcross: 1.15 };
 export const COAST_MODS = { food: 1.05, trade: 1.1 };

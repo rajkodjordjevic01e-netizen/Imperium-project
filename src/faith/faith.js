@@ -1,3 +1,5 @@
+import { legitimacyEvent } from '../nobles/houses.js';
+import { LEGIT } from '../data/nobles.js';
 // Faith (1.2): piety, clergy, conversion and spread, holy sites, holy wars, excommunication, tolerance, leagues.
 // Numbers in src/data/faiths.js. Faith identity bonuses and holy-war bonuses are kingdom modifiers (core/modifiers.js).
 import { FAITH as F, FAITH_IDENTITY, ZEAL, FOUNDING, TENETS } from '../data/faiths.js';
@@ -19,7 +21,6 @@ export const inHolyWar = (state, kid) => warsOf(state, kid).some((w) => w.holy);
 
 // ---------------------------------------------------------------- clergy and piety
 export function clergyOf(p) { return Math.floor(Math.min(p.pop * F.clergyShare, T(p) * F.clergyPerTempleLevel)); }
-export function clergyHappiness(p) { return Math.min(F.clergyHappyMax, (p.clergy || 0) / 100 * F.clergyHappyPer100); }
 /** Monthly piety income with its causes: [[label, value], ...]. */
 export function pietyBreakdown(state, k) {
   const out = []; const add = (l, v) => { if (Math.abs(v) >= 0.5) out.push([l, Math.round(v)]); };
@@ -206,7 +207,7 @@ export function excommunicate(state, k, t) {
   const c = canExcommunicate(state, k, t); if (!c.ok) return c;
   const Tk = state.kingdoms[t];
   k.piety -= F.cost.excommunicate; Tk.excommunicated = state.day + F.excommunicationDays;
-  Tk.stability = Math.max(0, Tk.stability - F.excommunicationStability); Tk.modsDirty = true; Tk.legitimacy = Math.max(0, (Tk.legitimacy ?? 60) - 10); // 1.3
+  Tk.stability = Math.max(0, Tk.stability - F.excommunicationStability); Tk.modsDirty = true; legitimacyEvent(state, Tk, LEGIT.excommunicated, 'excommunicated'); // 1.3 (1.4: from LEGIT)
   if (state.leagues?.[k.religion]) state.leagues[k.religion].members = state.leagues[k.religion].members.filter((x) => x !== t);
   remember(state, t, k.id, 'excommunicated');
   chronicle(state, 'faith', `${k.name} excommunicated ${Tk.name} from the ${faithName(state, k.religion)} for five years.`, [k.id, t], 3);

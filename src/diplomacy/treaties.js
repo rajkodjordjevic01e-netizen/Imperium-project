@@ -1,3 +1,5 @@
+import { legitimacyEvent } from '../nobles/houses.js';
+import { LEGIT } from '../data/nobles.js';
 import { tributeRate } from './subjects.js';
 import { addHonor } from './standing.js';
 import { addClaim } from './casusbelli.js';
@@ -45,7 +47,7 @@ export function breakTreaty(state, t, breaker, reason = '') {
   const victim = t.a === breaker ? t.b : t.a;
   removeTreaty(state, t);
   remember(state, victim, breaker, 'broke_treaty');
-  { const K = state.kingdoms[breaker]; if (K) K.legitimacy = Math.max(0, (K.legitimacy ?? 60) - (['alliance', 'marriage', 'truce'].includes(t.type) ? 8 : 2)); } // 1.3: -2..-8
+  { const K = state.kingdoms[breaker]; if (K) legitimacyEvent(state, K, LEGIT.treatyBreak * (['alliance', 'marriage', 'truce'].includes(t.type) ? 2 : 0.5), 'broke a treaty'); } // 1.3: -2..-8 (1.4: from LEGIT)
   const severe = t.type === 'truce' || t.type === 'alliance' || t.type === 'marriage' || t.type === 'nap';
   for (const k of state.kingdoms) if (k.alive && k.id !== breaker && k.id !== victim) adjust(state, k.id, breaker, { trust: severe ? -8 : -3 });
   const bk = state.kingdoms[breaker]; addHonor(state, bk, severe ? HONOR.breakSevere : HONOR.breakTreaty, `broke a ${TREATY_TYPES[t.type].name.toLowerCase()}`); bk.lastTreatyBreak = state.day; // 1.4: honour 0-100

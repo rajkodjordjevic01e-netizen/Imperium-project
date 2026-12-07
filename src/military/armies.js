@@ -400,6 +400,8 @@ export function militaryTick(state, rng) {
         const next = a.path[0];
         // re-check access (treaties change during marches)
         if (!canEnter(state, a.owner, state.provinces[next])) { a.path = []; a.progress = 0; break; }
+        // 1.4: remember a river crossing (defenders get +15% against an army fresh across a river)
+        a.crossedRiver = state.provinces[a.loc].neighbors.find((x) => x.id === next)?.river ? state.day : null;
         a.loc = next; a.path.shift();
         if (arrive(state, a, rng)) break; // battle or stop
       }
@@ -501,7 +503,7 @@ export function battle(state, p, att, def, rng, opts = {}) {
   const res = opts.result || resolveBattle(
     { units: au, mods: sideMods(state, aK), formation: att[0].formation, general: bestGeneral(state, att), morale: avgMorale(att) },
     { units: du, mods: dK != null && dK >= 0 ? state.kingdoms[dK].mods : sideMods(state, BARBARIAN), formation: def[0]?.formation || 'balanced', general: bestGeneral(state, def), morale: def.length ? avgMorale(def) : 100 },
-    { terrain: p.terrain, river: p.river, pass: p.pass, fort: opts.fort, assault: !!opts.fort }, rng);
+    { terrain: p.terrain, river: att.some((a) => a.crossedRiver != null && state.day - a.crossedRiver <= 2), pass: p.pass, fort: opts.fort, assault: !!opts.fort }, rng);
   distributeSurvivors(att, au, res.attacker.survivors);
   if (opts.garrison) {
     // garrison takes its proportional share of defender survivors

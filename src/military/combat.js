@@ -2,7 +2,7 @@
 // technology, formation, generals, terrain, fortifications and morale. Structure inspired by line-based combat:
 // three front zones (left/centre/right), a reserve, an archer line and a siege line per side.
 import { GUARD_SIZE, UNITS, FORMATIONS } from '../data/units.js';
-import { TERRAIN } from '../data/terrain.js';
+import { TERRAIN, RIVER_MODS } from '../data/terrain.js';
 import { TRAITS } from '../data/characters.js';
 import { clamp } from '../core/util.js';
 
@@ -95,7 +95,7 @@ export function resolveBattle(a, d, ctx, rng) {
   for (const s of sides) { if (s.general) s.units.bodyguard = GUARD_SIZE; s.unitMorale = avgUnitMorale(s.units); }
   for (const s of sides) { s.z = deploy(s); s.morale = clamp((s.morale ?? 100) + s.gen.morale + (s.mods.morale || 0) + (s.mods.holyOrderMorale || 0) * (s.units.holy_knight || 0) / Math.max(1, unitCount(s.units)), 10, 160); s.start = unitCount(s.units); s.startStr = strength(s.units, s.mods); }
   // terrain & fortification multipliers
-  const defMult = T.defense * (ctx.river ? 1.15 : 1) * (ctx.pass ? 1.1 : 1);
+  const defMult = T.defense * (ctx.river ? RIVER_MODS.defenseAcross : 1) * (ctx.pass ? 1.1 : 1); // 1.4: attackers fresh across a river
   const wallRatio = ctx.fort && ctx.fort.wallMax ? clamp(ctx.fort.wallHp / ctx.fort.wallMax, 0, 1) : 0;
   const fortMult = ctx.fort ? 1 + (ctx.fort.defBonus - 1) * (0.35 + 0.65 * wallRatio) : 1;
   const hill = ctx.terrain === 'hills' || ctx.terrain === 'mountains' ? 1 + (D.mods.hillDef || 0) : 1; // 1.2: Highland defenders

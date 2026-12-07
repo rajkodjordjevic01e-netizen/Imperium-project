@@ -228,3 +228,23 @@ Low-poly 3D rendering. Drawing only; the simulation, saves and balance do not ch
   - Holy Order Knights (1.2 unit): white caparison with the faith's symbol and colour, closed helm with holy emblem, lance, tall religious banner; banner trim/glow brightens with the faith bonus.
   - Siege: roofed ram shed with log; catapult frame and arm; trebuchet (tallest object) with counterweight; cannon on a two-wheeled carriage with crew.
   - Ships: Light single mast with oars; Medium two masts, raised stern; Heavy three masts, fore/aft castles, gun ports; Pirate Ship sleek dark hull, black sails.
+
+## 1.2 Culture groups (APPROVED by Rajko 2026-12-07)
+Light culture layer built alongside faith in 1.2. Five groups, each split into 2-3 named cultures for flavour:
+
+| Group | Where | Strengths | Weaknesses |
+|---|---|---|---|
+| Imperial | fertile plains, old cities | +10% tax, +1 admin capacity, Palace and Roads 15% cheaper | -10% cavalry, slower recruiting |
+| Highland | hills, mountains | +15% defence in hills/mountains, cheaper Fortress, +10% iron | -10% trade, slow growth |
+| Maritime | coasts, islands | +20% trade, cheaper fleets, +1 fleet cap | weaker heavy infantry |
+| Northern | cold north (climate) | +10% morale, no winter attrition, +10% wood | low food, -5% research |
+| Southern | deserts, hot south | +15% trade (caravans), no heat/summer attrition, desert farms x0.75 (not x0.5) | -10% heavy infantry, armoured units tire faster |
+
+Rules:
+- Every province has a culture. Ruler culture differs from province culture: -5 happiness and -10% tax there until it assimilates.
+- Assimilation ~1%/year, faster with Temple, Town Hall and the noble class; 2x within the same group.
+- Accepted cultures: 1 + 1 per 3 Palace levels (removes the penalty).
+- Hooks: liberation casus belli (1.3), vassal liberty +10 for a different group (1.3), barons may or may not share the ruler's culture, events.
+- Culture map mode (joins the 1.3 map modes; build the layer in 1.2).
+- Setup: player picks a group with the kingdom; AI groups come from capital terrain/climate.
+- Nomadic group REJECTED by Rajko: nomads will be a separate crisis system (spec to follow). Tribal government stays as is.

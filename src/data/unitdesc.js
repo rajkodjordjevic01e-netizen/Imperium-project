@@ -9,7 +9,7 @@
 export const UNIT_DESC = {
   militia: { role: 'Cheap peasant levy that fills the line in an emergency.', pros: 'Very cheap, needs no iron, trains in 4 days.', cons: 'The lowest attack and morale of any soldier, with light armour; breaks easily.', notes: '' },
   spearman: { role: 'Affordable line infantry that holds against horsemen.', pros: 'Strong against cavalry; cheap, little iron.', cons: 'Modest attack and armour against other infantry.', notes: '' },
-  swordsman: { role: 'Aggressive noble infantry for breaking enemy foot and archers.', pros: 'Bonus against ranged troops and infantry.', cons: 'Light armour; no bonus against cavalry.', notes: '' },
+  swordsman: { role: 'Aggressive infantry for breaking enemy foot and archers.', pros: 'Bonus against ranged troops and infantry.', cons: 'Light armour; no bonus against cavalry.', notes: '' },
   pikeman: { role: 'Defensive noble pike block, the hard counter to cavalry.', pros: 'Largest bonus against cavalry; high defence and health.', cons: 'Slowest infantry on the battlefield; no bonus against foot.', notes: '' },
   man_at_arms: { role: 'Heavily armoured professional infantry for the front line.', pros: 'Best infantry attack, defence and morale; bonus against infantry.', cons: 'Costly in gold and iron, with high upkeep; slow on the battlefield.', notes: '' },
   archer: { role: 'Affordable ranged support that shoots before the melee.', pros: 'Longest infantry range and the most volleys; very strong shooting from walls.', cons: 'Very light armour; suffers badly in melee.', notes: '' },

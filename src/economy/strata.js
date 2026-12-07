@@ -1,7 +1,7 @@
 // Population strata (patch 1.1): every province's population is split into nobility and peasants.
 // p.pop stays the total (housing, food and labour use it); p.nobles is the noble share of it.
 // Nobles pay twice the per-head tax, are few, breed slowly and are the only source of
-// Swordsmen, Pikemen and Knights. See DECISION_LOG D-032.
+// Pikemen, Knights and Holy Order Knights (1.4.2: Swordsmen now come from the peasants, Rajko). See DECISION_LOG D-032.
 import { UNITS } from '../data/units.js';
 import { levelScale } from '../data/buildings.js';
 

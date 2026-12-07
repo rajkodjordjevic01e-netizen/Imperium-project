@@ -129,7 +129,9 @@ export const poolOf = (c) => (CULTURES[c] || CULTURES[LEGACY_CULTURE[c]] || CULT
 /** Culture rules (approved numbers). */
 export const CULTURE_RULES = {
   foreignHappy: -5, foreignTax: -0.1,      // province culture differs from the ruler's and is not accepted
-  assimilationPerYear: 0.01,              // base share of a province's people that adopt the ruler's culture each year
+  assimilationPerYear: 0.0025,            // 1.4.2 (approved, was 1%): share of a province's people adopting the ruler's culture each year
+  minShare: 0.005,                        // smaller shares fold into the owner's culture
+  drevanTempMax: 0.45,                    // Drevan homeland: temperate provinces cooler than this (between the heartland and the north)
   sameGroupMult: 2,                       // twice as fast within the same group
   templeMult: 0.1, townHallMult: 0.1,     // +10% speed per Temple / Town Hall level
   nobleMult: 0.5,                         // +50% when the province has a full noble class (nobles at their cap)

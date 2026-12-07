@@ -2,7 +2,7 @@
 // vassals/federations/coalitions, espionage.
 import { faithName } from '../../faith/faith.js';
 import { CULTURE_GROUPS, groupOf } from '../../data/cultures.js';
-import { cultureName } from '../../culture/culture.js';
+import { cultureName, rulerTitle } from '../../culture/culture.js';
 import { knowsKingdom } from '../../intel/fog.js';
 import { h, confirmDialog } from '../dom.js';
 import { portrait } from '../icons.js';
@@ -52,7 +52,7 @@ export const diplomacy = {
     for (const k of list) {
       const r = s.chars[k.rulerId];
       const pub = me ? publicInfo(s, me.id, k.id) : null;
-      tbl.append(h('tr', { class: 'click', onclick: () => app.openScreen('kingdom', k.id) }, h('td', null, kchip(app, k.id)), h('td', { class: 'small' }, r?.name || '—'), h('td', null, k.provinces.length),
+      tbl.append(h('tr', { class: 'click', onclick: () => app.openScreen('kingdom', k.id) }, h('td', null, kchip(app, k.id)), h('td', { class: 'small' }, r ? `${rulerTitle(s, k)} ${r.name}` : '—'), h('td', null, k.provinces.length),
         h('td', null, me ? (pub.roughArmy != null ? '~' + fmtNum(pub.roughArmy) : '?') : fmtNum(k.stats.soldiers + k.stats.garrison)),
         me ? h('td', { class: relClass(opinion(s, k.id, me.id)) }, opinion(s, k.id, me.id)) : h('td', null, PERSONALITIES[k.personality]?.name),
         me ? h('td', { class: relClass(opinion(s, me.id, k.id)) }, opinion(s, me.id, k.id)) : h('td', null, GOVERNMENTS[k.government].name),
@@ -75,7 +75,7 @@ export const kingdom = {
     const left = h('div');
     const r = s.chars[K.rulerId];
     const observer = s.playerId == null;
-    left.append(h('div', { class: 'card row' }, r ? portrait(r, 64) : null, h('div', { class: 'grow' }, h('h3', null, flagEl(K, 36, 24), K.name, K.alive ? '' : ' (fallen)'), h('div', null, r ? `${r.name} of ${K.dynasty}, age ${age(s, r)}` : '—'),
+    left.append(h('div', { class: 'card row' }, r ? portrait(r, 64) : null, h('div', { class: 'grow' }, h('h3', null, flagEl(K, 36, 24), K.name, K.alive ? '' : ' (fallen)'), h('div', null, r ? `${rulerTitle(s, K)} ${r.name} of ${K.dynasty}, age ${age(s, r)}` : '—'),
       h('div', { class: 'small muted' }, `${GOVERNMENTS[K.government].name} · ${faithName(s, K.religion)} · ${cultureName(K.culture)} culture (${CULTURE_GROUPS[groupOf(K.culture)]?.name}) · ${K.provinces.length} provinces · capital ${s.provinces[K.capital]?.name}`),
       h('div', null, statusPills(app, kid)),
       h('button', { class: 'btn small', onclick: () => { app.closeScreen(); app.focusProvince(K.capital); } }, 'Show on map'))));

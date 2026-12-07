@@ -64,7 +64,7 @@ function attackDamage(side, zone, targetZone, mult, rng, ranged = false) {
   for (const t in zone) {
     const n = zone[t]; if (!n) continue; const d = UNITS[t];
     let bonus = 0; for (const c in comp) bonus += comp[c] * (d.bonus?.[c] || 1) * (c === 'cavalry' && side.mods.antiCav && d.bonus?.cavalry ? 1 + side.mods.antiCav : 1);
-    let a = d.att * n * bonus * classMult(side, d.cls) * (HEAVY_INF.has(t) ? 1 + (side.mods.heavyInf || 0) : 1) * (d.holy ? 1 + (side.mods.holyOrder || 0) : 1); // 1.2: Maritime/Southern heavy infantry -10%
+    let a = d.att * n * bonus * classMult(side, d.cls) * (HEAVY_INF.has(t) ? 1 + (side.mods.heavyInf || 0) : 1) * (t === 'light_cavalry' ? 1 + (side.mods.lightCavAtt || 0) : t === 'spearman' ? 1 + (side.mods.spearAtt || 0) : 1) * (d.holy ? 1 + (side.mods.holyOrder || 0) : 1); // 1.2: Maritime/Southern heavy infantry -10%
     if (ranged && d.volleys) a *= 1; else if (ranged) a = 0;
     dmg += d.pierce ? a * (1 + zd) / (1 + zd * (1 - d.pierce)) : a; // gunpowder ignores part of the armour
   }

@@ -99,14 +99,15 @@ test('sieges reduce walls, then capture occupies the province; peace transfers i
 test('population strata: noble units come only from the nobility, nobles pay double tax', async () => {
   const { nobles, recruitPool, strataTaxMult } = await import('../src/economy/strata.js');
   const s = smallGame(); const k = player(s); const p = capital(s, k); recomputeKingdom(s, k);
-  k.res = { food: 1e6, wood: 1e6, stone: 1e6, iron: 1e6, gold: 1e6 }; k.techs.smithing = 1; p.buildings.barracks = 5;
+  k.res = { food: 1e6, wood: 1e6, stone: 1e6, iron: 1e6, gold: 1e6 }; k.techs.smithing = 1; k.techs.polearms = 1; p.buildings.barracks = 5;
   const n0 = nobles(p); assert.ok(n0 > 0 && n0 < p.pop * 0.1, 'nobles are a small minority');
-  const pool = recruitPool(p, 'swordsman');
-  assert.match(canRecruit(s, k, p, 'swordsman', pool + 1).reason, /nobility/);
+  const pool = recruitPool(p, 'pikeman');
+  assert.match(canRecruit(s, k, p, 'pikeman', pool + 1).reason, /nobility/);
   const pe0 = p.pop - n0;
-  const r = recruit(s, k, p, 'swordsman', Math.min(50, pool), 'army'); assert.ok(r.ok, r.reason);
-  assert.equal(Math.round(n0 - p.nobles), Math.min(50, pool), 'swordsmen are drawn from nobles');
+  const r = recruit(s, k, p, 'pikeman', Math.min(50, pool), 'army'); assert.ok(r.ok, r.reason);
+  assert.equal(Math.round(n0 - p.nobles), Math.min(50, pool), 'pikemen are drawn from nobles');
   assert.equal(Math.round(p.pop - p.nobles), Math.round(pe0), 'peasants untouched');
+  assert.ok(recruitPool(p, 'swordsman') > pool, '1.4.2: swordsmen come from the peasants');
   const m = strataTaxMult(p); assert.ok(Math.abs(m - (1 + p.nobles / p.pop)) < 1e-9, 'a noble pays twice a peasant');
 });
 

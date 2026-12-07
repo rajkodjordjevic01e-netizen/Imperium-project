@@ -3,7 +3,7 @@ import { arsenalUpkeepCut } from '../military/armies.js';
 // All economic formulas live in this file + data tables. ECON holds the tunable constants.
 import { crownShare, legitimacyEffects } from '../nobles/houses.js';
 import { BARONS } from '../data/nobles.js';
-import { foreignCulture, cultureName } from '../culture/culture.js';
+import { foreignShare, ownShare } from '../culture/culture.js';
 import { CULTURE_RULES } from '../data/cultures.js';
 import { FAITH } from '../data/faiths.js';
 import { foodSeason } from '../world/seasons.js';
@@ -86,7 +86,7 @@ export function provinceEconomy(state, p, k) {
   // 1.3 Guildhall: a specialised guild boosts one product
   const guild = guildOf(p); if (guild) prod[ROLES.guilds[guild].res] *= 1 + lvl(p, 'guildhall') * ROLES.guilds[guild].per;
   const taxLevel = p.taxOverride ?? k.taxLevel;
-  const tax = riot || occupied ? 0 : (employed + unemployed * WORK.idleTax) * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * PROD.townHallTax + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p) * (foreignCulture(state, p) ? 1 + CULTURE_RULES.foreignTax : 1) * (p.pop > 0 ? 1 - (p.clergy || 0) / p.pop : 1); // 1.2: clergy pay no tax
+  const tax = riot || occupied ? 0 : (employed + unemployed * WORK.idleTax) * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * PROD.townHallTax + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p) * (1 + CULTURE_RULES.foreignTax * foreignShare(state, p)) * (p.pop > 0 ? 1 - (p.clergy || 0) / p.pop : 1); // 1.2: clergy pay no tax
   prod.gold += tax;
   // 1.3 barons: the crown gets 90% of a baron province (less what a disloyal baron skims); the baron invests 10% there
   const share = crownShare(state, p); let baronGold = 0;
@@ -264,7 +264,7 @@ export function populationTick(state, p, k, rng) {
   // a weak crown lets local grievances grow even in content provinces (non-core and foreign lands first)
   if (k.stability < 35) p.unrest = Math.min(150, p.unrest + (35 - k.stability) * 0.012 * (p.coreOf.includes(k.id) ? 1 : 2) * (p.culture !== k.culture ? 1.5 : 1));
   if (p.unrest > u0) p.unrest = u0 + (p.unrest - u0) * damp;
-  if (p.devastation > 0) p.devastation = Math.max(0, p.devastation - 0.002);
+  if (p.devastation > 0) p.devastation = Math.max(0, p.devastation - 0.002 * (1 + (k.mods?.devastationRecovery || 0))); // 1.4.2 Drevan +25%
 }
 /** 1.3: the guild of a province's Guildhall: chosen by the ruler, else the product it makes most of (by value). */
 const GUILD_VALUE = { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4, gold: 1 };
@@ -291,7 +291,7 @@ export function happinessBreakdown(state, p, k) {
   // 1.1: Temple and University bonuses shrink at higher levels (each level gives 85% of the one before)
   add('Temple', HAPPY.temple * dimin(lvl(p, 'temple')) * (1 + (m.templePower || 0)));
   add('University', dimin(effLvl(p, 'university')));
-  if (foreignCulture(state, p)) add('Foreign culture (' + cultureName(p.culture) + ')', CULTURE_RULES.foreignHappy); // 1.2
+  { const f = foreignShare(state, p); if (f > 0.005) add(`Foreign culture (${Math.round(f * 100)}% not accepted)`, CULTURE_RULES.foreignHappy * f); } // 1.2; 1.4.2 scaled by share
   add('Fortress', lvl(p, 'fortress') * HAPPY.fortress);
   add('Town hall', lvl(p, 'town_hall') * HAPPY.townHall);
   add('Capital', isCapital(state, p) ? HAPPY.capital : 0);
@@ -307,7 +307,7 @@ export function happinessBreakdown(state, p, k) {
   add('War exhaustion', -k.warExhaustion * HAPPY.warExhaustion);
   add('Overextension', -overextension(state, k) * ECON.overextensionHappy * (1 + (m.overextension || 0)));
   add('Occupied', p.controller !== p.owner ? HAPPY.occupied : 0);
-  add('Foreign culture', p.culture !== k.culture ? HAPPY.foreignCulture : 0);
+  add('Other cultures', (1 - ownShare(p, k)) * HAPPY.foreignCulture); // 1.4.2 scaled by the share of other cultures
   add('Recently conquered', p.coreOf.includes(k.id) ? 0 : -Math.max(0, 30 - (state.day - p.conqueredDay) / 24));
   // 1.1 integration bonus: for 5 years the crown courts new subjects (tax relief, local offices, alms)
   add('Integration effort', !p.coreOf.includes(k.id) && state.day - p.conqueredDay < HAPPY.integrationDays ? HAPPY.integration : 0);
@@ -340,7 +340,7 @@ export function stabilityBreakdown(state, k) {
   add('Overextension', -overextension(state, k) * STAB.overextension);
   // balance pass 2: large, diverse realms are harder to hold together (DECISION_LOG D-022)
   add('Size of the realm', -Math.max(0, k.provinces.length - STAB.sizeFree) * STAB.sizePerProvince);
-  const foreign = k.provinces.length ? k.provinces.filter((pid) => { const q = state.provinces[pid]; return q.culture !== k.culture || q.religion !== k.religion; }).length / k.provinces.length : 0;
+  const foreign = k.provinces.length ? k.provinces.reduce((t, pid) => { const q = state.provinces[pid]; return t + Math.max(1 - ownShare(q, k), q.religion !== k.religion ? 1 : 0); }, 0) / k.provinces.length : 0; // 1.4.2: culture by share
   add('Foreign subjects', -foreign * STAB.foreignSubjects);
   add('Debt', k.res.gold < 0 ? STAB.debt : 0);
   add('Famine', k.foodShortageDays > 0 ? -Math.min(20, k.foodShortageDays / 3) : 0);

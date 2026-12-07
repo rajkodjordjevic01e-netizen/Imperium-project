@@ -352,7 +352,7 @@ function meleeHit(b, x, tgt, dt) {
   const S = b.sides[x.side];
   const bonus = (u.bonus?.[v.cls] || 1);
   const fl = flankMult(x, tgt);
-  let m = u.att * bonus * classMult(S, u.cls) * (1 + S.gen.att) * fl.m * (HEAVY_INF.has(x.type) ? 1 + (S.mods.heavyInf || 0) : 1) * (u.holy ? 1 + (S.mods.holyOrder || 0) : 1);
+  let m = u.att * bonus * classMult(S, u.cls) * (1 + S.gen.att) * fl.m * (HEAVY_INF.has(x.type) ? 1 + (S.mods.heavyInf || 0) : 1) * (x.type === 'light_cavalry' ? 1 + (S.mods.lightCavAtt || 0) : x.type === 'spearman' ? 1 + (S.mods.spearAtt || 0) : 1) * (u.holy ? 1 + (S.mods.holyOrder || 0) : 1);
   const kx = terrainAt(b, x), kt = terrainAt(b, tgt);
   if (u.cls === 'cavalry' && kx === K.forest) m *= 0.7;
   if (kt === K.ford || kt === K.river) m *= 1.2; // the target is floundering in the water

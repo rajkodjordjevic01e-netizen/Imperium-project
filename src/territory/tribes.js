@@ -5,6 +5,8 @@
 // trade, paid raids, marriage and settlement (the only way a tribe ever gains land: a Tribal March vassal).
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
 import { aiUse } from '../dev/usage.js';
+import { Rng } from '../core/rng.js';
+import { tribeName } from '../world/names.js';
 import { TRIBES as T, RETINUE } from '../data/diplo.js';
 import { unitCount } from '../military/combat.js';
 import { BARBARIAN, armyCaps, holyKnightsOf } from '../military/armies.js';
@@ -32,7 +34,9 @@ export function initTribes(state, size) {
   const camps = state.provinces.filter((p) => p.type === 'barbarian' && p.camp);
   camps.sort((a, b) => STEPPE.indexOf(a.terrain) - STEPPE.indexOf(b.terrain) || b.camp.level - a.camp.level || a.id - b.id);
   state.tribes = [];
+  const nameRng = new Rng('tribes:' + state.seed);
   for (const p of camps.slice(0, n)) {
+    if (state.day === 0) p.camp.name = tribeName(nameRng, p.camp.kind); // 1.4.2: new worlds name their tribes in the Tarkhai style
     const t = { id: state.tribes.length, name: p.camp.name, kind: p.camp.kind, camp: p.id, goodwill: {}, rel: {}, hired: null, married: null, rebuildAt: null };
     p.camp.tribe = t.id; state.tribes.push(t);
   }
@@ -130,8 +134,12 @@ export function canSettleTribe(state, k, t, pid) {
 export function settleTribe(state, k, t, pid, rng) {
   const c = canSettleTribe(state, k, t, pid); if (!c.ok) return c;
   const camp = campOf(state, t);
-  const V = newKingdom(state, rng, { culture: k.culture, religion: k.religion, provinces: [pid], name: `Tribal March of the ${t.name.replace(/^The /, '')}`, personality: 'defender', parent: null });
+  const V = newKingdom(state, rng, { culture: 'tarkhai', religion: k.religion, provinces: [pid], name: `Tribal March of the ${t.name.replace(/^The /, '')}`, personality: 'defender', parent: null });
   V.tribal = true; V.government = 'tribal';
+  { // 1.4.2: the tribe's people settle among the locals (about 30% Tarkhai)
+    const p = state.provinces[pid]; const sh = p.cultures || { [p.culture]: 1 };
+    for (const c of Object.keys(sh)) sh[c] *= 0.7; sh.tarkhai = (sh.tarkhai || 0) + 0.3; p.cultures = sh;
+  }
   addTreaty(state, 'vassal', k.id, V.id, { rate: 0, since: state.day }); V.overlord = k.id; setVassalType(state, k, V.id, 'march');
   // the camp's warriors become the march's garrison; the camp is left empty
   const g = state.provinces[pid].garrison; for (const u in camp.camp.units) g[u] = (g[u] || 0) + camp.camp.units[u];

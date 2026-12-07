@@ -147,7 +147,7 @@ function provinceOverview(app, p) {
   const housing = k ? housingOf(s, p, k) : null;
   el.append(kv(
     'Population', h('span', null, fmtNum(p.pop), housing ? h('span', { class: 'muted' }, ` / ${fmtNum(housing)} housing`) : null),
-    'Nobility · Peasants', h('span', { tip: 'Nobles pay twice the tax of a peasant but are few and have fewer children. Swordsmen, Pikemen and Knights can only be raised from the nobility. Palace, Fortress, University and War Academy levels here add +0.2% noble growth per month each. Nobles never work in the fields or workshops.' }, `${fmtNum(nobles(p))} · ${fmtNum(peasants(p))}${courtLevels(p) ? ` (+${(courtLevels(p) * 0.2).toFixed(1)}%/month)` : ''}`),
+    'Nobility · Peasants', h('span', { tip: 'Nobles pay twice the tax of a peasant but are few and have fewer children. Pikemen, Knights and Holy Order Knights can only be raised from the nobility. Palace, Fortress, University and War Academy levels here add +0.2% noble growth per month each. Nobles never work in the fields or workshops.' }, `${fmtNum(nobles(p))} · ${fmtNum(peasants(p))}${courtLevels(p) ? ` (+${(courtLevels(p) * 0.2).toFixed(1)}%/month)` : ''}`),
     'Happiness', k ? h('div', { tip: () => happyTip(s, p, k) }, h('span', { class: p.happiness < 25 ? 'bad' : p.happiness > 60 ? 'good' : '' }, Math.round(p.happiness)), bar(p.happiness, 100, p.happiness < 25 ? 'red' : 'green')) : '—',
     'Unrest', k ? h('div', null, h('span', { class: p.unrest > 50 ? 'bad' : '' }, Math.round(p.unrest)), bar(p.unrest, 100, 'red')) : '—',
     'Faith', faithCell(s, p, k),

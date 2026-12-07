@@ -105,7 +105,7 @@ export function houseLoyalty(state, h) {
     base: 42, attitude: traits + (ruler?.traits.includes('charismatic') ? 5 : 0) - (ruler?.traits.includes('cruel') ? 5 : 0),
     powerShare: housePower(state, h, k), fairShare: 1.5 / n, cultureMatch: !head || head.culture === k.culture || (k.acceptedCultures || []).includes(head.culture),
     faithMatch: true, gifts: Math.round(fade(state, h.gifts)), grievances: Math.round(fade(state, h.grievances)),
-    extra: [['Council seat', h.seat ? COUNCIL.loyalty : 0], ['Title', h.title ? 5 : 0], ['Marriage to the crown', h.marriage ? h.marriage.bonus : 0],
+    extra: [['Clan tradition (Drevan)', Math.round(k.mods?.houseLoyalty || 0)], ['Council seat', h.seat ? COUNCIL.loyalty : 0], ['Title', h.title ? 5 : 0], ['Marriage to the crown', h.marriage ? h.marriage.bonus : 0],
       ['Legitimacy of the crown', Math.round((k.legitimacy - 60) * 0.2)], ['Royal Court', Math.round((k.courtSpend || 0) * COURT.loyaltyPerPct)],
       ['Feud with the crown', h.feud ? -20 : 0], ['Imprisoned head', h.imprisoned ? -30 : 0], ['Crown rules land directly', -Math.min(15, direct * 3)],
       ['Landless', baronies(state, h).length ? 0 : -10], ['Commonwealth', k.government === 'commonwealth' ? -5 : 0], ["King's Peace", kingsPeaceLoyalty(k)]],

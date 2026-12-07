@@ -4,10 +4,13 @@ import { poolOf, MAP_CULTURE_IDS, CULTURES as NAMED } from '../data/cultures.js'
 export const CULTURE_IDS = MAP_CULTURE_IDS;
 const TITLES = ['Kingdom', 'Duchy', 'Principality', 'Realm', 'Grand Duchy', 'March', 'Crown', 'Dominion'];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+/** 1.4.2: join syllables cleanly (no doubled vowels from the seams, no three vowels in a row). */
+const smooth = (s) => s.replace(/([aeiou])\1+/gi, '$1').replace(/([aeiou])[aeiou]([aeiou])/gi, '$1$2');
 
 export function placeName(rng, culture) {
   const c = poolOf(culture);
-  return cap(rng.pick(c.pre) + rng.pick(c.mid) + rng.pick(c.suf));
+  const raw = rng.pick(c.pre) + rng.pick(c.mid) + rng.pick(c.suf);
+  return cap(culture === 'kalevan' ? raw : smooth(raw));
 }
 export function kingdomName(rng, culture, used) {
   for (let i = 0; i < 50; i++) {
@@ -34,5 +37,5 @@ export function barbarianName(rng, kind) {
 /** 1.4.2: steppe tribe names from the Tarkhai pool ("the Karatash Horde"). */
 export function tribeName(rng, kind) {
   const c = NAMED.tarkhai.pool; const b = { raiders: 'Raiders', horde: 'Horde', tribe: 'Clan', slavers: 'Riders' }[kind] || 'Clan';
-  return `${cap(rng.pick(c.pre) + rng.pick(c.mid) + rng.pick(c.suf))} ${b}`;
+  return `${cap(smooth(rng.pick(c.pre) + rng.pick(c.mid) + rng.pick(c.suf)))} ${b}`;
 }

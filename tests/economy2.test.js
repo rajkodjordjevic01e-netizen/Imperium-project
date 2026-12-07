@@ -30,7 +30,7 @@ test('nobles and peasants always sum to the population', () => {
 });
 test('noble units recruit only from nobles; peasant units leave a reserve of villagers', () => {
   const s = smallGame(); const p = capital(s, player(s));
-  assert.ok(isNobleUnit('knight') && isNobleUnit('swordsman') && isNobleUnit('pikeman') && !isNobleUnit('spearman'));
+  assert.ok(isNobleUnit('knight') && !isNobleUnit('swordsman') && isNobleUnit('pikeman') && !isNobleUnit('spearman'));
   assert.equal(recruitPool(p, 'knight'), Math.max(0, Math.floor(nobles(p) - STRATA.keepNobles)));
   assert.ok(recruitPool(p, 'spearman') <= peasants(p) - STRATA.keepPeasants);
 });
@@ -94,9 +94,9 @@ test('stability breakdown sums to the target the tick drifts toward', () => {
 test('happiness breakdown: occupied and foreign culture penalties come from balance data', () => {
   const s = smallGame(); const k = player(s); recomputeKingdom(s, k); const p = capital(s, k);
   const other = s.kingdoms.find((x) => x.id !== k.id && x.alive);
-  p.controller = other.id; p.culture = 'zzz';
+  p.controller = other.id; p.culture = 'zzz'; p.cultures = { zzz: 1 };
   const rows = Object.fromEntries(happinessBreakdown(s, p, k));
-  assert.equal(rows.Occupied, HAPPY.occupied); assert.equal(rows['Foreign culture'], HAPPY.foreignCulture);
+  assert.equal(rows.Occupied, HAPPY.occupied); assert.equal(rows['Other cultures'], HAPPY.foreignCulture);
 });
 test('housing: capital and river bonuses multiply', () => {
   const s = smallGame(); const k = player(s); const p = capital(s, k);

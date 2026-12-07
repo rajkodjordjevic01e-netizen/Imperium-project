@@ -1,7 +1,7 @@
 // 1.1 UI overhaul: screens are grouped into hubs. The left bar shows one labelled button per hub,
 // and an open screen shows its hub's other screens as tabs along the top.
 export const HUBS = [
-  { id: 'realm', label: 'Realm', icon: 'realm', key: 'K', tabs: [['realm', 'Overview'], ['economy', 'Economy'], ['build', 'Construction'], ['research', 'Research'], ['market', 'Market']], needsRealm: true },
+  { id: 'realm', label: 'Realm', icon: 'realm', key: 'K', tabs: [['realm', 'Overview'], ['cultures', 'Cultures'], ['economy', 'Economy'], ['build', 'Construction'], ['research', 'Research'], ['market', 'Market']], needsRealm: true },
   { id: 'military', label: 'Military', icon: 'military', key: 'M', tabs: [['military', 'Armies & fleets'], ['battles', 'Battles']], needsRealm: true },
   { id: 'diplomacy', label: 'Diplomacy', icon: 'diplomacy', key: 'D', tabs: [['diplomacy', 'Relations'], ['vassals', 'Vassals & leagues'], ['espionage', 'Espionage']] },
   { id: 'court', label: 'Court', icon: 'dynasty', key: 'Y', tabs: [['ledger', 'Realm ledger'], ['nobles', 'Noble houses'], ['dynasty', 'Dynasty & court'], ['government', 'Government & faith']], needsRealm: true },

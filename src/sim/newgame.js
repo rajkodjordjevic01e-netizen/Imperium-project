@@ -54,7 +54,7 @@ export function createGame(userSettings = {}) {
   for (const g of geo) {
     const t = TERRAIN[g.terrain];
     state.provinces.push({
-      ...g, name: placeName(rng, cultureAt(g)), culture: cultureAt(g), owner: null, controller: null, type: 'wild',
+      ...g, name: placeName(rng, cultureAt(g)), culture: cultureAt(g), cultures: { [cultureAt(g)]: 1 }, owner: null, controller: null, type: 'wild',
       pop: Math.round(rng.int(300, 1400) * t.housing), buildings: {}, queue: [], happiness: 60, unrest: 0, taxOverride: null,
       governor: null, garrison: {}, wallHp: 0, religion: null, special: null, devastation: 0, lastPillage: -999, conqueredDay: -9999,
       colony: false, camp: null, city: null, occupiedSince: null, recruitQueue: [], siege: null, stats: null, coreOf: [],
@@ -248,7 +248,7 @@ export function provinceValue(p) {
 function claim(state, k, p, isCapital) {
   const t = TERRAIN[p.terrain];
   p.owner = k.id; p.controller = k.id; p.type = 'core'; p.coreOf = [k.id];
-  p.religion = k.religion; p.culture = k.culture;
+  p.religion = k.religion; p.culture = k.culture; p.cultures = { [k.culture]: 1 };
   if (isCapital) {
     p.pop = Math.round(9000 * t.housing);
     p.buildings = startLevels({ farm: 5, lumber_mill: 3, quarry: 2, iron_mine: 1, houses: 4, warehouse: 2, market: 1, barracks: 2, archery_range: 1, fortress: 2, palace: 1, temple: 1, university: 1, town_hall: 1 }, true);

@@ -42,6 +42,16 @@ export const MIGRATE_1_4_2 = [
       s.stats.counts = c; s.stats.countsPartial = true; // older events were pruned before counters existed: totals are "at least"
     }
   },
+  (s) => { // renamed cultures (Aldmeric -> Aurelian ...) and mixed culture shares: 100% of the current culture
+    for (const p of s.provinces || []) {
+      if (p.culture) p.culture = migrateCulture(p.culture);
+      if (p.assimTo) p.assimTo = migrateCulture(p.assimTo);
+      if (!p.cultures) p.cultures = p.culture ? { [p.culture]: 1 } : {};
+      else p.cultures = Object.fromEntries(Object.entries(p.cultures).map(([c, v]) => [migrateCulture(c), v]));
+    }
+    for (const k of s.kingdoms || []) { if (k.culture) k.culture = migrateCulture(k.culture); k.acceptedCultures = (k.acceptedCultures || []).map(migrateCulture); k.modsDirty = true; }
+    for (const id in s.chars || {}) { const c = s.chars[id]; if (c.culture) c.culture = migrateCulture(c.culture); }
+  },
 ];
 function migrate9to10(s) { for (const f of MIGRATE_1_4_2) f(s); }
 /** Landmass ids from land adjacency (sea lanes excluded); 0 = the largest. Islands are landmasses of <= 3 provinces. */

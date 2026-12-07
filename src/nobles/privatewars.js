@@ -47,7 +47,7 @@ export function privateWarsMonthly(state, rng) {
     for (const h of hs) for (const oid of Object.keys(h.grudges || {})) { const o = state.houses[oid]; if (!o || o.gone) delete h.grudges[oid]; }
     for (let i = 0; i < hs.length; i++) for (let j = i + 1; j < hs.length; j++) {
       const a = hs[i], b = hs[j];
-      const d = near.has(pairKey(a.id, b.id)) ? PW.neighbourMonth : -PW.fadeMonth;
+      const d = near.has(pairKey(a.id, b.id)) ? PW.neighbourMonth * (1 + (k.mods?.grudgeGrowth || 0)) : -PW.fadeMonth; // 1.4.2 Drevan: feuds grow faster
       if (d > 0 || grudge(a, b) > 0) addGrudge(state, a, b, d);
     }
     // rivals for office: once a year the two most renowned houses without a council seat compete for one

@@ -20,7 +20,7 @@ import { CULTURE_GROUPS, groupOf } from '../../data/cultures.js';
 import { faithName, faithColor, identityOf, pietyBreakdown, holySitesHeld, headOfFaith, isExcommunicated, setTolerance, canFoundLeague, foundLeague, canJoinLeague, joinLeague, leaveLeague, inLeague } from '../../faith/faith.js';
 import { FAITH, FOUNDING, TENETS } from '../../data/faiths.js';
 import { canFoundFaith, foundFaith } from '../../faith/faith.js';
-import { cultureName, isAccepted, acceptedSlots, canAcceptCulture, acceptCulture, revokeCulture } from '../../culture/culture.js';
+import { cultureName, isAccepted, acceptedSlots, canAcceptCulture, acceptCulture, revokeCulture, realmCultures } from '../../culture/culture.js';
 
 const breakdownTip = (title, rows) => `<h4>${title}</h4>` + rows.map(([n, v]) => `${n}: <b>${v > 0 ? '+' : ''}${v}</b>`).join('<br>');
 
@@ -160,15 +160,11 @@ export const government = {
       k.founding && !k.founding.done ? h('div', { class: 'small bad' }, 'Founding wars in progress: lose one and your realm returns to its old faith with half its piety.') : null,
       L ? h('div', { class: 'small' }, `League of the ${faithName(s, k.religion)}: ${L.members.map((id) => s.kingdoms[id].short).join(', ')}`) : null,
       h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Temples give 60 piety a month per level and keep clergy (about 1% of the people, no tax, a little happiness) who convert foreign believers. Right-click a province or realm for missionaries, holy war and excommunication.')));
-    { // 1.2 cultures: population by culture, accepted slots, accept/revoke
-      const cc = {}; for (const pid of k.provinces) { const p = s.provinces[pid]; cc[p.culture] = (cc[p.culture] || 0) + p.pop; }
-      const slots = acceptedSlots(s, k), used = (k.acceptedCultures || []).length;
+    { // 1.4.2: the full culture view moved to its own Cultures tab
+      const pop = realmCultures(s, k), tot = Object.values(pop).reduce((x, y) => x + y, 0) || 1;
       right.append(section(`Culture: ${cultureName(k.culture)} (${CULTURE_GROUPS[groupOf(k.culture)].name})`,
-        h('div', { class: 'small muted' }, CULTURE_GROUPS[groupOf(k.culture)].desc),
-        Object.entries(cc).sort((a, b) => b[1] - a[1]).map(([c, n]) => { const acc = isAccepted(k, c), prim = c === k.culture; const can = canAcceptCulture(s, k, c);
-          return h('div', null, h('div', { class: 'row' }, h('span', { class: 'grow' + (acc ? '' : ' bad') }, `${cultureName(c)} · ${CULTURE_GROUPS[groupOf(c)].name}`, prim ? h('span', { class: 'muted' }, ' (primary)') : acc ? h('span', { class: 'muted' }, ' (accepted)') : null), h('span', null, pct(n / Math.max(1, total))),
-            !prim ? h('button', { class: 'btn small', disabled: !acc && !can.ok, tip: acc ? 'Stop accepting this culture.' : can.ok ? 'Accept: no foreign-culture penalty.' : can.reason, onclick: () => app.act(acc ? revokeCulture(s, k, c) : acceptCulture(s, k, c), acc ? 'Culture no longer accepted.' : 'Culture accepted.') }, acc ? 'Revoke' : 'Accept') : null), bar(n, total)); }),
-        h('div', { class: 'small muted', style: { marginTop: '6px' } }, `Accepted cultures: ${used} of ${slots} (1 + 1 per 3 Palace levels). Foreign cultures give -5 happiness and -10% tax until they assimilate (about 1% a year, twice as fast within a group).`)));
+        h('div', { class: 'small' }, `${Math.round((pop[k.culture] || 0) / tot * 100)}% of your people share your culture; ${Object.keys(pop).length} cultures in the realm.`),
+        h('button', { class: 'btn small', onclick: () => app.openScreen('cultures') }, 'Open Cultures')));
     }
     const world = {}; for (const kk of s.kingdoms) if (kk.alive) world[kk.religion] = (world[kk.religion] || 0) + 1;
     right.append(section('Faiths of the world', Object.entries(world).map(([r, n]) => h('div', { style: { color: faithColor(s, r) } }, `${faithName(s, r)}: ${n} realms`))));

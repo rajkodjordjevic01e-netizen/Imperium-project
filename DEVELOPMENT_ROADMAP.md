@@ -295,3 +295,9 @@ Rules:
 ### 1.2 Culture groups: additions (Rajko 2026-12-07)
 - Relations: same culture group +5, opposite groups -5; flavour only, not decisive. Opposite pairs are an INTERPRETATION open to change: Northern vs Southern, Imperial vs Highland; Maritime has none; all other pairs 0.
 - Geography: starting cultures follow location at world generation (Northern = cold north, Southern = hot/desert south, Highland = hills/mountains, Maritime = coasts/islands, Imperial = central fertile plains). Realms take the group of their capital's location; the setup pick is limited to groups fitting the player's start (or the start is placed to fit). Cultures spread outside their region only through conquest/settlement, then assimilate. INTERPRETATION: Rajko wrote "you can have southerner in the north", read as "can't" (at start).
+
+## Map-generation follow-ups (from the 2026-12-07 map review; intents only, spec before building)
+- 1.2: map the name generator's existing cultures onto the new culture groups by region.
+- 1.3 Start fairness: score each kingdom's starting land quality (terrain, food, resources); reroll or adjust placement so nobody starts in pure desert or tundra.
+- 1.6 Resource deposits: special local deposits (rich iron, gold, salt, horses) that make specific provinces worth fighting over.
+- 1.7: guarantee a steppe region or map edge for the Nomad Horde to spawn from.

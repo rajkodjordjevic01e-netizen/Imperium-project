@@ -1,6 +1,6 @@
 # Known Issues and Limitations
 
-Status as of 1.4 (2026-12-07). Severity: **High** affects play noticeably, **Medium** is visible but workable, **Low** is cosmetic or minor.
+Status as of 1.4.1 (2026-12-07). Severity: **High** affects play noticeably, **Medium** is visible but workable, **Low** is cosmetic or minor.
 
 ## Balance
 
@@ -9,8 +9,8 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 | Severity | Issue |
 |---|---|
 | Medium | **Food sits just above the market price floor** in most worlds (about 0.15-0.2 against a floor of 0.125). Population-based demand and 2% spoilage helped only a little, so selling food earns almost nothing. |
-| High | **Late game too calm (1.4 run)**: 86 wars and 16 rebellions in 50 years (1.3: 357 and 173); happiness 86 and stability 84 at year 50 against a 55-70 target. Fewer tribe raids, less war exhaustion, casus-belli rules, and the honour collapse fixed after the run (D-078). No coalition formed. A 1.4.1 balance pass is suggested in `docs/SIM_REPORT_1_4.md`. |
-| Medium | **Gold hoarding**: median treasury 61 months of income at year 50 in the 1.4 run (1.3: 38; 1.2: 91). More sinks are planned for 1.5 and 1.7. |
+| High | **Late game too calm** (1.4.1 run): 53 wars and 8 rebellions in 50 years, happiness and stability 86. Coalitions cannot form on large maps: the 8%/12% world-power shares are out of reach with 40 realms. Fixes proposed in `docs/SIM_REPORT_1_4_1.md`. |
+| Medium | **Gold hoarding**: median treasury 79 months of income at year 50 in the 1.4.1 run (1.4: 61) (1.3: 38; 1.2: 91). More sinks are planned for 1.5 and 1.7. |
 | Low | **Gunpowder a little early**: the 1.4 leader is 76% of the way at year 50 (target about halfway). |
 | Low | **Vassals are rare** (4 at year 50): demanding vassalage costs 20 prestige. |
 | Medium | **Treasuries grow with income.** Corruption only starts above 12 months of income, and AI realms usually stay below that. Absolute gold reserves still reach millions in long games. |

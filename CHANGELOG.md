@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1 (2026-12-07): balance
+
+- Tribes start less friendly (goodwill 20) and raid more often.
+- Spheres of influence raise threat (+1), and attacking another Great Power's sphere member raises it by 2.
+- Coalitions form from threat 12 (was 15).
+- Fixes found by the 1.4 run: honouring a call to arms no longer counts as breaking your treaties with the other side (honour had collapsed), and spy missions no longer crash when their target changes.
+
 ## 1.4 (2026-12-07): Diplomacy & Intrigue
 
 Saves from 1.0 to 1.3.1 load (save version 9). Old honour converts to the new 0-100 scale; old vassals become Feudal vassals; barbarian camps become the new tribes.

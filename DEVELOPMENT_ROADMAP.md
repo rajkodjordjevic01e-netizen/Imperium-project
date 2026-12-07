@@ -267,7 +267,7 @@ Rules:
 
 ## 1.7 Endgame crisis: Nomad Horde (APPROVED by Rajko 2026-12-07)
 - Trigger: possible after year 40; more likely when the world is rich and peaceful and the steppe/map edge has no strong kingdom. At most one horde at a time.
-- Force: 15-40k horse archers and cavalry led by a named Khan, entering from the map edge or the steppe. Grows by absorbing beaten armies and looted gold.
+- Force: 15-40k horse archers and cavalry led by a named Khan. ORIGIN CHANGED: the horde forms when a Legendary Warlord unites the steppe tribes (see below), not by entering from the map edge. Grows by absorbing beaten armies and looted gold.
 - Behaviour: raids and razes rather than holding land (scorched provinces lose population); may demand tribute instead of attacking; payers are spared for a while.
 - End: killing the Khan in battle breaks it into small bands; otherwise after 5-10 years it settles in conquered land as a new kingdom.
 - Diplomacy: free casus belli and an automatic coalition against the horde; the horde can join federations.
@@ -383,3 +383,17 @@ Tribes and hordes do not use normal treaties.
 - Settled horde (Tribal kingdom) keeps recruiting them for 20 years at normal upkeep from Stables; after reforming to Feudal it loses access (existing units stay).
 - 1.5 mercenaries: "Steppe riders" companies offer Horse Archers to anyone.
 - Unit cards: new parchment art (recurve bow, fur hat, Warlord's horsetail standard).
+
+## 1.4 Landless tribes with camps (Rajko 2026-12-07 01:08: "tribes should not own provinces, they should be an army/faction with an option to create camp")
+- World generation: provinces barbarian-owned today start as unclaimed wilderness or independents. Tribes spawn as warbands with a camp in wild or unclaimed provinces.
+- Camp: map marker in a province (wild, or someone's = incursion against the owner); recruit, store loot, refill ammo; grows the warband slowly from loot; can be attacked and destroyed (tribe scatters, attacker gets loot); tribe can pack up and migrate; max 1 camp per tribe.
+- Frontier diplomacy: "Settle them" = grant a province -> Tribal March vassal (the only way a tribe gains land). Goodwill, gifts, hiring, horse trade, turning on rivals, marriage unchanged.
+- Tribal government: only settled tribes and settled hordes.
+- Save migration: barbarian-owned provinces -> independents; their armies -> camped tribes.
+- Tribe AI (Rajko 01:09): stay in the steppe homeland (guaranteed at world gen), war each other, form/break alliances among themselves, raid each other's camps; rarely cross into kingdoms (occasional border raids when goodwill is low).
+
+## 1.7 Legendary Warlord: origin of the Nomad Horde (Rajko 2026-12-07 01:09; replaces map-edge spawning)
+- After year 40 a Legendary Warlord can appear in a tribe; chance rises over time, faster when one tribe has beaten its rivals.
+- He absorbs other tribes by conquest or alliance over 1-3 years. Kingdoms can try to stop him early: fund rival tribes, assassinate him with spies, hit his camp.
+- At >= 60% of the steppe tribes united, they become the Nomad Horde with him as Khan; the horde turns bold and raids nearby kingdoms and provinces (horde units and horde diplomacy as recorded).
+- Khan dies -> horde splinters back into steppe tribes with camps; the cycle can repeat later.

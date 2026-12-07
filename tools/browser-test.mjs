@@ -27,7 +27,7 @@ await step('close help', () => page.click('.screen .close'));
 await shot('04-map');
 { const f = await page.evaluate(() => window.imperium.state.kingdoms[0].flag); console.log('player flag:', JSON.stringify(f)); if (f.colors[0] !== 'red' || f.sym !== 'star') throw new Error('flag editor choice not applied'); }
 await page.evaluate(() => { const a = window.imperium; a.focusProvince(a.me.capital); }); await page.mouse.move(700, 400); for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, -300); await page.waitForTimeout(80); } await shot('04b-map-flags');
-const screens = ['help', 'realm', 'economy', 'build', 'research', 'military', 'battles', 'diplomacy', 'vassals', 'market', 'espionage', 'dynasty', 'government', 'nobles', 'ledger', 'rankings', 'history', 'log', 'saves', 'settings'];
+const screens = ['help', 'realm', 'cultures', 'economy', 'build', 'research', 'military', 'battles', 'diplomacy', 'vassals', 'market', 'espionage', 'dynasty', 'government', 'nobles', 'ledger', 'rankings', 'history', 'log', 'saves', 'settings'];
 for (const [i, id] of screens.entries()) await step(id, async () => { await page.evaluate((x) => window.imperium.openScreen(x), id); await page.waitForTimeout(200); await shot(String(10 + i).padStart(2, '0') + '-' + id); });
 await step('unit-cards', async () => { await page.evaluate(() => window.imperium.openScreen('military')); await page.evaluate(() => document.querySelector('.ucards')?.scrollIntoView()); await shot('29-unit-cards'); });
 await step('kingdom', async () => { await page.evaluate(() => window.imperium.openScreen('kingdom', 1)); await shot('30-kingdom'); });

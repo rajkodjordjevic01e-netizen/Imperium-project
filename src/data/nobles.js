@@ -52,3 +52,22 @@ export const SUCCESSION_LAWS = {
 export const LAW_CHANGE = { legitimacy: -10, stability: -10, cooldownDays: 3600 };
 /** Commonwealth (1.3 rework): Civil Law 8, University 11 in the capital, 3+ houses loyal for 10 years; elections every 10 years. */
 export const COMMONWEALTH = { civilLaw: 8, university: 11, loyalHouses: 3, loyalDays: 3600 };
+
+/**
+ * 1.4.2 Crown Lands (Rajko 2026-12-07): provinces besides the capital that the crown rules by hand (full control,
+ * full yield). Slots: base 1, +1 at Palace 4/8/11, +1/+2 at the middle/top realm rank, +1 at Centralization 4/8/12,
+ * plus the government's modifier. They must border the capital or another crown land.
+ */
+export const CROWN = {
+  base: 1, palace: [4, 8, 11], rank: [0, 1, 2], centralization: [4, 8, 12],
+  takeGrievance: 20, othersGrievance: 5, grantLoyalty: 15, incomeMonths: 12, adminPer: 1,
+  govs: {
+    feudal_monarchy: { name: 'Royal Demesne', slots: -1, takeMult: 2, levyCost: -0.1 },
+    absolute_monarchy: { name: 'Crown Domain', slots: 2, takeMult: 0.5, yield: 0.1, resentShare: 0.4 },
+    imperial_administration: { name: 'Imperial Provinces', slots: 1, adminMult: 0.5, bureaucracy: [4, 8] },
+    merchant_republic: { name: 'Signoria Holdings', slots: 0, market: 0.15, levies: -0.1, tradeOnly: true },
+    theocracy: { name: 'Temple Lands', slots: 0, piety: 30, conversion: 0.5, tax: -0.1, pietyCost: true },
+    commonwealth: { name: 'Commonwealth Lands', slots: -1, councilVote: true },
+    tribal_confederation: { name: "Khan's Pastures", slots: 0, lightCavCost: -0.1, maxBuilding: 6 },
+  },
+};

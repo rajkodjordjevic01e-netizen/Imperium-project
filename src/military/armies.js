@@ -1,3 +1,4 @@
+import { CROWN } from '../data/nobles.js';
 import { addHonor } from '../diplomacy/standing.js';
 import { addIncident } from '../diplomacy/casusbelli.js';
 import { HONOR } from '../data/diplo.js';
@@ -44,7 +45,9 @@ export const drawPool = (state, k, p, type, from = null) => (from && from.length
 export function canRecruit(state, k, p, type, count, from = null) {
   const d = UNITS[type]; if (!d || d.noRecruit) return { ok: false, reason: 'This unit cannot be recruited.' };
   count = Math.floor(count);
-  const cost = scaleRes(d.cost, count * Math.max(0.5, 1 + (k.mods.recruitCost || 0)) * horseDiscount(state, k, type)); // 1.4 horse trade
+  const cg = p.direct && p.id !== k.capital ? CROWN.govs[k.government] : null; // 1.4.2 crown lands: feudal levies cheaper, khan's pastures breed horses
+  const crownCut = (cg?.levyCost || 0) + (cg?.lightCavCost && (type === 'light_cavalry' || type === 'light_cav') ? cg.lightCavCost : 0);
+  const cost = scaleRes(d.cost, count * Math.max(0.5, 1 + (k.mods.recruitCost || 0) + crownCut) * horseDiscount(state, k, type)); // 1.4 horse trade
   const r = (reason) => ({ ok: false, reason, cost });
   if (count <= 0) return r('Choose how many to recruit.');
   if (p.owner !== k.id || p.controller !== k.id) return r('You must control this province.');

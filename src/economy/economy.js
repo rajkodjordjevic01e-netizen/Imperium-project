@@ -1,3 +1,4 @@
+import { crownYield, crownAdmin } from '../territory/crown.js';
 import { arsenalUpkeepCut } from '../military/armies.js';
 // Economy: production, employment, taxation, consumption, upkeep, population, happiness and stability.
 // All economic formulas live in this file + data tables. ECON holds the tunable constants.
@@ -51,9 +52,9 @@ export function overextension(state, k) {
  *  the last 5 years 3, each accepted culture 1. Palace, Town Hall, techs and the ruler raise the capacity. */
 export function adminUsed(state, k) { return adminBreakdown(state, k).reduce((a, [, v]) => a + v, 0); }
 export function adminBreakdown(state, k) {
-  let direct = 0, annexed = 0;
-  for (const pid of k.provinces) { const p = state.provinces[pid]; if (pid !== k.capital && p.direct) direct++; if (p.annexedDay != null && state.day - p.annexedDay < 1800) annexed++; }
-  return [['Provinces', k.provinces.length], ['Direct rule', direct], ['Recent annexations', annexed * 2], ['Accepted cultures', (k.acceptedCultures || []).length]].filter(([, v]) => v);
+  let direct = crownAdmin(state, k), annexed = 0;
+  for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.annexedDay != null && state.day - p.annexedDay < 1800) annexed++; }
+  return [['Provinces', k.provinces.length], ['Crown lands', direct], ['Recent annexations', annexed * 2], ['Accepted cultures', (k.acceptedCultures || []).length]].filter(([, v]) => v);
 }
 
 /** Compute a province's economy for the day. Pure (no state change), result cached on p.stats. */
@@ -89,6 +90,7 @@ export function provinceEconomy(state, p, k) {
   const tax = riot || occupied ? 0 : (employed + unemployed * WORK.idleTax) * TAX_LEVELS[taxLevel].rate * (1 + (m.tax || 0) + lvl(p, 'town_hall') * PROD.townHallTax + gov.tax) * happyEff * (1 - p.devastation * 0.5) * colonyEff * Math.max(0.3, 1 - ox) * strataTaxMult(p) * (1 + CULTURE_RULES.foreignTax * foreignShare(state, p)) * (p.pop > 0 ? 1 - (p.clergy || 0) / p.pop : 1); // 1.2: clergy pay no tax
   prod.gold += tax;
   // 1.3 barons: the crown gets 90% of a baron province (less what a disloyal baron skims); the baron invests 10% there
+  const cy = crownYield(state, k, p); if (cy) { prod.gold = (prod.gold - tax) * cy.gold + tax * cy.tax; for (const r in prod) prod[r] *= cy.all; } // 1.4.2 crown lands by government
   const share = crownShare(state, p); let baronGold = 0;
   if (share < 1) { baronGold = prod.gold * BARONS.withheld; for (const r in prod) prod[r] *= share; }
   const consumption = { food: p.pop * ECON.foodPerPop };

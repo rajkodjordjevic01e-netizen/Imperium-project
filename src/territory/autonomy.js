@@ -17,7 +17,7 @@ export const VALUE = { gold: 1, wood: 0.7, stone: 0.9, iron: 1.4, food: 0.5 }; /
 const GENERAL = ['houses', 'farm', 'market', 'roads', 'town_hall', 'warehouse', 'temple', 'fortress'];
 const MAX_QUEUE = 2;
 
-export const isAutonomous = (k, p) => !!k && p.owner === k.id && p.id !== k.capital;
+export const isAutonomous = (k, p) => !!k && p.owner === k.id && p.id !== k.capital && !p.direct; // capital and crown lands are ruled by hand
 /** Investment share 0..1 (old saves stored 'low' / 'normal' / 'high'). */
 export const investOf = (p) => typeof p.invest === 'number' ? p.invest : ({ low: 0.25, normal: 0.5, high: 0.75 })[p.invest] ?? INVEST_DEFAULT;
 /** The province's own gold income per month (the crown's share of it). */

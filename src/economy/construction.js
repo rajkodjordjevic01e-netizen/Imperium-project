@@ -1,3 +1,4 @@
+import { CROWN } from '../data/nobles.js';
 import { isAutonomous, managedReason } from '../territory/autonomy.js';
 // Construction queues (per province) and building prerequisites. Resources are paid when an order is queued;
 // cancelling refunds 100% of waiting orders and 60% of the order under construction.
@@ -33,6 +34,7 @@ export function canBuild(state, k, p, b) {
   if (level > maxLevel(state, p, b)) return r(level > d.max && !isCapital(state, p) ? `Level ${d.max} is the limit outside the capital.` : `Maximum level (${maxLevel(state, p, b)}) reached.`);
   if (d.capitalOnly && !isCapital(state, p)) return r('Can only be built in the capital.');
   if (d.coastal && !p.coastal) return r('Requires a coastal province.');
+  { const g = CROWN.govs[k.government]; if (g?.maxBuilding && p.direct && p.id !== k.capital && level > g.maxBuilding) return r(`${g.name}: no building above level ${g.maxBuilding}.`); }
   if (p.queue.length >= MAX_QUEUE) return r(`Construction queue is full (${MAX_QUEUE}).`);
   if (d.req) for (const rb in d.req) if (plannedLevel(p, rb) < d.req[rb]) return r(`Requires ${BUILDINGS[rb].name} level ${d.req[rb]}.`);
   if (d.reqTech) for (const t in d.reqTech) if ((k.techs[t] || 0) < d.reqTech[t]) return r(`Requires the ${t} technology level ${d.reqTech[t]}.`);

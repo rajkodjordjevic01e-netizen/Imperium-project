@@ -107,7 +107,7 @@ export function autoWorkMonthly(state, k) {
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
     // 1.3: provinces run by a baron staff their own jobs by the baron's focus; sliders only in the capital and direct rule
-    const managed = pid !== k.capital; // 1.4.2: every province but the capital staffs itself by its focus
+    const managed = !p.direct; // 1.4.2 (crown lands and the capital keep their sliders): every province but the capital staffs itself by its focus
     if (managed) { p.work = autoShares(p, k, { ...pref, ...(FOCUS[p.focus] || FOCUS.economy).work }); p.workAuto = true; continue; }
     if (!p.work || p.workAuto || !k.isPlayer) { p.work = autoShares(p, k, pref); p.workAuto = k.isPlayer ? true : p.workAuto; }
   }

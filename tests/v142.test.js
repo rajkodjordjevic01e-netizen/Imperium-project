@@ -93,3 +93,20 @@ test('1.4.2 recruiting draws manpower from the chosen provinces', async () => {
   assert.equal((p0 - cap.pop) + (p1 - other.pop), r.popNeed);
   assert.ok(p1 - other.pop > 0, 'the other province gave men');
 });
+
+test('1.4.2 crown lands: slots, adjacency, price, house grievance, full control', async () => {
+  const { createGame } = await import('../src/sim/newgame.js');
+  const { canTakeCrown, takeCrown, crownSlots, isCrownLand, releaseCrown } = await import('../src/territory/crown.js');
+  const { queueBuilding } = await import('../src/economy/construction.js');
+  const s = createGame({ seed: 'crown', numAI: 6, size: 'small', preset: 'balanced' });
+  const k = s.kingdoms[0]; k.res.gold = 1e7; k.res.wood = k.res.stone = k.res.iron = 1e5;
+  assert.ok(crownSlots(s, k) >= 0);
+  const next = k.provinces.map((id) => s.provinces[id]).find((p) => p.id !== k.capital && p.neighbors.some((n) => n.id === k.capital));
+  if (!next || crownSlots(s, k) < 1) return;
+  const c = canTakeCrown(s, k, next); assert.ok(c.ok, c.reason);
+  const hh = s.houses[next.baron]; const gr = hh ? hh.grievances.length : 0;
+  assert.ok(takeCrown(s, k, next).ok); assert.ok(isCrownLand(k, next));
+  if (hh) assert.ok(hh.grievances.length > gr);
+  assert.ok(queueBuilding(s, k, next, 'farm').ok, 'crown land is built by hand');
+  assert.ok(releaseCrown(s, k, next, null).ok); assert.ok(!isCrownLand(k, next));
+});

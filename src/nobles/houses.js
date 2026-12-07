@@ -4,7 +4,7 @@ import { aiUse } from '../dev/usage.js';
 // 1.3 Nobles & Realm: noble houses (one family model with the dynasty), barons, council, demands, conspiracies,
 // gifts, marriages, titles, imprisonment and exile, the Royal Court, active legitimacy, succession laws and
 // Commonwealth elections. Numbers in src/data/nobles.js. The AI plays by the same rules (aiNoblesMonthly).
-import { HOUSES as H, COUNCIL, BARONS as B, FOCUS, LEGIT, COURT, giftLoyalty, DOWRIES, SUCCESSION_LAWS, LAW_CHANGE, COMMONWEALTH } from '../data/nobles.js';
+import { HOUSES as H, COUNCIL, BARONS as B, FOCUS, LEGIT, COURT, giftLoyalty, DOWRIES, SUCCESSION_LAWS, LAW_CHANGE, COMMONWEALTH, CROWN } from '../data/nobles.js';
 import { createChar, isAdult, age, marry, findHeir } from '../dynasty/characters.js';
 import { dynastyName } from '../world/names.js';
 import { chronicle, notify, activity } from '../events/history.js';
@@ -53,11 +53,12 @@ export function initHouses(state, rng, k) {
 }
 /** Provinces without a baron (other than the capital and direct rule) go to the least loyal house, which pleases it. */
 export function assignBaronies(state, k) {
-  for (const pid of k.provinces) { const p = state.provinces[pid]; p.direct = pid === k.capital; if (!p.focus && pid !== k.capital) p.focus = defaultFocus(state, k, p, null); } // 1.4.2
+  for (const pid of k.provinces) { const p = state.provinces[pid]; if (pid === k.capital) p.direct = true; if (!p.focus && pid !== k.capital) p.focus = defaultFocus(state, k, p, null); } // 1.4.2
   const hs = housesOf(state, k).filter((h) => !h.imprisoned); if (!hs.length) return;
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
     if (pid === k.capital) { p.baron = null; p.direct = true; continue; }
+    if (p.direct) { p.baron = null; continue; } // 1.4.2 crown lands
     if ((p.baron && houseOf(state, p.baron)?.kingdomId === k.id && !houseOf(state, p.baron).gone)) continue;
     const h = hs.slice().sort((a, b) => a.loyalty - b.loyalty || baronies(state, a).length - baronies(state, b).length)[0];
     p.baron = h.id; p.direct = false; p.focus = p.focus || defaultFocus(state, k, p, h);
@@ -142,7 +143,8 @@ export function grantProvince(state, k, p, hid) {
 export function setFocus(state, k, p, f) { if (!FOCUS[f] || p.owner !== k.id) return { ok: false, reason: 'Invalid focus.' }; p.focus = f; return { ok: true }; }
 /** Noble recruits a baron province will provide (house levies): loyal 100%, neutral 60%, disloyal none. */
 export function levyFactor(state, p) {
-  if (!p.baron || p.direct) return 1; const h = houseOf(state, p.baron); if (!h) return 1;
+  if (p.direct) { const k = state.kingdoms[p.owner]; return 1 + ((p.id !== k?.capital && CROWN.govs[k?.government]?.levies) || 0); } // 1.4.2 crown lands
+  if (!p.baron) return 1; const h = houseOf(state, p.baron); if (!h) return 1;
   return isLoyal(h) ? B.levyLoyal : isDisloyal(h) ? B.levyDisloyal : B.levyNeutral;
 }
 // ---------------------------------------------------------------- council, gifts, titles, marriages, prison, exile

@@ -1,3 +1,4 @@
+import { crownName, crownLands, crownSlots } from '../../territory/crown.js';
 // 1.3 Nobles & Realm: the noble houses screen (council, gifts, titles, marriages, prison, exile, Royal Court,
 // succession law, family tree) and the Realm Ledger (internal, nobles, external at a glance, admin budget).
 import { h, confirmDialog, toast } from '../dom.js';
@@ -113,7 +114,7 @@ export const ledger = {
         'Unrest > 50', k.provinces.filter((pid) => s.provinces[pid].unrest > 50).length, 'Gold a month', fmtNum(Math.round((st.prod?.gold || 0) * 30)), 'Treasury', fmtNum(Math.round(k.res.gold))));
     const nob = section('Nobles',
       kv('Houses', hs.length, 'Loyal (60+)', hs.filter(isLoyal).length, 'Disloyal (<35)', hs.filter(isDisloyal).length, 'Plotting', hs.filter((x) => x.conspiracy > 0).length,
-        'Council', `${hs.filter((x) => x.seat).length} / ${councilSeats(s, k)}`, 'Royal Court', k.courtSpend ? `${k.courtSpend}%` : 'none', 'Succession', SUCCESSION_LAWS[lawOf(k)]?.name),
+        'Council', `${hs.filter((x) => x.seat).length} / ${councilSeats(s, k)}`, crownName(k), `${crownLands(s, k).length} / ${crownSlots(s, k)}`, 'Royal Court', k.courtSpend ? `${k.courtSpend}%` : 'none', 'Succession', SUCCESSION_LAWS[lawOf(k)]?.name),
       h('button', { class: 'btn small', onclick: () => app.openScreen('nobles') }, 'Open noble houses'));
     const vassals = s.treaties.filter((t) => t.type === 'vassal' && t.a === k.id).map((t) => s.kingdoms[t.b]).filter((v) => v?.alive);
     const ext = section('External',

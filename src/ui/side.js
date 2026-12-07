@@ -11,6 +11,7 @@ import { nobles, peasants, recruitPool, isNobleUnit, courtLevels } from '../econ
 import { kchip, costList, bar, tabs, kv, unitsLine, withRng, nice, charLabel } from './common.js';
 import { fmtNum, fmtDate } from '../core/util.js';
 import { houseOf, housesOf, headOf, crownShare, grantProvince, setFocus, levyFactor, houseColor } from '../nobles/houses.js';
+import { isCrownLand, crownName, crownLands, crownSlots, crownSlotRows, canTakeCrown, takeCrown, releaseCrown, crownPrice } from '../territory/crown.js';
 import { isAutonomous, managedReason, setInvest, investOf, investGold, provinceGoldMonth } from '../territory/autonomy.js';
 import { FOCUS } from '../data/nobles.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
@@ -125,6 +126,14 @@ export function baronCard(app, p) {
   if (p.id === k.capital) return h('div', { class: 'card tight small' }, h('b', null, 'Crown land'), ' — the capital is the only province you manage directly.');
   const hs = housesOf(s, k), hh = houseOf(s, p.baron);
   const el = h('div', { class: 'card tight' });
+  const slotTip = () => `<h4>${crownName(k)}: ${crownLands(s, k).length} of ${crownSlots(s, k)}</h4>` + crownSlotRows(s, k).filter(([, v]) => v).map(([n, v]) => `${n}: ${v > 0 ? '+' : ''}${v}`).join('<br>');
+  if (isCrownLand(k, p)) { // 1.4.2 crown lands: ruled by hand like the capital
+    el.append(h('div', { class: 'small', tip: slotTip }, h('b', null, crownName(k)), ' — ruled by the crown like the capital: you build, staff and tax it yourself. Full yield.'));
+    if (k === app.me) el.append(h('button', { class: 'btn small', tip: `Grant it to the least loyal house: +${15} loyalty for that house.`, onclick: () => { app.act(releaseCrown(s, k, p, null)); app.map.dirty = true; } }, 'Grant to a house'));
+    return el;
+  }
+  if (k === app.me) { const c = canTakeCrown(s, k, p); const price = crownPrice(s, k, p);
+    el.append(h('button', { class: 'btn small', style: { float: 'right' }, disabled: !c.ok, tip: c.ok ? `Rule ${p.name} yourself. Costs ${price.gold ? price.gold + ' gold' : price.piety + ' piety'}${hh ? `; ${hh.name} takes a grievance and the other houses resent it` : ''}.` : c.reason, onclick: () => { app.act(takeCrown(s, k, p)); app.map.dirty = true; } }, `Make ${crownName(k)}`)); }
   if (!hh) {
     el.append(h('div', { class: 'small' }, h('b', null, 'Crown governor'), ' — no house holds this land; a crown official runs it by its policy. Full yield to the crown.'));
     if (k === app.me && hs.length) el.append(h('div', { class: 'row wrap' }, h('span', { class: 'small muted' }, 'Grant to: '), hs.filter((x) => !x.gone).map((x) => h('button', { class: 'btn small', tip: `${x.name}: loyalty ${Math.round(x.loyalty)}. The house is grateful.`, onclick: () => { grantProvince(s, k, p, x.id); app.refreshSide(); app.map.dirty = true; } }, x.name))));

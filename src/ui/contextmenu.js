@@ -1,3 +1,4 @@
+import { isCrownLand, crownName, canTakeCrown, takeCrown, releaseCrown, crownPrice } from '../territory/crown.js';
 // 1.1 UI overhaul: right-click context menu on the map. With an army or fleet selected, right-click still
 // orders it straight away (fast play); with nothing selected it opens this menu of province actions.
 import { houseOf, housesOf, setFocus, grantProvince } from '../nobles/houses.js';
@@ -35,8 +36,10 @@ export function mapContextMenu(app, hit, x, y) {
     { const c = canHoldFestival(s, me); items.push(h('button', { disabled: !c.ok, tip: c.ok ? `+${FESTIVAL.happiness} happiness in every province for a year.` : c.reason, onclick: () => { closeContextMenu(); app.act(holdFestival(s, me), 'A year of festivals begins.'); } }, `Hold a festival (${festivalCost(me)} gold)`)); } // 1.2.1
     if (p.coastal) add('Shipyard…', () => { app.sideTab.prov = 'ships'; app.focusProvince(p.id); });
     // 1.3 barons / 1.4.2 autonomy: the province's policy (focus, investment); grant crown-governed land to a house
-    if (p.id !== me.capital && !me.tribal) {
+    if (isCrownLand(me, p)) { sep(); btn(`Grant to a house (leave the ${crownName(me)})`, { ok: true }, '+15 loyalty for the least loyal house.', () => app.act(releaseCrown(s, me, p, null))); }
+    else if (p.id !== me.capital && !me.tribal) {
       sep();
+      { const c = canTakeCrown(s, me, p), price = crownPrice(s, me, p); btn(`Make ${crownName(me)} (${price.gold ? price.gold + ' gold' : price.piety + ' piety'})`, c, 'Rule it yourself like the capital; the house that held it resents it.', () => app.act(takeCrown(s, me, p))); }
       const hh = houseOf(s, p.baron);
       items.push(h('div', { class: 'ctx-sub small muted' }, `${hh ? `Baron: ${hh.name} (loyalty ${Math.round(hh.loyalty)})` : 'Crown governor'} · ${FOCUS[p.focus]?.name || 'Economy'} focus`));
       for (const [f, d] of Object.entries(FOCUS)) if (f !== p.focus) add(`Focus: ${d.name}`, () => { setFocus(s, me, p, f); p.focusSetByAi = false; app.refreshSide(); });

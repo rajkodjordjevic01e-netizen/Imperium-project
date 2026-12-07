@@ -48,6 +48,9 @@ if (process.argv.includes('--devlog')) enableDevLog(state, 5000);
 let tickMs = resumed?.tickMs || 0, maxTick = resumed?.maxTick || 0;
 const startDay = state.day;
 const median = (xs) => { const a = xs.slice().sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
+import { TECHS as TECHS_ALL } from '../src/data/techs.js';
+const TREE_TOTAL = Object.values(TECHS_ALL).filter((d) => !d.gp).reduce((a, d) => a + d.max, 0);
+const treeShare = (k) => Object.entries(k.techs || {}).filter(([t]) => TECHS_ALL[t] && !TECHS_ALL[t].gp).reduce((a, [, v]) => a + v, 0) / TREE_TOTAL;
 for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
   const a = performance.now(); tick(state); const dt = performance.now() - a; tickMs += dt; if (dt > maxTick) maxTick = dt;
   if (dt > 40) { slowTicks++; worstTicks.push({ day: state.day, ms: Math.round(dt) }); if (worstTicks.length > 40) { worstTicks.sort((x, y) => y.ms - x.ms); worstTicks = worstTicks.slice(0, 20); } }
@@ -74,6 +77,9 @@ for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
       maintenanceShare: Math.round(median(alive.map((k) => ((k.stats.maintenance || 0) + (k.stats.armyUpkeep?.gold || 0)) / Math.max(1, k.stats.prod?.gold || 0))) * 100),
       medianLegit: Math.round(median(alive.map((k) => k.legitimacy))),
       gunpowder: alive.filter((k) => (k.techs?.gunpowder || 0) > 0).length,
+      // 1.4.2: share of the (non-gunpowder) tech tree researched, leader and median
+      techLeaderPct: Math.round(100 * Math.max(0, ...alive.map(treeShare))), techMedianPct: Math.round(100 * median(alive.map(treeShare))),
+      charsFromNothing: state.stats.counts?.char_from_nothing || 0, ranksAbove0: alive.filter((k) => (k.rank || 0) > 0).length,
       maxMilPtsTotal: Math.round(Math.max(0, ...Object.values(state.stats.milPts || {}))),
       maxMilRate: Math.round(Math.max(...alive.map((k) => researchRates(state, k).military)) * 10) / 10,
       gpProgress: Math.round(Math.max(0, ...alive.map((k) => (k.techs?.gunpowder ? 1 : k.research?.military?.id === 'gunpowder' ? k.research.military.progress / k.research.military.need : 0))) * 1000) / 1000,

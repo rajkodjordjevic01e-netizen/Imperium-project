@@ -1,7 +1,7 @@
 // Serbian (Cyrillic) - small pieces found in the screenshots: tab labels, research effect labels, generic separators.
 export default {
   'Recruit': 'Регрутуј', 'Recruit ({0})': 'Регрутуј ({0})', 'Build ({0})': 'Гради ({0})', 'Ships ({0})': 'Бродови ({0})', 'Overview': 'Преглед', 'idle': 'беспослено', 'you': 'ти',
-  'House {0}': 'кућа {0}', '{0} (age {1}, {2})': '{0} (доб {1}, {2})',
+  'House {0}': 'кућа {0}', '{0} of House {1}': '{0} из куће {1}', '+{0} loyalty': '+{0} оданости', '{0} (age {1}, {2})': '{0} (доб {1}, {2})',
   'direct': 'непосредно', 'grandchild': 'унук', 'sibling': 'брат', 'distant': 'далек род', 'consort': 'супружник', 'elected': 'изабран', 'seniority': 'по старешинству', 'tanist': 'танист', 'usurper': 'узурпатор',
   // generic separators: each side is looked up on its own
   '{0} · {1}': '{0} · {1}', '{0} · {1} · {2}': '{0} · {1} · {2}', '{0}: {1}': '{0}: {1}',

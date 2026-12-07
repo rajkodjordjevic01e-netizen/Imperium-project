@@ -39,9 +39,10 @@ const esc = (s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 for (const [en, sr] of Object.entries(SR)) {
   if (!/\{\d\}/.test(en)) { exact.set(en, sr); continue; }
   templ.set(en, sr);
-  if (/[A-Za-z]{2}/.test(en.replace(/\{\d\}/g, ''))) {
+  const generic = !/[A-Za-z]{2}/.test(en.replace(/\{\d\}/g, '')); // pure separators like "{0} · {1}"
+  if (!generic || /\{\d\}[^{}\w]+\{\d\}/.test(en)) {
     const order = []; const src = '^' + en.split(/(\{\d\})/).map((part) => { const m = /^\{(\d)\}$/.exec(part); if (m) { order.push(+m[1]); return '(.+?)'; } return esc(part); }).join('') + '$';
-    rx.push({ re: new RegExp(src, 's'), sr, order, len: en.length });
+    rx.push({ re: new RegExp(src, 's'), sr, order, len: generic ? 0 : en.length, generic });
   }
 }
 rx.sort((a, b) => b.len - a.len);
@@ -61,7 +62,8 @@ function lookup(core, depth = 0) {
   if (depth > 1) return undefined;
   for (const x of rx) {
     const m = x.re.exec(core); if (!m) continue;
-    const parts = []; x.order.forEach((idx, j) => { const v = m[j + 1]; const sub = lookup(v.trim(), depth + 1); parts[idx] = sub !== undefined ? v.replace(v.trim(), sub) : v; });
+    const parts = []; let hits = 0; x.order.forEach((idx, j) => { const v = m[j + 1]; const sub = lookup(v.trim(), depth + 1); if (sub !== undefined) hits++; parts[idx] = sub !== undefined ? v.replace(v.trim(), sub) : v; });
+    if (x.generic && !hits) continue;
     return x.sr.replace(/\{(\d)\}/g, (_, i) => parts[+i] ?? '');
   }
   return undefined;

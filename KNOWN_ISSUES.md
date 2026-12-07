@@ -9,7 +9,10 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 | Severity | Issue |
 |---|---|
 | Medium | **Food sits just above the market price floor** in most worlds (about 0.15-0.2 against a floor of 0.125). Population-based demand and 2% spoilage helped only a little, so selling food earns almost nothing. |
-| Medium | **Gold hoarding reduced but present**: median treasury 38 months of income at year 50 in the 1.3 run (1.2: 91), still rising after year 30. More sinks are planned for 1.5 and 1.7. |
+| High | **Late game too calm (1.4 run)**: 86 wars and 16 rebellions in 50 years (1.3: 357 and 173); happiness 86 and stability 84 at year 50 against a 55-70 target. Fewer tribe raids, less war exhaustion, casus-belli rules, and the honour collapse fixed after the run (D-078). No coalition formed. A 1.4.1 balance pass is suggested in `docs/SIM_REPORT_1_4.md`. |
+| Medium | **Gold hoarding**: median treasury 61 months of income at year 50 in the 1.4 run (1.3: 38; 1.2: 91). More sinks are planned for 1.5 and 1.7. |
+| Low | **Gunpowder a little early**: the 1.4 leader is 76% of the way at year 50 (target about halfway). |
+| Low | **Vassals are rare** (4 at year 50): demanding vassalage costs 20 prestige. |
 | Medium | **Treasuries grow with income.** Corruption only starts above 12 months of income, and AI realms usually stay below that. Absolute gold reserves still reach millions in long games. |
 | Medium | **Peaceful realms outgrow conquerors.** Merchant and Diplomat realms end largest, and Conqueror realms smallest, as in v1. Wars are frequent but rarely end in large transfers of land. |
 | Low | **Piety is plentiful**: median 66,000 at year 50 in the 1.3 run. |

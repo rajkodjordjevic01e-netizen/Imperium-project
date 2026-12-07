@@ -5,6 +5,7 @@
 //   diplomatic layer -> treaties, marriages, coalitions, federations, vassalisation, espionage
 //   internal layer   -> governors, generals, stability management
 // It uses exactly the same action functions and rules as the player. Difficulty changes decision quality only.
+import { devLog } from '../dev/log.js';
 import { seasonOf } from '../world/seasons.js';
 import { perceivedPower, perceivedBloc, hasFreshIntel } from './intel.js';
 import { navalAI, transportTick, planSeaInvasion } from './naval.js';
@@ -235,6 +236,7 @@ function marketAI(state, k, ctx, rng) {
 }
 function chooseBuilding(state, k, ctx, dp, rng) {
   const P = W(k); const reserve = goldReserve(k); const rich = goldSurplus(k) > 0;
+  const alts = state._dev ? [] : null; // developer mode: scored alternatives
   const fortNeed = ctx.threat > 0.6 || P.defense > 1.4;
   const milBuild = ctx.mode === 'militarize' || ctx.mode === 'war' || P.military > 1.3;
   const storageTight = ['wood', 'stone', 'iron'].some((r) => k.res[r] > k.storage * 0.85);
@@ -292,12 +294,14 @@ function chooseBuilding(state, k, ctx, dp, rng) {
       const affordability = 1 / (1 + costG / Math.max(300, ctx.grossGold * 40));
       const score = need * affordability * (P.economy * (BUILDINGS[b].cat === 'economy' ? 1 : 0.8)) * (1 + (rng.next() - 0.5) * 2 * dp.noise);
       if (!best || score > best.score) best = { pid, b, score, why };
+      if (alts) alts.push([b, state.provinces[pid].name, Math.round(score * 100) / 100]);
     }
   }
+  if (alts) devLog(state, { k: k.id, kind: 'build', choice: best && best.score > 0.08 ? `${best.b} in ${state.provinces[best.pid].name}` : 'nothing', why: best?.why, alternatives: alts.sort((x, y) => y[2] - x[2]).slice(0, 5) });
   return best && best.score > 0.08 ? best : null;
 }
 function chooseTech(state, k, ctx, track, dp, rng) {
-  const P = W(k); const best = { normal: null, gp: null };
+  const P = W(k); const best = { normal: null, gp: null }; const alts = state._dev ? [] : null;
   for (const t of TECH_IDS) {
     const d = TECHS[t]; if (d.track !== track) continue;
     const c = canResearch(state, k, t); if (!c.ok) continue;
@@ -317,7 +321,9 @@ function chooseTech(state, k, ctx, track, dp, rng) {
     // gunpowder techs lock a research track for decades: start them only when nothing else is left (1.1 pacing)
     const slot = d.gp ? 'gp' : 'normal';
     if (!best[slot] || score > best[slot].score) best[slot] = { t, score };
+    if (alts) alts.push([t, Math.round(score * 1000) / 1000]);
   }
+  if (alts && alts.length) devLog(state, { k: k.id, kind: 'research-' + track, choice: (best.normal || best.gp)?.t, why: best.normal ? 'best scored normal tech' : 'only gunpowder left', alternatives: alts.sort((x, y) => y[1] - x[1]).slice(0, 5) });
   return (best.normal || best.gp)?.t || null;
 }
 function expansionAI(state, k, ctx, dp, rng) {

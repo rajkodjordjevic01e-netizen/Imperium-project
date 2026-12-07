@@ -92,6 +92,13 @@ await step('ui context menu', async () => {
   await page.click('.ctxmenu button:has-text("Build here")'); await page.waitForTimeout(200);
   if (await page.locator('.ctxmenu').count()) throw new Error('context menu did not close');
 });
+await step('developer mode panel', async () => {
+  await page.evaluate(() => document.querySelectorAll('.modal-back').forEach((x) => x.remove()));
+  await page.keyboard.press('Control+Shift+KeyD'); await page.waitForSelector('.devpre', { timeout: 2000 });
+  const txt = await page.locator('.devpre').textContent(); if (!txt.includes('"economy"')) throw new Error('dev panel shows no province economy');
+  await shot('39e-dev-panel');
+  await page.evaluate(() => document.querySelectorAll('.modal-back').forEach((x) => x.remove()));
+});
 // settlement scenes: capital (built up), a provincial town, an unclaimed province; plus a real double-click
 await step('settlement', async () => {
   const close = () => page.evaluate(() => document.querySelectorAll('.modal-back').forEach((m) => m.remove()));

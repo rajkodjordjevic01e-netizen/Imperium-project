@@ -247,3 +247,6 @@ table.tbl tr.me td { background: #d4a94a18; }
 .ctxmenu button:hover { background: #d4a94a2a; }
 .ctxmenu button.danger { color: #ff9a80; }
 .ctxmenu .ctx-sep { border-top: 1px solid var(--edge); margin: 3px 0; }
+
+/* developer mode (1.2) */
+.devpre { max-height: 60vh; overflow: auto; font: 11px/1.35 ui-monospace, Consolas, monospace; background: #0003; padding: 8px; white-space: pre; }

@@ -1,3 +1,4 @@
+import { devLog } from '../dev/log.js';
 // World chronicle (permanent history), per-kingdom AI activity feed, and player notifications.
 // Bounded storage: minor entries are trimmed, major ones kept.
 import { fmtDate } from '../core/util.js';
@@ -34,6 +35,7 @@ export function notify(state, text, kind = 'info', type = null, data = null) {
 export function activity(state, kid, text, reason = null) {
   const k = state.kingdoms[kid];
   k.activity.push({ day: state.day, text, reason });
+  if (state._dev) devLog(state, { k: kid, kind: 'activity', choice: text, why: reason });
   if (k.activity.length > MAX_ACTIVITY) k.activity.splice(0, k.activity.length - MAX_ACTIVITY);
 }
 export const fmtEntry = (e) => `${fmtDate(e.day)} — ${e.text}`;

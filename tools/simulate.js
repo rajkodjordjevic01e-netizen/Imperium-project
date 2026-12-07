@@ -13,6 +13,7 @@ import { unitCount } from '../src/military/combat.js';
 import { armyCaps } from '../src/military/armies.js';
 import { RESOURCES, DAYS_PER_YEAR } from '../src/core/util.js';
 import { researchRates } from '../src/economy/research.js';
+import { invariants, snapshot, digest, enableDevLog } from '../src/dev/devtools.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const years = +arg('years', 5), seed = arg('seed', 'sim'), numAI = +arg('ai', 40), size = arg('size', 'medium'), mode = arg('mode', 'observer'), difficulty = arg('difficulty', 'normal');
@@ -32,33 +33,14 @@ const genMs = performance.now() - t0;
 const violations = resumed?.violations || [];
 let capOver = resumed?.capOver || 0;
 const bad = (msg) => { if (violations.length < 50) violations.push(`day ${state.day}: ${msg}`); };
+// 1.2: invariants come from developer mode (src/dev/devtools.js) so every tool checks the same rules, with context
 function checkInvariants(s) {
-  for (const k of s.kingdoms) {
-    for (const r of RESOURCES) if (!Number.isFinite(k.res[r])) bad(`${k.name} ${r} is ${k.res[r]}`);
-    if (!k.alive) { if (k.provinces.length) bad(`dead ${k.name} still owns provinces`); continue; }
-    if (!k.provinces.length) bad(`living ${k.name} owns nothing`);
-    if (!k.provinces.includes(k.capital)) bad(`${k.name} capital not owned`);
-    for (const pid of k.provinces) if (s.provinces[pid].owner !== k.id) bad(`${k.name} lists province ${pid} owned by ${s.provinces[pid].owner}`);
-    for (const r of ['food', 'wood', 'stone', 'iron']) if (k.res[r] < -1) bad(`${k.name} negative ${r} ${k.res[r]}`);
-    if (k.stability < 0 || k.stability > 100) bad(`${k.name} stability ${k.stability}`);
-  }
-  for (const p of s.provinces) {
-    if (!(p.pop >= 0) || !Number.isFinite(p.pop)) bad(`province ${p.name} pop ${p.pop}`);
-    if (p.owner !== null && !s.kingdoms[p.owner]?.provinces.includes(p.id)) bad(`province ${p.name} owner ${p.owner} does not list it`);
-    for (const t in p.garrison) if (p.garrison[t] < 0) bad(`province ${p.name} negative garrison ${t}`);
-    if (p.nobles != null && (!(p.nobles >= 0) || p.nobles > p.pop + 1)) bad(`province ${p.name} nobles ${p.nobles} pop ${p.pop}`);
-  }
-  for (const id in s.armies) {
-    const a = s.armies[id];
-    if (!s.provinces[a.loc]) bad(`army ${id} at invalid location`);
-    for (const t in a.units) if (!(a.units[t] >= 0)) bad(`army ${id} bad unit count ${t}=${a.units[t]}`);
-    if (a.owner >= 0 && !s.kingdoms[a.owner]?.alive) bad(`army ${id} owned by fallen realm`);
-    if (a.owner >= 0 && s.kingdoms[a.owner]?.alive) { const cap = armyCaps(s, s.kingdoms[a.owner]); if (unitCount(a.units) > cap.size + 1) capOver++; }
-  }
-  for (const w of s.wars) if (w.active) for (const kid of [...w.att, ...w.def]) if (!s.kingdoms[kid]?.alive) bad(`war ${w.name} has fallen participant`);
+  for (const x of invariants(s)) { if (x.check === 'army-size-cap') { capOver++; continue; } bad(`${x.check}: ${x.msg}`); }
 }
 
 const yearly = resumed?.yearly || [];
+const snaps = resumed?.snaps || [snapshot(state)]; // developer-mode snapshot per year (1.2)
+if (process.argv.includes('--devlog')) enableDevLog(state, 5000);
 let tickMs = resumed?.tickMs || 0, maxTick = resumed?.maxTick || 0;
 const startDay = state.day;
 const median = (xs) => { const a = xs.slice().sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
@@ -94,9 +76,9 @@ for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
       fleets: Object.keys(state.fleets || {}).length, ships: Object.values(state.fleets || {}).reduce((t, f) => t + Object.values(f.ships || {}).reduce((u, n) => u + n, 0), 0),
       navalBattles: state.stats.navalBattles || 0, seaInvasions: state.stats.seaInvasions || 0,
       armiesOverCap: capOver, msPerDay: Math.round(tickMs / state.day * 100) / 100 };
-    yearly.push(row);
+    yearly.push(row); snaps.push(snapshot(state));
     if (ckptYears && row.year % ckptYears === 0 && state.day < years * DAYS_PER_YEAR) {
-      fs.writeFileSync(ckptFile, JSON.stringify({ save: serialize(state), yearly, tickMs, maxTick, capOver, violations, genMs }));
+      fs.writeFileSync(ckptFile, JSON.stringify({ save: serialize(state), yearly, snaps, tickMs, maxTick, capOver, violations, genMs }));
       if (chunkYears && state.day - startDay >= chunkYears * DAYS_PER_YEAR) { console.log(`checkpoint at year ${row.year}; re-run to continue`); process.exit(3); }
     }
     console.log(`year ${row.year}: alive ${row.alive}, wars ${row.activeWars} active/${row.totalWars} total, alliances ${row.alliances}, vassals ${row.vassals}, federations ${row.federations}, coalitions ${row.coalitions}, rebellions ${row.rebellions}, battles ${row.battles}, max provinces ${row.maxProv}, median gold ${row.medianGold}, in debt ${row.debt}, prices ${JSON.stringify(row.prices)}, ${row.msPerDay} ms/day`);
@@ -125,6 +107,8 @@ const summary = {
 const file = `${outDir}/${runName}.json`;
 if (fs.existsSync(ckptFile)) fs.unlinkSync(ckptFile);
 fs.writeFileSync(file, JSON.stringify(summary, null, 1));
+fs.writeFileSync(`${outDir}/${runName}.snapshots.json`, JSON.stringify({ snapshots: snaps, violations }));
+fs.writeFileSync(`${outDir}/${runName}.digest.md`, digest(snaps, [], { title: `${runName} digest`, notes: [`Single seed "${seed}", ${size}, ${preset}, ${numAI} AI, ${years} years.`, `Invariant violations: ${violations.length}; armies over cap: ${capOver}; save/load identical: ${determinism}.`] }));
 console.log(JSON.stringify({ ...summary, yearly: undefined, violations: violations.slice(0, 10) }, null, 1));
 console.log('written', file);
 process.exit(violations.length || !determinism ? 1 : 0);

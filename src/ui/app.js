@@ -1,4 +1,5 @@
 // Application controller: menus, game shell, simulation clock, selection, side panel, notifications, decisions.
+import { openDevPanel } from './devpanel.js';
 import { knowsKingdom } from '../intel/fog.js';
 import { seasonOf, SEASONS } from '../world/seasons.js';
 import { fogged, seenOwner } from '../intel/fog.js';
@@ -146,6 +147,7 @@ export class App {
   togglePause() { this.setSpeed(this.speed === 0 ? this.lastSpeed : 0); }
   onKey(e) {
     if (!this.state || e.target.matches('input, textarea, select')) return;
+    if (e.ctrlKey && e.shiftKey && e.code === 'KeyD') { e.preventDefault(); openDevPanel(this); return; } // developer mode (1.2)
     if (e.code === 'Space') { e.preventDefault(); this.togglePause(); }
     else if (/^Digit[1-4]$/.test(e.code)) this.setSpeed(+e.code.slice(5));
     else if (e.key === 'Escape') { if (this.moveMode) { this.moveMode = false; this.refreshSide(); } else this.closeScreen(); }

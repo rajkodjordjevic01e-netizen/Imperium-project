@@ -1,10 +1,10 @@
 import { legitimacyEvent } from '../nobles/houses.js';
 import { LEGIT } from '../data/nobles.js';
 import { vassalJoins, sackVault } from './subjects.js';
-import { addHonor } from './standing.js';
+import { addHonor, addThreat } from './standing.js';
 import { bestCasusBelli, applyDeclarationCosts, termsMultiplier, applyPeaceStanding } from './casusbelli.js';
 import { sphereHolder } from './greatpowers.js';
-import { HONOR } from '../data/diplo.js';
+import { HONOR, GREAT_POWER } from '../data/diplo.js';
 // Wars: declaration, calls to arms, war score, war exhaustion, peace terms and their consequences.
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
 import { remember, adjust, opinion } from './relations.js';
@@ -58,7 +58,7 @@ export function declareWar(state, a, b, goal = 'conquest', opts = {}) {
   if (!['civil_war', 'independence'].includes(goal)) {
     const cb = opts.cb || (goal === 'coalition' ? { type: 'coalition', provinces: [] } : bestCasusBelli(state, a, b, goal));
     applyDeclarationCosts(state, w, a, b, cb);
-    const sh = sphereHolder(state, b); if (sh != null && sh !== a) w.sphere = sh; // +50% war-score cost of terms
+    const sh = sphereHolder(state, b); if (sh != null && sh !== a) { w.sphere = sh; addThreat(state, A, GREAT_POWER.actions.sphere.attackThreat, 'attacked a Great Power\'s sphere'); } // +50% war-score cost of terms
   }
   chronicle(state, 'war', `${A.name} declared war on ${B.name} (${WAR_GOALS[goal]?.name || goal}).`, [a, b], 3, { war: w.id });
   if (goal !== 'civil_war' && goal !== 'independence') {

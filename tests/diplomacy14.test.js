@@ -109,7 +109,7 @@ test('tribes: a fixed set from world generation, no other camps; goodwill above 
   assert.equal(camps.length, s.tribes.filter((t) => t.camp != null).length);
   const t = s.tribes[0]; const p = s.provinces[t.camp];
   assert.ok(raidAllowed(s, p, me.id));
-  me.res.gold = 10000; giftTribe(s, me, t); giftTribe(s, me, t); giftTribe(s, me, t);
+  me.res.gold = 10000; giftTribe(s, me, t); giftTribe(s, me, t); giftTribe(s, me, t); giftTribe(s, me, t);
   assert.ok(goodwill(t, me.id) > 50); assert.equal(raidAllowed(s, p, me.id), false);
 });
 

@@ -10,7 +10,7 @@ export const HONOR = {
 };
 /** Threat 0-100 (start 0): decays 1 a year, 1 more a year at peace. Coalition trigger below. */
 export const THREAT = { decayYear: 1, peaceDecayYear: 1, extraProvince: 2, max: 100 };
-export const COALITION = { threat: 15, shareWithThreat: 0.08, shareAlone: 0.12, leaveBelow: 10 };
+export const COALITION = { threat: 12, shareWithThreat: 0.08, shareAlone: 0.12, leaveBelow: 8 }; // 1.4.1: trigger 15 -> 12
 
 /** Casus belli (approved table). terms: which peace terms are "cheap" (half war-score cost). */
 export const CB = {
@@ -38,7 +38,7 @@ export const GREAT_POWER = {
   actions: {
     enforce_peace: { name: 'Enforce Peace', prestige: 25, threat: 2 },
     demand_tribute: { name: 'Demand Tribute', prestige: 15, threat: 3, maxRatio: 0.5, rate: [0.05, 0.10], years: 5 },
-    sphere: { name: 'Sphere of Influence', prestige: 10, threat: 0, max: 3 },
+    sphere: { name: 'Sphere of Influence', prestige: 10, threat: 1, max: 3, attackThreat: 2 }, // 1.4.1: +1 threat; attacking a sphere member +2
     guarantee: { name: 'Guarantee', prestige: 5, threat: 0 },
     congress: { name: 'Call a Congress', prestige: 20, threat: 0 },
     arbitrate: { name: 'Arbitrate', prestige: 5, threat: -1 },
@@ -90,7 +90,7 @@ export const PRIVATE_WAR = {
 
 /** Tribes (landless, persistent) and frontier diplomacy. */
 export const TRIBES = {
-  count: { small: 4, medium: 5, large: 6, extreme: 8 }, goodwillStart: 30, noRaidAbove: 50, giftGold: 1000, giftGoodwill: 10, ironGoodwill: 0.02,
+  count: { small: 4, medium: 5, large: 6, extreme: 8 }, goodwillStart: 20, raidThreatMult: 1.5, noRaidAbove: 50, giftGold: 1000, giftGoodwill: 10, ironGoodwill: 0.02,
   hireCost: 3000, hireYears: [1, 2], hireMen: 600, horseTradeCost: 2500, horseDiscount: 0.2, raidCost: 4000, marryGoodwill: 20, marryClaimYears: 10,
   campGrowth: 0.01, campMax: 4000, raidChance: 0.04, rebuildDays: 180,
 };

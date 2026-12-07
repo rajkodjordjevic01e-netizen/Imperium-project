@@ -1,3 +1,4 @@
+import { TRIBES } from '../data/diplo.js';
 // Barbarian camps: occupy wild territory, regrow warriors up to a level cap, raid weak nearby provinces when their
 // threat meter fills, level up over time, and respawn by rule (a fixed target population of camps, placed only on
 // remote wilderness). Kinds: raiders (mixed), tribe (infantry), slavers (carry off people), horde (horse archers).
@@ -21,7 +22,7 @@ export function barbariansMonthly(state, rng) {
     const n = unitCount(c.units);
     if (n < cap) { const grow = campUnits(c, rng, 1); for (const t in grow) c.units[t] = (c.units[t] || 0) + Math.round(grow[t] * 0.06); }
     if (rng.chance(1 / 48) && c.level < 10) { c.level++; }
-    c.threat += rng.int(2, 6) + c.level;
+    c.threat += (rng.int(2, 6) + c.level) * (c.tribe != null ? TRIBES.raidThreatMult : 1); // 1.4.1: fewer camps, angrier tribes
     c.raidCooldown = Math.max(0, c.raidCooldown - 30);
     if (c.threat >= 100 && c.raidCooldown === 0 && n > 100) launchRaid(state, p, rng);
   }

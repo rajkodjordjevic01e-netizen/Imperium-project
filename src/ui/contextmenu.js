@@ -1,5 +1,6 @@
 // 1.1 UI overhaul: right-click context menu on the map. With an army or fleet selected, right-click still
 // orders it straight away (fast play); with nothing selected it opens this menu of province actions.
+import { canHoldFestival, holdFestival, festivalCost, FESTIVAL } from '../economy/festival.js';
 import { isAccepted, canAcceptCulture, acceptCulture, cultureName } from '../culture/culture.js';
 import { canSendMissionaries, sendMissionaries, canHolyWar, declareHolyWar, holyWarCost, canExcommunicate, excommunicate, faithName } from '../faith/faith.js';
 import { FAITH } from '../data/faiths.js';
@@ -26,6 +27,7 @@ export function mapContextMenu(app, hit, x, y) {
   if (mine) {
     sep();
     for (const [tab, label] of [['build', 'Build here…'], ['recruit', 'Recruit here…'], ['work', 'Assign workers…'], ['garrison', 'Garrison…']]) add(label, () => { app.sideTab.prov = tab; app.focusProvince(p.id); });
+    { const c = canHoldFestival(s, me); items.push(h('button', { disabled: !c.ok, tip: c.ok ? `+${FESTIVAL.happiness} happiness in every province for a year.` : c.reason, onclick: () => { closeContextMenu(); app.act(holdFestival(s, me), 'A year of festivals begins.'); } }, `Hold a festival (${festivalCost(me)} gold)`)); } // 1.2.1
     if (p.coastal) add('Shipyard…', () => { app.sideTab.prov = 'ships'; app.focusProvince(p.id); });
     if (p.culture && !isAccepted(me, p.culture)) { // 1.2 culture: greyed with the reason when no slot is free
       const c = canAcceptCulture(s, me, p.culture);

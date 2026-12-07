@@ -1,5 +1,6 @@
 // Realm overview, economy & population, government & religion screens.
 
+import { canHoldFestival, holdFestival, festivalCost, festivalActive, FESTIVAL } from '../../economy/festival.js';
 import { h, modal } from '../dom.js';
 import { flagEditor } from '../menu.js';
 import { sanitizeFlag } from '../../data/flags.js';
@@ -45,7 +46,8 @@ export const realm = {
       'Wars', warsOf(s, k.id).length ? warsOf(s, k.id).map((w) => h('span', { class: 'pill war', style: { cursor: 'pointer' }, onclick: () => app.openScreen('war', w.id) }, w.name)) : 'at peace')));
     // taxation
     const taxRow = h('div', { class: 'choice' }, TAX_LEVELS.map((t, i) => h('button', { class: 'btn small' + (k.taxLevel === i ? ' active' : ''), tip: `Tax rate ${(t.rate * 1000).toFixed(0)}‰ of workers' output per day · happiness ${t.happy >= 0 ? '+' : ''}${t.happy}`, onclick: () => { k.taxLevel = i; app.refreshAll(); } }, t.name)));
-    left.append(section('Taxation', taxRow, h('div', { class: 'small muted', style: { marginTop: '4px' } }, `Tax income: ${fmtNum(k.stats.tax)} gold per day. Higher taxes lower happiness; unhappy provinces riot and stop paying.`)));
+    left.append(section('Taxation', taxRow, h('div', { class: 'small muted', style: { marginTop: '4px' } }, `Tax income: ${fmtNum(k.stats.tax)} gold per day. Higher taxes lower happiness; unhappy provinces riot and stop paying.`),
+      (() => { const c = canHoldFestival(s, k); return h('button', { class: 'btn small', style: { marginTop: '6px' }, disabled: !c.ok, tip: c.ok ? `+${FESTIVAL.happiness} happiness in every province for a year.` : c.reason, onclick: () => app.act(holdFestival(s, k), 'A year of festivals begins.') }, festivalActive(s, k) ? 'Festival under way' : `Hold a festival (${fmtNum(festivalCost(k))} gold)`); })()));
     // special resources
     const specials = [...new Set(k.provinces.map((pid) => s.provinces[pid].special).filter(Boolean))];
     left.append(section('Special resources', specials.length ? specials.map((id) => h('div', { tip: Object.entries(SPECIAL_RESOURCES[id].mods).map(([m, v]) => `${m} ${v > 0 ? '+' : ''}${v}`).join(', ') }, SPECIAL_RESOURCES[id].icon + ' ' + SPECIAL_RESOURCES[id].name)) : h('div', { class: 'muted small' }, 'None. Conquer or colonise provinces with special resources for realm-wide bonuses (identical ones do not stack).')));

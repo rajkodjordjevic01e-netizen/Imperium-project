@@ -1,9 +1,11 @@
 # Changelog
 
-## 1.2.1 (in progress): gold balance
+## 1.2.1 (2026-12-07): gold balance
 
 - Every building costs 10% more gold (other resources unchanged); building maintenance rises with it. Against gold hoarding found in the 1.2 50-year run.
-- More ways to spend gold: proposals with Rajko, built here once approved.
+- Building maintenance doubled: 2% of the gold price of a building's current level each month (was 1%).
+- **Festivals**: spend one month of gold income for +10 happiness in every province for a year (Taxation panel or right-click your province). AI realms hold them when their treasury overflows or their people are unhappy.
+- More gold sinks are scheduled with later versions: Royal Court and gifts to noble houses (1.3), training drills, fortification upkeep and mercenaries (1.5), wonders (1.7).
 
 ## 1.2 (2026-12-07)
 

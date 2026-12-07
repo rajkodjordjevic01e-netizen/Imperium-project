@@ -5,7 +5,7 @@ export const ECON = {
   laborShare: 0.6,          // share of population that works
   treasuryMin: 6000, corruption: 0.01, // 1.1: corruption 1%/month of the treasury above 12 months of income
   foodSpoil: 0.02,          // 1.1: share of stored food that rots each month
-  maintenance: 0.01,        // 1.1: buildings cost 1% of the gold price of their current level per month to maintain
+  maintenance: 0.02,        // 1.2.1 (approved): buildings cost 2% of the gold price of their current level per month to maintain (was 1%)
   output: { food: 0.042, wood: 0.025, stone: 0.02, iron: 0.015, gold: 0.035 }, // per employed worker per day
   foodPerPop: 0.01,         // food eaten per person per day
   baseHousing: 2600,        // per standard (44-cell) province before terrain

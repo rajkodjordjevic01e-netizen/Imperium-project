@@ -22,7 +22,8 @@ import { rebellionMonthly } from '../territory/rebellion.js';
 import { barbariansMonthly, barbarianArmiesTick } from '../territory/barbarians.js';
 import { lifecycleMonthly, processDeathQueue } from '../dynasty/lifecycle.js';
 import { eventsMonthly } from '../events/events.js';
-import { aiTick, diffParams } from '../ai/ai.js';
+import { aiTick, diffParams, goldReserve } from '../ai/ai.js';
+import { aiFestival } from '../economy/festival.js';
 import { checkVictory, rankings } from './victory.js';
 import { notify, chronicle } from '../events/history.js';
 import { BUILDINGS } from '../data/buildings.js';
@@ -73,6 +74,7 @@ export function tick(state) {
     driftRelations(state);
     cultureMonthly(state); // 1.2 assimilation
     faithMonthly(state); // 1.2 piety, clergy, conversion, holy sites
+    for (const k of state.kingdoms) if (k.alive && !k.isPlayer) aiFestival(state, k, goldReserve(k)); // 1.2.1 gold sink
     for (const k of state.kingdoms) if (k.alive) aiFaithMonthly(state, k, rng);
     if (yearly) for (const k of state.kingdoms) if (k.alive && !k.isPlayer) aiAcceptCultures(state, k);
     updateVisibility(state);

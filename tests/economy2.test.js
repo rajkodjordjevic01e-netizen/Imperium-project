@@ -16,7 +16,7 @@ const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps * Math.max(1, Math.abs
 test('balance data is re-exported unchanged through economy.js', async () => {
   const econ = await import('../src/economy/economy.js');
   assert.equal(econ.PROD, PROD); assert.equal(econ.HAPPY, HAPPY); assert.equal(econ.STAB, STAB); assert.equal(econ.SHORTAGE, SHORTAGE);
-  assert.equal(ECON.laborShare, 0.6); assert.equal(ECON.maintenance, 0.01); assert.equal(ECON.foodSpoil, 0.02);
+  assert.equal(ECON.laborShare, 0.6); assert.equal(ECON.maintenance, 0.02); assert.equal(ECON.foodSpoil, 0.02);
 });
 test('noble ceiling follows the approved table (base, capital, Palace/Fortress/University per level)', () => {
   const p = { buildings: { palace: 2, fortress: 1, university: 3 } };
@@ -53,9 +53,9 @@ test('gold upkeep accrues daily and is charged once a month', () => {
   assert.equal(k.upkeepDue, 0, 'paid at month end');
   assert.ok(k.lastUpkeepPaid > 0);
 });
-test('building maintenance is 1% of the current level gold cost per month', () => {
+test('building maintenance is 2% of the current level gold cost per month (1.2.1)', () => {
   const p = { buildings: { market: 3 } }; const d = BUILDINGS.market;
-  assert.ok(near(maintenanceOf(p) * 30, d.cost.gold * Math.pow(d.growth, 2) * 0.01));
+  assert.ok(near(maintenanceOf(p) * 30, d.cost.gold * Math.pow(d.growth, 2) * 0.02));
   assert.equal(maintenanceOf({ buildings: {} }), 0);
 });
 test('unit upkeep scales with count and the multiplier; Arsenal cuts gunpowder gold only', () => {

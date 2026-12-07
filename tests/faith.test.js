@@ -109,3 +109,15 @@ test('seasonal visuals: tints by season and climate, seasonal ground colours', a
   assert.notEqual(seasonalGround('#c8bf86', 'autumn', 'temperate'), seasonalGround('#c8bf86', 'spring', 'temperate'));
   assert.equal(seasonalGround('#c8bf86', 'autumn', 'hot'), '#c8bf86');
 });
+test('1.2.1 gold balance: buildings cost 10% more gold, 2% maintenance, festivals', async () => {
+  const { BUILDING_GOLD_MULT } = await import('../src/data/buildings.js');
+  const { ECON } = await import('../src/data/balance.js');
+  const { holdFestival, canHoldFestival, festivalCost } = await import('../src/economy/festival.js');
+  assert.equal(BUILDING_GOLD_MULT, 1.1);
+  assert.equal(ECON.maintenance, 0.02);
+  const s = game(); const k = s.kingdoms[0]; recomputeKingdom(s, k);
+  k.res.gold = festivalCost(k) + 10; const g0 = k.res.gold;
+  assert.ok(holdFestival(s, k).ok); assert.equal(k.res.gold, g0 - festivalCost(k));
+  assert.equal(computeMods(s, k).happiness >= 10, true);
+  assert.equal(canHoldFestival(s, k).ok, false);
+});

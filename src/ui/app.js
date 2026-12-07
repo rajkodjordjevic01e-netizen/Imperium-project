@@ -7,7 +7,7 @@ import { h, modal, toast, setToastBox, confirmDialog, hideTip } from './dom.js';
 import { icon, setPortraitDay } from './icons.js';
 import { MapView, MAP_MODES } from './map.js';
 import { tick } from '../sim/engine.js';
-import { fmtDate, fmtNum } from '../core/util.js';
+import { fmtDate, fmtNum, isMonthStart, monthOf, DAYS_PER_YEAR } from '../core/util.js';
 import { autosave, loadPrefs, savePrefs } from './storage.js';
 import { renderSide } from './side.js';
 import { SCREENS } from './screens/index.js';
@@ -262,7 +262,7 @@ export class App {
     // pending decisions -> modal (auto-pause)
     if (s.pending.length && !this.dialogOpen && this.prefs.pauseOnEvents) { this.showPending(); return true; }
     // autosave
-    if (this.prefs.autosaveMonths > 0 && s.day % (30 * this.prefs.autosaveMonths) === 0) autosave(s).then(() => toast('Autosaved.', 'info')).catch((e) => toast('Autosave failed: ' + e.message, 'warning'));
+    if (this.prefs.autosaveMonths > 0 && isMonthStart(s.day) && (Math.floor(s.day / DAYS_PER_YEAR) * 12 + monthOf(s.day)) % this.prefs.autosaveMonths === 0) autosave(s).then(() => toast('Autosaved.', 'info')).catch((e) => toast('Autosave failed: ' + e.message, 'warning'));
     return false;
   }
   openSettlement(pid) { if (this.state && this.state.provinces[pid]) openSettlement(this, pid); }

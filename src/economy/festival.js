@@ -1,7 +1,8 @@
+import { DAYS_PER_YEAR } from '../core/util.js';
 // Festivals (1.2.1, approved gold sink): spend one month of gross gold income for +10 happiness in every province for a year.
 import { chronicle, activity } from '../events/history.js';
 
-export const FESTIVAL = { happiness: 10, days: 360, minCost: 500 };
+export const FESTIVAL = { happiness: 10, days: DAYS_PER_YEAR, minCost: 500 };
 /** One month of gross gold income (production and taxes, before upkeep). */
 export const festivalCost = (k) => Math.max(FESTIVAL.minCost, Math.round((k.stats?.prod?.gold || 0) * 30));
 export const festivalActive = (state, k) => (k.modifiers || []).some((m) => m.id === 'festival' && m.until > state.day);

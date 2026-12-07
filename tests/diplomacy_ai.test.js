@@ -13,7 +13,7 @@ test('treaties are created, expire, and breaking them has consequences', () => {
   const s = smallGame(); const [a, b, c] = s.kingdoms;
   const t = addTreaty(s, 'nap', a.id, b.id, { years: 1 });
   assert.ok(hasTreaty(s, 'nap', a.id, b.id));
-  s.day += 361; treatyTick(s, false);
+  s.day += 366; treatyTick(s, false);
   assert.ok(!hasTreaty(s, 'nap', a.id, b.id), 'expired');
   const al = addTreaty(s, 'alliance', a.id, b.id);
   const trust0 = dims(s, b.id, a.id).trust; const honor0 = a.honor;

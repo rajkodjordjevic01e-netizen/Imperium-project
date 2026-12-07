@@ -22,7 +22,7 @@ import { convertOldLevel } from '../data/buildings.js';
 /** Start tables are written in pre-cap levels; convert them to the 1.1 level-cap scale (never less output). */
 const startLevels = (o, isCap) => Object.fromEntries(Object.entries(o).map(([b, L]) => [b, convertOldLevel(b, L, isCap)]));
 
-export const SAVE_VERSION = 7; // 4: 1.1 building level cap; 5: 1.2 culture groups; 6: 1.2 faith; 7: 1.3 noble houses
+export const SAVE_VERSION = 8; // 4: 1.1 building level cap; 5: 1.2 culture groups; 6: 1.2 faith; 7: 1.3 noble houses; 8: 1.3 calendar
 export const DEFAULT_SETTINGS = {
   continents: 0, fog: true, seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
   startingConditions: 'balanced', preset: 'balanced', speed: 1,
@@ -38,7 +38,7 @@ export function createGame(userSettings = {}) {
   const { map, provinces: geo, preset } = generateGeography(seed, settings.size, settings.preset, { continents: settings.continents });
   const rng = new Rng('setup:' + seed);
   const state = {
-    version: SAVE_VERSION, genVersion: GEN_VERSION, seed, settings, preset, day: 0, nextId: 1, rngState: 0,
+    version: SAVE_VERSION, calendar: 'real365', genVersion: GEN_VERSION, seed, settings, preset, day: 0, nextId: 1, rngState: 0,
     map, provinces: [], kingdoms: [], chars: {}, armies: {}, fleets: {}, wars: [], treaties: [], federations: [], coalitions: [],
     relations: {}, market: null, history: [], notes: [], reports: [], intel: {}, spyMissions: [], colonyMissions: [],
     stats: { yearly: [] }, events: { active: [], cooldown: {} }, victory: { achieved: [] }, playerId: settings.observer ? null : 0,

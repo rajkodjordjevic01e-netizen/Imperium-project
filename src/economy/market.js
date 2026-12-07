@@ -1,7 +1,7 @@
 // Global market with finite liquidity. Each good has a merchant stock; prices rise as stock is bought out and fall as
 // it is flooded. Stock relaxes toward an equilibrium that follows world production. Fees and monthly transport
 // capacity prevent unlimited arbitrage. Wars put caravans at risk.
-import { TRADE_GOODS, clamp } from '../core/util.js';
+import { TRADE_GOODS, clamp, isMonthStart } from '../core/util.js';
 import { lvl, effLvl } from './economy.js';
 
 export const MARKET = { basePrice: { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4 }, elasticity: 0.8, regen: 0.01, baseFee: 0.08, minPrice: 0.25, maxPrice: 4.0, transportBase: 3000, transportPerMarket: 1200,
@@ -67,7 +67,7 @@ function atWar(state, kid) { return state.wars.some((w) => w.active && (w.att.in
 /** Daily: stock relaxes toward equilibrium; equilibrium follows world production. Monthly transport reset. */
 export function marketTick(state) {
   const mk = state.market;
-  if (state.day % 30 === 0) {
+  if (isMonthStart(state.day)) {
     const world = { food: 0, wood: 0, stone: 0, iron: 0 };
     for (const k of state.kingdoms) if (k.alive && k.stats?.prod) for (const g of TRADE_GOODS) world[g] += Math.max(0, k.stats.prod[g] - (g === 'food' ? k.stats.foodUse : 0) * 0.9);
     for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.eq = clamp(d.eq * 0.8 + Math.max(20000, world[g] * 15) * 0.2, 15000, 2e6); }

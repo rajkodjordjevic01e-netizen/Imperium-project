@@ -1,3 +1,4 @@
+import { isMonthStart } from '../src/core/util.js';
 // 1.1 tech-debt pass: focused economy tests (strata, upkeep timing, maintenance, corruption, spoilage,
 // construction queue rules, market, balance data).
 import { test } from 'node:test';
@@ -40,7 +41,7 @@ test('nobles raise the tax multiplier (2x per head)', () => {
 });
 test('gold upkeep accrues daily and is charged once a month', () => {
   const s = smallGame(); const k = player(s); const rng = new Rng(3);
-  while (s.day % 30 !== 1) s.day++;
+  while (!isMonthStart(s.day - 1)) s.day++;
   k.res.gold = 100000; k.upkeepDue = 0;
   economyTick(s, k, rng);
   const due1 = k.upkeepDue; assert.ok(due1 > 0, 'upkeep accrues');
@@ -48,7 +49,7 @@ test('gold upkeep accrues daily and is charged once a month', () => {
   s.day++; economyTick(s, k, rng);
   assert.ok(k.upkeepDue > due1, 'still accruing mid-month');
   assert.ok(k.res.gold > gold1, 'mid-month gold only rises (income)');
-  while (s.day % 30 !== 0) { s.day++; if (s.day % 30 !== 0) economyTick(s, k, rng); }
+  while (!isMonthStart(s.day)) { s.day++; if (!isMonthStart(s.day)) economyTick(s, k, rng); }
   economyTick(s, k, rng);
   assert.equal(k.upkeepDue, 0, 'paid at month end');
   assert.ok(k.lastUpkeepPaid > 0);
@@ -68,16 +69,16 @@ test('unit upkeep scales with count and the multiplier; Arsenal cuts gunpowder g
 test('corruption takes 1% a month of a hoard above 12 months of income', () => {
   const s = smallGame(); const k = player(s); const rng = new Rng(5);
   recomputeKingdom(s, k);
-  const cap = Math.max(ECON.treasuryMin, k.stats.prod.gold * 360);
+  const cap = Math.max(ECON.treasuryMin, k.stats.prod.gold * 365);
   k.res.gold = cap + 100000; k.upkeepDue = 0;
-  while (s.day % 30 !== 0) s.day++;
+  while (!isMonthStart(s.day)) s.day++;
   const before = k.res.gold;
   economyTick(s, k, rng);
   assert.ok(k.res.gold < before + k.stats.prod.gold - 900, 'about 1,000 of the 100,000 excess was lost');
 });
 test('stored food spoils 2% each month, less with Warehouses (1.3)', () => {
   const s = smallGame(); const k = player(s); const rng = new Rng(6);
-  while (s.day % 30 !== 0) s.day++;
+  while (!isMonthStart(s.day)) s.day++;
   k.res.food = 2000;
   economyTick(s, k, rng);
   assert.ok(k.lastSpoiled > 0 && near(k.lastSpoiled, Math.round(k.lastSpoiled)));

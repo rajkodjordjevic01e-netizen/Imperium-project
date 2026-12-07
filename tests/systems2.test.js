@@ -11,7 +11,7 @@ import { createArmy } from '../src/military/armies.js';
 import { recomputeKingdom } from '../src/economy/economy.js';
 import { tick } from '../src/sim/engine.js';
 import { hashString, Rng } from '../src/core/rng.js';
-import { DAYS_PER_YEAR, DAYS_PER_MONTH } from '../src/core/util.js';
+import { DAYS_PER_YEAR, DAYS_PER_MONTH, MONTH_START } from '../src/core/util.js';
 
 // ---------------------------------------------------------------- persistence
 test('save: wrapper carries format, version, day and a checksum of the body', () => {
@@ -92,24 +92,24 @@ test('intel: allies are known exactly; without spies a rival is only a rumour of
 // ---------------------------------------------------------------- seasons
 test('seasons: calendar maps months to seasons (winter = last + first two months)', () => {
   assert.equal(seasonOf(0), 'winter'); assert.equal(seasonOf(DAYS_PER_MONTH * 2), 'spring');
-  assert.equal(seasonOf(DAYS_PER_MONTH * 6), 'summer'); assert.equal(seasonOf(DAYS_PER_MONTH * 9), 'autumn');
+  assert.equal(seasonOf(MONTH_START[6]), 'summer'); assert.equal(seasonOf(DAYS_PER_MONTH * 9), 'autumn');
   assert.equal(seasonOf(DAYS_PER_YEAR - 1), 'winter'); assert.equal(seasonOf(DAYS_PER_YEAR), 'winter');
 });
 test('seasons: food factors average 1 over a year for every climate', () => {
   for (const c of ['arctic', 'cold', 'temperate', 'warm', 'hot']) {
-    let sum = 0; for (let m = 0; m < 12; m++) sum += foodSeason({ day: m * DAYS_PER_MONTH }, { climate: c });
-    assert.ok(Math.abs(sum / 12 - 1) < 0.02, `${c}: ${sum / 12}`);
+    let sum = 0; for (let d = 0; d < DAYS_PER_YEAR; d++) sum += foodSeason({ day: d }, { climate: c }); // 1.3: real month lengths
+    assert.ok(Math.abs(sum / DAYS_PER_YEAR - 1) < 0.02, `${c}: ${sum / DAYS_PER_YEAR}`);
   }
 });
 test('seasons: winter slows cold marches and drains armies abroad; summer does not', () => {
   const cold = { climate: 'cold' };
-  assert.ok(moveSeason({ day: 0 }, cold) < 1); assert.equal(moveSeason({ day: DAYS_PER_MONTH * 6 }, cold), 1);
-  assert.ok(winterAttrition({ day: 0 }, cold) > 0); assert.equal(winterAttrition({ day: DAYS_PER_MONTH * 6 }, cold), 0);
+  assert.ok(moveSeason({ day: 0 }, cold) < 1); assert.equal(moveSeason({ day: MONTH_START[6] }, cold), 1);
+  assert.ok(winterAttrition({ day: 0 }, cold) > 0); assert.equal(winterAttrition({ day: MONTH_START[6] }, cold), 0);
   assert.equal(winterAttrition({ day: 0 }, { climate: 'hot' }), 0);
 });
 test('seasons: battle weather is one of clear, rain, snow, and snow only in cold seasons', () => {
   const rng = new Rng(9); const seen = new Set();
-  for (let i = 0; i < 400; i++) seen.add(battleWeather({ day: DAYS_PER_MONTH * 6 }, { climate: 'hot' }, rng));
+  for (let i = 0; i < 400; i++) seen.add(battleWeather({ day: MONTH_START[6] }, { climate: 'hot' }, rng));
   assert.ok(!seen.has('snow'));
   for (const w of seen) assert.ok(['clear', 'rain', 'snow'].includes(w));
   assert.deepEqual(SEASON_IDS, ['winter', 'spring', 'summer', 'autumn']);

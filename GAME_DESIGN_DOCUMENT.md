@@ -11,7 +11,7 @@ has memory. Every number the player sees can be explained by a tooltip or report
 
 ## 2. Time
 
-- One simulation step is one day. 30-day months, 360-day years, starting in year 1000. **[New]**
+- One simulation step is one day. Real month lengths (28-31 days), 365-day years without leap years, starting in year 879 (1.3; was 30-day months and year 1000). **[New]**
 - Real time with pause and speeds of 1, 3, 8 and 20 days per second. The game pauses for decisions and when war is declared on you (configurable).
 - Daily: economy, population, construction, research, recruitment, armies, battles, sieges, wars, treaties, espionage, colonies, market, AI.
 - Monthly: births, deaths and marriages of characters, rebellions, events, barbarians, free cities, relation drift, visibility, victory checks, tribute.

@@ -1,3 +1,4 @@
+import { DAYS_PER_YEAR } from '../core/util.js';
 // Original SVG icon set (24x24 viewBox) and procedural character portraits.
 import { svgIcon } from './dom.js';
 const I = {
@@ -50,5 +51,5 @@ export function portrait(c, size = 34) {
   const span = document.createElement('span'); span.innerHTML = svg; return span.firstChild;
 }
 let _day = 0; export function setPortraitDay(d) { _day = d; }
-const ageOf = (c) => Math.floor(((c.alive ? _day : c.died) - c.born) / 360);
+const ageOf = (c) => Math.floor(((c.alive ? _day : c.died) - c.born) / DAYS_PER_YEAR);
 export const UNIT_GLYPH = { militia: '⚒', spearman: '↑', swordsman: '⚔', pikeman: '⇈', man_at_arms: '⛨', archer: '➶', crossbowman: '⤞', light_cavalry: '♘', knight: '♞', ram: '⊓', catapult: '☄', trebuchet: '⛬', handgunner: '⌐', pistoleer: '♘', cannon: '◉' };

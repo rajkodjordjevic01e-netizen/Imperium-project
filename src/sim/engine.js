@@ -30,7 +30,7 @@ import { notify, chronicle } from '../events/history.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { TECHS } from '../data/techs.js';
 import { unitCount } from '../military/combat.js';
-import { DAYS_PER_YEAR } from '../core/util.js';
+import { DAYS_PER_YEAR, isMonthStart } from '../core/util.js';
 import { refillFreeGarrisons } from '../military/freegarrison.js';
 
 export const PROFILE = { enabled: false, t: {} };
@@ -41,7 +41,7 @@ export function tick(state) {
   const rng = rngFromState(state.rngState);
   state.diffParams = diffParams(state);
   state.day++;
-  const monthly = state.day % 30 === 0, yearly = state.day % DAYS_PER_YEAR === 0;
+  const monthly = isMonthStart(state.day), yearly = state.day % DAYS_PER_YEAR === 0;
   prof('economy', () => {
     for (const k of state.kingdoms) {
       if (!k.alive) continue;

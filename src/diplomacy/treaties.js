@@ -110,7 +110,7 @@ export function treatyTick(state, monthly) {
       const dist = Math.hypot(state.provinces[A.capital].cx - state.provinces[B.capital].cx, state.provinces[A.capital].cy - state.provinces[B.capital].cy);
       const df = Math.max(0.3, 1 - dist / 300);
       for (const [K, O] of [[A, B], [B, A]]) { const g = base * df * (1 + (K.mods.trade || 0)) * (war ? 0.5 : 1) * Math.pow(nTrade.get(K.id) || 1, -TRADE.diminish); K.res.gold += g; K.tradeIncome = (K.tradeIncome || 0) + g; }
-      if (monthly && state.day % 360 === 0) { remember(state, t.a, t.b, 'trade_partner', 0.5); remember(state, t.b, t.a, 'trade_partner', 0.5); }
+      if (monthly && state.day % DAYS_PER_YEAR === 0) { remember(state, t.a, t.b, 'trade_partner', 0.5); remember(state, t.b, t.a, 'trade_partner', 0.5); }
     }
     if (monthly) {
       if (t.type === 'vassal') {

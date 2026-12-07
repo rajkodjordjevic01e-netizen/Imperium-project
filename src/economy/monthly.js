@@ -1,3 +1,4 @@
+import { DAYS_PER_YEAR } from '../core/util.js';
 // Monthly economic and social events (patch 1.1): Arsenal powder explosions, restless nobles in a long peace.
 import { ARSENAL } from '../data/units.js';
 import { chronicle, notify } from '../events/history.js';
@@ -29,6 +30,6 @@ export function economyMonthly(state, rng) {
 }
 /** Happiness malus from a long peace: idle nobles and veterans grow restless (approved fix plan). */
 export function restlessness(state, k) {
-  const years = (state.day - (k.lastWarDay ?? state.day)) / 360;
+  const years = (state.day - (k.lastWarDay ?? state.day)) / DAYS_PER_YEAR;
   return Math.min(PEACE.maxPenalty, Math.max(0, years - PEACE.restlessAfterYears) * 1.5);
 }

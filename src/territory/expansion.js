@@ -1,7 +1,7 @@
 // Peaceful expansion: annexing independent cities by purchase or diplomacy, colonising wild land, releasing and
 // annexing vassals. Administrative capacity (Centralization) limits how far an empire can stretch without penalty.
 import { BUILDINGS, convertOldLevel } from '../data/buildings.js';
-import { scaleRes, hasRes, payRes, clamp } from '../core/util.js';
+import { scaleRes, hasRes, payRes, clamp, DAYS_PER_YEAR } from '../core/util.js';
 import { transferProvince, isAtWar } from '../diplomacy/wars.js';
 import { chronicle } from '../events/history.js';
 import { lvl, distance } from '../economy/economy.js';
@@ -98,7 +98,7 @@ export function canAnnexVassal(state, k, vid) {
   const V = state.kingdoms[vid];
   const t = state.treaties.find((x) => x.type === 'vassal' && x.a === k.id && x.b === vid);
   if (!t) return { ok: false, reason: 'Not your vassal.' };
-  const years = (state.day - (t.data.since ?? t.start)) / 360;
+  const years = (state.day - (t.data.since ?? t.start)) / DAYS_PER_YEAR;
   if (years < 10) return { ok: false, reason: `Vassal must serve 10 years first (${years.toFixed(1)}).` };
   if (opinion(state, vid, k.id) < 20) return { ok: false, reason: 'The vassal\'s opinion of you must be at least 20.' };
   if (!V.provinces.some((pid) => bordersProvince(state, k, state.provinces[pid]))) return { ok: false, reason: 'You must share a border.' };

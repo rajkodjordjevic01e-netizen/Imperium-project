@@ -25,6 +25,9 @@ export const MIGRATIONS = {
   5: (s) => { migrate5to6(s); s.version = 6; return s; },
   // 6 -> 7 (1.3): noble houses own the baronies; active legitimacy; succession laws; Royal Court
   6: (s) => { migrate6to7(s); s.version = 7; return s; },
+  // 7 -> 8 (1.3 calendar): real month lengths and a 365-day year. Day counters keep their meaning as elapsed days, so every
+  // duration (treaties, cooldowns, ages, sieges) is unchanged; only the shown dates move onto the new calendar (from 879).
+  7: (s) => { s.calendar = 'real365'; s.version = 8; return s; },
 };
 /** Landmass ids from land adjacency (sea lanes excluded); 0 = the largest. Islands are landmasses of <= 3 provinces. */
 export function assignLandmasses(provinces) {

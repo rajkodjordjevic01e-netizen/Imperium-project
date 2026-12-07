@@ -12,12 +12,21 @@ export function scaleRes(cost, m) { const o = {}; for (const k in cost) o[k] = M
 export function resValue(r, prices) { // gold-equivalent value
   let v = 0; for (const k in r) v += (r[k] || 0) * (k === 'gold' ? 1 : (prices?.[k] ?? 1)); return v;
 }
-export const DAYS_PER_MONTH = 30, MONTHS_PER_YEAR = 12, DAYS_PER_YEAR = 360;
+// 1.3 calendar (Rajko): real month lengths, 365-day year, no leap years; the game starts in 879.
+// DAYS_PER_MONTH stays 30 as the average month used to show daily rates per month.
+export const DAYS_PER_MONTH = 30, MONTHS_PER_YEAR = 12, DAYS_PER_YEAR = 365;
+export const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+export const MONTH_START = MONTH_DAYS.reduce((a, d, i) => (a.push(i ? a[i - 1] + MONTH_DAYS[i - 1] : 0), a), []);
+const MONTH_OF_DOY = (() => { const t = []; MONTH_DAYS.forEach((d, m) => { for (let i = 0; i < d; i++) t.push(m); }); return t; })();
 export const MONTH_NAMES = ['Frostmoon', 'Thawmoon', 'Seedmoon', 'Bloommoon', 'Greenmoon', 'Sunmoon', 'Highsun', 'Harvestmoon', 'Reapmoon', 'Leafmoon', 'Mistmoon', 'Darkmoon'];
-export const START_YEAR = 1000;
+export const START_YEAR = 879;
+const doy = (day) => ((day % DAYS_PER_YEAR) + DAYS_PER_YEAR) % DAYS_PER_YEAR;
+export const monthOf = (day) => MONTH_OF_DOY[doy(day)];
+/** First day of a calendar month: monthly charges, income and AI turns run on these days. */
+export const isMonthStart = (day) => { const d = doy(day); return MONTH_START[MONTH_OF_DOY[d]] === d; };
 export function dateOf(day) {
-  const y = Math.floor(day / DAYS_PER_YEAR), m = Math.floor((day % DAYS_PER_YEAR) / DAYS_PER_MONTH), d = (day % DAYS_PER_MONTH) + 1;
-  return { year: START_YEAR + y, month: m, day: d };
+  const y = Math.floor(day / DAYS_PER_YEAR), d0 = doy(day), m = MONTH_OF_DOY[d0];
+  return { year: START_YEAR + y, month: m, day: d0 - MONTH_START[m] + 1 };
 }
 export function fmtDate(day) { const t = dateOf(day); return `${t.day} ${MONTH_NAMES[t.month]} ${t.year}`; }
 export function fmtNum(n) {

@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated 2026-12-07 (1.2). Categories:
+Last updated 2026-12-07 (1.3). Categories:
 
 - **Verified:** implemented and checked by automated tests, the headless browser test or the long simulations (evidence column).
 - **Partial:** works, but simplified or only lightly verified (reason given).
@@ -59,6 +59,10 @@ Last updated 2026-12-07 (1.2). Categories:
 | 1.2 Culture groups, assimilation, accepted cultures, culture map mode | `culture.test.js`; browser test |
 | 1.2 Faith: identities, piety, clergy, conversion, holy sites, holy war, excommunication, tolerance, leagues | `faith.test.js`; browser test (Government & faith screen) |
 | 1.2 Holy Order Knights (piety cost, cap, faith bonus) and player-founded faiths | `faith.test.js`; browser test (founding dialog) |
+| 1.3 Noble houses: loyalty formula, council, gifts, titles, marriages, prison, exile, demands, conspiracies | `nobles.test.js`; browser test (Noble houses screen, demand dialog); 50-year run (see `docs/SIM_REPORT_1_3.md`) |
+| 1.3 Barons: crown share, purse building, focus, direct rule slots, levies, admin budget | `nobles.test.js`; browser test (baron province panel) |
+| 1.3 Legitimacy, succession laws, Royal Court, Commonwealth rework, Realm Ledger | `nobles.test.js`; browser test (Realm ledger) |
+| 1.3 Building reworks (Guildhall guilds, Warehouse, Town Hall) and start fairness | `nobles.test.js`, `economy2.test.js` |
 | 1.2 Seasonal visuals (map, rivers, settlement and battle ground) | `faith.test.js` (tint tables); browser screenshots per season |
 
 ## Partial

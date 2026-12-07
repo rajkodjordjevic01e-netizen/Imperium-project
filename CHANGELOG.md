@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.3 (2026-12-07): Nobles & Realm
+
+Saves from 1.0 to 1.2.1 load (save version 8); old realms get their noble houses on load.
+
+### Noble houses
+- **4 to 8 houses per realm**, each with a head, family, specialty (Martial, Mercantile, Pious, Scholarly, Intrigue), goal, renown and loyalty. The loyalty tooltip lists every term.
+- **Council** of 3 seats plus 1 per 2 Palace levels: +10 loyalty and a bonus by the house's specialty.
+- **Actions**: gifts (500/2,000/5,000), titles, marriages with a dowry, imprison or release the head, exile. Court > Noble houses.
+- **Demands**: houses ask for a seat, gold, a title or land; refusing is a grievance that fades over 5 years.
+- **Conspiracies**: houses under 30 loyalty plot; when a plot ripens, the disloyal houses' lands rise in a civil war.
+- **Cadet branches** split from large houses; new houses appear as realms grow. Family trees on the Noble houses screen.
+
+### Barons
+- You rule the capital directly; **barons run every other province** and pass on 90% of its yield (less if disloyal). They spend the rest building by the province's **focus** (Economy, Military, Growth, Faith).
+- **Direct rule** for full yield and work sliders: 1 slot plus 1 per 3 Palace levels and 1 per 5 Town Hall levels; the house resents it. Grant provinces back to houses.
+- Disloyal barons send no noble levies. Baron, focus and direct rule are in the province Work tab and the right-click menu; baron provinces fly the house banner in the settlement scene.
+
+### Legitimacy, succession, court
+- **Active legitimacy**: monthly drift from Palace, loyal and disloyal houses, faith unity, heir and regency, Royal Court; one-off changes from wars, holy wars, lost capitals, broken treaties and excommunication. 80+ gives stability and tax; under 50 hurts; under 30 brings pretenders.
+- **Succession laws**: Primogeniture, Seniority, Elective (houses vote), Tanistry (tribes). Changing law costs legitimacy and stability.
+- **Royal Court** spending slider (3-10% of income) buys legitimacy and loyalty.
+- **Commonwealth** now needs Civil Law 8, University 11 and 3 houses loyal for 10 years (no gunpowder); its elections are a house vote.
+- **Realm Ledger** (Court hub): admin budget bar with its breakdown, stability, nobles and external ties on one page.
+
+### Calendar
+- The game now starts in **879** and uses **real month lengths** (28-31 days, 365-day years). Monthly income and charges fall on the first of each month. Old saves keep every duration and show their dates on the new calendar.
+
+### Buildings and world
+- **Guildhall** houses one guild (Smiths, Masons, Carpenters, Merchants, Bakers) that boosts one product strongly; pick it in the Work tab or leave it on Auto.
+- **Warehouse** also cuts food spoilage, pillage losses and army supply loss nearby. **Town Hall** is the local counter to unrest.
+- **Admin budget**: direct rule and recent annexations cost extra administration.
+- **Start fairness**: realms with clearly poorer starting land get an extra province (or farms).
+- Vassal liberty uses the same loyalty formula as noble houses.
+
 ## 1.2.1 (2026-12-07): gold balance
 
 - Every building costs 10% more gold (other resources unchanged); building maintenance rises with it. Against gold hoarding found in the 1.2 50-year run.

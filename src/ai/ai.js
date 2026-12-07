@@ -183,7 +183,7 @@ export function govRequirementsMet(state, k, g) {
 }
 export function changeGovernment(state, k, g) {
   if (!govRequirementsMet(state, k, g)) return { ok: false, reason: 'Requirements not met.' };
-  if (state.day - k.govChanged < GOV_CHANGE.cooldownDays) return { ok: false, reason: `Reforms are possible once every ${GOV_CHANGE.cooldownDays / 360} years.` };
+  if (state.day - k.govChanged < GOV_CHANGE.cooldownDays) return { ok: false, reason: `Reforms are possible once every ${GOV_CHANGE.cooldownDays / DAYS_PER_YEAR} years.` };
   if (k.res.gold < GOV_CHANGE.cost.gold) return { ok: false, reason: `Requires ${GOV_CHANGE.cost.gold} gold.` };
   k.res.gold -= GOV_CHANGE.cost.gold; k.government = g; k.modsDirty = true; k.govChanged = state.day; k.stability = Math.max(0, k.stability - GOV_CHANGE.stabilityHit);
   chronicle(state, 'government', `${k.name} became a ${GOVERNMENTS[g].name}.`, [k.id], 3);
@@ -371,7 +371,7 @@ function military(state, k, ctx, dp, rng) {
   // target size from an upkeep budget: share of gross gold that may go to the army
   let share = 0.18 + 0.14 * P.military + (ctx.mode === 'militarize' ? 0.15 : 0) + (ctx.mode === 'war' ? 0.2 : 0) - (ctx.mode === 'recover' ? 0.15 : 0);
   // rich realms keep bigger armies: the surplus above the 6-month reserve raises the budget (capped by army caps)
-  share += clamp(goldSurplus(k) / Math.max(1, ctx.grossGold * 360), 0, 0.15);
+  share += clamp(goldSurplus(k) / Math.max(1, ctx.grossGold * DAYS_PER_YEAR), 0, 0.15);
   // 1.1 level cap: a realm with nothing left to build puts more of its surplus into the army (still capped below)
   if (k.aiBuiltOut && state.day - k.aiBuiltOut < 90) share += clamp(goldSurplus(k) / Math.max(1, ctx.grossGold * 180), 0, 0.1);
   share = clamp(share, 0.1, 0.75);
@@ -568,8 +568,8 @@ export function describeTerms(state, t) {
 }
 /** Decide whether to start a war */
 function considerWar(state, k, ctx, dp, rng) {
-  if (state.day < 360 || ctx.mode === 'recover' || overlordOf(state, k.id) !== null) return;
-  if (state.day - (k.lastPeace ?? -9999) < 360 * (2 - W(k).aggression * 0.5)) return;
+  if (state.day < DAYS_PER_YEAR || ctx.mode === 'recover' || overlordOf(state, k.id) !== null) return;
+  if (state.day - (k.lastPeace ?? -9999) < DAYS_PER_YEAR * (2 - W(k).aggression * 0.5)) return;
   const P = W(k);
   const aggression = P.aggression * dp.aggressionMult * (state.settings.aggression ?? 1) * (1 + (state.preset.aggressionBonus || 0));
   if (rng.next() > 0.07 * aggression) return;

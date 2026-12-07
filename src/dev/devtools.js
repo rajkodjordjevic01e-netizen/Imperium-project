@@ -12,7 +12,7 @@ import { nobles, peasants, nobleCap } from '../economy/strata.js';
 import { unitCount } from '../military/combat.js';
 import { militaryPower } from '../diplomacy/actions.js';
 import { BUILDINGS, maxLevelOf } from '../data/buildings.js';
-import { RESOURCES } from '../core/util.js';
+import { RESOURCES, DAYS_PER_YEAR } from '../core/util.js';
 
 const r1 = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) / 100 : v);
 const roundAll = (o) => (o && typeof o === 'object' ? (Array.isArray(o) ? o.map(roundAll) : Object.fromEntries(Object.entries(o).map(([k, v]) => [k, roundAll(v)]))) : r1(o));
@@ -89,7 +89,7 @@ export function snapshot(state) {
       ...nobleRow(state, k) };
   });
   const sum = (f) => realms.reduce((a, x) => a + (x[f] || 0), 0);
-  return { day: state.day, year: Math.floor(state.day / 360), realms,
+  return { day: state.day, year: Math.floor(state.day / DAYS_PER_YEAR), realms,
     world: { alive: alive.length, pop: sum('pop'), gold: sum('gold'), soldiers: sum('soldiers'), medianGold: median(realms.map((x) => x.gold)), medianIncome: median(realms.map((x) => x.income)),
       medianTreasuryMonths: r1(median(realms.map((x) => x.gold / Math.max(1, x.income)))), medianHappy: median(realms.map((x) => x.happy)), medianStab: median(realms.map((x) => x.stab)),
       activeWars: state.wars.filter((w) => w.active).length, holyWarsTotal: state.wars.filter((w) => w.holy).length, nobleRevolts: state.nobleRevolts || 0, foundedFaiths: Object.keys(state.customFaiths || {}).length,

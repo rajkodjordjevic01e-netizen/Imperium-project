@@ -36,7 +36,7 @@ export const LEGIT = {
   courtPerPct: 0.04,             // Royal Court: +0.04 legitimacy a month per % of income spent
   warWin: 5, holyWarWin: 10, warLoss: -5, capitalLost: -15, treatyBreak: -4, excommunicated: -10,
   high: 80, low: 50, crisis: 30, pretenderChance: 0.03,
-  regression: 0.05, // not in the spec: 5% a month of the distance from 50 fades, so the approved drift settles (D-059)
+  regression: 0.08, // not in the spec: 8% a month of the distance from 50 fades, so the approved drift settles (D-059)
 };
 export const COURT = { minPct: 3, maxPct: 10, loyaltyPerPct: 1 };
 export const GIFTS = [500, 2000, 5000]; // gold: +5 / +10 / +15 loyalty, fading over 5 years

@@ -1,7 +1,7 @@
 // Seasons (1.1): the year turns through winter, spring, summer and autumn. Effects depend on each province's climate:
 // harvests (food), marching speed, winter attrition outside friendly land, winter storms at sea, and battle weather.
 // Food factors average 1.0 over the year for every climate, so seasons shift food in time rather than changing totals.
-import { DAYS_PER_YEAR, DAYS_PER_MONTH } from '../core/util.js';
+import { DAYS_PER_YEAR, DAYS_PER_MONTH, monthOf } from '../core/util.js';
 
 export const SEASON_IDS = ['winter', 'spring', 'summer', 'autumn'];
 export const SEASONS = {
@@ -12,7 +12,7 @@ export const SEASONS = {
 };
 // month index 0 = Frostmoon. Winter = Darkmoon, Frostmoon, Thawmoon.
 const MONTH_SEASON = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
-export function seasonOf(day) { return MONTH_SEASON[Math.floor((day % DAYS_PER_YEAR) / DAYS_PER_MONTH)]; }
+export function seasonOf(day) { return MONTH_SEASON[monthOf(day)]; }
 export const SEASON_FX = {
   food: {
     winter: { arctic: 0.4, cold: 0.6, temperate: 0.8, warm: 0.95, hot: 1.15 },

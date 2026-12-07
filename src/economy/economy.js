@@ -17,7 +17,7 @@ import { TRAITS } from '../data/characters.js';
 import { computeMods } from '../core/modifiers.js';
 import { restlessness } from './monthly.js';
 import { WORK, SECTORS, sectorMult, slotsOf, workforceOf, ensureWork, workforceTick } from './workforce.js';
-import { clamp, DAYS_PER_YEAR } from '../core/util.js';
+import { clamp, DAYS_PER_YEAR, isMonthStart } from '../core/util.js';
 import { ECON, PROD, HAPPY, STAB, SHORTAGE, ROLES } from '../data/balance.js';
 
 export { ECON, PROD, HAPPY, STAB, SHORTAGE } from '../data/balance.js';
@@ -170,7 +170,7 @@ export function economyTick(state, k, rng) {
   const softCap = Math.max(ECON.treasuryMin, s.prod.gold * DAYS_PER_YEAR);
   s.treasuryCap = softCap;
   s.treasuryLoss = k.res.gold > softCap ? (k.res.gold - softCap) * ECON.corruption / 30 : 0; // daily equivalent, for display and AI
-  if (state.day % 30 === 0) {
+  if (isMonthStart(state.day)) {
     k.res.gold -= k.upkeepDue + (k.res.gold > softCap ? (k.res.gold - softCap) * ECON.corruption : 0);
     k.lastUpkeepPaid = Math.round(k.upkeepDue); k.upkeepDue = 0;
     // iron for repairs and shot; any shortfall is bought by the smiths at 1.5x the market price
@@ -180,7 +180,7 @@ export function economyTick(state, k, rng) {
   }
   const foodNet = s.prod.food - s.foodUse - s.armyUpkeep.food;
   k.res.food = Math.min(cap, k.res.food + foodNet);
-  if (state.day % 30 === 0 && k.res.food > 0) { s.foodSpoiled = k.res.food * spoilRate(state, k); k.res.food -= s.foodSpoiled; k.lastSpoiled = Math.round(s.foodSpoiled); }
+  if (isMonthStart(state.day) && k.res.food > 0) { s.foodSpoiled = k.res.food * spoilRate(state, k); k.res.food -= s.foodSpoiled; k.lastSpoiled = Math.round(s.foodSpoiled); }
   k.foodPriority = k.res.food < (s.foodUse + s.armyUpkeep.food) * 30;
   k.lastNet = { food: foodNet, gold: s.prod.gold - s.armyUpkeep.gold - s.maintenance - s.treasuryLoss, wood: s.prod.wood, stone: s.prod.stone, iron: s.prod.iron };
   // food shortage: progressive consequences
@@ -327,7 +327,7 @@ export function stabilityBreakdown(state, k) {
   add('Debt', k.res.gold < 0 ? STAB.debt : 0);
   add('Famine', k.foodShortageDays > 0 ? -Math.min(20, k.foodShortageDays / 3) : 0);
   add('Regency', k.regent ? STAB.regency : 0);
-  add('Recent reform', state.day - k.govChanged < 360 ? -15 : k.government === 'commonwealth' && state.day - k.govChanged < 720 ? -8 : 0);
+  add('Recent reform', state.day - k.govChanged < DAYS_PER_YEAR ? -15 : k.government === 'commonwealth' && state.day - k.govChanged < 2 * DAYS_PER_YEAR ? -8 : 0);
   return out;
 }
 export function stabilityTick(state, k) {

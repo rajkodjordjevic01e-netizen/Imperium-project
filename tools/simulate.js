@@ -75,6 +75,12 @@ for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
       gpReady: alive.filter((k) => ['smithing', 'siege_engineering', 'architecture', 'mining'].every((t) => (k.techs?.[t] || 0) >= 6)).length,
       fleets: Object.keys(state.fleets || {}).length, ships: Object.values(state.fleets || {}).reduce((t, f) => t + Object.values(f.ships || {}).reduce((u, n) => u + n, 0), 0),
       navalBattles: state.stats.navalBattles || 0, seaInvasions: state.stats.seaInvasions || 0,
+      // 1.4 diplomacy & intrigue
+      medianHonor: Math.round(median(alive.map((k) => k.honor ?? 50))), maxThreat: Math.round(Math.max(0, ...alive.map((k) => k.threat || 0))),
+      greatPowers: (state.greatPowers || []).length, claims: (state.claims || []).length, fabricated: (state.claims || []).filter((c) => c.fabricated).length,
+      spheres: state.treaties.filter((t) => t.type === 'sphere').length, gpTribute: state.treaties.filter((t) => t.type === 'gp_tribute').length,
+      spyNetworks: alive.reduce((t, k) => t + Object.keys(k.spyNet || {}).length, 0), privateWars: (state.privateWars || []).length,
+      tribesInCamp: (state.tribes || []).filter((t) => t.camp != null).length, tribesSettled: (state.tribes || []).filter((t) => t.settled != null).length,
       armiesOverCap: capOver, msPerDay: Math.round(tickMs / state.day * 100) / 100 };
     yearly.push(row); snaps.push(snapshot(state));
     if (ckptYears && row.year % ckptYears === 0 && state.day < years * DAYS_PER_YEAR) {
@@ -97,7 +103,9 @@ const summary = {
   seed, years, numAI, size, mode, difficulty, preset, continents, resumedChunks: !!resumed, generationMs: Math.round(resumed?.genMs ?? genMs), avgMsPerDay: Math.round(tickMs / (years * DAYS_PER_YEAR) * 100) / 100, maxMsPerDay: Math.round(maxTick),
   saveSizeKB: Math.round(text.length / 1024), saveLoadDeterministic: determinism, armyCapOverChecks: capOver, invariantViolations: violations.length, violations,
   realmsStart: state.settings.numAI + 1, realmsCreated: state.kingdoms.length, realmsAlive: alive.length,
-  events: { wars: state.wars.length, peaces: counts('peace'), battles: counts('battle'), rebellions: counts('rebellion'), successions: counts('succession'), deaths: counts('death'), marriages: counts('marriage'), treaties: counts('treaty'), federations: counts('federation'), coalitions: counts('coalition'), conquests: counts('conquest'), annexations: counts('annexation'), colonies: counts('colony'), governments: counts('government'), victories: counts('victory'), fallen: counts('fall') + counts('eliminated') },
+  events: { wars: state.wars.length, peaces: counts('peace'), battles: counts('battle'), rebellions: counts('rebellion'), successions: counts('succession'), deaths: counts('death'), marriages: counts('marriage'), treaties: counts('treaty'), federations: counts('federation'), coalitions: counts('coalition'), conquests: counts('conquest'), annexations: counts('annexation'), colonies: counts('colony'), governments: counts('government'), victories: counts('victory'), fallen: counts('fall') + counts('eliminated'),
+    greatPowerActs: counts('great_power'), intrigue: counts('intrigue'), privateWars: counts('private_war'), tribes: counts('tribe'),
+    warsByCb: state.wars.reduce((m, w) => { const t = w.cb?.type || w.goal; m[t] = (m[t] || 0) + 1; return m; }, {}) },
   historyTypes: state.history.reduce((m, e) => { m[e.type] = (m[e.type] || 0) + 1; return m; }, {}),
   top5: alive.slice().sort((a, b) => b.provinces.length - a.provinces.length).slice(0, 5).map((k) => ({ name: k.name, personality: k.personality, provinces: k.provinces.length, gold: Math.round(k.res.gold), gov: k.government })),
   byPersonality: Object.fromEntries(['conqueror', 'merchant', 'diplomat', 'defender', 'manipulator', 'expansionist'].map((p) => { const ks = state.kingdoms.filter((k) => k.personality === p && k.id < state.settings.numAI + 1); return [p, { start: ks.length, alive: ks.filter((k) => k.alive).length, avgProv: Math.round(ks.filter((k) => k.alive).reduce((s2, k) => s2 + k.provinces.length, 0) / Math.max(1, ks.filter((k) => k.alive).length) * 10) / 10 }]; })),

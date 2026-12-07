@@ -51,6 +51,7 @@ Open points are marked ⚠.
 | Wonders | Exactly 7 per game: Great Cathedral, Grand Library, Colossus Harbor, Imperial Road, Great Wall, Royal Mint, Hanging Gardens. Built in 5 stages; the first to finish wins, and the losers get back half of what they spent. ⚠ "Fortress 11" and "University/Market/Houses 11" should be read as capital level 11 under the new cap. |
 | World-map markers and effects | Markers for the Vault, trade roads, castles and capitals; effects for plague, sieges, battles, unrest and seasonal mud. Layers can be toggled and respect fog of war. |
 | Distinct map modes | Political, terrain (with relief shading), diplomatic and heatmap modes, each with its own look and a cross-fade. ⚠ Hotkeys 1-6 clash with the speed keys 1-4; Shift+1-6 is proposed. |
+| Nomad Horde crisis | Endgame crisis. Can trigger after year 40, more likely in a rich, peaceful world and where the steppe or map edge has no strong realm; at most one horde at a time. 15,000 to 40,000 horse archers and cavalry under a named Khan enter from the map edge or the steppe. The horde grows by absorbing beaten armies and looted gold, raids and razes instead of holding land (scorched provinces lose people), and may demand tribute; payers are spared for a while. Killing the Khan in battle splinters it into small bands; otherwise it settles in conquered land as a new kingdom after 5 to 10 years. Free casus belli and an automatic coalition against it; the horde can join federations. Dust-cloud map marker, with its path left visible. |
 
 ## 1.4 and later: visuals
 

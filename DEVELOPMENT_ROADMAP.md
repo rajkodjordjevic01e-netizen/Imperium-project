@@ -248,3 +248,12 @@ Rules:
 - Culture map mode (joins the 1.3 map modes; build the layer in 1.2).
 - Setup: player picks a group with the kingdom; AI groups come from capital terrain/climate.
 - Nomadic group REJECTED by Rajko: nomads will be a separate crisis system (spec to follow). Tribal government stays as is.
+
+## 1.3 Endgame crisis: Nomad Horde (APPROVED by Rajko 2026-12-07)
+- Trigger: possible after year 40; more likely when the world is rich and peaceful and the steppe/map edge has no strong kingdom. At most one horde at a time.
+- Force: 15-40k horse archers and cavalry led by a named Khan, entering from the map edge or the steppe. Grows by absorbing beaten armies and looted gold.
+- Behaviour: raids and razes rather than holding land (scorched provinces lose population); may demand tribute instead of attacking; payers are spared for a while.
+- End: killing the Khan in battle breaks it into small bands; otherwise after 5-10 years it settles in conquered land as a new kingdom.
+- Diplomacy: free casus belli and an automatic coalition against the horde; the horde can join federations.
+- Map: dust-cloud marker; the horde's path stays visible (fog-aware).
+- Note: with century pacing (gunpowder ~y100) year 40 is mid-game; revisit the trigger year when 1.3 starts if it feels early.

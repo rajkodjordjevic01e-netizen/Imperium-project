@@ -257,3 +257,21 @@ Rules:
 - Diplomacy: free casus belli and an automatic coalition against the horde; the horde can join federations.
 - Map: dust-cloud marker; the horde's path stays visible (fog-aware).
 - Note: with century pacing (gunpowder ~y100) year 40 is mid-game; revisit the trigger year when 1.3 starts if it feels early.
+
+## 1.3 Endgame crisis: Great Famine and Peasant Uprising (APPROVED by Rajko 2026-12-07, with his changes)
+- Trigger: after year 50, when world population > ~80% of total housing, or after 2 bad harvest years in a row.
+- Famine: 2-4 years of crop failure; Farms -40%, food prices x3, plague more likely.
+- Uprising: spawns in the 3 most powerful realms overall (Rajko). A named peasant leader ("Bread and land"); revolts spread to low-happiness neighbouring provinces, across borders too; can found a peasant republic.
+- All other realms: +20% unrest and -20% happiness while the crisis lasts. INTERPRETATION of Rajko's "20% unrest and happiness"; confirm at 1.3 start.
+- Responses: open granaries (Warehouse/food reserves), cut taxes, crush (-legitimacy, nobles approve), grant reforms (+peasant happiness, -noble loyalty; ties to 1.2 houses).
+- Counters: food reserves, high happiness. Gives the Warehouse rework teeth.
+
+## 1.3 Endgame crisis: Usurper Empire (APPROVED by Rajko 2026-12-07, with his changes)
+- Trigger: one realm owns 50% of the world's land (Rajko; replaces the 25%-of-power proposal).
+- A charismatic pretender with a claim to the old empire appears inside that realm, backed by disloyal houses, rival kingdoms and the faith head (if excommunicated).
+- Civil war: pretender takes 30-50% of the realm's provinces and armies.
+- Outcomes: win (+legitimacy, purge disloyal houses), negotiate a split (new rival), lose (pretender takes the throne).
+- Counters: high legitimacy, loyal houses, secure heir.
+
+## 1.3 Crises setup option
+- "Crises: Off / Normal / Brutal" covers all three crises (Nomad Horde, Famine/Uprising, Usurper). Brutal = higher odds and bigger magnitudes; exact numbers at 1.3 start.

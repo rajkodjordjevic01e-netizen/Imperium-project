@@ -30,10 +30,24 @@ export function perceivedPower(state, obs, target) {
   }
   // what our eyes see exactly, the rest by rumour
   const vis = visionOf(state, obs); let seen = 0, unseen = 0;
-  for (const id in state.armies) { const a = state.armies[id]; if (a.owner !== target) continue; const s = strength(a.units, T.mods || {}); if (a.embarked == null && vis[a.loc]) seen += s; else unseen += s; }
+  for (const id in state.armies) {
+    const a = state.armies[id];
+    if (a.owner !== target) continue;
+    const s = strength(a.units, T.mods || {});
+    if (a.embarked == null && vis[a.loc]) seen += s;
+    else unseen += s;
+  }
   return seen + unseen * rumour(state, obs, target) + garrisonPart;
 }
-function fieldPower(state, kid) { const K = state.kingdoms[kid]; let s = 0; for (const id in state.armies) { const a = state.armies[id]; if (a.owner === kid) s += strength(a.units, K.mods || {}); } return s; }
+function fieldPower(state, kid) {
+  const K = state.kingdoms[kid];
+  let s = 0;
+  for (const id in state.armies) {
+    const a = state.armies[id];
+    if (a.owner === kid) s += strength(a.units, K.mods || {});
+  }
+  return s;
+}
 export function perceivedBloc(state, obs, kid, factor = 0.6) {
   let s = perceivedPower(state, obs, kid);
   for (const a of alliesOf(state, kid)) s += perceivedPower(state, obs, a) * factor;

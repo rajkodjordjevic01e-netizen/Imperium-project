@@ -25,7 +25,11 @@ export function canResearch(state, k, t) {
   if (k.research[d.track]) return r(`Your ${d.track} scholars are busy with ${TECHS[k.research[d.track].id].name}.`);
   if (d.req) for (const q in d.req) {
     if (TECHS[q] && (k.techs[q] || 0) < d.req[q]) return r(`Requires ${TECHS[q].name} ${d.req[q]}.`);
-    if (BUILDINGS[q]) { let best = 0; for (const pid of k.provinces) best = Math.max(best, lvl(state.provinces[pid], q)); if (best < d.req[q]) return r(`Requires ${BUILDINGS[q].name} level ${d.req[q]}.`); }
+    if (BUILDINGS[q]) {
+      let best = 0;
+      for (const pid of k.provinces) best = Math.max(best, lvl(state.provinces[pid], q));
+      if (best < d.req[q]) return r(`Requires ${BUILDINGS[q].name} level ${d.req[q]}.`);
+    }
   }
   if (k.res.gold < 0) return r('The treasury is in debt: research is suspended.');
   if (!hasRes(k.res, cost)) return r('Not enough resources.');

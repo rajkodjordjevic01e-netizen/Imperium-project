@@ -85,7 +85,10 @@ export function joinWar(state, w, kid, side) {
   if (w.att.includes(kid) || w.def.includes(kid)) return;
   const other = side === 'att' ? w.def : w.att;
   // can't fight one's own ally on the other side: leaves that alliance
-  for (const o of other) { const t = findTreaty(state, 'alliance', kid, o) || findTreaty(state, 'nap', kid, o) || findTreaty(state, 'truce', kid, o); if (t) breakTreaty(state, t, kid, 'by joining a war against them'); }
+  for (const o of other) {
+    const t = findTreaty(state, 'alliance', kid, o) || findTreaty(state, 'nap', kid, o) || findTreaty(state, 'truce', kid, o);
+    if (t) breakTreaty(state, t, kid, 'by joining a war against them');
+  }
   w[side].push(kid);
   state.kingdoms[kid].wars++;
   chronicle(state, 'war_join', `${state.kingdoms[kid].name} joined the ${w.name} on the ${side === 'att' ? 'attacking' : 'defending'} side.`, [kid], 2);
@@ -102,7 +105,16 @@ export function leaveWar(state, w, kid) {
 
 /** War score from the attacking side's perspective, -100..100 */
 export function computeWarScore(state, w) {
-  const val = (side) => { let tot = 0, occ = 0; for (const k of side) for (const pid of state.kingdoms[k].provinces) { const p = state.provinces[pid]; const v = provinceValue(p) * (state.kingdoms[k].capital === pid ? 2 : 1); tot += v; if (p.controller !== p.owner) occ += v; } return { tot, occ }; };
+  const val = (side) => {
+    let tot = 0, occ = 0;
+    for (const k of side) for (const pid of state.kingdoms[k].provinces) {
+      const p = state.provinces[pid];
+      const v = provinceValue(p) * (state.kingdoms[k].capital === pid ? 2 : 1);
+      tot += v;
+      if (p.controller !== p.owner) occ += v;
+    }
+    return { tot, occ };
+  };
   const A = val(w.att), D = val(w.def);
   const occScore = (D.occ / Math.max(1, D.tot)) * 80 - (A.occ / Math.max(1, A.tot)) * 80;
   const pts = w.points.att - w.points.def; const totalPts = w.points.att + w.points.def;

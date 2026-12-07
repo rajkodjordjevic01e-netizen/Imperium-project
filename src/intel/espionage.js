@@ -63,7 +63,10 @@ function observe(state, T, kind, acc, rng) {
   }
   if (kind === 'scout_economy') return { gold: fuzz(T.res.gold, acc, rng), food: fuzz(T.res.food, acc, rng), income: fuzz(T.lastNet?.gold || 0, acc, rng), pop: fuzz(T.stats.pop, acc, rng), foodNet: fuzz(T.lastNet?.food || 0, acc, rng) };
   if (kind === 'scout_tech') { const techs = {}; for (const t in T.techs) if (rng.chance(0.5 + acc / 2)) techs[t] = T.techs[t]; return { techs, researching: T.research.civil?.id || null }; }
-  if (kind === 'scout_court') { const r = state.chars[T.rulerId]; return { ruler: r?.name, traits: r?.traits, stability: fuzz(T.stability, acc, rng), legitimacy: fuzz(T.legitimacy, acc, rng), warExhaustion: fuzz(T.warExhaustion, acc, rng), personality: acc > 0.7 ? T.personality : null }; }
+  if (kind === 'scout_court') {
+    const r = state.chars[T.rulerId];
+    return { ruler: r?.name, traits: r?.traits, stability: fuzz(T.stability, acc, rng), legitimacy: fuzz(T.legitimacy, acc, rng), warExhaustion: fuzz(T.warExhaustion, acc, rng), personality: acc > 0.7 ? T.personality : null };
+  }
   return {};
 }
 export function espionageTick(state, rng) {
@@ -80,21 +83,40 @@ export function espionageTick(state, rng) {
       let text = '';
       if (success) {
         k.spies += m.spies;
-        if (m.type.startsWith('scout')) { record(state, k.id, T.id, m.type, observe(state, T, m.type, acc, rng), acc); k.knownKingdoms[T.id] = true; text = `Our spies returned from ${T.name} with a report (${MISSIONS[m.type].name}).`; }
+        if (m.type.startsWith('scout')) {
+          record(state, k.id, T.id, m.type, observe(state, T, m.type, acc, rng), acc);
+          k.knownKingdoms[T.id] = true;
+          text = `Our spies returned from ${T.name} with a report (${MISSIONS[m.type].name}).`;
+        }
         else if (m.type === 'sabotage') {
           const p = state.provinces[T.provinces.find((pid) => state.provinces[pid].queue.length) ?? T.capital];
           if (p.queue.length) { p.queue.shift(); text = `Saboteurs destroyed a construction site in ${p.name} (${T.name}).`; }
-          else { const bs = Object.keys(p.buildings).filter((b) => p.buildings[b] > 1); if (bs.length) { const b = rng.pick(bs); p.buildings[b]--; text = `Saboteurs damaged the ${b.replace('_', ' ')} in ${p.name} (${T.name}).`; } }
+          else {
+            const bs = Object.keys(p.buildings).filter((b) => p.buildings[b] > 1);
+            if (bs.length) {
+              const b = rng.pick(bs);
+              p.buildings[b]--;
+              text = `Saboteurs damaged the ${b.replace('_', ' ')} in ${p.name} (${T.name}).`;
+            }
+          }
         } else if (m.type === 'incite') {
           const p = T.provinces.map((pid) => state.provinces[pid]).sort((a, b) => a.happiness - b.happiness)[0];
           p.unrest = Math.min(150, p.unrest + 35); p.happiness = Math.max(0, p.happiness - 12); text = `Agitators stirred unrest in ${p.name} (${T.name}).`;
         } else if (m.type === 'steal_tech') {
           const ahead = Object.keys(T.techs).filter((t) => (T.techs[t] || 0) > (k.techs[t] || 0));
-          if (ahead.length) { const t = rng.pick(ahead); k.techs[t] = (k.techs[t] || 0) + 1; text = `Our spies stole the secrets of ${TECHS[t].name} from ${T.name}.`; } else text = `${T.name} has no secrets worth stealing.`;
+          if (ahead.length) {
+            const t = rng.pick(ahead);
+            k.techs[t] = (k.techs[t] || 0) + 1;
+            text = `Our spies stole the secrets of ${TECHS[t].name} from ${T.name}.`;
+          } else text = `${T.name} has no secrets worth stealing.`;
         } else if (m.type === 'assassinate') {
           const ruler = state.chars[T.rulerId];
           const heir = ruler && ruler.children.map((id) => state.chars[id]).find((c) => c?.alive && c.kingdomId === T.id);
-          if (heir) { killChar(state, heir, 'assassination', rng); text = `Our agents assassinated ${heir.name}, heir of ${T.name}.`; chronicle(state, 'assassination', `${heir.name}, heir of ${T.name}, was found murdered.`, [T.id], 3); }
+          if (heir) {
+            killChar(state, heir, 'assassination', rng);
+            text = `Our agents assassinated ${heir.name}, heir of ${T.name}.`;
+            chronicle(state, 'assassination', `${heir.name}, heir of ${T.name}, was found murdered.`, [T.id], 3);
+          }
           else text = `${T.name} has no heir to strike at.`;
         }
       } else {
@@ -107,7 +129,10 @@ export function espionageTick(state, rng) {
         if (T.isPlayer) notify(state, `Counter-espionage caught spies from ${k.name} attempting: ${MISSIONS[m.type].name}.`, 'warning', 'spy');
         if (k.isPlayer) text += ' They were identified as ours!';
         // detected hostile operations also leak false intelligence back sometimes
-        if (!success && m.type.startsWith('scout') && rng.chance(0.4)) { record(state, k.id, T.id, m.type, observe(state, T, m.type, 0.25, rng), 0.25); text += ' The report they sent before capture may be planted.'; }
+        if (!success && m.type.startsWith('scout') && rng.chance(0.4)) {
+          record(state, k.id, T.id, m.type, observe(state, T, m.type, 0.25, rng), 0.25);
+          text += ' The report they sent before capture may be planted.';
+        }
       }
       if (k.isPlayer) notify(state, text, success ? 'info' : 'warning', 'spy');
       else if (text) activity(state, k.id, text.replace(/^Our /, 'Its '), 'Espionage');

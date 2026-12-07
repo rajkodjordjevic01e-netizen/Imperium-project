@@ -114,7 +114,14 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
   // random small islands: a seeded number of seeded sizes, kept two cells clear of other land
   const nIslands = rng.int(Math.max(1, Math.round(N / 12000)), Math.max(3, Math.round(N / 3800)));
   const landNear = (i, r, own) => { const x = i % w, y = (i / w) | 0;
-    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) return true; const j = yy * w + xx; if (terr[j] >= 2 && !(own && own.has(j))) return true; } return false; };
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx < 0 || yy < 0 || xx >= w || yy >= h) return true;
+      const j = yy * w + xx;
+      if (terr[j] >= 2 && !(own && own.has(j))) return true;
+    }
+    return false;
+    };
   for (let k = 0, tries = 0; k < nIslands && tries < nIslands * 30; tries++) {
     const x = rng.int(6, w - 7), y = rng.int(6, h - 7), start = idx(x, y);
     if (terr[start] !== TID.ocean || landNear(start, 5)) continue;
@@ -145,15 +152,46 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
   const seeds = [];
   const grid = new Map(); const gs = Math.ceil(minD);
   const okSeed = (i) => { const x = i % w, y = (i / w) | 0; const gx = Math.floor(x / gs), gy = Math.floor(y / gs);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const s of grid.get((gx + a) + ',' + (gy + b)) || []) { const sx = s % w, sy = (s / w) | 0; if ((sx - x) ** 2 + (sy - y) ** 2 < minD * minD) return false; } return true; };
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const s of grid.get((gx + a) + ',' + (gy + b)) || []) {
+      const sx = s % w, sy = (s / w) | 0;
+      if ((sx - x) ** 2 + (sy - y) ** 2 < minD * minD) return false;
+    }
+    return true;
+    };
   const addSeed = (i) => { const x = i % w, y = (i / w) | 0; const k = Math.floor(x / gs) + ',' + Math.floor(y / gs); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(i); seeds.push(i); };
   const order = rng.shuffle(land.slice());
   for (const i of order) if (okSeed(i)) addSeed(i);
   const cellCost = (i) => [99, 99, 1, 1, 1.4, 1.7, 3.2, 1, 1.2, 1.5, 1.3][terr[i]] + (river[i] ? 1.2 : 0);
   const owner = new Int32Array(N).fill(-1); const dist = new Float32Array(N).fill(Infinity);
   // binary heap
-  const heap = []; const push = (d, i, p) => { heap.push([d, i, p]); let k = heap.length - 1; while (k > 0) { const pp = (k - 1) >> 1; if (heap[pp][0] <= heap[k][0]) break; [heap[pp], heap[k]] = [heap[k], heap[pp]]; k = pp; } };
-  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+  const heap = [];
+  const push = (d, i, p) => {
+    heap.push([d, i, p]);
+    let k = heap.length - 1;
+    while (k > 0) {
+      const pp = (k - 1) >> 1;
+      if (heap[pp][0] <= heap[k][0]) break;
+      [heap[pp], heap[k]] = [heap[k], heap[pp]];
+      k = pp;
+    }
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let k = 0;
+      for (;;) {
+        const l = 2 * k + 1, r = l + 1;
+        let m = k;
+        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+        if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+        if (m === k) break;
+        [heap[m], heap[k]] = [heap[k], heap[m]];
+        k = m;
+      }
+    }
+    return top;
+  };
   seeds.forEach((s, p) => { dist[s] = 0; push(0, s, p); });
   while (heap.length) {
     const [d, i, p] = pop(); if (owner[i] !== -1) continue; owner[i] = p;
@@ -178,7 +216,8 @@ export function generateGeography(seed, sizeKey = 'medium', presetName = 'balanc
   for (let p = 0; p < seeds.length; p++) if (counts[p] > 0) remap[p] = np++;
   for (let i = 0; i < N; i++) if (owner[i] >= 0) owner[i] = remap[owner[i]];
   // province stats
-  const P = []; for (let p = 0; p < np; p++) P.push({ id: p, cells: 0, sx: 0, sy: 0, tcount: new Array(NT).fill(0), river: 0, coastal: false, lakeside: false, nb: new Map(), hsum: 0, wsum: 0, tsum: 0 });
+  const P = [];
+  for (let p = 0; p < np; p++) P.push({ id: p, cells: 0, sx: 0, sy: 0, tcount: new Array(NT).fill(0), river: 0, coastal: false, lakeside: false, nb: new Map(), hsum: 0, wsum: 0, tsum: 0 });
   for (let i = 0; i < N; i++) {
     const p = owner[i]; if (p < 0) continue; const pr = P[p]; const x = i % w, y = (i / w) | 0;
     pr.cells++; pr.sx += x; pr.sy += y; pr.tcount[terr[i]]++; if (river[i]) pr.river++; pr.hsum += height[i]; pr.wsum += wet[i]; pr.tsum += temp[i];
@@ -275,8 +314,33 @@ function makeRivers(w, h, terr, height, wet, temp, rng) {
   const N = w * h;
   const parent = new Int32Array(N).fill(-1), done = new Uint8Array(N), order = [];
   const heap = []; // [priority, cell]
-  const push = (d, i) => { heap.push([d, i]); let k = heap.length - 1; while (k > 0) { const pp = (k - 1) >> 1; if (heap[pp][0] <= heap[k][0]) break; [heap[pp], heap[k]] = [heap[k], heap[pp]]; k = pp; } };
-  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+  const push = (d, i) => {
+    heap.push([d, i]);
+    let k = heap.length - 1;
+    while (k > 0) {
+      const pp = (k - 1) >> 1;
+      if (heap[pp][0] <= heap[k][0]) break;
+      [heap[pp], heap[k]] = [heap[k], heap[pp]];
+      k = pp;
+    }
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let k = 0;
+      for (;;) {
+        const l = 2 * k + 1, r = l + 1;
+        let m = k;
+        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+        if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+        if (m === k) break;
+        [heap[m], heap[k]] = [heap[k], heap[m]];
+        k = m;
+      }
+    }
+    return top;
+  };
   const D8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   for (let i = 0; i < N; i++) if (terr[i] <= 1) {
     done[i] = 1; const x = i % w, y = (i / w) | 0;
@@ -305,7 +369,10 @@ function makeRivers(w, h, terr, height, wet, temp, rng) {
   const sources = order.filter((i) => isR(i) && !hasChild[i]);
   const traced = new Uint8Array(N), river = new Uint8Array(N), rivers = [];
   const off = (i, k) => (((i * 2654435761 + k * 40503) >>> 0) % 1000) / 1000 - 0.5; // deterministic sub-cell offset
-  const pt = (i) => { const x = i % w, y = (i / w) | 0; return [Math.round((x + 0.5 + off(i, 1) * 0.55) * 10) / 10, Math.round((y + 0.5 + off(i, 2) * 0.55) * 10) / 10, Math.round(Math.min(4, 0.8 + Math.log2(acc[i] / T + 1) * 1.1) * 10) / 10]; };
+  const pt = (i) => {
+    const x = i % w, y = (i / w) | 0;
+    return [Math.round((x + 0.5 + off(i, 1) * 0.55) * 10) / 10, Math.round((y + 0.5 + off(i, 2) * 0.55) * 10) / 10, Math.round(Math.min(4, 0.8 + Math.log2(acc[i] / T + 1) * 1.1) * 10) / 10];
+  };
   // longest systems first so main stems are traced whole and tributaries stop at their confluence
   sources.sort((a, b) => acc[b] - acc[a]);
   for (const s of sources) {

@@ -89,7 +89,14 @@ function deploy(b) {
   for (const side of [0, 1]) {
     const mine = b.blocks.filter((x) => x.side === side);
     const rows = { front: [], back: [], flanks: [], rear: [] };
-    for (const x of mine) { const c = UNITS[x.type].cls; if (x.general) rows.rear.push(x); else if (c === 'ranged') rows.back.push(x); else if (c === 'cavalry') rows.flanks.push(x); else if (c === 'siege') rows.rear.push(x); else rows.front.push(x); }
+    for (const x of mine) {
+      const c = UNITS[x.type].cls;
+      if (x.general) rows.rear.push(x);
+      else if (c === 'ranged') rows.back.push(x);
+      else if (c === 'cavalry') rows.flanks.push(x);
+      else if (c === 'siege') rows.rear.push(x);
+      else rows.front.push(x);
+    }
     const top = side === 1;
     const baseY = top ? 120 : FH - 120, dir = top ? -1 : 1;
     const place = (list, y, spread = 1, x0 = FW / 2) => { const gap = 46 * spread; list.forEach((x, i) => { x.x = clamp(x0 + (i - (list.length - 1) / 2) * gap, 40, FW - 40); x.y = y; }); };
@@ -113,7 +120,12 @@ function deploy(b) {
     rows.flanks.slice(half).forEach((x, i) => { x.x = FW - 90 - i * 40; x.y = baseY - dir * 50; });
     place(rows.rear, baseY + dir * 55);
     // nudge blocks off impassable cells
-    for (const x of mine) for (let tries = 0; tries < 20; tries++) { const c = cellAt(x.x, x.y); if (c >= 0 && PASSABLE(b.field.kind[c])) break; x.x += (tries % 2 ? 1 : -1) * CELL * (tries + 1); x.x = clamp(x.x, 30, FW - 30); }
+    for (const x of mine) for (let tries = 0; tries < 20; tries++) {
+      const c = cellAt(x.x, x.y);
+      if (c >= 0 && PASSABLE(b.field.kind[c])) break;
+      x.x += (tries % 2 ? 1 : -1) * CELL * (tries + 1);
+      x.x = clamp(x.x, 30, FW - 30);
+    }
   }
   for (const x of b.blocks) x.r = radius(x);
 }
@@ -181,7 +193,12 @@ export function step(b, dt) {
   for (const x of alive) {
     x.surround = 0; if (!x.engaged || x.engaged.length < 2) continue;
     const dirs = new Set();
-    for (const e of x.engaged) { let d = Math.atan2(e.y - x.y, e.x - x.x) - x.face; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; dirs.add(Math.abs(d) < Math.PI / 4 ? 'f' : Math.abs(d) > Math.PI * 0.75 ? 'r' : d > 0 ? 'R' : 'L'); }
+    for (const e of x.engaged) {
+      let d = Math.atan2(e.y - x.y, e.x - x.x) - x.face;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      dirs.add(Math.abs(d) < Math.PI / 4 ? 'f' : Math.abs(d) > Math.PI * 0.75 ? 'r' : d > 0 ? 'R' : 'L');
+    }
     x.surround = dirs.size >= 3 ? 3 : dirs.size >= 2 ? 2 : 0;
   }
   for (const x of alive) if (x.contact && x.state !== 'routing') meleeHit(b, x, x.contact, dt);
@@ -198,7 +215,10 @@ export function step(b, dt) {
   for (const x of alive) moraleTick(b, x, dt, alive);
   b.shots = b.shots.filter((s) => (s.life -= dt) > 0);
   if (Math.floor(b.t / 15) !== Math.floor((b.t - dt) / 15)) { // morale curve for the battle report
-    const avg = (i) => { const L = b.blocks.filter((x) => x.side === i && x.men > 0 && x.state !== 'fled' && !x.general); return L.length ? L.reduce((a, x) => a + Math.max(0, x.morale), 0) / L.length : 0; };
+    const avg = (i) => {
+      const L = b.blocks.filter((x) => x.side === i && x.men > 0 && x.state !== 'fled' && !x.general);
+      return L.length ? L.reduce((a, x) => a + Math.max(0, x.morale), 0) / L.length : 0;
+    };
     b.mlog.push({ r: b.mlog.length + 1, a: Math.round(avg(0)), d: Math.round(avg(1)) });
   }
   checkEnd(b);
@@ -207,7 +227,14 @@ export function step(b, dt) {
 function campsTick(b, dt, alive) {
   for (const c of b.camps || []) {
     const raiders = alive.some((y) => y.side !== c.side && UNITS[y.type].cls === 'cavalry' && y.state !== 'routing' && Math.hypot(y.x - c.x, y.y - c.y) < CAMP.radius);
-    if (!c.raided) { c.raidT = raiders ? c.raidT + dt : Math.max(0, c.raidT - dt); if (c.raidT >= CAMP.raidTime) { c.raided = true; b.log.push({ t: b.t, text: `${b.sides[c.side].name}: the camp is raided and the baggage burned!` }); for (const x of alive) if (x.side === c.side) x.morale -= 8; } }
+    if (!c.raided) {
+      c.raidT = raiders ? c.raidT + dt : Math.max(0, c.raidT - dt);
+      if (c.raidT >= CAMP.raidTime) {
+        c.raided = true;
+        b.log.push({ t: b.t, text: `${b.sides[c.side].name}: the camp is raided and the baggage burned!` });
+        for (const x of alive) if (x.side === c.side) x.morale -= 8;
+      }
+    }
     if (c.raided) continue;
     for (const x of alive) {
       if (x.side !== c.side || !SHOOTERS.has(x.type) || x.contact || x.state === 'routing') continue;
@@ -220,7 +247,11 @@ function campsTick(b, dt, alive) {
 function smokeAt(b, x, y) { let a = 0; for (const m of b.smoke) { const d = Math.hypot(m.x - x, m.y - y); if (d < m.r + 30) a += m.a; } return a; }
 function wallsAllow(b, p, q) { // melee can't reach across an intact wall
   const c = b.field.castle; if (!c) return true;
-  const steps = 6; for (let i = 1; i < steps; i++) { const k = cellAt(p.x + (q.x - p.x) * i / steps, p.y + (q.y - p.y) * i / steps); if (k >= 0 && (b.field.kind[k] === K.wall || b.field.kind[k] === K.gate) && b.field.hp[k] > 0 && !(p.onWall || q.onWall)) return false; }
+  const steps = 6;
+  for (let i = 1; i < steps; i++) {
+    const k = cellAt(p.x + (q.x - p.x) * i / steps, p.y + (q.y - p.y) * i / steps);
+    if (k >= 0 && (b.field.kind[k] === K.wall || b.field.kind[k] === K.gate) && b.field.hp[k] > 0 && !(p.onWall || q.onWall)) return false;
+  }
   return true;
 }
 function terrainAt(b, x) { const c = cellAt(x.x, x.y); return c < 0 ? K.open : b.field.kind[c]; }
@@ -252,7 +283,17 @@ function moveBlock(b, x, dt, alive) {
       if (!x.path || (x.repath = (x.repath || 0) - dt) <= 0) { x.repath = 2 + (x.id % 7) * 0.15; x.path = findPath(b.field, x.x, x.y, tgt.x, tgt.y, passFor(b, x)) || [[tgt.x, tgt.y]]; }
     }
   }
-  if (tx === null && x.path && x.path.length) { [tx, ty] = x.path[0]; if (Math.hypot(tx - x.x, ty - x.y) < 6) { x.path.shift(); if (!x.path.length) { x.path = null; if (x.order === 'move') x.order = null; } return; } }
+  if (tx === null && x.path && x.path.length) {
+    [tx, ty] = x.path[0];
+    if (Math.hypot(tx - x.x, ty - x.y) < 6) {
+      x.path.shift();
+      if (!x.path.length) {
+        x.path = null;
+        if (x.order === 'move') x.order = null;
+      }
+      return;
+    }
+  }
   if (tx === null) { x.moveT = 0; if (x.state !== 'routing') x.state = x.contact ? 'fighting' : 'idle'; return; }
   const kind = terrainAt(b, x);
   let sp = u.bspeed * T.speed * (x.state === 'routing' ? 1.25 : 1) * (x.run ? 1.15 : 1) * (b.weather === 'snow' ? 0.85 : 1);
@@ -276,7 +317,17 @@ function separate(alive) { // light push so blocks don't stack
   for (let i = 0; i < alive.length; i++) for (let j = i + 1; j < alive.length; j++) {
     const p = alive[i], q = alive[j]; if (p.side !== q.side) continue;
     const d = dist(p, q), min = (p.r + q.r) * 0.85;
-    if (d > 0.01 && d < min) { const push = (min - d) / 2, ux = (q.x - p.x) / d, uy = (q.y - p.y) / d; if (!p.contact) { p.x -= ux * push; p.y -= uy * push; } if (!q.contact) { q.x += ux * push; q.y += uy * push; } }
+    if (d > 0.01 && d < min) {
+      const push = (min - d) / 2, ux = (q.x - p.x) / d, uy = (q.y - p.y) / d;
+      if (!p.contact) {
+        p.x -= ux * push;
+        p.y -= uy * push;
+      }
+      if (!q.contact) {
+        q.x += ux * push;
+        q.y += uy * push;
+      }
+    }
   }
 }
 function flankMult(att, def) {
@@ -312,7 +363,14 @@ function meleeHit(b, x, tgt, dt) {
   const de = elevAt(b, x) - elevAt(b, tgt); m *= 1 + clamp(de, -0.4, 0.4) * 0.4;
   if (tgt.state === 'routing') m *= 1.5;
   // charge impact
-  if (u.cls === 'cavalry' && x.charge > 0) { m *= x.type === 'pistoleer' ? 1.6 : 2.6; if (!x.impact) { x.impact = true; b.fx.push({ kind: 'impact', x: tgt.x, y: tgt.y, life: 0.6, side: x.side }); if (x.men > 60) b.shake = Math.min(1, b.shake + 0.5); } }
+  if (u.cls === 'cavalry' && x.charge > 0) {
+    m *= x.type === 'pistoleer' ? 1.6 : 2.6;
+    if (!x.impact) {
+      x.impact = true;
+      b.fx.push({ kind: 'impact', x: tgt.x, y: tgt.y, life: 0.6, side: x.side });
+      if (x.men > 60) b.shake = Math.min(1, b.shake + 0.5);
+    }
+  }
   if (u.cls === 'cavalry' && tgt.type === 'cannon') m *= 4; // horsemen among the guns cut down the crews
   const pierce = u.pierce || 0; const def = v.def * (1 - pierce * 0.5) * (tgt.onWall ? 1.4 : 1) * (tgt.surround === 3 ? SURROUND.three.def : tgt.surround === 2 ? SURROUND.two.def : 1);
   if (tgt.onWall && !x.onWall) m *= 0.3; // fighting up ladders onto the wall walk
@@ -329,7 +387,16 @@ function shoot(b, x, dt, alive) {
   const R = RANGE[x.type] * (1 + Math.max(0, elevAt(b, x)) * 0.25) * (x.onWall ? 1.25 : 1);
   let tgt = null;
   if (x.order === 'attack') { const t = b.blocks.find((y) => y.id === x.target); if (t && t.men > 0 && dist(x, t) <= R) tgt = t; }
-  if (!tgt && !x.hold) { let bd = Infinity; for (const y of alive) if (y.side !== x.side && y.state !== 'fled') { const d = dist(x, y); if (d <= R && d < bd && (x.type === 'cannon' || x.type === 'catapult' || x.type === 'trebuchet' ? d > 60 : true)) { bd = d; tgt = y; } } }
+  if (!tgt && !x.hold) {
+    let bd = Infinity;
+    for (const y of alive) if (y.side !== x.side && y.state !== 'fled') {
+      const d = dist(x, y);
+      if (d <= R && d < bd && (x.type === 'cannon' || x.type === 'catapult' || x.type === 'trebuchet' ? d > 60 : true)) {
+        bd = d;
+        tgt = y;
+      }
+    }
+  }
   if (!tgt) return;
   const u = UNITS[x.type], v = UNITS[tgt.type], S = b.sides[x.side];
   x.reload = RELOAD[x.type]; x.ammo -= 1; x.face = Math.atan2(tgt.y - x.y, tgt.x - x.x);
@@ -343,18 +410,34 @@ function shoot(b, x, dt, alive) {
   const gun = GUNS.has(x.type);
   if (x.type === 'cannon' && d < 130) {
     // grapeshot: a short cone that shreds everything in front
-    for (const y of alive) if (y.side !== x.side && y.state !== 'fled' && dist(x, y) < 140 && angDiff(Math.atan2(y.y - x.y, y.x - x.x), x.face) < 0.45) { hit(b, y, m * 1.4 / (1 + UNITS[y.type].def / 22), x); y.morale -= 6; }
+    for (const y of alive) if (y.side !== x.side && y.state !== 'fled' && dist(x, y) < 140 && angDiff(Math.atan2(y.y - x.y, y.x - x.x), x.face) < 0.45) {
+      hit(b, y, m * 1.4 / (1 + UNITS[y.type].def / 22), x);
+      y.morale -= 6;
+    }
   } else {
     hit(b, tgt, m / (1 + def / 22), x);
     if (x.type === 'cannon') { // round shot ploughs on through the ranks behind
       let f = 0.5; const ux = (tgt.x - x.x) / Math.max(1, d), uy = (tgt.y - x.y) / Math.max(1, d);
-      for (const y of alive) { if (y === tgt || y.side === x.side || f < 0.2) continue; const along = (y.x - x.x) * ux + (y.y - x.y) * uy; if (along <= d || along > d + 220) continue; const lat = Math.abs((y.x - x.x) * uy - (y.y - x.y) * ux); if (lat < y.r + 8) { hit(b, y, m * f / (1 + UNITS[y.type].def / 22), x); f /= 2; } }
+      for (const y of alive) {
+        if (y === tgt || y.side === x.side || f < 0.2) continue;
+        const along = (y.x - x.x) * ux + (y.y - x.y) * uy;
+        if (along <= d || along > d + 220) continue;
+        const lat = Math.abs((y.x - x.x) * uy - (y.y - x.y) * ux);
+        if (lat < y.r + 8) {
+          hit(b, y, m * f / (1 + UNITS[y.type].def / 22), x);
+          f /= 2;
+        }
+      }
     }
   }
   // gunfire and stones frighten: guns most of all, horses worst, and troops who never faced guns before
   const shock = gun ? 3 * (v.cls === 'cavalry' ? 2 : 1) * (tgt.facedGuns ? 1 : 1.5) : (u.pierce ? 1.6 : 0.8) * (u.cls === 'siege' ? 2 : 1);
   tgt.morale -= shock; if (gun) tgt.facedGuns = true;
-  if (gun) { b.smoke.length < 160 && b.smoke.push({ x: x.x + Math.cos(x.face) * x.r, y: x.y + Math.sin(x.face) * x.r, r: 14 + (x.type === 'cannon' ? 10 : 0), a: x.type === 'cannon' ? 1.2 : 0.8 }); b.fx.push({ kind: 'flash', x: x.x + Math.cos(x.face) * x.r, y: x.y + Math.sin(x.face) * x.r, life: 0.25 }); if (x.type === 'cannon') b.shake = Math.min(1, b.shake + 0.15); }
+  if (gun) {
+    b.smoke.length < 160 && b.smoke.push({ x: x.x + Math.cos(x.face) * x.r, y: x.y + Math.sin(x.face) * x.r, r: 14 + (x.type === 'cannon' ? 10 : 0), a: x.type === 'cannon' ? 1.2 : 0.8 });
+    b.fx.push({ kind: 'flash', x: x.x + Math.cos(x.face) * x.r, y: x.y + Math.sin(x.face) * x.r, life: 0.25 });
+    if (x.type === 'cannon') b.shake = Math.min(1, b.shake + 0.15);
+  }
   if (x.type === 'pistoleer') { x.caracole = 3; x.caraFrom = tgt.id; }
   b.shots.push({ x0: x.x, y0: x.y, x1: tgt.x + b.rng.float(-tgt.r, tgt.r), y1: tgt.y + b.rng.float(-tgt.r / 2, tgt.r / 2), life: x.type === 'cannon' ? 0.7 : 0.5, kind: u.cls === 'siege' ? (x.type === 'cannon' ? 'ball' : 'stone') : gun ? 'shot' : x.type === 'crossbowman' ? 'bolt' : 'arrow' });
 }
@@ -377,7 +460,11 @@ function wallWork(b, x, dt) {
   x.path = null; x.face = Math.atan2(cy - x.y, cx - x.x);
   x.wallT = (x.wallT || 0) - dt; if (x.wallT > 0) return;
   let dmg;
-  if (u.cls === 'siege') { x.wallT = x.type === 'ram' ? 2 : RELOAD[x.type]; dmg = (u.wallDmg || 1) * x.men * 0.6 * (1 + (b.sides[0].mods.siegeDmg || 0) + (b.sides[0].gen.siegeDmg || 0)); if (x.type !== 'ram') b.shots.push({ x0: x.x, y0: x.y, x1: cx, y1: cy, life: 0.6, kind: 'stone' }); }
+  if (u.cls === 'siege') {
+    x.wallT = x.type === 'ram' ? 2 : RELOAD[x.type];
+    dmg = (u.wallDmg || 1) * x.men * 0.6 * (1 + (b.sides[0].mods.siegeDmg || 0) + (b.sides[0].gen.siegeDmg || 0));
+    if (x.type !== 'ram') b.shots.push({ x0: x.x, y0: x.y, x1: cx, y1: cy, life: 0.6, kind: 'stone' });
+  }
   else { x.wallT = 1; dmg = x.men * 0.02 * (f.kind[cell] === K.gate ? 1 : 0.4); } // men with axes and ladders
   f.hp[cell] = Math.max(0, f.hp[cell] - dmg); b.wallDamage += dmg;
   if (f.hp[cell] <= 0) { b.log.push({ t: b.t, text: f.kind[cell] === K.gate ? 'The gate is broken!' : 'A breach in the wall!' }); // neighbours crumble too
@@ -396,7 +483,13 @@ function moraleTick(b, x, dt, alive) {
   if (!pressed) x.morale = Math.min(x.morale0, x.morale + (0.35 + (near ? 0.6 : 0)) * dt);
   else if (near) x.morale += 0.12 * dt;
   if (x.state === 'routing') {
-    if (!S.generalSlain && !x.rallied && x.morale > T.rally && !pressed) { x.state = 'idle'; x.rallied = true; x.order = null; x.path = null; b.log.push({ t: b.t, text: `${S.name}: ${u.name} rally.` }); }
+    if (!S.generalSlain && !x.rallied && x.morale > T.rally && !pressed) {
+      x.state = 'idle';
+      x.rallied = true;
+      x.order = null;
+      x.path = null;
+      b.log.push({ t: b.t, text: `${S.name}: ${u.name} rally.` });
+    }
     return;
   }
   if (x.morale < T.rout && !x.general && x.surround === 3) { // no way out: lay down arms
@@ -425,7 +518,14 @@ function checkEnd(b) {
   }
   if (b.t >= T.timeLimit) { b.over = true; b.winner = 1; b.reason = 'Time ran out: the attack stalled and the defenders held'; }
 }
-export function withdraw(b, side) { b.sides[side].withdrew = true; for (const x of b.blocks) if (x.side === side && x.men > 0 && x.state !== 'fled') { x.state = 'routing'; x.order = null; } checkEnd(b); }
+export function withdraw(b, side) {
+  b.sides[side].withdrew = true;
+  for (const x of b.blocks) if (x.side === side && x.men > 0 && x.state !== 'fled') {
+    x.state = 'routing';
+    x.order = null;
+  }
+  checkEnd(b);
+}
 
 // ------------------------------------------------------------------ battle AI
 function battleAI(b, s, full) {
@@ -438,8 +538,15 @@ function battleAI(b, s, full) {
   // the general never risks himself: keep behind the line and away from danger (also for the player's guard, unless ordered)
   for (const x of mine) if (x.general && (full || !x.order)) {
     const threat = nearest(x);
-    if (threat && dist(x, threat) < 220) { const a = Math.atan2(x.y - threat.y, x.x - threat.x); setMove(b, x, clamp(x.x + Math.cos(a) * 140, 30, FW - 30), clamp(x.y + Math.sin(a) * 140, 30, FH - 30)); }
-    else if (full) { const a = Math.atan2(mc.y - fc.y, mc.x - fc.x); const tx = clamp(mc.x + Math.cos(a) * 130, 40, FW - 40), ty = clamp(mc.y + Math.sin(a) * 130, 40, FH - 40); if (Math.hypot(tx - x.x, ty - x.y) > 60 && !x.contact) setMove(b, x, tx, ty); }
+    if (threat && dist(x, threat) < 220) {
+      const a = Math.atan2(x.y - threat.y, x.x - threat.x);
+      setMove(b, x, clamp(x.x + Math.cos(a) * 140, 30, FW - 30), clamp(x.y + Math.sin(a) * 140, 30, FH - 30));
+    }
+    else if (full) {
+      const a = Math.atan2(mc.y - fc.y, mc.x - fc.x);
+      const tx = clamp(mc.x + Math.cos(a) * 130, 40, FW - 40), ty = clamp(mc.y + Math.sin(a) * 130, 40, FH - 40);
+      if (Math.hypot(tx - x.x, ty - x.y) > 60 && !x.contact) setMove(b, x, tx, ty);
+    }
   }
   if (!full) { // player side: idle blocks defend themselves only (ranged fire automatically); nothing else
     return;
@@ -452,10 +559,27 @@ function battleAI(b, s, full) {
     for (const x of mine) {
       if (x.general) continue; const cls = UNITS[x.type].cls;
       if (cls === 'siege') { if (x.order !== 'wall') { x.order = 'wall'; x.wallCell = null; } continue; }
-      if (breach) { const inside = foes.filter((y) => !y.onWall); const tgt = nearest(x, inside.length ? inside : foes); if (tgt && x.target !== tgt.id) { x.order = 'attack'; x.target = tgt.id; x.path = null; } continue; }
+      if (breach) {
+        const inside = foes.filter((y) => !y.onWall);
+        const tgt = nearest(x, inside.length ? inside : foes);
+        if (tgt && x.target !== tgt.id) {
+          x.order = 'attack';
+          x.target = tgt.id;
+          x.path = null;
+        }
+        continue;
+      }
       const hasEngines = mine.some((y) => UNITS[y.type].cls === 'siege');
       if (cls === 'ranged') { const tgt = nearest(x); if (tgt && dist(x, tgt) > RANGE[x.type] * 0.85 && !x.path) setMove(b, x, x.x, clamp(tgt.y + RANGE[x.type] * 0.8, 0, FH - 30)); continue; }
-      if (!hasEngines && cls === 'infantry') { if (x.order !== 'wall' || b.field.hp[x.wallCell] <= 0) { const g = castle.gates.filter((i) => b.field.hp[i] > 0).sort((p, q) => q - p)[0]; if (g == null) continue; x.order = 'wall'; x.wallCell = g; } continue; }
+      if (!hasEngines && cls === 'infantry') {
+        if (x.order !== 'wall' || b.field.hp[x.wallCell] <= 0) {
+          const g = castle.gates.filter((i) => b.field.hp[i] > 0).sort((p, q) => q - p)[0];
+          if (g == null) continue;
+          x.order = 'wall';
+          x.wallCell = g;
+        }
+        continue;
+      }
       const stand = castle.cy + castle.rings[castle.rings.length - 1].hh + 170; if (!x.path && Math.abs(x.y - stand) > 40) setMove(b, x, x.x, stand);
     }
     return;
@@ -482,7 +606,10 @@ function battleAI(b, s, full) {
     if (cls === 'siege') continue; // engines shoot from where they stand
     if (cls === 'ranged') {
       const tgt = nearest(x); if (!tgt) continue;
-      if (dist(x, tgt) > RANGE[x.type] * 0.9 && advance && !x.path) { const a = Math.atan2(tgt.y - x.y, tgt.x - x.x); setMove(b, x, x.x + Math.cos(a) * (dist(x, tgt) - RANGE[x.type] * 0.8), x.y + Math.sin(a) * (dist(x, tgt) - RANGE[x.type] * 0.8)); }
+      if (dist(x, tgt) > RANGE[x.type] * 0.9 && advance && !x.path) {
+        const a = Math.atan2(tgt.y - x.y, tgt.x - x.x);
+        setMove(b, x, x.x + Math.cos(a) * (dist(x, tgt) - RANGE[x.type] * 0.8), x.y + Math.sin(a) * (dist(x, tgt) - RANGE[x.type] * 0.8));
+      }
       if (dist(x, tgt) < 70 && !x.path) { const a = Math.atan2(x.y - tgt.y, x.x - tgt.x); setMove(b, x, x.x + Math.cos(a) * 80, x.y + Math.sin(a) * 80); } // skirmish back
       continue;
     }
@@ -531,7 +658,13 @@ export function toResult(b) {
       if (lost && (x.state === 'routing' || x.state === 'fled')) men *= 1 - (b.sides[i].withdrew ? 0.05 : foeCav ? 0.16 : 0.08); // pursuit
       survivors[x.type] = (survivors[x.type] || 0) + men;
     }
-    for (const t in S.startUnits) { const s0 = S.startUnits[t] || 0; if (UNITS[t]?.noRecruit) continue; const sv = Math.min(s0, Math.round(survivors[t] || 0)); survivors[t] = sv; losses[t] = s0 - sv; }
+    for (const t in S.startUnits) {
+      const s0 = S.startUnits[t] || 0;
+      if (UNITS[t]?.noRecruit) continue;
+      const sv = Math.min(s0, Math.round(survivors[t] || 0));
+      survivors[t] = sv;
+      losses[t] = s0 - sv;
+    }
     const alive = b.blocks.filter((x) => x.side === i && x.men > 0 && !x.general);
     const morale = alive.length ? alive.reduce((a, x) => a + x.morale, 0) / alive.length : 10;
     return { start: S.startUnits, losses, survivors, morale: Math.round(clamp(morale + 30, 10, 100)), strength: Math.round(strength(S.startUnits, S.mods)) };

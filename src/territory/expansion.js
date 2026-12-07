@@ -11,7 +11,13 @@ import { opinion } from '../diplomacy/relations.js';
 
 export function bordersProvince(state, k, p) { return p.neighbors.some((n) => state.provinces[n.id].owner === k.id); }
 function buildingValue(p) {
-  let v = 0; for (const b in p.buildings) { const L = p.buildings[b]; const d = BUILDINGS[b]; if (!d) continue; for (let i = 1; i <= L; i++) for (const r in d.cost) v += d.cost[r] * Math.pow(d.growth, i - 1); }
+  let v = 0;
+  for (const b in p.buildings) {
+    const L = p.buildings[b];
+    const d = BUILDINGS[b];
+    if (!d) continue;
+    for (let i = 1; i <= L; i++) for (const r in d.cost) v += d.cost[r] * Math.pow(d.growth, i - 1);
+  }
   return v;
 }
 /** Purchase/integration price for an independent city: 1.5x building value + population (inspired by the original's rule) */
@@ -46,7 +52,10 @@ export function canColonize(state, k, p, from) {
   const cost = colonyCost(state, k, p);
   const r = (reason) => ({ ok: false, reason, cost });
   if (p.type !== 'wild' || p.owner !== null) return r('Only unclaimed wilderness can be colonised.');
-  if ((k.techs.colonization || 0) <= colonyCount(state, k) - 0) { if ((k.techs.colonization || 0) === 0) return r('Requires the Colonization technology.'); return r(`Colony limit reached (${k.techs.colonization}). Research more Colonization.`); }
+  if ((k.techs.colonization || 0) <= colonyCount(state, k) - 0) {
+    if ((k.techs.colonization || 0) === 0) return r('Requires the Colonization technology.');
+    return r(`Colony limit reached (${k.techs.colonization}). Research more Colonization.`);
+  }
   if (state.colonyMissions.some((m) => m.target === p.id)) return r('A colony is already being founded there.');
   const src = from != null ? state.provinces[from] : state.provinces[k.capital];
   if (src.owner !== k.id) return r('Colonists must leave from your own province.');
@@ -72,7 +81,11 @@ export function colonyTick(state) {
     state.colonyMissions = state.colonyMissions.filter((x) => x !== m);
     const p = state.provinces[m.target]; const k = state.kingdoms[m.owner];
     if (!k.alive) continue;
-    if (p.owner !== null || p.type !== 'wild') { chronicle(state, 'colony', `${k.name}'s settlers found ${p.name} already taken and returned home.`, [k.id], 1); state.provinces[k.capital].pop += m.settlers * 0.8; continue; }
+    if (p.owner !== null || p.type !== 'wild') {
+      chronicle(state, 'colony', `${k.name}'s settlers found ${p.name} already taken and returned home.`, [k.id], 1);
+      state.provinces[k.capital].pop += m.settlers * 0.8;
+      continue;
+    }
     transferProvince(state, p, k.id, 'colonization');
     p.colony = true; p.pop += m.settlers; p.happiness = 65; p.conqueredDay = state.day - 9999; p.coreOf = [k.id];
     p.buildings = { farm: 2, lumber_mill: 1, houses: 2, fortress: 1, ...p.buildings };
@@ -113,8 +126,17 @@ export function independentsMonthly(state, rng) {
   for (const p of state.provinces) {
     if (p.type === 'independent' && p.city) {
       p.pop = Math.min(p.pop * 1.003, 30000);
-      if (!p.siege) { p.garrison.militia = Math.min((p.garrison.militia || 0) + 5 * p.city.level, 80 * p.city.level); p.garrison.spearman = Math.min((p.garrison.spearman || 0) + 3 * p.city.level, 60 * p.city.level); p.garrison.archer = Math.min((p.garrison.archer || 0) + 2 * p.city.level, 40 * p.city.level); }
-      if (rng.chance(1 / 72) && p.city.level < 10) { p.city.level++; p.buildings.fortress = Math.min(8, (p.buildings.fortress || 0) + (rng.chance(0.5) ? 1 : 0)); p.buildings.farm = (p.buildings.farm || 0) + 1; p.buildings.houses = (p.buildings.houses || 0) + 1; }
+      if (!p.siege) {
+        p.garrison.militia = Math.min((p.garrison.militia || 0) + 5 * p.city.level, 80 * p.city.level);
+        p.garrison.spearman = Math.min((p.garrison.spearman || 0) + 3 * p.city.level, 60 * p.city.level);
+        p.garrison.archer = Math.min((p.garrison.archer || 0) + 2 * p.city.level, 40 * p.city.level);
+      }
+      if (rng.chance(1 / 72) && p.city.level < 10) {
+        p.city.level++;
+        p.buildings.fortress = Math.min(8, (p.buildings.fortress || 0) + (rng.chance(0.5) ? 1 : 0));
+        p.buildings.farm = (p.buildings.farm || 0) + 1;
+        p.buildings.houses = (p.buildings.houses || 0) + 1;
+      }
     } else if (p.type === 'wild') {
       p.pop = Math.min(p.pop * 1.002, 2500);
     }

@@ -91,7 +91,10 @@ function strategic(state, k, ctx, dp, rng) {
   const P = W(k);
   let mode = 'develop', reason = 'No pressing threats; developing the economy.';
   if (ctx.wars.length) { mode = 'war'; reason = `At war with ${ctx.enemies.map((e) => state.kingdoms[e].short).join(', ')}.`; }
-  else if (k.warExhaustion > 40 || k.stability < 25 || (k.res.gold < 0)) { mode = 'recover'; reason = k.res.gold < 0 ? 'Treasury in debt; cutting costs.' : k.stability < 25 ? 'Stability is dangerously low.' : 'Exhausted by war; rebuilding.'; }
+  else if (k.warExhaustion > 40 || k.stability < 25 || (k.res.gold < 0)) {
+    mode = 'recover';
+    reason = k.res.gold < 0 ? 'Treasury in debt; cutting costs.' : k.stability < 25 ? 'Stability is dangerously low.' : 'Exhausted by war; rebuilding.';
+  }
   else if (ctx.threat > 0.9 * (2 - P.riskTolerance * 0.5)) { mode = 'militarize'; reason = `Threatened by ${state.kingdoms[ctx.worstThreat]?.short || 'neighbours'}; raising troops.`; }
   else if (P.expansion > 1.4 || P.colonize > 1.4) { mode = 'expand'; reason = 'Seeking new land through colonisation and annexation.'; }
   const prev = k.ai?.mode;
@@ -123,7 +126,18 @@ function economic(state, k, ctx, dp, rng) {
   // construction
   const surplus = goldSurplus(k);
   // 1.1 gold sink: a rich treasury pays workmen overtime to finish projects early
-  if (surplus > 0) { let budget = surplus * 0.5; for (const pid of k.provinces) { const p = state.provinces[pid]; if (!p.queue.length) continue; const c = hurryCost(state, k, p); if (c > 0 && c < budget && p.queue[0].left > 3) { const r = hurryConstruction(state, k, p); if (r.ok) budget -= c; } } }
+  if (surplus > 0) {
+    let budget = surplus * 0.5;
+    for (const pid of k.provinces) {
+      const p = state.provinces[pid];
+      if (!p.queue.length) continue;
+      const c = hurryCost(state, k, p);
+      if (c > 0 && c < budget && p.queue[0].left > 3) {
+        const r = hurryConstruction(state, k, p);
+        if (r.ok) budget -= c;
+      }
+    }
+  }
   const builds = Math.min(3 * k.provinces.length, Math.round(1 + dp.econEfficiency * 2 + Math.floor(Math.max(0, k.res.gold) / 3000) + Math.max(0, surplus) / 15000));
   for (let i = 0; i < builds; i++) {
     const choice = chooseBuilding(state, k, ctx, dp, rng);
@@ -144,7 +158,11 @@ function economic(state, k, ctx, dp, rng) {
     const cw = (k.personality === 'merchant' || k.personality === 'diplomat') && k.stability > 70 && k.res.gold > 20000 ? ['commonwealth'] : [];
     for (const g of [...cw, pref, 'imperial_administration', 'absolute_monarchy']) {
       if (!g || g === k.government) continue;
-      if (govRequirementsMet(state, k, g) && k.res.gold > GOV_CHANGE.cost.gold * 2) { changeGovernment(state, k, g); activity(state, k.id, `Reformed the government into a ${GOVERNMENTS[g].name}.`, GOVERNMENTS[g].desc); break; }
+      if (govRequirementsMet(state, k, g) && k.res.gold > GOV_CHANGE.cost.gold * 2) {
+        changeGovernment(state, k, g);
+        activity(state, k.id, `Reformed the government into a ${GOVERNMENTS[g].name}.`, GOVERNMENTS[g].desc);
+        break;
+      }
     }
   }
   // peaceful expansion
@@ -176,13 +194,31 @@ function marketAI(state, k, ctx, rng) {
     if (room <= 100) break;
     const d = state.market.goods[g]; const base = { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4 }[g];
     const keep = g === 'food' ? (k.stats.foodUse || 0) * 60 : 4000;
-    if (d.price > base * 1.4 && k.res[g] > keep + 500) { const q = Math.min(room, Math.round((k.res[g] - keep) * 0.5), 3000); if (q > 100) { const r = trade(state, k, g, -q, rng); if (r.ok) room -= q; } }
+    if (d.price > base * 1.4 && k.res[g] > keep + 500) {
+      const q = Math.min(room, Math.round((k.res[g] - keep) * 0.5), 3000);
+      if (q > 100) {
+        const r = trade(state, k, g, -q, rng);
+        if (r.ok) room -= q;
+      }
+    }
   }
-  if (k.res.food < 200 && ctx.foodNet < 0 && k.res.gold > 500 && room > 0) { const q = Math.min(room, Math.round(-ctx.foodNet * 30), 2000); if (q > 50) { const r = trade(state, k, 'food', q, rng); if (r.ok) activity(state, k.id, `Bought ${q} food on the market.`, 'Food shortage.'); } }
+  if (k.res.food < 200 && ctx.foodNet < 0 && k.res.gold > 500 && room > 0) {
+    const q = Math.min(room, Math.round(-ctx.foodNet * 30), 2000);
+    if (q > 50) {
+      const r = trade(state, k, 'food', q, rng);
+      if (r.ok) activity(state, k.id, `Bought ${q} food on the market.`, 'Food shortage.');
+    }
+  }
   // rich in gold but short of building materials: buy them (keeps gold circulating, uses market liquidity)
   if (k.res.gold > goldReserve(k) * 3 + 2000) for (const g of ['wood', 'stone', 'iron']) {
     if (room <= 100) break;
-    if (k.res[g] < Math.min(k.storage * 0.3, 4000)) { const q = Math.min(room, 1500, Math.round(k.storage * 0.4 - k.res[g])); if (q > 100) { const r = trade(state, k, g, q, rng); if (r.ok) room -= q; } }
+    if (k.res[g] < Math.min(k.storage * 0.3, 4000)) {
+      const q = Math.min(room, 1500, Math.round(k.storage * 0.4 - k.res[g]));
+      if (q > 100) {
+        const r = trade(state, k, g, q, rng);
+        if (r.ok) room -= q;
+      }
+    }
   }
   // 1.1 spending rule: gold above ~6 months of expenses buys building materials up to 60% of storage
   const surplus = goldSurplus(k);
@@ -216,7 +252,9 @@ function chooseBuilding(state, k, ctx, dp, rng) {
       if (d.capitalOnly && !cap) continue; if (d.coastal && !p.coastal) continue;
       let need = 0, why = '';
       switch (b) {
-        case 'farm': need = (ctx.foodNet < 0 ? 3 : ctx.foodNet < (k.stats.foodUse || 0) * 0.1 ? 1.2 : k.res.food > k.storage * 0.7 ? 0 : 0.15) * (freeLabor > 100 ? 1.2 : 0.6) * t.food; why = ctx.foodNet < 0 ? 'Food deficit.' : 'More food for a growing population.'; break;
+        case 'farm': need = (ctx.foodNet < 0 ? 3 : ctx.foodNet < (k.stats.foodUse || 0) * 0.1 ? 1.2 : k.res.food > k.storage * 0.7 ? 0 : 0.15) * (freeLabor > 100 ? 1.2 : 0.6) * t.food;
+        why = ctx.foodNet < 0 ? 'Food deficit.' : 'More food for a growing population.';
+        break;
         case 'harbor': need = (ctx.foodNet < 0 ? 2.2 : 0.4) * P.trade; why = 'Fishing and trade.'; break;
         case 'lumber_mill': need = (freeLabor > 100 ? 1.4 : 0.3) * t.wood * scarce('wood'); why = 'Unemployed workers; timber needed.'; break;
         case 'quarry': need = (freeLabor > 100 ? 1.3 : 0.3) * t.stone * scarce('stone'); why = 'Stone for walls and buildings.'; break;
@@ -225,7 +263,9 @@ function chooseBuilding(state, k, ctx, dp, rng) {
         case 'warehouse': need = storageTight ? (k.res.gold > 5000 ? 0.6 : 2.0) / (L >= 4 ? 3 : 1) : 0.05; why = 'Storage nearly full.'; if (!cap && L >= 2) need *= 0.3; break;
         case 'market': need = (cap ? 1 : 0.5) * P.trade * (freeLabor > 50 ? 1.1 : 0.7); why = 'Commerce and trade capacity.'; break;
         case 'guildhall': need = L < 3 && p.pop > 8000 ? 0.8 * P.economy : 0.1; why = 'Boosting all production.'; break;
-        case 'town_hall': need = (overextension(state, k) > 0 ? 2 : 0.3) + (p.happiness < 50 ? 0.6 : 0); why = overextension(state, k) > 0 ? 'Overextended administration.' : 'Better governance.'; break;
+        case 'town_hall': need = (overextension(state, k) > 0 ? 2 : 0.3) + (p.happiness < 50 ? 0.6 : 0);
+        why = overextension(state, k) > 0 ? 'Overextended administration.' : 'Better governance.';
+        break;
         case 'roads': need = 0.15 + (border && milBuild ? 0.3 : 0); why = 'Faster movement.'; break;
         case 'university': need = (cap ? 1.1 : 0.4) * P.research * (L < 3 ? 1.4 : 0.8); why = 'Faster research.'; break;
         case 'academy': need = 0.8 * P.milResearch * (L < 2 ? 1.5 : 0.7); why = 'Military research.'; break;
@@ -234,8 +274,12 @@ function chooseBuilding(state, k, ctx, dp, rng) {
         case 'stables': need = cap ? (milBuild ? 0.9 : 0.2) * (P.aggression > 1 ? 1.3 : 0.8) * (L < 6 ? 1 : 0.4) : 0.02; why = 'Train cavalry.'; break;
         case 'siege_workshop': need = cap ? (P.aggression > 1 || ctx.mode === 'war' ? 0.8 : 0.1) * (L < 6 ? 1 : 0.3) : 0.01; why = 'Siege engines for conquest.'; break;
         case 'training_grounds': need = cap && milBuild ? 0.4 : 0.02; why = 'Better trained troops.'; break;
-        case 'fortress': need = (cap ? 1.1 : border ? 0.9 : 0.2) * (fortNeed ? 2 : 0.6) * P.defense * (L < 3 ? 1.3 : L < 6 ? 0.8 : 0.4); why = border ? 'Fortifying the border.' : 'Securing the realm.'; break;
-        case 'temple': need = (p.happiness < 50 ? 1.6 : 0.3) + (p.religion !== k.religion ? 1 : 0); why = p.religion !== k.religion ? 'Converting a foreign-faith province.' : 'Unhappy population.'; break;
+        case 'fortress': need = (cap ? 1.1 : border ? 0.9 : 0.2) * (fortNeed ? 2 : 0.6) * P.defense * (L < 3 ? 1.3 : L < 6 ? 0.8 : 0.4);
+        why = border ? 'Fortifying the border.' : 'Securing the realm.';
+        break;
+        case 'temple': need = (p.happiness < 50 ? 1.6 : 0.3) + (p.religion !== k.religion ? 1 : 0);
+        why = p.religion !== k.religion ? 'Converting a foreign-faith province.' : 'Unhappy population.';
+        break;
         case 'palace': need = 0.5 + (overextension(state, k) > 0 ? 1 : 0); why = 'Court and administration.'; break;
         case 'embassy': need = 0.4 * P.diplomacy; why = 'Better relations.'; break;
         case 'spy_guild': need = 0.4 * P.espionage; why = 'Espionage and counter-espionage.'; break;
@@ -288,14 +332,25 @@ function expansionAI(state, k, ctx, dp, rng) {
   if (rng.chance(0.35 * P.colonize)) {
     const cands = state.provinces.filter((p) => p.type === 'wild' && p.owner === null && p.neighbors.some((n) => state.provinces[n.id].owner === k.id));
     cands.sort((a, b) => provinceValue(b) - provinceValue(a));
-    for (const p of cands.slice(0, 3)) { const c = canColonize(state, k, p); if (c.ok) { colonize(state, k, p); activity(state, k.id, `Sent settlers to colonise ${p.name}.`, 'Claiming fertile wilderness.'); return; } }
+    for (const p of cands.slice(0, 3)) {
+      const c = canColonize(state, k, p);
+      if (c.ok) {
+        colonize(state, k, p);
+        activity(state, k.id, `Sent settlers to colonise ${p.name}.`, 'Claiming fertile wilderness.');
+        return;
+      }
+    }
   }
 }
 
 // ---------------------------------------------------------------- military layer
 function bestUnit(state, k, p, cls) {
   const order = { infantry: ['man_at_arms', 'swordsman', 'pikeman', 'spearman', 'militia'], ranged: ['handgunner', 'crossbowman', 'archer'], cavalry: ['knight', 'pistoleer', 'light_cavalry'], siege: ['cannon', 'trebuchet', 'catapult', 'ram'] }[cls];
-  for (const u of order) { if (isNobleUnit(u) && recruitPool(p, u) < 40) continue; const c = canRecruit(state, k, p, u, 1); if (c.ok || (c.reason && c.reason.startsWith('Not enough resources'))) return u; }
+  for (const u of order) {
+    if (isNobleUnit(u) && recruitPool(p, u) < 40) continue;
+    const c = canRecruit(state, k, p, u, 1);
+    if (c.ok || (c.reason && c.reason.startsWith('Not enough resources'))) return u;
+  }
   return null;
 }
 function military(state, k, ctx, dp, rng) {
@@ -346,7 +401,10 @@ function organiseArmies(state, k, ctx, dp, rng) {
   const arms = landArmies(state, k.id);
   const byLoc = new Map();
   for (const a of arms) if (!a.path.length && a.siegeOf == null) { if (!byLoc.has(a.loc)) byLoc.set(a.loc, []); byLoc.get(a.loc).push(a); }
-  for (const list of byLoc.values()) if (list.length > 1 && rng.chance(dp.coordination)) { list.sort((a, b) => unitCount(b.units) - unitCount(a.units)); for (const o of list.slice(1)) mergeArmies(state, list[0], o); }
+  for (const list of byLoc.values()) if (list.length > 1 && rng.chance(dp.coordination)) {
+    list.sort((a, b) => unitCount(b.units) - unitCount(a.units));
+    for (const o of list.slice(1)) mergeArmies(state, list[0], o);
+  }
   // small idle armies away from capital regroup at the capital in peacetime
   if (ctx.mode !== 'war') for (const a of landArmies(state, k.id)) if (!a.path.length && !a.task && a.loc !== k.capital && unitCount(a.units) < 400 && state.provinces[a.loc].owner === k.id && rng.chance(dp.coordination * 0.5)) orderMove(state, a, k.capital);
   // generals: assign best available martial characters to the largest armies
@@ -366,7 +424,14 @@ function garrisonAI(state, k, ctx) {
     const want = Math.min(cap * (isCapital(state, p) ? 0.6 : 0.35), cap) - garrisonSize(p);
     if (want > 50 && unitCount(a.units) > want * 3) {
       const units = {}; let left = want;
-      for (const t of ['archer', 'crossbowman', 'spearman', 'pikeman', 'militia']) { const n = Math.min(a.units[t] || 0, Math.floor(left)); if (n > 0) { units[t] = n; left -= n; } if (left <= 0) break; }
+      for (const t of ['archer', 'crossbowman', 'spearman', 'pikeman', 'militia']) {
+        const n = Math.min(a.units[t] || 0, Math.floor(left));
+        if (n > 0) {
+          units[t] = n;
+          left -= n;
+        }
+        if (left <= 0) break;
+      }
       if (Object.keys(units).length) toGarrison(state, a, units);
     }
   }
@@ -395,7 +460,11 @@ function campaign(state, k, ctx, dp, rng) {
     const hl = (a) => { const h = pathHops(state, k.id, a.loc)[e.loc]; return h < 0 ? 99 : h; };
     cands.sort((a, b) => hl(a) - hl(b));
     const a = cands[0]; if (!a) continue;
-    assigned.add(a.id); if (a.task?.target !== e.loc) { const r = orderMove(state, a, e.loc, { type: 'defend', target: e.loc }); if (r.ok && rng.chance(0.3)) activity(state, k.id, `${a.name} marches to relieve ${state.provinces[e.loc].name}.`, 'Enemy army in our territory.'); }
+    assigned.add(a.id);
+    if (a.task?.target !== e.loc) {
+      const r = orderMove(state, a, e.loc, { type: 'defend', target: e.loc });
+      if (r.ok && rng.chance(0.3)) activity(state, k.id, `${a.name} marches to relieve ${state.provinces[e.loc].name}.`, 'Enemy army in our territory.');
+    }
   }
   // 2) offense: strongest free army goes after the best enemy province
   const free = arms.filter((a) => !assigned.has(a.id) && unitCount(a.units) >= 300).sort((a, b) => strength(b.units, k.mods) - strength(a.units, k.mods));
@@ -419,7 +488,11 @@ function campaign(state, k, ctx, dp, rng) {
         if (!best || score > best.score) best = { pid, score };
       }
     }
-    if (best) { const r = orderMove(state, a, best.pid, { type: 'attack', target: best.pid }); a.stance = 'attack'; if (r.ok && rng.chance(0.35)) activity(state, k.id, `${a.name} marches on ${state.provinces[best.pid].name}.`, 'Seizing enemy land.'); }
+    if (best) {
+      const r = orderMove(state, a, best.pid, { type: 'attack', target: best.pid });
+      a.stance = 'attack';
+      if (r.ok && rng.chance(0.35)) activity(state, k.id, `${a.name} marches on ${state.provinces[best.pid].name}.`, 'Seizing enemy land.');
+    }
     else if (planSeaInvasion(state, k, a, enemies, rng)) { /* 1.1: no land route to any target: cross by sea */ }
     else if (P.aggression > 1 && rng.chance(0.3)) {
       // raid instead: pillage a reachable weakly defended enemy province
@@ -460,7 +533,10 @@ function peaceAI(state, k, ctx, dp, rng) {
     }
     if (!terms) continue;
     if (E.isPlayer && !E.autoManage) {
-      if (!state.pending.some((p) => p.type === 'proposal' && p.kind === 'peace' && p.data.war === w.id)) { state.pending.push({ id: state.nextId++, type: 'proposal', kind: 'peace', from: k.id, data: { war: w.id, terms }, day: state.day }); notify(state, `${k.name} offers peace: ${describeTerms(state, terms)}.`, 'diplomacy', 'proposal'); }
+      if (!state.pending.some((p) => p.type === 'proposal' && p.kind === 'peace' && p.data.war === w.id)) {
+        state.pending.push({ id: state.nextId++, type: 'proposal', kind: 'peace', from: k.id, data: { war: w.id, terms }, day: state.day });
+        notify(state, `${k.name} offers peace: ${describeTerms(state, terms)}.`, 'diplomacy', 'proposal');
+      }
       continue;
     }
     const s = evaluatePeace(state, w, enemyLeader, terms) + (rng.next() - 0.5) * 20 * (1 - dp.diploReason);
@@ -514,7 +590,10 @@ function considerWar(state, k, ctx, dp, rng) {
   }
   if (best && best.score > 40) {
     // 1.1: plan the war first and stock up on iron and food on the market for ~2 months, then strike
-    if (!k.warPlan || k.warPlan.target !== best.t) { k.warPlan = { target: best.t, day: state.day + 45 + Math.floor(rng.next() * 30), ratio: best.ratio }; activity(state, k.id, `Preparing for war against ${state.kingdoms[best.t].name}.`, 'Buying iron and food for the campaign.'); }
+    if (!k.warPlan || k.warPlan.target !== best.t) {
+      k.warPlan = { target: best.t, day: state.day + 45 + Math.floor(rng.next() * 30), ratio: best.ratio };
+      activity(state, k.id, `Preparing for war against ${state.kingdoms[best.t].name}.`, 'Buying iron and food for the campaign.');
+    }
   }
 }
 /** Pre-war preparations (approved): buy supplies before planned wars, then declare when ready. */
@@ -574,10 +653,18 @@ function diplomatic(state, k, ctx, dp, rng) {
   // 3) non-aggression with a threatening stronger neighbour
   for (const t of threats) {
     if (isAtWar(state, k.id, t) || hasTreaty(state, 'nap', k.id, t) || !canPropose(state, k.id, t, 'nap').ok) continue;
-    if (perceivedPower(state, k.id, t) > ctx.power * 1.3 && rng.chance(0.5)) { const r = propose(state, k.id, t, 'nap', {}, rng); if (r.accepted) activity(state, k.id, `Signed a non-aggression pact with ${state.kingdoms[t].name}.`, 'Buying time against a stronger neighbour.'); break; }
+    if (perceivedPower(state, k.id, t) > ctx.power * 1.3 && rng.chance(0.5)) {
+      const r = propose(state, k.id, t, 'nap', {}, rng);
+      if (r.accepted) activity(state, k.id, `Signed a non-aggression pact with ${state.kingdoms[t].name}.`, 'Buying time against a stronger neighbour.');
+      break;
+    }
   }
   // 4) gifts to the most useful potential ally when rich
-  if (k.res.gold > 4000 && P.diplomacy > 1.1 && rng.chance(0.3) && friends.length) { const x = friends[0].x; propose(state, k.id, x.id, 'gift', { gold: 300 }, rng); activity(state, k.id, `Sent gifts to ${x.name}.`, 'Courting an ally.'); }
+  if (k.res.gold > 4000 && P.diplomacy > 1.1 && rng.chance(0.3) && friends.length) {
+    const x = friends[0].x;
+    propose(state, k.id, x.id, 'gift', { gold: 300 }, rng);
+    activity(state, k.id, `Sent gifts to ${x.name}.`, 'Courting an ally.');
+  }
   // 5) intimidate tiny neighbours into vassalage / tribute (strong, ambitious realms)
   if ((P.aggression > 1 || P.diplomacy > 1.4) && ctx.mode !== 'war' && rng.chance(0.4)) {
     for (const n of ctx.neighbors) {
@@ -589,7 +676,13 @@ function diplomatic(state, k, ctx, dp, rng) {
     }
   }
   // 6) break alliances with kingdoms we've come to despise
-  for (const a of myAllies) if (opinion(state, k.id, a) < -40 && rng.chance(0.3 * (2 - P.honor))) { const t = findTreaty(state, 'alliance', k.id, a); if (t) { breakTreaty(state, t, k.id, 'after relations collapsed'); activity(state, k.id, `Broke the alliance with ${state.kingdoms[a].name}.`, 'Relations collapsed.'); } }
+  for (const a of myAllies) if (opinion(state, k.id, a) < -40 && rng.chance(0.3 * (2 - P.honor))) {
+    const t = findTreaty(state, 'alliance', k.id, a);
+    if (t) {
+      breakTreaty(state, t, k.id, 'after relations collapsed');
+      activity(state, k.id, `Broke the alliance with ${state.kingdoms[a].name}.`, 'Relations collapsed.');
+    }
+  }
   // 7) espionage
   espionageAI(state, k, ctx, dp, rng);
 }
@@ -600,7 +693,14 @@ function coalitionAI(state, k, ctx, dp, rng) {
     if (!D.alive || D.id === k.id) continue;
     const dom = (militaryPower(state, D.id) > avg * 2.5 && D.provinces.length >= 8) || D.provinces.length > state.provinces.length * 0.1;
     const co = coalitionAgainst(state, D.id);
-    if (!dom) { if (co && co.members.includes(k.id) && rng.chance(0.2)) { co.members = co.members.filter((m) => m !== k.id); if (co.members.length < 2) state.coalitions = state.coalitions.filter((c) => c !== co); activity(state, k.id, `Left the coalition against ${D.name}.`, 'No longer a menace.'); } continue; }
+    if (!dom) {
+      if (co && co.members.includes(k.id) && rng.chance(0.2)) {
+        co.members = co.members.filter((m) => m !== k.id);
+        if (co.members.length < 2) state.coalitions = state.coalitions.filter((c) => c !== co);
+        activity(state, k.id, `Left the coalition against ${D.name}.`, 'No longer a menace.');
+      }
+      continue;
+    }
     if (alliesOf(state, k.id).includes(D.id) || overlordOf(state, k.id) === D.id) continue;
     const d = dims(state, k.id, D.id);
     const worried = bordering(state, k, D) || d.fear > 20 || d.hostility > 30 || isAtWar(state, k.id, D.id);
@@ -610,7 +710,9 @@ function coalitionAI(state, k, ctx, dp, rng) {
       const partner = state.kingdoms.find((x) => x.alive && x.id !== k.id && x.id !== D.id && !alliesOf(state, x.id).includes(D.id) && (bordering(state, x, D) || dims(state, x.id, D.id).hostility > 20) && evaluateProposal(state, k.id, x.id, 'coalition', { target: D.id }).accept);
       if (partner) { propose(state, k.id, partner.id, 'coalition', { target: D.id }, rng); activity(state, k.id, `Formed a coalition against ${D.name}.`, `${D.short} has grown too powerful.`); }
     } else if (!co.members.includes(k.id)) {
-      co.members.push(k.id); chronicle(state, 'coalition', `${k.name} joined the coalition against ${D.name}.`, [k.id, D.id], 2); activity(state, k.id, `Joined the coalition against ${D.name}.`, 'Balance of power.');
+      co.members.push(k.id);
+      chronicle(state, 'coalition', `${k.name} joined the coalition against ${D.name}.`, [k.id, D.id], 2);
+      activity(state, k.id, `Joined the coalition against ${D.name}.`, 'Balance of power.');
     } else if (co.leader === k.id || !state.kingdoms[co.leader]?.alive) {
       co.leader = k.id;
       // coalition war when strong enough
@@ -629,7 +731,11 @@ function espionageAI(state, k, ctx, dp, rng) {
   const want = [k.aiScout && state.day - k.aiScout.day < 120 ? k.aiScout.t : null, k.warPlan?.target, (ctx.threat || 0) > 0.8 ? ctx.worstThreat : null].find((t) => t != null && state.kingdoms[t]?.alive && !hasFreshIntel(state, k.id, t) && !k.spyMissions.some((m) => m.target === t && m.type === 'scout_military'));
   if (want != null) {
     if (k.spies < 1 && k.res.gold > goldReserve(k) + SPY_COST.gold && k.spies < spyCapacity(state, k)) recruitSpy(state, k);
-    if (k.spies >= MISSIONS.scout_military.spies) { const r = sendMission(state, k, want, 'scout_military', MISSIONS.scout_military.spies); if (r.ok && rng.chance(0.5)) activity(state, k.id, `Sent scouts into ${state.kingdoms[want].name}.`, 'We need to know their strength.'); return; }
+    if (k.spies >= MISSIONS.scout_military.spies) {
+      const r = sendMission(state, k, want, 'scout_military', MISSIONS.scout_military.spies);
+      if (r.ok && rng.chance(0.5)) activity(state, k.id, `Sent scouts into ${state.kingdoms[want].name}.`, 'We need to know their strength.');
+      return;
+    }
   }
   if (P.espionage < 0.9 && ctx.mode !== 'war') return;
   if (k.spies < 2 && k.res.gold > 800 && k.spies < spyCapacity(state, k)) recruitSpy(state, k);
@@ -639,7 +745,10 @@ function espionageAI(state, k, ctx, dp, rng) {
   const t = targets[0];
   let type = 'scout_military';
   if (P.espionage > 1.5) type = rng.pick(['incite', 'sabotage', 'scout_military', 'steal_tech', ...(P.honor < 0.6 ? ['assassinate'] : [])]);
-  if (k.spies >= MISSIONS[type].spies) { const r = sendMission(state, k, t, type, MISSIONS[type].spies); if (r.ok) activity(state, k.id, `Sent spies to ${state.kingdoms[t].name} (${MISSIONS[type].name}).`, 'Intelligence on a rival.'); }
+  if (k.spies >= MISSIONS[type].spies) {
+    const r = sendMission(state, k, t, type, MISSIONS[type].spies);
+    if (r.ok) activity(state, k.id, `Sent spies to ${state.kingdoms[t].name} (${MISSIONS[type].name}).`, 'Intelligence on a rival.');
+  }
 }
 
 // ---------------------------------------------------------------- internal layer
@@ -649,9 +758,21 @@ function internal(state, k, ctx, dp, rng) {
   const provs = k.provinces.map((pid) => state.provinces[pid]).filter((p) => p.governor == null && p.controller === k.id).sort((a, b) => b.pop - a.pop);
   for (const p of provs) { const c = free.shift(); if (!c) break; appointGovernor(state, k, p, c); }
   // dismiss disloyal governors
-  for (const pid of k.provinces) { const p = state.provinces[pid]; const g = p.governor != null ? state.chars[p.governor] : null; if (g && g.loyalty < 15) { g.post = null; p.governor = null; activity(state, k.id, `Dismissed ${g.name} as governor of ${p.name}.`, 'Disloyal.'); } }
+  for (const pid of k.provinces) {
+    const p = state.provinces[pid];
+    const g = p.governor != null ? state.chars[p.governor] : null;
+    if (g && g.loyalty < 15) {
+      g.post = null;
+      p.governor = null;
+      activity(state, k.id, `Dismissed ${g.name} as governor of ${p.name}.`, 'Disloyal.');
+    }
+  }
   // per-province tax relief for rebellious provinces
-  for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.unrest > 60 && p.taxOverride == null) p.taxOverride = 0; else if (p.unrest < 10 && p.taxOverride === 0 && p.happiness > 60) p.taxOverride = null; }
+  for (const pid of k.provinces) {
+    const p = state.provinces[pid];
+    if (p.unrest > 60 && p.taxOverride == null) p.taxOverride = 0;
+    else if (p.unrest < 10 && p.taxOverride === 0 && p.happiness > 60) p.taxOverride = null;
+  }
 }
 export function appointGovernor(state, k, p, c) {
   if (!c || !c.alive || c.kingdomId !== k.id) return { ok: false, reason: 'Invalid character.' };

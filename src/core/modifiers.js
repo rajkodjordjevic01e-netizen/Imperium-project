@@ -12,7 +12,11 @@ export function computeMods(state, k) {
   const add = (src, mult = 1) => { for (const key in src) m[key] = (m[key] || 0) + src[key] * mult; };
   // research: diminishing returns per level (1.1); all bonuses are summed, then applied to the base once
   // counts (admin capacity, colonies, vassal slots, spy levels) stay linear
-  for (const t in k.techs) { const lvl = k.techs[t]; if (!lvl || !TECHS[t]) continue; for (const key in TECHS[t].per) m[key] = (m[key] || 0) + TECHS[t].per[key] * (LINEAR_KEYS.has(key) ? lvl : techTotal(lvl)); }
+  for (const t in k.techs) {
+    const lvl = k.techs[t];
+    if (!lvl || !TECHS[t]) continue;
+    for (const key in TECHS[t].per) m[key] = (m[key] || 0) + TECHS[t].per[key] * (LINEAR_KEYS.has(key) ? lvl : techTotal(lvl));
+  }
   const gov = GOVERNMENTS[k.government]; if (gov) add(gov.mods);
   // special resources (non-stacking per type)
   const specials = new Set();
@@ -31,7 +35,17 @@ export function computeMods(state, k) {
   for (const mod of k.modifiers) add(mod.mods);
   // 1.1 (approved): AI conquerors raise troops more cheaply
   if (!k.isPlayer && k.personality === 'conqueror') m.recruitCost = (m.recruitCost || 0) - 0.15;
-  if (!k.isPlayer) { const d = DIFFICULTY[state.settings.difficulty] || DIFFICULTY.normal; const b = state.settings.aiBonus || d.resourceBonus || 0; if (b) { m.food = (m.food || 0) + b; m.wood = (m.wood || 0) + b; m.stone = (m.stone || 0) + b; m.iron = (m.iron || 0) + b; m.tax = (m.tax || 0) + b; } }
+  if (!k.isPlayer) {
+    const d = DIFFICULTY[state.settings.difficulty] || DIFFICULTY.normal;
+    const b = state.settings.aiBonus || d.resourceBonus || 0;
+    if (b) {
+      m.food = (m.food || 0) + b;
+      m.wood = (m.wood || 0) + b;
+      m.stone = (m.stone || 0) + b;
+      m.iron = (m.iron || 0) + b;
+      m.tax = (m.tax || 0) + b;
+    }
+  }
   // gunpowder corps get cheaper to keep with Arsenal levels (handled in unit upkeep); research caps (approved)
   for (const key in MOD_CAPS) if (m[key] != null) m[key] = Math.min(MOD_CAPS[key][1], Math.max(MOD_CAPS[key][0], m[key]));
   if (m.adminCap != null) m.adminCap = Math.round(m.adminCap);

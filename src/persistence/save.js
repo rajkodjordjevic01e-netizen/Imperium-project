@@ -67,7 +67,11 @@ export function validate(state) {
     for (const r in k.res) if (!Number.isFinite(k.res[r])) errs.push(`kingdom ${k.id} resource ${r} is not finite`);
   }
   for (const p of state.provinces) if (p.owner !== null && !state.kingdoms[p.owner]?.provinces.includes(p.id)) errs.push(`province ${p.id} owner list mismatch`);
-  for (const id in state.armies) { const a = state.armies[id]; if (!state.provinces[a.loc]) errs.push(`army ${id} bad location`); for (const t in a.units) if (!Number.isFinite(a.units[t]) || a.units[t] < 0) errs.push(`army ${id} bad unit count`); }
+  for (const id in state.armies) {
+    const a = state.armies[id];
+    if (!state.provinces[a.loc]) errs.push(`army ${id} bad location`);
+    for (const t in a.units) if (!Number.isFinite(a.units[t]) || a.units[t] < 0) errs.push(`army ${id} bad unit count`);
+  }
   if (errs.length) { const e = new Error('Save validation failed: ' + errs.slice(0, 5).join('; ')); e.errors = errs; throw e; }
   return true;
 }

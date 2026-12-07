@@ -143,7 +143,15 @@ export function resolveBattle(a, d, ctx, rng) {
       if (zs.length) applyDamage(A, A.z[zs[0]], ctx.fort.towers * 12 * COMBAT.towerDamage * (0.5 + 0.5 * wallRatio), A.losses);
     }
     // reserves refill broken front zones
-    for (const S of sides) for (const f of ['centre', 'left', 'right']) if (!zoneCount(S.z[f]) && zoneCount(S.z.reserve)) { const n = zoneCount(S.z.reserve); for (const t in S.z.reserve) { const mv = Math.ceil(S.z.reserve[t] * 0.6); S.z[f][t] = (S.z[f][t] || 0) + mv; S.z.reserve[t] -= mv; } if (n) break; }
+    for (const S of sides) for (const f of ['centre', 'left', 'right']) if (!zoneCount(S.z[f]) && zoneCount(S.z.reserve)) {
+      const n = zoneCount(S.z.reserve);
+      for (const t in S.z.reserve) {
+        const mv = Math.ceil(S.z.reserve[t] * 0.6);
+        S.z[f][t] = (S.z[f][t] || 0) + mv;
+        S.z.reserve[t] -= mv;
+      }
+      if (n) break;
+    }
     // morale
     for (const S of sides) {
       const alive = unitCount(Object.assign({}, ...Object.values(S.z).map((z) => z)));
@@ -165,7 +173,13 @@ export function resolveBattle(a, d, ctx, rng) {
     // the general can fall when the army is badly mauled; then the whole army breaks (1.1)
     let slain = null;
     for (const S of sides) if (S.general && !slain && S.lossFrac > 0.35 && rng.chance(0.006 + (S.lossFrac - 0.35) * 0.02)) slain = S;
-    if (slain) { slain.generalSlain = true; slain.morale = 0; winner = slain === A ? 'defender' : 'attacker'; reason = `The ${slain === A ? 'attacking' : 'defending'} general fell; the army broke`; break; }
+    if (slain) {
+      slain.generalSlain = true;
+      slain.morale = 0;
+      winner = slain === A ? 'defender' : 'attacker';
+      reason = `The ${slain === A ? 'attacking' : 'defending'} general fell; the army broke`;
+      break;
+    }
     const thrA = COMBAT.fleeThreshold + (A.mods.fleeThreshold || 0), thrD = COMBAT.fleeThreshold + (D.mods.fleeThreshold || 0) - (ctx.fort ? 15 : 0);
     const fleeA = A.morale < thrA && rng.chance((thrA - A.morale) * 0.06);
     const fleeD = D.morale < thrD && rng.chance((thrD - D.morale) * 0.06);

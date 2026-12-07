@@ -110,7 +110,12 @@ export function evaluateProposal(state, from, to, type, data = {}) {
       break;
     }
     case 'tribute': add('Base reluctance', -45); add('Your strength', clamp((ratio - 1.5) * 20, -30, 45)); add('Fear', dims(state, to, from).fear * 0.4); break;
-    case 'federation': add('Base', -20); if (hasTreaty(state, 'alliance', from, to)) add('Existing alliance', 25); else add('Not allied', -30); if (sharedThreat) add('Common threat', 15); if (federationOf(state, to)) add('Already in a federation', -100); break;
+    case 'federation': add('Base', -20);
+    if (hasTreaty(state, 'alliance', from, to)) add('Existing alliance', 25);
+    else add('Not allied', -30);
+    if (sharedThreat) add('Common threat', 15);
+    if (federationOf(state, to)) add('Already in a federation', -100);
+    break;
     case 'coalition': {
       const target = data.target; const tgt = state.kingdoms[target];
       add('Base', -15);
@@ -147,7 +152,10 @@ function rawThreats(state, kid) {
   // kingdoms with high hostility toward kid and much stronger, or currently at war with kid
   const out = new Set(enemiesOf(state, kid));
   const mine = militaryPower(state, kid);
-  for (const n of neighborsOf(state, state.kingdoms[kid])) { const k = state.kingdoms[n]; if (k.alive && militaryPower(state, k.id) > mine * 1.5 && dims(state, kid, k.id).hostility + dims(state, k.id, kid).hostility > 30) out.add(k.id); }
+  for (const n of neighborsOf(state, state.kingdoms[kid])) {
+    const k = state.kingdoms[n];
+    if (k.alive && militaryPower(state, k.id) > mine * 1.5 && dims(state, kid, k.id).hostility + dims(state, k.id, kid).hostility > 30) out.add(k.id);
+  }
   return [...out];
 }
 export function averagePower(state) { const alive = state.kingdoms.filter((k) => k.alive); return alive.reduce((s, k) => s + militaryPower(state, k.id), 0) / Math.max(1, alive.length); }
@@ -183,8 +191,19 @@ export function marriageCandidates(state, from, to) {
 export function propose(state, from, to, type, data = {}, rng) {
   const c = canPropose(state, from, to, type, data); if (!c.ok) return c;
   const F = state.kingdoms[from], T = state.kingdoms[to];
-  if (type === 'gift') { F.res.gold -= data.gold; T.res.gold += data.gold; remember(state, to, from, 'gift', Math.min(2, data.gold / 500)); adjust(state, to, from, { trust: Math.min(10, data.gold / 100) }); return { ok: true, accepted: true, msg: `${T.name} gratefully accepted your gift.` }; }
-  if (type === 'guarantee') { addTreaty(state, 'guarantee', from, to); remember(state, to, from, 'defended_us', 0.5); chronicle(state, 'treaty', `${F.name} guaranteed the independence of ${T.name}.`, [from, to], 2); return { ok: true, accepted: true, msg: `You now guarantee ${T.name}.` }; }
+  if (type === 'gift') {
+    F.res.gold -= data.gold;
+    T.res.gold += data.gold;
+    remember(state, to, from, 'gift', Math.min(2, data.gold / 500));
+    adjust(state, to, from, { trust: Math.min(10, data.gold / 100) });
+    return { ok: true, accepted: true, msg: `${T.name} gratefully accepted your gift.` };
+  }
+  if (type === 'guarantee') {
+    addTreaty(state, 'guarantee', from, to);
+    remember(state, to, from, 'defended_us', 0.5);
+    chronicle(state, 'treaty', `${F.name} guaranteed the independence of ${T.name}.`, [from, to], 2);
+    return { ok: true, accepted: true, msg: `You now guarantee ${T.name}.` };
+  }
   if (T.isPlayer && !T.autoManage) {
     state.pending.push({ id: state.nextId++, type: 'proposal', kind: type, from, data, day: state.day });
     notify(state, `${F.name} proposes: ${(ACTIONS[type]?.name || type).replace(/^(Propose|Demand|Request|Invite to|Offer|Send) /, '').toLowerCase()}.`, 'diplomacy', 'proposal');
@@ -204,12 +223,23 @@ export function applyProposal(state, from, to, type, data = {}) {
     case 'alliance': case 'defensive_pact': case 'nap': case 'trade': case 'military_access':
       addTreaty(state, type, from, to); chronicle(state, 'treaty', `${F.name} and ${T.name} signed a ${TREATY_TYPES[type].name}.`, [from, to], type === 'alliance' ? 3 : 2); break;
     case 'marriage': { const pair = marriageCandidates(state, from, to); if (pair) royalMarriage(state, from, to, pair[0], pair[1]); break; }
-    case 'vassalize': addTreaty(state, 'vassal', from, to, { rate: 0.15, since: state.day }); T.overlord = from; for (const t of state.treaties.filter((x) => x.type === 'alliance' && (x.a === to || x.b === to))) removeTreaty(state, t); leaveFederation(state, to); chronicle(state, 'vassal', `${T.name} submitted as a vassal of ${F.name}.`, [from, to], 3); break;
-    case 'tribute': addTreaty(state, 'tribute', to, from, { gold: data.gold || Math.round(Math.max(20, (T.stats.prod?.gold || 50) * 4)), years: 5 }); chronicle(state, 'tribute', `${T.name} agreed to pay tribute to ${F.name}.`, [from, to], 2); break;
+    case 'vassalize': addTreaty(state, 'vassal', from, to, { rate: 0.15, since: state.day });
+    T.overlord = from;
+    for (const t of state.treaties.filter((x) => x.type === 'alliance' && (x.a === to || x.b === to))) removeTreaty(state, t);
+    leaveFederation(state, to);
+    chronicle(state, 'vassal', `${T.name} submitted as a vassal of ${F.name}.`, [from, to], 3);
+    break;
+    case 'tribute': addTreaty(state, 'tribute', to, from, { gold: data.gold || Math.round(Math.max(20, (T.stats.prod?.gold || 50) * 4)), years: 5 });
+    chronicle(state, 'tribute', `${T.name} agreed to pay tribute to ${F.name}.`, [from, to], 2);
+    break;
     case 'federation': { const f = federationOf(state, from); if (f) { f.members.push(to); chronicle(state, 'federation', `${T.name} joined the ${f.name}.`, [to, from], 2); } else createFederation(state, from, to); break; }
     case 'coalition': {
       let co = coalitionAgainst(state, data.target);
-      if (!co) { co = { id: state.nextId++, target: data.target, members: [from], formed: state.day, leader: from }; state.coalitions.push(co); chronicle(state, 'coalition', `A coalition formed against ${state.kingdoms[data.target].name}, led by ${F.name}.`, [from, data.target], 3); }
+      if (!co) {
+        co = { id: state.nextId++, target: data.target, members: [from], formed: state.day, leader: from };
+        state.coalitions.push(co);
+        chronicle(state, 'coalition', `A coalition formed against ${state.kingdoms[data.target].name}, led by ${F.name}.`, [from, data.target], 3);
+      }
       if (!co.members.includes(to)) { co.members.push(to); chronicle(state, 'coalition', `${T.name} joined the coalition against ${state.kingdoms[data.target].name}.`, [to, data.target], 2); }
       break;
     }
@@ -226,7 +256,12 @@ export function answerPending(state, pendingId, accept, rng) {
   const p = state.pending[i]; state.pending.splice(i, 1);
   const me = state.playerId;
   if (p.type === 'proposal') {
-    if (accept) { if (p.kind === 'peace') { const w = state.wars.find((x) => x.id === p.data.war); if (w && w.active) makePeace(state, w, p.data.terms); } else applyProposal(state, p.from, me, p.kind, p.data); }
+    if (accept) {
+      if (p.kind === 'peace') {
+        const w = state.wars.find((x) => x.id === p.data.war);
+        if (w && w.active) makePeace(state, w, p.data.terms);
+      } else applyProposal(state, p.from, me, p.kind, p.data);
+    }
     else remember(state, p.from, me, 'rejected_proposal', 0.5);
     return { ok: true };
   }
@@ -234,7 +269,15 @@ export function answerPending(state, pendingId, accept, rng) {
     const w = state.wars.find((x) => x.id === p.war);
     if (w && w.active) {
       if (accept) { joinWarSide(state, w, me, p.side); remember(state, p.from, me, 'helped_in_war', 0.5); }
-      else { remember(state, p.from, me, 'refused_call'); const t = findTreaty(state, 'alliance', me, p.from) || findTreaty(state, 'defensive_pact', me, p.from); if (t) { removeTreaty(state, t); state.kingdoms[me].honor -= 20; notify(state, `Your pact with ${state.kingdoms[p.from].name} is void because you refused to help.`, 'warning'); } }
+      else {
+        remember(state, p.from, me, 'refused_call');
+        const t = findTreaty(state, 'alliance', me, p.from) || findTreaty(state, 'defensive_pact', me, p.from);
+        if (t) {
+          removeTreaty(state, t);
+          state.kingdoms[me].honor -= 20;
+          notify(state, `Your pact with ${state.kingdoms[p.from].name} is void because you refused to help.`, 'warning');
+        }
+      }
     }
     return { ok: true };
   }

@@ -61,7 +61,15 @@ export function resolvePrisoners(state, pr, choice, rng) {
     out.push(`released ${pr.total} prisoners`);
   } else if (choice.soldiers === 'recruit') {
     const join = {}, back = {};
-    for (const t in pr.units) { if (isNobleUnit(t) || UNITS[t].gunpowder) { back[t] = pr.units[t]; continue; } const n = Math.floor(pr.units[t] * PRISONERS.recruitShare); if (n) join[t] = n; if (pr.units[t] - n) back[t] = pr.units[t] - n; }
+    for (const t in pr.units) {
+      if (isNobleUnit(t) || UNITS[t].gunpowder) {
+        back[t] = pr.units[t];
+        continue;
+      }
+      const n = Math.floor(pr.units[t] * PRISONERS.recruitShare);
+      if (n) join[t] = n;
+      if (pr.units[t] - n) back[t] = pr.units[t] - n;
+    }
     const a = pr.army != null ? state.armies[pr.army] : null;
     if (a && a.owner === W.id) { for (const t in join) a.units[t] = (a.units[t] || 0) + join[t]; a.morale = Math.max(10, (a.morale ?? 100) - 10); a.turncoats = { until: state.day + 360 }; }
     else { const cap = state.provinces[W.capital]; if (cap) for (const t in join) cap.garrison[t] = (cap.garrison[t] || 0) + join[t]; }
@@ -70,7 +78,10 @@ export function resolvePrisoners(state, pr, choice, rng) {
   } else if (choice.soldiers === 'execute') {
     W.honor = Math.max(-500, W.honor - 15);
     for (const k of state.kingdoms) if (k.alive && k.id !== W.id) adjust(state, k.id, W.id, { trust: -3, fear: 4 });
-    if (L?.alive) { remember(state, L.id, W.id, 'executed_prisoners'); for (const k of state.kingdoms) if (k.alive && k.id !== W.id && k.id !== L.id && k.religion === L.religion) adjust(state, k.id, W.id, { trust: -4, hostility: 6 }); }
+    if (L?.alive) {
+      remember(state, L.id, W.id, 'executed_prisoners');
+      for (const k of state.kingdoms) if (k.alive && k.id !== W.id && k.id !== L.id && k.religion === L.religion) adjust(state, k.id, W.id, { trust: -4, hostility: 6 });
+    }
     if (pr.army != null && state.armies[pr.army]) state.armies[pr.army].bloodied = true; // +5 morale next battle
     out.push(`put ${pr.total} prisoners to the sword`);
   }

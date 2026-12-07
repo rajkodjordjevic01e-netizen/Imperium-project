@@ -56,7 +56,10 @@ export function createNavalBattle(att, def, opts = {}) {
   b.log.push({ t: 0, text: `${WIND.levels[level].name} from the ${compass(b.wind.dir + Math.PI)}.` });
   return b;
 }
-export function compass(a) { const d = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east']; return d[Math.round(((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (Math.PI / 4)) % 8]; }
+export function compass(a) {
+  const d = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
+  return d[Math.round(((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (Math.PI / 4)) % 8];
+}
 const angDiff = (a, b) => { let d = (a - b) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; };
 
 /** Speed factor for a heading under this wind (wind.dir = the direction the wind blows TOWARDS). */
@@ -146,7 +149,17 @@ export function stepNaval(b, dt) {
     if (!b.endT) b.endT = b.t; if (b.t - b.endT > 3 || !left[0] && !left[1]) { b.over = true; b.winner = w; b.reason = !left[1 - w] ? 'The enemy fleet was destroyed or fled' : 'Time ran out'; }
   }
 }
-function nearestEnemy(b, s, range) { let best = null, bd = range; for (const o of b.ships) if (o.side !== s.side && alive(o)) { const d = Math.hypot(o.x - s.x, o.y - s.y); if (d <= bd) { bd = d; best = o; } } return best; }
+function nearestEnemy(b, s, range) {
+  let best = null, bd = range;
+  for (const o of b.ships) if (o.side !== s.side && alive(o)) {
+    const d = Math.hypot(o.x - s.x, o.y - s.y);
+    if (d <= bd) {
+      bd = d;
+      best = o;
+    }
+  }
+  return best;
+}
 function hit(b, o, dmg) {
   o.hp -= dmg;
   const per = o.hpMax / o.n0;
@@ -162,7 +175,12 @@ export function navalAI(b, side) {
   const S = b.sides[side]; if (S.fled) return;
   for (const s of b.ships) {
     if (s.side !== side || !alive(s)) continue;
-    if (s.flagship) { const foe = nearestEnemy(b, s, 9999); s.target = foe && Math.hypot(foe.x - s.x, foe.y - s.y) < RANGE[s.type] ? foe.id : null; if (!s.target) s.dest = { x: side === 0 ? 220 : SW - 220, y: (b.minY + b.maxY) / 2 }; continue; }
+    if (s.flagship) {
+      const foe = nearestEnemy(b, s, 9999);
+      s.target = foe && Math.hypot(foe.x - s.x, foe.y - s.y) < RANGE[s.type] ? foe.id : null;
+      if (!s.target) s.dest = { x: side === 0 ? 220 : SW - 220, y: (b.minY + b.maxY) / 2 };
+      continue;
+    }
     if (s.target != null && b.ships.some((x) => x.id === s.target && alive(x))) continue;
     const foe = nearestEnemy(b, s, 9999); if (!foe) continue;
     s.target = foe.id; s.board = s.type !== 'light' && s.hp / s.hpMax > 0.6 && foe.hp / foe.hpMax < 0.5;
@@ -186,4 +204,13 @@ export function navalResult(b) {
     lost: [b.sides[0].lost, b.sides[1].lost], flagshipSunk: [b.sides[0].flagshipSunk, b.sides[1].flagshipSunk], morale: [b.sides[0].morale, b.sides[1].morale] };
 }
 /** Headless: run the whole fight with both sides on AI (tests). */
-export function runNavalToEnd(b, maxT = 300) { b.sides.forEach((S) => { S.auto = true; }); while (!b.over && b.t < maxT) stepNaval(b, 0.1); if (!b.over) { b.over = true; b.winner = 0; b.reason = 'Time ran out'; } return navalResult(b); }
+export function runNavalToEnd(b, maxT = 300) {
+  b.sides.forEach((S) => { S.auto = true; });
+  while (!b.over && b.t < maxT) stepNaval(b, 0.1);
+  if (!b.over) {
+    b.over = true;
+    b.winner = 0;
+    b.reason = 'Time ran out';
+  }
+  return navalResult(b);
+}

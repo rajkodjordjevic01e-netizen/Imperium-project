@@ -101,7 +101,11 @@ export function spawnRebellion(state, parent, kind, rng, opts = {}) {
   for (const o of state.kingdoms) {
     if (!o.alive || o.id === P.id || o.id === k.id || o.isPlayer) continue;
     const r = rel(state, o.id, P.id);
-    if (r.hostility > 45 && rng.chance(0.4) && w.war && !isAtWar(state, o.id, P.id)) { w.war.att.push(o.id); chronicle(state, 'intervention', `${o.name} intervened in support of the rebels against ${P.name}.`, [o.id, P.id], 3); break; }
+    if (r.hostility > 45 && rng.chance(0.4) && w.war && !isAtWar(state, o.id, P.id)) {
+      w.war.att.push(o.id);
+      chronicle(state, 'intervention', `${o.name} intervened in support of the rebels against ${P.name}.`, [o.id, P.id], 3);
+      break;
+    }
   }
   return k;
 }
@@ -111,7 +115,10 @@ export function rebellionMonthly(state, rng) {
   for (const K of state.kingdoms) {
     if (!K.alive) continue;
     // provinces held peacefully become core lands of the realm (1.1: after 5 years, 10 for foreign cultures)
-    for (const pid of K.provinces) { const q = state.provinces[pid]; if (!q.coreOf.includes(K.id) && q.controller === K.id && state.day - q.conqueredDay > (q.culture === K.culture ? 1800 : 3600)) q.coreOf.push(K.id); } // 1.1: integration in 5 years (10 for foreign cultures)
+    for (const pid of K.provinces) {
+      const q = state.provinces[pid];
+      if (!q.coreOf.includes(K.id) && q.controller === K.id && state.day - q.conqueredDay > (q.culture === K.culture ? 1800 : 3600)) q.coreOf.push(K.id);
+    } // 1.1: integration in 5 years (10 for foreign cultures)
     const hot = K.provinces.map((pid) => state.provinces[pid]).filter((p) => p.unrest >= 100 && p.controller === K.id);
     if (hot.length) {
       const p = hot[0];

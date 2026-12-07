@@ -156,7 +156,14 @@ export function eventsMonthly(state, rng) {
   for (const k of state.kingdoms) k.modifiers = k.modifiers.filter((m) => m.until == null || m.until > state.day);
   for (const p of state.provinces) if (p.plague && p.plague <= state.day) p.plague = null;
   // plague spreads to neighbouring provinces
-  for (const p of state.provinces) if (p.plague && rng.chance(0.08)) { const n = rng.pick(p.neighbors); const q = state.provinces[n.id]; if (!q.plague && q.owner !== null) { q.plague = state.day + 60; if (q.owner === state.playerId) notify(state, `Plague has reached ${q.name}.`, 'warning', 'event'); } }
+  for (const p of state.provinces) if (p.plague && rng.chance(0.08)) {
+    const n = rng.pick(p.neighbors);
+    const q = state.provinces[n.id];
+    if (!q.plague && q.owner !== null) {
+      q.plague = state.day + 60;
+      if (q.owner === state.playerId) notify(state, `Plague has reached ${q.name}.`, 'warning', 'event');
+    }
+  }
 }
 function safeCond(e, state, k) { try { return !!e.cond(state, k); } catch { return false; } }
 function fire(state, k, id, data, rng) {

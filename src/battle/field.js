@@ -33,15 +33,24 @@ export function makeField(opts) {
   // hills: elevation blobs
   const hilly = share('hills') + share('mountains') * 1.3 + (p.terrain === 'hills' ? 0.3 : 0) + (p.terrain === 'mountains' ? 0.5 : 0);
   const nHills = Math.round(1 + hilly * 6 + rng.next() * 2);
-  for (let i = 0; i < nHills; i++) { const cx = rng.float(4, GW - 4), cy = rng.float(6, GH - 6), r = rng.float(4, 9); blob(cx, cy, r, (j, d) => { elev[j] = Math.min(1, elev[j] + (1 - d * d) * rng.float(0.5, 0.9)); }); }
+  for (let i = 0; i < nHills; i++) {
+    const cx = rng.float(4, GW - 4), cy = rng.float(6, GH - 6), r = rng.float(4, 9);
+    blob(cx, cy, r, (j, d) => { elev[j] = Math.min(1, elev[j] + (1 - d * d) * rng.float(0.5, 0.9)); });
+  }
   // rocks (mountain land): impassable outcrops
   const rocky = share('mountains') + (p.terrain === 'mountains' ? 0.4 : 0) + (p.pass ? 0.3 : 0);
-  for (let i = 0; i < Math.round(rocky * 8); i++) { const cx = rng.float(3, GW - 3), cy = rng.float(8, GH - 8), r = rng.float(1.5, 3.5); blob(cx, cy, r, (j, d) => { if (d < 0.8) kind[j] = K.rock; }); }
+  for (let i = 0; i < Math.round(rocky * 8); i++) {
+    const cx = rng.float(3, GW - 3), cy = rng.float(8, GH - 8), r = rng.float(1.5, 3.5);
+    blob(cx, cy, r, (j, d) => { if (d < 0.8) kind[j] = K.rock; });
+  }
   // a mountain pass narrows the field: rock walls on both sides
   if (p.pass) for (let y = 6; y < GH - 6; y++) { const w = 8 + Math.round(Math.sin(y * 0.4) * 2); for (let x = 0; x < w; x++) { kind[at(x, y)] = K.rock; kind[at(GW - 1 - x, y)] = K.rock; } }
   // forests
   const woody = share('forest') + share('taiga') + (p.terrain === 'forest' || p.terrain === 'taiga' ? 0.35 : 0);
-  for (let i = 0; i < Math.round(woody * 14 + rng.next() * 2); i++) { const cx = rng.float(2, GW - 2), cy = rng.float(5, GH - 5), r = rng.float(2, 6); blob(cx, cy, r, (j, d) => { if (kind[j] === K.open && d < 0.9 + rng.next() * 0.2) kind[j] = K.forest; }); }
+  for (let i = 0; i < Math.round(woody * 14 + rng.next() * 2); i++) {
+    const cx = rng.float(2, GW - 2), cy = rng.float(5, GH - 5), r = rng.float(2, 6);
+    blob(cx, cy, r, (j, d) => { if (kind[j] === K.open && d < 0.9 + rng.next() * 0.2) kind[j] = K.forest; });
+  }
   // coast or lake shore along one side
   let coast = null;
   if (p.coastal || p.lakeside) {
@@ -52,9 +61,26 @@ export function makeField(opts) {
   let river = null;
   if (p.river && !opts.siege) {
     river = []; let y = GH / 2 + rng.float(-3, 3);
-    for (let x = 0; x < GW; x++) { y += rng.float(-0.6, 0.6); y = Math.max(GH / 2 - 6, Math.min(GH / 2 + 6, y)); river.push(y); for (let dy = -1; dy <= 1; dy++) { const yy = Math.round(y) + dy; if (inb(x, yy) && kind[at(x, yy)] !== K.water) { kind[at(x, yy)] = K.river; elev[at(x, yy)] = 0; } } }
+    for (let x = 0; x < GW; x++) {
+      y += rng.float(-0.6, 0.6);
+      y = Math.max(GH / 2 - 6, Math.min(GH / 2 + 6, y));
+      river.push(y);
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = Math.round(y) + dy;
+        if (inb(x, yy) && kind[at(x, yy)] !== K.water) {
+          kind[at(x, yy)] = K.river;
+          elev[at(x, yy)] = 0;
+        }
+      }
+    }
     const nf = rng.int(2, 3);
-    for (let f = 0; f < nf; f++) { const fx = Math.round(GW * (f + 1) / (nf + 1) + rng.float(-4, 4)); for (let x = fx - 2; x <= fx + 2; x++) for (let dy = -2; dy <= 2; dy++) { const yy = Math.round(river[Math.max(0, Math.min(GW - 1, x))]) + dy; if (inb(x, yy) && kind[at(x, yy)] === K.river) kind[at(x, yy)] = K.ford; } }
+    for (let f = 0; f < nf; f++) {
+      const fx = Math.round(GW * (f + 1) / (nf + 1) + rng.float(-4, 4));
+      for (let x = fx - 2; x <= fx + 2; x++) for (let dy = -2; dy <= 2; dy++) {
+        const yy = Math.round(river[Math.max(0, Math.min(GW - 1, x))]) + dy;
+        if (inb(x, yy) && kind[at(x, yy)] === K.river) kind[at(x, yy)] = K.ford;
+      }
+    }
   }
   // castle (sieges): walls only. Level 1 = small wooden palisade ... level 10 = huge double stone walls.
   let castle = null;
@@ -106,8 +132,33 @@ export function findPath(field, sx, sy, tx, ty, passFn) {
   if (clearLine(field, sx, sy, tx, ty, passFn)) return [[tx, ty]];
   const N = GW * GH, g = new Float32Array(N).fill(Infinity), came = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
   const heap = [[0, s]]; g[s] = 0;
-  const push = (d, i) => { heap.push([d, i]); let k = heap.length - 1; while (k > 0) { const pp = (k - 1) >> 1; if (heap[pp][0] <= heap[k][0]) break; [heap[pp], heap[k]] = [heap[k], heap[pp]]; k = pp; } };
-  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+  const push = (d, i) => {
+    heap.push([d, i]);
+    let k = heap.length - 1;
+    while (k > 0) {
+      const pp = (k - 1) >> 1;
+      if (heap[pp][0] <= heap[k][0]) break;
+      [heap[pp], heap[k]] = [heap[k], heap[pp]];
+      k = pp;
+    }
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let k = 0;
+      for (;;) {
+        const l = 2 * k + 1, r = l + 1;
+        let m = k;
+        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+        if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+        if (m === k) break;
+        [heap[m], heap[k]] = [heap[k], heap[m]];
+        k = m;
+      }
+    }
+    return top;
+  };
   const hx = (i) => Math.hypot(i % GW - t % GW, ((i / GW) | 0) - ((t / GW) | 0));
   let iter = 0, best = s, bh = hx(s);
   while (heap.length && iter++ < 6000) {

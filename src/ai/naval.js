@@ -26,7 +26,11 @@ function enemyFleetPower(state, k) {
   return p;
 }
 function bestYard(state, k) {
-  let best = null; for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.coastal && p.controller === k.id && lvl(p, 'harbor') > 0 && (!best || lvl(p, 'harbor') > lvl(best, 'harbor'))) best = p; }
+  let best = null;
+  for (const pid of k.provinces) {
+    const p = state.provinces[pid];
+    if (p.coastal && p.controller === k.id && lvl(p, 'harbor') > 0 && (!best || lvl(p, 'harbor') > lvl(best, 'harbor'))) best = p;
+  }
   return best;
 }
 function queued(state, k) { let n = 0; for (const pid of k.provinces) for (const q of state.provinces[pid].shipQueue || []) n += q.count * SHIPS[q.type].carry; return n; }
@@ -57,7 +61,11 @@ export function navalAI(state, k, ctx, dp, rng) {
     const gap = Math.max((wantCap - cap) / SHIPS[t].carry, (wantPower - power) / SHIPS[t].att);
     let n = Math.max(1, Math.min(4, Math.ceil(gap)));
     while (n > 0 && (SHIPS[t].cost.gold * n > surplus * 0.5 || !canBuildShips(state, k, yard, t, n).ok)) n--;
-    if (n > 0) { buildShips(state, k, yard, t, n); if (rng.chance(0.5)) activity(state, k.id, `Laid down ${n} ${SHIPS[t].name}${n > 1 ? 's' : ''} at ${yard.name}.`, need >= 2 ? 'The enemy lies across the water.' : wantPower > power ? 'Enemy fleets threaten our coasts.' : 'Guarding our trade.'); return; }
+    if (n > 0) {
+      buildShips(state, k, yard, t, n);
+      if (rng.chance(0.5)) activity(state, k.id, `Laid down ${n} ${SHIPS[t].name}${n > 1 ? 's' : ''} at ${yard.name}.`, need >= 2 ? 'The enemy lies across the water.' : wantPower > power ? 'Enemy fleets threaten our coasts.' : 'Guarding our trade.');
+      return;
+    }
   }
 }
 
@@ -116,7 +124,13 @@ export function transportTick(state, k, rng) {
       if (f.loc !== T.target && f.task?.type !== 'transport') { orderSail(state, f, T.port); T.stage = 'return'; continue; } // driven off
       if (!stillEnemy) { orderSail(state, f, T.port); T.stage = 'return'; continue; }
       if (f.loc !== T.target) { orderSail(state, f, T.target, f.task); continue; }
-      if (canLand(state, f, a).ok) { land(state, f, a.id); a.stance = 'attack'; a.task = { type: 'attack', target: T.target }; endTransport(state, a, f); activity(state, k.id, `${a.name} landed at ${tgt.name}.`, 'Sea invasion.'); }
+      if (canLand(state, f, a).ok) {
+        land(state, f, a.id);
+        a.stance = 'attack';
+        a.task = { type: 'attack', target: T.target };
+        endTransport(state, a, f);
+        activity(state, k.id, `${a.name} landed at ${tgt.name}.`, 'Sea invasion.');
+      }
       else { orderSail(state, f, T.port); T.stage = 'return'; }
     } else if (T.stage === 'return') {
       if (f.path.length) continue;

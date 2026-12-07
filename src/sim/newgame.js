@@ -57,7 +57,11 @@ export function createGame(userSettings = {}) {
   const P = state.provinces;
   // religion regions: three seeds
   const relSeeds = rng.shuffle(P.slice()).slice(0, 3);
-  for (const p of P) { let best = 0, bd = Infinity; relSeeds.forEach((s, i) => { const d = (s.cx - p.cx) ** 2 + (s.cy - p.cy) ** 2; if (d < bd) { bd = d; best = i; } }); p.religion = RELIGION_IDS[best]; }
+  for (const p of P) {
+    let best = 0, bd = Infinity;
+    relSeeds.forEach((s, i) => { const d = (s.cx - p.cx) ** 2 + (s.cy - p.cy) ** 2; if (d < bd) { bd = d; best = i; } });
+    p.religion = RELIGION_IDS[best];
+  }
   // special resources
   for (const p of P) if (rng.chance(preset.specialChance)) p.special = rng.pick(SPECIAL_IDS);
   // ---- capitals via farthest-point sampling over good provinces
@@ -167,7 +171,11 @@ export function createGame(userSettings = {}) {
     if (k.id === 0 && !settings.observer) { // 1.1: the player may name their ruler and dynasty
       const r = state.chars[k.rulerId];
       if (settings.rulerName) r.name = String(settings.rulerName).slice(0, 40);
-      if (settings.dynastyName) { const old = k.dynasty, nd = String(settings.dynastyName).slice(0, 40); for (const c of Object.values(state.chars)) if (c.dynasty === old && c.kingdomId === k.id) c.dynasty = nd; k.dynasty = nd; }
+      if (settings.dynastyName) {
+        const old = k.dynasty, nd = String(settings.dynastyName).slice(0, 40);
+        for (const c of Object.values(state.chars)) if (c.dynasty === old && c.kingdomId === k.id) c.dynasty = nd;
+        k.dynasty = nd;
+      }
     }
     k.techs = { agriculture: 1, forestry: rng.int(0, 1), mining: rng.int(0, 1), smithing: rng.int(0, 1), centralization: 1 };
     if (k.culture === 'steppe') k.techs.horsemanship = 1;

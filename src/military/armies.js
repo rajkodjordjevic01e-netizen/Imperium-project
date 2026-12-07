@@ -33,7 +33,10 @@ export function canRecruit(state, k, p, type, count) {
   const capacity = trainingCapacity(p, bld);
   const inQueue = p.recruitQueue.filter((q) => trainBuildingOf(q.type) === bld).reduce((s, q) => s + q.count, 0);
   if (inQueue + count > capacity) return r(`${BUILDINGS[bld].name} can train ${capacity} at once (${capacity - inQueue} free).`);
-  if (d.gunpowder) { const cap = gunpowderCap(state, k), used = gunpowderUsed(state, k); if (used + gunpowderSlots(type, count) > cap) return r(`Your Arsenals support ${cap} gunpowder troops (2 cannon count as 300); ${Math.max(0, cap - used)} free.`); }
+  if (d.gunpowder) {
+    const cap = gunpowderCap(state, k), used = gunpowderUsed(state, k);
+    if (used + gunpowderSlots(type, count) > cap) return r(`Your Arsenals support ${cap} gunpowder troops (2 cannon count as 300); ${Math.max(0, cap - used)} free.`);
+  }
   const popNeed = count * d.pop;
   const pool = recruitPool(p, type);
   if (popNeed > pool) return r(isNobleUnit(type) ? `Recruited only from the nobility: ${pool} nobles available here (needs ${popNeed}).` : `Not enough peasants (needs ${popNeed}, ${pool} available after keeping ${STRATA.keepPeasants} villagers).`);
@@ -47,11 +50,20 @@ export function gunpowderCap(state, k) { let n = 0; for (const pid of k.province
 export function gunpowderUsed(state, k) {
   let n = 0;
   for (const id in state.armies) { const a = state.armies[id]; if (a.owner === k.id) for (const t in a.units) n += gunpowderSlots(t, a.units[t]); }
-  for (const pid of k.provinces) { const p = state.provinces[pid]; const paid = paidGarrison(k, p); for (const t in paid) n += gunpowderSlots(t, paid[t]); for (const q of p.recruitQueue) n += gunpowderSlots(q.type, q.count); }
+  for (const pid of k.provinces) {
+    const p = state.provinces[pid];
+    const paid = paidGarrison(k, p);
+    for (const t in paid) n += gunpowderSlots(t, paid[t]);
+    for (const q of p.recruitQueue) n += gunpowderSlots(q.type, q.count);
+  }
   return n;
 }
 /** Best Arsenal level in the realm: -3% gunpowder upkeep per level, max -30%. */
-export function arsenalUpkeepCut(state, k) { let L = 0; for (const pid of k.provinces) L = Math.max(L, lvl(state.provinces[pid], 'arsenal')); return Math.min(ARSENAL.upkeepCutMax, L * ARSENAL.upkeepCut); }
+export function arsenalUpkeepCut(state, k) {
+  let L = 0;
+  for (const pid of k.provinces) L = Math.max(L, lvl(state.provinces[pid], 'arsenal'));
+  return Math.min(ARSENAL.upkeepCutMax, L * ARSENAL.upkeepCut);
+}
 export function trainingCapacity(p, bld) { const L = lvl(p, bld); return L ? Math.round(100 * L * (1 + L * 0.1)) : 0; }
 export function trainDays(state, k, p, type) {
   const d = UNITS[type]; const L = lvl(p, trainBuildingOf(type));
@@ -113,7 +125,10 @@ export function armiesAt(state, pid) { return Object.values(state.armies).filter
 export function mergeArmies(state, into, from) {
   if (into.owner !== from.owner || into.loc !== from.loc || into === from) return { ok: false, reason: 'Armies must be in the same province.' };
   const n1 = unitCount(into.units), n2 = unitCount(from.units);
-  if (into.owner >= 0) { const cap = armyCaps(state, state.kingdoms[into.owner]); if (n1 + n2 > cap.size) return { ok: false, reason: `An army can hold at most ${cap.size} men (Palace raises this).` }; }
+  if (into.owner >= 0) {
+    const cap = armyCaps(state, state.kingdoms[into.owner]);
+    if (n1 + n2 > cap.size) return { ok: false, reason: `An army can hold at most ${cap.size} men (Palace raises this).` };
+  }
   for (const t in from.units) into.units[t] = (into.units[t] || 0) + from.units[t];
   into.morale = (into.morale * n1 + from.morale * n2) / Math.max(1, n1 + n2);
   if (!into.general && from.general) { into.general = from.general; setGeneralPost(state, from.general, into.id); }
@@ -133,7 +148,14 @@ export function splitArmy(state, a, units, name) {
   return { ok: true, army: b };
 }
 export function disband(state, a, toPop = true) {
-  if (toPop) { const p = state.provinces[a.loc]; if (p.owner === a.owner) for (const t in a.units) { const back = a.units[t] * UNITS[t].pop; p.pop += back; if (isNobleUnit(t)) p.nobles = nobles(p) + back; } }
+  if (toPop) {
+    const p = state.provinces[a.loc];
+    if (p.owner === a.owner) for (const t in a.units) {
+      const back = a.units[t] * UNITS[t].pop;
+      p.pop += back;
+      if (isNobleUnit(t)) p.nobles = nobles(p) + back;
+    }
+  }
   releaseGeneral(state, a);
   delete state.armies[a.id];
 }
@@ -199,10 +221,43 @@ export function pathHops(state, kid, from) {
   const dist = new Float64Array(N).fill(Infinity), hops = new Int32Array(N).fill(-1), done = new Uint8Array(N);
   dist[from] = 0; hops[from] = 0;
   const acc = new Map();
-  const enter = (q) => { if (q.owner === null || q.owner === kid || q.controller === kid || kid === BARBARIAN) return true; let v = acc.get(q.owner); if (v === undefined) { v = canEnter(state, kid, q); acc.set(q.owner, v); } return v; };
+  const enter = (q) => {
+    if (q.owner === null || q.owner === kid || q.controller === kid || kid === BARBARIAN) return true;
+    let v = acc.get(q.owner);
+    if (v === undefined) {
+      v = canEnter(state, kid, q);
+      acc.set(q.owner, v);
+    }
+    return v;
+  };
   const heap = [[0, from]];
-  const push = (d, i) => { heap.push([d, i]); let k = heap.length - 1; while (k > 0) { const pp = (k - 1) >> 1; if (heap[pp][0] <= heap[k][0]) break; [heap[pp], heap[k]] = [heap[k], heap[pp]]; k = pp; } };
-  const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let k = 0; for (;;) { const a = 2 * k + 1, b = a + 1; let m = k; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return t; };
+  const push = (d, i) => {
+    heap.push([d, i]);
+    let k = heap.length - 1;
+    while (k > 0) {
+      const pp = (k - 1) >> 1;
+      if (heap[pp][0] <= heap[k][0]) break;
+      [heap[pp], heap[k]] = [heap[k], heap[pp]];
+      k = pp;
+    }
+  };
+  const pop = () => {
+    const t = heap[0], l = heap.pop();
+    if (heap.length) {
+      heap[0] = l;
+      let k = 0;
+      for (;;) {
+        const a = 2 * k + 1, b = a + 1;
+        let m = k;
+        if (a < heap.length && heap[a][0] < heap[m][0]) m = a;
+        if (b < heap.length && heap[b][0] < heap[m][0]) m = b;
+        if (m === k) break;
+        [heap[m], heap[k]] = [heap[k], heap[m]];
+        k = m;
+      }
+    }
+    return t;
+  };
   while (heap.length) {
     const [d, i] = pop(); if (done[i]) continue; done[i] = 1;
     for (const n of P[i].neighbors) {
@@ -222,11 +277,44 @@ export function findPath(state, kid, from, to, opts = {}) {
   dist[from] = 0;
   // simple binary heap
   const heap = [[0, from]];
-  const push = (d, i) => { heap.push([d, i]); let k = heap.length - 1; while (k > 0) { const pp = (k - 1) >> 1; if (heap[pp][0] <= heap[k][0]) break; [heap[pp], heap[k]] = [heap[k], heap[pp]]; k = pp; } };
-  const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let k = 0; for (;;) { const a = 2 * k + 1, b = a + 1; let m = k; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return t; };
+  const push = (d, i) => {
+    heap.push([d, i]);
+    let k = heap.length - 1;
+    while (k > 0) {
+      const pp = (k - 1) >> 1;
+      if (heap[pp][0] <= heap[k][0]) break;
+      [heap[pp], heap[k]] = [heap[k], heap[pp]];
+      k = pp;
+    }
+  };
+  const pop = () => {
+    const t = heap[0], l = heap.pop();
+    if (heap.length) {
+      heap[0] = l;
+      let k = 0;
+      for (;;) {
+        const a = 2 * k + 1, b = a + 1;
+        let m = k;
+        if (a < heap.length && heap[a][0] < heap[m][0]) m = a;
+        if (b < heap.length && heap[b][0] < heap[m][0]) m = b;
+        if (m === k) break;
+        [heap[m], heap[k]] = [heap[k], heap[m]];
+        k = m;
+      }
+    }
+    return t;
+  };
   // access depends only on (owner, controller); memoise per owner for this search
   const acc = new Map();
-  const enter = (q) => { if (q.owner === null || q.owner === kid || q.controller === kid || kid === BARBARIAN) return true; let v = acc.get(q.owner); if (v === undefined) { v = canEnter(state, kid, q); acc.set(q.owner, v); } return v; };
+  const enter = (q) => {
+    if (q.owner === null || q.owner === kid || q.controller === kid || kid === BARBARIAN) return true;
+    let v = acc.get(q.owner);
+    if (v === undefined) {
+      v = canEnter(state, kid, q);
+      acc.set(q.owner, v);
+    }
+    return v;
+  };
   while (heap.length) {
     const [d, i] = pop(); if (done[i]) continue; done[i] = 1; if (i === to) break;
     for (const n of P[i].neighbors) {
@@ -338,7 +426,12 @@ function supplyTick(state, a) {
 // ---------------- battles
 function sideMods(state, kid) { return kid === BARBARIAN ? { infAtt: 0.05, cavAtt: 0.1 } : state.kingdoms[kid].mods; }
 function bestGeneral(state, armies) {
-  let best = null; for (const a of armies) { const c = a.general != null ? state.chars[a.general] : null; if (c && c.alive && (!best || c.skills.martial > best.skills.martial)) best = c; } return best;
+  let best = null;
+  for (const a of armies) {
+    const c = a.general != null ? state.chars[a.general] : null;
+    if (c && c.alive && (!best || c.skills.martial > best.skills.martial)) best = c;
+  }
+  return best;
 }
 function sumUnits(armies) { const u = {}; for (const a of armies) for (const t in a.units) u[t] = (u[t] || 0) + a.units[t]; return u; }
 function avgMorale(armies) { let n = 0, m = 0; for (const a of armies) { const c = unitCount(a.units); n += c; m += a.morale * c; } return n ? m / n : 100; }
@@ -556,7 +649,12 @@ export function capture(state, a, p, rng) {
   if (by === BARBARIAN) { // barbarians sack and leave
     const owner = p.owner;
     p.pop *= 0.85; p.devastation = Math.min(1, p.devastation + 0.4);
-    if (owner !== null) { const k = state.kingdoms[owner]; const g = Math.min(k.res.gold * 0.15, 3000); k.res.gold -= g; chronicle(state, 'barbarian', `Barbarians sacked ${p.name}, carrying off ${Math.round(g)} gold.`, [owner], 2); }
+    if (owner !== null) {
+      const k = state.kingdoms[owner];
+      const g = Math.min(k.res.gold * 0.15, 3000);
+      k.res.gold -= g;
+      chronicle(state, 'barbarian', `Barbarians sacked ${p.name}, carrying off ${Math.round(g)} gold.`, [owner], 2);
+    }
     retreat(state, a); return;
   }
   const K = state.kingdoms[by];

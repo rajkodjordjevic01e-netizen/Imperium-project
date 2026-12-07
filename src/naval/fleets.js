@@ -31,13 +31,27 @@ export function buildSeaGraph(state) {
     nb(i, (j) => {
       if (label[j] < 0 || label[j] === label[i] || j < i) return;
       const a = Math.min(label[i], label[j]), b = Math.max(label[i], label[j]); const key = a * 100000 + b;
-      const d = Math.max(depth[i], depth[j]); const e = edges.get(key); if (!e) edges.set(key, { a, b, len: 1, deep: d, shallow: d }); else { e.len++; e.deep = Math.max(e.deep, d); e.shallow = Math.min(e.shallow, d); }
+      const d = Math.max(depth[i], depth[j]);
+      const e = edges.get(key);
+      if (!e) edges.set(key, { a, b, len: 1, deep: d, shallow: d });
+      else {
+        e.len++;
+        e.deep = Math.max(e.deep, d);
+        e.shallow = Math.min(e.shallow, d);
+      }
     });
   }
   for (const p of P) { p.seaNb = []; p.seaWater = zoneDepth.has(p.id) ? (zoneDepth.get(p.id) >= NAVAL.oceanDepth ? 'ocean' : 'coast') : null; }
   // anchorage: the shallow water cell of the zone nearest the province centre (where its fleets are drawn)
   const anchor = new Map();
-  for (let i = 0; i < N; i++) { const l = label[i]; if (l < 0 || depth[i] > 3) continue; const x = i % w, y = (i / w) | 0; const d = (x - P[l].cx) ** 2 + (y - P[l].cy) ** 2; const b = anchor.get(l); if (!b || d < b[2]) anchor.set(l, [x, y, d]); }
+  for (let i = 0; i < N; i++) {
+    const l = label[i];
+    if (l < 0 || depth[i] > 3) continue;
+    const x = i % w, y = (i / w) | 0;
+    const d = (x - P[l].cx) ** 2 + (y - P[l].cy) ** 2;
+    const b = anchor.get(l);
+    if (!b || d < b[2]) anchor.set(l, [x, y, d]);
+  }
   for (const p of P) { const a = anchor.get(p.id); p.anchor = a ? [a[0], a[1]] : null; }
   for (const e of edges.values()) {
     if (e.len < 2) continue; // a single touching cell is a corner, not a passage
@@ -238,7 +252,16 @@ export function navalBattle(state, pid, attFleets, defFleets, rng, opts = {}) {
   if (opts.result) { // a fought (manual) battle: apply its losses to the fleets, type by type
     const R = opts.result; winner = R.winner;
     [A, D].forEach((S, i) => {
-      for (const t of SHIP_TYPES) { let n = R.lost[i][t] || 0; for (const f of S.fleets) { const k = Math.min(f.ships[t] || 0, n); f.ships[t] -= k; n -= k; S.lost[t] += k; f.dmg[t] = Math.min(f.dmg[t] || 0, SHIPS[t].hull * 0.5); } }
+      for (const t of SHIP_TYPES) {
+        let n = R.lost[i][t] || 0;
+        for (const f of S.fleets) {
+          const k = Math.min(f.ships[t] || 0, n);
+          f.ships[t] -= k;
+          n -= k;
+          S.lost[t] += k;
+          f.dmg[t] = Math.min(f.dmg[t] || 0, SHIPS[t].hull * 0.5);
+        }
+      }
       S.flagshipSunk = !!R.flagshipSunk[i]; S.morale = R.morale[i];
     });
     rounds = NAVAL.rounds;

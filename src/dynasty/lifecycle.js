@@ -48,12 +48,25 @@ export function lifecycleMonthly(state, rng) {
       c.loyalty = clamp(c.loyalty + (target - c.loyalty) * 0.05, 0, 100);
     }
     // governors gain experience
-    if (c.post?.type === 'governor') { const before = charLevel(c.xp.gov); c.xp.gov += 30; if (charLevel(c.xp.gov) > before) { const s = rng.pick(['admin', 'admin', 'diplomacy', 'intrigue']); c.skills[s] = Math.min(25, c.skills[s] + 1); } }
+    if (c.post?.type === 'governor') {
+      const before = charLevel(c.xp.gov);
+      c.xp.gov += 30;
+      if (charLevel(c.xp.gov) > before) {
+        const s = rng.pick(['admin', 'admin', 'diplomacy', 'intrigue']);
+        c.skills[s] = Math.min(25, c.skills[s] + 1);
+      }
+    }
   }
   for (const K of state.kingdoms) {
     if (!K.alive) continue;
     // regency ends when the ruler comes of age
-    if (K.regent != null) { const r = state.chars[K.rulerId]; if (r && isAdult(state, r)) { K.regent = null; chronicle(state, 'regency', `${r.name} came of age and took personal rule of ${K.name}.`, [K.id], 2); } else if (!state.chars[K.regent]?.alive) K.regent = pickRegent(state, K); }
+    if (K.regent != null) {
+      const r = state.chars[K.rulerId];
+      if (r && isAdult(state, r)) {
+        K.regent = null;
+        chronicle(state, 'regency', `${r.name} came of age and took personal rule of ${K.name}.`, [K.id], 2);
+      } else if (!state.chars[K.regent]?.alive) K.regent = pickRegent(state, K);
+    }
     // marriages at court (AI and player alike; the player can also arrange them manually)
     if (rng.chance(0.25)) arrangeCourtMarriage(state, K, rng);
     // new nobles join the court up to palace capacity
@@ -118,7 +131,12 @@ export function killChar(state, c, cause, rng) {
 }
 export function processDeathQueue(state, rng) {
   if (!state.deathQueue?.length) return;
-  for (const id of state.deathQueue) { const c = state.chars[id]; const K = c && c.kingdomId != null ? state.kingdoms[c.kingdomId] : null; if (K?.alive && K.rulerId === c.id) succession(state, K, c, rng); else if (c) killChar(state, c, c.deathCause || 'battle', rng); }
+  for (const id of state.deathQueue) {
+    const c = state.chars[id];
+    const K = c && c.kingdomId != null ? state.kingdoms[c.kingdomId] : null;
+    if (K?.alive && K.rulerId === c.id) succession(state, K, c, rng);
+    else if (c) killChar(state, c, c.deathCause || 'battle', rng);
+  }
   state.deathQueue = [];
 }
 

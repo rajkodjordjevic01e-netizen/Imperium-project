@@ -22,7 +22,11 @@ export function visionOf(state, kid) {
   for (const id in state.armies) { const a = state.armies[id]; if (a.owner === kid && a.embarked == null) seed(a.loc, FOG.armyRadius); }
   for (const id in state.fleets || {}) { const f = state.fleets[id]; if (f.owner === kid) { seed(f.loc, FOG.fleetRadius); for (const e of P[f.loc].seaNb || []) seed(e.id, 0); } }
   const intel = state.intel?.[kid] || {};
-  for (const t in intel) { const rec = intel[t]; const fresh = Object.values(rec).some((r) => r && state.day - r.day <= FOG.spyDays); if (fresh) for (const pid of state.kingdoms[t]?.provinces || []) seed(pid, 0); }
+  for (const t in intel) {
+    const rec = intel[t];
+    const fresh = Object.values(rec).some((r) => r && state.day - r.day <= FOG.spyDays);
+    if (fresh) for (const pid of state.kingdoms[t]?.provinces || []) seed(pid, 0);
+  }
   // spread
   while (q.length) {
     const pid = q.shift(); vis[pid] = 1; const r = dist[pid]; if (r <= 0) continue;

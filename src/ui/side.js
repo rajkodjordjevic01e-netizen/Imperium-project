@@ -220,7 +220,7 @@ function garrisonTab(app, p) {
   const fs = fortressStats(lvl(p, 'fortress'), me.techs.fortification || 0);
   const free = freeGarrisonOf(me, p);
   if (Object.keys(free).length) el.append(h('div', { class: 'small good', tip: 'Each level of Barracks, Archery Range, Stables and Siege Workshop keeps 150 men of its best unit here for free. Lost free troops refill by 10% a month. Other garrison troops cost upkeep.' }, 'Free from buildings: ', unitsLine(free)));
-  el.append(kv('Fortress level', lvl(p, 'fortress'), 'Wall integrity', `${fmtNum(p.wallHp)} / ${fmtNum(fs.wallHp)}`, 'Towers', fs.towers, 'Defence bonus', `×${fs.defBonus.toFixed(2)}`, 'Garrison', `${fmtNum(garrisonSize(p))} / ${fmtNum(fs.garrisonCap)}`));
+  el.append(kv('Fortress level', lvl(p, 'fortress'), 'Wall integrity', `${fmtNum(p.wallHp)} / ${fmtNum(fs.wallHp)}`, 'Fire from the walls', fs.towers, 'Defence bonus', `×${fs.defBonus.toFixed(2)}`, 'Garrison', `${fmtNum(garrisonSize(p))} / ${fmtNum(fs.garrisonCap)}`));
   el.append(h('div', { class: 'sep' }));
   const sel = {};
   const tbl = h('table', { class: 'tbl' }, h('tr', null, h('th', null, 'Unit'), h('th', { class: 'right' }, 'Count'), h('th', null, 'Move to army')));

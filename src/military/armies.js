@@ -139,9 +139,10 @@ export function mergeArmies(state, into, from) {
 export function splitArmy(state, a, units, name) {
   for (const t in units) if ((a.units[t] || 0) < units[t]) return { ok: false, reason: 'Not enough troops.' };
   if (unitCount(units) <= 0) return { ok: false, reason: 'Select troops to split off.' };
-  for (const t in units) a.units[t] -= units[t];
   const k = state.kingdoms[a.owner];
+  // check the field-army cap before moving any troops (1.1 integration fix: a refused split used to lose the men)
   if (k && armiesOf(state, k.id).length >= armyCaps(state, k).count) return { ok: false, reason: `You can field at most ${armyCaps(state, k).count} armies (War Academy raises this).` };
+  for (const t in units) a.units[t] -= units[t];
   const b = createArmy(state, k, a.loc, units, name);
   b.morale = a.morale; b.supply = a.supply;
   if (unitCount(a.units) === 0) disband(state, a);

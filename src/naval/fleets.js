@@ -1,3 +1,4 @@
+import { mayCommand } from '../dynasty/characters.js';
 // Fleets (1.1): ships built in harbors, admirals and flagships, sailing over a sea graph of coastal provinces,
 // carrying armies across water (armies can no longer march over sea lanes), naval battles, drowning, repairs.
 import { seasonOf, SEASON_FX } from '../world/seasons.js';
@@ -74,6 +75,7 @@ export const waterAt = (p) => p.seaWater || 'coast';
 export function assignAdmiral(state, f, cid) {
   const c = state.chars[cid]; if (!c || !c.alive || c.kingdomId !== f.owner) return { ok: false, reason: 'Not available.' };
   if (c.post && c.post.type !== 'admiral') return { ok: false, reason: `${c.name} already holds a post.` };
+  if (!mayCommand(state, c, state.kingdoms[f.owner])) return { ok: false, reason: `By law, women of ${state.kingdoms[f.owner]?.name || 'this realm'} may not command fleets.` };
   if (c.post?.type === 'admiral' && state.fleets[c.post.fleet]) state.fleets[c.post.fleet].admiral = null;
   releaseAdmiral(state, f); f.admiral = cid; c.post = { type: 'admiral', fleet: f.id };
   return { ok: true };

@@ -30,7 +30,7 @@ import { coalitionWorthy, coalitionCanEnd } from '../diplomacy/standing.js';
 import { alliesOf, hasTreaty, findTreaty, overlordOf, vassalsOf, coalitionAgainst, federationOf, breakTreaty, treatiesOf } from '../diplomacy/treaties.js';
 import { dims, opinion, rel } from '../diplomacy/relations.js';
 import { activity, notify, chronicle } from '../events/history.js';
-import { availableForPost, isAdult } from '../dynasty/characters.js';
+import { availableForPost, isAdult, canHold } from '../dynasty/characters.js';
 import { canAnnex, annex, canColonize, colonize } from '../territory/expansion.js';
 import { recruitSpy, sendMission, MISSIONS, spyCapacity, SPY_COST } from '../intel/espionage.js';
 import { networksAI, agentsAssigned } from '../intel/networks.js';
@@ -440,7 +440,7 @@ function organiseArmies(state, k, ctx, dp, rng) {
     }
   }
   // generals: assign best available martial characters to the largest armies
-  const free = availableForPost(state, k).filter((c) => c.id !== k.rulerId).sort((a, b) => b.skills.martial - a.skills.martial);
+  const free = availableForPost(state, k, 'command').filter((c) => c.id !== k.rulerId).sort((a, b) => b.skills.martial - a.skills.martial);
   for (const a of armiesOf(state, k.id).sort((x, y) => unitCount(y.units) - unitCount(x.units))) {
     if (a.general != null && state.chars[a.general]?.alive) continue;
     const c = free.shift(); if (!c || unitCount(a.units) < 300) break;
@@ -731,7 +731,7 @@ function espionageAI(state, k, ctx, dp, rng) {
 // ---------------------------------------------------------------- internal layer
 function internal(state, k, ctx, dp, rng) {
   // appoint governors to the most valuable provinces without one
-  const free = availableForPost(state, k).filter((c) => c.id !== k.rulerId && c.loyalty > 30).sort((a, b) => b.skills.admin - a.skills.admin);
+  const free = availableForPost(state, k, 'governor').filter((c) => c.id !== k.rulerId && c.loyalty > 30).sort((a, b) => b.skills.admin - a.skills.admin);
   const provs = k.provinces.map((pid) => state.provinces[pid]).filter((p) => p.governor == null && p.controller === k.id).sort((a, b) => b.pop - a.pop);
   for (const p of provs) { const c = free.shift(); if (!c) break; appointGovernor(state, k, p, c); }
   // dismiss disloyal governors
@@ -756,6 +756,7 @@ export function appointGovernor(state, k, p, c) {
   if (!isAdult(state, c)) return { ok: false, reason: 'Governors must be adults.' };
   if (c.post && c.post.type !== 'governor') return { ok: false, reason: `${c.name} already holds a post.` };
   if (p.owner !== k.id) return { ok: false, reason: 'Not your province.' };
+  if (!canHold(state, c, 'governor', k, availableForPost(state, k).some((x) => x.gender !== 'f'))) return { ok: false, reason: `By law, women of ${k.name} may not govern provinces.` };
   if (c.post?.type === 'governor') { const old = state.provinces[c.post.pid]; if (old) old.governor = null; }
   if (p.governor != null && state.chars[p.governor]) state.chars[p.governor].post = null;
   p.governor = c.id; c.post = { type: 'governor', pid: p.id };

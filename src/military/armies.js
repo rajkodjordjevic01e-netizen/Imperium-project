@@ -15,7 +15,7 @@ import { isAtWar, warsOf, transferProvince, addCasualtyExhaustion, sideOf } from
 import { alliesOf, overlordOf, findTreaty } from '../diplomacy/treaties.js';
 import { remember } from '../diplomacy/relations.js';
 import { chronicle, notify } from '../events/history.js';
-import { charLevel } from '../dynasty/characters.js';
+import { charLevel, mayCommand } from '../dynasty/characters.js';
 
 import { recruitPool, isNobleUnit, nobles, STRATA } from '../economy/strata.js';
 import { paidGarrison } from './freegarrison.js';
@@ -222,6 +222,7 @@ export function assignGeneral(state, a, cid) {
   const c = state.chars[cid];
   if (!c || !c.alive || c.kingdomId !== a.owner) return { ok: false, reason: 'Invalid character.' };
   if (c.post && c.post.type !== 'ruler') return { ok: false, reason: `${c.name} already holds a post.` };
+  if (!mayCommand(state, c, state.kingdoms[a.owner])) return { ok: false, reason: `By law, women of ${state.kingdoms[a.owner]?.name || 'this realm'} may not command armies.` };
   releaseGeneral(state, a);
   a.general = cid; if (c.post?.type !== 'ruler') c.post = { type: 'general', army: a.id };
   return { ok: true };

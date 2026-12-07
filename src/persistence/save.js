@@ -90,7 +90,9 @@ export const MIGRATE_1_4 = [
 export function migrate6to7(s) {
   s.houses = s.houses || {};
   const rng = new Rng('houses:' + s.seed);
+  s.genesisOpen = true; // houses are new in this version: their families are created once, like at world creation
   for (const k of s.kingdoms) { k.courtSpend = k.courtSpend || 0; if (k.alive) initHouses(s, rng, k); }
+  delete s.genesisOpen;
 }
 export function migrate5to6(s) {
   for (const p of s.provinces) { p.conv = p.conv || 0; p.convTo = p.convTo || null; p.clergy = clergyOf(p); }

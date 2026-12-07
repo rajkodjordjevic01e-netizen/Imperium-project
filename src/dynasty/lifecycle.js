@@ -1,6 +1,8 @@
 // Monthly character lifecycle: aging, deaths, births, marriages, nobles, loyalty, governor experience, succession,
 // regencies, disputed successions and dynastic inheritance.
-import { age, isAdult, createChar, createNoble, marry, deathChance, findHeir, courtOf, charLevel } from './characters.js';
+import { neighborsOf } from '../sim/newgame.js';
+import { setRival, rivalOf, isRivalOf } from './kin.js';
+import { age, isAdult, findLeader, canHold, availableForPost, createChar, createNoble, marry, deathChance, findHeir, courtOf, charLevel } from './characters.js';
 import { ADULT_AGE } from '../data/characters.js';
 import { GOVERNMENTS } from '../data/politics.js';
 import { DAYS_PER_YEAR, clamp } from '../core/util.js';
@@ -50,6 +52,11 @@ export function lifecycleMonthly(state, rng) {
       for (const t of c.traits) if (t === 'loyal') target += 25; else if (t === 'ambitious') target -= 15; else if (t === 'greedy') target -= 8;
       c.loyalty = clamp(c.loyalty + (target - c.loyalty) * 0.05, 0, 100);
     }
+    // 1.4.2 gender law: a woman holding an office the law now bars her from is relieved (old saves); a sitting ruler keeps the throne
+    if (c.gender === 'f' && c.post && c.post.type !== 'ruler') {
+      const office = c.post.type === 'governor' ? 'governor' : c.post.type === 'general' || c.post.type === 'admiral' ? 'command' : null;
+      if (office && !canHold(state, c, office, K, office === 'governor' && availableForPost(state, K).some((x) => x.gender !== 'f'))) releasePost(state, c);
+    }
     // governors gain experience
     if (c.post?.type === 'governor') {
       const before = charLevel(c.xp.gov);
@@ -72,10 +79,7 @@ export function lifecycleMonthly(state, rng) {
     }
     // marriages at court (AI and player alike; the player can also arrange them manually)
     if (rng.chance(0.25)) arrangeCourtMarriage(state, K, rng);
-    // new nobles join the court up to palace capacity
-    const cap = 3 + lvl(state.provinces[K.capital], 'palace');
-    const nobles = courtOf(state, K).filter((c) => c.noble && isAdult(state, c) && c.dynasty !== K.dynasty).length;
-    if (nobles < cap && rng.chance(0.08)) createNoble(state, rng, K);
+    // 1.4.2 persistence: no nobles appear from nowhere any more; the court grows only by births and marriages
     // ambitious disloyal nobles plot
     for (const c of courtOf(state, K)) {
       if (c.id === K.rulerId || !isAdult(state, c) || c.loyalty > 20 || c.house) continue; // 1.3: house members plot through their house's conspiracy instead
@@ -94,18 +98,29 @@ function pickRegent(state, K) {
   const court = courtOf(state, K).filter((c) => isAdult(state, c) && c.id !== K.rulerId).sort((a, b) => b.skills.admin + b.loyalty / 10 - a.skills.admin - a.loyalty / 10 || a.id - b.id);
   return court[0]?.id ?? null;
 }
+/**
+ * 1.4.2 dynasty autonomy: families arrange their own marriages. Every realm's royal kin and noble houses marry among
+ * themselves (or with neighbouring courts when nobody fits at home); the bride joins the groom's court. The player's
+ * own dynasty is left alone: the player chooses those matches. Never creates a spouse out of nothing.
+ */
 function arrangeCourtMarriage(state, K, rng) {
-  const court = courtOf(state, K);
-  const single = court.filter((c) => c.spouse == null && isAdult(state, c) && age(state, c) < 45 && !(c.post?.type === 'ruler' && K.isPlayer && !K.autoManage));
-  const royals = single.filter((c) => c.dynasty === K.dynasty);
-  if (!royals.length) return;
-  const c = rng.pick(royals);
-  if (K.isPlayer && !K.autoManage && c.id === K.rulerId) return;
-  // spouse: an existing single noble of opposite gender, or a newly generated noble
-  let s = single.find((x) => x.gender !== c.gender && x.dynasty !== c.dynasty && Math.abs(x.born - c.born) < 12 * DAYS_PER_YEAR);
-  if (!s) s = createChar(state, rng, { culture: K.culture, gender: c.gender === 'm' ? 'f' : 'm', dynasty: 'House ' + (rng.pick(['Ward', 'Lind', 'Mor', 'Ast', 'Bel', 'Dor', 'Ves', 'Kal'])) + rng.pick(['in', 'ova', 'ard', 'ez', 'ell']), kingdomId: K.id, born: c.born + rng.int(-5, 5) * DAYS_PER_YEAR, noble: true });
-  marry(state, c, s);
-  if (c.id === K.rulerId || findHeir(state, K).heir?.id === c.id) chronicle(state, 'marriage', `${c.name} of ${K.name} married ${s.name} of ${s.dynasty}.`, [K.id], 1);
+  const playerDyn = K.isPlayer && !K.autoManage ? K.dynasty : null;
+  const single = (k) => courtOf(state, k).filter((c) => c.spouse == null && isAdult(state, c) && age(state, c) < 45 && !c.captive && c.dynasty !== playerDyn && !(c.post?.type === 'ruler' && k.isPlayer && !k.autoManage));
+  const here = single(K);
+  const men = here.filter((c) => c.gender !== 'f').sort((a, b) => (b.dynasty === K.dynasty) - (a.dynasty === K.dynasty) || a.born - b.born);
+  for (const m of men.slice(0, 2)) {
+    const fits = (x) => x.gender === 'f' && x.dynasty !== m.dynasty && x.spouse == null && Math.abs(x.born - m.born) < 12 * DAYS_PER_YEAR;
+    let w = here.find(fits);
+    if (!w) { // look at neighbouring courts (not their ruling families: those marry through diplomacy)
+      for (const nid of neighborsOf(state, K)) { const N = state.kingdoms[nid]; if (!N?.alive || N.id === K.id) continue; w = single(N).find((x) => fits(x) && x.dynasty !== N.dynasty); if (w) break; }
+    }
+    if (!w || !rng.chance(0.35)) continue;
+    marry(state, m, w); w.kingdomId = m.kingdomId;
+    if (m.house) { w.house = m.house; w.spec = m.spec; }
+    here.splice(here.indexOf(w), 1);
+    const notable = m.id === K.rulerId || findHeir(state, K).heir?.id === m.id || (m.house && state.houses?.[m.house]?.headId === m.id);
+    if (notable) chronicle(state, 'marriage', `${m.name} of ${m.dynasty} married ${w.name} of ${w.dynasty}.`, [K.id], 1);
+  }
 }
 /** Cross-kingdom royal marriage between a member of kingdom A and a member of kingdom B */
 export function royalMarriage(state, a, b, ca, cb) {
@@ -123,7 +138,14 @@ export function royalMarriage(state, a, b, ca, cb) {
   chronicle(state, 'royal_marriage', `${ca.name} of ${A.name} wed ${cb.name} of ${B.name}, binding the two houses.`, [a, b], 3);
 }
 
+function releasePost(state, c) {
+  if (c.post?.type === 'governor') { const p = state.provinces[c.post.pid]; if (p?.governor === c.id) p.governor = null; }
+  if (c.post?.type === 'general') { const a = state.armies[c.post.army]; if (a?.general === c.id) a.general = null; }
+  if (c.post?.type === 'admiral') { const f = state.fleets?.[c.post.fleet]; if (f?.admiral === c.id) f.admiral = null; }
+  c.post = null;
+}
 export function killChar(state, c, cause, rng) {
+  if (c.alive && state.stats?.counts) state.stats.counts.char_died = (state.stats.counts.char_died || 0) + 1;
   c.alive = false; c.died = state.day; c.deathCause = cause;
   const K = c.kingdomId != null ? state.kingdoms[c.kingdomId] : null;
   if (c.post?.type === 'governor') { const p = state.provinces[c.post.pid]; if (p && p.governor === c.id) { p.governor = null; p.happiness = Math.max(0, p.happiness - 5); } }
@@ -136,6 +158,7 @@ export function processDeathQueue(state, rng) {
   if (!state.deathQueue?.length) return;
   for (const id of state.deathQueue) {
     const c = state.chars[id];
+    if (c && state.stats?.counts) state.stats.counts.char_died = (state.stats.counts.char_died || 0) + 1;
     const K = c && c.kingdomId != null ? state.kingdoms[c.kingdomId] : null;
     if (K?.alive && K.rulerId === c.id) succession(state, K, c, rng);
     else if (c) killChar(state, c, c.deathCause || 'battle', rng);
@@ -159,11 +182,13 @@ export function succession(state, K, dead, rng) {
     }
   }
   if (!heir) {
-    // the realm falls to a new house raised from the nobility
-    const n = createNoble(state, rng, K); n.loyalty = 50;
-    setRuler(state, K, n, 'usurper');
-    chronicle(state, 'succession', `${deadName} of ${K.name} died with no heir. ${n.name} of ${n.dynasty} seized the throne.`, [K.id], 3);
-    K.dynasty = n.dynasty;
+    // the realm falls to an existing noble (1.4.2 persistence: from this court, else invited from abroad)
+    const n = findLeader(state, K);
+    const nn = n || createNoble(state, rng, K); // last resort only if the world has no free adult left (counted in stats)
+    nn.loyalty = 50; nn.kingdomId = K.id;
+    setRuler(state, K, nn, 'usurper');
+    chronicle(state, 'succession', `${deadName} of ${K.name} died with no heir. ${nn.name} of ${nn.dynasty} seized the throne.`, [K.id], 3);
+    K.dynasty = nn.dynasty;
     return;
   }
   const oldDyn = K.dynasty;
@@ -175,11 +200,13 @@ export function succession(state, K, dead, rng) {
   chronicle(state, 'succession', `${deadName} of ${K.name} died. ${heir.name} (${claim}) succeeded${minor ? ', under a regency' : ''}.`, [K.id], 3);
   // disputed succession: adult rivals with a claim and ambition may rise up
   const court = courtOf(state, K).filter((c) => c.id !== heir.id && isAdult(state, c));
-  const rivals = court.filter((c) => (dead && (c.father === dead.id || c.mother === dead.id)) || (c.dynasty === oldDyn && c.loyalty < 45) || (c.traits.includes('ambitious') && c.loyalty < 35));
+  const rivals = court.filter((c) => isRivalOf(state, c, heir) || (dead && (c.father === dead.id || c.mother === dead.id)) || (c.dynasty === oldDyn && c.loyalty < 45) || (c.traits.includes('ambitious') && c.loyalty < 35));
+  // 1.4.2 Rival bond: adult children of the dead who were passed over (not for an elder sibling) resent the new ruler
+  if (dead) for (const c of court) if ((c.father === dead.id || c.mother === dead.id) && !(heir.father === dead.id || heir.mother === dead.id) && !rivalOf(state, c)) setRival(state, c, heir, 'passed over for the throne');
   const weak = CLAIM_LEGIT[claim] <= -10 || minor;
   if (rivals.length && K.provinces.length >= 3) {
     const rival = rivals.sort((a, b) => a.loyalty - b.loyalty)[0];
-    const p = clamp((weak ? 0.35 : 0.08) + (50 - K.stability) / 150 + (rival.traits.includes('ambitious') ? 0.15 : 0) - rival.loyalty / 200, 0, 0.8);
+    const p = clamp((weak ? 0.35 : 0.08) + (50 - K.stability) / 150 + (rival.traits.includes('ambitious') ? 0.15 : 0) + (isRivalOf(state, rival, heir) ? 0.2 : 0) - rival.loyalty / 200, 0, 0.8);
     if (rng.chance(p)) {
       spawnRebellion(state, K, 'succession', rng, { leader: rival });
     } else if (weak) K.stability = Math.max(0, K.stability - 8);

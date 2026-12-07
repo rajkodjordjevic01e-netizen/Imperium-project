@@ -174,7 +174,7 @@ export function canPropose(state, from, to, type, data = {}) {
   if (state.pending.some((p) => p.type === 'proposal' && p.from === from && p.kind === type) && T.isPlayer) return { ok: false, reason: 'Proposal already pending.' };
   if (['alliance', 'defensive_pact', 'nap', 'trade', 'military_access'].includes(type) && hasTreaty(state, type, from, to)) return { ok: false, reason: `You already have a ${TREATY_TYPES[type].name}.` };
   if (type === 'alliance' && overlordOf(state, to) !== null && overlordOf(state, to) !== from) return { ok: false, reason: 'They are a vassal and cannot ally.' };
-  if (type === 'marriage') { const pair = marriageCandidates(state, from, to); if (!pair) return { ok: false, reason: 'No unmarried adults available on both sides.' }; }
+  if (type === 'marriage') { const pair = marriageCandidates(state, from, to, data.rel); if (!pair) return { ok: false, reason: 'No unmarried adults available on both sides.' }; }
   if (type === 'trade' && (F.techs.trade || 0) < 2) return { ok: false, reason: 'Requires Trade technology level 2.' };
   if (type === 'federation' && !hasTreaty(state, 'alliance', from, to)) return { ok: false, reason: 'You must be allied first.' };
   if (type === 'vassalize' && overlordOf(state, from) !== null) return { ok: false, reason: 'A vassal cannot take vassals.' };
@@ -189,13 +189,15 @@ export function canPropose(state, from, to, type, data = {}) {
   if (needsEnvoy(type) && envoysFree(state, F) <= 0) return { ok: false, reason: 'No free envoys (each proposal ties one up for 30 days; build an Embassy).' };
   return { ok: true };
 }
-export function marriageCandidates(state, from, to) {
+/** Royal marriage pair. 1.4.2: the proposer may name its own relative (rel); the other dynasty offers the unmarried
+ * adult of the opposite sex closest in age (each family manages only its own members). */
+export function marriageCandidates(state, from, to, rel = null) {
   const pick = (kid) => {
     const K = state.kingdoms[kid];
-    return Object.values(state.chars).filter((c) => c.alive && c.kingdomId === kid && c.spouse == null && isAdult(state, c) && age(state, c) < 40 && c.dynasty === K.dynasty);
+    return Object.values(state.chars).filter((c) => c.alive && c.kingdomId === kid && c.spouse == null && isAdult(state, c) && age(state, c) < 40 && c.dynasty === K.dynasty && !c.captive);
   };
-  const A = pick(from), B = pick(to);
-  for (const a of A) for (const b of B) if (a.gender !== b.gender) return [a, b];
+  const A = pick(from).filter((c) => rel == null || c.id === rel), B = pick(to);
+  for (const a of A) { const b = B.filter((x) => x.gender !== a.gender).sort((x, y) => Math.abs(x.born - a.born) - Math.abs(y.born - a.born))[0]; if (b) return [a, b]; }
   return null;
 }
 /** Make a proposal. AI receivers answer immediately; player receivers get a pending decision. */
@@ -236,7 +238,7 @@ export function applyProposal(state, from, to, type, data = {}) {
   switch (type) {
     case 'alliance': case 'defensive_pact': case 'nap': case 'trade': case 'military_access':
       addTreaty(state, type, from, to); chronicle(state, 'treaty', `${F.name} and ${T.name} signed a ${TREATY_TYPES[type].name}.`, [from, to], type === 'alliance' ? 3 : 2); break;
-    case 'marriage': { const pair = marriageCandidates(state, from, to); if (pair) royalMarriage(state, from, to, pair[0], pair[1]); break; }
+    case 'marriage': { const pair = marriageCandidates(state, from, to, data.rel); if (pair) royalMarriage(state, from, to, pair[0], pair[1]); break; }
     case 'vassalize': F.prestige = (F.prestige || 0) - PRESTIGE.demandVassal; addTreaty(state, 'vassal', from, to, { rate: 0.15, since: state.day });
     T.overlord = from;
     for (const t of state.treaties.filter((x) => x.type === 'alliance' && (x.a === to || x.b === to))) removeTreaty(state, t);

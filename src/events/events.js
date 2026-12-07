@@ -1,3 +1,4 @@
+import { kinAvenge } from '../dynasty/kin.js';
 // Dynamic event engine. Events fire from real simulation conditions; each has options with real effects.
 // The player chooses through a decision dialog (the game auto-pauses); AI kingdoms choose by personality.
 import { clamp } from '../core/util.js';
@@ -48,7 +49,7 @@ export const EVENTS = {
     title: 'Noble Conspiracy', cond: () => false, weight: 0, cooldown: 0, // queued by lifecycle when a disloyal noble plots
     text: (s, k, d) => `${s.chars[d.char]?.name || 'A noble'} is plotting against the crown.`,
     options: [
-      { label: 'Arrest the conspirator (−loyalty of nobles)', ai: { military: 1 }, effect: (s, k, d, rng) => { const c = s.chars[d.char]; if (c?.alive) { killChar(s, c, 'executed', rng); } for (const x of courtOf(s, k)) if (x.noble) x.loyalty = Math.max(0, x.loyalty - 8); k.stability = Math.max(0, k.stability - 3); } },
+      { label: 'Arrest the conspirator (−loyalty of nobles)', ai: { military: 1 }, effect: (s, k, d, rng) => { const c = s.chars[d.char]; if (c?.alive) { kinAvenge(s, c, s.chars[k.rulerId]); killChar(s, c, 'executed', rng); } for (const x of courtOf(s, k)) if (x.noble) x.loyalty = Math.max(0, x.loyalty - 8); k.stability = Math.max(0, k.stability - 3); } },
       { label: 'Buy his loyalty', ai: { economy: 1, diplomacy: 1 }, cost: () => ({ gold: 500 }), effect: (s, k, d) => { const c = s.chars[d.char]; if (c) c.loyalty = 60; } },
       { label: 'Ignore it', ai: { espionage: -1 }, effect: (s, k, d, rng) => { const c = s.chars[d.char]; if (c?.alive && rng.chance(0.5) && k.provinces.length >= 3) spawnRebellion(s, k, 'succession', rng, { leader: c }); } },
     ] },

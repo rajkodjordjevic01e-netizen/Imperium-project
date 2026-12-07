@@ -123,6 +123,7 @@ export function outliers(series, { window = 5, factor = 10 } = {}) {
 /** Structural and cross-system checks. Returns [{ check, msg, ctx }]; an empty list means healthy. */
 export function invariants(s) {
   const bad = []; const v = (check, msg, ctx = {}) => bad.push({ day: s.day, check, msg, ctx });
+  { const n = s.stats?.counts?.char_from_nothing || 0; if (n > (s._fromNothingSeen || 0)) { v('char-persistence', `${n - (s._fromNothingSeen || 0)} character(s) created without parents after world creation`); s._fromNothingSeen = n; } }
   for (const k of s.kingdoms) {
     for (const r of RESOURCES) if (!Number.isFinite(k.res[r])) v('finite-resources', `${k.name} ${r} is ${k.res[r]}`, { k: k.id });
     if (!k.alive) { if (k.provinces.length) v('dead-owns-land', `fallen ${k.name} still owns provinces`, { k: k.id }); continue; }

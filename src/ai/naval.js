@@ -39,7 +39,7 @@ export function navalAI(state, k, ctx, dp, rng) {
   const fleets = fleetsOf(state, k.id);
   // admirals for the bigger fleets
   for (const f of fleets.filter((x) => shipCount(x) >= 3 && !(x.admiral != null && state.chars[x.admiral]?.alive)).sort((a, b) => shipCount(b) - shipCount(a))) {
-    const c = availableForPost(state, k).filter((x) => x.id !== k.rulerId).sort((a, b) => b.skills.martial - a.skills.martial)[0]; if (!c) break;
+    const c = availableForPost(state, k, 'command').filter((x) => x.id !== k.rulerId).sort((a, b) => b.skills.martial - a.skills.martial)[0]; if (!c) break;
     assignAdmiral(state, f, c.id);
   }
   const yard = bestYard(state, k); if (!yard) return;

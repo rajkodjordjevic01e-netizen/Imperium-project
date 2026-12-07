@@ -1,7 +1,7 @@
 // Fleet UI (1.1): fleet side panel, harbor shipyard tab, embark/land buttons for armies.
 import { h, confirmDialog, promptDialog } from './dom.js';
 import { portrait } from './icons.js';
-import { kchip, costList, bar, kv, nice } from './common.js';
+import { kchip, costList, bar, kv, nice, charLabel } from './common.js';
 import { fmtNum } from '../core/util.js';
 import { SHIPS, SHIP_TYPES, WATER_NAMES, NAVAL } from '../data/ships.js';
 import { lvl } from '../economy/economy.js';
@@ -37,8 +37,8 @@ export function fleetPanel(app, f) {
   // admiral
   const adm = f.admiral != null ? s.chars[f.admiral] : null;
   const asel = h('select', { onchange: () => { if (asel.value === '') { releaseAdmiral(s, f); app.refreshAll(); } else app.act(assignAdmiral(s, f, +asel.value), 'Admiral appointed.'); } },
-    h('option', { value: '' }, '— no admiral —'), adm ? h('option', { value: adm.id, selected: true }, adm.name) : null,
-    availableForPost(s, me).map((c) => h('option', { value: c.id }, `${c.name} (martial ${c.skills.martial})`)));
+    h('option', { value: '' }, '— no admiral —'), adm ? h('option', { value: adm.id, selected: true }, charLabel(s, me, adm, 'martial')) : null,
+    availableForPost(s, me, 'command').map((c) => h('option', { value: c.id }, charLabel(s, me, c, 'martial'))));
   el.append(h('div', { class: 'field', style: { marginTop: '8px' } }, h('label', { tip: `Each point of martial skill adds ${NAVAL.admiralPerMartial * 100}% fighting power.` }, 'Admiral'), h('div', { class: 'row' }, adm ? portrait(adm, 28) : null, asel)));
   // orders
   const armiesHere = Object.values(s.armies).filter((a) => a.owner === f.owner && a.loc === f.loc && a.embarked == null);

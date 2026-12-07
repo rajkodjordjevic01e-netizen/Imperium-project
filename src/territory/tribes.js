@@ -134,7 +134,7 @@ export function canSettleTribe(state, k, t, pid) {
 export function settleTribe(state, k, t, pid, rng) {
   const c = canSettleTribe(state, k, t, pid); if (!c.ok) return c;
   const camp = campOf(state, t);
-  const V = newKingdom(state, rng, { culture: 'tarkhai', religion: k.religion, provinces: [pid], name: `Tribal March of the ${t.name.replace(/^The /, '')}`, personality: 'defender', parent: null });
+  const V = newKingdom(state, rng, { culture: 'tarkhai', religion: k.religion, provinces: [pid], name: `Tribal March of the ${t.name.replace(/^The /, '')}`, personality: 'defender', parent: null, leaderFrom: k.id });
   V.tribal = true; V.government = 'tribal';
   { // 1.4.2: the tribe's people settle among the locals (about 30% Tarkhai)
     const p = state.provinces[pid]; const sh = p.cultures || { [p.culture]: 1 };

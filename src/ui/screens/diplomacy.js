@@ -6,15 +6,15 @@ import { cultureName, rulerTitle } from '../../culture/culture.js';
 import { knowsKingdom } from '../../intel/fog.js';
 import { h, confirmDialog } from '../dom.js';
 import { portrait } from '../icons.js';
-import { flagEl, kchip, section, bar, kv, withRng, costList, nice, unitsLine } from '../common.js';
+import { flagEl, kchip, section, bar, kv, withRng, costList, nice, unitsLine, charLabel } from '../common.js';
 import { fmtNum, fmtDate, DAYS_PER_YEAR } from '../../core/util.js';
 import { GOVERNMENTS, RELIGIONS, PERSONALITIES } from '../../data/politics.js';
 import { TREATY_TYPES, treatiesOf, vassalsOf, overlordOf, federationOf, leaveFederation, coalitionsOf, alliesOf } from '../../diplomacy/treaties.js';
-import { ACTIONS, canPropose, propose, evaluateProposal, militaryPower, cancelTreaty } from '../../diplomacy/actions.js';
+import { ACTIONS, canPropose, propose, evaluateProposal, militaryPower, cancelTreaty, marriageCandidates } from '../../diplomacy/actions.js';
 import { opinion, dims, memories } from '../../diplomacy/relations.js';
 import { WAR_GOALS, isAtWar, warsOf, canDeclareWar, declareWar, sideOf, leaveWar } from '../../diplomacy/wars.js';
 import { describeTerms } from '../../ai/ai.js';
-import { age } from '../../dynasty/characters.js';
+import { age, isAdult } from '../../dynasty/characters.js';
 import { MISSIONS, SPY_COST, spyCapacity, recruitSpy, successChance, sendMission, classifyIntel, publicInfo } from '../../intel/espionage.js';
 import { netOf, agentsOn, agentsAssigned, assignAgents, isNetMission, canNetMission, spymasterOf } from '../../intel/networks.js';
 import { casusBelli } from '../../diplomacy/casusbelli.js';
@@ -115,6 +115,14 @@ export const kingdom = {
           if (!border.includes(fd.pid)) fd.pid = border[0];
           data = { pid: fd.pid, gold: fd.gold };
           extra.push(h('select', { onchange: (e) => { fd.pid = +e.target.value; app.renderScreen(); } }, border.map((pid) => h('option', { value: pid, selected: pid === fd.pid }, s.provinces[pid].name))), ' for ', h('input', { type: 'number', value: fd.gold, min: 0, step: 100, style: { width: '70px' }, onchange: (e) => { fd.gold = Math.max(0, +e.target.value | 0); app.renderScreen(); } }), ' gold');
+        }
+        if (type === 'marriage') { // 1.4.2: you choose which of your kin marries; their dynasty chooses its partner
+          const kin = Object.values(s.chars).filter((c) => c.alive && c.kingdomId === me.id && c.dynasty === me.dynasty && c.spouse == null && isAdult(s, c) && age(s, c) < 40 && !c.captive);
+          if (!kin.length) continue;
+          if (!kin.some((c) => c.id === fd.rel)) fd.rel = kin[0].id;
+          data = { rel: fd.rel };
+          const pair = marriageCandidates(s, me.id, kid, fd.rel);
+          extra.push(h('select', { onchange: (e) => { fd.rel = +e.target.value; app.renderScreen(); } }, kin.map((c) => h('option', { value: c.id, selected: c.id === fd.rel }, charLabel(s, me, c)))), pair ? ` would wed ${pair[1].name}` : ' (no partner of the right age)');
         }
         if (type === 'coalition') {
           const cands = s.kingdoms.filter((x) => x.alive && x.id !== me.id && x.id !== kid).sort((a2, b2) => militaryPower(s, b2.id) - militaryPower(s, a2.id)).slice(0, 8);

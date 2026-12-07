@@ -4,12 +4,18 @@ import { TRAITS, TRAIT_IDS, ADULT_AGE } from '../data/characters.js';
 import { personName, dynastyName } from '../world/names.js';
 import { DAYS_PER_YEAR, clamp } from '../core/util.js';
 import { GOVERNMENTS } from '../data/politics.js';
+import { genderLawOf } from '../data/cultures.js';
 
 export const age = (state, c) => Math.floor(((c.alive ? state.day : c.died) - c.born) / DAYS_PER_YEAR);
 export const isAdult = (state, c) => age(state, c) >= ADULT_AGE;
 
 export function createChar(state, rng, o) {
   const id = state.nextId++;
+  // 1.4.2 persistence (Rajko): after world creation every character is born to existing parents. Anything else is
+  // counted so the sim report and the dev invariant can prove it stays at zero.
+  if (!state.genesisOpen && o.father == null && o.mother == null && state.stats) {
+    const c = (state.stats.counts = state.stats.counts || {}); c.char_from_nothing = (c.char_from_nothing || 0) + 1;
+  } else if (!state.genesisOpen && state.stats?.counts) state.stats.counts.char_born = (state.stats.counts.char_born || 0) + 1;
   const traits = [];
   const n = rng.weighted([1, 2, 3], (x) => [0.45, 0.4, 0.15][x - 1]);
   // inheritance: 35% chance to pass each parent trait
@@ -38,7 +44,7 @@ export function marry(state, a, b) {
 export function createRoyalFamily(state, rng, k) {
   const day = state.day;
   const dyn = dynastyName(rng, k.culture);
-  const rg = rng.chance(0.82) ? 'm' : 'f';
+  rng.chance(0.82); const rg = 'm'; // 1.4.2 gender law: starting rulers are men (the draw is kept so the rest of world generation is unchanged)
   const ruler = createChar(state, rng, { culture: k.culture, gender: rg, dynasty: dyn, kingdomId: k.id, born: day - rng.int(24, 48) * DAYS_PER_YEAR });
   const sp = createChar(state, rng, { culture: k.culture, gender: rg === 'm' ? 'f' : 'm', dynasty: dynastyName(rng, k.culture), kingdomId: k.id, born: ruler.born + rng.int(-6, 6) * DAYS_PER_YEAR, noble: true });
   marry(state, ruler, sp);
@@ -68,8 +74,24 @@ export function courtOf(state, k) {
   for (const id in state.chars) { const c = state.chars[id]; if (c.alive && c.kingdomId === k.id) out.push(c); }
   return out;
 }
-export function availableForPost(state, k) {
-  return courtOf(state, k).filter((c) => isAdult(state, c) && !c.post && !c.captive); // 1.1: hostages can't serve
+export function availableForPost(state, k, office = null) {
+  const free = courtOf(state, k).filter((c) => isAdult(state, c) && !c.post && !c.captive); // 1.1: hostages can't serve
+  if (!office) return free;
+  const men = free.some((c) => c.gender !== 'f');
+  return free.filter((c) => canHold(state, c, office, k, men)); // 1.4.2 gender law
+}
+/**
+ * 1.4.2 persistence: an existing adult to lead a new realm (rebels, marches) or take an empty throne. Prefers the
+ * given candidates, then the lowest-loyalty adults of the parent court (not its ruler or heir), then any adult
+ * noble of the same culture abroad. Returns null only if the world has no free adult at all.
+ */
+export function findLeader(state, K, prefer = [], culture = K?.culture) {
+  const heirId = K ? findHeirBy(state, K, null, () => true).heir?.id : null;
+  const okc = (c) => c && c.alive && isAdult(state, c) && !c.captive && c.post?.type !== 'ruler' && c.id !== heirId && state.houses?.[c.house]?.headId !== c.id && canHold(state, c, 'ruler', { culture }, false);
+  for (const c of prefer) if (okc(c)) return c;
+  if (K) { const court = courtOf(state, K).filter(okc).sort((a, b) => a.loyalty - b.loyalty || a.id - b.id); if (court.length) return court[0]; }
+  const abroad = Object.values(state.chars).filter((c) => okc(c) && c.noble && c.culture === culture).sort((a, b) => a.loyalty - b.loyalty || a.id - b.id);
+  return abroad[0] || Object.values(state.chars).filter((c) => okc(c) && c.noble)[0] || null;
 }
 
 /** Annual death probability */
@@ -81,16 +103,36 @@ export function deathChance(state, c, mortalityMod) {
   return p;
 }
 
-/** Determine the heir under the kingdom's succession law. Returns { heir, claim } */
+/**
+ * 1.4.2 gender law (Rajko): may this character hold an office of the realm? office: 'ruler' | 'governor' | 'command'.
+ * 'male' cultures bar women outright; 'fallback' cultures let a woman rule or govern only when no eligible man exists
+ * (pass maleAvailable), and command only where commandFallback is set. Regents, consorts, envoys and spymasters are open.
+ */
+export function canHold(state, c, office, k = null, maleAvailable = false) {
+  if (!c || c.gender !== 'f') return true;
+  const law = genderLawOf(k?.culture || c.culture);
+  if (law.women !== 'fallback') return false;
+  if (office === 'command' && !law.commandFallback) return false;
+  return !maleAvailable;
+}
+/** Command (generals, admirals): only where the culture allows women to lead at all. */
+export const mayCommand = (state, c, k) => canHold(state, c, 'command', k, false);
+export const genderLawText = (culture) => { const L = genderLawOf(culture); return L.women !== 'fallback' ? 'Men only: women cannot rule, govern or command.' : `Men first: a woman may rule or govern only when no eligible man exists${L.commandFallback ? ', and may lead armies' : ''}.`; };
+/** Determine the heir under the kingdom's succession law and gender law. Returns { heir, claim } */
 export function findHeir(state, k, excludeId = null) {
+  const male = findHeirBy(state, k, excludeId, (c) => c.gender !== 'f');
+  if (male.heir || genderLawOf(k.culture).women !== 'fallback') return male;
+  return findHeirBy(state, k, excludeId, () => true);
+}
+function findHeirBy(state, k, excludeId, ok) {
   // 1.3: the realm's succession law (Primogeniture, Seniority, Elective, Tanistry) overrides the government default
   const law = k.succession === 'elective' ? 'election' : k.succession || GOVERNMENTS[k.government]?.succession || 'primogeniture';
   const ruler = state.chars[k.rulerId];
-  const alive = (id) => id != null && state.chars[id] && state.chars[id].alive && state.chars[id].id !== excludeId && state.chars[id].kingdomId === k.id;
+  const alive = (id) => id != null && state.chars[id] && state.chars[id].alive && state.chars[id].id !== excludeId && state.chars[id].kingdomId === k.id && ok(state.chars[id]);
   const byAge = (a, b) => a.born - b.born;
-  const court = courtOf(state, k).filter((c) => c.id !== excludeId && c.id !== k.rulerId);
+  const court = courtOf(state, k).filter((c) => c.id !== excludeId && c.id !== k.rulerId && ok(c));
   if (law === 'election' && state.houses && Object.values(state.houses).some((h) => h.kingdomId === k.id && !h.gone)) {
-    const e = election(state, k, excludeId); if (e?.heir) return { heir: e.heir, claim: 'elected', share: e.share };
+    const e = election(state, k, excludeId); if (e?.heir && ok(e.heir)) return { heir: e.heir, claim: 'elected', share: e.share };
   }
   if (law === 'tanistry') { // the clan picks the strongest adult of the dynasty
     const fam = court.filter((c) => c.dynasty === k.dynasty && isAdult(state, c)).sort((a, b) => (b.skills.martial + b.skills.admin) - (a.skills.martial + a.skills.admin) || a.id - b.id);

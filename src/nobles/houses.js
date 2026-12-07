@@ -1,3 +1,4 @@
+import { isRivalOf } from '../dynasty/kin.js';
 import { PERSONALITIES } from '../data/politics.js';
 import { aiUse } from '../dev/usage.js';
 // 1.3 Nobles & Realm: noble houses (one family model with the dynasty), barons, council, demands, conspiracies,
@@ -25,13 +26,13 @@ export const membersOf = (state, h) => Object.values(state.chars).filter((c) => 
 export function createHouse(state, rng, k, head = null) {
   const id = 'h' + state.nextId++;
   const name = head?.dynasty || dynastyName(rng, k.culture);
-  if (!head) head = createChar(state, rng, { culture: k.culture, gender: rng.chance(0.8) ? 'm' : 'f', dynasty: name, kingdomId: k.id, born: state.day - rng.int(25, 55) * DAYS_PER_YEAR, noble: true });
+  if (!head) head = createChar(state, rng, { culture: k.culture, gender: (rng.chance(0.8), 'm'), dynasty: name, kingdomId: k.id, born: state.day - rng.int(25, 55) * DAYS_PER_YEAR, noble: true });
   const h = { id, kingdomId: k.id, name, headId: head.id, renown: rng.int(10, 40), specialty: rng.pick(H.specialties), goal: rng.pick(H.goals),
     loyalty: 55, gifts: [], grievances: [], seat: false, title: null, imprisoned: false, conspiracy: 0, demand: null, wealth: 0, loyalSince: null, founded: state.day, feud: false, marriage: null };
   (state.houses = state.houses || {})[id] = h;
   head.house = id; head.spec = h.specialty; head.noble = true;
   // a spouse and a child or two make a real family (kept small: only characters who matter are simulated)
-  if (isAdult(state, head) && rng.chance(0.7)) {
+  if (state.genesisOpen && isAdult(state, head) && rng.chance(0.7)) { // 1.4.2: families are only invented at world creation
     const sp = createChar(state, rng, { culture: k.culture, gender: head.gender === 'm' ? 'f' : 'm', dynasty: dynastyName(rng, k.culture), kingdomId: k.id, born: head.born + rng.int(-5, 5) * DAYS_PER_YEAR, noble: true });
     marry(state, head, sp); sp.house = id; sp.spec = h.specialty;
     for (let i = 0; i < rng.int(0, 2); i++) { const a = Math.max(0, age(state, head) - rng.int(20, 32)); const kid = createChar(state, rng, { culture: k.culture, gender: rng.chance(0.5) ? 'm' : 'f', dynasty: name, kingdomId: k.id, born: state.day - a * DAYS_PER_YEAR, father: head.gender === 'm' ? head.id : sp.id, mother: head.gender === 'm' ? sp.id : head.id, noble: true }); kid.house = id; kid.spec = h.specialty; }
@@ -46,7 +47,8 @@ export const houseTarget = (k) => clamp(H.min + Math.floor(k.provinces.length / 
 export function initHouses(state, rng, k) {
   if (k.tribal) return;
   const nobles = Object.values(state.chars).filter((c) => c.alive && c.kingdomId === k.id && c.noble && c.dynasty !== k.dynasty && !c.house && isAdult(state, c) && c.spouse == null);
-  while (housesOf(state, k).length < houseTarget(k)) createHouse(state, rng, k, nobles.shift() || null);
+  // 1.4.2 persistence: after world creation a realm's houses come only from nobles who already exist
+  while (housesOf(state, k).length < houseTarget(k) && (state.genesisOpen || nobles.length)) createHouse(state, rng, k, nobles.shift() || null);
   assignBaronies(state, k);
 }
 /** Provinces without a baron (other than the capital and direct rule) go to the least loyal house, which pleases it. */
@@ -107,7 +109,7 @@ export function houseLoyalty(state, h) {
     faithMatch: true, gifts: Math.round(fade(state, h.gifts)), grievances: Math.round(fade(state, h.grievances)),
     extra: [['Clan tradition (Drevan)', Math.round(k.mods?.houseLoyalty || 0)], ['Council seat', h.seat ? COUNCIL.loyalty : 0], ['Title', h.title ? 5 : 0], ['Marriage to the crown', h.marriage ? h.marriage.bonus : 0],
       ['Legitimacy of the crown', Math.round((k.legitimacy - 60) * 0.2)], ['Royal Court', Math.round((k.courtSpend || 0) * COURT.loyaltyPerPct)],
-      ['Feud with the crown', h.feud ? -20 : 0], ['Imprisoned head', h.imprisoned ? -30 : 0], ['Crown rules land directly', -Math.min(15, direct * 3)],
+      ['Feud with the crown', h.feud ? -20 : 0], ['Head is the ruler\'s rival', head && ruler && (isRivalOf(state, head, ruler) || isRivalOf(state, ruler, head)) ? -10 : 0], ['Imprisoned head', h.imprisoned ? -30 : 0], ['Crown rules land directly', -Math.min(15, direct * 3)],
       ['Landless', baronies(state, h).length ? 0 : -10], ['Commonwealth', k.government === 'commonwealth' ? -5 : 0], ["King's Peace", kingsPeaceLoyalty(k)]],
   });
 }
@@ -185,14 +187,20 @@ export function grantTitle(state, k, h) {
   h.title = 'Count'; h.renown = Math.min(100, h.renown + 5); return { ok: true };
 }
 export function revokeTitle(state, k, h) { if (!h.title) return { ok: false }; h.title = null; addGrievance(state, h, 12, 'title revoked'); return { ok: true }; }
-export function marriageCandidatesFor(state, k, h) {
-  const royals = Object.values(state.chars).filter((c) => c.alive && c.kingdomId === k.id && c.dynasty === k.dynasty && c.spouse == null && isAdult(state, c) && c.id !== k.rulerId);
-  const theirs = membersOf(state, h).filter((c) => c.spouse == null && isAdult(state, c));
-  for (const a of royals) { const b = theirs.find((x) => x.gender !== a.gender); if (b) return [a, b]; }
+/** Unmarried adults of the ruling dynasty (the ruler included) whose marriage the crown arranges. */
+export const marriageableKin = (state, k) => Object.values(state.chars).filter((c) => c.alive && c.kingdomId === k.id && c.dynasty === k.dynasty && c.spouse == null && isAdult(state, c) && !c.captive);
+/**
+ * 1.4.2 dynasty autonomy: the crown picks its own relative (relId); the house chooses which of its members to offer
+ * (the unmarried adult of the opposite sex closest in age).
+ */
+export function marriageCandidatesFor(state, k, h, relId = null) {
+  const royals = marriageableKin(state, k).filter((c) => relId != null ? c.id === relId : c.id !== k.rulerId);
+  const theirs = membersOf(state, h).filter((c) => c.spouse == null && isAdult(state, c) && !c.captive);
+  for (const a of royals) { const b = theirs.filter((x) => x.gender !== a.gender).sort((x, y) => Math.abs(x.born - a.born) - Math.abs(y.born - a.born))[0]; if (b) return [a, b]; }
   return null;
 }
-export function arrangeMarriage(state, k, h, dowry) {
-  const pair = marriageCandidatesFor(state, k, h); if (!pair) return { ok: false, reason: 'No unmarried adult pair between your dynasty and this house.' };
+export function arrangeMarriage(state, k, h, dowry, relId = null) {
+  const pair = marriageCandidatesFor(state, k, h, relId); if (!pair) return { ok: false, reason: 'No unmarried adult pair between your dynasty and this house.' };
   if (!DOWRIES.includes(dowry)) dowry = DOWRIES[0];
   if (k.res.gold < dowry) return { ok: false, reason: `Needs a dowry of ${dowry} gold.` };
   k.res.gold -= dowry; marry(state, pair[0], pair[1]);
@@ -384,7 +392,10 @@ export function noblesMonthly(state, rng) {
     if (!k.alive) continue;
     // cadet branches: a large house splits when the realm has room for another
     if (hs.length < H.max) { const big = hs.find((h) => membersOf(state, h).length > H.maxMembers); if (big) splitCadet(state, rng, k, big); }
-    if (hs.length < houseTarget(k) && rng.chance(0.05)) createHouse(state, rng, k);
+    if (hs.length < houseTarget(k) && rng.chance(0.05)) { // a landed noble without a house founds one (never a stranger)
+      const n = Object.values(state.chars).find((c) => c.alive && c.kingdomId === k.id && c.noble && !c.house && c.dynasty !== k.dynasty && isAdult(state, c) && c.gender !== 'f');
+      if (n) createHouse(state, rng, k, n);
+    }
     for (const pid of k.provinces) state.provinces[pid].levy = levyFactor(state, state.provinces[pid]);
     // barons: purse from the withheld share is accrued in the economy; invest it
     for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.baron && !p.direct && p.controller === k.id) baronBuild(state, k, p); }

@@ -1,13 +1,13 @@
 // 1.3 Nobles & Realm: the noble houses screen (council, gifts, titles, marriages, prison, exile, Royal Court,
 // succession law, family tree) and the Realm Ledger (internal, nobles, external at a glance, admin budget).
 import { h, confirmDialog, toast } from '../dom.js';
-import { section, kv, bar } from '../common.js';
+import { section, kv, bar, charLabel } from '../common.js';
 import { fmtNum, fmtDate, DAYS_PER_YEAR } from '../../core/util.js';
 import { portrait } from '../icons.js';
 import { SPECIALTY_NAMES, GIFTS, DOWRIES, SUCCESSION_LAWS, LAW_CHANGE, COURT, COUNCIL, LEGIT, COMMONWEALTH } from '../../data/nobles.js';
 import {
   housesOf, headOf, membersOf, baronies, houseLoyalty, houseColor, isLoyal, isDisloyal, councilSeats, setSeat, giftHouse, grantTitle, revokeTitle,
-  marriageCandidatesFor, arrangeMarriage, imprison, release, exile, setCourtSpend, courtCost, legitimacyBreakdown, lawOf, canChangeLaw, changeLaw,
+  marriageCandidatesFor, marriageableKin, arrangeMarriage, imprison, release, exile, setCourtSpend, courtCost, legitimacyBreakdown, lawOf, canChangeLaw, changeLaw,
   directSlots, directUsed, commonwealthReady, housePower,
 } from '../../nobles/houses.js';
 import { adminBreakdown, adminUsed, overextension, stabilityBreakdown } from '../../economy/economy.js';
@@ -25,7 +25,8 @@ function houseCard(app, hh) {
   const s = app.state, k = app.me, head = headOf(s, hh);
   const L = houseLoyalty(s, hh), lands = baronies(s, hh);
   const act = (fn) => () => { const r = fn(); if (r && r.ok === false && r.reason) toast(r.reason, 'warn'); app.refreshAll(); };
-  const pair = marriageCandidatesFor(s, k, hh);
+  const kin = marriageableKin(s, k); const relId = app.ui?.marryRel?.[hh.id] ?? kin.find((c) => c.id !== k.rulerId)?.id ?? kin[0]?.id ?? null;
+  const pair = relId != null ? marriageCandidatesFor(s, k, hh, relId) : null;
   const seatsFull = housesOf(s, k).filter((x) => x.seat).length >= councilSeats(s, k);
   const el = h('div', { class: 'card' },
     h('div', { class: 'row' },
@@ -42,7 +43,8 @@ function houseCard(app, hh) {
     row.append(h('button', { class: 'btn small', disabled: !hh.seat && (seatsFull || hh.imprisoned), tip: hh.seat ? 'Dismissing a councillor angers the house.' : seatsFull ? `All ${councilSeats(s, k)} seats are taken.` : `+${COUNCIL.loyalty} loyalty; the council gives a bonus by the house's specialty.`, onclick: act(() => setSeat(s, k, hh, !hh.seat)) }, hh.seat ? 'Dismiss from council' : 'Give council seat'));
     for (let i = 0; i < GIFTS.length; i++) row.append(h('button', { class: 'btn small', disabled: k.res.gold < GIFTS[i], tip: `+${[5, 10, 15][i]} loyalty, fading over 5 years.`, onclick: act(() => giftHouse(s, k, hh, GIFTS[i])) }, `Gift ${fmtNum(GIFTS[i])}`));
     row.append(hh.title ? h('button', { class: 'btn small', tip: 'Revoking a title is a grievance.', onclick: act(() => revokeTitle(s, k, hh)) }, 'Revoke title') : h('button', { class: 'btn small', tip: '+5 loyalty and renown. At most half the houses hold titles.', onclick: act(() => grantTitle(s, k, hh)) }, 'Grant title'));
-    if (!hh.marriage) for (let i = 0; i < DOWRIES.length; i++) row.append(h('button', { class: 'btn small', disabled: !pair || k.res.gold < DOWRIES[i], tip: pair ? `Marry ${pair[0].name} to ${pair[1].name}. Dowry ${DOWRIES[i]} gold: +${[10, 15, 20][i]} loyalty while the marriage lasts; ends a feud.` : 'No unmarried adult pair between your dynasty and this house.', onclick: act(() => arrangeMarriage(s, k, hh, DOWRIES[i])) }, `Marriage (${fmtNum(DOWRIES[i])})`));
+    if (!hh.marriage && kin.length) row.append(h('select', { tip: 'Which of your kin to marry into this house. The house chooses whom it offers.', onchange: (e) => { app.ui = app.ui || {}; (app.ui.marryRel = app.ui.marryRel || {})[hh.id] = +e.target.value; app.renderScreen(); } }, kin.map((c) => h('option', { value: c.id, selected: c.id === relId }, charLabel(s, k, c)))));
+    if (!hh.marriage) for (let i = 0; i < DOWRIES.length; i++) row.append(h('button', { class: 'btn small', disabled: !pair || k.res.gold < DOWRIES[i], tip: pair ? `Marry ${pair[0].name} to ${pair[1].name}. Dowry ${DOWRIES[i]} gold: +${[10, 15, 20][i]} loyalty while the marriage lasts; ends a feud.` : 'This house has no unmarried adult of the opposite sex to offer.', onclick: act(() => arrangeMarriage(s, k, hh, DOWRIES[i], relId)) }, `Marriage (${fmtNum(DOWRIES[i])})`));
     row.append(hh.imprisoned ? h('button', { class: 'btn small', onclick: act(() => release(s, k, hh)) }, 'Release head')
       : h('button', { class: 'btn small', tip: 'Stops a conspiracy at once, but the house feuds with you and the others are alarmed.', onclick: act(() => imprison(s, k, hh)) }, 'Imprison head'));
     row.append(h('button', { class: 'btn small danger', tip: 'The house leaves the realm; its lands go to other houses. −5 legitimacy and every house is alarmed.', onclick: async () => { if (await confirmDialog('Exile house', `Exile ${hh.name}? Its lands pass to other houses, legitimacy falls by 5 and every other house takes a grievance.`, 'Exile', true)) { const r = exile(s, k, hh); if (!r.ok) toast(r.reason, 'warn'); app.refreshAll(); } } }, 'Exile'));

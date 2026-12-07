@@ -40,7 +40,7 @@ export function createGame(userSettings = {}) {
   const { map, provinces: geo, preset } = generateGeography(seed, settings.size, settings.preset, { continents: settings.continents });
   const rng = new Rng('setup:' + seed);
   const state = {
-    version: SAVE_VERSION, calendar: 'real365', claims: [], incidents: {}, genVersion: GEN_VERSION, seed, settings, preset, day: 0, nextId: 1, rngState: 0,
+    version: SAVE_VERSION, genesisOpen: true, calendar: 'real365', claims: [], incidents: {}, genVersion: GEN_VERSION, seed, settings, preset, day: 0, nextId: 1, rngState: 0,
     map, provinces: [], kingdoms: [], chars: {}, armies: {}, fleets: {}, wars: [], treaties: [], federations: [], coalitions: [],
     relations: {}, market: null, history: [], notes: [], reports: [], intel: {}, spyMissions: [], colonyMissions: [],
     stats: { yearly: [], counts: {} }, events: { active: [], cooldown: {} }, victory: { achieved: [] }, playerId: settings.observer ? null : 0,
@@ -230,6 +230,7 @@ export function createGame(userSettings = {}) {
   chronicle(state, 'start', `The age begins. ${state.kingdoms.length} realms vie for ${preset.continents > 1 ? preset.continents + ' continents' : 'the continent'}.`, [], 3);
   for (const k of state.kingdoms) initRank(state, k); // 1.4.2 ranks: title + realm name by size at start
   for (const k of state.kingdoms) chronicle(state, 'founding', `${k.name} is ruled by ${state.chars[k.rulerId].name} of ${k.dynasty} from ${P[k.capital].name}.`, [k.id], 1);
+  delete state.genesisOpen; // 1.4.2 persistence: from here on every character must be born to existing parents
   return state;
 }
 

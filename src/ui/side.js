@@ -8,7 +8,7 @@ import { icon, portrait, UNIT_GLYPH } from './icons.js';
 import { unitThumb } from './unitcard.js';
 import { freeGarrisonOf } from '../military/freegarrison.js';
 import { nobles, peasants, recruitPool, isNobleUnit, courtLevels } from '../economy/strata.js';
-import { kchip, costList, bar, tabs, kv, unitsLine, withRng, nice } from './common.js';
+import { kchip, costList, bar, tabs, kv, unitsLine, withRng, nice, charLabel } from './common.js';
 import { fmtNum, fmtDate } from '../core/util.js';
 import { houseOf, housesOf, headOf, crownShare, canTakeDirect, takeDirectRule, grantProvince, setFocus, directSlots, directUsed, levyFactor, houseColor } from '../nobles/houses.js';
 import { FOCUS } from '../data/nobles.js';
@@ -23,7 +23,7 @@ import { ROLES } from '../data/balance.js';
 import { canRecruit, recruit, cancelRecruit, trainingCapacity, armiesAt, armySpeed, estimateDays, mergeArmies, splitArmy, disband, toGarrison, fromGarrison, assignGeneral, releaseGeneral, hostile, canAttackProvince, BARBARIAN } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
 import { canAnnex, annex, canColonize, colonize } from '../territory/expansion.js';
-import { availableForPost, age } from '../dynasty/characters.js';
+import { availableForPost, age, mayCommand } from '../dynasty/characters.js';
 import { appointGovernor } from '../ai/ai.js';
 import { opinion } from '../diplomacy/relations.js';
 import { isAtWar } from '../diplomacy/wars.js';
@@ -171,8 +171,8 @@ function provinceOverview(app, p) {
     // governor
     const gov = p.governor != null ? s.chars[p.governor] : null;
     const sel = h('select', { onchange: () => { const v = sel.value; if (v === '') { if (gov) { gov.post = null; p.governor = null; } app.refreshAll(); } else app.act(appointGovernor(s, me, p, s.chars[v]), 'Governor appointed.'); } },
-      h('option', { value: '' }, '— no governor —'), gov ? h('option', { value: gov.id, selected: true }, gov.name) : null,
-      availableForPost(s, me).map((c) => h('option', { value: c.id }, `${c.name} (admin ${c.skills.admin}${c.traits.length ? ', ' + c.traits.join(', ') : ''})`)));
+      h('option', { value: '' }, '— no governor —'), gov ? h('option', { value: gov.id, selected: true }, charLabel(s, me, gov, 'admin')) : null,
+      availableForPost(s, me, 'governor').map((c) => h('option', { value: c.id }, charLabel(s, me, c, 'admin'))));
     el.append(h('div', { class: 'sep' }), h('div', { class: 'field' }, h('label', null, 'Governor'), h('div', { class: 'row' }, gov ? portrait(gov, 28) : null, sel)));
     const tax = h('select', { onchange: () => { p.taxOverride = tax.value === '' ? null : +tax.value; app.refreshAll(); } }, h('option', { value: '' }, `Realm default (${TAX_LEVELS[me.taxLevel].name})`), TAX_LEVELS.map((t, i) => h('option', { value: i, selected: p.taxOverride === i }, `${t.name} (${t.happy >= 0 ? '+' : ''}${t.happy} happiness)`)));
     el.append(h('div', { class: 'field' }, h('label', null, 'Local tax rate'), tax));
@@ -307,8 +307,8 @@ function armyPanel(app, a) {
   // general
   const g = a.general != null ? s.chars[a.general] : null;
   const gsel = h('select', { onchange: () => { if (gsel.value === '') { releaseGeneral(s, a); app.refreshAll(); } else app.act(assignGeneral(s, a, +gsel.value), 'General assigned.'); } },
-    h('option', { value: '' }, '— no general —'), g ? h('option', { value: g.id, selected: true }, g.name) : null,
-    [...availableForPost(s, me), ...(s.chars[me.rulerId] && s.chars[me.rulerId].alive && !Object.values(s.armies).some((x) => x.general === me.rulerId) ? [s.chars[me.rulerId]] : [])].filter((c) => c.id !== a.general).map((c) => h('option', { value: c.id }, `${c.name} (martial ${c.skills.martial}${c.traits.length ? ', ' + c.traits.join(', ') : ''})`)));
+    h('option', { value: '' }, '— no general —'), g ? h('option', { value: g.id, selected: true }, charLabel(s, me, g, 'martial')) : null,
+    [...availableForPost(s, me, 'command'), ...(s.chars[me.rulerId] && s.chars[me.rulerId].alive && !Object.values(s.armies).some((x) => x.general === me.rulerId) ? [s.chars[me.rulerId]] : [])].filter((c) => c.id !== a.general && mayCommand(s, c, me)).map((c) => h('option', { value: c.id }, charLabel(s, me, c, 'martial'))));
   el.append(h('div', { class: 'field', style: { marginTop: '8px' } }, h('label', null, 'General'), h('div', { class: 'row' }, g ? portrait(g, 28) : null, gsel)));
   // formation & stance
   const fsel = h('select', { onchange: () => { a.formation = fsel.value; app.refreshAll(); } }, Object.entries(FORMATIONS).map(([id, f]) => h('option', { value: id, selected: a.formation === id, disabled: (me.techs.tactics || 0) < f.tactics }, `${f.name}${(me.techs.tactics || 0) < f.tactics ? ` (Tactics ${f.tactics})` : ''}`)));

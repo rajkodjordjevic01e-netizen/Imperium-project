@@ -1,3 +1,4 @@
+import { kinAvenge } from '../dynasty/kin.js';
 import { addHonor } from '../diplomacy/standing.js';
 import { HONOR } from '../data/diplo.js';
 // Prisoners of war (patch 1.1, approved by Rajko). After every battle between kingdoms, auto-resolved or manual,
@@ -108,6 +109,7 @@ export function resolvePrisoners(state, pr, choice, rng) {
         for (const w of warsOf(state, W.id)) { const sw = sideOf(w, W.id), sl = sideOf(w, L.id); if (sw && sl && sw !== sl) w.points[sw] += 10; }
         out.push(`holds ${c.name} hostage`);
       } else if (choice.general === 'execute') {
+        kinAvenge(state, c, state.chars[W.rulerId]); // 1.4.2 Rival bond
         c.alive = false; c.died = state.day; c.deathCause = 'executed'; state.deathQueue = state.deathQueue || []; state.deathQueue.push(c.id);
         if (L?.alive) { L.legitimacy = Math.max(0, L.legitimacy - 10); remember(state, L.id, W.id, 'assassination'); }
         addHonor(state, W, HONOR.executeGeneral, 'executed a captured general');

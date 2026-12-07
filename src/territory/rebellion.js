@@ -4,7 +4,7 @@ import { loyaltyFormula } from '../nobles/houses.js';
 import { clamp } from '../core/util.js';
 import { chronicle, activity } from '../events/history.js';
 import { declareWar, transferProvince, isAtWar, warsOf } from '../diplomacy/wars.js';
-import { createNoble, createChar } from '../dynasty/characters.js';
+import { createNoble, createChar, findLeader } from '../dynasty/characters.js';
 import { computeMods } from '../core/modifiers.js';
 import { recomputeKingdom, lvl, garrisonSize } from '../economy/economy.js';
 import { rel } from '../diplomacy/relations.js';
@@ -18,7 +18,7 @@ import { generateFlag, flagKey } from '../data/flags.js';
 
 export const MAX_KINGDOMS = 120;
 
-export function newKingdom(state, rng, { culture, religion, provinces, ruler, name, personality, parent }) {
+export function newKingdom(state, rng, { culture, religion, provinces, ruler, name, personality, parent, leaderFrom }) {
   const id = state.kingdoms.length;
   const used = new Set(state.kingdoms.map((k) => k.short));
   const nm = name ? { name, short: name.replace(/^.* of /, '') } : kingdomName(rng, culture, used);
@@ -34,7 +34,13 @@ export function newKingdom(state, rng, { culture, religion, provinces, ruler, na
   };
   k.flag = generateFlag(state.seed, id, new Set(state.kingdoms.map((o) => o.flag && flagKey(o.flag))));
   state.kingdoms.push(k);
-  const leader = ruler || createNoble(state, rng, k);
+  // 1.4.2 persistence: the leader is an existing character (local governor, a member of a local baron's house, a
+  // disaffected noble of the old court); a new one is made only if the world has nobody left (counted in stats)
+  const src = state.kingdoms[parent ?? leaderFrom];
+  const local = provinces.map((pid) => state.provinces[pid]).flatMap((p) => [state.chars[p.governor], ...Object.values(state.chars).filter((c) => p.baron && c.alive && c.house === p.baron)]);
+  const leader = ruler || findLeader(state, src, local, culture) || createNoble(state, rng, k);
+  if (leader.post?.type === 'governor') { const gp = state.provinces[leader.post.pid]; if (gp?.governor === leader.id) gp.governor = null; }
+  if (leader.post?.type === 'general') { const a = state.armies[leader.post.army]; if (a?.general === leader.id) a.general = null; }
   leader.kingdomId = id; leader.post = { type: 'ruler' };
   if (leader.post?.type === 'governor') leader.post = { type: 'ruler' };
   k.rulerId = leader.id; k.dynasty = leader.dynasty;

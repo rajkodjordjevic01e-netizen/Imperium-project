@@ -295,7 +295,7 @@ export function relocateCapital(state, K) {
   const pool = cands.length ? cands : K.provinces.map((id) => state.provinces[id]);
   if (!pool.length) return;
   pool.sort((a, b) => b.pop - a.pop);
-  K.capital = pool[0].id;
+  K.capital = pool[0].id; K.capitalLost = true; // 1.4.2: costs one realm rank (culture/ranks.js)
   legitimacyEvent(state, K, LEGIT.capitalLost, 'the capital was lost'); K.stability = Math.max(0, K.stability - 10);
   chronicle(state, 'capital', `${K.name} moved its capital to ${pool[0].name}.`, [K.id], 2);
 }

@@ -10,6 +10,7 @@ import { sideOf, computeWarScore, makePeace, peaceCost, warsOf } from './wars.js
 import { adjust, remember } from './relations.js';
 import { chronicle, notify, activity } from '../events/history.js';
 import { lvl } from '../economy/economy.js';
+import { pendingCrown, canCrown, crown } from '../culture/ranks.js';
 import { neighborsOf } from '../sim/newgame.js';
 
 const GA = GREAT_POWER.actions;
@@ -207,12 +208,14 @@ function congress(state, kid, w) {
 
 // ---------- prestige spending ----------
 export function canCoronation(state, k) {
+  if (pendingCrown(state, k)) return canCrown(state, k); // 1.4.2: a rank coronation replaces the ordinary one while it is open
   if ((k.prestige || 0) < PRESTIGE.coronation) return { ok: false, reason: `Needs ${PRESTIGE.coronation} prestige.` };
   if (k.lastCoronation != null && state.day - k.lastCoronation < PRESTIGE.coronationYears * DAYS_PER_YEAR) return { ok: false, reason: `Once every ${PRESTIGE.coronationYears} years.` };
   if (k.legitimacy == null) return { ok: false, reason: 'No crown to place.' };
   return { ok: true };
 }
 export function coronation(state, k) {
+  if (pendingCrown(state, k)) return crown(state, k);
   const c = canCoronation(state, k); if (!c.ok) return c;
   pay(k, PRESTIGE.coronation); k.lastCoronation = state.day;
   k.legitimacy = Math.min(100, k.legitimacy + PRESTIGE.coronationLegit);

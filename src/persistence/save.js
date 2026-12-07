@@ -34,6 +34,7 @@ export const MIGRATIONS = {
   // 9 -> 10 (1.4.2): cumulative event counters (seeded from the surviving chronicle, marked partial), culture shares
   9: (s) => { migrate9to10(s); s.version = 10; return s; },
 };
+import { initRank } from '../culture/ranks.js';
 export const MIGRATE_1_4_2 = [
   (s) => {
     s.stats = s.stats || { yearly: [] };
@@ -51,6 +52,12 @@ export const MIGRATE_1_4_2 = [
     }
     for (const k of s.kingdoms || []) { if (k.culture) k.culture = migrateCulture(k.culture); k.acceptedCultures = (k.acceptedCultures || []).map(migrateCulture); k.modsDirty = true; }
     for (const id in s.chars || {}) { const c = s.chars[id]; if (c.culture) c.culture = migrateCulture(c.culture); }
+  },
+  (s) => { // realm ranks: the rank the realm's size allows; generated "<word> of <place>" names follow the rank
+    for (const k of s.kingdoms || []) {
+      if (k.nameFixed == null) k.nameFixed = !(k.short && k.name && k.name.endsWith(' of ' + k.short));
+      if (k.alive && k.rank == null) initRank(s, k);
+    }
   },
 ];
 function migrate9to10(s) { for (const f of MIGRATE_1_4_2) f(s); }

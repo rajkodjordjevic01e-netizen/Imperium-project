@@ -18,6 +18,7 @@ import { navalPrompt } from './navalview.js';
 import { openSettlement } from './settlement.js';
 import { HUBS, hubOf, tabsFor } from './hubs.js';
 import { topResources } from './topbar.js';
+import { rulerTitle } from '../culture/culture.js';
 import { mapContextMenu } from './contextmenu.js';
 import { orderMove } from '../military/armies.js';
 import { orderSail } from '../naval/fleets.js';
@@ -130,8 +131,8 @@ export class App {
   renderTop() {
     const s = this.state, k = this.me, top = this.el.top; top.innerHTML = '';
     if (k) {
-      top.append(h('div', { class: 'realm-badge', onclick: () => this.toggleScreen('realm'), tip: () => `<h4>${k.name}</h4>Ruled by ${s.chars[k.rulerId]?.name || '?'} of ${k.dynasty}.<br>Stability ${Math.round(k.stability)} · Legitimacy ${Math.round(k.legitimacy)} · War exhaustion ${Math.round(k.warExhaustion)}` },
-        h('span', { class: 'kchip' }, flagEl(k, 27, 18)), h('span', { class: 'name' }, k.name)));
+      top.append(h('div', { class: 'realm-badge', onclick: () => this.toggleScreen('realm'), tip: () => `<h4>${k.name}</h4>Ruled by ${rulerTitle(s, k)} ${s.chars[k.rulerId]?.name || '?'} of ${k.dynasty}.<br>Stability ${Math.round(k.stability)} · Legitimacy ${Math.round(k.legitimacy)} · War exhaustion ${Math.round(k.warExhaustion)}` },
+        h('span', { class: 'kchip' }, flagEl(k, 27, 18)), h('span', { class: 'name' }, k.name), h('span', { class: 'small muted' }, ' · ' + rulerTitle(s, k))));
       top.append(...topResources(s, k, this));
     } else top.append(h('div', { class: 'realm-badge' }, h('span', { class: 'name' }, 'Observer mode')));
     const clock = h('div', { class: 'clock' });

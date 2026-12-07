@@ -1,7 +1,7 @@
 import { aiUse } from '../dev/usage.js';
 // Culture (1.2): province culture, accepted cultures, assimilation and geography-based placement.
 // Numbers in src/data/cultures.js (CULTURE_RULES). Group bonuses are applied as kingdom modifiers.
-import { CULTURES, CULTURE_GROUPS, CULTURE_RULES as R, groupOf, LEGACY_CULTURE, cultureTitle } from '../data/cultures.js';
+import { CULTURES, CULTURE_GROUPS, CULTURE_RULES as R, groupOf, LEGACY_CULTURE, cultureTitle, rankBySize } from '../data/cultures.js';
 import { chronicle } from '../events/history.js';
 
 export const cultureName = (c) => CULTURES[c]?.name || CULTURES[LEGACY_CULTURE[c]]?.name || c;
@@ -16,7 +16,7 @@ export function foreignShare(state, p) {
 /** Share of the owner's own primary culture (0-1). */
 export const ownShare = (p, k) => (k ? sharesOf(p)[k.culture] || 0 : 0);
 /** The ruler's title: by culture and realm size. */
-export function rulerTitle(state, k) { return cultureTitle(k.culture, k.provinces?.length || 0); }
+export function rulerTitle(state, k) { return cultureTitle(k.culture, k.rank ?? rankBySize(k.culture, k.provinces?.length || 0)); }
 /** Cultures a realm treats as its own: its primary culture plus accepted ones. */
 export function isAccepted(k, c) { return !!k && (c === k.culture || (k.acceptedCultures || []).includes(c)); }
 export function acceptedSlots(state, k) { const cap = state.provinces[k.capital]; return R.acceptedBase + Math.floor((cap?.buildings?.palace || 0) * R.acceptedPerPalace); }

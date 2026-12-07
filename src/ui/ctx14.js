@@ -1,6 +1,8 @@
 // 1.4 right-click actions (standing UX rule: the context menu is the main way to act; greyed with reasons, costs inline).
 // Adds Great Power actions, prestige spending, vassal and federation orders, tribe dealings, the crown's answers to
 // private wars, and spy networks to the province menu built in contextmenu.js.
+import { pendingCrown, canCrown, crown } from '../culture/ranks.js';
+import { cultureTitle, rankRealm, RANK_RULES } from '../data/cultures.js';
 import { canGpAction, gpAction, canCoronation, coronation, canMarriageClaim, marriageClaim, canHostElection, hostElection, envoysFree, envoyCap } from '../diplomacy/greatpowers.js';
 import { isGreatPower } from '../diplomacy/standing.js';
 import { GREAT_POWER, PRESTIGE, VASSAL_TYPES, TRIBES, SPY_NET } from '../data/diplo.js';
@@ -20,7 +22,9 @@ export function ctx14(app, p, ownerK, hidden, { btn, sep, note }) {
   // ---- own province: the crown's prestige uses, King's Peace and private wars
   if (p.owner === me.id && p.id === me.capital) {
     sep(); note(`Prestige ${Math.floor(me.prestige || 0)} · envoys ${envoysFree(s, me)}/${envoyCap(s, me)} · honour ${Math.round(me.honor ?? 50)} · threat ${Math.round(me.threat || 0)}`);
-    btn(`Hold a coronation (${PRESTIGE.coronation} prestige)`, canCoronation(s, me), `+${PRESTIGE.coronationLegit} legitimacy; once every ${PRESTIGE.coronationYears} years.`, () => app.act(coronation(s, me)));
+    { const pc = pendingCrown(s, me), cc = pc ? canCrown(s, me) : null;
+      if (pc) btn(`${pc.kind === 'rise' ? 'Be crowned' : 'Confirm the crown as'} ${cultureTitle(me.culture, pc.target)} (${cc.prestige} prestige, ${cc.gold} gold)`, cc, pc.kind === 'rise' ? `The realm becomes the ${rankRealm(me.culture, pc.target)} of ${me.short}. Needs stability ${RANK_RULES.stability} and legitimacy ${RANK_RULES.legitimacy}. +${RANK_RULES.coronationLegit} legitimacy.` : `A new dynasty must be crowned within ${RANK_RULES.usurperYears} years or the realm drops one rank.`, () => app.act(crown(s, me)));
+      else btn(`Hold a coronation (${PRESTIGE.coronation} prestige)`, canCoronation(s, me), `+${PRESTIGE.coronationLegit} legitimacy; once every ${PRESTIGE.coronationYears} years.`, () => app.act(coronation(s, me))); }
     if (federationOf(s, me.id)) btn(`Host a federation election (${PRESTIGE.hostElection} prestige)`, canHostElection(s, me), `Preside over the federation for ${PRESTIGE.electionYears} years.`, () => app.act(hostElection(s, me)));
     if (!me.tribal) btn(me.kingsPeace ? "Lift the King's Peace" : "Proclaim the King's Peace", OK, `Bans private wars between your houses at ${PRIVATE_WAR.kingsPeaceLoyalty} loyalty for every house; cannot be enforced under ${PRIVATE_WAR.kingsPeaceLegit} legitimacy.`, () => app.act(setKingsPeace(s, me, !me.kingsPeace), me.kingsPeace ? "The King's Peace is proclaimed." : "The King's Peace is lifted."));
     for (const w of privateWarsOf(s, me)) {

@@ -8,6 +8,7 @@ import { updateFogMemory } from '../intel/fog.js';
 import { buildSeaGraph } from '../naval/fleets.js';
 import { Rng } from '../core/rng.js';
 import { generateGeography, GEN_VERSION } from '../world/generator.js';
+import { initRank } from '../culture/ranks.js';
 import { kingdomName, placeName, CULTURE_IDS, barbarianName } from '../world/names.js';
 import { PERSONALITY_IDS, SPECIAL_IDS, RELIGION_IDS, DIFFICULTY, STARTING_GOVS } from '../data/politics.js';
 import { createRoyalFamily } from '../dynasty/characters.js';
@@ -113,7 +114,7 @@ export function createGame(userSettings = {}) {
     const nm = kingdomName(rng, culture, used);
     const personality = rng.pick(PERSONALITY_IDS);
     const k = {
-      id: i, name: i === 0 && settings.playerName ? settings.playerName : nm.name, short: nm.short, isPlayer: i === 0 && !settings.observer,
+      id: i, name: i === 0 && settings.playerName ? settings.playerName : nm.name, short: nm.short, nameFixed: !!(i === 0 && settings.playerName), isPlayer: i === 0 && !settings.observer,
       alive: true, capital: cap.id, culture, religion: i === 0 && RELIGION_IDS.includes(settings.playerReligion) ? settings.playerReligion : cap.religion, government: i === 0 && STARTING_GOVS.includes(settings.playerGov) ? settings.playerGov : 'feudal_monarchy', acceptedCultures: [], piety: 0, tolerant: false, excommunicated: 0, // 1.2: Tribal government is for settled tribes only (roadmap 1.4) govChanged: -99999,
       personality, aiStrategy: null, color: `hsl(${Math.round((i * hueStep) % 360)}, ${55 + (i % 3) * 10}%, ${42 + (i % 4) * 6}%)`,
       res: { food: 1500, wood: 1200, stone: 900, iron: 500, gold: 1500 }, techs: {}, research: { civil: null, military: null }, researchQueue: [],
@@ -227,6 +228,7 @@ export function createGame(userSettings = {}) {
   state.rngState = new Rng('sim:' + seed).s;
   updateFogMemory(state);
   chronicle(state, 'start', `The age begins. ${state.kingdoms.length} realms vie for ${preset.continents > 1 ? preset.continents + ' continents' : 'the continent'}.`, [], 3);
+  for (const k of state.kingdoms) initRank(state, k); // 1.4.2 ranks: title + realm name by size at start
   for (const k of state.kingdoms) chronicle(state, 'founding', `${k.name} is ruled by ${state.chars[k.rulerId].name} of ${k.dynasty} from ${P[k.capital].name}.`, [k.id], 1);
   return state;
 }

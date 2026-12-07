@@ -11,6 +11,7 @@ import { rel } from '../diplomacy/relations.js';
 import { overlordOf, vassalsOf } from '../diplomacy/treaties.js';
 import { strength, unitCount } from '../military/combat.js';
 import { armyCaps } from '../military/armies.js';
+import { initRank } from '../culture/ranks.js';
 import { kingdomName } from '../world/names.js';
 import { PERSONALITY_IDS } from '../data/politics.js';
 import { generateFlag, flagKey } from '../data/flags.js';
@@ -23,7 +24,7 @@ export function newKingdom(state, rng, { culture, religion, provinces, ruler, na
   const nm = name ? { name, short: name.replace(/^.* of /, '') } : kingdomName(rng, culture, used);
   const P = state.kingdoms[parent];
   const k = {
-    id, name: nm.name, short: nm.short, isPlayer: false, alive: true, capital: provinces[0], culture, religion,
+    id, name: nm.name, short: nm.short, nameFixed: !!name, isPlayer: false, alive: true, capital: provinces[0], culture, religion,
     government: P?.government === 'merchant_republic' || P?.government === 'theocracy' ? 'feudal_monarchy' : (P?.government || 'feudal_monarchy'), govChanged: state.day,
     personality: personality || rng.pick(PERSONALITY_IDS), color: `hsl(${Math.round((id * 137.508) % 360)}, 50%, ${38 + (id % 4) * 7}%)`,
     res: { food: 800, wood: 500, stone: 400, iron: 300, gold: 800 }, techs: { ...(P?.techs || {}) }, research: { civil: null, military: null }, researchQueue: [],
@@ -43,6 +44,7 @@ export function newKingdom(state, rng, { culture, religion, provinces, ruler, na
   for (const pid of provinces) transferProvince(state, state.provinces[pid], id, 'rebellion');
   k.capital = provinces[0];
   k.mods = computeMods(state, k);
+  initRank(state, k); // 1.4.2: new realms start at the rank their size allows
   // relations: parent hates the rebels; same faith alignment with others
   if (parent != null) { rel(state, parent, id).hostility = 60; rel(state, id, parent).hostility = 60; }
   recomputeKingdom(state, k);

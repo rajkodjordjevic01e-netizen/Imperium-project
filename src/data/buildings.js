@@ -54,3 +54,7 @@ export function convertOldLevel(b, L, isCapital) {
   if (!L || !BUILDINGS[b]) return L || 0;
   return Math.min(maxLevelOf(b, isCapital), Math.ceil(L / levelScale(b) - 1e-9));
 }
+// 1.2.1 (Rajko, 2026-12-07): every building costs a bit more gold, as a gold sink against hoarding (+10%, gold only).
+// Maintenance (1% of the level's gold cost a month) rises with it. See DECISION_LOG D-057.
+export const BUILDING_GOLD_MULT = 1.1;
+for (const b in BUILDINGS) if (BUILDINGS[b].cost?.gold) BUILDINGS[b].cost.gold = Math.round(BUILDINGS[b].cost.gold * BUILDING_GOLD_MULT);

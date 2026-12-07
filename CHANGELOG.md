@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 (in progress): gold balance
+
+- Every building costs 10% more gold (other resources unchanged); building maintenance rises with it. Against gold hoarding found in the 1.2 50-year run.
+- More ways to spend gold: proposals with Rajko, built here once approved.
+
 ## 1.2 (2026-12-07)
 
 Saves from 1.0, 1.1 and earlier 1.2 builds load (save version 6).

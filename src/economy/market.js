@@ -73,7 +73,7 @@ export function marketTick(state) {
   if (isMonthStart(state.day)) {
     const use = { food: 0, wood: 0, stone: 0, iron: 0 };
     for (const k of state.kingdoms) if (k.alive && k.use) for (const g of TRADE_GOODS) use[g] += k.use[g] || 0;
-    for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.eq = clamp(Math.max(2000, use[g] * ECO2.worldDays), 2000, 5e6); if (!mk.eco2) d.stock = d.eq; }
+    for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.eq = Math.max(2000, use[g] * ECO2.worldDays); /* 1.4.5 (D-122): no upper cap; the 5M cap made food ever cheaper once the world outgrew it */ if (!mk.eco2) d.stock = d.eq; }
     mk.eco2 = true; // 1.4.4: first month (or a migrated save) starts at the target, prices at base
     for (const k of state.kingdoms) k.marketTrades = { buy: 0, sell: 0 };
     mk.worldPop = state.kingdoms.reduce((t, k) => t + (k.alive ? (k.stats?.pop || 0) : 0), 0);

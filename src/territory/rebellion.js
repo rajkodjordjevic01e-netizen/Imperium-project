@@ -12,6 +12,7 @@ import { overlordOf, vassalsOf } from '../diplomacy/treaties.js';
 import { strength, unitCount } from '../military/combat.js';
 import { armyCaps } from '../military/armies.js';
 import { initRank } from '../culture/ranks.js';
+import { peasants } from '../economy/strata.js';
 import { kingdomName } from '../world/names.js';
 import { PERSONALITY_IDS } from '../data/politics.js';
 import { generateFlag, flagKey } from '../data/flags.js';
@@ -61,7 +62,7 @@ function raiseLevies(state, k, rng) {
   let total = {};
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
-    const n = Math.round(p.pop * 0.05);
+    const n = Math.round(peasants(p) * 0.05); // levies are peasants (1.4.5 fix: nobles could exceed the population)
     p.pop -= n;
     const u = { militia: Math.round(n * 0.5), spearman: Math.round(n * 0.35), archer: Math.round(n * 0.15) };
     for (const t in p.garrison) { const g = Math.round(p.garrison[t] * 0.5); u[t] = (u[t] || 0) + g; p.garrison[t] -= g; }

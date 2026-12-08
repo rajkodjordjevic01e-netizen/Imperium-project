@@ -4,7 +4,7 @@
 import { CONQUEST } from '../data/ai.js';
 import { DAYS_PER_YEAR } from '../core/util.js';
 import { lvl, isCapital, garrisonSize } from '../economy/economy.js';
-import { armiesOf, mergeArmies, splitArmy, orderMove, pathHops, assignGeneral, toGarrison, armiesAt, hostile } from '../military/armies.js';
+import { armiesOf, mergeArmies, splitArmy, orderMove, pathHops, assignGeneral, toGarrison, armiesAt, hostile, armyCaps, fieldArmiesOf } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
 import { fortressStats } from '../data/units.js';
 import { SHIPS } from '../data/ships.js';
@@ -42,6 +42,19 @@ export function organiseArmies(state, k, mind, ad, rng) {
   for (const list of byLoc.values()) if (list.length > 1 && rng.chance(Math.max(0.2, ad.coordination))) {
     list.sort((a, b) => unitCount(b.units) - unitCount(a.units) || a.id - b.id);
     for (const o of list.slice(1)) { mergeArmies(state, list[0], o); aiUse(state, k, 'army_merge'); }
+  }
+  // over the field-army cap (a lost capital or academy lowers it): the smallest idle army joins the biggest, or the
+  // capital's garrison when it is already home
+  const caps = armyCaps(state, k), field = fieldArmiesOf(state, k.id).filter((a) => a.embarked == null && !a.transport);
+  if (field.length > caps.count) {
+    const idle = field.filter((a) => !a.path.length && a.siegeOf == null && !a.task).sort((a, b) => unitCount(a.units) - unitCount(b.units) || a.id - b.id);
+    const big = field.slice().sort((a, b) => unitCount(b.units) - unitCount(a.units) || a.id - b.id)[0];
+    const small = idle.find((a) => a !== big);
+    if (small) {
+      const u = {}; for (const t in small.units) if (t !== 'bodyguard' && small.units[t] > 0) u[t] = small.units[t];
+      if (small.loc === big.loc && !big.path.length && big.siegeOf == null) mergeArmies(state, big, small);
+      else if (!(small.loc === k.capital && toGarrison(state, small, u).ok)) orderMove(state, small, big.path.length || big.siegeOf != null ? k.capital : big.loc);
+    }
   }
   const atWar = mind.sit?.atWar;
   if (!atWar) for (const a of landArmies(state, k.id)) if (!a.path.length && !a.task && a.loc !== k.capital && unitCount(a.units) < 400 && state.provinces[a.loc].owner === k.id && rng.chance(0.3)) orderMove(state, a, k.capital);

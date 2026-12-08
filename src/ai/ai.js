@@ -328,7 +328,7 @@ function chooseBuilding(state, k, ctx, dp, rng) {
   if (alts) devLog(state, { k: k.id, kind: 'build', choice: best && best.score > 0.08 ? `${best.b} in ${state.provinces[best.pid].name}` : 'nothing', why: best?.why, alternatives: alts.sort((x, y) => y[2] - x[2]).slice(0, 5) });
   return best && best.score > 0.08 ? best : null;
 }
-function chooseTech(state, k, ctx, track, dp, rng) {
+export function chooseTech(state, k, ctx, track, dp, rng) {
   const P = W(k); const best = { normal: null, gp: null }; const alts = state._dev ? [] : null;
   for (const t of TECH_IDS) {
     const d = TECHS[t]; if (d.track !== track) continue;

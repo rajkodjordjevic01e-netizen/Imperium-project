@@ -93,20 +93,22 @@ export const economy = {
       ['Trade agreements', 0, 0, 0, 0, (k.tradeIncome || 0) / 30],
       ['Population eats', -st.foodUse, 0, 0, 0, 0],
       ['Army & garrison upkeep', -st.armyUpkeep.food, 0, 0, -(st.armyUpkeep.iron || 0), -st.armyUpkeep.gold],
-      ['Building maintenance (1% of build price a month)', 0, 0, 0, 0, -(st.maintenance || 0)],
+      ['Building maintenance (2% of build price a month)', 0, 0, 0, 0, -(st.maintenance || 0)],
       ['Corruption (1%/month above ' + fmtNum(st.treasuryCap || 0) + ')', 0, 0, 0, 0, -(st.treasuryLoss || 0)],
       [`Food spoilage (${(spoilRate(s, k) * 100).toFixed(1)}% of stores a month)`, -(k.res.food * spoilRate(s, k)) / 30, 0, 0, 0, 0],
     ].map((r) => [r[0], ...r.slice(1).map((v) => v * 30)]); // 1.1: the economy is shown per month
     const tbl = h('table', { class: 'tbl' }, h('tr', null, h('th', null, 'Per month'), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('th', { class: 'right' }, icon(r), ' ', nice(r)))));
     for (const r of rows) tbl.append(h('tr', null, h('td', null, r[0]), r.slice(1).map((v) => h('td', { class: 'right ' + (v < 0 ? 'bad' : v > 0 ? 'good' : 'muted') }, v ? fmtNum(v) : '—'))));
     tbl.append(h('tr', null, h('td', null, h('b', null, 'Net')), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('td', { class: 'right' }, h('b', { class: (net[r] || 0) < 0 ? 'bad' : 'good' }, fmtNum((net[r] || 0) * 30 - (r === 'food' ? k.res.food * 0.02 : 0)))))));
+    // 1.4.3 realm prices: full stores make goods cheap, and merchants earn by the realm's trade value
+    tbl.append(h('tr', { tip: 'Realm price of each good: 1.6 when the stores are empty, 0.4 when they are full (it moves a quarter of the way each month). Merchant gold (Markets, Harbors) is multiplied by the trade value, the average of these prices weighted by what the realm produces. Sell or use goods to keep it up.' }, h('td', null, 'Realm price · trade value'), ['food', 'wood', 'stone', 'iron'].map((r) => { const v = k.prices?.[r] ?? 1; return h('td', { class: 'right ' + (v < 0.7 ? 'bad' : v > 1.1 ? 'good' : '') }, '×' + v.toFixed(2)); }), h('td', { class: 'right' }, '×' + (k.tradeValue ?? 1).toFixed(2))));
     tbl.append(h('tr', null, h('td', null, 'Stored'), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('td', { class: 'right' }, fmtNum(k.res[r]), r !== 'gold' ? h('span', { class: 'muted small' }, ' / ' + fmtNum(k.storage)) : null))));
     root.append(h('div', { class: 'cols' },
       section('Monthly balance', tbl, h('div', { class: 'small muted' }, `Gold upkeep and corruption are paid on the 30th of each month (due so far: ${fmtNum(k.upkeepDue || 0)}). Food is eaten daily.`), h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Resources above storage capacity are lost. Build Warehouses and research Storage. Sell surpluses on the market.')),
       section('Population', kv('People', fmtNum(st.pop), 'Able to work', fmtNum(st.labor), 'Employed', fmtNum(st.employed), 'Unemployed', h('span', { class: st.unemployed > st.labor * 0.2 ? 'warn' : '' }, fmtNum(st.unemployed)), 'Average happiness', Math.round(st.happiness), 'Soldiers', fmtNum(st.soldiers + st.garrison)),
         h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Workers fill jobs in Farms, Lumber Mills, Quarries, Mines and Markets. Unemployed people produce nothing — build more workplaces or recruit them. Overcrowding (population above housing) causes emigration and unrest.'))));
     // per-province table
-    const pt = h('table', { class: 'tbl' }, h('tr', null, ['Province', 'Pop', 'Housing', 'Jobs', 'Unemployed', 'Food', 'Wood', 'Stone', 'Iron', 'Gold', 'Tax'].map((t) => h('th', null, t))));
+    const pt = h('table', { class: 'tbl' }, h('tr', null, ['Province', 'Pop', 'Ceiling', 'Jobs', 'Unemployed', 'Food', 'Wood', 'Stone', 'Iron', 'Gold', 'Tax'].map((t) => h('th', null, t))));
     for (const pid of k.provinces) {
       const p = s.provinces[pid], e = p.stats; if (!e) continue;
       pt.append(h('tr', { class: 'click', onclick: () => { app.closeScreen(); app.focusProvince(pid); } }, h('td', null, p.name), h('td', null, fmtNum(p.pop)), h('td', { class: p.pop > e.housing ? 'bad' : '' }, fmtNum(e.housing)), h('td', null, fmtNum(e.jobs)), h('td', null, fmtNum(e.unemployed)),

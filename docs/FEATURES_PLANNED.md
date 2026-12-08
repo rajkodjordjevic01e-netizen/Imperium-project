@@ -63,7 +63,7 @@ Build next, on its own branch, after 1.1 ships. Ship as imperium-1.2.zip with a 
 | Tribe AI | Tribes stay in the steppe homeland (guaranteed at world generation), fight each other, form and break alliances among themselves and raid each other's camps. They rarely cross into kingdoms; at most occasional border raids when goodwill is low. |
 | Private wars between houses (approved 2026-12-07) | Grudges build from neighbouring baronies, competing for the same office, or a killed or jilted member. Past a threshold two houses raise levies (rebel levy formula at 2.5% of barony population plus a share of the garrisons) and fight; battles devastate their provinces and the winner takes a barony. Crown options: allow (free, land burns), arbitrate (prestige decides, loser resents), forbid (needs legitimacy over 60, else ignored and legitimacy lost), back a side (winner loyal, loser feuds). A "King's Peace" law bans private wars at a house-loyalty cost and cannot be enforced by a weak crown. Marriages end feuds, spies can stir feuds in rival realms, and an over-strong house becomes a usurper risk. |
 
-## 1.4.3 Governments (approved 2026-12-07, moved out of 1.4.2 by Rajko)
+## 1.4.4 Governments (approved 2026-12-07; moved out of 1.4.2, then renumbered when the 1.4.3 economy rework came first)
 
 Each government keeps its 1.4.2 modifiers as a base and gains one defining mechanic. Crown Lands variants (built in 1.4.2) stay.
 

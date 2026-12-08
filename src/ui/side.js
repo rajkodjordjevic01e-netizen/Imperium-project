@@ -20,7 +20,8 @@ import { TERRAIN } from '../data/terrain.js';
 import { RELIGIONS, SPECIAL_RESOURCES, TAX_LEVELS, PERSONALITIES, GOVERNMENTS } from '../data/politics.js';
 import { canBuild, queueBuilding, maxLevel, cancelBuilding, MAX_QUEUE, hurryCost, hurryConstruction } from '../economy/construction.js';
 import { WORK, SECTORS, SECTOR_NAME, sectorMult, slotsOf, workforceOf, ensureWork, setShare, autoShares } from '../economy/workforce.js';
-import { lvl, isCapital, garrisonSize, happinessBreakdown, housingOf, guildOf } from '../economy/economy.js';
+import { lvl, isCapital, garrisonSize, happinessBreakdown, housingOf, guildOf, landCapOf, goodJobs } from '../economy/economy.js';
+import { LAND_WORKS_KIND } from '../data/buildings.js';
 import { ROLES } from '../data/balance.js';
 import { canRecruit, recruit, cancelRecruit, trainingCapacity, armiesAt, armySpeed, estimateDays, mergeArmies, splitArmy, disband, toGarrison, fromGarrison, assignGeneral, releaseGeneral, hostile, canAttackProvince, BARBARIAN, drawPool } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
@@ -104,7 +105,7 @@ function workTab(app, p) {
     const val = h('span', { class: 'small', style: { minWidth: '92px', textAlign: 'right' } }, `${fmtNum(p.workers[x] || 0)} / ${fmtNum(sl[x])}`);
     const r = h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round((p.work[x] || 0) * 100), disabled: !sl[x],
       oninput: () => { setShare(p, x, Math.min(+r.value / 100, cap)); app.refreshSide(); } });
-    tbl.append(h('div', { class: 'row', tip: `<h4>${SECTOR_NAME[x]}</h4>Per worker per day: ${out[x]()}.<br>Job slots: ${fmtNum(sl[x])}${x === 'construction' ? ' (only while something is being built)' : ''}.` },
+    tbl.append(h('div', { class: 'row', tip: `<h4>${SECTOR_NAME[x]}</h4>Per worker per day: ${out[x]()}.<br>Job slots: ${fmtNum(sl[x])}${x === 'construction' ? ' (only while something is being built)' : ''}.${x !== 'construction' && p.stats?.land ? `<br>Good jobs (full output): ${fmtNum(Math.round(goodJobs(p, x, p.stats.land)))}; the next as many give 60%, the rest 25%.` : ''}` },
       h('span', { style: { minWidth: '86px' } }, SECTOR_NAME[x]), r, h('span', { class: 'small', style: { minWidth: '36px' } }, Math.round((p.work[x] || 0) * 100) + '%'), val));
   }
   el.append(tbl);
@@ -164,7 +165,7 @@ function provinceOverview(app, p) {
   const st = p.stats;
   const housing = k ? housingOf(s, p, k) : null;
   el.append(kv(
-    'Population', h('span', null, fmtNum(p.pop), housing ? h('span', { class: 'muted' }, ` / ${fmtNum(housing)} housing`) : null),
+    'Population', h('span', { tip: k ? `The ceiling is the lower of shelter (Houses) and the land (fertility, river, coast, ${LAND_WORKS_KIND[p.terrain] || 'Land Works'}, Agriculture).<br>Shelter: ${fmtNum(housing)}<br>Land: ${fmtNum(landCapOf(s, p, k))}` : '' }, fmtNum(p.pop), housing ? h('span', { class: 'muted' }, ` / ${fmtNum(Math.min(housing, landCapOf(s, p, k)))} ${landCapOf(s, p, k) < housing ? 'land' : 'housing'}`) : null),
     'Nobility · Peasants', h('span', { tip: 'Nobles pay twice the tax of a peasant but are few and have fewer children. Pikemen, Knights and Holy Order Knights can only be raised from the nobility. Palace, Fortress, University and War Academy levels here add +0.2% noble growth per month each. Nobles never work in the fields or workshops.' }, `${fmtNum(nobles(p))} · ${fmtNum(peasants(p))}${courtLevels(p) ? ` (+${(courtLevels(p) * 0.2).toFixed(1)}%/month)` : ''}`),
     'Happiness', k ? h('div', { tip: () => happyTip(s, p, k) }, h('span', { class: p.happiness < 25 ? 'bad' : p.happiness > 60 ? 'good' : '' }, Math.round(p.happiness)), bar(p.happiness, 100, p.happiness < 25 ? 'red' : 'green')) : '—',
     'Unrest', k ? h('div', null, h('span', { class: p.unrest > 50 ? 'bad' : '' }, Math.round(p.unrest)), bar(p.unrest, 100, 'red')) : '—',

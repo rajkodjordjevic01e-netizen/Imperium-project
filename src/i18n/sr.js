@@ -18,4 +18,5 @@ import sim4 from './sr/sim4.js';
 import sim5 from './sr/sim5.js';
 import sim6 from './sr/sim6.js';
 import sim7 from './sr/sim7.js';
-export const SR = { ...data1, ...ui1, ...ui2, ...ui3, ...ui4, ...ui5, ...ui6, ...ui7, ...ui8, ...ui9, ...ui10, ...ui11, ...sim1, ...sim2, ...sim3, ...sim4, ...sim5, ...sim6, ...sim7 };
+import eco143 from './sr/eco143.js';
+export const SR = { ...data1, ...ui1, ...ui2, ...ui3, ...ui4, ...ui5, ...ui6, ...ui7, ...ui8, ...ui9, ...ui10, ...ui11, ...sim1, ...sim2, ...sim3, ...sim4, ...sim5, ...sim6, ...sim7, ...eco143 };

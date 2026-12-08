@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.3 (2026-12-08): structural economy rework
+
+- **Land feeds people:** each province has a land carrying capacity (terrain fertility, size, river, coast, capital). Population stops near the lower of land and shelter. Houses now give 2,500 shelter per level (was 3,750).
+- **Land Works** (new building, levels 1-5): Forest Clearing, Irrigation, Drainage or Terraces by terrain, +10% land per level. Agriculture adds +3% land per level.
+- **Steady growth:** growth slows smoothly toward the ceiling. The Farms/Houses growth bonus is 0.05% a month per level (was 0.3%), and settlers are halved. People above the land drift away slowly.
+- **Job tiers:** each sector has a number of good jobs per province (farms by land, mines and mills by size, markets by people). The next as many give 60% output, the rest 25%. Auto and AI staffing put each worker where the next one is worth most.
+- **Realm prices:** full stores make goods cheap (price index 1.6 empty to 0.4 full). Merchant gold follows the realm's trade value. Shown in Realm > Economy.
+- **AI:** builds Land Works when the land is full, stops overbuilding Houses and job slots nobody can use well, and starts Gunpowder as soon as it qualifies.
+- **Performance:** characters and noble houses are indexed per day instead of scanned (late game about twice as fast).
+- Save version 11; 1.4.2 saves load and settle gently. Government rework renumbered to 1.4.4.
+
 ## 1.4.2 (2026-12-07): AI, ranks, autonomy, research, Serbian
 
 - **AI overhaul:** staged war plans (claim, prepare, re-assess, cancel); personality weights for Great Power actions, spies, private wars and tribes; vassal tribute, wards and release; titles and succession laws; army split and dismiss. Coalition thresholds scale with the number of realms.

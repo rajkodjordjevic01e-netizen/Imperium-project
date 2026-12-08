@@ -79,6 +79,9 @@ function candidates(state, k, mind, s) {
   add('order', order, null, s.stability < 40 ? `Stability is only ${Math.round(s.stability)}.` : s.unrest ? `${s.unrest} restless provinces.` : 'Legitimacy is weak.');
   if (k.res.gold < 0 || s.treasuryMonths < 2) add('recover', k.res.gold < 0 ? 3 : (2 - s.treasuryMonths) * 1.2 + 0.3, null, k.res.gold < 0 ? 'The treasury is in debt.' : 'Less than two months of upkeep in the treasury.');
   const aggr = state.settings?.aggression ?? 1;
+  // rest after war (D-120): wars of choice wait 3 years after the last war, full appetite only after 8 (scaled by patience)
+  const pat = mind.pers?.patience ?? 1, since = mind.peaceSince == null ? Infinity : (state.day - mind.peaceSince) / DAYS_PER_YEAR;
+  const rest = clamp((since - CONQUEST.restYears[0] * pat) / ((CONQUEST.restYears[1] - CONQUEST.restYears[0]) * pat), 0, 1);
   const canWar = state.day >= DAYS_PER_YEAR && s.overlord === null && !s.atWar;
   if (canWar) for (const t of s.neighbors) {
     const X = T(t); if (!X?.alive || s.allies.includes(t)) continue;
@@ -87,13 +90,13 @@ function candidates(state, k, mind, s) {
     const lost = s.lost.filter((p) => p.owner === t);
     const cb = bestCasusBelli(state, k.id, t, 'conquest').type;
     const odds = clamp((ratio - 0.9) * 1.1, 0, 2.2);
-    if (lost.length && !hasLesson(state, k, t, 'reclaim')) add('reclaim', (0.7 + 0.3 * lost.length) * Math.min(1.5, odds) * aggr, t, `${X.short} holds ${lost.map((p) => p.name).slice(0, 2).join(', ')}, once ours.`);
-    if (g >= MIND.grudgeAt && !hasLesson(state, k, t, 'avenge')) add('avenge', (g - 45) / 25 * Math.min(1.5, odds) * aggr, t, `A grudge against ${X.short} (${Math.round(g)}).`);
+    if (lost.length && !hasLesson(state, k, t, 'reclaim')) add('reclaim', (0.7 + 0.3 * lost.length) * Math.min(1.5, odds) * aggr * (0.5 + 0.5 * rest), t, `${X.short} holds ${lost.map((p) => p.name).slice(0, 2).join(', ')}, once ours.`);
+    if (g >= MIND.grudgeAt && !hasLesson(state, k, t, 'avenge')) add('avenge', (g - 45) / 25 * Math.min(1.5, odds) * aggr * rest, t, `A grudge against ${X.short} (${Math.round(g)}).`);
     if (ratio >= CONQUEST.armyRatio && !hasLesson(state, k, t, 'conquer')) {
       const border = X.provinces.filter((pid) => bordersProvince(state, k, state.provinces[pid])).reduce((a, pid) => a + provinceValue(state.provinces[pid]), 0);
       const okDecl = canDeclareWar(state, k.id, t);
       const blocked = !okDecl.ok && !/sphere|truce/i.test(okDecl.reason || '');
-      if (!blocked) add('conquer', (ratio - 1.2) * 0.8 * clamp(border / 12, 0.4, 1.6) * (cb !== 'none' ? 1.25 : 0.85) * (X.stability < 35 ? 1.2 : 1) * aggr, t, `Our forces are ${ratio.toFixed(1)}x ${X.short}'s; good land on the border${cb !== 'none' ? ', and a lawful claim' : ''}.`);
+      if (!blocked) add('conquer', rest * (ratio - 1.2) * 0.8 * clamp(border / 12, 0.4, 1.6) * (cb !== 'none' ? 1.25 : 0.85) * (X.stability < 35 ? 1.2 : 1) * aggr, t, `Our forces are ${ratio.toFixed(1)}x ${X.short}'s; good land on the border${cb !== 'none' ? ', and a lawful claim' : ''}.`);
     }
   }
   if (s.freeLand && s.underCap && !s.atWar) add('expand', 0.6 + Math.min(0.8, s.freeLand * 0.12), null, `${s.freeLand} free lands within reach.`);

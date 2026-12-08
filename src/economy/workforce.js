@@ -66,7 +66,7 @@ export function foodTarget(k) {
   // 1.4.5 (D-112): 1.10 normally; 1.20 when stores run low (<60 days), at war or by royal priority; 1.00 when full
   const F = ECO2.foodTarget;
   if (k?.foodPriority || days < 60 || k?.mind?.atWar) return F.high;
-  return days > 200 ? F.full : F.normal;
+  return days > 120 ? F.full : F.normal; // 1.4.5: full stores at 120 days (realms sell above 150), not 200
 }
 /** Monthly realm-wide food plan: farmers go, 2.5% of a province's workforce at a time, wherever the next farmer grows
  *  the most food, until the realm's target is met (each province at most 75% on food). */

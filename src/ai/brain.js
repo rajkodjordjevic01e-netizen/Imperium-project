@@ -48,6 +48,7 @@ function shockCheck(state, k, mind) {
     mind.shock = mind.shock || (String(k.rulerId) !== r0 ? 'new ruler' : wars.map((w) => w.id).join(',') !== w0 ? 'war' : k.res.gold < 0 ? 'debt' : 'capital or famine');
   }
   mind.sig = sig;
+  if (mind.atWar && !wars.length) mind.peaceSince = state.day; // a war just ended: the realm needs years to recover
   mind.atWar = wars.length > 0;
   return wars;
 }

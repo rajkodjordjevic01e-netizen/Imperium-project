@@ -149,6 +149,8 @@ export const PERCEPTION = {
 export const CONQUEST = {
   intelDays: 120, intelDeadline: 180,
   cbDeadline: 450,
+  // after a war the realm rests: no new war of choice for restYears[0], full appetite after restYears[1] (x patience)
+  restYears: [3, 8],
   armyRatio: 1.3, armyDeadline: 730,
   alliesDeadline: 180,
   peaceExhaustion: 40,

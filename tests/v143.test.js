@@ -85,3 +85,21 @@ test('version 10 saves migrate to 11 with neutral realm prices', () => {
   assert.equal(m.version, SAVE_VERSION); assert.equal(SAVE_VERSION, 11);
   assert.ok(m.kingdoms.every((k) => k.prices && k.prices.wood === 1 && k.tradeValue === 1));
 });
+test('unpaid or hungry paid garrisons desert; free building garrisons stay', async () => {
+  const { economyTick } = await import('../src/economy/economy.js');
+  const { freeGarrisonOf } = await import('../src/military/freegarrison.js');
+  const s = smallGame(); const k = s.kingdoms[1]; const p = s.provinces[k.capital];
+  const free = freeGarrisonOf(k, p); const t = Object.keys(free)[0] || 'spearman';
+  p.garrison = { ...p.garrison, [t]: (free[t] || 0) + 5000 };
+  k.res.gold = -100000; k.debtDays = 30;
+  for (let d = 0; d < 60; d++) economyTick(s, k, new Rng('d' + d));
+  assert.ok(p.garrison[t] < (free[t] || 0) + 5000 * 0.8, 'paid part shrinks');
+  assert.ok(p.garrison[t] >= (free[t] || 0), 'free part kept');
+});
+test('AI builds within an upkeep budget (70% of gold income)', async () => {
+  const { upkeepRoom, UPKEEP_BUDGET } = await import('../src/ai/ai.js');
+  const k = { stats: { prod: { gold: 1000 }, maintenance: 600, armyUpkeep: { gold: 50 } } };
+  assert.equal(UPKEEP_BUDGET, 0.7);
+  assert.ok(upkeepRoom(k, 30000)); // +20/day -> 670 <= 700
+  assert.ok(!upkeepRoom(k, 120000)); // +80/day -> 730 > 700
+});

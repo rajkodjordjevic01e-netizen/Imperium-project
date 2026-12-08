@@ -33,7 +33,7 @@
   - The Farms/Houses growth bonus drops from 0.3% to 0.05% a month per level. At 0.3% it alone produced about 36% a year at 10 levels, which is the main cause of the year-5 tripling.
   - Settlers drawn by prosperity are halved, and they also slow with room.
 - **Above the ceiling:**
-  - People beyond the land ceiling drift away at 0.2% of the excess a day.
+  - People beyond the land ceiling drift away at 0.07% of the excess a day (about a quarter of the excess a year).
   - The homeless (beyond shelter) still leave at 1% a day, as today.
   - The extra farmers fall into the weak job tiers below, so a province above its land feeds itself worse.
 
@@ -81,7 +81,7 @@ Each sector in each province has a number of **good jobs**. Building levels stil
 
 ## 6. Saves
 - Save version 10 becomes 11. The migration adds empty realm prices and Land Works level 0.
-- Old provinces above the new ceiling drift down slowly (0.2% of the excess a day), with no sudden collapse.
+- Old provinces above the new ceiling drift down slowly (0.07% of the excess a day, about a quarter a year), and old Houses levels are raised x1.5 so their shelter is kept, with no sudden collapse.
 - The v1.0.1 fixture and all existing tests must keep passing.
 
 ## 7. Verification

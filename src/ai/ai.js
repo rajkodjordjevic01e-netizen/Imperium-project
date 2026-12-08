@@ -132,6 +132,13 @@ export function appointManagedGovernors(state, k) {
 }
 export function goldReserve(k) { return Math.max(200, ((k.stats.armyUpkeep?.gold || 0) + (k.stats.maintenance || 0)) * 30 + (k.upkeepDue || 0)); }
 /** Approved spending rule: keep ~6 months of expenses, invest everything above it. */
+/** 1.4.3 upkeep budget: buildings and troops may take at most 70% of gold income (maintenance = 2% of the price a month). */
+export const UPKEEP_BUDGET = 0.7;
+export function upkeepRoom(k, levelGold) {
+  const inc = Math.max(1, k.stats?.prod?.gold || 0);
+  const now = (k.stats?.maintenance || 0) + (k.stats?.armyUpkeep?.gold || 0);
+  return now + levelGold * ECON.maintenance / 30 <= inc * UPKEEP_BUDGET;
+}
 export function goldSurplus(k) { const monthly = ((k.stats.armyUpkeep?.gold || 0) + (k.stats.maintenance || 0)) * 30; return k.res.gold - Math.max(3000, monthly * 6) - (k.upkeepDue || 0); }
 function economic(state, k, ctx, dp, rng) {
   const P = W(k);
@@ -318,6 +325,7 @@ function chooseBuilding(state, k, ctx, dp, rng) {
       if (need <= 0.05) continue;
       const c = canBuild(state, k, p, b); if (!c.ok) continue;
       if ((k.res.gold - (c.cost.gold || 0)) < reserve && need < 2) continue;
+      if (!upkeepRoom(k, c.cost.gold || 0) && need < 2) continue; // 1.4.3: keep upkeep within budget
       const costG = (c.cost.gold || 0) + (c.cost.wood || 0) * 0.7 + (c.cost.stone || 0) * 0.9 + (c.cost.iron || 0) * 1.4;
       const affordability = 1 / (1 + costG / Math.max(300, ctx.grossGold * 40));
       const score = need * affordability * (P.economy * (BUILDINGS[b].cat === 'economy' ? 1 : 0.8)) * (1 + (rng.next() - 0.5) * 2 * dp.noise);

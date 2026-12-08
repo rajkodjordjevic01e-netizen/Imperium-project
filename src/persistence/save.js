@@ -34,8 +34,11 @@ export const MIGRATIONS = {
   // 9 -> 10 (1.4.2): cumulative event counters (seeded from the surviving chronicle, marked partial), culture shares
   9: (s) => { migrate9to10(s); s.version = 10; return s; },
   // 10 -> 11 (1.4.3 economy rework): neutral realm prices; Land Works start at 0. Provinces above the new land ceiling
-  // are left as they are and drift down slowly (0.2% of the excess a day), so nothing collapses on load.
-  10: (s) => { for (const k of s.kingdoms || []) { k.prices = k.prices || { food: 1, wood: 1, stone: 1, iron: 1 }; k.tradeValue = k.tradeValue ?? 1; k.modsDirty = true; } s.version = 11; return s; },
+  // are left as they are and drift down slowly (0.07% of the excess a day), so nothing collapses on load.
+  // Houses shelter 2,500 a level now (was 3,750): old Houses levels are raised x1.5 (max 10, capital 11) so nobody is made homeless.
+  // Where the level cap stops that, the missing shelter is kept as p.extraShelter (old houses still stand).
+  10: (s) => { for (const p of s.provinces || []) if (p.buildings?.houses) { const cap = p.owner != null && s.kingdoms[p.owner]?.capital === p.id; const old = p.buildings.houses; p.buildings.houses = Math.min(cap ? 11 : 10, Math.ceil(old * 1.5)); const miss = old * 3750 - p.buildings.houses * 2500; if (miss > 0) p.extraShelter = miss; }
+    for (const k of s.kingdoms || []) { k.prices = k.prices || { food: 1, wood: 1, stone: 1, iron: 1 }; k.tradeValue = k.tradeValue ?? 1; k.modsDirty = true; } s.version = 11; return s; },
 };
 import { initRank } from '../culture/ranks.js';
 export const MIGRATE_1_4_2 = [

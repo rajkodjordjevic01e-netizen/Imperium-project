@@ -50,7 +50,7 @@ test('version-3 saves migrate: levels converted, stale queue orders refunded', (
   const body = JSON.stringify(s);
   const w = JSON.stringify({ format: 'imperium-save', version: 3, checksum: hashString(body), savedAt: 0, day: s.day, body });
   const m = deserialize(w); const q = m.provinces[k.capital];
-  assert.equal(q.buildings.farm, 10); assert.equal(q.buildings.houses, 10); assert.equal(q.buildings.barracks, 4); assert.equal(q.buildings.market, 2);
+  assert.equal(q.buildings.farm, 10); assert.equal(q.buildings.houses, 11); assert.equal(q.extraShelter, 10 * 3750 - 11 * 2500); assert.equal(q.buildings.barracks, 4); // 1.4.3 (v11): Houses x1.5, missing shelter kept assert.equal(q.buildings.market, 2);
   assert.deepEqual(q.queue.map((x) => [x.b, x.level]), [['farm', 11], ['market', 3]]);
   assert.equal(m.kingdoms[k.id].res.gold, gold);
   assert.equal(typeof migrate3to4, 'function');

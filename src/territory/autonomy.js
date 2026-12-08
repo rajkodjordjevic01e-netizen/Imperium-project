@@ -10,7 +10,7 @@ import { FOCUS } from '../data/nobles.js';
 import { canBuild } from '../economy/construction.js';
 import { goodJobs } from '../economy/economy.js';
 import { slotsOf } from '../economy/workforce.js';
-import { goldSurplus } from '../ai/ai.js';
+import { goldSurplus, upkeepRoom } from '../ai/ai.js';
 import { aiControlled } from '../core/util.js';
 
 export const INVEST_DEFAULT = 0.5;
@@ -54,6 +54,7 @@ export function managerBuild(state, k, p) {
     if (!best || score < best.score) best = { b, c, v: goldValue(c.cost), score };
   });
   if (!best || (p.purse || 0) < best.v) return;
+  if (!upkeepRoom(k, best.c.cost.gold || 0)) return; // 1.4.3: managers do not build what the crown cannot maintain
   p.purse -= best.v;
   p.queue.push({ b: best.b, level: best.c.level, days: best.c.days, left: best.c.days, cost: {}, baron: best.v });
 }

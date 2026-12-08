@@ -42,7 +42,7 @@ function governorBonus(c) {
 
 export function housingOf(state, p, k) {
   const t = TERRAIN[p.terrain];
-  return Math.round((ECON.baseHousing * t.housing * Math.sqrt(p.cells / 44) + lvl(p, 'houses') * BUILDINGS.houses.housing) * (1 + (k?.mods.housing || 0)) * (isCapital(state, p) ? 1.25 : 1) * (p.river ? 1.1 : 1));
+  return Math.round((ECON.baseHousing * t.housing * Math.sqrt(p.cells / 44) + lvl(p, 'houses') * BUILDINGS.houses.housing + (p.extraShelter || 0)) * (1 + (k?.mods.housing || 0)) * (isCapital(state, p) ? 1.25 : 1) * (p.river ? 1.1 : 1));
 }
 
 /** 1.4.3: people the province's land can feed (design doc section 1). */
@@ -262,6 +262,7 @@ export function economyTick(state, k, rng) {
     }
     // armies short of food lose men to desertion
     for (const id in state.armies) { const a = state.armies[id]; if (a.owner === k.id) a.supply = Math.max(0, a.supply - SHORTAGE.armySupply * severity); }
+    thinPaidGarrisons(k, state, 1 - (1 - SHORTAGE.debtDesertKeep) * severity); // 1.4.3 fix: hungry garrisons drift away too
   } else {
     k.foodShortageDays = Math.max(0, k.foodShortageDays - 2);
     for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.famine) p.famine = Math.max(0, p.famine - 0.01); }
@@ -269,10 +270,21 @@ export function economyTick(state, k, rng) {
   // bankruptcy: unpaid troops desert
   if (k.res.gold < 0) {
     k.debtDays = (k.debtDays || 0) + 1;
-    if (k.debtDays > SHORTAGE.debtGraceDays) for (const id in state.armies) { const a = state.armies[id]; if (a.owner === k.id) for (const t in a.units) a.units[t] = Math.floor(a.units[t] * SHORTAGE.debtDesertKeep); }
+    if (k.debtDays > SHORTAGE.debtGraceDays) {
+      for (const id in state.armies) { const a = state.armies[id]; if (a.owner === k.id) for (const t in a.units) a.units[t] = Math.floor(a.units[t] * SHORTAGE.debtDesertKeep); }
+      thinPaidGarrisons(k, state, SHORTAGE.debtDesertKeep); // 1.4.3 fix: unpaid garrisons desert like field armies (zombie realms paid 20,000-man garrisons for decades)
+    }
   } else k.debtDays = 0;
 }
 
+/** Paid (non-free) garrison troops keep only `keep` of their number (free building garrisons stay). */
+function thinPaidGarrisons(k, state, keep) {
+  for (const pid of k.provinces) {
+    const p = state.provinces[pid]; if (!p.garrison) continue;
+    const paid = paidGarrison(k, p);
+    for (const t in paid) { const lose = Math.ceil(paid[t] * (1 - keep)); if (lose > 0) p.garrison[t] = Math.max(0, (p.garrison[t] || 0) - lose); }
+  }
+}
 /** Daily population and happiness update for one province */
 export function populationTick(state, p, k, rng) {
   const e = p.stats; if (!e) return;

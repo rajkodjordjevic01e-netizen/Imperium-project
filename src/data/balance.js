@@ -22,7 +22,7 @@ export const LAND = {
   river: 1.25, coast: 1.1, capital: 1.5,
   works: 0.10,            // +10% land per Land Works level
   agriculture: 0.03,      // +3% land per Agriculture level
-  excessLeave: 0.002,     // share of the people above the land ceiling who drift away each day
+  excessLeave: 0.0007,    // share of the people above the land ceiling who drift away each day (~23% of the excess a year)
   settlers: 0.5,          // settler inflow multiplier (halved)
 };
 /** Diminishing returns: good jobs per sector (full output), the next equal block at 60%, the rest at 25%. */

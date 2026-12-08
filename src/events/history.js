@@ -12,6 +12,7 @@ export function chronicle(state, type, text, kingdoms = [], importance = 2, extr
   const st = state.stats || (state.stats = { yearly: [] });
   const counts = st.counts || (st.counts = {});
   counts[type] = (counts[type] || 0) + 1;
+  if (state._journal) state._journal.event(state, e); // 1.4.5.2 Run Journal (headless runs only; never saved)
   if (state.history.length > MAX_HISTORY) {
     const keep = state.history.filter((h, i) => h.imp >= 3 || i > state.history.length - MAX_HISTORY / 2);
     state.history = keep;

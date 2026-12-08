@@ -16,13 +16,16 @@ import { RESOURCES, DAYS_PER_YEAR } from '../src/core/util.js';
 import { researchRates } from '../src/economy/research.js';
 import { invariants, snapshot, digest, enableDevLog } from '../src/dev/devtools.js';
 import { econRow } from './econ-row.mjs';
+import { startJournal, attachJournal, journalDay, journalMonth, journalYear, flushJournal, finishJournal } from '../src/dev/journal/journal.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const years = +arg('years', 5), seed = arg('seed', 'sim'), numAI = +arg('ai', 40), size = arg('size', 'medium'), mode = arg('mode', 'observer'), difficulty = arg('difficulty', 'normal');
 const outDir = arg('out', 'test-output');
 const preset = arg('preset', 'balanced'), continents = +arg('continents', 0), ckptYears = +arg('checkpoint', 5), chunkYears = +arg('chunk-years', 0);
 fs.mkdirSync(outDir, { recursive: true });
-const auditFile = arg('audit', ''); // 1.4.4: economy rows (tools/econ-row.mjs) every 5 years, appended as JSON lines
+const auditFile = arg('audit', '');
+// 1.4.5.2 Run Journal (on by default): --journal-dir DIR (default test-output/journal), --no-journal, --label TEXT
+const journalOn = !process.argv.includes('--no-journal'), journalRoot = arg('journal-dir', 'test-output/journal'), label = arg('label', ''); // 1.4.4: economy rows (tools/econ-row.mjs) every 5 years, appended as JSON lines
 
 const t0 = performance.now();
 const runName = `sim-${seed}-${mode}-${years}y`;
@@ -31,6 +34,10 @@ let state, resumed = null;
 if (fs.existsSync(ckptFile)) { resumed = JSON.parse(fs.readFileSync(ckptFile, 'utf8')); state = deserialize(resumed.save); console.log(`resumed from day ${state.day}`); }
 else { state = createGame({ seed, numAI, size, difficulty, preset, continents, observer: mode === 'observer' }); if (mode === 'auto') state.kingdoms[0].autoManage = true; }
 state.manualBattles = false;
+const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+let J = resumed?.journal || null;
+if (journalOn && !J) J = await startJournal({ root: journalRoot, meta: { version: VERSION, seed, years, size, ai: numAI, preset, mode, difficulty, continents, label } });
+if (J) { attachJournal(state, J); console.log(`journal: ${J.dir}`); }
 const genMs = performance.now() - t0;
 
 const violations = resumed?.violations || [];
@@ -38,7 +45,8 @@ let capOver = resumed?.capOver || 0;
 const bad = (msg) => { if (violations.length < 50) violations.push(`day ${state.day}: ${msg}`); };
 // 1.2: invariants come from developer mode (src/dev/devtools.js) so every tool checks the same rules, with context
 function checkInvariants(s) {
-  for (const x of invariants(s)) { if (x.check === 'army-size-cap') { capOver++; continue; } bad(`${x.check}: ${x.msg}`); }
+  const found = invariants(s); if (J) journalMonth(s, J, found);
+  for (const x of found) { if (x.check === 'army-size-cap') { capOver++; continue; } bad(`${x.check}: ${x.msg}`); }
 }
 
 const yearly = resumed?.yearly || [];
@@ -54,7 +62,7 @@ import { TECHS as TECHS_ALL } from '../src/data/techs.js';
 const TREE_TOTAL = Object.values(TECHS_ALL).filter((d) => !d.gp).reduce((a, d) => a + d.max, 0);
 const treeShare = (k) => Object.entries(k.techs || {}).filter(([t]) => TECHS_ALL[t] && !TECHS_ALL[t].gp).reduce((a, [, v]) => a + v, 0) / TREE_TOTAL;
 for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
-  const a = performance.now(); tick(state); const dt = performance.now() - a; tickMs += dt; if (dt > maxTick) maxTick = dt;
+  const a = performance.now(); tick(state); const dt = performance.now() - a; tickMs += dt; if (dt > maxTick) maxTick = dt; if (J) journalDay(state, J, dt);
   if (dt > 40) { slowTicks++; worstTicks.push({ day: state.day, ms: Math.round(dt) }); if (worstTicks.length > 40) { worstTicks.sort((x, y) => y.ms - x.ms); worstTicks = worstTicks.slice(0, 20); } }
   if (state.day % 30 === 0) {
     checkInvariants(state);
@@ -115,10 +123,11 @@ for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
     row.medianPiety = Math.round(median(alive.map((k) => k.piety || 0)));
     row.food = { prod: Math.round(median(alive.map((k) => k.stats.prod?.food || 0))), use: Math.round(median(alive.map((k) => (k.stats.foodUse || 0) + (k.stats.armyUpkeep?.food || 0)))),
       spoiledMonth: Math.round(median(alive.map((k) => k.lastSpoiled || 0))), storedMonths: Math.round(median(alive.map((k) => k.res.food / Math.max(1, ((k.stats.foodUse || 0) + (k.stats.armyUpkeep?.food || 0)) * 30))) * 10) / 10 };
-    yearly.push(row); snaps.push(snapshot(state));
+    yearly.push(row); snaps.push(snapshot(state)); if (J) journalYear(state, J);
     if (auditFile && (row.year <= 5 || row.year % 5 === 0)) fs.appendFileSync(auditFile, JSON.stringify(econRow(state, row.year, row.msPerDay)) + '\n');
     if (ckptYears && row.year % ckptYears === 0 && state.day < years * DAYS_PER_YEAR) {
-      fs.writeFileSync(ckptFile, JSON.stringify({ save: serialize(state), yearly, snaps, tickMs, maxTick, capOver, violations, genMs, ledgerPrev, worstTicks, slowTicks }));
+      fs.writeFileSync(ckptFile, JSON.stringify({ save: serialize(state), yearly, snaps, tickMs, maxTick, capOver, violations, genMs, ledgerPrev, worstTicks, slowTicks, journal: J }));
+      if (J) flushJournal(J);
       if (chunkYears && state.day - startDay >= chunkYears * DAYS_PER_YEAR) { console.log(`checkpoint at year ${row.year}; re-run to continue`); process.exit(3); }
     }
     console.log(`year ${row.year}: alive ${row.alive}, wars ${row.activeWars} active/${row.totalWars} total, alliances ${row.alliances}, vassals ${row.vassals}, federations ${row.federations}, coalitions ${row.coalitions}, rebellions ${row.rebellions}, battles ${row.battles}, max provinces ${row.maxProv}, median gold ${row.medianGold}, in debt ${row.debt}, prices ${JSON.stringify(row.prices)}, ${row.msPerDay} ms/day`);
@@ -138,6 +147,7 @@ if (!determinism) {
   walk(A, B, ''); fs.writeFileSync(`${outDir}/${runName}.determinism.txt`, detDiffs.join('\n') + '\n'); fs.writeFileSync(`${outDir}/${runName}.end-save.json`, text);
 }
 
+if (J) { finishJournal(state, J, { deterministic: determinism, detDiffs, saveKB: Math.round(text.length / 1024) }); console.log(`journal report: ${J.dir}/report.md`); }
 const alive = state.kingdoms.filter((k) => k.alive);
 const counts = (type) => state.stats.counts?.[type] || 0; // 1.4.2: cumulative counters, not the pruned chronicle
 const summary = {

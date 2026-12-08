@@ -167,7 +167,7 @@ export function migrate1to2(s) {
   for (const p of s.provinces) if (p.nobles == null) p.nobles = Math.round(p.pop * 0.03); // population strata
 }
 export function serialize(state) {
-  const { diffParams, _cache, _ncache, _dev, _chx, _hx, ...rest } = state; // derived caches, not saved
+  const { diffParams, _cache, _ncache, _dev, _chx, _hx, _journal, ...rest } = state; // derived caches and the run journal hook, not saved
   const body = JSON.stringify(rest);
   return JSON.stringify({ format: 'imperium-save', version: state.version, checksum: hashString(body), savedAt: Date.now(), day: state.day, body });
 }

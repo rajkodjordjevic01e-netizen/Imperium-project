@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.5.2 (2026-12-08): Run Journal (tooling only)
+
+- **Long headless runs record themselves.** Parameters dumped automatically, 79 metrics registered by 9 systems, yearly / 10-yearly / event tiers, 20 green-amber-red health checks with first-breach year and place, a one-page end report compared against the previous run, and `tools/journal-compare.mjs` for any two runs. Guide: docs/RUN_JOURNAL.md. No gameplay change; saves unchanged (version 13).
+
 ## 1.4.5.1 (2026-12-08): no rest after war
 
 - **The AI goes to war whenever it has an aim and the odds favour it.** The 3-8 year rest after each war (1.4.5) is removed. 100-year run: 358 wars and 119 rebellions (1.4.5: 49 and 5), conquest succeeds far more often; the game is slower late (32.7 ms/day at year 100). Report: docs/RELEASE_REPORT_1_4_5_1.md.

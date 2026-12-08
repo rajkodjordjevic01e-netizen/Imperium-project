@@ -10,6 +10,9 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 |---|---|
 | High | **Food glut late (1.4.4 run):** the realm food plan aims for 1.0-1.35x of what is eaten, so the world food price falls to 0.2 (40% of base) by year 75. Fix candidate: aim 1.0-1.15x (needs Rajko's go + a long run). |
 | Medium | **Materials scarce late, iron at the price cap (1.4.4 run):** wood/stone/iron crowds are fixed per province while use grows with population; wood 3x base and iron at the 4x cap by year 75, building gold prices at the 2x material cap. Fix candidates: production buildings push crowd back 10%/level, or crowd grows a little with population. |
+| Medium | **Food glut / late materials not confirmed in a 100-year run (1.4.5):** the 5M world-market cap behind the food glut is removed (D-122) but only 50-year runs confirm it (food 66-70% of base). Wood, stone and iron get dear after year 85 as populations grow. |
+| Low | **Population grows twice as fast as 1.4.4 (1.4.5):** a calmer world (74 wars vs 261 in 100 years) reaches 61,700 people per province at year 100; purchase costs fall to 2-4 days of income late. |
+| Low | **Some AI goals rarely complete (1.4.5):** Spread the faith, Rule the sea and Break free are mostly set aside and re-chosen. |
 | Low | **Purchase cost falls early (1.4.4):** University 5 costs 70 days of income at year 5, 23 at 25, then 10-13 from year 50 to 100 (realms grow, AI taxes Very High). |
 | Low | **Gunpowder around year 130 (1.4.4 run):** 35 realms qualify by year 100, best research 53%. |
 | Fixed in 1.4.4 | **Materials still pile up (1.4.3 run):** wood, stone and food sit at about 83% of storage at year 50, so realm prices stay low (0.4-0.5). Production still exceeds what buildings and armies use; needs more material uses or lower output per worker (open for Rajko). |

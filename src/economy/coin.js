@@ -94,7 +94,7 @@ export function coinDaily(state, k, s) {
   // price level: all the realm's coin (people, treasury, province funds) per unit of real output (base prices), against
   // the realm's own start. Coin locked in the treasury still sets prices, so a hoarding crown pays full wages while its
   // taxes shrink, and spends the hoard back (D-132). Wages and prices are sticky: they close 1/90 of the gap a day.
-  let money = Math.max(0, k.coin) + Math.max(0, k.res.gold); for (const pid of k.provinces) money += state.provinces[pid].purse || 0;
+  let money = Math.max(0, k.coin) + Math.max(0, k.res.gold) * COIN.crownWeight; for (const pid of k.provinces) money += state.provinces[pid].purse || 0;
   if (!(k.coinBase > 0)) {
     if (!w.ready && s.valueBase > 0 && money > 0) { k.coinBase = money * COIN.velocity / (30 * s.valueBase); w.baseCoin = (w.baseCoin || 0) + money; w.baseValue = (w.baseValue || 0) + s.valueBase; }
     else k.coinBase = w.base > 0 ? w.base : 1; // realms born later measure prices against the world's start
@@ -155,7 +155,14 @@ export function poolDaily(state, drainValue, monthly) {
   w.abroad += w.start * COIN.abroadIncome / 365; // the outside world's own silver
   const pay = Math.min(drainValue, Math.max(0, w.abroad));
   w.abroad -= pay; w.pool += pay; w.abroadIn += pay;
-  if (monthly) { const out = Math.max(0, w.pool) * COIN.poolLeak; w.pool -= out; w.abroadOut += out; w.abroad += out; }
+  if (monthly) {
+    const out = Math.max(0, w.pool) * COIN.poolLeak; w.pool -= out; w.abroadOut += out; w.abroad += out;
+    // the merchants live among the realms: lodging, wages, tolls and their own households pay a share of their purse
+    // back to the people each month, in proportion to each realm's output (D-138)
+    const back = Math.max(0, w.pool) * COIN.poolSpend; let V = 0;
+    for (const k of state.kingdoms) if (k.alive && k.stats?.value > 0) V += k.stats.value;
+    if (back > 0 && V > 0) { for (const k of state.kingdoms) if (k.alive && k.stats?.value > 0) k.coin = (k.coin || 0) + back * k.stats.value / V; w.pool -= back; }
+  }
   return drainValue > 0 ? pay / drainValue : 1;
 }
 /** Coin that leaves the world for foreign wares (it becomes the outside world's purse). */
@@ -166,9 +173,14 @@ export function toAbroad(state, amt) { const w = coinWorld(state); if (!(amt > 0
  *  on our goods again: silver spreads from the mines to whoever sells (D-131). */
 export function importsMonthly(state, k) {
   const c = coinFactor(k), H = Math.max(0, k.coin || 0);
-  if (c <= 1 || !H) { k.lastImports = 0; return; }
-  const spend = H * (1 - 1 / c) * COIN.importShare;
-  k.coin -= spend; toAbroad(state, spend); k.lastImports = Math.round(spend);
+  if (!H) { k.lastImports = 0; k.lastWares = 0; return; }
+  // everyday wares from the travelling merchants (salt, cloth, spice): coin goes to the merchants, who buy the
+  // realms' surplus with it. Without this the merchants' purse runs dry and the world market seizes up (D-138).
+  const wares = H * COIN.waresShare * Math.min(1, c);
+  k.coin -= wares; toPool(state, wares); k.lastWares = Math.round(wares);
+  const spend = c > 1 ? (H - wares) * (1 - 1 / c) * COIN.importShare : 0;
+  if (spend > 0) { k.coin -= spend; toAbroad(state, spend); }
+  k.lastImports = Math.round(spend);
 }
 /** Where coin is scarce, goods are cheap at home and merchants buy them up for export sooner: the sell thresholds of
  *  the realm market shrink with the coin factor (down to 40% of the usual days at a factor of 0.4 or less). */

@@ -104,8 +104,11 @@ export const COIN = {
   abroadStart: 0.1,     // the outside world's purse at the start, as a share of the world's coin (D-130)
   abroadIncome: 0.06,   // its own silver each year, as a share of the world's starting coin
   poolLeak: 0.01,       // share of the foreign merchants' coin carried home each month
+  poolSpend: 0.02,      // share of the merchants' purse spent among the realms each month (D-138)
   poolStart: 0.05,      // foreign merchants start with this share of the people's coin
   priceMove: 1 / 90,   // wages and prices close this share of the gap to the coin's level each day (sticky prices, about a season)
+  crownWeight: 0.5,     // half the crown's treasury counts toward the realm's price level (D-131)
+  waresShare: 0.03,     // share of the people's coin spent each month on wares from the world merchants (times the coin factor, at most 1)
   importShare: 0.1,     // share of the coin above a month of output that the people spend on foreign wares each month
   exportMin: 0.4,       // coin-poor realms sell surplus from 40% of the usual stock level (cheap goods attract merchants)
 };

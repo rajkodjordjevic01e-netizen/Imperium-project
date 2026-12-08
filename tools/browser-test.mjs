@@ -31,6 +31,14 @@ const screens = ['help', 'realm', 'cultures', 'economy', 'build', 'research', 'm
 for (const [i, id] of screens.entries()) await step(id, async () => { await page.evaluate((x) => window.imperium.openScreen(x), id); await page.waitForTimeout(200); await shot(String(10 + i).padStart(2, '0') + '-' + id); });
 await step('unit-cards', async () => { await page.evaluate(() => window.imperium.openScreen('military')); await page.evaluate(() => document.querySelector('.ucards')?.scrollIntoView()); await shot('29-unit-cards'); });
 await step('kingdom', async () => { await page.evaluate(() => window.imperium.openScreen('kingdom', 1)); await shot('30-kingdom'); });
+// 1.4.5: a realm the player knows shows its Intentions (Unknown intentions without ally, spy network 2+ or marriage)
+await step('kingdom-intentions', async () => {
+  const id = await page.evaluate(() => { const a = window.imperium; const s = a.state; return (s.kingdoms.find((k) => k.alive && k.id !== a.me.id && a.me.knownKingdoms?.[k.id]) || s.kingdoms.find((k) => k.alive && k.id !== a.me.id && k.provinces.some((pid) => s.provinces[pid].neighbors.some((n) => s.provinces[n.id].owner === a.me.id))))?.id; });
+  await page.evaluate((x) => window.imperium.openScreen('kingdom', x), id); await page.waitForTimeout(200);
+  const txt = await page.evaluate(() => document.querySelector('.screen')?.innerText || '');
+  if (!/Intentions/.test(txt)) throw new Error('no Intentions section on a known realm');
+  await shot('30b-kingdom-intentions');
+});
 await step('close', () => page.evaluate(() => window.imperium.closeScreen()));
 // side panel tabs on own capital
 for (const t of ['build', 'recruit', 'garrison', 'overview']) await step('tab ' + t, async () => { await page.evaluate((x) => { const a = window.imperium; a.sideTab.prov = x; a.focusProvince(a.me.capital); }, t); await shot('31-side-' + t); });

@@ -70,11 +70,17 @@ export function journalDay(state, J, ms) {
   J.cur.day = state.day; J.cur.year = Math.floor(state.day / DAYS_PER_YEAR);
 }
 /** Monthly: health checks. inv = invariants(state) found this month. */
-export function journalMonth(state, J, inv = []) { monthlyChecks(state, J, context(state), inv); }
+export function journalMonth(state, J, inv = []) {
+  // land that changed hands this month (any way: peace terms, conquest, rebellion, inheritance, sale), counted by the journal itself
+  const prev = J.owners || (J.owners = state.provinces.map((p) => p.owner));
+  let n = 0; for (const p of state.provinces) { if (prev[p.id] !== p.owner) { n++; prev[p.id] = p.owner; } }
+  J.tally.landChanges = (J.tally.landChanges || 0) + n;
+  monthlyChecks(state, J, context(state), inv);
+}
 
 /** Yearly: one row of every metric, the decadal per-realm table, yearly checks. */
 export function journalYear(state, J) {
-  const c = context(state, { yearMsPerDay: J.clock.yearMs / Math.max(1, J.clock.yearDays), yearMaxMs: J.clock.yearMax });
+  const c = context(state, { landChanges: J.tally.landChanges || 0, yearMsPerDay: J.clock.yearMs / Math.max(1, J.clock.yearDays), yearMaxMs: J.clock.yearMax });
   J.cur.slowDay = J.clock.yearMaxDay;
   const row = { year: J.cur.year, day: state.day, world: {}, realm: {} };
   const realmMetrics = []; const decade = J.cur.year % 10 === 0;

@@ -35,4 +35,4 @@ export const TARGETS = {
 
 /** Chronicle types the journal keeps in its event log (each with its text, which carries the reason). */
 export const NOTABLE_EVENTS = ['war', 'peace', 'conquest', 'fall', 'eliminated', 'rebellion', 'independence', 'coalition', 'treaty_broken',
-  'government', 'annexation', 'victory', 'assassination', 'capital', 'private_war', 'federation', 'colony', 'intervention', 'nobles', 'crown', 'regency', 'inheritance'];
+  'government', 'transfer', 'annexation', 'victory', 'assassination', 'capital', 'private_war', 'federation', 'colony', 'intervention', 'nobles', 'crown', 'regency', 'inheritance'];

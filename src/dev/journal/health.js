@@ -69,14 +69,16 @@ export function monthlyChecks(state, J, c, inv) {
 export function yearlyChecks(state, J, c, row) {
   // goods at their world price cap or floor, counted in years in a row
   const pb = row.world['economy.priceBand'] || {};
-  let worstStreak = 0, worstGood = null;
+  let worstStreak = 0, worstGood = null; const atLimit = [];
   for (const [g, x] of Object.entries(pb)) {
     if (x == null) continue;
     const at = x >= T.priceAtLimit.nearCap ? 'cap' : x <= T.priceAtLimit.nearFloor ? 'floor' : null;
     const s = J.streaks[g] || (J.streaks[g] = { n: 0, at: null });
     s.n = at && at === s.at ? s.n + 1 : at ? 1 : 0; s.at = at;
     if (s.n > worstStreak) { worstStreak = s.n; worstGood = `${g} at its ${at}`; }
+    if (s.n) atLimit.push(`${g} ${at} ${s.n}y`);
   }
+  if (atLimit.length > 1) worstGood = atLimit.join(', '); // name every good at a limit, not only the worst
   judge(J, 'priceAtLimit', worstStreak >= T.priceAtLimit.red ? 'red' : worstStreak >= T.priceAtLimit.amber ? 'amber' : 'green', worstStreak, worstGood);
 
   const tm = row.realm['economy.treasuryMonths']?.med;

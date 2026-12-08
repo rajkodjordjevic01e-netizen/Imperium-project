@@ -2,7 +2,7 @@
 
 ## 1.4.5.2 (2026-12-08): Run Journal (tooling only)
 
-- **Long headless runs record themselves.** Parameters dumped automatically, 79 metrics registered by 9 systems, yearly / 10-yearly / event tiers, 20 green-amber-red health checks with first-breach year and place, a one-page end report compared against the previous run, and `tools/journal-compare.mjs` for any two runs. Guide: docs/RUN_JOURNAL.md. No gameplay change; saves unchanged (version 13).
+- **Long headless runs record themselves.** Parameters dumped automatically, 80 metrics registered by 9 systems, yearly / 10-yearly / event tiers, 20 green-amber-red health checks with first-breach year and place, a one-page end report compared against the previous run, and `tools/journal-compare.mjs` for any two runs. Guide: docs/RUN_JOURNAL.md. No gameplay change; saves unchanged (version 13). 150-year validation: docs/RELEASE_REPORT_1_4_5_2.md.
 
 ## 1.4.5.1 (2026-12-08): no rest after war
 

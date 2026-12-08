@@ -6,7 +6,7 @@ const f = (n) => (n == null || n === '' ? '-' : typeof n !== 'number' ? String(n
 /** Key numbers printed at fixed years: [label, path]. Paths: world key, world key.sub, or realm key:med|max|min. */
 export const KEY_NUMBERS = [
   ['Realms alive', 'politics.realmsAlive'], ['Largest realm, % of provinces', 'politics.largestShare'], ['Wars (total)', 'war.warsTotal'], ['Wars running', 'war.activeWars'],
-  ['Battles (total)', 'war.battles'], ['Conquests (total)', 'war.conquests'], ['Rebellions (total)', 'politics.rebellions'], ['Realms fallen (total)', 'politics.realmsFallen'],
+  ['Battles (total)', 'war.battles'], ['Provinces changed owner (total)', 'war.landChanges'], ['Free cities conquered (total)', 'war.conquests'], ['Rebellions (total)', 'politics.rebellions'], ['Realms fallen (total)', 'politics.realmsFallen'],
   ['World population', 'population.worldPop'], ['Median province pop', 'population.provincePop'], ['Median happiness', 'population.happiness'], ['Median stability', 'politics.stability:med'],
   ['Median legitimacy', 'politics.legitimacy:med'], ['Median honour', 'politics.honour:med'], ['Median house loyalty', 'nobles.houseLoyalty:med'],
   ['Median gold', 'economy.gold:med'], ['Treasury, months of income (median)', 'economy.treasuryMonths:med'], ['Income per month (median)', 'economy.incomeMonth:med'],
@@ -90,7 +90,7 @@ export function buildReport({ cur, prev, paramDiff, targetsStatus }) {
   L.push('## Events');
   L.push('');
   const per = (type) => { const n = []; for (let a = 0; a < last; a += 25) n.push(cur.events.filter((e) => e.type === type && e.y >= a && e.y < a + 25).length); return n.join(' / '); };
-  L.push(`Per 25-year period: wars ${per('war')}; conquests ${per('conquest')}; rebellions ${per('rebellion')}; realms fallen ${per('fall')}; treaties broken ${per('treaty_broken')}.`);
+  L.push(`Per 25-year period: wars ${per('war')}; rebellions ${per('rebellion')}; realms fallen ${per('fall')}; treaties broken ${per('treaty_broken')}.`);
   const aims = cur.events.filter((e) => e.type === 'war').reduce((m, e) => { const k = e.aim || e.goal || 'none'; m[k] = (m[k] || 0) + 1; return m; }, {});
   L.push(''); L.push(`Wars by aim or goal: ${Object.entries(aims).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}.`);
   L.push(''); L.push(`All chronicle entries: ${Object.entries(S.eventCounts).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, n]) => `${k} ${n}`).join(', ')}. Kept in events.jsonl: ${S.eventsKept}${S.eventsDropped ? ` (${S.eventsDropped} dropped over the limit)` : ''}.`);

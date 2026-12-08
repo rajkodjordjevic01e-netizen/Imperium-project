@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.5.1 (2026-12-08): no rest after war
+
+- **The AI goes to war whenever it has an aim and the odds favour it.** The 3-8 year rest after each war (1.4.5) is removed. 100-year run: 358 wars and 119 rebellions (1.4.5: 49 and 5), conquest succeeds far more often; the game is slower late (32.7 ms/day at year 100). Report: docs/RELEASE_REPORT_1_4_5_1.md.
+
 ## 1.4.5 (2026-12-08): AI 2 "Ruler and Council"
 
 - **The whole AI is new; the old one is removed.** Every AI realm now thinks like a ruler with a council: it sees only what it can see, remembers, picks a few aims, plans the steps, budgets its gold and then acts daily. Design: docs/DESIGN_AI_2.md.

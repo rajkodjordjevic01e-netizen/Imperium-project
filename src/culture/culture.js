@@ -77,14 +77,6 @@ export function cultureOpinion(ka, kb) {
   if (a === b) return R.relationsSameGroup;
   return R.opposite[a] === b ? R.relationsOpposite : 0;
 }
-/** AI: accept the largest foreign culture by population when a slot is free (checked yearly). */
-export function aiAcceptCultures(state, k) {
-  if ((k.acceptedCultures || []).length >= acceptedSlots(state, k)) return;
-  const pop = {}; for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.culture && !isAccepted(k, p.culture)) pop[p.culture] = (pop[p.culture] || 0) + p.pop; }
-  const best = Object.entries(pop).sort((a, b) => b[1] - a[1])[0];
-  if (best && best[1] > 3000 && acceptCulture(state, k, best[0]).ok) aiUse(state, k, 'culture_accepted');
-}
-
 // ---------------------------------------------------------------- world generation
 /**
  * Geography first (approved): Northern in the cold north, Southern in the hot or desert south, Highland in hills and

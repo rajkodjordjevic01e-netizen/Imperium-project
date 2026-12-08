@@ -2,12 +2,12 @@
 // simulation; the UI calls tick() from a clock at the chosen speed. Monthly/yearly systems run on day boundaries.
 import { diplomacyMonthly } from '../diplomacy/monthly14.js';
 import { noblesMonthly } from '../nobles/houses.js';
-import { cultureMonthly, aiAcceptCultures } from '../culture/culture.js';
+import { cultureMonthly } from '../culture/culture.js';
 import { ranksMonthly } from '../culture/ranks.js';
-import { stewardMonthly } from '../ai/ai.js';
+import { stewardMonthly } from '../territory/governors.js';
 import { autonomyMonthly } from '../territory/autonomy.js';
 import { crownMonthly } from '../territory/crown.js';
-import { faithMonthly, aiFaithMonthly } from '../faith/faith.js';
+import { faithMonthly } from '../faith/faith.js';
 import { updateFogMemory } from '../intel/fog.js';
 import { fleetTick } from '../naval/fleets.js';
 import { rngFromState } from '../core/rng.js';
@@ -28,8 +28,7 @@ import { rebellionMonthly } from '../territory/rebellion.js';
 import { barbariansMonthly, barbarianArmiesTick } from '../territory/barbarians.js';
 import { lifecycleMonthly, processDeathQueue } from '../dynasty/lifecycle.js';
 import { eventsMonthly } from '../events/events.js';
-import { aiTick, diffParams, goldReserve } from '../ai/ai.js';
-import { aiFestival } from '../economy/festival.js';
+import { aiDay, diffParams } from '../ai/brain.js';
 import { checkVictory, rankings } from './victory.js';
 import { notify, chronicle, eventCount } from '../events/history.js';
 import { BUILDINGS } from '../data/buildings.js';
@@ -67,7 +66,7 @@ export function tick(state) {
     processDeathQueue(state, rng);
   });
   prof('market', () => marketTick(state));
-  prof('ai', () => { for (const k of state.kingdoms) if (k.alive) aiTick(state, k, rng); });
+  prof('ai', () => aiDay(state, rng)); // 1.4.5 AI 2: execution daily, reviews under a work cap
   if (monthly) prof('monthly', () => {
     refillFreeGarrisons(state);
     for (const k of state.kingdoms) if (k.alive) autoWorkMonthly(state, k);
@@ -88,9 +87,6 @@ export function tick(state) {
     crownMonthly(state, rng); // 1.4.2 crown lands
     for (const k of state.kingdoms) if (k.isPlayer && !k.autoManage) stewardMonthly(state, k); // 1.4.2 managers appoint governors
     prof('faith', () => faithMonthly(state)); // 1.2 piety, clergy, conversion, holy sites
-    for (const k of state.kingdoms) if (k.alive && aiControlled(k)) aiFestival(state, k, goldReserve(k)); // 1.2.1 gold sink
-    for (const k of state.kingdoms) if (k.alive) aiFaithMonthly(state, k, rng);
-    if (yearly) for (const k of state.kingdoms) if (k.alive && aiControlled(k)) aiAcceptCultures(state, k);
     updateVisibility(state);
     checkVictory(state);
     for (const k of state.kingdoms) { k.lastTradeIncome = k.tradeIncome || 0; k.tradeIncome = 0; }

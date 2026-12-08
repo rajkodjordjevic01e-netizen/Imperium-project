@@ -304,52 +304,7 @@ export function foundingWarsCheck(state, k) {
     if (ws.length) chronicle(state, 'faith', `${k.name} defended the ${faithName(state, fd.faith)} against all comers.`, [k.id], 3);
   }
 }
-/** AI: founds a faith only when it is strong, stable, at peace and rich in piety (rare). */
-function aiMaybeFoundFaith(state, k, rng) {
-  if ((ZEAL[k.personality] ?? 1) < 1 || k.stability < 60 || warsOf(state, k.id).length || (k.piety || 0) < FOUNDING.cost * 1.5 || !canFoundFaith(state, k).ok) return;
-  const ranks = alive(state).map((x) => [x.id, militaryPower(state, x.id)]).sort((a, b) => b[1] - a[1]);
-  if (ranks.findIndex(([id]) => id === k.id) > 2 || !rng.chance(0.01)) return;
-  const pool = Object.keys(TENETS); const t1 = pool[rng.int(0, pool.length - 1)]; let t2 = t1; while (t2 === t1) t2 = pool[rng.int(0, pool.length - 1)];
-  const nm = `Creed of ${state.provinces[k.capital].name}`;
-  const col = '#' + [rng.int(60, 220), rng.int(60, 220), rng.int(60, 220)].map((v) => v.toString(16).padStart(2, '0')).join('');
-  const r = foundFaith(state, k, { name: nm, color: col, tenets: [t1, t2] });
-  if (r.ok) activity(state, k.id, `Founded the ${nm}.`, 'Strong, stable and devout enough to stand alone.');
-}
-
 // ---------------------------------------------------------------- AI
-export function aiFaithMonthly(state, k, rng) {
-  const z = ZEAL[k.personality] ?? 1;
-  const foreign = k.provinces.filter((pid) => state.provinces[pid].religion !== k.religion);
-  const share = k.provinces.length ? foreign.length / k.provinces.length : 0;
-  // tolerance: pragmatic realms ruling many foreign believers
-  if (aiControlled(k)) {
-    if (!k.tolerant && share > 0.45 && z < 1) setTolerance(state, k, true);
-    else if (k.tolerant && (share < 0.25 || z >= 1)) setTolerance(state, k, false);
-    // missionaries: biggest foreign-faith province at home, else a border province
-    if ((k.piety || 0) > F.cost.missionary * (3 - z) && rng.chance(0.3 * z)) {
-      let p = foreign.map((pid) => state.provinces[pid]).sort((a, b) => b.pop - a.pop)[0];
-      if (!p || k.tolerant) p = k.provinces.flatMap((pid) => state.provinces[pid].neighbors.map((n) => state.provinces[n.id])).find((q) => q && q.owner !== k.id && q.religion !== k.religion && q.owner != null);
-      if (p && sendMissionaries(state, k, p).ok) activity(state, k.id, `Sent missionaries to ${p.name}.`, `Spreading the ${faithName(state, k.religion)}.`);
-    }
-    // leagues
-    const L = state.leagues?.[k.religion];
-    if (!L && z >= 1 && (k.piety || 0) > F.cost.league * 2 && rng.chance(0.05)) foundLeague(state, k);
-    else if (L && !L.members.includes(k.id) && z * 50 + opinion(state, k.id, L.leader) > 50 && rng.chance(0.2)) joinLeague(state, k);
-    // Holy Order Knights: keep their upkeep under ~half of gross piety income, keep a reserve for actions
-    const tp = k.provinces.map((pid) => state.provinces[pid]).filter((p) => p.controller === k.id && (p.buildings.temple || 0) >= 5).sort((a, b) => b.buildings.temple - a.buildings.temple)[0];
-    if (tp && z >= 0.8) {
-      const gross = pietyBreakdown(state, k).reduce((s2, [, v]) => s2 + Math.max(0, v), 0);
-      const room = Math.min(holyKnightCap(state, k) - holyKnightsOf(state, k), Math.floor((gross * 0.5 * z - (k.holyKnightUpkeep || 0)) / (UNITS.holy_knight.pietyUpkeep * 1.3)), Math.floor(((k.piety || 0) - F.cost.holyWar) / UNITS.holy_knight.pietyCost), 160);
-      if (room >= 40) { let n = room; while (n >= 40 && !canRecruit(state, k, tp, 'holy_knight', n).ok) n = Math.floor(n / 2); if (n >= 40 && recruit(state, k, tp, 'holy_knight', n).ok) activity(state, k.id, `Raised ${n} Holy Order Knights.`, `Piety ${Math.floor(k.piety)}.`); }
-    }
-    aiMaybeFoundFaith(state, k, rng);
-    // excommunication of a hated co-religionist
-    if (headOfFaith(state, k.religion)?.id === k.id && (k.piety || 0) > F.cost.excommunicate * 2 && rng.chance(0.05 * z)) {
-      const t = alive(state).find((x) => x.id !== k.id && x.religion === k.religion && !isExcommunicated(state, x) && opinion(state, k.id, x.id) < -40);
-      if (t) excommunicate(state, k, t.id);
-    }
-  }
-}
 /** AI war layer: turn a planned war into a holy war when it can (cheaper in prestige, allies, bonuses). Returns the result or null. */
 export function aiMaybeHolyWar(state, k, target) {
   const z = ZEAL[k.personality] ?? 1;

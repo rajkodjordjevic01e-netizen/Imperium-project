@@ -176,32 +176,3 @@ export function falseIntelMult(state, obs, target) {
   const f = state.kingdoms[obs]?.falseIntel;
   return f && f.about === target && f.until > state.day ? f.mult : 1;
 }
-
-// ---------- AI ----------
-// 1.4.2: weights instead of fixed lists, so every personality can use every mission (the honourable rarely use the
-// dishonourable ones; poison wells only below honour weight 0.6).
-const AI_MISSION_WEIGHTS = {
-  conqueror:    { fabricate_claim: 3, false_intel: 2, sabotage_roads: 1.5, bribe_baron: 0.7, stir_feud: 0.7, steal_vault: 0.5, expose_fabrication: 0.5, poison_wells: 0.4 },
-  expansionist: { fabricate_claim: 3, sabotage_roads: 1, false_intel: 1, stir_feud: 0.7, bribe_baron: 0.5, expose_fabrication: 0.7, steal_vault: 0.5 },
-  defender:     { expose_fabrication: 3, false_intel: 1, sabotage_roads: 0.7, fabricate_claim: 0.2, bribe_baron: 0.2, stir_feud: 0.2, steal_vault: 0.2 },
-  merchant:     { steal_vault: 3, expose_fabrication: 1, sabotage_roads: 1, bribe_baron: 0.5, fabricate_claim: 0.4, stir_feud: 0.3, false_intel: 0.5 },
-  diplomat:     { expose_fabrication: 3, bribe_baron: 0.5, fabricate_claim: 0.2, stir_feud: 0.2, false_intel: 0.3, steal_vault: 0.2, sabotage_roads: 0.2 },
-  manipulator:  { bribe_baron: 3, stir_feud: 3, fabricate_claim: 2, false_intel: 1.5, steal_vault: 1, sabotage_roads: 1, expose_fabrication: 1, poison_wells: 1 },
-};
-const missionOrder = (k, rng) => Object.entries(AI_MISSION_WEIGHTS[k.personality] || AI_MISSION_WEIGHTS.diplomat)
-  .map(([m, w]) => [m, w * (0.4 + rng.next())]).filter(([, w]) => w > 0.35).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
-/** Monthly AI: keep agents on its main rival, run personality missions when the network allows. */
-export function networksAI(state, k, target, rng, send) {
-  if (target == null || !state.kingdoms[target]?.alive) return;
-  // a forger in our own court: diplomats and the wary set an agent on whoever forges against us
-  const forger = (state.claims || []).find((c) => c.target === k.id && c.fabricated && c.until > state.day)?.holder;
-  const t = forger != null && (['diplomat', 'defender'].includes(k.personality) || rng.chance(0.3)) ? forger : target;
-  const want = k.personality === 'manipulator' ? 2 : 1;
-  if (agentsOn(k, t) < want && k.spies > 1) assignAgents(state, k, t, Math.min(want, agentsOn(k, t) + k.spies - 1));
-  for (const type of missionOrder(k, rng)) {
-    if (k.spies < NET_MISSIONS[type].spies || !canNetMission(state, k, t, type).ok) continue;
-    if (type === 'fabricate_claim' && (state.claims || []).some((c) => c.holder === k.id && c.target === t && c.until > state.day)) continue;
-    if (send(state, k, t, type, NET_MISSIONS[type].spies).ok) return type;
-  }
-  return null;
-}

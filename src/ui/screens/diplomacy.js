@@ -13,7 +13,7 @@ import { TREATY_TYPES, treatiesOf, vassalsOf, overlordOf, federationOf, leaveFed
 import { ACTIONS, canPropose, propose, evaluateProposal, militaryPower, cancelTreaty, marriageCandidates } from '../../diplomacy/actions.js';
 import { opinion, dims, memories } from '../../diplomacy/relations.js';
 import { WAR_GOALS, isAtWar, warsOf, canDeclareWar, declareWar, sideOf, leaveWar } from '../../diplomacy/wars.js';
-import { describeTerms } from '../../ai/ai.js';
+import { describeTerms } from '../../diplomacy/terms.js';
 import { age, isAdult } from '../../dynasty/characters.js';
 import { MISSIONS, SPY_COST, spyCapacity, recruitSpy, successChance, sendMission, classifyIntel, publicInfo } from '../../intel/espionage.js';
 import { netOf, agentsOn, agentsAssigned, assignAgents, isNetMission, canNetMission, spymasterOf } from '../../intel/networks.js';

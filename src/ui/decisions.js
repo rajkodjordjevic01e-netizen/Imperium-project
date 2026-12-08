@@ -4,7 +4,7 @@ import { costList, withRng, unitsLine } from './common.js';
 import { answerPending, ACTIONS, evaluateProposal, marriageCandidates } from '../diplomacy/actions.js';
 import { EVENTS, applyChoice, canAfford } from '../events/events.js';
 import { VICTORIES } from '../sim/victory.js';
-import { describeTerms } from '../ai/ai.js';
+import { describeTerms } from '../diplomacy/terms.js';
 import { WAR_GOALS } from '../diplomacy/wars.js';
 import { opinion } from '../diplomacy/relations.js';
 import { fmtDate, fmtNum } from '../core/util.js';

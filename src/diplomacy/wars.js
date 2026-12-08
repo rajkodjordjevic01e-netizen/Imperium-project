@@ -1,3 +1,5 @@
+import { answerCall } from '../ai/reactions.js';
+import { rememberLoss } from '../ai/memory.js';
 import { legitimacyEvent } from '../nobles/houses.js';
 import { LEGIT } from '../data/nobles.js';
 import { vassalJoins, sackVault } from './subjects.js';
@@ -82,16 +84,11 @@ export function callToArms(state, w, kid, side, caller) {
   const enemies = side === 'att' ? w.def : w.att;
   if (enemies.includes(kid)) return;
   if (K.isPlayer) { state.pending.push({ id: state.nextId++, type: 'call_to_arms', war: w.id, side, from: caller, day: state.day }); return; }
-  // AI: honour + opinion + feasibility
-  const p = K.aiPersonality || null; void p;
-  const honour = (K.personalityWeights?.honor ?? 1);
-  const op = opinion(state, kid, caller);
+  // AI (1.4.5): honour, opinion, enmity to the foe, debts of honour, exhaustion (ai/reactions.js)
   const enemyLeader = side === 'att' ? w.defLeader : w.attLeader;
-  const hostile = -opinion(state, kid, enemyLeader);
-  const alreadyWars = enemiesOfCount(state, kid);
-  const score = 40 * honour + op * 0.5 + hostile * 0.3 - alreadyWars * 25 - (K.warExhaustion || 0) * 0.5;
+  const join = answerCall(state, K, caller, enemyLeader, enemiesOfCount(state, kid));
   const obligated = findTreaty(state, 'alliance', kid, caller) || findTreaty(state, 'defensive_pact', kid, caller) || overlordOf(state, kid) === caller || findTreaty(state, 'guarantee', kid, caller);
-  if (score > 15 || overlordOf(state, kid) === caller) { joinWar(state, w, kid, side); remember(state, caller, kid, 'helped_in_war', 0.5); }
+  if (join || overlordOf(state, kid) === caller) { joinWar(state, w, kid, side); remember(state, caller, kid, 'helped_in_war', 0.5); }
   else if (obligated) {
     remember(state, caller, kid, 'refused_call');
     const t = findTreaty(state, 'alliance', kid, caller) || findTreaty(state, 'defensive_pact', kid, caller);
@@ -271,7 +268,7 @@ export function transferProvince(state, p, newOwner, how = 'conquest') {
   if (old !== null) state.kingdoms[old].modsDirty = true;
   if (newOwner !== null) state.kingdoms[newOwner].modsDirty = true;
   if (old !== null && (how === 'conquest' || how === 'treaty')) sackVault(state, p, newOwner); // 1.4 Federation Vault
-  if (old !== null && newOwner !== null && ['conquest', 'treaty', 'rebellion'].includes(how)) p.lostBy = { kid: old, day: state.day }; // 1.4 Reconquest casus belli
+  if (old !== null && newOwner !== null && ['conquest', 'treaty', 'rebellion'].includes(how)) { p.lostBy = { kid: old, day: state.day }; rememberLoss(state, old, p.id); } // 1.4 Reconquest casus belli; 1.4.5 AI memory
   p.owner = newOwner; p.controller = newOwner; p.occupiedSince = null; p.siege = null; p.queue = []; p.recruitQueue = [];
   p.baron = null; p.direct = false; p.purse = 0; p.focusSetByAi = false; p.annexedDay = how === 'annexation' ? state.day : null; // 1.3: the new owner grants it to a house or rules it
   if (newOwner !== null) {

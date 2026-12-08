@@ -20,7 +20,8 @@ import { charLevel, mayCommand } from '../dynasty/characters.js';
 
 import { recruitPool, isNobleUnit, nobles, STRATA } from '../economy/strata.js';
 import { paidGarrison } from './freegarrison.js';
-import { takePrisoners, resolvePrisoners, aiPrisonerChoice } from './prisoners.js';
+import { takePrisoners, resolvePrisoners } from './prisoners.js';
+import { prisonerChoice } from '../ai/reactions.js';
 import { scatterTribe, horseDiscount, retinueCap, retinueUsed } from '../territory/tribes.js';
 export const BARBARIAN = -1;
 export const MAX_REPORTS = 200;
@@ -575,7 +576,7 @@ export function battle(state, p, att, def, rng, opts = {}) {
     if (W.isPlayer && state.manualBattles && !W.autoManage) {
       if (state.pendingPrisoners) resolvePrisoners(state, state.pendingPrisoners, { soldiers: 'release', general: 'ransom' }, rng); // an older decision left open
       state.pendingPrisoners = pr;
-    } else resolvePrisoners(state, pr, W.isPlayer ? { soldiers: 'release', general: 'ransom' } : aiPrisonerChoice(state, W, pr), rng);
+    } else resolvePrisoners(state, pr, W.isPlayer ? { soldiers: 'release', general: 'ransom' } : prisonerChoice(state, W, pr), rng);
   }
   const lossA = unitCount(res.attacker.losses), lossD = unitCount(res.defender.losses);
   addCasualtyExhaustion(state, aK, lossA); if (dK != null) addCasualtyExhaustion(state, dK, lossD);

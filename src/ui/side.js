@@ -26,7 +26,7 @@ import { canRecruit, recruit, cancelRecruit, trainingCapacity, armiesAt, armySpe
 import { strength, unitCount } from '../military/combat.js';
 import { canAnnex, annex, canColonize, colonize } from '../territory/expansion.js';
 import { availableForPost, age, mayCommand } from '../dynasty/characters.js';
-import { appointGovernor } from '../ai/ai.js';
+import { appointGovernor } from '../territory/governors.js';
 import { opinion } from '../diplomacy/relations.js';
 import { isAtWar } from '../diplomacy/wars.js';
 import { fleetPanel, shipyardTab, armyNavalRows } from './fleetui.js';

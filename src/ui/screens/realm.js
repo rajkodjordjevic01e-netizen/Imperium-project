@@ -11,7 +11,7 @@ import { TAX_LEVELS, GOVERNMENTS, GOV_CHANGE, RELIGIONS, SPECIAL_RESOURCES } fro
 import { realmPrice, baseUse } from '../../economy/realmmarket.js';
 import { stabilityBreakdown, overextension, lvl, isCapital, spoilRate } from '../../economy/economy.js';
 import { victoryProgress, VICTORIES } from '../../sim/victory.js';
-import { changeGovernment, govRequirementsMet } from '../../ai/ai.js';
+import { changeGovernment, govRequirementsMet } from '../../economy/government.js';
 import { age, findHeir } from '../../dynasty/characters.js';
 import { warsOf } from '../../diplomacy/wars.js';
 import { TECHS } from '../../data/techs.js';

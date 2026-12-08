@@ -227,7 +227,7 @@ export function tribesAI(state, k, rng) {
   const near = state.tribes.filter((t) => t.settled == null && t.camp != null && hopsTo(state, k, t.camp) <= 4);
   if (!near.length) return;
   const t = near[0], rich = k.res.gold > 15000;
-  const atWar = !!k.warPlan || state.wars.some((w) => w.active && (w.att.includes(k.id) || w.def.includes(k.id)));
+  const atWar = (k.mind?.plans || []).some((p) => p.type === 'conquest') || state.wars.some((w) => w.active && (w.att.includes(k.id) || w.def.includes(k.id)));
   const w = TRIBE_WEIGHTS[k.personality] || TRIBE_WEIGHTS.diplomat;
   const order = Object.entries(w).map(([a, v]) => [a, v * (0.5 + rng.next())]).sort((x, y) => y[1] - x[1]).map((x) => x[0]);
   for (const act of order) {
@@ -240,7 +240,7 @@ export function tribesAI(state, k, rng) {
     }
     else if (act === 'marry') done = !t.married && rng.chance(0.2) && marryTribe(state, k, t).ok;
     else if (act === 'hire') done = atWar && canHireWarband(state, k, t).ok && hireWarband(state, k, t, 1).ok;
-    else if (act === 'raid') { const rival = k.warPlan?.target; done = rival != null && rich && rng.chance(0.3) && payRaid(state, k, t, rival).ok; }
+    else if (act === 'raid') { const rival = (k.mind?.plans || []).find((p) => p.type === 'conquest')?.target; done = rival != null && rich && rng.chance(0.3) && payRaid(state, k, t, rival).ok; }
     if (done) { aiUse(state, k, 'tribe_action'); aiUse(state, k, 'tribe_' + act); break; }
   }
   if (canAnnexTribe(state, k, t).ok && annexTribe(state, k, t).ok) aiUse(state, k, 'tribe_annex');

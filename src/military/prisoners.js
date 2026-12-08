@@ -45,14 +45,6 @@ export function takePrisoners(state, res, att, def, aK, dK, rng) {
   return res.prisoners;
 }
 
-/** AI choice by personality (approved): conquerors execute or recruit, diplomats release, merchants ransom. */
-export function aiPrisonerChoice(state, k, pr) {
-  const p = k.personality;
-  const soldiers = p === 'conqueror' ? (pr.total > 400 ? 'execute' : 'recruit') : p === 'diplomat' ? 'release' : p === 'expansionist' || p === 'defender' ? 'recruit' : 'release';
-  const general = pr.general == null ? null : p === 'merchant' ? 'ransom' : p === 'conqueror' ? 'hostage' : p === 'manipulator' ? 'hostage' : 'ransom';
-  return { soldiers, general };
-}
-
 /** Apply the decision. army: the winner's army id (recruits join it), may be null. */
 export function resolvePrisoners(state, pr, choice, rng) {
   const W = state.kingdoms[pr.by], L = state.kingdoms[pr.from];

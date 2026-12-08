@@ -96,6 +96,5 @@ export function ranksMonthly(state) {
       if (r > 0) k.crownDue = state.day + RR.usurperYears * DAYS_PER_YEAR;
     }
     if (k.crownDue != null && state.day > k.crownDue) { fall(state, k, 'the new dynasty was never crowned'); continue; }
-    if (aiControlled(k) && canCrown(state, k).ok && crown(state, k).ok) aiUse(state, k, 'rank_coronation');
   }
 }

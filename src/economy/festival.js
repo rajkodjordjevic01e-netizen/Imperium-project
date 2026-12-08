@@ -22,11 +22,3 @@ export function holdFestival(state, k) {
   chronicle(state, 'festival', `${k.name} proclaimed a year of royal festivals.`, [k.id], 1);
   return r;
 }
-/** AI: a realm with well over its reserve, or with unhappy subjects and the gold, throws a festival. */
-export function aiFestival(state, k, reserve) {
-  if (!aiControlled(k) || festivalActive(state, k)) return;
-  const c = festivalCost(k), happy = k.stats?.happiness ?? 60;
-  if (k.res.gold - c > reserve * 3 || (happy < 55 && k.res.gold - c > reserve)) {
-    if (holdFestival(state, k).ok && (aiUse(state, k, 'festival'), true)) activity(state, k.id, 'Proclaimed a year of festivals.', happy < 55 ? 'The people are unhappy.' : 'The treasury is overflowing.');
-  }
-}

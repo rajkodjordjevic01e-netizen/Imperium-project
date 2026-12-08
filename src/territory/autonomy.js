@@ -8,7 +8,7 @@
 // the building needs out of that fund; crown wood, stone and iron are never drawn.
 import { FOCUS } from '../data/nobles.js';
 import { canBuild } from '../economy/construction.js';
-import { goldSurplus, upkeepRoom } from '../ai/ai.js';
+import { goldSurplus, upkeepRoom } from '../ai/budget.js';
 import { aiControlled } from '../core/util.js';
 
 export const INVEST_DEFAULT = 0.5;

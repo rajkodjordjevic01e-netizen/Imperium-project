@@ -5,8 +5,8 @@
 // Daily (cheap): shocks are noticed, armies follow orders, fleets ferry troops.
 // Monthly per realm, staggered, under a deterministic work cap: perception, memory, goals (every 12-24 months or at a
 // shock), budget, plans, and each minister spends his share on the best-scoring registered actions.
-import { DIFFICULTY } from '../data/politics.js';
-import { AI_DIFFICULTY, MINISTER_IDS, MIND, TIME_BUDGET } from '../data/ai.js';
+import { DIFFICULTY, TAX_LEVELS } from '../data/politics.js';
+import { AI_DIFFICULTY, MINISTER_IDS, MIND, TIME_BUDGET, BUDGET } from '../data/ai.js';
 import { DAYS_PER_YEAR, aiControlled } from '../core/util.js';
 import { warsOf } from '../diplomacy/wars.js';
 import { registeredActions, scoreAction, valueWeights } from './registry.js';
@@ -20,6 +20,7 @@ import { campaign, peace, organiseArmies, defendHome, transportTick } from './ex
 import { decide } from './explain.js';
 import { noise } from './perception.js';
 import { governorsAI } from '../territory/governors.js';
+import { taxCeiling } from '../economy/ai-actions.js';
 import './actions.js'; // registers every system's actions
 
 export function diffParams(state) {
@@ -114,6 +115,10 @@ export function review(state, k, ad = diffParams(state), rng = null) {
   let work = 0;
   for (const m of MINISTER_IDS) work += ministerActs(state, k, mind, m, ad, rng);
   governorsAI(state, k);
+  // the treasurer's ceiling is a rule, not a choice: war taxes end with the war (one step per review)
+  if (k.taxLevel > taxCeiling(k, mind)) { k.taxLevel--; decide(state, k, mind, 'treasurer', `Set taxes to ${TAX_LEVELS[k.taxLevel].name}.`, 'The emergency that justified higher taxes is over.'); }
+  // ...and so is relief when provinces near revolt (not below Low, not while in debt)
+  else if (k.taxLevel > 1 && k.res.gold > 0 && (s.hot > 0 || (k.stats?.happiness ?? 60) < 40)) { k.taxLevel--; decide(state, k, mind, 'treasurer', `Set taxes to ${TAX_LEVELS[k.taxLevel].name}.`, s.hot ? `${s.hot} provinces are close to revolt.` : 'The people are unhappy.'); }
   // tax relief for rebellious provinces (and back when calm)
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
@@ -150,7 +155,7 @@ function ministerActs(state, k, mind, minister, ad, rng) {
     const id = r.spec.id; if ((done[id] || 0) >= (r.spec.maxPerReview || 1)) continue;
     const c = r.spec.can(state, k, r.t); if (!c?.ok) continue; // something earlier changed the picture
     const gold = r.cost?.gold || 0;
-    if (id !== 'recruit' && gold > 0 && !spend(mind, minister, gold)) continue;
+    if (id !== 'recruit' && gold > 0 && !spend(mind, minister, gold, r.score >= BUDGET.councilScore)) continue;
     const res = r.spec.do(state, k, r.t, c, rng);
     if (!res?.ok) continue;
     if (id === 'recruit' && res.gold) spend(mind, 'marshal', res.gold);

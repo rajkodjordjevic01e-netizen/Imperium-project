@@ -110,6 +110,7 @@ export const BUDGET = {
   reserveMonths: 3, reserveMonthsWar: 6,  // upkeep months kept before any minister spends
   minReserve: 300,
   upkeepShare: 0.7,          // recurring costs (army + buildings) kept within 70% of gross income
+  councilScore: 0.5,         // an action worth this much (months of income, net) may draw on every minister's share
 };
 
 /** Thinking quality by difficulty (design section 13). No resource bonuses anywhere. */
@@ -147,7 +148,7 @@ export const PERCEPTION = {
 /** Conquest plan (design section 11). */
 export const CONQUEST = {
   intelDays: 120, intelDeadline: 180,
-  cbDeadline: 365,
+  cbDeadline: 450,
   armyRatio: 1.3, armyDeadline: 730,
   alliesDeadline: 180,
   peaceExhaustion: 40,
@@ -155,4 +156,4 @@ export const CONQUEST = {
 };
 
 /** Treasurer tax policy (design section 14). */
-export const TAX_POLICY = { base: 2, lowerBelowHappy: 55, raiseHappyMin: 62, peacefulMaxAboveBase: 0, needGoldMaxAboveBase: 1, warMaxAboveBase: 2 };
+export const TAX_POLICY = { base: 2, lowerBelowHappy: 55, raiseHappyMin: 62, peacefulMaxAboveBase: 0, needGoldMaxAboveBase: 1, warMaxAboveBase: 1 };

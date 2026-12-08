@@ -34,9 +34,14 @@ const EFFECT = {
   poison_wells: (s, k, t, m) => ({ safety: harm(m, t, 2.5) }),
   expose_fabrication: (s, k, t) => ((s.claims || []).some((c) => c.holder === t && c.target === k.id && c.fabricated && c.until > s.day) ? { safety: 5, standing: 3 } : null),
 };
+// Missions that harm a realm: only against enemies at war and targets of our own plans; the unscrupulous also
+// against the worst threat. One harmful mission of a kind per half year.
+const HARMFUL = new Set(['incite', 'sabotage', 'assassinate', 'bribe_baron', 'stir_feud', 'sabotage_roads', 'poison_wells', 'steal_vault']);
+const harmTargets = (state, k, mind) => rivals(state, k, mind).filter((t) => isRival(mind, t) || ((mind.pers?.honour ?? 1) < 0.8 && t === sit(mind).worst && (sit(mind).threat ?? 0) > 0.8));
 const MISSION_ACTIONS = Object.keys(EFFECT).map((type) => ({
   id: 'spy_' + type, system: 'intrigue', minister: 'spymaster', label: MISSIONS[type]?.name || type,
-  targets: (state, k, mind) => (k.spies >= (MISSIONS[type]?.spies || 9) ? rivals(state, k, mind) : []),
+  cooldownDays: HARMFUL.has(type) ? 180 : type === 'false_intel' ? 365 : 0,
+  targets: (state, k, mind) => (k.spies >= (MISSIONS[type]?.spies || 9) ? (HARMFUL.has(type) ? harmTargets(state, k, mind) : rivals(state, k, mind)) : []),
   can: (state, k, t) => {
     const m = MISSIONS[type]; if (!m) return { ok: false };
     if (k.spyMissions.some((x) => x.target === t && x.type === type)) return { ok: false };

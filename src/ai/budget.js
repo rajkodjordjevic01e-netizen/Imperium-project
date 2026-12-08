@@ -35,9 +35,17 @@ export function setBudget(state, k, mind) {
   return mind.budget;
 }
 /** Take gold from a minister's pool (false if it cannot pay). Small sums (< 2% of the treasury) always pass. */
-export function spend(mind, minister, gold) {
+export function spend(mind, minister, gold, council = false) {
   const b = mind.budget; if (!b || !(gold > 0)) return true;
   if ((b.pools[minister] || 0) >= gold) { b.pools[minister] -= gold; return true; }
+  // a clearly worthwhile project too big for one minister's share: the council funds it from all unspent shares
+  if (council) {
+    const total = Object.values(b.pools).reduce((a, x) => a + Math.max(0, x), 0);
+    if (total < gold) return false;
+    let left = gold - Math.max(0, b.pools[minister] || 0); b.pools[minister] = 0;
+    for (const m in b.pools) { if (left <= 0) break; const take = Math.min(left, Math.max(0, b.pools[m])); b.pools[m] -= take; left -= take; }
+    return true;
+  }
   return false;
 }
 export const poolOf = (mind, minister) => mind.budget?.pools?.[minister] || 0;

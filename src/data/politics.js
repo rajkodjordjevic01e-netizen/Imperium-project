@@ -58,10 +58,11 @@ export const PERSONALITY_IDS = Object.keys(PERSONALITIES);
 
 // Difficulty changes the QUALITY of AI decisions, not free resources (bonus fields are explicit and default 0).
 export const DIFFICULTY = {
-  easy:      { name: 'Easy', evalInterval: 20, noise: 0.45, planning: 0.5, threatAccuracy: 0.6, coordination: 0.4, econEfficiency: 0.6, diploReason: 0.6, aggressionMult: 0.7, resourceBonus: 0, desc: 'AI re-plans rarely, misjudges threats and builds inefficiently.' },
-  normal:    { name: 'Normal', evalInterval: 12, noise: 0.25, planning: 0.75, threatAccuracy: 0.8, coordination: 0.7, econEfficiency: 0.8, diploReason: 0.8, aggressionMult: 1.0, resourceBonus: 0, desc: 'Competent AI.' },
-  hard:      { name: 'Hard', evalInterval: 8, noise: 0.12, planning: 0.9, threatAccuracy: 0.92, coordination: 0.9, econEfficiency: 0.95, diploReason: 0.95, aggressionMult: 1.1, resourceBonus: 0, desc: 'Sharp AI that coordinates armies and allies.' },
-  very_hard: { name: 'Very Hard', evalInterval: 5, noise: 0.04, planning: 1.0, threatAccuracy: 1.0, coordination: 1.0, econEfficiency: 1.0, diploReason: 1.0, aggressionMult: 1.2, resourceBonus: 0, desc: 'Near-optimal AI decisions. Still no cheating.' },
+  // 1.4.5 AI 2: difficulty changes only how well the AI thinks (see AI_DIFFICULTY in data/ai.js); never resources or aggression
+  easy:      { name: 'Easy', diploReason: 0.6, resourceBonus: 0, desc: 'The AI thinks one step ahead, reviews its aims every 3 months, misjudges strength by up to 20% and does not coordinate with allies.' },
+  normal:    { name: 'Normal', diploReason: 0.8, resourceBonus: 0, desc: 'The AI plans three steps ahead, reviews monthly, misjudges strength by up to 10%.' },
+  hard:      { name: 'Hard', diploReason: 0.95, resourceBonus: 0, desc: 'The AI plans whole campaigns, reviews monthly, misjudges strength by up to 4% and coordinates with allies.' },
+  very_hard: { name: 'Very Hard', diploReason: 1.0, resourceBonus: 0, desc: 'Near-optimal thinking: full plans, reviews every 15 days, exact estimates of what it can see. Still no cheating.' },
 };
 
 export const PRESETS = {

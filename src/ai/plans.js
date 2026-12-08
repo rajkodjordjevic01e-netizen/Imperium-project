@@ -99,7 +99,7 @@ function conquestStep(state, k, mind, plan, step, s, ad, rng) {
     }
     case 'cb': {
       if (bestCasusBelli(state, k.id, plan.target, 'conquest').type !== 'none') return true;
-      if (mind.pers.honour < 0.9 && state.day - plan.stepDay > DEADLINE.cb * 0.75) return true; // the unscrupulous go without
+      if (mind.pers.honour < 1.2 && state.day - plan.stepDay > DEADLINE.cb * (mind.pers.honour < 0.9 ? 0.4 : 0.75)) return true; // all but the most honourable go without a claim in the end
       if (plan.i === 0 || !plan.claimLogged) { plan.claimLogged = true; aiUse(state, k, 'war_plan_claim_stage'); }
       const want = 2, have = agentsOn(k, plan.target);
       if (have < want) {

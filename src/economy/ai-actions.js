@@ -23,7 +23,7 @@ const sit = (mind) => mind.sit || {};
 const goalOn = (mind, type) => (mind.goals || []).some((g) => g.type === type);
 
 // ---------------------------------------------------------------- Treasurer: taxes and festivals
-function taxCeiling(k, mind) {
+export function taxCeiling(k, mind) {
   const s = sit(mind);
   if (s.atWar) return TAX_POLICY.base + TAX_POLICY.warMaxAboveBase;
   if (k.res.gold < 0 || goalOn(mind, 'recover') || s.treasuryMonths < 2) return TAX_POLICY.base + TAX_POLICY.needGoldMaxAboveBase;

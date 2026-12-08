@@ -1,7 +1,7 @@
 // 1.4.5 Goals (design section 8): every 12-24 months, or at once after a shock, the ruler picks 2-3 goals.
 // Goal score = personality fit x urgency of the situation x memory push (grudges, lost land) x small randomness by
 // difficulty. Prosper and Restore order are always on the list, so a calm realm has calm goals: nothing forces war.
-import { GOALS, MIND } from '../data/ai.js';
+import { GOALS, MIND, CONQUEST } from '../data/ai.js';
 import { DAYS_PER_YEAR, clamp } from '../core/util.js';
 import { militaryPower, blocPower } from '../diplomacy/actions.js';
 import { warsOf, enemiesOf, canDeclareWar } from '../diplomacy/wars.js';
@@ -11,7 +11,7 @@ import { coalitionWorthy } from '../diplomacy/standing.js';
 import { bestCasusBelli } from '../diplomacy/casusbelli.js';
 import { neighborsOf, provinceValue } from '../sim/newgame.js';
 import { bordersProvince } from '../territory/expansion.js';
-import { pendingCrown } from '../culture/ranks.js';
+import { pendingCrown, canCrown } from '../culture/ranks.js';
 import { TECH_IDS } from '../data/techs.js';
 import { estimateBloc, estimatePower, knows, noise } from './perception.js';
 import { grudge, lostLand, hasLesson } from './memory.js';
@@ -35,6 +35,7 @@ export function situation(state, k, mind, ad) {
   s.reserve = goldReserve(k);
   s.stability = k.stability ?? 50; s.legit = k.legitimacy ?? 60;
   s.unrest = k.provinces.filter((pid) => (state.provinces[pid].unrest || 0) > 40).length;
+  s.hot = k.provinces.filter((pid) => (state.provinces[pid].unrest || 0) >= 70).length; // close to open revolt
   s.happy = k.stats?.happiness ?? 60;
   // threat: hostile-weighted estimated power of neighbours and enemies (allies count for a tenth)
   let threat = 0, worst = null, wv = 0;
@@ -59,6 +60,7 @@ export function situation(state, k, mind, ad) {
   s.overseas = myLands.size > 1 || s.enemies.some((e) => state.kingdoms[e]?.provinces.every((pid) => !myLands.has(state.provinces[pid].landmass)));
   s.coastal = k.provinces.some((pid) => state.provinces[pid].coastal);
   s.crown = pendingCrown(state, k);
+  if (s.crown) { const c = canCrown(state, k); if (!c.ok && (k.prestige || 0) < (c.prestige || 0)) s.crown = null; } // no way to get prestige quickly: not an aim yet
   s.err = err;
   return s;
 }
@@ -73,7 +75,7 @@ function candidates(state, k, mind, s) {
   const T = (id) => state.kingdoms[id];
   add('prosper', s.threat > 1 ? 0.5 : 1, null, s.threat > 1 ? 'Growing richer while watching the border.' : 'No pressing danger: grow richer.');
   if (s.threat > 0.6) add('secure', clamp((s.threat - 0.6) * 2.2, 0, 3), s.worst, `Threatened by ${T(s.worst)?.short || 'neighbours'} (${s.threat.toFixed(1)}x our strength).`);
-  const order = (s.stability < 40 ? (50 - s.stability) / 12 : 0) + s.unrest * 0.25 + (s.legit < 40 ? 0.6 : 0);
+  const order = (s.stability < 40 ? (50 - s.stability) / 12 : 0) + s.unrest * 0.25 + s.hot * 0.8 + (s.legit < 40 ? 0.6 : 0) + (s.happy < 45 ? (45 - s.happy) / 20 : 0);
   add('order', order, null, s.stability < 40 ? `Stability is only ${Math.round(s.stability)}.` : s.unrest ? `${s.unrest} restless provinces.` : 'Legitimacy is weak.');
   if (k.res.gold < 0 || s.treasuryMonths < 2) add('recover', k.res.gold < 0 ? 3 : (2 - s.treasuryMonths) * 1.2 + 0.3, null, k.res.gold < 0 ? 'The treasury is in debt.' : 'Less than two months of upkeep in the treasury.');
   const aggr = state.settings?.aggression ?? 1;
@@ -87,11 +89,11 @@ function candidates(state, k, mind, s) {
     const odds = clamp((ratio - 0.9) * 1.1, 0, 2.2);
     if (lost.length && !hasLesson(state, k, t, 'reclaim')) add('reclaim', (0.7 + 0.3 * lost.length) * Math.min(1.5, odds) * aggr, t, `${X.short} holds ${lost.map((p) => p.name).slice(0, 2).join(', ')}, once ours.`);
     if (g >= MIND.grudgeAt && !hasLesson(state, k, t, 'avenge')) add('avenge', (g - 45) / 25 * Math.min(1.5, odds) * aggr, t, `A grudge against ${X.short} (${Math.round(g)}).`);
-    if (ratio >= 1.2 && !hasLesson(state, k, t, 'conquer')) {
+    if (ratio >= CONQUEST.armyRatio && !hasLesson(state, k, t, 'conquer')) {
       const border = X.provinces.filter((pid) => bordersProvince(state, k, state.provinces[pid])).reduce((a, pid) => a + provinceValue(state.provinces[pid]), 0);
       const okDecl = canDeclareWar(state, k.id, t);
       const blocked = !okDecl.ok && !/sphere|truce/i.test(okDecl.reason || '');
-      if (!blocked) add('conquer', (ratio - 1.1) * 0.9 * clamp(border / 12, 0.4, 1.6) * (cb !== 'none' ? 1.25 : 0.85) * (X.stability < 35 ? 1.2 : 1) * aggr, t, `Our forces are ${ratio.toFixed(1)}x ${X.short}'s; good land on the border${cb !== 'none' ? ', and a lawful claim' : ''}.`);
+      if (!blocked) add('conquer', (ratio - 1.2) * 0.8 * clamp(border / 12, 0.4, 1.6) * (cb !== 'none' ? 1.25 : 0.85) * (X.stability < 35 ? 1.2 : 1) * aggr, t, `Our forces are ${ratio.toFixed(1)}x ${X.short}'s; good land on the border${cb !== 'none' ? ', and a lawful claim' : ''}.`);
     }
   }
   if (s.freeLand && s.underCap && !s.atWar) add('expand', 0.6 + Math.min(0.8, s.freeLand * 0.12), null, `${s.freeLand} free lands within reach.`);

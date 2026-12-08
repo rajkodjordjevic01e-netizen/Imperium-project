@@ -24,7 +24,7 @@ import { convertOldLevel } from '../data/buildings.js';
 /** Start tables are written in pre-cap levels; convert them to the 1.1 level-cap scale (never less output). */
 const startLevels = (o, isCap) => Object.fromEntries(Object.entries(o).map(([b, L]) => [b, convertOldLevel(b, L, isCap)]));
 
-export const SAVE_VERSION = 12; // 12: 1.4.4 economy 2; 11: 1.4.3 realm prices (economy rework); 10: 1.4.2 event counters, culture shares; 9: 1.4 diplomacy; 4: 1.1 building level cap; 5: 1.2 culture groups; 6: 1.2 faith; 7: 1.3 noble houses; 8: 1.3 calendar
+export const SAVE_VERSION = 13; // 13: 1.4.5 AI 2 (old AI state dropped); 12: 1.4.4 economy 2; 11: 1.4.3 realm prices (economy rework); 10: 1.4.2 event counters, culture shares; 9: 1.4 diplomacy; 4: 1.1 building level cap; 5: 1.2 culture groups; 6: 1.2 faith; 7: 1.3 noble houses; 8: 1.3 calendar
 export const DEFAULT_SETTINGS = {
   continents: 0, fog: true, seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
   startingConditions: 'balanced', preset: 'balanced', speed: 1,
@@ -116,7 +116,7 @@ export function createGame(userSettings = {}) {
     const k = {
       id: i, name: i === 0 && settings.playerName ? settings.playerName : nm.name, short: nm.short, nameFixed: !!(i === 0 && settings.playerName), isPlayer: i === 0 && !settings.observer,
       alive: true, capital: cap.id, culture, religion: i === 0 && RELIGION_IDS.includes(settings.playerReligion) ? settings.playerReligion : cap.religion, government: i === 0 && STARTING_GOVS.includes(settings.playerGov) ? settings.playerGov : 'feudal_monarchy', acceptedCultures: [], piety: 0, tolerant: false, excommunicated: 0, // 1.2: Tribal government is for settled tribes only (roadmap 1.4) govChanged: -99999,
-      personality, aiStrategy: null, color: `hsl(${Math.round((i * hueStep) % 360)}, ${55 + (i % 3) * 10}%, ${42 + (i % 4) * 6}%)`,
+      personality, tradition: personality, color: `hsl(${Math.round((i * hueStep) % 360)}, ${55 + (i % 3) * 10}%, ${42 + (i % 4) * 6}%)`,
       res: { food: 1500, wood: 1200, stone: 900, iron: 500, gold: 1500 }, rp: {}, use: {}, foodRatio: 1.1, matIndex: 1, techs: {}, research: { civil: null, military: null }, researchQueue: [],
       taxLevel: 2, provinces: [], stability: 60, legitimacy: 70, warExhaustion: 0, prestige: 0, honor: 50, threat: 0, spies: 2, spyMissions: [],
       overlord: null, liberty: 0, rulerId: null, dynasty: null, regent: null, modifiers: [], mods: {}, activity: [], aiMemory: { goals: [], lastEval: -1 },

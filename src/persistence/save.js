@@ -43,6 +43,16 @@ export const MIGRATIONS = {
   // queued ones are refunded in full to the owner. Old 1.4.3 realm prices are dropped; realm prices and use estimates
   // start neutral and the world market restarts at its target stock. Sliders with old sectors are re-planned on load.
   11: (s) => { migrate11to12(s); s.version = 12; return s; },
+  // 12 -> 13 (1.4.5 AI 2 "Ruler and Council"): the old AI's state is dropped; each AI realm keeps its archetype as its
+  // tradition and rebuilds its mind (goals, council, plans) on its first day. Running wars become "Win this war" goals.
+  12: (s) => {
+    for (const k of s.kingdoms || []) {
+      for (const f of ['ai', 'aiStrategy', 'warPlan', 'aiScout', 'aiBuiltOut', 'lastNetAI', 'lastPlanCancel']) delete k[f];
+      if (!k.tradition && k.personality) k.tradition = k.personality;
+      delete k.mind;
+    }
+    s.version = 13; return s;
+  },
 };
 function migrate11to12(s) {
   const LW = { wood: 300, stone: 150, gold: 250 }, G = 1.6;

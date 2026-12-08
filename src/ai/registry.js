@@ -23,12 +23,14 @@ export const actionSpec = (id) => REG.get(id);
 /** Gross gold income per month (never below 30, so tiny realms still compare costs sanely). */
 export const monthlyIncome = (k) => Math.max(30, (k.stats?.prod?.gold || 0) * 30 + (k.lastTradeIncome || 0));
 /** Monthly recurring gold: army + building upkeep. */
-export const monthlyUpkeep = (k) => ((k.stats?.armyUpkeep?.gold || 0) + (k.stats?.maintenance || 0)) * 30 + (k.fleetUpkeep || 0);
+export const monthlyUpkeep = (k) => ((k.stats?.armyUpkeep?.gold || 0) + (k.stats?.maintenance || 0)) * 30; // fleets are in armyUpkeep
 
 /** Value weights of the realm now: background + active goals (each goal's weights x its strength). */
 export function valueWeights(mind) {
   const W = {}; for (const v of VALUES) W[v] = BASE_WEIGHTS[v] || 0;
   for (const g of mind.goals || []) { const G = GOALS[g.type]; if (!G) continue; for (const v in G.weights) W[v] += G.weights[v] * (g.weight ?? 1); }
+  // a realm near revolt values calm whatever its aims (provinces at 70+ unrest, low stability, unhappy people)
+  const s = mind.sit; if (s) W.stability += Math.min(2, (s.hot || 0) * 0.5 + (s.stability < 40 ? (40 - s.stability) / 20 : 0) + (s.happy < 50 ? (50 - s.happy) / 25 : 0));
   return W;
 }
 /** Price of gold: cheap with 12+ months of upkeep in the treasury, dear under 3 (design section 5). */

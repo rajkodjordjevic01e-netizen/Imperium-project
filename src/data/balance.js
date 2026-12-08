@@ -22,6 +22,8 @@ export const ECO2 = {
   rate: { farm: 0.07, lumber_mill: 0.035, quarry: 0.028, iron_mine: 0.02, market: 0.05 },
   crowd: { farm: 2500, lumber_mill: 1200, quarry: 900, iron_mine: 600 }, // x sqrt(cells/44); market: share of people
   marketCrowd: 0.05, roadsCrowd: 0.05, farmCrowdPerLevel: 0.10, harborCrowdPerLevel: 0.10,
+  workCrowdPerLevel: 0.10, // 1.4.5: Lumber Mill / Stone Quarry / Iron Mine +10% room per level
+  foodTarget: { normal: 1.10, high: 1.20, full: 1.00 }, // 1.4.5 AI 2 food plan
   levelBonus: 0.08,
   food: 0.02, armyFoodMult: 2,
   needs: { wood: 0.002, stone: 0.0005, iron: 0.0003 }, // per person per day (firewood, repairs, tools)

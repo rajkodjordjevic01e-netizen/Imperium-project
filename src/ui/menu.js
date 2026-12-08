@@ -3,6 +3,7 @@ import { CULTURE_GROUPS, GROUP_IDS } from '../data/cultures.js';
 import { h, toast, confirmDialog } from './dom.js';
 import { generateGeography, WORLD_SIZES, TERRAIN_BY_ID } from '../world/generator.js';
 import { createGame, DEFAULT_SETTINGS } from '../sim/newgame.js';
+import { AI_DIFFICULTY } from '../data/ai.js';
 import { DIFFICULTY, PRESETS, PERSONALITIES, RELIGIONS, GOVERNMENTS, STARTING_GOVS } from '../data/politics.js';
 import { VICTORIES } from '../sim/victory.js';
 import { listSlots, loadSlot, deleteSlot, importFile } from './storage.js';
@@ -113,7 +114,7 @@ function showSetup(app) {
   const culSel = h('select', { onchange: () => { st.playerCultureGroup = culSel.value || null; } }, h('option', { value: '' }, 'Wherever you start'), GROUP_IDS.map((g) => h('option', { value: g, title: CULTURE_GROUPS[g].desc }, `${CULTURE_GROUPS[g].name} (${CULTURE_GROUPS[g].where.toLowerCase()})`)));
   const govSel = h('select', { onchange: () => { st.playerGov = govSel.value || null; } }, h('option', { value: '' }, 'Feudal Monarchy (default)'), STARTING_GOVS.filter((g) => g !== 'feudal_monarchy').map((g) => h('option', { value: g, title: GOVERNMENTS[g].desc }, GOVERNMENTS[g].name)));
   const diffBox = h('div', { class: 'card small' });
-  const showDiff = () => { const d = DIFFICULTY[st.difficulty]; diffBox.innerHTML = ''; diffBox.append(h('b', null, d.name + ': '), d.desc, h('div', { class: 'muted', style: { marginTop: '4px' } }, `AI re-plans every ${d.evalInterval} days · threat accuracy ${Math.round(d.threatAccuracy * 100)}% · ally coordination ${Math.round(d.coordination * 100)}% · economic efficiency ${Math.round(d.econEfficiency * 100)}% · decision noise ±${Math.round(d.noise * 100)}% · aggression ×${d.aggressionMult}. Resource bonus: none. The AI never sees hidden information or gets free resources.`)); };
+  const showDiff = () => { const d = DIFFICULTY[st.difficulty]; const a = AI_DIFFICULTY[st.difficulty] || AI_DIFFICULTY.normal; diffBox.innerHTML = ''; diffBox.append(h('b', null, d.name + ': '), d.desc, h('div', { class: 'muted', style: { marginTop: '4px' } }, `Plans ${a.horizon > 9 ? 'whole campaigns' : a.horizon + ' steps'} ahead · reviews its aims every ${a.reviewDays} days · estimate error ±${Math.round(a.estErr * 100)}% · ally coordination ${Math.round(a.coordination * 100)}%. No resource bonus, no hidden information, same aggression on every level.`)); };
   showDiff();
   const presetBox = h('div', { class: 'small muted' });
   const showPreset = () => { presetBox.textContent = PRESETS[st.preset].desc; };

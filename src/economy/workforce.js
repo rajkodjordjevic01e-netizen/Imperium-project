@@ -44,6 +44,7 @@ export function crowdOf(p, s) {
   if (s === 'market') return Math.max(50, p.pop * ECO2.marketCrowd * (1 + (b.roads || 0) * ECO2.roadsCrowd));
   let c = ECO2.crowd[s] * size(p);
   if (s === 'farm') c *= 1 + (b.farm || 0) * ECO2.farmCrowdPerLevel + (p.coastal ? (b.harbor || 0) * ECO2.harborCrowdPerLevel : 0);
+  else c *= 1 + (b[SECTOR_BUILDING[s]] || 0) * ECO2.workCrowdPerLevel; // 1.4.5 (D-113): mills, quarries and mines make room
   return c;
 }
 /** Output per worker of the first worker (before modifiers other than terrain and building level). */
@@ -62,7 +63,10 @@ const MAX_FOOD = 0.75;
 export function foodTarget(k) {
   const eat = (k?.stats?.foodUse || 0) + (k?.stats?.armyUpkeep?.food || 0);
   const days = eat > 0 ? (k.res?.food || 0) / eat : 90;
-  return k?.foodPriority ? 1.35 : days < 30 ? 1.25 : days < 60 ? 1.15 : days > 200 ? 1.0 : 1.08;
+  // 1.4.5 (D-112): 1.10 normally; 1.20 when stores run low (<60 days), at war or by royal priority; 1.00 when full
+  const F = ECO2.foodTarget;
+  if (k?.foodPriority || days < 60 || k?.mind?.atWar) return F.high;
+  return days > 200 ? F.full : F.normal;
 }
 /** Monthly realm-wide food plan: farmers go, 2.5% of a province's workforce at a time, wherever the next farmer grows
  *  the most food, until the realm's target is met (each province at most 75% on food). */

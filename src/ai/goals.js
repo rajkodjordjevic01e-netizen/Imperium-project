@@ -79,9 +79,8 @@ function candidates(state, k, mind, s) {
   add('order', order, null, s.stability < 40 ? `Stability is only ${Math.round(s.stability)}.` : s.unrest ? `${s.unrest} restless provinces.` : 'Legitimacy is weak.');
   if (k.res.gold < 0 || s.treasuryMonths < 2) add('recover', k.res.gold < 0 ? 3 : (2 - s.treasuryMonths) * 1.2 + 0.3, null, k.res.gold < 0 ? 'The treasury is in debt.' : 'Less than two months of upkeep in the treasury.');
   const aggr = state.settings?.aggression ?? 1;
-  // rest after war (D-120): wars of choice wait 3 years after the last war, full appetite only after 8 (scaled by patience)
-  const pat = mind.pers?.patience ?? 1, since = mind.peaceSince == null ? Infinity : (state.day - mind.peaceSince) / DAYS_PER_YEAR;
-  const rest = clamp((since - CONQUEST.restYears[0] * pat) / ((CONQUEST.restYears[1] - CONQUEST.restYears[0]) * pat), 0, 1);
+  // D-124: no rest after war; a realm goes to war whenever the odds favour it (D-120 rest removed by Rajko)
+  const rest = 1;
   const canWar = state.day >= DAYS_PER_YEAR && s.overlord === null && !s.atWar;
   if (canWar) for (const t of s.neighbors) {
     const X = T(t); if (!X?.alive || s.allies.includes(t)) continue;

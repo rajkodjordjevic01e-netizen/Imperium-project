@@ -1,5 +1,5 @@
 import { vaultDissolved, crownTransfer, book, toPeople, moveProvinceCoin, dissolveCoin, coinWorld } from '../economy/coin.js';
-import { answerCall } from '../ai/reactions.js';
+import { answerCall, judgePeace, warEnded } from '../ai/answers.js';
 import { rememberLoss } from '../ai/memory.js';
 import { legitimacyEvent } from '../nobles/houses.js';
 import { LEGIT } from '../data/nobles.js';
@@ -189,6 +189,7 @@ export function peaceCost(state, w, terms) {
 export function evaluatePeace(state, w, judge, terms) {
   const side = sideOf(w, judge); if (!side) return -999;
   const K = state.kingdoms[judge];
+  if (K?.mind && (!K.isPlayer || K.autoManage)) { const j = judgePeace(state, w, judge, terms); if (j != null) return j; } // 1.4.6 Reckoner: worth of the terms against fighting on
   const myScore = side === 'att' ? w.score : -w.score; // positive = I'm winning
   const loserIsMe = terms.winner && terms.winner !== side;
   const cost = peaceCost(state, w, terms);
@@ -245,6 +246,7 @@ export function makePeace(state, w, terms) {
 export function endWar(state, w) {
   if (!w.active) return;
   w.active = false; w.end = state.day;
+  warEnded(state, w, w.result?.terms || { type: 'end' }, w.result?.winner ?? null); // 1.4.6: war aims met or not
   for (const kid of [...w.att, ...w.def]) if (state.kingdoms[kid]) state.kingdoms[kid].lastPeace = state.day;
   const all = [...w.att, ...w.def];
   for (const p of state.provinces) if (p.owner !== null && p.controller !== p.owner && all.includes(p.owner) && all.includes(p.controller)) {

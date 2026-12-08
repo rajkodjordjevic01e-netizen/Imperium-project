@@ -1,3 +1,4 @@
+import { judgeDemand } from '../ai/answers.js';
 import { crownTransfer } from '../economy/coin.js';
 import { aiUse } from '../dev/usage.js';
 // 1.4 Great Power actions, prestige spending and envoys (docs/DESIGN_1_4.md sections 6 and 7).
@@ -154,6 +155,7 @@ function demandOf(state, kid, target, kind, data, rng) {
 /** AI acceptance of a Great Power demand (score > 0 accepts). */
 export function demandAcceptance(state, kid, target, kind, data) {
   const T = state.kingdoms[target];
+  if (T?.mind && (!T.isPlayer || T.autoManage)) { const j = judgeDemand(state, kid, target, kind, data); if (j != null) return j; } // 1.4.6 Reckoner
   const backers = alliesOf(state, target).reduce((s, a) => s + powerScore(state, a), 0);
   const ratio = powerScore(state, kid) / Math.max(1, powerScore(state, target) + backers * 0.5);
   if (kind === 'gp_enforce_peace') {

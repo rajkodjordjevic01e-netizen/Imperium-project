@@ -24,7 +24,8 @@ export const TARGETS = {
   famineShare:       { label: 'Provinces in famine (%)', amber: 5, red: 15 },
   popGrowth:         { label: 'World population growth per year, 5-year average (%)', green: [0, 3], amber: [-2, 5] },
   // AI
-  goalCompletion:    { label: 'AI goals completed (%)', green: [40, 80], amberFrom: 25, minResolved: 30 },
+  goalCompletion:    { label: 'AI wars ended with aim met (%)', green: [50, 100], amberFrom: 30, minResolved: 20 }, // 1.4.6 Reckoner
+  warGuard:          { label: 'AI wars declared with the Home Front guard breached', red: 1 },                 // 1.4.6 Reckoner
   noGoalShare:       { label: 'AI realms with no goal for 5+ years (%)', amber: 10, red: 25, days: 5 * 365 },
   warWithoutAim:     { label: 'AI war declared without an aim', red: 1 },
   // world

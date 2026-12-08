@@ -3,7 +3,6 @@
 // their own levies. The crown may allow, arbitrate, forbid or back a side; the King's Peace law bans them outright.
 // Battles are resolved monthly in the background (no map armies): levies bleed, the land burns, the winner takes a barony.
 import { clamp } from '../core/util.js';
-import { PERSONALITIES } from '../data/politics.js';
 import { aiUse } from '../dev/usage.js';
 import { PRIVATE_WAR as PW } from '../data/diplo.js';
 import { housesOf, baronies, housePower, addGift, addGrievance } from './houses.js';
@@ -61,7 +60,7 @@ export function privateWarsMonthly(state, rng) {
     }
   }
   for (const w of state.privateWars.slice()) fightMonth(state, w, rng);
-  for (const k of state.kingdoms) if (k.alive && (!k.isPlayer || k.autoManage)) privateWarAI(state, k, rng);
+  // 1.4.6: the AI crown's answer to private wars is made monthly by the Reckoner's court (ai/court.js)
 }
 export function startPrivateWar(state, k, a, b) {
   const w = { id: state.nextId++, kid: k.id, a: a.id, b: b.id, start: state.day, score: 0, crown: 'allow', backed: null, menA: houseLevy(state, a, k).men, menB: houseLevy(state, b, k).men };
@@ -136,31 +135,3 @@ export function brokerMarriage(state, k, a, b) {
   return { ok: true };
 }
 
-/** AI crown, by personality (design section 12). */
-/** 1.4.2: personality weights instead of one fixed answer per personality (review item 8). */
-function privateWarAI(state, k, rng) {
-  const hs = housesOf(state, k), P = PERSONALITIES[k.personality] || {};
-  // marriages end feuds before they boil over (diplomats most readily)
-  for (let i = 0; i < hs.length; i++) for (let j = i + 1; j < hs.length; j++) {
-    if (grudge(hs[i], hs[j]) >= 60 && k.res.gold > 5000 && rng.chance(0.15 * (P.diplomacy || 1))) { if (brokerMarriage(state, k, hs[i], hs[j])?.ok !== false) aiUse(state, k, 'feud_marriage'); return; }
-  }
-  // King's Peace: a strong crown with many houses, weighted by care for defence and order
-  if (!k.kingsPeace && (k.legitimacy ?? 0) >= 60 && hs.length >= 5 && rng.chance(0.1 * (P.defense || 1) * (P.honor || 1))) { setKingsPeace(state, k, true); aiUse(state, k, 'kings_peace'); }
-  for (const w of privateWarsOf(state, k)) {
-    if (w.crown !== 'allow') continue;
-    const A = state.houses[w.a], B = state.houses[w.b];
-    const weights = {
-      forbid: (k.legitimacy ?? 0) > 60 ? (P.defense || 1) * (P.honor || 1) : 0,
-      arbitrate: (k.prestige || 0) > 15 ? ((P.diplomacy || 1) + (P.trade || 1)) / 2 : 0,
-      back: ((P.aggression || 1) + (P.espionage || 1)) / 2 * (1.5 - Math.min(1.4, P.honor || 1)),
-      allow: 0.4,
-    };
-    const tot = Object.values(weights).reduce((x, y) => x + y, 0); let r = rng.next() * tot, pick = 'allow';
-    for (const [act, v] of Object.entries(weights)) { if ((r -= v) <= 0) { pick = act; break; } }
-    if (pick === 'forbid') forbidPrivateWar(state, k, w.id);
-    else if (pick === 'arbitrate') arbitratePrivateWar(state, k, w.id);
-    else if (pick === 'back') { const sd = A.loyalty >= B.loyalty ? A : B; backSide(state, k, w.id, sd.id); activity(state, k.id, `Backed ${sd.name} in its private war.`, 'The loyal house should win.'); }
-    else w.crown = 'allowed';
-    aiUse(state, k, 'private_war_' + pick);
-  }
-}

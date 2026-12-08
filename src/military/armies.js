@@ -22,7 +22,7 @@ import { charLevel, mayCommand } from '../dynasty/characters.js';
 import { recruitPool, isNobleUnit, nobles, STRATA } from '../economy/strata.js';
 import { paidGarrison } from './freegarrison.js';
 import { takePrisoners, resolvePrisoners } from './prisoners.js';
-import { prisonerChoice } from '../ai/reactions.js';
+import { prisonerChoice } from '../ai/answers.js';
 import { scatterTribe, horseDiscount, retinueCap, retinueUsed } from '../territory/tribes.js';
 export const BARBARIAN = -1;
 export const MAX_REPORTS = 200;

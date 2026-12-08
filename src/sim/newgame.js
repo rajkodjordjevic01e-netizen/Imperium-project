@@ -24,7 +24,7 @@ import { convertOldLevel } from '../data/buildings.js';
 /** Start tables are written in pre-cap levels; convert them to the 1.1 level-cap scale (never less output). */
 const startLevels = (o, isCap) => Object.fromEntries(Object.entries(o).map(([b, L]) => [b, convertOldLevel(b, L, isCap)]));
 
-export const SAVE_VERSION = 14; // 14: 1.4.5.3 coin (people's coin, silver deposits, merchants' pool; set up on the first day after load); 13: 1.4.5 AI 2 (old AI state dropped); 12: 1.4.4 economy 2; 11: 1.4.3 realm prices (economy rework); 10: 1.4.2 event counters, culture shares; 9: 1.4 diplomacy; 4: 1.1 building level cap; 5: 1.2 culture groups; 6: 1.2 faith; 7: 1.3 noble houses; 8: 1.3 calendar
+export const SAVE_VERSION = 15; // 15: 1.4.6 AI 3 Reckoner (old mind dropped); 14: 1.4.5.3 coin (people's coin, silver deposits, merchants' pool; set up on the first day after load); 13: 1.4.5 AI 2 (old AI state dropped); 12: 1.4.4 economy 2; 11: 1.4.3 realm prices (economy rework); 10: 1.4.2 event counters, culture shares; 9: 1.4 diplomacy; 4: 1.1 building level cap; 5: 1.2 culture groups; 6: 1.2 faith; 7: 1.3 noble houses; 8: 1.3 calendar
 export const DEFAULT_SETTINGS = {
   continents: 0, fog: true, seed: 'imperium', size: 'medium', numAI: 40, difficulty: 'normal', aggression: 1.0, startingResources: 'normal',
   startingConditions: 'balanced', preset: 'balanced', speed: 1,

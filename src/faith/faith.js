@@ -304,18 +304,4 @@ export function foundingWarsCheck(state, k) {
     if (ws.length) chronicle(state, 'faith', `${k.name} defended the ${faithName(state, fd.faith)} against all comers.`, [k.id], 3);
   }
 }
-// ---------------------------------------------------------------- AI
-/** AI war layer: turn a planned war into a holy war when it can (cheaper in prestige, allies, bonuses). Returns the result or null. */
-export function aiMaybeHolyWar(state, k, target) {
-  const z = ZEAL[k.personality] ?? 1;
-  const Tk = state.kingdoms[target];
-  const site = (state.holySites || []).some((s) => s.faith === k.religion && s.holder === target);
-  if (z < 0.8 && !site) return null;
-  if (!canHolyWar(state, k, target).ok) return null;
-  if ((k.piety || 0) < holyWarCost(state, k) * (site ? 1 : 1.5)) return null;
-  const r = declareHolyWar(state, k, target);
-  if (r.ok) activity(state, k.id, `Proclaimed a holy war against ${Tk.name}.`, site ? 'They hold one of our holy sites.' : `Zeal for the ${faithName(state, k.religion)}.`);
-  return r.ok ? r : null;
-}
-/** AI target bonus: realms holding our holy sites are attractive targets. */
-export function holySiteTargetBonus(state, k, t) { return (state.holySites || []).filter((s) => s.faith === k.religion && s.holder === t).length * 20 * (ZEAL[k.personality] ?? 1); }
+// 1.4.6: holy wars are chosen by the Reckoner's Strategy when they are the cheaper cause (ai/strategy.js).

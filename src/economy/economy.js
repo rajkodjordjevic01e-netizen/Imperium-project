@@ -251,16 +251,16 @@ function thinPaidGarrisons(k, state, keep) {
     for (const t in paid) { const lose = Math.ceil(paid[t] * (1 - keep)); if (lose > 0) p.garrison[t] = Math.max(0, (p.garrison[t] || 0) - lose); }
   }
 }
-/** Daily population and happiness update for one province */
-export function populationTick(state, p, k, rng) {
-  const e = p.stats; if (!e) return;
-  const m = k ? k.mods : {};
-  // 1.4.4 economy 2: no ceiling. Food decides: the realm's and the province's food ratio push growth up or down;
-  // Houses speed growth and give shelter (crowding above shelter costs births, happiness and health, but is no cap).
+/**
+ * 1.4.6: the province's daily population change at a given happiness (the rule populationTick applies; the AI calls
+ * it with "what if" happiness). Returns { natural, delta, births, deaths } in people per day.
+ */
+export function growthOf(p, k, happiness) {
+  const e = p.stats; const m = k ? k.mods : {};
   const shelter = e.shelter ?? e.housing;
   const crowd = p.pop / Math.max(1, shelter);
   const famine = p.famine || 0;
-  const health = famine > 0 ? 0 : clamp((p.happiness - 35) / 35, -0.5, 1.15);     // content people raise families
+  const health = famine > 0 ? 0 : clamp((happiness - 35) / 35, -0.5, 1.15);     // content people raise families
   const local = e.consumption.food > 0 ? e.prod.food / e.consumption.food : 1;
   const F = 0.6 * (k?.foodRatio ?? 1) + 0.4 * Math.min(local, 1.5);
   const G = ECO2.growth;
@@ -270,7 +270,35 @@ export function populationTick(state, p, k, rng) {
   natural = natural > 0 ? natural * Math.max(0, health) : natural;
   natural += p.pop * (G.foodWeight * clamp(F - 1, G.foodLo, G.foodHi) + (health > 0 ? G.perHouse * lvl(p, 'houses') : 0)) / DAYS_PER_YEAR;
   let delta = natural;
-  if (p.happiness < 40) delta -= p.pop * ECON.emigrationRate / 30 * (40 - p.happiness) / 40;
+  if (happiness < 40) delta -= p.pop * ECON.emigrationRate / 30 * (40 - happiness) / 40;
+  return { natural, delta, births, deaths };
+}
+/**
+ * 1.4.6: one day of a province's unrest (the rule populationTick applies; the AI calls it to forecast revolts).
+ * Unrest grows when happiness is under 30, with overextension and with a weak crown; Town Halls damp and decay it.
+ */
+export function unrestStep(state, p, k, unrest, happiness, stability) {
+  const e = p.stats; const m = k ? k.mods : {};
+  const th = lvl(p, 'town_hall'), damp = 1 - Math.min(ROLES.townHallDampMax, th * ROLES.townHallDamp); // 1.3 Town Hall counters unrest
+  const u0 = unrest; let u = unrest;
+  if (happiness < 30) u = Math.min(150, u + (30 - happiness) * 0.04 * (1 + (m.rebellion || 0) + (e.gov.rebellion || 0)));
+  else u = Math.max(0, u - 0.4 - th * ROLES.townHallDecay);
+  // 1.1: provinces beyond administrative capacity slowly build unrest (non-core lands twice as fast)
+  if (e.ox > 0) u = Math.min(150, u + overextension(state, k) * 0.015 * (p.coreOf.includes(k.id) ? 1 : 2));
+  // a weak crown lets local grievances grow even in content provinces (non-core and foreign lands first)
+  if (stability < 35) u = Math.min(150, u + (35 - stability) * 0.012 * (p.coreOf.includes(k.id) ? 1 : 2) * (p.culture !== k.culture ? 1.5 : 1));
+  if (u > u0) u = u0 + (u - u0) * damp;
+  return u;
+}
+/** Daily population and happiness update for one province */
+export function populationTick(state, p, k, rng) {
+  const e = p.stats; if (!e) return;
+  const m = k ? k.mods : {};
+  // 1.4.4 economy 2: no ceiling. Food decides: the realm's and the province's food ratio push growth up or down;
+  // Houses speed growth and give shelter (crowding above shelter costs births, happiness and health, but is no cap).
+  const shelter = e.shelter ?? e.housing;
+  const crowd = p.pop / Math.max(1, shelter);
+  let { natural, delta, births, deaths } = growthOf(p, k, p.happiness); // eslint-disable-line prefer-const
   if (crowd > 0.95 && !p.plague && rng && rng.chance(0.0003)) p.plague = state.day + 60; // crowding breeds disease
   if (p.pop > 0) { // strata: nobles and peasants grow separately; p.pop stays their sum
     const n0 = nobles(p), pe0 = p.pop - n0, other = delta - natural;
@@ -285,15 +313,7 @@ export function populationTick(state, p, k, rng) {
   const diff = p.happyTarget - p.happiness;
   p.happiness = clamp(p.happiness + Math.sign(diff) * Math.min(Math.abs(diff), 0.5 + Math.abs(diff) * 0.02), 0, 120);
   // unrest accumulates when unhappy, decays otherwise
-  const th = lvl(p, 'town_hall'), damp = 1 - Math.min(ROLES.townHallDampMax, th * ROLES.townHallDamp); // 1.3 Town Hall counters unrest
-  const u0 = p.unrest;
-  if (p.happiness < 30) p.unrest = Math.min(150, p.unrest + (30 - p.happiness) * 0.04 * (1 + (m.rebellion || 0) + (e.gov.rebellion || 0)));
-  else p.unrest = Math.max(0, p.unrest - 0.4 - th * ROLES.townHallDecay);
-  // 1.1: provinces beyond administrative capacity slowly build unrest (non-core lands twice as fast)
-  if (e.ox > 0) p.unrest = Math.min(150, p.unrest + overextension(state, k) * 0.015 * (p.coreOf.includes(k.id) ? 1 : 2));
-  // a weak crown lets local grievances grow even in content provinces (non-core and foreign lands first)
-  if (k.stability < 35) p.unrest = Math.min(150, p.unrest + (35 - k.stability) * 0.012 * (p.coreOf.includes(k.id) ? 1 : 2) * (p.culture !== k.culture ? 1.5 : 1));
-  if (p.unrest > u0) p.unrest = u0 + (p.unrest - u0) * damp;
+  p.unrest = unrestStep(state, p, k, p.unrest, p.happiness, k.stability);
   if (p.devastation > 0) p.devastation = Math.max(0, p.devastation - 0.002 * (1 + (k.mods?.devastationRecovery || 0))); // 1.4.2 Drevan +25%
 }
 /** 1.3: the guild of a province's Guildhall: chosen by the ruler, else the product it makes most of (by value). */

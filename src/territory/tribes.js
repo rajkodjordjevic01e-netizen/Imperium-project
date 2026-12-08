@@ -212,39 +212,7 @@ export function paidRaidLanded(state, p, rng) {
   }
 }
 
-// ---------------- AI realms (design section 12)
-/** 1.4.2: personality weights instead of one fixed answer per personality. */
-const TRIBE_WEIGHTS = {
-  defender:     { gift: 3, horse: 0.5, settle: 1, marry: 0.7, hire: 0.3, raid: 0.1 },
-  merchant:     { horse: 3, gift: 1, settle: 0.5, marry: 0.7, hire: 0.3, raid: 0.3 },
-  diplomat:     { gift: 2, settle: 2, marry: 2, horse: 0.7, hire: 0.2, raid: 0.1 },
-  conqueror:    { hire: 3, gift: 1, raid: 1, horse: 1, settle: 0.3, marry: 0.3 },
-  manipulator:  { raid: 3, gift: 1, hire: 1, marry: 1, horse: 0.5, settle: 0.3 },
-  expansionist: { settle: 2, hire: 1.5, horse: 1, gift: 1, marry: 1, raid: 0.5 },
-};
-export function tribesAI(state, k, rng) {
-  if (!state.tribes?.length || !rng.chance(0.1)) return;
-  const near = state.tribes.filter((t) => t.settled == null && t.camp != null && hopsTo(state, k, t.camp) <= 4);
-  if (!near.length) return;
-  const t = near[0], rich = k.res.gold > 15000;
-  const atWar = (k.mind?.plans || []).some((p) => p.type === 'conquest') || state.wars.some((w) => w.active && (w.att.includes(k.id) || w.def.includes(k.id)));
-  const w = TRIBE_WEIGHTS[k.personality] || TRIBE_WEIGHTS.diplomat;
-  const order = Object.entries(w).map(([a, v]) => [a, v * (0.5 + rng.next())]).sort((x, y) => y[1] - x[1]).map((x) => x[0]);
-  for (const act of order) {
-    let done = false;
-    if (act === 'gift') done = rich && goodwill(t, k.id) < 50 && giftTribe(state, k, t).ok;
-    else if (act === 'horse') done = rich && !(k.horseTrade > state.day) && horseTrade(state, k, t).ok;
-    else if (act === 'settle') {
-      const pid = k.provinces.find((x) => canSettleTribe(state, k, t, x).ok && state.provinces[x].neighbors.some((n) => n.id === t.camp || state.provinces[n.id].owner === null));
-      if (pid != null && k.provinces.length >= 8 && rng.chance(0.15)) { const r = settleTribe(state, k, t, pid, rng); done = r.ok; if (r.ok) activity(state, k.id, `Settled the ${t.name}.`, 'A March guards the frontier.'); }
-    }
-    else if (act === 'marry') done = !t.married && rng.chance(0.2) && marryTribe(state, k, t).ok;
-    else if (act === 'hire') done = atWar && canHireWarband(state, k, t).ok && hireWarband(state, k, t, 1).ok;
-    else if (act === 'raid') { const rival = (k.mind?.plans || []).find((p) => p.type === 'conquest')?.target; done = rival != null && rich && rng.chance(0.3) && payRaid(state, k, t, rival).ok; }
-    if (done) { aiUse(state, k, 'tribe_action'); aiUse(state, k, 'tribe_' + act); break; }
-  }
-  if (canAnnexTribe(state, k, t).ok && annexTribe(state, k, t).ok) aiUse(state, k, 'tribe_annex');
-}
+// 1.4.6: AI realms' frontier diplomacy is priced in the Reckoner's Exchequer (ai/diplomacy.js).
 function hopsTo(state, k, pid) {
   const seen = new Set(k.provinces); let frontier = [...k.provinces];
   for (let d = 1; d <= 4; d++) { const nf = []; for (const id of frontier) for (const n of state.provinces[id].neighbors) { if (n.sea || seen.has(n.id)) continue; if (n.id === pid) return d; seen.add(n.id); nf.push(n.id); } frontier = nf; }

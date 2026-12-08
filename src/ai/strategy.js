@@ -1,0 +1,313 @@
+// 1.4.6 Reckoner: Strategy (design section 6.1 and 6.3) and the Home Front guard (section 7).
+// Yearly (and at a shock) the realm prices its plans: develop (worth 0, the baseline), conquer a neighbour (now, or
+// after raising the army it can afford), contain a dominant power with a coalition, break free from an overlord.
+// A war is worth   p x gains - (1 - p) x losses - costs   with p = 1 / (1 + R^-3) from the blocs, gains the richest
+// provinces the odds can take, and costs the campaign's upkeep, casualties, the exhaustion's toll on the home provinces
+// (the Rule Model), the casus belli's honour, threat and legitimacy, and broken treaties, all times the realm's
+// marginal return on gold (rho). A plan is declared only when it is worth more than zero, the odds clear the ruler's
+// minimum, and the Home Front guard holds. Rajko's rule sits above the sums: sworn friends and old friends without a
+// grievance are never targets (memory.js mayTurnOn).
+import { ECON } from '../data/balance.js';
+import { CB, CB_RULES, HONOR, COALITION, VASSAL_TYPES, VASSALS } from '../data/diplo.js';
+import { UNITS } from '../data/units.js';
+import { clamp, DAYS_PER_YEAR } from '../core/util.js';
+import { canDeclareWar, declareWar, warsOf, isAtWar, callToArms } from '../diplomacy/wars.js';
+import { isGreatPower } from '../diplomacy/standing.js';
+import { opinion } from '../diplomacy/relations.js';
+import { bestCasusBelli, casusBelli } from '../diplomacy/casusbelli.js';
+import { alliesOf, coalitionAgainst, overlordOf, findTreaty } from '../diplomacy/treaties.js';
+import { coalitionWorthy } from '../diplomacy/standing.js';
+import { militaryPower, evaluateProposal, propose } from '../diplomacy/actions.js';
+import { canHolyWar, declareHolyWar, holyWarCost } from '../faith/faith.js';
+import { neighborsOf } from '../sim/newgame.js';
+import { tributeRate, vassalTreaty } from '../diplomacy/subjects.js';
+import { chronicle } from '../events/history.js';
+import { aiUse } from '../dev/usage.js';
+import { provinceYield, upkeepMonth, homeFront, income } from './model.js';
+import { estimateBloc, estimatePower, perceivedBloc, fieldPower, perceivedField, perceivedFieldBloc } from './perception.js';
+import { mayTurnOn, oldFriend, lostLand } from './memory.js';
+import { odds, dangerOf, threatCost, exposure } from './security.js';
+import { gloryOf, minOddsOf, revoltLimitOf } from './personality.js';
+import { ledger, perSoldierMonth, powerPerSoldier, affordableSoldiers } from './exchequer.js';
+import { decide, planLabel } from './explain.js';
+
+const MAX_TARGETS = 6;
+/** Odds needed for a war: the ruler's minimum. R that gives odds p: R = (1/p - 1)^(-1/3). */
+export const ratioFor = (p) => Math.pow(1 / clamp(p, 0.05, 0.98) - 1, -1 / 3);
+
+/** Home Front at a given extra exhaustion, cached for one review. */
+function hf(state, k, mind, extra) {
+  const key = Math.round(extra / 5) * 5;
+  const c = mind._hfc || (mind._hfc = {});
+  return c[key] || (c[key] = homeFront(state, k, { exhaustion: key }));
+}
+
+/**
+ * The worth of a war on t (crowns), with the realm's army at `power` (default: as it is). Returns null when the rules
+ * or Rajko's friendship rule forbid it.
+ */
+export function warValue(state, k, mind, L, t, ad, { power = null, coalition = null, holy = null } = {}) {
+  const T = state.kingdoms[t];
+  if (!T?.alive || t === k.id || t < 0) return null;
+  if (!coalition && !mayTurnOn(state, k, t)) return null;
+  const c = canDeclareWar(state, k.id, t); if (!c.ok) return null;
+  const breaks = c.breaks || [];
+  if (breaks.some((b) => b.type === 'truce') && oldFriend(state, k, t)) return null; // never break a truce with friends
+  const err = ad.estErr || 0;
+  // the casus belli it would use, and whether a holy war is cheaper
+  const cb = coalition ? { type: 'coalition', provinces: [] } : bestCasusBelli(state, k.id, t);
+  const cbd = CB[cb.type] || CB.none;
+  const canHoly = holy !== false && !coalition && canHolyWar(state, k, t).ok && (k.piety || 0) >= holyWarCost(state, k);
+  // blocs: ours (allies at 0.6), theirs (allies at 0.6, or all of them without a cause), a coalition against us joins
+  // the attack is carried by field armies (ours and our allies'); the defence has its garrisons and walls too
+  const ownField = fieldPower(state, k.id);
+  let mine = perceivedFieldBloc(state, k.id, k.id) - ownField + ((power ?? null) != null ? power : ownField);
+  if (coalition) for (const m of coalition.members) if (m !== k.id) mine += perceivedField(state, k.id, m) * 0.8;
+  let theirs = estimateBloc(state, k, t, err, cb.type === 'none' ? 1 : 0.6);
+  const co = coalitionAgainst(state, k.id); if (co) for (const m of co.members) if (m !== t) theirs += estimatePower(state, k, m, err) * 0.5;
+  // opportunism: a foe already at war has its armies elsewhere
+  const busy = warsOf(state, t).filter((w) => !(w.att.includes(k.id) || w.def.includes(k.id))).length;
+  theirs /= 1 + L.knobs.opportunism * (ad.opportunism ?? 1) * busy;
+  const myWars = warsOf(state, k.id).length;
+  if (myWars) mine *= 0.6 / myWars; // our armies are busy too
+  const R = mine / Math.max(1, theirs);
+  const p = odds(R);
+  // gains: the richest provinces the odds can take, nearest first (claims and lost land count in full)
+  const n = clamp(Math.round((R - 0.8) * 3), 1, 4);
+  const lost = new Set(lostLand(state, k).map((q) => q.id));
+  const near = new Set(); for (const pid of k.provinces) for (const nb of state.provinces[pid].neighbors) near.add(nb.id);
+  const cands = T.provinces.map((pid) => state.provinces[pid]).filter((q) => q.stats && (near.has(q.id) || q.coastal))
+    .map((q) => {
+      const same = q.culture === k.culture || (k.acceptedCultures || []).includes(q.culture);
+      const f = lost.has(q.id) || cb.provinces?.includes(q.id) ? 0.75 : same ? 0.6 : 0.45;
+      return { pid: q.id, v: provinceYield(state, k, q) * f * (near.has(q.id) ? 1 : 0.6) };
+    }).sort((a, b) => b.v - a.v || a.pid - b.pid).slice(0, Math.min(n, Math.max(1, T.provinces.length - 1)));
+  if (!cands.length) return null;
+  const glory = gloryOf(mind.pers, L.knobs);
+  const termsMult = cb.type === 'none' ? 1 / CB_RULES.noneMult : 1; // everything costs double without a cause: fewer provinces
+  let gains = cands.reduce((s, x) => s + x.v, 0) * L.A * (1 + glory) * (cb.type === 'none' ? 0.6 + 0.4 * termsMult : 1);
+  if (coalition) gains = gains * 0.5 + (dangerOf(state, k, L)(0) - dangerOf(state, k, L)(0, t)) * 0.8; // containment is worth the danger it lifts
+  // the campaign: months, upkeep, casualties, exhaustion on the home front
+  const M = 10 + 8 / Math.max(0.5, R);
+  const up = upkeepMonth(k);
+  const campaign = up * (ECON.campaignUpkeepMult - 1 + 0.3) * M;
+  const soldiers = (k.stats?.soldiers || 0);
+  const casualties = soldiers * (0.12 + 0.18 * (1 - p)) * (UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1) * 1.5;
+  const holyMult = canHoly ? 0.5 : 1;
+  const ex = clamp((0.012 * 30 * M + (1 - p) * 0.06 * 0.3 * 30 * M) * holyMult + 3, 0, 60);
+  const H = hf(state, k, mind, ex);
+  const home = H.lostYield * M + H.provinces.reduce((s, x) => s + x.P * L.revoltLoss(state.provinces[x.pid]), 0) * 0.5;
+  // the cause: honour, threat (coalitions), legitimacy; treaties broken by declaring
+  let standing = -Math.min(0, cbd.honor) * L.honour + threatCost(k, cbd.threat, L, state) + (cb.type === 'none' ? Math.abs(CB_RULES.noneLegitimacy) * L.legit : 0);
+  for (const b of breaks) standing += Math.abs(['truce', 'alliance', 'marriage', 'nap'].includes(b.type) ? HONOR.breakSevere : HONOR.breakTreaty) * L.honour + L.inc * 1.5;
+  if (canHoly) standing = Math.max(0, standing - L.inc) + holyWarCost(state, k) * L.piety;
+  // losing: they take ours
+  const lose = exposure(state, k, t, L) + L.inc * 2;
+  const rho = mind.rho || 1; // gold spent on the war could have bought rho crowns of worth a crown in the Exchequer
+  const costs = (campaign + casualties) * rho + home + standing;
+  const value = p * gains - (1 - p) * lose - costs;
+  const limit = mind.revoltLimit ?? revoltLimitOf(mind.pers, L.knobs);
+  return { t, value, p, R, gains, costs, lose, parts: { campaign: Math.round(campaign), casualties: Math.round(casualties), home: Math.round(home), standing: Math.round(standing) }, months: M, cb: cb.type, holy: canHoly, provinces: cands.map((x) => x.pid), guard: H.worst <= limit, worst: H.worst, ex };
+}
+
+// ---------------------------------------------------------------- the army the realm wants
+/** Power that minimises danger plus the upkeep of holding it (and a war's need, when preparing one). */
+/** Field strength per soldier (a fresh estimate from the realm's units when it has almost no field army). */
+export function fieldPerSoldier(state, k) {
+  let n = 0; for (const id in state.armies) { const a = state.armies[id]; if (a.owner === k.id) for (const t in a.units) n += a.units[t]; }
+  return n > 200 ? fieldPower(state, k.id) / n : Math.max(0.1, powerPerSoldier(state, k));
+}
+function armyTarget(state, k, mind, L, D, warNeed = 0) {
+  const pw = fieldPower(state, k.id), pps = Math.max(0.1, fieldPerSoldier(state, k)), spm = perSoldierMonth(state, k);
+  const unitGold = (UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1);
+  const cap = affordableSoldiers(state, k, L) * pps;
+  let best = pw, bc = Infinity;
+  const base = Math.max(pw, pps * 1500);
+  for (const f of [0.4, 0.6, 0.8, 1, 1.15, 1.3, 1.6, 2, 3]) {
+    const P = Math.min(base * f, cap);
+    const c = D(P - pw) + (P / pps) * spm * L.A * L.gp * 0.5 + Math.max(0, P - pw) / pps * unitGold;
+    if (c < bc) { bc = c; best = P; }
+  }
+  mind.armyWorth = Math.max(0, D(0) - D(best - pw));
+  return Math.max(best, Math.min(warNeed, cap));
+}
+
+// ---------------------------------------------------------------- yearly review
+export function strategy(state, k, mind, knobs, ad, rng) {
+  const L = ledger(state, k, mind, knobs);
+  mind._hfc = null;
+  mind.revoltLimit = revoltLimitOf(mind.pers, knobs);
+  mind.minOdds = minOddsOf(mind.pers, knobs);
+  const D = dangerOf(state, k, L);
+  const vassalOf = overlordOf(state, k.id);
+  const cands = [{ type: 'develop', worth: 0, why: 'Grow the realm in peace.' }];
+  const prospects = {};
+  // conquests: every neighbour we may turn on, now and after raising the army we can afford in two years
+  if (vassalOf === null) {
+    const pw = fieldPower(state, k.id), pps = Math.max(0.1, fieldPerSoldier(state, k));
+    const affordable = Math.min(affordableSoldiers(state, k, L) * pps, Math.max(pw * 2.5, pps * 3000));
+    const ids = neighborsOf(state, k).filter((t) => state.kingdoms[t]?.alive).slice(0, 12);
+    const rows = [];
+    for (const t of ids) {
+      const now = warValue(state, k, mind, L, t, ad);
+      if (!now) continue;
+      let v = now, build = 0;
+      if (affordable > pw * 1.1) {
+        const later = warValue(state, k, mind, L, t, ad, { power: affordable });
+        if (later) {
+          const extra = (affordable - pw) / pps;
+          const buildCost = extra * ((UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1) + perSoldierMonth(state, k) * 18) * (mind.rho || 1);
+          const lv = later.value / Math.pow(1 + L.r, 18) - buildCost; // worth 18 months later, less the army raised for it
+          if (lv > v.value) { v = { ...later, value: lv }; build = affordable; }
+        }
+      }
+      prospects[t] = Math.round(v.value);
+      rows.push({ v, build });
+    }
+    rows.sort((a, b) => b.v.value - a.v.value || a.v.t - b.v.t);
+    for (const { v, build } of rows.slice(0, MAX_TARGETS)) {
+      if (v.value <= 0 || v.p < mind.minOdds * 0.85) continue;
+      cands.push({ type: 'conquest', target: v.t, worth: v.value, why: `${Math.round(v.p * 100)}% odds; ${v.provinces.length} provinces worth ${Math.round(v.gains)} crowns.`, power: build || null, cb: v.cb, holy: v.holy, odds: v.p });
+    }
+  }
+  // containment: a dominant power on our list of dangers, with a coalition forming against it
+  for (const r of D.rows) {
+    const X = state.kingdoms[r.t];
+    if (!X?.alive || !coalitionWorthy(state, X) || alliesOf(state, k.id).includes(r.t) || vassalOf === r.t) continue;
+    const lift = D(0) - D(0, r.t);
+    if (lift > L.inc) cands.push({ type: 'coalition', target: r.t, worth: lift * 0.5, why: `${X.short || X.name} has grown too powerful.` });
+  }
+  // independence: a vassal weighs its tribute against a war with its overlord
+  if (vassalOf !== null) {
+    const O = state.kingdoms[vassalOf], tr = vassalTreaty(state, vassalOf, k.id);
+    const tribute = L.inc * (tr ? tributeRate(tr) : 0.15);
+    const mine = perceivedBloc(state, k.id, k.id), theirs = estimateBloc(state, k, vassalOf, ad.estErr || 0);
+    const p = odds(mine / Math.max(1, theirs));
+    const w = p * (tribute * L.A + L.inc * 3) - (1 - p) * (L.inc * 6 + exposure(state, k, vassalOf, L)) - upkeepMonth(k) * 0.5 * 14;
+    if (w > 0 && (k.liberty || 0) > 50) cands.push({ type: 'freedom', target: vassalOf, worth: w, why: `${Math.round(p * 100)}% odds against ${O.short || O.name}.`, odds: p });
+  }
+  cands.sort((a, b) => b.worth - a.worth || (a.target ?? -1) - (b.target ?? -1));
+  mind.candidates = cands.slice(0, 5).map((c) => ({ label: planLabel(state, c), worth: Math.round(c.worth), why: c.why }));
+  mind.prospects = prospects;
+  // keep the current plan unless a better one is clearly worth more (a plan changed every year wastes its preparation)
+  const cur = mind.plan;
+  let pick = cands[0];
+  if (cur && cur.type !== 'develop' && !mind.atWar) {
+    const same = cands.find((c) => c.type === cur.type && c.target === cur.target);
+    if (same && same.worth >= pick.worth * 0.8) pick = same;
+  }
+  if (mind.atWar) pick = mind.plan?.type === 'war' ? mind.plan : { type: 'defend', worth: 0, why: 'We are at war.' };
+  const changed = !cur || cur.type !== pick.type || cur.target !== pick.target;
+  mind.plan = { type: pick.type === 'conquest' ? 'prepare' : pick.type, target: pick.target ?? null, worth: Math.round(pick.worth), why: pick.why, since: changed ? state.day : (cur?.since ?? state.day), power: pick.power || null, cb: pick.cb || null, holy: !!pick.holy, odds: pick.odds ?? null };
+  if (mind.plan.type === 'prepare' && mind.plan.target != null) { mind.plan.type = 'prepare'; }
+  if (changed) decide(state, k, mind, 'strategy', `New plan: ${planLabel(state, mind.plan)}.`, `${pick.why} Worth ${Math.round(pick.worth)} crowns.`, { worth: pick.worth, quiet: pick.type === 'develop' });
+  // the army: what the dangers call for, and what the planned war needs
+  const need = mind.plan.type === 'prepare' && mind.plan.power ? mind.plan.power : 0;
+  mind.armyTarget = Math.round(armyTarget(state, k, mind, L, D, need));
+  if (mind.plan.type === 'prepare') mind.armyWorth = Math.max(mind.armyWorth || 0, mind.plan.worth * 0.5);
+  // war chest: the campaign's extra upkeep, kept while preparing
+  mind.warChest = mind.plan.type === 'prepare' ? Math.round(upkeepMonth(k) * (ECON.campaignUpkeepMult - 1 + 0.3) * 12) : 0;
+  mind._hfc = null;
+  return L;
+}
+
+// ---------------------------------------------------------------- monthly: the guard, declarations, coalitions
+/** The Home Front guard: the worst province's chance of revolt within 24 months, and the realm's stability. */
+export function guard(state, k, mind) {
+  const H = homeFront(state, k);
+  mind.home = { worst: Math.round(H.worst * 1000) / 1000, pid: H.worstP?.id ?? null, stability: Math.round(k.stability) };
+  const limit = mind.revoltLimit ?? 0.05;
+  mind.guardBreached = H.worst > limit || k.stability < 35 || k.res.gold < 0;
+  // the hot provinces get garrisons (war.js) and tax relief (the Exchequer's tax hill-climb sees the same risk)
+  mind.hot = H.provinces.filter((x) => x.P > limit).sort((a, b) => b.P - a.P).slice(0, 4).map((x) => x.pid);
+  return H;
+}
+
+export function strategyMonthly(state, k, mind, knobs, ad, rng) {
+  const plan = mind.plan; if (!plan) return;
+  if (plan.type === 'prepare') prepareStep(state, k, mind, knobs, ad, rng);
+  else if (plan.type === 'coalition') containStep(state, k, mind, knobs, ad, rng);
+  else if (plan.type === 'freedom') freedomStep(state, k, mind, knobs, ad);
+}
+function prepareStep(state, k, mind, knobs, ad, rng) {
+  const plan = mind.plan, T = state.kingdoms[plan.target];
+  const drop = (why) => { mind.stats.plansDropped = (mind.stats.plansDropped || 0) + 1; decide(state, k, mind, 'strategy', `Gave up the plan: ${planLabel(state, plan)}.`, why, { quiet: true }); aiUse(state, k, 'war_plan_cancelled'); mind.plan = { type: 'develop', target: null, worth: 0, why: 'Grow the realm in peace.', since: state.day }; mind.warChest = 0; mind.nextStrategy = state.day + 30; };
+  if (!T?.alive) return drop('The target is gone.');
+  if (!mayTurnOn(state, k, plan.target)) return drop('They are our friends now.');
+  if (mind.atWar) return; // finish the war at hand first
+  if (state.day - plan.since > 3 * DAYS_PER_YEAR) return drop('Three years of preparation came to nothing.');
+  const L = ledger(state, k, mind, knobs);
+  mind._hfc = null;
+  const v = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false });
+  mind._hfc = null;
+  if (!v) return drop('The war can no longer be declared.');
+  plan.odds = v.p; plan.worth = Math.round(v.value);
+  if (v.value <= 0) { plan.bad = (plan.bad || 0) + 1; if (plan.bad >= 3) return drop('The war is no longer worth it.'); return; }
+  plan.bad = 0;
+  // wait for a cause if spies are forging one, for the army, and for the war chest
+  if (v.cb === 'none' && state.day - plan.since < 300 && (k.spies || 0) + Object.keys(k.spyAssign || {}).length > 0) { plan.cb = 'none'; return; }
+  const ready = fieldPower(state, k.id) >= (mind.armyTarget || 0) * 0.9 || state.day - plan.since > 540;
+  if (!ready || v.p < mind.minOdds) return;
+  if (k.res.gold < (mind.warChest || 0) * 0.5) return;
+  if (!v.guard || mind.guardBreached) { decide(state, k, mind, 'strategy', `Held back the war on ${T.name}.`, `The home front would not bear it (worst province ${Math.round(v.worst * 100)}% revolt risk).`, { quiet: true }); mind.stats.guardHeld = (mind.stats.guardHeld || 0) + 1; return; }
+  declare(state, k, mind, T, v, 'conquest');
+}
+/** Declare the war (a holy war when that is the cheaper cause) and record its aim. */
+export function declare(state, k, mind, T, v, aim, opts = {}) {
+  const r = v.holy && !opts.coalition ? declareHolyWar(state, k, T.id) : declareWar(state, k.id, T.id, opts.goal || 'conquest', opts);
+  if (!r?.ok) return null;
+  const w = r.war;
+  w.aiGoal = { [k.id]: aim };
+  w.aiAim = { [k.id]: { provinces: v.provinces, value: Math.round(v.value), odds: Math.round(v.p * 100) / 100 } };
+  mind.plan = { type: 'war', target: T.id, worth: Math.round(v.value), why: `${Math.round(v.p * 100)}% odds; ${v.provinces.length} provinces in view.`, since: state.day, war: w.id, aim: v.provinces };
+  mind.stats.warsDeclared = (mind.stats.warsDeclared || 0) + 1;
+  if (mind.guardBreached) mind.stats.guardBreachDeclared = (mind.stats.guardBreachDeclared || 0) + 1;
+  aiUse(state, k, 'war_declared'); aiUse(state, k, v.cb === 'none' ? 'war_declared_no_cb' : 'war_declared_with_cb');
+  decide(state, k, mind, 'strategy', `Declared war on ${T.name}${v.holy ? ' (a holy war)' : ''}.`, `${Math.round(v.p * 100)}% odds; worth ${Math.round(v.value)} crowns after all costs.`, { worth: v.value });
+  mind.shock = 'war declared';
+  return w;
+}
+function containStep(state, k, mind, knobs, ad, rng) {
+  const X = state.kingdoms[mind.plan.target];
+  if (!X?.alive || !coalitionWorthy(state, X)) { mind.plan = { type: 'develop', target: null, worth: 0, why: 'Grow the realm in peace.', since: state.day }; return; }
+  let co = coalitionAgainst(state, X.id);
+  if (!co) {
+    // form one: the first realm that fears them too and would accept
+    for (const t of state.kingdoms) {
+      if (!t.alive || t.id === k.id || t.id === X.id || t.id < 0 || alliesOf(state, t.id).includes(X.id)) continue;
+      if (!evaluateProposal(state, k.id, t.id, 'coalition', { target: X.id }).accept) continue;
+      const r = propose(state, k.id, t.id, 'coalition', { target: X.id }, rng);
+      if (r.ok && r.accepted) { aiUse(state, k, 'coalition_join'); decide(state, k, mind, 'diplomacy', `Formed a coalition against ${X.name}.`, mind.plan.why); }
+      break;
+    }
+    return;
+  }
+  if (!co.members.includes(k.id)) {
+    co.members.push(k.id); aiUse(state, k, 'coalition_join');
+    chronicle(state, 'coalition', `${k.name} joined the coalition against ${X.name}.`, [k.id, X.id], 2);
+    decide(state, k, mind, 'diplomacy', `Joined the coalition against ${X.name}.`, mind.plan.why);
+    return;
+  }
+  if (!(co.leader === k.id || !state.kingdoms[co.leader]?.alive) || mind.atWar) return;
+  co.leader = k.id;
+  if (co.members.some((m) => isAtWar(state, m, X.id))) return;
+  const L = ledger(state, k, mind, knobs);
+  const v = warValue(state, k, mind, L, X.id, ad, { coalition: co });
+  if (!v || v.value <= 0 || v.p < mind.minOdds || !v.guard || mind.guardBreached) return;
+  const w = declare(state, k, mind, X, v, 'contain', { goal: 'coalition', coalition: co.id, name: `Coalition War against ${X.short}` });
+  if (w) for (const m of co.members) {
+    if (m === k.id || w.att.includes(m) || w.def.includes(m)) continue;
+    if (!state.kingdoms[m].isPlayer) w.att.push(m);
+    else state.pending.push({ id: state.nextId++, type: 'call_to_arms', war: w.id, side: 'att', from: k.id, day: state.day });
+  }
+}
+function freedomStep(state, k, mind, knobs, ad) {
+  const O = state.kingdoms[mind.plan.target];
+  if (!O?.alive || overlordOf(state, k.id) !== O.id || mind.atWar || mind.guardBreached) return;
+  if (state.day - mind.plan.since < 180 || (mind.plan.odds ?? 0) < (mind.minOdds ?? 0.55)) return;
+  const r = declareWar(state, k.id, O.id, 'independence', { name: `${k.short} War of Independence` });
+  if (r?.ok) { r.war.aiGoal = { [k.id]: 'freedom' }; mind.plan = { type: 'war', target: O.id, worth: mind.plan.worth, why: 'Freedom.', since: state.day, war: r.war.id, aim: [] }; aiUse(state, k, 'independence_war');
+    for (const g of state.kingdoms) if (g.alive && g.id !== k.id && g.id !== O.id && isGreatPower(state, g.id) && opinion(state, g.id, O.id) < -20 && !isAtWar(state, g.id, k.id)) { callToArms(state, r.war, g.id, 'att', k.id); break; }
+    decide(state, k, mind, 'strategy', `Rose against ${O.name}.`, 'Freedom is worth the war.'); }
+}
+void HONOR; void COALITION; void VASSAL_TYPES; void VASSALS; void casusBelli; void income; void findTreaty;

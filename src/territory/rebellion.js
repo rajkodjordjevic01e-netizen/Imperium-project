@@ -134,6 +134,10 @@ export function spawnRebellion(state, parent, kind, rng, opts = {}) {
   return k;
 }
 
+/** 1.4.6: monthly chance that a province at 100+ unrest rises (halved by a garrison over 3% of its people). The AI
+ *  reads the same rule to forecast revolts. */
+export const REVOLT = { unrest: 100, monthly: 0.35, garrisonShare: 0.03, suppressed: 0.5 };
+export function revoltOdds(p) { return REVOLT.monthly * (garrisonSize(p) > p.pop * REVOLT.garrisonShare ? REVOLT.suppressed : 1); }
 /** Monthly: provinces with very high unrest revolt; vassals weigh independence */
 export function rebellionMonthly(state, rng) {
   for (const K of state.kingdoms) {
@@ -143,11 +147,11 @@ export function rebellionMonthly(state, rng) {
       const q = state.provinces[pid];
       if (!q.coreOf.includes(K.id) && q.controller === K.id && state.day - q.conqueredDay > (q.culture === K.culture ? 1800 : 3600)) q.coreOf.push(K.id);
     } // 1.1: integration in 5 years (10 for foreign cultures)
-    const hot = K.provinces.map((pid) => state.provinces[pid]).filter((p) => p.unrest >= 100 && p.controller === K.id);
+    const hot = K.provinces.map((pid) => state.provinces[pid]).filter((p) => p.unrest >= REVOLT.unrest && p.controller === K.id);
     if (hot.length) {
       const p = hot[0];
       const suppress = garrisonSize(p) > p.pop * 0.03 ? 0.5 : 1;
-      if (rng.chance(0.35 * suppress)) {
+      if (rng.chance(revoltOdds(p))) {
         const sep = hot.length >= 2 && K.provinces.length >= 5;
         spawnRebellion(state, K, sep ? 'separatist' : 'peasant', rng);
         for (const h of hot) h.unrest = 40;

@@ -82,7 +82,7 @@ for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
       historyLen: state.history.length,
       // 1.4.5 AI 2: taxes, goals held, AI time, reviews (cumulative), wars declared with/without an aim
       tax: alive.reduce((m, k) => { m[k.taxLevel] = (m[k.taxLevel] || 0) + 1; return m; }, {}),
-      goals: alive.reduce((m, k) => { for (const g of k.mind?.goals || []) m[g.type] = (m[g.type] || 0) + 1; return m; }, {}),
+      goals: alive.reduce((m, k) => { const t = k.mind?.plan?.type; if (t) m[t] = (m[t] || 0) + 1; return m; }, {}), // 1.4.6: plans held
       aiMsPerDay: PROFILE.enabled ? Math.round((PROFILE.t.ai || 0) / Math.max(1, state.day) * 100) / 100 : null,
       aiReviews: state.stats.aiReviews || 0, aiDeferred: state.stats.aiDeferred || 0,
       totalPop: Math.round(state.provinces.reduce((t, p) => t + (p.owner != null ? p.pop : 0), 0)),
@@ -160,8 +160,8 @@ const summary = {
   historyTypes: { ...(state.stats.counts || {}) }, countsPartial: !!state.stats.countsPartial,
   aiUsage: Object.fromEntries(Object.entries(AI_USAGE_KEYS).map(([g, keys]) => [g, Object.fromEntries(keys.map((x) => [x, state.stats.aiUse?.[x] || { n: 0, by: {} }]))])),
   aiUsageAll: state.stats.aiUse || {},
-  // 1.4.5 AI 2: goal outcomes by type [achieved, failed, set aside], war aims, final taxes
-  aiGoals: (() => { const by = {}; let done = 0, failed = 0, dropped = 0; for (const k of state.kingdoms) { const st = k.mind?.stats; if (!st) continue; done += st.goalsDone || 0; failed += st.goalsFailed || 0; dropped += st.goalsDropped || 0; for (const [t, a] of Object.entries(st.by || {})) { by[t] = by[t] || [0, 0, 0]; a.forEach((v, i) => { by[t][i] += v; }); } } return { done, failed, dropped, completion: Math.round(done / Math.max(1, done + failed + dropped) * 1000) / 10, by }; })(),
+    // 1.4.6 Reckoner: war aims met / failed, plans given up, wars the guard held back or (never) let through
+  aiGoals: (() => { const t = { done: 0, failed: 0, dropped: 0, guardHeld: 0, guardBreachDeclared: 0 }; for (const k of state.kingdoms) { const st = k.mind?.stats; if (!st) continue; t.done += st.aimsMet || 0; t.failed += st.aimsFailed || 0; t.dropped += st.plansDropped || 0; t.guardHeld += st.guardHeld || 0; t.guardBreachDeclared += st.guardBreachDeclared || 0; } return { ...t, completion: Math.round(t.done / Math.max(1, t.done + t.failed) * 1000) / 10 }; })(),
   aiWars: (() => { const ai = state.wars.filter((w) => !['civil_war', 'independence', 'private'].includes(w.goal) && state.kingdoms[w.attLeader] && !state.kingdoms[w.attLeader].isPlayer); return { declared: ai.length, withAim: ai.filter((w) => w.aiGoal && Object.keys(w.aiGoal).length).length, aims: ai.reduce((m, w) => { const g = w.aiGoal?.[w.attLeader] || 'none'; m[g] = (m[g] || 0) + 1; return m; }, {}) }; })(),
   ticksOver40ms: slowTicks, worstTicks: worstTicks.sort((x, y) => y.ms - x.ms).slice(0, 10),
   profileMs: PROFILE.enabled ? Object.fromEntries(Object.entries(PROFILE.t).map(([x, v]) => [x, Math.round(v)])) : null,

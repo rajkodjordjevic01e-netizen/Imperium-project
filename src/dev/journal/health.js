@@ -52,7 +52,7 @@ export function monthlyChecks(state, J, c, inv) {
   let stale = 0, n = 0; const staleNames = [];
   for (const k of c.alive) {
     if (!k.mind || k.isPlayer) continue; n++;
-    if (k.mind.goals.length || J.lastGoal[k.id] == null) J.lastGoal[k.id] = state.day;
+    if (k.mind.plan || J.lastGoal[k.id] == null) J.lastGoal[k.id] = state.day; // 1.4.6: every Reckoner realm holds a plan
     if (state.day - J.lastGoal[k.id] >= T.noGoalShare.days) { stale++; staleNames.push(k.name); }
   }
   const ng = 100 * stale / Math.max(1, n);
@@ -98,10 +98,12 @@ export function yearlyChecks(state, J, c, row) {
     judge(J, 'popGrowth', band(g, T.popGrowth.green, T.popGrowth.amber), g);
   }
   const go = row.world['ai.goalOutcomes'];
-  if (go && go.done + go.failed + go.dropped >= T.goalCompletion.minResolved) {
+  if (go && go.done + go.failed >= T.goalCompletion.minResolved) { // 1.4.6: war aims met (plans given up are not wars)
     const pc = row.world['ai.goalCompletion'];
     judge(J, 'goalCompletion', pc >= T.goalCompletion.green[0] && pc <= T.goalCompletion.green[1] ? 'green' : pc >= T.goalCompletion.amberFrom ? 'amber' : 'red', pc);
   }
+  // 1.4.6: no AI war may be declared while its Home Front guard is breached
+  if (row.world['ai.guardBreachDeclared'] != null) judge(J, 'warGuard', row.world['ai.guardBreachDeclared'] >= T.warGuard.red ? 'red' : 'green', row.world['ai.guardBreachDeclared']);
   // quiet world: flag only, never red
   J.quiet = row.world['war.activeWars'] > 0 ? 0 : (J.quiet || 0) + 1;
   judge(J, 'quietYears', J.quiet >= T.quietYears.amber ? 'amber' : 'green', J.quiet);

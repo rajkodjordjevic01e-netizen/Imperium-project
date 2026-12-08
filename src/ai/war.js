@@ -1,26 +1,29 @@
-// 1.4.5 Execution (design section 12): cheap daily orders that follow the plans. Armies move, besiege, defend,
-// retreat when the odds fall under 0.6, merge, garrison and embark; peace is offered when the war goal is met or
-// lost. No scoring of new actions happens here.
-import { CONQUEST } from '../data/ai.js';
-import { DAYS_PER_YEAR } from '../core/util.js';
+// 1.4.6 Reckoner: daily execution (design section 6.4). Cheap orders that follow the plan: armies defend, march on the
+// provinces the war was declared for, retreat from fights the odds rule says they lose, merge, man the walls of hot
+// provinces (a garrison over 3% of the people halves the monthly revolt chance: rebellion.js REVOLT), and cross the sea.
+// Peace is weighed every 15 days in crowns: the terms on offer against the worth of fighting on (peaceMargin knob).
+import { DAYS_PER_YEAR, clamp } from '../core/util.js';
 import { lvl, isCapital, garrisonSize } from '../economy/economy.js';
 import { armiesOf, mergeArmies, splitArmy, orderMove, pathHops, assignGeneral, toGarrison, armiesAt, hostile, armyCaps, fieldArmiesOf } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
 import { fortressStats } from '../data/units.js';
-import { SHIPS } from '../data/ships.js';
-import { isAtWar, computeWarScore, sideOf, makePeace, evaluatePeace, leaveWar, peaceCost } from '../diplomacy/wars.js';
-import { alliesOf, vassalsOf } from '../diplomacy/treaties.js';
+import { REVOLT } from '../territory/rebellion.js';
+import { isAtWar, computeWarScore, sideOf, makePeace, evaluatePeace, leaveWar, peaceCost, warsOf } from '../diplomacy/wars.js';
+import { vassalsOf } from '../diplomacy/treaties.js';
 import { describeTerms } from '../diplomacy/terms.js';
 import { availableForPost } from '../dynasty/characters.js';
 import { fleetsOf, capacity, carried, orderSail, embark, land, canLand, fleetPower, seaPath, navalHostile, shipCount, retreatFleet, assignAdmiral } from '../naval/fleets.js';
 import { notify } from '../events/history.js';
-import { provinceValue } from '../sim/newgame.js';
 import { aiUse } from '../dev/usage.js';
+import { provinceYield, upkeepMonth, homeFront } from './model.js';
+import { odds } from './security.js';
 import { decide } from './explain.js';
 import { lostLand } from './memory.js';
+import { ledger } from './exchequer.js';
 
 const landArmies = (state, kid) => armiesOf(state, kid).filter((a) => a.embarked == null && !a.transport);
 const enemyStr = (state, e) => strength(e.units, state.kingdoms[e.owner]?.mods || {});
+const enemiesOfK = (state, k) => { const s = new Set(); for (const w of warsOf(state, k.id)) for (const e of (w.att.includes(k.id) ? w.def : w.att)) s.add(e); return [...s]; };
 
 /** Generals and admirals for the biggest commands (existing courtiers only). */
 export function appointCommanders(state, k) {
@@ -35,16 +38,14 @@ export function appointCommanders(state, k) {
   }
 }
 
-/** Every few days: merge idle armies, regroup, garrisons, split for a second front at war. */
+/** Every few days: merge idle armies, respect the field-army cap, man the walls, split for a second front at war. */
 export function organiseArmies(state, k, mind, ad, rng) {
   const byLoc = new Map();
   for (const a of landArmies(state, k.id)) if (!a.path.length && a.siegeOf == null) { if (!byLoc.has(a.loc)) byLoc.set(a.loc, []); byLoc.get(a.loc).push(a); }
   for (const list of byLoc.values()) if (list.length > 1 && rng.chance(Math.max(0.2, ad.coordination))) {
     list.sort((a, b) => unitCount(b.units) - unitCount(a.units) || a.id - b.id);
-    for (const o of list.slice(1)) { mergeArmies(state, list[0], o); aiUse(state, k, 'army_merge'); }
+    for (const o of list.slice(1)) if (!o.warband) { mergeArmies(state, list[0], o); aiUse(state, k, 'army_merge'); }
   }
-  // over the field-army cap (a lost capital or academy lowers it): the smallest idle army joins the biggest, or the
-  // capital's garrison when it is already home
   const caps = armyCaps(state, k), field = fieldArmiesOf(state, k.id).filter((a) => a.embarked == null && !a.transport);
   if (field.length > caps.count) {
     const idle = field.filter((a) => !a.path.length && a.siegeOf == null && !a.task).sort((a, b) => unitCount(a.units) - unitCount(b.units) || a.id - b.id);
@@ -56,26 +57,37 @@ export function organiseArmies(state, k, mind, ad, rng) {
       else if (!(small.loc === k.capital && toGarrison(state, small, u).ok)) orderMove(state, small, big.path.length || big.siegeOf != null ? k.capital : big.loc);
     }
   }
-  const atWar = mind.sit?.atWar;
-  if (!atWar) for (const a of landArmies(state, k.id)) if (!a.path.length && !a.task && a.loc !== k.capital && unitCount(a.units) < 400 && state.provinces[a.loc].owner === k.id && rng.chance(0.3)) orderMove(state, a, k.capital);
-  if (atWar && ad.coordination > 0) {
+  if (mind.atWar && ad.coordination > 0) {
     const big = landArmies(state, k.id).filter((a) => !a.path.length && a.siegeOf == null && !a.warband && unitCount(a.units) > 8000).sort((a, b) => unitCount(b.units) - unitCount(a.units) || a.id - b.id)[0];
     if (big && rng.chance(ad.coordination)) { const part = {}; for (const t in big.units) if (t !== 'bodyguard') part[t] = Math.floor(big.units[t] / 3); if (splitArmy(state, big, part).ok) aiUse(state, k, 'army_split'); }
   }
-  garrisons(state, k);
+  garrisons(state, k, mind);
   appointCommanders(state, k);
 }
-function garrisons(state, k) {
+/** Walls first where they matter: the capital, the front, and provinces close to revolt (3% of the people). */
+function garrisons(state, k, mind) {
+  const hot = new Set(mind.hot || []);
   for (const a of landArmies(state, k.id)) {
-    if (a.path.length || a.task) continue;
-    const p = state.provinces[a.loc]; if (p.owner !== k.id || !lvl(p, 'fortress')) continue;
+    if (a.path.length || a.task || a.warband) continue;
+    const p = state.provinces[a.loc]; if (p.owner !== k.id || p.controller !== k.id) continue;
     const cap = fortressStats(lvl(p, 'fortress')).garrisonCap;
-    const want = Math.min(cap * (isCapital(state, p) ? 0.6 : 0.35), cap) - garrisonSize(p);
-    if (want > 50 && unitCount(a.units) > want * 3) {
-      const units = {}; let left = want;
-      for (const t of ['archer', 'crossbowman', 'spearman', 'pikeman', 'militia']) { const n = Math.min(a.units[t] || 0, Math.floor(left)); if (n > 0) { units[t] = n; left -= n; } if (left <= 0) break; }
-      if (Object.keys(units).length) toGarrison(state, a, units);
+    const want = hot.has(p.id) ? Math.min(cap, p.pop * REVOLT.garrisonShare * 1.1) : lvl(p, 'fortress') ? Math.min(cap * (isCapital(state, p) ? 0.6 : 0.35), cap) : 0;
+    const need = want - garrisonSize(p);
+    if (need > 50 && unitCount(a.units) > need * (hot.has(p.id) ? 1.5 : 3)) {
+      const units = {}; let left = need;
+      for (const t of ['militia', 'spearman', 'archer', 'crossbowman', 'pikeman']) { const n = Math.min(a.units[t] || 0, Math.floor(left)); if (n > 0) { units[t] = n; left -= n; } if (left <= 0) break; }
+      if (Object.keys(units).length && toGarrison(state, a, units).ok && hot.has(p.id)) aiUse(state, k, 'garrison_hot');
     }
+  }
+  // send the nearest idle army to a hot province that has no garrison enough (not at war: the field armies are free)
+  if (mind.atWar || !hot.size) return;
+  for (const pid of hot) {
+    const p = state.provinces[pid]; if (garrisonSize(p) > p.pop * REVOLT.garrisonShare) continue;
+    if (armiesAt(state, pid).some((a) => a.owner === k.id)) continue;
+    const need = p.pop * REVOLT.garrisonShare * 1.1 - garrisonSize(p);
+    const hops = pathHops(state, k.id, pid);
+    const a = landArmies(state, k.id).filter((x) => !x.path.length && !x.task && !x.warband && unitCount(x.units) > need * 1.5).sort((x, y) => (hops[x.loc] ?? 99) - (hops[y.loc] ?? 99) || x.id - y.id)[0];
+    if (a) orderMove(state, a, pid, { type: 'garrison', target: pid });
   }
 }
 /** Raiders or rebels inside our land: intercept with the strongest army that clearly outmatches them. */
@@ -84,17 +96,20 @@ export function defendHome(state, k) {
     const e = state.armies[id]; if (e.owner === k.id) continue;
     const p = state.provinces[e.loc]; if (p.owner !== k.id || !hostile(state, k.id, e.owner)) continue;
     const es = strength(e.units, {});
-    const mine = landArmies(state, k.id).filter((a) => !a.path.length || a.task?.type === 'defend').sort((a, b) => strength(b.units, k.mods) - strength(a.units, k.mods) || a.id - b.id)[0];
-    if (mine && strength(mine.units, k.mods) > es * 1.2 && mine.task?.type !== 'defend') orderMove(state, mine, e.loc, { type: 'defend', target: e.loc });
+    const mine = landArmies(state, k.id).filter((a) => !a.path.length || a.task?.type === 'defend' || a.task?.type === 'garrison').sort((a, b) => strength(b.units, k.mods) - strength(a.units, k.mods) || a.id - b.id)[0];
+    if (mine && odds(strength(mine.units, k.mods) / Math.max(1, es)) > 0.7 && mine.task?.type !== 'defend') orderMove(state, mine, e.loc, { type: 'defend', target: e.loc });
   }
 }
-/** An army marching into a fight it would lose (odds < 0.6) turns back to the nearest own fortress or the capital. */
-function retreatIfOutmatched(state, k, a) {
+/** An army marching into a fight the odds rule says it loses turns back to the nearest fortress or the capital. */
+function retreatIfOutmatched(state, k, mind, a) {
   if (!a.path.length || !a.task) return false;
   const dest = a.task.target; if (dest == null) return false;
   const mine = strength(a.units, k.mods);
   let foe = 0; for (const e of armiesAt(state, dest)) if (hostile(state, k.id, e.owner)) foe += enemyStr(state, e);
-  if (!foe || mine / foe >= CONQUEST.retreatOdds) return false;
+  if (!foe) return false;
+  const p = odds(mine / foe);
+  const need = 0.5 - 0.15 * ((mind.pers?.risk ?? 1) - 1);
+  if (p >= need) return false;
   const hops = pathHops(state, k.id, a.loc);
   const safe = k.provinces.filter((pid) => state.provinces[pid].controller === k.id && hops[pid] >= 0).sort((x, y) => (lvl(state.provinces[y], 'fortress') - lvl(state.provinces[x], 'fortress')) || hops[x] - hops[y] || x - y)[0] ?? k.capital;
   if (safe == null || safe === a.loc) { a.path = []; a.task = null; return true; }
@@ -102,28 +117,26 @@ function retreatIfOutmatched(state, k, a) {
   return true;
 }
 
-/** War campaign (every 3 days at war): defend first, then the strongest free armies go for the best objective. */
+/** War campaign (every 3 days at war): defend first, then the strongest free armies go for the war's aims. */
 export function campaign(state, k, mind, ad, rng) {
-  const enemies = mind.sit?.enemies || []; if (!enemies.length) return;
+  const enemies = enemiesOfK(state, k); if (!enemies.length) return;
   const arms = landArmies(state, k.id).filter((a) => unitCount(a.units) > 0);
-  const risk = mind.pers?.risk ?? 1;
-  for (const a of arms) { if (a.task?.type === 'retreat' && !a.path.length) a.task = null; retreatIfOutmatched(state, k, a); }
+  for (const a of arms) { if (a.task?.type === 'retreat' && !a.path.length) a.task = null; retreatIfOutmatched(state, k, mind, a); }
   const threats = Object.values(state.armies).filter((e) => enemies.includes(e.owner) && state.provinces[e.loc].owner === k.id);
   const assigned = new Set();
   for (const e of threats) {
     const es = enemyStr(state, e);
     const hops0 = new Map();
     const hl = (a) => { if (!hops0.has(a.id)) { const h = pathHops(state, k.id, a.loc)[e.loc]; hops0.set(a.id, h < 0 ? 99 : h); } return hops0.get(a.id); };
-    const cands = arms.filter((a) => !assigned.has(a.id) && a.task?.type !== 'retreat' && strength(a.units, k.mods) > es * (1.1 - 0.2 * (risk - 1)) && unitCount(a.units) > 200).sort((a, b) => hl(a) - hl(b) || a.id - b.id);
+    const cands = arms.filter((a) => !assigned.has(a.id) && a.task?.type !== 'retreat' && odds(strength(a.units, k.mods) / Math.max(1, es)) > 0.6 && unitCount(a.units) > 200).sort((a, b) => hl(a) - hl(b) || a.id - b.id);
     const a = cands[0]; if (!a) continue;
     assigned.add(a.id);
     if (a.task?.target !== e.loc) orderMove(state, a, e.loc, { type: 'defend', target: e.loc });
   }
-  // offence: war goal targets first (the plan's realm, remembered lost land), then any enemy province
-  const goalTargets = new Set((mind.plans || []).filter((p) => p.stage === 'war').map((p) => p.target));
+  // offence: the provinces the war was declared for, remembered lost land, then any enemy province worth taking
+  const aims = new Set(); for (const w of warsOf(state, k.id)) for (const pid of w.aiAim?.[k.id]?.provinces || []) aims.add(pid);
   const lost = new Set(lostLand(state, k).map((p) => p.id));
-  const free = arms.filter((a) => !assigned.has(a.id) && a.task?.type !== 'retreat' && unitCount(a.units) >= 300).sort((a, b) => strength(b.units, k.mods) - strength(a.units, k.mods) || a.id - b.id);
-  const myAllies = alliesOf(state, k.id);
+  const free = arms.filter((a) => !assigned.has(a.id) && a.task?.type !== 'retreat' && !a.task?.type?.startsWith('garrison') && unitCount(a.units) >= 300).sort((a, b) => strength(b.units, k.mods) - strength(a.units, k.mods) || a.id - b.id);
   for (const a of free.slice(0, 1 + Math.round(ad.coordination * 2))) {
     if (a.siegeOf != null) continue;
     if (a.task?.type === 'attack' && a.path.length) continue;
@@ -133,54 +146,83 @@ export function campaign(state, k, mind, ad, rng) {
     for (const eid of enemies) {
       const E = state.kingdoms[eid]; if (!E?.alive) continue;
       for (const pid of E.provinces) {
-        const p = state.provinces[pid]; if (p.controller === k.id || myAllies.includes(p.controller)) continue;
+        const p = state.provinces[pid]; if (p.controller === k.id) continue;
         const plen = hops[pid]; if (plen < 0) continue;
         const defStr = strength(p.garrison, E.mods) * (1 + 0.12 * lvl(p, 'fortress')) * 1.5 + armiesAt(state, pid).filter((x) => x.owner === eid).reduce((s, x) => s + strength(x.units, E.mods), 0);
-        if (defStr > myStr * (0.6 + 0.25 * risk)) continue;
-        const val = provinceValue(p) * (E.capital === pid ? 2 : 1) * (p.pass ? 1.3 : 1) * (goalTargets.has(eid) ? 1.4 : 1) * (lost.has(pid) ? 1.6 : 1);
-        const score = val / (1 + plen * 0.5) / (1 + defStr / Math.max(1, myStr)) * (1 + (rng.next() - 0.5) * (ad.estErr || 0) * 2);
+        const p0 = odds(myStr / Math.max(1, defStr)); if (p0 < 0.55) continue;
+        const worth = (p.stats ? provinceYield(state, k, p) : 50) * (E.capital === pid ? 2 : 1) * (aims.has(pid) ? 2 : 1) * (lost.has(pid) ? 1.6 : 1);
+        const score = worth * p0 / (1 + plen * 0.5) * (1 + (rng.next() - 0.5) * (ad.estErr || 0) * 2);
         if (!best || score > best.score) best = { pid, score };
       }
     }
     if (best) { orderMove(state, a, best.pid, { type: 'attack', target: best.pid }); a.stance = 'attack'; }
-    else if (planSeaInvasion(state, k, a, enemies, rng)) { /* no land route: cross by sea */ }
-    else if ((mind.pers?.aggression ?? 1) > 1 && rng.chance(0.3)) {
-      const tgt = enemies.flatMap((e) => state.kingdoms[e]?.provinces || []).map((pid) => state.provinces[pid]).find((p) => state.day - p.lastPillage > 60 && hops[p.id] > 0);
-      if (tgt) orderMove(state, a, tgt.id, { type: 'pillage', target: tgt.id });
-    }
+    else planSeaInvasion(state, k, a, enemies, rng);
   }
 }
 
-/** Peace (every 15 days at war): the war leader settles when its goal is met, the odds turned, or it is exhausted. */
+// ---------------------------------------------------------------- peace
+/** Worth (crowns, to k) of a set of provinces changing hands. */
+const provWorth = (state, k, L, pids) => pids.reduce((s, pid) => { const p = state.provinces[pid]; return s + (p?.stats ? provinceYield(state, k, p) : 30) * L.A * 0.6; }, 0);
+/** Odds now: the blocs in the field and the war score. */
+function oddsNow(state, w, k, side) {
+  let mine = 0, theirs = 0;
+  for (const kid of w[side]) mine += state.kingdoms[kid]?.alive ? armiesOf(state, kid).reduce((s, a) => s + strength(a.units, state.kingdoms[kid].mods), 0) : 0;
+  for (const kid of w[side === 'att' ? 'def' : 'att']) theirs += state.kingdoms[kid]?.alive ? armiesOf(state, kid).reduce((s, a) => s + strength(a.units, state.kingdoms[kid].mods), 0) : 0;
+  const myScore = side === 'att' ? w.score : -w.score;
+  return clamp(odds(Math.max(1, mine) / Math.max(1, theirs)) * 0.6 + (0.5 + myScore / 200) * 0.4, 0.02, 0.98);
+}
+/** The month's cost of fighting on: campaign upkeep and the home front's lost yield. */
+function monthCost(state, k, mind) {
+  const H = homeFront(state, k, { exhaustion: 1 });
+  return upkeepMonth(k) * 0.5 + H.lostYield + (mind.guardBreached ? ledger(state, k, mind, mind.knobs).inc * 2 : 0);
+}
+/** Peace (every 15 days at war): the war leader settles when the terms on offer beat fighting on. */
 export function peace(state, k, mind, ad, rng) {
-  for (const w of state.wars.filter((x) => x.active && (x.att.includes(k.id) || x.def.includes(k.id)))) {
+  const L = ledger(state, k, mind, mind.knobs);
+  const margin = 1 + (mind.knobs?.peaceMargin ?? 0.5);
+  for (const w of warsOf(state, k.id)) {
     computeWarScore(state, w);
     const side = sideOf(w, k.id); const leader = side === 'att' ? w.attLeader : w.defLeader;
+    const other = side === 'att' ? 'def' : 'att';
     const enemyLeader = side === 'att' ? w.defLeader : w.attLeader;
     const myScore = side === 'att' ? w.score : -w.score;
     const years = (state.day - w.start) / DAYS_PER_YEAR;
-    if (k.id !== leader) { if (k.warExhaustion > 70 && myScore < 0 && rng.chance(0.3)) { leaveWar(state, w, k.id); decide(state, k, mind, 'chancellor', `Left the ${w.name}.`, 'Exhausted and losing.'); } continue; }
+    if (k.id !== leader) {
+      // a junior partner leaves a lost war when the home front breaks (an ally's war: it fought, it does not betray)
+      if (mind.guardBreached && myScore < -20 && years > 1) { leaveWar(state, w, k.id); decide(state, k, mind, 'strategy', `Left the ${w.name}.`, 'The home front cannot bear more.'); }
+      continue;
+    }
     if (years < 0.25) continue;
     const E = state.kingdoms[enemyLeader]; if (!E?.alive) continue;
-    const goal = w.aiGoal?.[k.id] || null;
-    const eager = (mind.pers?.aggression ?? 1) > 1.3 || (mind.pers?.patience ?? 1) < 0.8;
+    const pNow = oddsNow(state, w, k, side);
+    const cost = monthCost(state, k, mind);
+    const aim = new Set(w.aiAim?.[k.id]?.provinces || []);
     const lostIds = new Set(lostLand(state, k).map((p) => p.id));
-    const covered = (pid) => (side === 'att' && w.cb?.provinces?.includes(pid) ? 2 : 0) + (lostIds.has(pid) ? 3 : 0);
-    let terms = null;
-    if (myScore >= (eager ? 15 : 25)) {
-      const occ = E.provinces.filter((pid) => state.provinces[pid].controller === k.id || w[side].includes(state.provinces[pid].controller)).sort((a, b) => (covered(b) - covered(a)) || provinceValue(state.provinces[b]) - provinceValue(state.provinces[a]) || a - b);
-      const pick = []; let cost = 0;
-      for (const pid of occ) { const c = peaceCost(state, w, { type: 'cede', provinces: [pid] }); if (cost + c <= myScore + 10) { pick.push(pid); cost += c; } }
-      if (pick.length && pick.length < E.provinces.length) terms = { type: 'cede', provinces: pick, winner: side };
-      else if (pick.length === E.provinces.length && E.provinces.length <= 2 && myScore > 70) terms = { type: 'cede', provinces: pick, winner: side };
-      else if (myScore >= 60 && E.provinces.length <= 4 && (mind.pers?.honour ?? 1) >= 1 && vassalsOf(state, k.id).length < 2 + (k.mods.vassals || 0)) terms = { type: 'vassalize', winner: side };
-      else if (myScore >= 30 || goal === 'avenge') terms = { type: 'tribute', gold: Math.round(Math.max(30, (E.stats.prod?.gold || 50) * 5)), winner: side };
-      if (w.goal === 'independence' && side === 'att') terms = { type: 'independence', winner: side };
-    } else if (myScore <= -30 || k.warExhaustion > (eager ? CONQUEST.peaceExhaustion : CONQUEST.peaceExhaustion + 15) || (years > (eager ? 2 : 3) && Math.abs(myScore) < 15)) {
-      const mine = k.provinces.filter((pid) => w[side === 'att' ? 'def' : 'att'].includes(state.provinces[pid].controller));
-      if (w.goal === 'independence' && side === 'def' && myScore <= -40) terms = { type: 'independence', winner: side === 'att' ? 'def' : 'att' };
-      else if (mine.length && myScore <= -30 && mine.length < k.provinces.length) terms = { type: 'cede', provinces: mine.slice(0, Math.max(1, Math.floor(-myScore / 25))), winner: side === 'att' ? 'def' : 'att' };
-      else terms = { type: 'white' };
+    // what the score buys now: occupied provinces, the aim and lost land first, then by worth
+    let terms = null, termsWorth = 0;
+    if (myScore >= 10) {
+      const occ = E.provinces.filter((pid) => w[side].includes(state.provinces[pid].controller))
+        .sort((a, b) => ((aim.has(b) ? 2 : 0) + (lostIds.has(b) ? 3 : 0)) - ((aim.has(a) ? 2 : 0) + (lostIds.has(a) ? 3 : 0)) || provWorth(state, k, L, [b]) - provWorth(state, k, L, [a]) || a - b);
+      const pick = []; let c = 0;
+      for (const pid of occ) { const pc = peaceCost(state, w, { type: 'cede', provinces: [pid], winner: side }); if (c + pc <= myScore + 10 && pick.length < E.provinces.length - 1) { pick.push(pid); c += pc; } }
+      if (pick.length) { terms = { type: 'cede', provinces: pick, winner: side }; termsWorth = provWorth(state, k, L, pick); }
+      else if (w.goal === 'independence' && side === 'att' && myScore >= 30) { terms = { type: 'independence', winner: side }; termsWorth = L.inc * 12; }
+      else if (myScore >= 60 && E.provinces.length <= 4 && vassalsOf(state, k.id).length < 2 + (k.mods.vassals || 0)) { terms = { type: 'vassalize', winner: side }; termsWorth = (E.stats?.prod?.gold || 0) * 30 * 0.15 * L.A; }
+      else if (myScore >= 25) { const g = Math.round(Math.max(30, (E.stats?.prod?.gold || 50) * 5)); terms = { type: 'tribute', gold: g, winner: side }; termsWorth = g * 60 * 0.6; }
+      // fight on while the provinces still in reach are worth more than the months they cost
+      const left = [...aim].filter((pid) => state.provinces[pid].owner === E.id && !(terms?.provinces || []).includes(pid));
+      const more = provWorth(state, k, L, left.slice(0, 2)) * pNow;
+      const covered = left.length === 0;
+      if (terms && !covered && more > cost * 6 * margin && !mind.guardBreached && years < 3) terms = null;
+    } else {
+      // losing or stuck: weigh white peace (or giving up what they hold) against more months of a war going badly
+      const contValue = pNow * provWorth(state, k, L, [...aim].slice(0, 2)) * 0.5 - (1 - pNow) * provWorth(state, k, L, k.provinces.filter((pid) => w[other].includes(state.provinces[pid].controller)).slice(0, 2)) - cost * 6;
+      if (contValue < 0 || mind.guardBreached || years > 3) {
+        const held = k.provinces.filter((pid) => w[other].includes(state.provinces[pid].controller));
+        if (w.goal === 'independence' && side === 'def' && myScore <= -40) terms = { type: 'independence', winner: other };
+        else if (myScore <= -30 && held.length && held.length < k.provinces.length) terms = { type: 'cede', provinces: held.slice(0, Math.max(1, Math.floor(-myScore / 25))), winner: other };
+        else terms = { type: 'white' };
+      }
     }
     if (!terms) continue;
     if (E.isPlayer && !E.autoManage) {
@@ -190,18 +232,19 @@ export function peace(state, k, mind, ad, rng) {
       }
       continue;
     }
-    const s = evaluatePeace(state, w, enemyLeader, terms) + (rng.next() - 0.5) * 20 * (ad.estErr || 0) * 5;
-    if (s > 0) { makePeace(state, w, terms); aiUse(state, k, 'peace_made'); decide(state, k, mind, 'chancellor', `Made peace: ${describeTerms(state, terms)}.`, `War score ${w.score}.`); }
+    if (evaluatePeace(state, w, enemyLeader, terms) > 0) {
+      makePeace(state, w, terms); aiUse(state, k, 'peace_made'); // aims met or not: answers.js warEnded (makePeace hook)
+      decide(state, k, mind, 'strategy', `Made peace: ${describeTerms(state, terms)}.`, `War score ${Math.round(w.score)}; worth ${Math.round(termsWorth)} crowns against ${Math.round(cost)} a month to fight on.`, { worth: termsWorth });
+    }
   }
 }
-
 // ---------------------------------------------------------------- navy
-/** Called by the land campaign when an army has no land route to any target. Starts a sea invasion if possible. */
+/** Called when an army has no land route to any target. Starts a sea invasion if possible. */
 export function planSeaInvasion(state, k, a, enemies, rng) {
   if (a.transport || a.embarked != null) return true;
   const P = state.provinces; const n = unitCount(a.units);
   const fleet = fleetsOf(state, k.id).filter((f) => !f.task && !f.path.length && capacity(f) - carried(state, f) >= n).sort((x, y) => capacity(x) - capacity(y) || x.id - y.id)[0];
-  if (!fleet) return false;
+  if (!fleet) { if (k.mind) k.mind.overseas = true; return false; }
   const hops = pathHops(state, k.id, a.loc);
   let port = null, bh = Infinity;
   for (const pid of k.provinces) { const p = P[pid]; if (!p.coastal || p.controller !== k.id) continue; const h = pid === a.loc ? 0 : hops[pid]; if (h >= 0 && h < bh) { bh = h; port = pid; } }
@@ -210,7 +253,7 @@ export function planSeaInvasion(state, k, a, enemies, rng) {
   for (const e of enemies) for (const pid of state.kingdoms[e]?.provinces || []) {
     const p = P[pid]; if (!p.coastal || p.controller === k.id) continue;
     const d = Math.hypot(p.cx - P[port].cx, p.cy - P[port].cy);
-    const s = (p.pop / 1000) + (state.kingdoms[e].capital === pid ? 5 : 0) - d * 0.05 - (p.buildings.fortress || 0) * 0.8 + rng.next();
+    const s = (p.stats ? provinceYield(state, k, p) / 100 : p.pop / 1000) + (state.kingdoms[e].capital === pid ? 5 : 0) - d * 0.05 - (p.buildings.fortress || 0) * 0.8 + rng.next();
     if (s > bs) { bs = s; target = pid; }
   }
   if (target == null) return false;
@@ -218,7 +261,7 @@ export function planSeaInvasion(state, k, a, enemies, rng) {
   fleet.task = { type: 'transport', army: a.id };
   if (a.loc !== port) orderMove(state, a, port, { type: 'embark', target: port });
   if (fleet.loc !== port) orderSail(state, fleet, port, fleet.task);
-  decide(state, k, k.mind, 'marshal', `${a.name} prepares to cross the sea to ${P[target].name} with the ${fleet.name}.`, 'No land route to the enemy.', { quiet: true });
+  decide(state, k, k.mind, 'war', `${a.name} prepares to cross the sea to ${P[target].name} with the ${fleet.name}.`, 'No land route to the enemy.', { quiet: true });
   return true;
 }
 function endTransport(a, f) { if (a) a.transport = null; if (f && f.task?.type === 'transport') f.task = null; }
@@ -263,7 +306,7 @@ export function transportTick(state, k) {
     let best = null, bd = Infinity;
     for (const id in state.fleets) {
       const g = state.fleets[id]; if (!navalHostile(state, k.id, g.owner) || g.owner < 0) continue;
-      if (fleetPower(state, g, null) * 1.3 > mine) continue;
+      if (odds(mine / Math.max(1, fleetPower(state, g, null))) < 0.65) continue;
       const P = state.provinces, d = Math.hypot(P[g.loc].cx - P[f.loc].cx, P[g.loc].cy - P[f.loc].cy);
       if (d < bd && d < 80) { bd = d; best = g; }
     }
@@ -271,4 +314,3 @@ export function transportTick(state, k) {
   }
   for (const f of fleetsOf(state, k.id)) if (f.task?.type === 'hunt' && !f.path.length) f.task = null;
 }
-void SHIPS;

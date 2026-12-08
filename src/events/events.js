@@ -8,7 +8,7 @@ import { lvl } from '../economy/economy.js';
 import { courtOf, isAdult } from '../dynasty/characters.js';
 import { killChar } from '../dynasty/lifecycle.js';
 import { spawnRebellion } from '../territory/rebellion.js';
-import { PERSONALITIES } from '../data/politics.js';
+import { eventChoice } from '../ai/answers.js';
 import { warsOf } from '../diplomacy/wars.js';
 
 const tempMod = (state, k, id, name, mods, days) => { k.modifiers = k.modifiers.filter((m) => m.id !== id); k.modifiers.push({ id, name, mods, until: state.day + days }); };
@@ -122,18 +122,7 @@ export const EVENTS = {
 };
 
 export function canAfford(k, cost) { if (!cost) return true; for (const r in cost) if ((k.res[r] || 0) < cost[r]) return false; return true; }
-function aiChoose(state, k, ev, data, rng) {
-  const P = PERSONALITIES[k.personality];
-  let best = 0, bs = -Infinity;
-  ev.options.forEach((o, i) => {
-    const cost = o.cost ? o.cost(state, k, data) : null;
-    if (!canAfford(k, cost)) return;
-    let s = 0; for (const key in o.ai) s += (P[key] ?? 1) * o.ai[key];
-    s += rng.next() * 0.5;
-    if (s > bs) { bs = s; best = i; }
-  });
-  return best;
-}
+// 1.4.6: AI realms choose by what each option serves, priced from their own situation (ai/answers.js eventChoice).
 export function applyChoice(state, k, evId, data, idx, rng) {
   const ev = EVENTS[evId]; const o = ev.options[idx]; if (!o) return { ok: false };
   const cost = o.cost ? o.cost(state, k, data) : null;
@@ -177,7 +166,7 @@ function fire(state, k, id, data, rng) {
     state.pending.push({ id: state.nextId++, type: 'event', event: id, data, day: state.day, text, title: ev.title });
     notify(state, `${ev.title}: ${text}`, 'event', 'event');
   } else {
-    const i = aiChoose(state, k, ev, data, rng);
+    const i = eventChoice(state, k, ev, data, canAfford);
     const r = applyChoice(state, k, id, data, i, rng);
     if (r.ok) { activity(state, k.id, `${ev.title}: chose "${r.label}".`, text); chronicle(state, 'event', `${k.name}: ${ev.title.toLowerCase()} — ${r.label.toLowerCase()}.`, [k.id], 1); }
   }

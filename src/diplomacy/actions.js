@@ -12,7 +12,7 @@ import { addTreaty, findTreaty, hasTreaty, breakTreaty, alliesOf, federationOf, 
 import { isAtWar, warsOf, declareWar, makePeace, evaluatePeace, computeWarScore, sideOf, enemiesOf } from './wars.js';
 import { chronicle, notify, activity } from '../events/history.js';
 import { strength } from '../military/combat.js';
-import { PERSONALITIES } from '../data/politics.js';
+import { judgeProposal } from '../ai/answers.js';
 import { findHeir, isAdult, age, livingOf } from '../dynasty/characters.js';
 import { royalMarriage } from '../dynasty/lifecycle.js';
 import { lvl } from '../economy/economy.js';
@@ -63,7 +63,6 @@ function baseReasons(state, from, to) {
   const F = state.kingdoms[from], T = state.kingdoms[to];
   out.push(['Diplomatic reputation', Math.round((F.mods.acceptance || 0) + honorAcceptance(F))]);
   const emb = lvl(state.provinces[F.capital], 'embassy'); if (emb) out.push(['Your embassy', emb * 2 + embassyAcceptance(state, F)]); // 1.4: +5 per level on top of +2
-  if (T.isPlayer === false) { const P = PERSONALITIES[T.personality]; out.push(['Personality: ' + P.name, Math.round((P.diplomacy - 1) * 10)]); }
   return out;
 }
 /** Evaluate a proposal from `from` to `to`. Returns { accept, score, reasons } */
@@ -147,6 +146,8 @@ export function evaluateProposal(state, from, to, type, data = {}) {
     }
     default: break;
   }
+  // 1.4.6 Reckoner: an AI receiver adds what the treaty is worth to it (crowns against a month of its income)
+  if (T.mind && (!T.isPlayer || T.autoManage) && type !== 'gift') add('Their interests', judgeProposal(state, T, F, type, data));
   const score = r.reduce((s, [, v]) => s + v, 0);
   // difficulty: worse diplomatic reasoning adds noise to AI judgement
   return { accept: score > 0, score, reasons: r };

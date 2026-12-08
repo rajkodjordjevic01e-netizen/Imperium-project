@@ -1,14 +1,21 @@
-// 1.4.5.2 Run Journal: what the realm AI reports every year (see src/dev/journal/registry.js).
+// 1.4.6 Reckoner: what the realm AI reports every year (see src/dev/journal/registry.js). The goal metrics keep their
+// ids (ai.goalOutcomes, ai.goalCompletion) and now count war aims: AI wars that ended with their aim met.
 import { registerMetrics } from '../dev/journal/registry.js';
 
-const goalStats = (s) => { let done = 0, failed = 0, dropped = 0; for (const k of s.kingdoms) { const st = k.mind?.stats; if (!st) continue; done += st.goalsDone || 0; failed += st.goalsFailed || 0; dropped += st.goalsDropped || 0; } return { done, failed, dropped }; };
+const sum = (s, f) => { let n = 0; for (const k of s.kingdoms) { const st = k.mind?.stats; if (st) n += st[f] || 0; } return n; };
+const aims = (s) => ({ done: sum(s, 'aimsMet'), failed: sum(s, 'aimsFailed'), dropped: sum(s, 'plansDropped') });
 
 registerMetrics('ai', [
-  { id: 'goalsHeld', kind: 'realm', label: 'Goals held', value: (s, k) => (k.mind ? k.mind.goals.length : null) },
-  { id: 'plansActive', kind: 'realm', label: 'Plans in progress', value: (s, k) => (k.mind ? k.mind.plans.length : null) },
-  { id: 'goalOutcomes', kind: 'world', label: 'Goals done / failed / set aside (cumulative)', value: (s) => goalStats(s) },
-  { id: 'goalCompletion', kind: 'world', label: 'Goals completed (% of resolved, cumulative)', value: (s) => { const g = goalStats(s); return 100 * g.done / Math.max(1, g.done + g.failed + g.dropped); } },
-  { id: 'goalTypes', kind: 'world', label: 'Goals held by type', value: (s, c) => c.alive.reduce((m, k) => { for (const g of k.mind?.goals || []) m[g.type] = (m[g.type] || 0) + 1; return m; }, {}) },
-  { id: 'warsDeclared', kind: 'world', label: 'AI wars declared (cumulative)', value: (s) => s.stats.aiUse?.war_declared?.n || 0 },
-  { id: 'plansCancelled', kind: 'world', label: 'War plans cancelled (cumulative)', value: (s) => s.stats.aiUse?.war_plan_cancelled?.n || 0 },
+  { id: 'plan', kind: 'realm', label: 'Plan', value: (s, k) => k.mind?.plan?.type ?? null },
+  { id: 'planWorth', kind: 'realm', label: 'Worth of the plan (crowns)', value: (s, k) => k.mind?.plan?.worth ?? null },
+  { id: 'goldPrice', kind: 'realm', label: 'Price of gold', value: (s, k) => k.mind?.goldPrice ?? null },
+  { id: 'rho', kind: 'realm', label: 'Marginal worth per crown', value: (s, k) => k.mind?.rho ?? null },
+  { id: 'homeWorst', kind: 'realm', label: 'Worst province revolt risk (24 months)', value: (s, k) => k.mind?.home?.worst ?? null },
+  { id: 'goalOutcomes', kind: 'world', label: 'War aims met / failed / plans given up (cumulative)', value: (s) => aims(s) },
+  { id: 'goalCompletion', kind: 'world', label: 'AI wars ended with aim met (%, cumulative)', value: (s) => { const g = aims(s); return 100 * g.done / Math.max(1, g.done + g.failed); } },
+  { id: 'goalTypes', kind: 'world', label: 'Plans held by type', value: (s, c) => c.alive.reduce((m, k) => { const t = k.mind?.plan?.type; if (t) m[t] = (m[t] || 0) + 1; return m; }, {}) },
+  { id: 'warsDeclared', kind: 'world', label: 'AI wars declared (cumulative)', value: (s) => sum(s, 'warsDeclared') },
+  { id: 'guardBreachDeclared', kind: 'world', label: 'Wars declared with the Home Front guard breached (cumulative)', value: (s) => sum(s, 'guardBreachDeclared') },
+  { id: 'guardHeld', kind: 'world', label: 'Wars held back by the Home Front guard (cumulative)', value: (s) => sum(s, 'guardHeld') },
+  { id: 'plansCancelled', kind: 'world', label: 'War plans given up (cumulative)', value: (s) => sum(s, 'plansDropped') },
 ]);

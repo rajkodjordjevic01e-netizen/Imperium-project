@@ -9,10 +9,15 @@ import { book, toPeople } from '../economy/coin.js';
 // the building needs out of that fund; crown wood, stone and iron are never drawn.
 import { FOCUS } from '../data/nobles.js';
 import { canBuild } from '../economy/construction.js';
-import { goldSurplus, upkeepRoom } from '../ai/budget.js';
-import { aiControlled } from '../core/util.js';
 
 export const INVEST_DEFAULT = 0.5;
+/** Province managers' rule (1.4.3): recurring costs (army and buildings) stay within 70% of the crown's gross income. */
+const MANAGER_UPKEEP_SHARE = 0.7;
+function upkeepRoom(k, levelGold) {
+  const gross = (k.stats?.prod?.gold || 0) * 30 + (k.lastTradeIncome || 0);
+  const upkeep = ((k.stats?.armyUpkeep?.gold || 0) + (k.stats?.maintenance || 0)) * 30;
+  return upkeep + levelGold * 0.02 <= gross * MANAGER_UPKEEP_SHARE;
+}
 export const INVEST_MAX = 2; // up to twice the province's own gold income
 export const VALUE = { gold: 1, wood: 0.7, stone: 0.9, iron: 1.4, food: 0.5 }; // gold price the manager pays per unit
 const GENERAL = ['houses', 'farm', 'market', 'roads', 'town_hall', 'warehouse', 'temple', 'fortress'];
@@ -55,19 +60,11 @@ export function managerBuild(state, k, p) {
   p.purse -= best.v; toPeople(state, k, best.v); // 1.4.5.3: the fund pays the builders
   p.queue.push({ b: best.b, level: best.c.level, days: best.c.days, left: best.c.days, cost: {}, baron: best.v });
 }
-/** AI realms set the slider from their treasury: rich realms invest most of the income, poor ones little. */
-function aiInvest(state, k) {
-  const v = goldSurplus(k) > 0 ? 1.5 : k.res.gold < 0 ? 0.1 : 0.5;
-  const bonus = k.personality === 'merchant' || k.personality === 'expansionist' ? 0.1 : 0;
-  // 1.4.5.3: a fund that already holds two months of the province's income gets nothing more until the manager spends it
-  // (coin idle in a chest is coin the people cannot pay taxes with)
-  for (const pid of k.provinces) { const p = state.provinces[pid]; if (pid !== k.capital && !p.investSetByPlayer) p.invest = (p.purse || 0) > provinceGoldMonth(p) * 2 ? 0 : Math.min(INVEST_MAX, Math.round((v + bonus) * 20) / 20); }
-}
+// 1.4.6: AI realms set the slider in the Exchequer (ai/exchequer.js), by the worth of the fund's next building.
 /** Monthly, every realm: pay the investment into each province fund, then let the managers build. */
 export function autonomyMonthly(state) {
   for (const k of state.kingdoms) {
     if (!k.alive || k.tribal) continue;
-    if (aiControlled(k) && (state.day + k.id) % 90 < 31) aiInvest(state, k);
     for (const pid of k.provinces) {
       const p = state.provinces[pid]; if (!isAutonomous(k, p) || p.controller !== k.id) continue;
       const pay = Math.min(investGold(p), Math.max(0, Math.floor(k.res.gold)));

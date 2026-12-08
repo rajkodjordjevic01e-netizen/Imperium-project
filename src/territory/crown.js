@@ -89,18 +89,6 @@ export function crownMonthly(state, rng) {
     }
     if (g.resentShare && lands.length + 1 > k.provinces.length * g.resentShare) for (const h of housesOf(state, k)) addGrievance(state, h, 1, 'the crown domain is too large');
     if (g.piety && lands.length) k.piety = (k.piety || 0) + g.piety * lands.length;
-    if (aiControlled(k) && (state.day + k.id * 7) % 60 < 31) aiCrown(state, k);
   }
 }
-function aiCrown(state, k) {
-  const want = k.government === 'absolute_monarchy' ? 1 : k.government === 'feudal_monarchy' ? 0.34 : 0.6;
-  const used = crownLands(state, k).length, slots = crownSlots(state, k);
-  if (used >= Math.floor(slots * want)) return;
-  const cands = k.provinces.map((id) => state.provinces[id]).filter((p) => canTakeCrown(state, k, p).ok)
-    .filter((p) => !p.baron || !isLoyal(houseOf(state, p.baron)) || k.government === 'absolute_monarchy')
-    .sort((a, b) => b.pop - a.pop);
-  const p = cands[0]; if (!p) return;
-  const price = crownPrice(state, k, p);
-  if (price.gold && k.res.gold < price.gold * 3) return; // only when it is cheap for the treasury
-  if (takeCrown(state, k, p).ok) aiUse(state, k, 'crown_take');
-}
+// 1.4.6: AI realms take crown lands in the Exchequer (ai/exchequer.js), when the yield gained beats the price.

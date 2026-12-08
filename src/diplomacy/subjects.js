@@ -11,7 +11,7 @@ import { removeTreaty, federationOf, alliesOf } from './treaties.js';
 import { warsOf, declareWar, transferProvince, isAtWar } from './wars.js';
 import { powerScore, isGreatPower } from './standing.js';
 import { chronicle } from '../events/history.js';
-import { PERSONALITIES } from '../data/politics.js';
+import { vassalType } from '../ai/answers.js';
 import { MARKET } from '../economy/market.js';
 import { unitCount } from '../military/combat.js';
 
@@ -79,11 +79,7 @@ export function vassalsMonthly(state, rng) {
     const O = state.kingdoms[t.a], V = state.kingdoms[t.b];
     if (!O?.alive || !V?.alive) continue;
     t.data.vtype = vtypeOf(t);
-    if (aiControlled(O) && !t.data.aiTyped) { // AI overlords pick a type by personality and geography
-      const P = PERSONALITIES[O.personality] || {};
-      const frontier = V.provinces.some((pid) => state.provinces[pid].neighbors.some((n) => { const q = state.provinces[n.id]; return q.owner != null && q.owner !== O.id && q.owner !== V.id && opinion(state, O.id, q.owner) < -20; }));
-      t.data.vtype = P.defense > 1.5 && frontier ? 'march' : P.trade > 1.5 ? 'tributary' : 'feudal'; t.data.aiTyped = true;
-    }
+    if (aiControlled(O) && !t.data.aiTyped) { t.data.vtype = vassalType(state, O, V); t.data.aiTyped = true; } // 1.4.6: ai/answers.js prices it
     const L = vassalLoyalty(state, t);
     V.liberty = 100 - L.value; V.libertyParts = L.parts;
     if (t.data.gifts) t.data.gifts *= 0.97;
@@ -99,14 +95,7 @@ export function vassalsMonthly(state, rng) {
     }
     // AI overlords integrate loyal vassals when they can; AI vassals over 80 liberty rise, rivals may back them
     // 1.4.5: overlords' tribute, wards, integration and releases are AI actions (diplomacy/ai-actions.js)
-    if (aiControlled(V) && V.liberty > VASSALS.rebelAbove && rng.chance(0.15)) {
-      chronicle(state, 'independence', `${V.name} rose up against its overlord ${O.name}.`, [V.id, O.id], 3);
-      const r = declareWar(state, V.id, O.id, 'independence', { name: `${V.short} War of Independence` });
-      if (r.ok) { // a rival Great Power that dislikes the overlord may back the rising
-        const backer = state.kingdoms.find((x) => x.alive && !x.isPlayer && x.id !== O.id && x.id !== V.id && isGreatPower(state, x.id) && opinion(state, x.id, O.id) < -20 && !isAtWar(state, x.id, V.id));
-        if (backer && rng.chance(0.5)) { r.war.att.push(backer.id); chronicle(state, 'war_join', `${backer.name} backed ${V.name}'s bid for freedom.`, [backer.id, V.id], 2); }
-      }
-    }
+    // 1.4.6: an AI vassal rises when its Strategy prices freedom above the tribute (ai/strategy.js 'freedom' plan)
   }
 }
 
@@ -163,7 +152,7 @@ export function federationsMonthly(state, rng) {
     // mandatory deposits 2% of income; merchants add more
     for (const m of f.members) {
       const K = state.kingdoms[m]; const inc = Math.max(0, (K.stats?.prod?.gold || 0) * 30);
-      let g = inc * FEDERATION.deposit; if (!K.isPlayer && PERSONALITIES[K.personality]?.trade > 1.5) g *= 2;
+      let g = inc * FEDERATION.deposit; // 1.4.6: no personality top-ups (the Reckoner pays only what the rule asks)
       g = Math.min(g, Math.max(0, K.res.gold), Math.max(0, vaultCap(f) - f.vault.gold));
       if (g > 0) { book(state, K, -g); f.vault.gold += g; f.vault.deposits[m] = (f.vault.deposits[m] || 0) + g; if (g > inc * FEDERATION.deposit) (f.vault.voluntary = f.vault.voluntary || {})[m] = (f.vault.voluntary[m] || 0) + g - inc * FEDERATION.deposit; }
     }
@@ -176,12 +165,7 @@ export function federationsMonthly(state, rng) {
     f.cohesion = clamp(f.cohesion + d, 0, 100);
     // council spending: bail out a member deep in debt or starving
     for (const m of f.members) { const K = state.kingdoms[m]; if (K.res.gold < -500 && f.vault.gold > 2000 && councilVote(state, f, (x) => x === m || opinion(state, x, m) > 0) > 0.5) { const g = Math.min(f.vault.gold * 0.25, -K.res.gold); f.vault.gold -= g; book(state, K, g); chronicle(state, 'federation', `The ${f.name} bailed out ${K.name} (${Math.round(g)} gold).`, f.members, 1); } }
-    // a greedy president may embezzle; spies may notice
-    const P = state.kingdoms[f.leader];
-    if (!P.isPlayer && PERSONALITIES[P.personality]?.honor < 0.7 && f.vault.gold > 5000 && rng.chance(0.02)) {
-      const g = f.vault.gold * (FEDERATION.embezzle[0] + rng.next() * (FEDERATION.embezzle[1] - FEDERATION.embezzle[0])); f.vault.gold -= g; book(state, P, g);
-      if (rng.chance(0.35)) { f.cohesion = Math.max(0, f.cohesion + FEDERATION.embezzleCohesion); chronicle(state, 'federation', `${P.name} was caught embezzling from the ${f.name}.`, f.members, 2); }
-    }
+    // 1.4.6: an AI president no longer embezzles from the vault (Rajko's rule: never betray allies)
     fedArmyMonthly(state, f);
     if (f.cohesion < FEDERATION.splitBelow) splitFederation(state, f, 'cohesion collapsed');
   }

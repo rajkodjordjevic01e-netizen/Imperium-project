@@ -73,6 +73,7 @@ export function foodTarget(k) {
   if (k?.foodPriority || days < 30) return F.high;
   if (full) return F.full;
   if (k?.mind?.atWar && days < 90) return F.high;
+  if (k?.mind?.foodTarget) return Math.min(F.high, k.mind.foodTarget); // 1.4.6: the Exchequer's famine premium
   return F.normal;
 }
 /** Monthly realm-wide food plan: farmers go, 2.5% of a province's workforce at a time, wherever the next farmer grows
@@ -125,11 +126,6 @@ export function autoShares(p, k, opts = {}) {
   return shares;
 }
 export const BASE_PRICE = { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4 };
-/** Personality-driven AI allocation: soldiers' realms keep more idle hands for recruits, merchants staff markets. */
-export const AI_WORK = {
-  conqueror: { idle: 0.18 }, expansionist: { idle: 0.14 }, defender: { idle: 0.12, weights: { quarry: 1.4 } },
-  merchant: { idle: 0.06, weights: { market: 1.8 } }, diplomat: { idle: 0.08, weights: { market: 1.3 } }, manipulator: { idle: 0.1 },
-};
 export function ensureWork(p, k) {
   if (!p.work || p.work.harbor != null || p.work.construction != null) { p.work = autoShares(p, k); p.workAuto = true; } // 1.4.4: old slider sets are re-planned
   if (!p.workers || p.workers.harbor != null || p.workers.construction != null) { const W = workforceOf(p); p.workers = {}; for (const s of SECTORS) p.workers[s] = (p.work[s] || 0) * W; }
@@ -162,7 +158,7 @@ export function workforceTick(p, k) {
 /** Monthly: provinces on Auto (and every AI province) re-plan their sliders. */
 export function autoWorkMonthly(state, k) {
   planFood(state, k); // 1.4.4: realm-wide food plan first
-  const pref = !aiControlled(k) ? {} : (AI_WORK[k.personality] || {});
+  const pref = !aiControlled(k) ? {} : (k.mind?.work || {}); // 1.4.6: the Exchequer keeps idle hands for the recruits it plans
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
     const managed = !p.direct; // 1.4.2: every province but the capital (and crown lands) staffs itself by its focus

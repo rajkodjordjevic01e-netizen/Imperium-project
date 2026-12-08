@@ -1,7 +1,6 @@
-// 1.4.5 personality from the ruler (design section 9): six weights from the ruler's traits plus a small realm
-// tradition. The strongest pattern is shown with the old archetype names (k.personality stays the label, so every
-// system that reads it keeps working). A new ruler means new weights and an immediate goal review.
-import { PERSONALITY_KEYS, WEIGHT_RANGE, TRAIT_WEIGHTS, TRADITION, ARCHETYPE_SIGNATURE, VALUE_PERSONALITY } from '../data/ai.js';
+// 1.4.6 Reckoner: personality from the ruler (design section 10). Six weights from the ruler's traits plus a small
+// realm tradition; they change only the ruler's tastes and nerve: glory on land, weight of gold, horizon, risk limits.
+import { PERSONALITY_KEYS, WEIGHT_RANGE, TRAIT_WEIGHTS, TRADITION, ARCHETYPE_SIGNATURE, HORIZON, PERSONALITY_EFFECT } from '../data/ai.js';
 import { clamp } from '../core/util.js';
 
 export function weightsFor(state, k) {
@@ -23,12 +22,6 @@ export function labelFor(w, tradition) {
   }
   return best;
 }
-/** Multiplier of a value from the personality (1 = neutral, never below 0.3). */
-export function valueFactor(w, value) {
-  let f = 1; const m = VALUE_PERSONALITY[value] || {};
-  for (const key in m) f += m[key] * ((w[key] ?? 1) - 1);
-  return Math.max(0.3, f);
-}
 /** Recompute when the ruler changed. Returns true if it changed. */
 export function refreshPersonality(state, k, mind) {
   if (mind.rulerId === k.rulerId && mind.pers) return false;
@@ -39,3 +32,27 @@ export function refreshPersonality(state, k, mind) {
   if (label !== k.personality) k.personality = label;
   return true;
 }
+const lerp = (a, b, t) => a + (b - a) * t;
+const t01 = (w) => (clamp(w, WEIGHT_RANGE[0], WEIGHT_RANGE[1]) - WEIGHT_RANGE[0]) / (WEIGHT_RANGE[1] - WEIGHT_RANGE[0]);
+/** Horizon in months: 36 (impatient) .. 60 (patience 1) .. 84 (patient). */
+export function horizonOf(pers) {
+  const p = pers?.patience ?? 1;
+  return Math.round(p <= 1 ? lerp(HORIZON.min, HORIZON.base, (p - WEIGHT_RANGE[0]) / (1 - WEIGHT_RANGE[0])) : lerp(HORIZON.base, HORIZON.max, (p - 1) / (WEIGHT_RANGE[1] - 1)));
+}
+/** Glory: land worth more than its money (0..+50% with aggression, on top of the glory knob). */
+export const gloryOf = (pers, knobs) => Math.max(0, knobs.glory + PERSONALITY_EFFECT.glory.aggression * ((pers?.aggression ?? 1) - 1));
+/** Weight of gold: greedy rulers count income a little more. */
+export const greedOf = (pers) => 1 + PERSONALITY_EFFECT.wealth.greed * clamp((pers?.greed ?? 1) - 1, -1, 1);
+/** Home Front revolt limit: 2% (craven) .. 10% (reckless); the knob is the value at risk appetite 1. */
+export function revoltLimitOf(pers, knobs) {
+  const [lo, hi] = PERSONALITY_EFFECT.revolt; const r = pers?.risk ?? 1;
+  return r <= 1 ? lerp(lo, knobs.revoltLimit, (r - WEIGHT_RANGE[0]) / (1 - WEIGHT_RANGE[0])) : lerp(knobs.revoltLimit, hi, (r - 1) / (WEIGHT_RANGE[1] - 1));
+}
+/** Minimum war odds: 65% (craven) .. knob .. 40% (reckless). */
+export function minOddsOf(pers, knobs) {
+  const [hi, lo] = PERSONALITY_EFFECT.odds; const r = pers?.risk ?? 1;
+  return r <= 1 ? lerp(hi, knobs.minOdds, (r - WEIGHT_RANGE[0]) / (1 - WEIGHT_RANGE[0])) : lerp(knobs.minOdds, lo, (r - 1) / (WEIGHT_RANGE[1] - 1));
+}
+/** Price multiplier for honour and piety tastes. */
+export const tasteOf = (w) => clamp(0.5 + 0.75 * ((w ?? 1) - 0.4), 0.5, 2);
+void t01;

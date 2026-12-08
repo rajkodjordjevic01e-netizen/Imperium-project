@@ -8,6 +8,7 @@ import { icon, portrait } from '../icons.js';
 import { flagEl, kchip, bar, kv, section, costList, nice, pct } from '../common.js';
 import { fmtNum, fmtDate, DAYS_PER_YEAR } from '../../core/util.js';
 import { TAX_LEVELS, GOVERNMENTS, GOV_CHANGE, RELIGIONS, SPECIAL_RESOURCES } from '../../data/politics.js';
+import { realmPrice, baseUse } from '../../economy/realmmarket.js';
 import { stabilityBreakdown, overextension, lvl, isCapital, spoilRate } from '../../economy/economy.js';
 import { victoryProgress, VICTORIES } from '../../sim/victory.js';
 import { changeGovernment, govRequirementsMet } from '../../ai/ai.js';
@@ -88,8 +89,8 @@ export const economy = {
     const root = h('div');
     const net = k.lastNet || {};
     const rows = [
-      ['Production', st.prod.food, st.prod.wood, st.prod.stone, st.prod.iron, st.prod.gold - st.tax],
-      ['Taxes', 0, 0, 0, 0, st.tax],
+      ['Production', st.prod.food, st.prod.wood, st.prod.stone, st.prod.iron, 0],
+      ['Taxes', 0, 0, 0, 0, st.prod.gold], // 1.4.4: tax on output value, after barons' share
       ['Trade agreements', 0, 0, 0, 0, (k.tradeIncome || 0) / 30],
       ['Population eats', -st.foodUse, 0, 0, 0, 0],
       ['Army & garrison upkeep', -st.armyUpkeep.food, 0, 0, -(st.armyUpkeep.iron || 0), -st.armyUpkeep.gold],
@@ -101,8 +102,8 @@ export const economy = {
     for (const r of rows) tbl.append(h('tr', null, h('td', null, r[0]), r.slice(1).map((v) => h('td', { class: 'right ' + (v < 0 ? 'bad' : v > 0 ? 'good' : 'muted') }, v ? fmtNum(v) : '—'))));
     tbl.append(h('tr', null, h('td', null, h('b', null, 'Net')), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('td', { class: 'right' }, h('b', { class: (net[r] || 0) < 0 ? 'bad' : 'good' }, fmtNum((net[r] || 0) * 30 - (r === 'food' ? k.res.food * 0.02 : 0)))))));
     // 1.4.4 realm prices and automatic trade
-    tbl.append(h('tr', { tip: 'Realm price of each good: the world price times local scarcity (dearer when stores are under 90 days of use, cheaper above). Production is taxed at these prices. Each month the realm sells what is above 150 days of use and buys what falls under 30 days, automatically.' }, h('td', null, 'Realm price'), ['food', 'wood', 'stone', 'iron'].map((r) => h('td', { class: 'right' }, (k.rp?.[r] ?? 0).toFixed(2))), h('td', { class: 'right muted' }, '—')));
-    tbl.append(h('tr', { tip: 'Days of use the stores hold (use = people, armies, construction and recruiting, averaged).' }, h('td', null, 'Days of use in store'), ['food', 'wood', 'stone', 'iron'].map((r) => h('td', { class: 'right' }, fmtNum(Math.round(k.res[r] / Math.max(1, k.use?.[r] || 1))))), h('td', { class: 'right muted' }, '—')));
+    tbl.append(h('tr', { tip: 'Realm price of each good: the world price times local scarcity (dearer when stores are under 90 days of use, cheaper above). Production is taxed at these prices. Each month the realm sells what is above 150 days of use and buys what falls under 30 days, automatically.' }, h('td', null, 'Realm price'), ['food', 'wood', 'stone', 'iron'].map((r) => h('td', { class: 'right' }, realmPrice(k, r).toFixed(2))), h('td', { class: 'right muted' }, '—')));
+    tbl.append(h('tr', { tip: 'Days of use the stores hold (use = people, armies, construction and recruiting, averaged).' }, h('td', null, 'Days of use in store'), ['food', 'wood', 'stone', 'iron'].map((r) => h('td', { class: 'right' }, fmtNum(Math.round(k.res[r] / Math.max(1, k.use?.[r] || 0, baseUse(k, r)))))), h('td', { class: 'right muted' }, '—')));
     if (k.lastTrade) tbl.append(h('tr', null, h('td', null, 'Last month abroad'), ['food', 'wood', 'stone', 'iron'].map((r) => h('td', { class: 'right ' + (k.lastTrade.sold[r] ? 'good' : k.lastTrade.bought[r] ? 'bad' : 'muted') }, k.lastTrade.sold[r] ? '−' + fmtNum(k.lastTrade.sold[r]) : k.lastTrade.bought[r] ? '+' + fmtNum(k.lastTrade.bought[r]) : '—')), h('td', { class: 'right' }, fmtNum(k.lastTrade.duty - k.lastTrade.paid))));
     tbl.append(h('tr', null, h('td', null, 'Stored'), ['food', 'wood', 'stone', 'iron', 'gold'].map((r) => h('td', { class: 'right' }, fmtNum(k.res[r]), r !== 'gold' ? h('span', { class: 'muted small' }, ' / ' + fmtNum(k.storage)) : null))));
     root.append(h('div', { class: 'cols' },

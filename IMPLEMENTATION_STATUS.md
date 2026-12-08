@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated 2026-12-07 (1.4.2). Categories:
+Last updated 2026-12-08 (1.4.4). Categories:
 
 - **Verified:** implemented and checked by automated tests, the headless browser test or the long simulations (evidence column).
 - **Partial:** works, but simplified or only lightly verified (reason given).
@@ -9,7 +9,10 @@ Last updated 2026-12-07 (1.4.2). Categories:
 
 ## Verified
 
-### 1.4.3 economy rework (2026-12-08)
+### 1.4.4 economy 2 "Land, Labour, Market" (2026-12-08)
+- Replaces the 1.4.3 land ceiling, job tiers and Land Works. Smooth per-province output curves (rate x crowd x (1 - e^(-n/crowd))), food-driven population with no cap, automatic realm market (realm prices, monthly sell/buy, duty), tax on output value, building prices following world materials, realm-wide AI food plan, save v12 migration. Evidence: `tests/v144.test.js`, `economy.test.js`, one 100-year run (docs/sim-results/1.4.4), browser test.
+
+### 1.4.3 economy rework (2026-12-08, superseded by 1.4.4)
 - Land carrying capacity, Land Works (5 levels), Houses 2,500 shelter, smooth growth; job tiers (100/60/25%); realm prices and trade value; AI land/worker/upkeep-budget logic; Gunpowder AI rule; paid garrison desertion in debt/famine; per-day character and house index. Save v11. Tests in tests/v143.test.js; 50-year before/after in docs/RELEASE_REPORT_1_4_3.md.
 
 | Feature | Evidence |

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.4 (2026-12-08): economy 2 "Land, Labour, Market"
+
+- **New economy, old one removed:** no land ceiling, no job tiers, no Land Works. You build, set the capital's worker sliders and the tax rate; everything else runs itself.
+- **Land and labour:** each sector's output follows one smooth curve per province: the first workers produce most, each further one a little less, never zero. Terrain, Farms, Harbor and the other production buildings (+8% a level) move the curve.
+- **Food decides population:** 0.02 food per person a day. A surplus lets provinces grow, a deficit slows them, empty stores bring famine. Houses give shelter, growth and happiness; above shelter people have fewer children and are unhappier, but there is no cap.
+- **Automatic realm market:** each realm sets its own prices from the world price and its own stores, sells gluts and buys shortages every month. Duty on sales goes to the crown. Shown in Realm > Economy (realm price, days in store, last month abroad).
+- **Tax on value:** gold is a share of everything produced, valued at realm prices (Town Hall +3% a level). Building prices follow world material prices; missing materials are bought when you order.
+- **AI:** plans food for the whole realm first, then puts each worker where the next one is worth most; builds Houses when crowded.
+- Save version 12; 1.4.3 saves load (Land Works refunded in full). Government rework renumbered to 1.4.5.
+
 ## 1.4.3 (2026-12-08): structural economy rework
 
 - **Land feeds people:** each province has a land carrying capacity (terrain fertility, size, river, coast, capital). Population stops near the lower of land and shelter. Houses now give 2,500 shelter per level (was 3,750).

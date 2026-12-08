@@ -1,6 +1,6 @@
 # Known Issues and Limitations
 
-Status as of 1.4.3 (2026-12-08). Severity: **High** affects play noticeably, **Medium** is visible but workable, **Low** is cosmetic or minor.
+Status as of 1.4.4 (2026-12-08). Severity: **High** affects play noticeably, **Medium** is visible but workable, **Low** is cosmetic or minor.
 
 ## Balance
 
@@ -8,7 +8,11 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 
 | Severity | Issue |
 |---|---|
-| Medium | **Materials still pile up (1.4.3 run):** wood, stone and food sit at about 83% of storage at year 50, so realm prices stay low (0.4-0.5). Production still exceeds what buildings and armies use; needs more material uses or lower output per worker (open for Rajko). |
+| High | **Food glut late (1.4.4 run):** the realm food plan aims for 1.0-1.35x of what is eaten, so the world food price falls to 0.2 (40% of base) by year 75. Fix candidate: aim 1.0-1.15x (needs Rajko's go + a long run). |
+| Medium | **Materials scarce late, iron at the price cap (1.4.4 run):** wood/stone/iron crowds are fixed per province while use grows with population; wood 3x base and iron at the 4x cap by year 75, building gold prices at the 2x material cap. Fix candidates: production buildings push crowd back 10%/level, or crowd grows a little with population. |
+| Low | **Purchase cost falls early (1.4.4):** University 5 costs 70 days of income at year 5, 23 at 25, then 10-13 from year 50 to 100 (realms grow, AI taxes Very High). |
+| Low | **Gunpowder around year 130 (1.4.4 run):** 35 realms qualify by year 100, best research 53%. |
+| Fixed in 1.4.4 | **Materials still pile up (1.4.3 run):** wood, stone and food sit at about 83% of storage at year 50, so realm prices stay low (0.4-0.5). Production still exceeds what buildings and armies use; needs more material uses or lower output per worker (open for Rajko). |
 | Low | **Happiness 54 at year 50 (1.4.3):** with tighter gold, 26 of 47 AI realms tax Very High. An AI choice, not forced. |
 | Low | **Gunpowder probably after year 100 (1.4.3):** no realm qualifies by year 50 (1.4.2: five). Needs a 100-year run to confirm. |
 | Low | **Upkeep tight (1.4.3):** median building + troop upkeep is 80% of income at year 50; the AI's 70% budget gates new buildings, but income drops in war. |

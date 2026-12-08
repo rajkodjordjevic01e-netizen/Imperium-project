@@ -1,6 +1,7 @@
 // 1.4.5 Plans (design section 11): a goal with a target becomes a plan of steps, each with a success check and a
 // deadline. Reviewed monthly: a plan is dropped when it costs 1.5x its estimate, its odds fall under 30%, or a step
 // misses its deadline twice. A dropped plan leaves a Lesson in memory (no retry for 10 years).
+import { goalTally } from './goals.js';
 import { CONQUEST, MIND } from '../data/ai.js';
 import { SPY_NET } from '../data/diplo.js';
 import { DAYS_PER_YEAR, clamp } from '../core/util.js';
@@ -69,6 +70,7 @@ function drop(state, k, mind, plan, why, lesson) {
   mind.plans = mind.plans.filter((p) => p !== plan);
   if (plan.type === 'conquest') aiUse(state, k, 'war_plan_cancelled');
   if (lesson && plan.type === 'conquest') learn(state, k, plan.target, plan.goal, why);
+  if (lesson && mind.goals.some((g) => g.type === plan.goal && g.target === plan.target)) { mind.stats.goalsFailed++; goalTally(mind, plan.goal, 1); }
   mind.goals = mind.goals.filter((g) => !(g.type === plan.goal && g.target === plan.target));
   decide(state, k, mind, 'plan', `Dropped the ${plan.type} plan${plan.target != null && state.kingdoms[plan.target] ? ' against ' + state.kingdoms[plan.target].short : ''}.`, why);
 }
@@ -187,8 +189,8 @@ function warStage(state, k, mind, plan) {
   mind.plans = mind.plans.filter((p) => p !== plan);
   mind.goals = mind.goals.filter((g) => !(g.type === plan.goal && g.target === plan.target));
   const stats = mind.stats || (mind.stats = { goalsDone: 0, goalsFailed: 0 });
-  if (gained > 0 || !T?.alive) { stats.goalsDone++; decide(state, k, mind, 'goal', `Goal achieved: ${plan.goal}${T ? ' ' + T.short : ''}.`, `${gained} provinces gained.`); }
-  else { stats.goalsFailed++; learn(state, k, plan.target, plan.goal, 'The war gained nothing.'); decide(state, k, mind, 'goal', `Goal failed: ${plan.goal}${T ? ' ' + T.short : ''}.`, 'The war gained nothing.'); }
+  if (gained > 0 || !T?.alive) { stats.goalsDone++; goalTally(mind, plan.goal, 0); decide(state, k, mind, 'goal', `Goal achieved: ${plan.goal}${T ? ' ' + T.short : ''}.`, `${gained} provinces gained.`); }
+  else { stats.goalsFailed++; goalTally(mind, plan.goal, 1); learn(state, k, plan.target, plan.goal, 'The war gained nothing.'); decide(state, k, mind, 'goal', `Goal failed: ${plan.goal}${T ? ' ' + T.short : ''}.`, 'The war gained nothing.'); }
   mind.shock = mind.shock || 'war ended';
 }
 

@@ -12,7 +12,7 @@ import { warsOf } from '../diplomacy/wars.js';
 import { registeredActions, scoreAction, valueWeights } from './registry.js';
 import { refreshPersonality } from './personality.js';
 import { emptyMemory, memoryMonthly } from './memory.js';
-import { situation, chooseGoals, goalStatus, goalName } from './goals.js';
+import { situation, chooseGoals, goalStatus, goalName, goalTally as tally } from './goals.js';
 import { appointCouncil, ministerErr } from './council.js';
 import { setBudget, spend } from './budget.js';
 import { syncPlans, reviewPlans } from './plans.js';
@@ -96,13 +96,15 @@ export function review(state, k, ad = diffParams(state), rng = null) {
   // goals: met or lost ones go; review every 12-24 months, at a shock, or when a war started or ended
   for (const g of mind.goals.slice()) {
     const st = goalStatus(state, k, g, s);
-    if (st === true) { if (g.type !== 'war') { mind.stats.goalsDone++; decide(state, k, mind, 'goal', `Goal achieved: ${goalName(g)}.`, g.reason, { quiet: g.type === 'prosper' || g.type === 'learning', goal: g }); } mind.goals = mind.goals.filter((x) => x !== g); }
-    else if (st === 'drop') { mind.stats.goalsFailed++; mind.goals = mind.goals.filter((x) => x !== g); }
+    if (st === true) { if (g.type !== 'war') { mind.stats.goalsDone++; tally(mind, g.type, 0); decide(state, k, mind, 'goal', `Goal achieved: ${goalName(g)}.`, g.reason, { quiet: g.type === 'prosper' || g.type === 'learning', goal: g }); } mind.goals = mind.goals.filter((x) => x !== g); }
+    else if (st === 'drop') { mind.stats.goalsFailed++; tally(mind, g.type, 1); mind.goals = mind.goals.filter((x) => x !== g); }
   }
   const warsNow = s.wars.map((w) => w.id).sort().join(','), warsGoal = mind.goals.filter((g) => g.type === 'war').map((g) => g.target).sort().join(',');
   if (shock || state.day >= mind.goalDay || mind.goals.length < MIND.minGoals || warsNow !== warsGoal) {
     const before = mind.goals.map((g) => g.type + ':' + g.target).join();
+    const old = mind.goals;
     mind.goals = chooseGoals(state, k, mind, s, ad, rng);
+    for (const g of old) if (g.type !== 'war' && !mind.plans.some((p) => p.stage === 'war' && p.goal === g.type && p.target === g.target) && !mind.goals.some((x) => x.type === g.type && x.target === g.target)) { mind.stats.goalsDropped = (mind.stats.goalsDropped || 0) + 1; tally(mind, g.type, 2); } // set aside unmet
     const months = MIND.goalMonths[0] + Math.round((noise(state, 'goalday', k.id, 0, 30) + 1) / 2 * (MIND.goalMonths[1] - MIND.goalMonths[0]));
     mind.goalDay = state.day + months * 30;
     const after = mind.goals.map((g) => g.type + ':' + g.target).join();

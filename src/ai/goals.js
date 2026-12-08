@@ -131,7 +131,7 @@ export function chooseGoals(state, k, mind, s, ad, rng) {
     if (G.target === 'realm' && realmTarget.size >= 1 && ['conquer', 'avenge', 'reclaim'].includes(c.type)) continue; // one war aim at a time
     if (chosen.length >= MIND.minGoals && c.score < 0.35) break;
     const prev = (mind.goals || []).find((g) => g.type === c.type && g.target === c.target);
-    chosen.push({ type: c.type, target: c.target, reason: c.reason, score: Math.round(c.score * 100) / 100, since: prev?.since ?? state.day });
+    chosen.push({ type: c.type, target: c.target, reason: c.reason, score: Math.round(c.score * 100) / 100, since: prev?.since ?? state.day, base: prev?.base ?? (c.type === 'expand' ? k.provinces.length : c.type === 'faith' ? s.foreignFaith : undefined) });
     seen.add(c.type); if (G.target === 'realm') realmTarget.add(c.target);
   }
   if (!chosen.some((g) => g.type !== 'war')) chosen.push({ type: 'prosper', target: null, reason: 'Grow richer.', score: 0.5, since: state.day });
@@ -155,9 +155,9 @@ export function goalStatus(state, k, g, s) {
       if (g.type === 'contain') return coalitionWorthy(state, X) ? false : true;
       if (g.type === 'reclaim') return s.lost.some((p) => p.owner === g.target) ? false : true;
       return false;
-    case 'expand': return s.freeLand === 0 || !s.underCap ? true : false;
+    case 'expand': return s.freeLand === 0 || !s.underCap || k.provinces.length > (g.base ?? 1e9) ? true : false;
     case 'rank': return s.crown ? false : true;
-    case 'faith': return s.foreignFaith < 0.1 && !s.sitesLost ? true : false;
+    case 'faith': return (s.foreignFaith < 0.1 || s.foreignFaith <= (g.base ?? 0) - 0.1) && !s.sitesLost ? true : false;
     case 'alliances': return s.allies.length >= 2 ? true : false;
     case 'sea': return s.overseas ? false : true;
     case 'learning': return s.techGap <= 0 && state.day - g.since > DAYS_PER_YEAR * 2 ? true : false;
@@ -165,4 +165,6 @@ export function goalStatus(state, k, g, s) {
   }
   return false;
 }
+/** Goal outcomes by type: [achieved, failed, set aside unmet]. */
+export function goalTally(mind, type, i) { const b = (mind.stats.by || (mind.stats.by = {})); (b[type] || (b[type] = [0, 0, 0]))[i]++; }
 export const goalName = (g) => GOALS[g.type]?.name || g.type;

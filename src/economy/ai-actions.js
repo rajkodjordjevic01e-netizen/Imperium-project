@@ -48,7 +48,7 @@ const TREASURER = [
   },
   {
     id: 'tax_up', system: 'economy', minister: 'treasurer', label: 'Raise taxes', targets: () => [null],
-    can: (state, k) => ({ ok: k.taxLevel < TAX_LEVELS.length - 1 && k.taxLevel < taxCeiling(k, k.mind) && happyOf(k) >= TAX_POLICY.raiseHappyMin && !unrestAny(state, k) }),
+    can: (state, k) => ({ ok: k.taxLevel < TAX_LEVELS.length - 1 && k.taxLevel < taxCeiling(k, k.mind) && (happyOf(k) >= TAX_POLICY.raiseHappyMin || (k.res.gold < 0 && happyOf(k) >= 40)) && !unrestAny(state, k) }),
     cost: () => ({}),
     effect: (state, k, t, mind) => ({ wealth: taxDelta(k, k.taxLevel, k.taxLevel + 1) * (sit(mind).treasuryMonths < 3 || sit(mind).atWar ? 1 : 0.5), stability: TAX_LEVELS[k.taxLevel + 1].happy - TAX_LEVELS[k.taxLevel].happy }),
     do: (state, k) => { k.taxLevel++; return { ok: true }; },

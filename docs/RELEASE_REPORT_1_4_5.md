@@ -4,17 +4,16 @@ Date: 2026-12-08. Branch `patch-1.4.5` (from v1.4.4), tag `v1.4.5`. Playable zip
 
 ## Verdict
 
-**The new AI works and passes its own criteria. Two economy criteria fail, and their fixes still need one long run.**
+**The new AI works and passes its own criteria. Food and the invariant warnings are now fixed and confirmed in a fourth 100-year run. One economy criterion still fails: iron (and wood) reach their price cap late.**
 
-- Every war the AI starts has an aim, about half its aims are reached, almost no realm goes into debt, and taxes stay Moderate or High.
-- The game is 12% faster than 1.4.4 at year 100.
-- The world is much calmer than in 1.4.4: 74 wars and 23 rebellions in 100 years, against 261 and 126.
-- **Fails:** the world food price falls into a glut after year 50, and iron nears the price cap at year 90.
-  - The food glut has one clear cause: a hidden 5-million cap on the world market target. I removed it (D-122).
-  - The same run also logged 50 invariant warnings from two small bugs, now fixed (D-123).
-- **Not confirmed in a long run:** these last fixes are covered by tests only. A fourth 100-year run would break the one-long-run rule, so it waits for your go.
+- Every war the AI starts has an aim, the AI reaches 63% of its goals, almost no realm goes into debt, and taxes stay Moderate or High.
+- Speed is 21.2 ms/day at year 100, about the same as 1.4.4 (21.7).
+- The world is much calmer than in 1.4.4: 49 wars and 5 rebellions in 100 years, against 261 and 126.
+- **Confirmed fixed:** the late food glut (D-122; lowest food price after year 70 is 0.40, target 0.30) and the 50 invariant warnings (D-123; now 0).
+- **Still fails:** iron touches its cap (5.6) late and ends at 5.49; wood ends at its cap (2.8). Large late populations outrun the mines and mills. Not fixed in 1.4.5; needs your go.
+- **New late concern:** gold piles up after year 75 (median 3.0 million, 17 months of income at year 100).
 
-I needed three 100-year runs, not one. The first two found real problems, and each was fixed before the next run (details below).
+I needed four 100-year runs, not one. The first three found real problems, each fixed before the next run; the fourth, with your OK, confirmed the last fixes (details below).
 
 ## What changed
 
@@ -50,56 +49,59 @@ I needed three 100-year runs, not one. The first two found real problems, and ea
 - **Browser smoke test:** clean, and now checks the Intentions box.
 - Government rework renumbered to 1.4.6.
 
-## Pass criteria (from the design), 100-year run on seed r12, Large, 40 AI, observer
+## Pass criteria (from the design), confirming 100-year run on seed r12, Large, 40 AI, observer
 
 | Criterion | Target | Result | |
 |---|---|---|---|
-| Every AI war has a goal | all | 57 of 57 AI-declared wars carry their aim (conquer 46, reclaim 8, faith 3) | pass |
-| Goals completed | 30-70% | 56% (3,063 achieved, 55 failed, 2,314 set aside unmet) | pass |
-| Realms in debt | at most 10% | average 1.2% of realms per year, worst year 10.2% (1 of ~10 small rebel realms early on) | pass |
-| Speed | at most 1.4.4 + 10% (about 24 ms/day) | 19.0 ms/day average at year 100 (1.4.4: 21.7); AI share 5.5 ms/day; worst day 153 ms | pass |
-| World food price after year 70 | at least 60% of base (0.30) | 0.21 at year 70, 0.12 at year 100 | **fail** (cause found and fixed, D-122) |
-| Iron below the price cap after year 50 | below 5.6 | highest 5.51, at year 90 | **borderline** |
-| Taxes | mostly Moderate or High | 99% of realm-years Moderate (76%) or High (24%) | pass |
-| Invariant violations | 0 | 50 | **fail** (two bugs, both fixed, D-123) |
+| Every AI war has a goal | all | 45 of 45 AI-declared wars carry their aim (conquer 40, faith 3, reclaim 2) | pass |
+| Goals completed | 30-70% | 63% (3,155 achieved, 56 failed, 1,801 set aside unmet) | pass |
+| Realms in debt | at most 10% | average 0.1% of realms per year, worst year 4.5% | pass |
+| Speed | at most 1.4.4 + 10% (about 24 ms/day) | 21.2 ms/day average at year 100 (1.4.4: 21.7); AI share 6.2 ms/day; worst day 142 ms | pass |
+| World food price after year 70 | at least 60% of base (0.30) | lowest 0.40; 0.67 at year 100 | pass |
+| Iron below the price cap after year 50 | below 5.6 | reaches 5.6 late, 5.49 at year 100 | **fail** |
+| Taxes | mostly Moderate or High | 99.6% of realm-years Moderate (85%) or High (14%) | pass |
+| Invariant violations | 0 | 0 | pass |
 | Save/load deterministic | yes | yes | pass |
 
 ## The 100-year run in numbers
 
-Medians per realm unless marked. Raw data is in `docs/sim-results/1.4.5/`, including the AI usage table (`*.ai-usage.md`) and economy rows every 5 years (`econ-audit-100y.jsonl`).
+Medians per realm unless marked. Raw data is in `docs/sim-results/1.4.5/` (run 4; attempt 3 kept in `attempt3/`), including the AI usage table (`*.ai-usage.md`) and economy rows every 5 years (`econ-audit-100y.jsonl`).
 
-| Year | People per province | Gold a day | University 5 (days of income) | World prices food / wood / stone / iron | ms per day (AI part) | Realms in debt | Wars / rebellions (total) | Happiness | Tax levels (realms) |
+| Year | People per province | Gold a day | University 5 (days of income) | World prices food / wood / stone / iron | ms per day (AI part) | Realms in debt | Wars / rebellions (total) | Happiness | Median gold (months of income) |
 |---|---|---|---|---|---|---|---|---|---|
-| 5 | 5,437 | 142 | 56.6 | 0.58 / 0.56 / 0.82 / 1.21 | 6.8 (2.2) | 0 of 41 | 2 / 0 | 61 | Low 4, Moderate 37 |
-| 25 | 7,433 | 553 | 9.3 | 0.54 / 0.42 / 0.42 / 0.84 | 11.5 (3.2) | 0 of 44 | 20 / 6 | 72 | Moderate 42, High 2 |
-| 50 | 16,425 | 1,600 | 4.7 | 0.32 / 0.57 / 0.50 / 1.57 | 14.7 (3.9) | 1 of 45 | 42 / 16 | 91 | Moderate 39, High 6 |
-| 75 | 34,479 | 3,351 | 2.0 | 0.19 / 0.63 / 0.53 / 1.14 | 17.2 (4.7) | 0 of 41 | 58 / 17 | 100 | Moderate 40, High 1 |
-| 100 | 61,674 | 4,577 | 4.2 | 0.12 / 2.77 / 2.06 / 3.73 | 19.0 (5.5) | 0 of 40 | 74 / 23 | 99 | Moderate 32, High 8 |
+| 5 | 5,437 | 142 | 56.6 | 0.58 / 0.56 / 0.82 / 1.21 | 7.4 (2.3) | 0 of 41 | 2 / 0 | 61 | 14,210 (2.8) |
+| 25 | 8,030 | 593 | 8.8 | 0.53 / 0.40 / 0.39 / 0.85 | 12.0 (3.1) | 2 of 44 | 17 / 2 | 73 | 97,856 (5.2) |
+| 50 | 18,477 | 2,039 | 2.9 | 0.47 / 0.51 / 0.52 / 0.99 | 15.9 (4.1) | 0 of 43 | 29 / 3 | 100 | 337,708 (5.0) |
+| 75 | 38,624 | 4,346 | 2.2 | 0.44 / 0.95 / 0.70 / 1.51 | 19.0 (5.3) | 0 of 43 | 43 / 5 | 100 | 785,606 (5.8) |
+| 100 | 72,873 | 6,575 | 2.6 | 0.67 / 2.80 / 1.68 / 5.49 | 21.2 (6.2) | 0 of 43 | 49 / 5 | 100 | 3,014,321 (17.1) |
 
-Base prices: food 0.5, wood 0.7, stone 0.9, iron 1.4 (cap 4x base).
+Base prices: food 0.5, wood 0.7, stone 0.9, iron 1.4 (cap 4x base: wood 2.8, stone 3.6, iron 5.6).
+
+**AI goals by type (achieved / failed / set aside):** alliances 1,193/0/10, prosper 1,184/0/351, expand 284/0/250, secure 194/0/424, learning 148/0/326, rank 101/0/32, faith 26/0/325, order 13/0/9, contain 5/0/0, conquer 4/48/14, recover 3/0/19, reclaim 0/8/1, sea 0/0/24, freedom 0/0/16.
 
 **Compared with 1.4.4 (same seed):**
 
 | | 1.4.4 | 1.4.5 |
 |---|---|---|
-| Wars (all kinds) | 261 | 74 |
-| Rebellions | 126 | 23 |
-| Realms alive / ever existed at year 100 | 63 / 170 | 40 / 67 |
-| AI wars declared | 78 | 54 |
-| Peace treaties made by the AI | 172 | 40 |
-| People per province at year 100 | 31,720 | 61,674 |
-| Speed at year 100 | 21.7 ms/day | 19.0 ms/day |
-| Gunpowder by year 100 | 10 realms started | nobody started (best 31% of the way) |
+| Wars (all kinds) | 261 | 49 |
+| Rebellions | 126 | 5 |
+| Realms alive / ever existed at year 100 | 63 / 170 | 43 / 49 |
+| AI wars declared | 78 | 45 |
+| Peace treaties made by the AI | 172 | 24 |
+| People per province at year 100 | 31,720 | 72,873 |
+| Speed at year 100 | 21.7 ms/day | 21.2 ms/day |
+| Gunpowder by year 100 | 10 realms started | nobody started (best 61% of the way) |
 
 - **Why the world is calmer:**
   - Wars now need an aim, a 1.3x army edge and, for most rulers, a claim.
   - A realm rests 3-8 years after a war (D-120).
   - Spies stir revolts only for unscrupulous rulers and against real enemies (D-115, D-120).
   - Taxes no longer sit at Very High (D-114).
-- **Happiness 99-100 late:** this follows your principle that a stable realm should be content. It is not forced either way.
-- **Faster growth:** with fewer wars and famines, provinces grow about twice as large as in 1.4.4. That is why purchase costs in days of income fall to 2-4 days late. It is also part of why wood, stone and iron get dear after year 85.
+- **Happiness 100 from year 50:** this follows your principle that a stable realm should be content. It is not forced either way.
+- **Conquest is hard:** of 66 conquest goals, 4 succeeded, 48 failed, 14 were set aside. Wars mostly end in white peace, which is why few realms die.
+- **Faster growth:** with few wars and no famines, provinces grow over twice as large as in 1.4.4. Purchase costs fall to 2-3 days of income late, and wood and iron reach their caps.
 
-## The three long runs (honest account)
+## The four long runs (honest account)
 
 1. **Attempt 1, stopped at year 62.**
    - Problem: 332 wars and 403 rebellions by year 60, food at 0.24, and 24 ms/day.
@@ -110,24 +112,29 @@ Base prices: food 0.5, wood 0.7, stone 0.9, iron 1.4 (cap 4x base).
    - Failed: food glut, iron at the cap late, and save/load not deterministic at year 100.
    - Fix (D-121): the food plan follows the grain price and how full the granaries are.
    - I also added tracing to `tools/simulate.js`, so a determinism failure now names the fields that differ. I could not reproduce the save/load mismatch at years 20 or 60.
-3. **Attempt 3, the run reported above.**
+3. **Attempt 3, finished (first shipped report).**
    - Save/load deterministic.
    - Food still in glut. I traced it to the world market target being capped at 5 million: once the world ate more than that in 60 days, the target stopped growing, so food got cheaper and cheaper for no economic reason. The cap is removed (D-122).
    - 50 invariant warnings, from two bugs (D-123): one realm kept 7 armies on a cap of 5 after losing its academy, and rebel levies were taken from all people, so tiny provinces could end up with more nobles than people.
+
+4. **Run 4, confirming (your OK), the run reported above.** Same code as shipped, no changes. Food fixed, 0 invariant warnings, deterministic. Iron and wood still reach their caps late; gold piles up after year 75.
 
 Between the long runs I tuned with four seeds of 20, 30 and 50 years in parallel. After the last fixes, the 50-year runs kept food at 0.33-0.35 (66-70% of base).
 
 ## Known issues (also in KNOWN_ISSUES.md)
 
-- **Food glut and late material prices are not confirmed fixed in a 100-year run.** The cause of the glut is removed. Materials (wood, stone, iron) get dear after year 85 because populations grow large. The Mill, Quarry and Mine +10% room helps, but may not be enough.
-- **Population grows twice as fast as in 1.4.4** in this calmer world: 61,700 people per province at year 100, against 31,700. Purchase costs in days of income fall accordingly.
-- **The save/load mismatch seen in attempt 2 was not reproduced.** Attempt 3 was deterministic. Tracing is in place if it returns.
-- **Spy missions are still frequent** (incite 146, sabotage and others), but now only against enemies and plan targets.
-- **AI goals that rarely complete:** Spread the faith (4 of 448), Rule the sea and Break free (0). They are dropped and re-chosen instead.
+- **Late materials at the price cap:** iron reaches 5.6 and wood 2.8 near year 100 because populations grow very large. The Mill, Quarry and Mine +10% room is not enough. Possible fixes (need your go): more room per level, or crowding that scales with population.
+- **Gold piles up late:** median treasury 3.0 million (17 months of income) at year 100, up from 5-6 months at year 75. Rich realms have little left to buy once materials are dear.
+- **Population grows over twice as fast as in 1.4.4** in this calmer world: 72,900 people per province at year 100, against 31,700.
+- **Very calm late world:** 5 rebellions in 100 years and happiness 100 from year 50. Not forced, but worth watching when governments arrive in 1.4.6.
+- **Conquest rarely succeeds:** 4 of 66 conquest goals reached.
+- **The save/load mismatch seen in attempt 2 was not reproduced.** Attempts 3 and 4 were deterministic. Tracing is in place if it returns.
+- **Spy missions are frequent** (sabotage 540, sabotage roads 262, incite 122 tried), but only against enemies and plan targets.
+- **AI goals that rarely complete:** Spread the faith (26 of 351), Rule the sea and Break free (0). They are dropped and re-chosen instead.
 
 ## How to run
 
 - Unzip `imperium-1.4.5.zip`, then run `node tools/serve.js 8080` in the `imperium` folder and open http://localhost:8080. Plain JavaScript, no install, fully offline.
 - Tests: `npm test` (200).
 - Developer mode: `node tools/dev.js --save <save> --query "kingdom <name>"` now includes the realm's mind (goals, plans, council, budget, memory, decision log).
-- The long run: `node tools/simulate.js --years 100 --seed r12 --ai 40 --size large --mode observer --checkpoint 5 --profile --out <dir> --audit <dir>/econ-audit-100y.jsonl` (about 13 minutes).
+- The long run: `node tools/simulate.js --years 100 --seed r12 --ai 40 --size large --mode observer --checkpoint 5 --profile --out <dir> --audit <dir>/econ-audit-100y.jsonl` (about 14 minutes).

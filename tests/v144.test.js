@@ -13,7 +13,8 @@ import { tick } from '../src/sim/engine.js';
 import { serialize, deserialize } from '../src/persistence/save.js';
 import { SAVE_VERSION } from '../src/sim/newgame.js';
 import { hashString } from '../src/core/rng.js';
-import { chooseTech, diffParams } from '../src/ai/ai.js';
+import { ensureMind, review } from '../src/ai/brain.js';
+import { actionSpec, scoreAction, valueWeights } from '../src/ai/registry.js';
 import { Rng } from '../src/core/rng.js';
 import { BUILDINGS } from '../src/data/buildings.js';
 
@@ -77,7 +78,7 @@ test('the realm sells gluts and buys shortages on its own', () => {
   assert.ok(k.res.food > 0, 'shortage bought');
 });
 test('Land Works no longer exist', () => { assert.equal(BUILDINGS.landworks, undefined); });
-test('version 11 saves migrate to 12: Land Works refunded, old prices dropped', () => {
+test('version 11 saves migrate to 12 (and on to the current version): Land Works refunded, old prices dropped', () => {
   const s = smallGame(); const w = JSON.parse(serialize(s)); const body = JSON.parse(w.body);
   body.version = 11; const k = body.kingdoms[1]; const p = body.provinces[k.capital];
   p.buildings.landworks = 2; p.work = { farm: 0.5, harbor: 0.1, construction: 0.1 };
@@ -85,7 +86,7 @@ test('version 11 saves migrate to 12: Land Works refunded, old prices dropped', 
   const wood0 = k.res.wood;
   w.body = JSON.stringify(body); w.checksum = hashString(w.body);
   const m = deserialize(JSON.stringify(w));
-  assert.equal(m.version, SAVE_VERSION); assert.equal(SAVE_VERSION, 12);
+  assert.equal(m.version, SAVE_VERSION); assert.ok(SAVE_VERSION >= 12);
   const mk = m.kingdoms[1];
   assert.equal(m.provinces[mk.capital].buildings.landworks, undefined);
   assert.equal(mk.res.wood, wood0 + 300 + 480);
@@ -110,8 +111,9 @@ test('AI starts Gunpowder as soon as it qualifies', () => {
   for (const t of ['smithing', 'siege_engineering', 'architecture', 'mining']) k.techs[t] = 6;
   s.provinces[k.capital].buildings.academy = 11; k.research.military = null;
   k.res.gold = 2e6; k.res.iron = 1e5; k.res.stone = 1e5; k.storage = 1e6; recomputeKingdom(s, k);
-  const t = chooseTech(s, k, { mode: 'develop', foodNet: 1, grossGold: 500, threat: 0 }, 'military', diffParams(s), new Rng('gp'));
-  assert.equal(t, 'gunpowder');
+  // 1.4.5: a rule of the Steward (not a scored choice): qualified -> Gunpowder starts at the next review
+  ensureMind(s, k); review(s, k, undefined, new Rng('gp'));
+  assert.equal(k.research.military?.id, 'gunpowder');
 });
 test('unpaid or hungry paid garrisons desert; free building garrisons stay', async () => {
   const { economyTick } = await import('../src/economy/economy.js');
@@ -125,7 +127,7 @@ test('unpaid or hungry paid garrisons desert; free building garrisons stay', asy
   assert.ok(p.garrison[t] >= (free[t] || 0), 'free part kept');
 });
 test('AI builds within an upkeep budget (70% of gold income)', async () => {
-  const { upkeepRoom, UPKEEP_BUDGET } = await import('../src/ai/ai.js');
+  const { upkeepRoom, UPKEEP_BUDGET } = await import('../src/ai/budget.js');
   const k = { stats: { prod: { gold: 1000 }, maintenance: 600, armyUpkeep: { gold: 50 } } };
   assert.equal(UPKEEP_BUDGET, 0.7);
   assert.ok(upkeepRoom(k, 30000)); // +20/day -> 670 <= 700

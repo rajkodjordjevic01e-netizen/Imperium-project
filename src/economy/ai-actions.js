@@ -145,7 +145,7 @@ function techEffect(state, k, t, mind, level) {
 }
 const RESEARCH = ['civil', 'military'].map((track) => ({
   id: 'research_' + track, system: 'research', minister: 'steward', label: `Research (${track})`, picksBest: true, rankBy: 'score',
-  targets: (state, k) => (k.research[track] ? [] : TECH_IDS.filter((t) => TECHS[t].track === track)),
+  targets: (state, k) => (k.research[track] ? [] : TECH_IDS.filter((t) => TECHS[t].track === track && t !== 'gunpowder')),
   can: (state, k, t) => canResearch(state, k, t),
   cost: (state, k, t, c) => c.cost,
   effect: (state, k, t, mind, c) => {
@@ -154,13 +154,22 @@ const RESEARCH = ['civil', 'military'].map((track) => ({
     const months = c.pts / Math.max(0.5, rate) / 30;
     const f = 1 / Math.max(1, Math.sqrt(months / 6)); // slow techs are worth less per month of scholars' time
     for (const v in e) e[v] *= f;
-    // 1.4.3 rule kept: a realm that qualifies for gunpowder starts it at once (it takes decades by itself)
-    if (TECHS[t].gp || t === 'gunpowder') e.strength = Math.max(e.strength || 0, 30);
     return e;
   },
   do: (state, k, t) => startResearch(state, k, t),
   explain: (state, k, t) => `Researching ${TECHS[t].name} ${(k.techs[t] || 0) + 1}.`,
 }));
+// 1.4.3 rule kept (D-099): a realm that qualifies for Gunpowder starts it at once (it takes decades by itself).
+// A rule, not a choice: it bypasses scoring and the ministers' shares (the research itself still has to be paid).
+RESEARCH.push({
+  id: 'research_gunpowder', system: 'research', minister: 'steward', label: 'Research Gunpowder', rule: true, minScore: -Infinity,
+  targets: (state, k) => (k.research.military || (k.techs.gunpowder || 0) > 0 ? [] : ['gunpowder']),
+  can: (state, k, t) => canResearch(state, k, t),
+  cost: (state, k, t, c) => c.cost,
+  effect: () => ({ strength: 30 }),
+  do: (state, k, t) => startResearch(state, k, t),
+  explain: () => 'Researching Gunpowder: the realm qualifies, and it takes decades.',
+});
 
 // ---------------------------------------------------------------- Steward: land, cultures, government
 const STEWARD_MISC = [

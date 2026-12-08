@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from '../src/sim/newgame.js';
-import { perceivedPower, hasFreshIntel } from '../src/ai/intel.js';
+import { perceivedPower, hasFreshIntel } from '../src/ai/perception.js';
 import { militaryPower } from '../src/diplomacy/actions.js';
 import { createArmy } from '../src/military/armies.js';
 

@@ -150,14 +150,18 @@ function ministerActs(state, k, mind, minister, ad, rng) {
       if (r && r.score > (spec.minScore ?? 0)) cands.push(r);
     }
   }
-  cands.sort((a, b) => b.ratio - a.ratio || (a.spec.id < b.spec.id ? -1 : a.spec.id > b.spec.id ? 1 : 0));
+  // a spec that picks one best target (research: one project per track) keeps only that, ranked by its own measure
+  const best = {};
+  for (const r of cands) if (r.spec.picksBest) { const key = r.spec.rankBy === 'score' ? 'score' : 'ratio'; const b = best[r.spec.id]; if (!b || r[key] > b[key]) best[r.spec.id] = r; }
+  for (let i = cands.length - 1; i >= 0; i--) if (cands[i].spec.picksBest && best[cands[i].spec.id] !== cands[i]) cands.splice(i, 1);
+  cands.sort((a, b) => (b.spec.rule ? 1 : 0) - (a.spec.rule ? 1 : 0) || b.ratio - a.ratio || (a.spec.id < b.spec.id ? -1 : a.spec.id > b.spec.id ? 1 : 0));
   const done = {}; let acts = 0;
   for (const r of cands) {
     if (acts >= MAX_ACTS[minister]) break;
     const id = r.spec.id; if ((done[id] || 0) >= (r.spec.maxPerReview || 1)) continue;
     const c = r.spec.can(state, k, r.t); if (!c?.ok) continue; // something earlier changed the picture
     const gold = r.cost?.gold || 0;
-    if (id !== 'recruit' && gold > 0 && !spend(mind, minister, gold, r.score >= BUDGET.councilScore)) continue;
+    if (id !== 'recruit' && !r.spec.rule && gold > 0 && !spend(mind, minister, gold, r.score >= BUDGET.councilScore)) continue;
     const res = r.spec.do(state, k, r.t, c, rng);
     if (!res?.ok) continue;
     if (id === 'recruit' && res.gold) spend(mind, 'marshal', res.gold);

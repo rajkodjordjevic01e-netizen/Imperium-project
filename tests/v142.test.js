@@ -35,37 +35,7 @@ test('coalition thresholds scale with real powers and stay capped', () => {
   assert.equal(few.withThreat, 0.12); assert.equal(few.alone, 0.18);
 });
 
-import { warPreparation, PLAN } from '../src/ai/warplan.js';
-import { neighborsOf } from '../src/sim/newgame.js';
-import { Rng } from '../src/core/rng.js';
-import { agentsOn } from '../src/intel/networks.js';
-function planWorld(myPower, theirPower) {
-  const s = smallGame({ observer: true });
-  const k = s.kingdoms.find((x) => x.alive && neighborsOf(s, x).length);
-  const t = neighborsOf(s, k)[0];
-  s.day = 400; s._cache = { day: s.day, power: { [k.id]: myPower, [t]: theirPower }, threats: {} };
-  for (const x of s.kingdoms) if (s._cache.power[x.id] == null) s._cache.power[x.id] = 0;
-  k.res.gold = 1e6; k.spies = 4;
-  return { s, k, t, ctx: { mode: 'develop', soldiers: 5000 } };
-}
-test('war plan: claim stage puts agents on the target', () => {
-  const { s, k, t, ctx } = planWorld(100000, 100);
-  k.warPlan = { target: t, stage: 'claim', start: s.day, ratio: 5 };
-  warPreparation(s, k, ctx, {}, new Rng('wp'));
-  if (k.warPlan?.stage === 'claim') assert.ok(agentsOn(k, t) >= 1, 'agents assigned');
-  else assert.equal(k.warPlan?.stage, 'prepare', 'already had a casus belli: moved on');
-});
-test('war plan: cancelled when the odds turn or the plan is stale', () => {
-  const a = planWorld(100, 100000);
-  a.k.warPlan = { target: a.t, stage: 'prepare', start: a.s.day, ratio: 3, day: a.s.day + 50 };
-  warPreparation(a.s, a.k, a.ctx, {}, new Rng('wp'));
-  assert.equal(a.k.warPlan, null, 'odds turned');
-  const b = planWorld(100000, 100);
-  b.k.warPlan = { target: b.t, stage: 'claim', start: b.s.day - PLAN.timeoutDays - 1, ratio: 3 };
-  warPreparation(b.s, b.k, b.ctx, {}, new Rng('wp'));
-  assert.equal(b.k.warPlan, null, 'timed out');
-  assert.ok((b.s.stats.aiUse?.war_plan_cancelled?.n || 0) >= 1);
-});
+// 1.4.5: the old war-plan tests moved to tests/ai2.test.js (conquest plans of the new AI)
 
 import { upkeepText, reqText } from '../src/ui/unitcard.js';
 import { UNITS, UNIT_IDS } from '../src/data/units.js';

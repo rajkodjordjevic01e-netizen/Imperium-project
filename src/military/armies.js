@@ -1,3 +1,4 @@
+import { priceLevel } from '../economy/coin.js';
 import { CROWN } from '../data/nobles.js';
 import { addHonor } from '../diplomacy/standing.js';
 import { addIncident } from '../diplomacy/casusbelli.js';
@@ -49,6 +50,7 @@ export function canRecruit(state, k, p, type, count, from = null) {
   const cg = p.direct && p.id !== k.capital ? CROWN.govs[k.government] : null; // 1.4.2 crown lands: feudal levies cheaper, khan's pastures breed horses
   const crownCut = (cg?.levyCost || 0) + (cg?.lightCavCost && (type === 'light_cavalry' || type === 'light_cav') ? cg.lightCavCost : 0);
   const cost = scaleRes(d.cost, count * Math.max(0.5, 1 + (k.mods.recruitCost || 0) + crownCut) * horseDiscount(state, k, type)); // 1.4 horse trade
+  if (cost.gold) cost.gold *= priceLevel(k); // 1.4.5.3: recruits' bounty at the realm's price level
   const r = (reason) => ({ ok: false, reason, cost });
   if (count <= 0) return r('Choose how many to recruit.');
   if (p.owner !== k.id || p.controller !== k.id) return r('You must control this province.');

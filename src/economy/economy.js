@@ -1,3 +1,4 @@
+import { settleCoin, coinDaily, collectTaxes, mintSilver, book, toPeople, toPool, coinFactor, silverBase, priceLevel } from './coin.js';
 import { crownYield, crownAdmin } from '../territory/crown.js';
 import { arsenalUpkeepCut } from '../military/armies.js';
 // Economy: production, employment, taxation, consumption, upkeep, population, happiness and stability.
@@ -87,16 +88,18 @@ export function provinceEconomy(state, p, k) {
   // 1.3 Guildhall: a specialised guild boosts one product
   const guild = guildOf(p); if (guild) { const g = ROLES.guilds[guild]; if (g.res === 'gold') merchant *= 1 + lvl(p, 'guildhall') * g.per; else prod[g.res] *= 1 + lvl(p, 'guildhall') * g.per; }
   const value = prod.food * realmPrice(k, 'food') + prod.wood * realmPrice(k, 'wood') + prod.stone * realmPrice(k, 'stone') + prod.iron * realmPrice(k, 'iron') + merchant;
+  const valueBase = prod.food * 0.5 + prod.wood * 0.7 + prod.stone * 0.9 + prod.iron * 1.4 + merchant; // 1.4.5.3: real output (base prices) for the price level
   const taxLevel = p.taxOverride ?? k.taxLevel;
-  const tax = riot || occupied ? 0 : value * TAX_LEVELS[taxLevel].share * (1 + (m.tax || 0) + lvl(p, 'town_hall') * ECO2.townHall + gov.tax) * strataTaxMult(p) * (1 + CULTURE_RULES.foreignTax * foreignShare(state, p)) * (p.pop > 0 ? 1 - (p.clergy || 0) / p.pop : 1); // 1.2: clergy pay no tax
+  const tax = riot || occupied ? 0 : value * TAX_LEVELS[taxLevel].share * (1 + (m.tax || 0) + lvl(p, 'town_hall') * ECO2.townHall + gov.tax) * strataTaxMult(p) * (1 + CULTURE_RULES.foreignTax * foreignShare(state, p)) * (p.pop > 0 ? 1 - (p.clergy || 0) / p.pop : 1) * coinFactor(k); // 1.2: clergy pay no tax; 1.4.5.3: only coin the people hold can be taxed
   prod.gold = tax;
   // 1.3 barons: the crown gets 90% of a baron province (less what a disloyal baron skims); the baron invests 10% there
   const cy = crownYield(state, k, p); if (cy) { prod.gold = (prod.gold - tax) * cy.gold + tax * cy.tax; for (const r in prod) prod[r] *= cy.all; } // 1.4.2 crown lands by government
   const share = crownShare(state, p); let baronGold = 0;
   if (share < 1) { baronGold = prod.gold * BARONS.withheld; for (const r in prod) prod[r] *= share; }
   const consumption = { food: p.pop * ECO2.food };
+  const silver = rebellion || occupied ? 0 : silverBase(state, p, workers.iron_mine || 0) * (1 + (m.iron || 0)) * general; // 1.4.5.3 silver mines
   const shelter = housingOf(state, p, k);
-  return { labor, jobs: labor, employed, unemployed, workers, out, value, merchant, prod, tax, consumption, crownShare: share, baronGold, housing: shelter, shelter, riot, rebellion, gov, happyEff, taxLevel, ox };
+  return { labor, jobs: labor, employed, unemployed, workers, out, value, valueBase, silver, merchant, prod, tax, consumption, crownShare: share, baronGold, housing: shelter, shelter, riot, rebellion, gov, happyEff, taxLevel, ox };
 }
 
 /** Daily equivalent of a province's building maintenance (charged monthly). */
@@ -115,7 +118,7 @@ export function unitUpkeep(state, k, units, mult = 1) {
   for (const t in units) {
     const d = UNITS[t];
     if (!d || !units[t]) continue;
-    u.gold += d.upkeep.gold * units[t] * um * (d.gunpowder ? 1 - (k.arsenalCut || 0) : 1);
+    u.gold += d.upkeep.gold * units[t] * um * (d.gunpowder ? 1 - (k.arsenalCut || 0) : 1) * priceLevel(k); // 1.4.5.3: soldiers' pay follows the price level
     u.food += d.upkeep.food * units[t] * um * ECO2.armyFoodMult; // 1.4.4: soldiers eat like everyone else (0.02)
     u.iron += (d.upkeep.iron || 0) * units[t] * um;
   }
@@ -128,15 +131,15 @@ export function recomputeKingdom(state, k) {
   if (k.modsDirty || !k.mods || k.mods.adminCapTotal === undefined || (state.day + k.id) % 5 === 0) { k.mods = computeMods(state, k); k.modsDirty = false; }
   k.storage = storageCap(state, k);
   k.arsenalCut = arsenalUpkeepCut(state, k); // Arsenal: -3% gunpowder gold upkeep per level (max 30%)
-  const s = { pop: 0, prod: { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 }, tax: 0, foodUse: 0, armyUpkeep: { gold: 0, food: 0, iron: 0 }, maintenance: 0, employed: 0, unemployed: 0, labor: 0, happiness: 0, soldiers: 0, garrison: 0, provinces: k.provinces.length };
+  const s = { pop: 0, value: 0, valueBase: 0, prod: { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 }, tax: 0, foodUse: 0, armyUpkeep: { gold: 0, food: 0, iron: 0 }, maintenance: 0, employed: 0, unemployed: 0, labor: 0, happiness: 0, soldiers: 0, garrison: 0, provinces: k.provinces.length };
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
     const e = provinceEconomy(state, p, k); p.stats = e;
-    s.pop += p.pop; s.employed += e.employed; s.unemployed += e.unemployed; s.labor += e.labor; s.tax += e.tax; s.foodUse += e.consumption.food;
+    s.pop += p.pop; s.value += e.value; s.valueBase += e.valueBase; s.employed += e.employed; s.unemployed += e.unemployed; s.labor += e.labor; s.tax += e.tax; s.foodUse += e.consumption.food;
     for (const r in e.prod) s.prod[r] += e.prod[r];
     s.happiness += p.happiness * p.pop;
     // building-provided garrison is free (1.1); only the paid part costs upkeep
-    s.maintenance += maintenanceOf(p);
+    s.maintenance += maintenanceOf(p) * priceLevel(k); // 1.4.5.3: repairs are paid at the realm's price level
     const gu = unitUpkeep(state, k, paidGarrison(k, p), ECON.garrisonUpkeepMult);
     s.armyUpkeep.gold += gu.gold;
     s.garrisonGold = (s.garrisonGold || 0) + gu.gold;
@@ -155,7 +158,7 @@ export function recomputeKingdom(state, k) {
     s.armyUpkeep.iron += au.iron;
     for (const t in a.units) s.soldiers += a.units[t];
   }
-  s.fleetUpkeep = fleetUpkeepDaily(state, k); s.armyUpkeep.gold += s.fleetUpkeep; // ships: monthly gold upkeep (1.1)
+  s.fleetUpkeep = fleetUpkeepDaily(state, k) * priceLevel(k); s.armyUpkeep.gold += s.fleetUpkeep; // ships: monthly gold upkeep (1.1)
   s.happiness = s.pop > 0 ? s.happiness / s.pop : 0;
   s.overextension = overextension(state, k);
   k.stats = s;
@@ -166,15 +169,17 @@ export function recomputeKingdom(state, k) {
 export function economyTick(state, k, rng) {
   for (const pid of k.provinces) workforceTick(state.provinces[pid], k);
   const start = { food: k.res.food, wood: k.res.wood, stone: k.res.stone, iron: k.res.iron }; // 1.4.4: to measure what other systems used since yesterday
+  settleCoin(state, k); // 1.4.5.3: yesterday's spending at home is paid to the people
   const s = recomputeKingdom(state, k);
-  for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.stats?.baronGold) p.purse = (p.purse || 0) + p.stats.baronGold; } // 1.3 baron purse
+  coinDaily(state, k, s); // 1.4.5.3: wear, and the coin factor for tomorrow's taxes
   const cap = k.storage;
   for (const r of ['wood', 'stone', 'iron']) k.res[r] = Math.min(cap, k.res[r] + s.prod[r]);
   // 1.4.4 everyday needs: firewood, repairs, tools (automatic); a realm out of firewood is unhappy
   k.lack = k.lack || {};
   for (const r in ECO2.needs) { const want = s.pop * ECO2.needs[r]; k.lack[r] = k.res[r] < want; k.res[r] = Math.max(0, k.res[r] - want); }
   // 1.1 (approved): income arrives daily, but every expense except food is charged once a month.
-  k.res.gold += s.prod.gold;
+  collectTaxes(state, k, s); // 1.4.5.3: taxes come out of the people's coin (and the baron's tenth into his fund)
+  mintSilver(state, k, s); // 1.4.5.3: new coin from silver mines
   // 1.4.2 telemetry: a running gold ledger per realm (income, troop upkeep, building upkeep, corruption); the sim report
   // derives "other spending" (construction, recruiting, diplomacy) as income minus the change in the treasury.
   const led = k.ledger || (k.ledger = { income: 0, troops: 0, buildings: 0, corruption: 0, ironBuy: 0 });
@@ -198,11 +203,11 @@ export function economyTick(state, k, rng) {
     k.maintDue = 0;
     const corr = k.res.gold > softCap ? (k.res.gold - softCap) * ECON.corruption : 0;
     if (k.ledger) k.ledger.corruption += corr;
-    k.res.gold -= k.upkeepDue + corr;
+    k.res.gold -= k.upkeepDue + corr; // 1.4.5.3: wages, repairs and what officials skim reach the people at tomorrow's settlement, as far as the crown had coin
     k.lastUpkeepPaid = Math.round(k.upkeepDue); k.upkeepDue = 0;
     // iron for repairs and shot; any shortfall is bought by the smiths at 1.5x the market price
     const ironPaid = Math.min(k.res.iron, k.ironDue || 0), short = (k.ironDue || 0) - ironPaid;
-    k.res.iron -= ironPaid; if (short > 0) { const g = short * (state.market?.goods.iron.price || 1.4) * 1.5; k.res.gold -= g; if (k.ledger) k.ledger.ironBuy += g; }
+    k.res.iron -= ironPaid; if (short > 0) { const g = short * (state.market?.goods.iron.price || 1.4) * 1.5; book(state, k, -g); toPool(state, g); if (k.ledger) k.ledger.ironBuy += g; }
     k.lastIronUpkeep = Math.round(k.ironDue || 0); k.ironDue = 0;
   }
   const foodNet = s.prod.food - s.foodUse - s.armyUpkeep.food;

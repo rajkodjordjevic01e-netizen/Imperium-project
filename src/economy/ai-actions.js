@@ -27,6 +27,9 @@ export function taxCeiling(k, mind) {
   const s = sit(mind);
   if (s.atWar) return TAX_POLICY.base + TAX_POLICY.warMaxAboveBase;
   if (k.res.gold < 0 || goalOn(mind, 'recover') || s.treasuryMonths < 2) return TAX_POLICY.base + TAX_POLICY.needGoldMaxAboveBase;
+  // 1.4.5.3 (D-133): a treasury above a year of upkeep in peace is coin taken out of the people's hands for nothing;
+  // the treasurer collects one step less until it is spent down
+  if (s.treasuryMonths > TAX_POLICY.hoardMonths && k.res.gold > 0) return TAX_POLICY.base + TAX_POLICY.peacefulMaxAboveBase - 1;
   return TAX_POLICY.base + TAX_POLICY.peacefulMaxAboveBase;
 }
 const happyOf = (k) => k.stats?.happiness ?? 60;
@@ -76,7 +79,7 @@ const SECTOR_OF = { farm: 'farm', lumber_mill: 'lumber_mill', quarry: 'quarry', 
 const sectorValue = (k, p, b) => {
   const e = p.stats; if (!e) return 0;
   if (b === 'market') return e.merchant || 0;
-  const res = BUILDINGS[b].produces; return (e.prod?.[res] || 0) * (k.rp?.[res] ?? 1);
+  const res = BUILDINGS[b].produces; return (e.prod?.[res] || 0) * (k.rp?.[res] ?? 1) + (b === 'iron_mine' ? (e.silver || 0) / Math.max(0.05, k.coinFactor ?? 1) : 0); // 1.4.5.3: silver is coin (worth more when coin is scarce)
 };
 /** Expected effect of one more level of building b in province p (value units). */
 export function buildingEffect(state, k, p, b, mind) {

@@ -1,3 +1,4 @@
+import { openBooks } from '../economy/coin.js';
 import { loyaltyFormula } from '../nobles/houses.js';
 // Rebellions, separatism, civil wars and vassal independence. Rebels become real kingdoms (with rulers, armies and
 // provinces) so they use every normal system; they can win their war, be crushed, or survive as new realms.
@@ -35,6 +36,7 @@ export function newKingdom(state, rng, { culture, religion, provinces, ruler, na
   };
   k.flag = generateFlag(state.seed, id, new Set(state.kingdoms.map((o) => o.flag && flagKey(o.flag))));
   state.kingdoms.push(k);
+  openBooks(state, k); // 1.4.5.3: its starting purse is counted
   // 1.4.2 persistence: the leader is an existing character (local governor, a member of a local baron's house, a
   // disaffected noble of the old court); a new one is made only if the world has nobody left (counted in stats)
   const src = state.kingdoms[parent ?? leaderFrom];

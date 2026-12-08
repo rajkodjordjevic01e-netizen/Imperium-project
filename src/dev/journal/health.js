@@ -83,6 +83,10 @@ export function yearlyChecks(state, J, c, row) {
 
   const tm = row.realm['economy.treasuryMonths']?.med;
   if (tm != null) judge(J, 'treasuryMonths', band(tm, T.treasuryMonths.green, T.treasuryMonths.amber), tm);
+  const cs = row.realm['economy.corruptionShare']?.med;
+  if (cs != null) judge(J, 'corruptionShare', cs >= T.corruptionShare.red ? 'red' : cs >= T.corruptionShare.amber ? 'amber' : 'green', cs);
+  const cb = row.world['economy.coinBooksError'];
+  if (cb != null) judge(J, 'coinBooks', Math.abs(cb) >= T.coinBooks.red ? 'red' : Math.abs(cb) >= T.coinBooks.amber ? 'amber' : 'green', cb);
   const fm = row.realm['economy.foodMonths']?.med;
   if (fm != null) judge(J, 'foodMonths', fm < T.foodMonths.redBelow ? 'red' : fm >= T.foodMonths.green[0] && fm <= T.foodMonths.green[1] ? 'green' : 'amber', fm);
 

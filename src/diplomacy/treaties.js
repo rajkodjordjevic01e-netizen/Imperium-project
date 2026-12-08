@@ -1,3 +1,4 @@
+import { crownTransfer, vaultDissolved } from '../economy/coin.js';
 import { legitimacyEvent } from '../nobles/houses.js';
 import { LEGIT } from '../data/nobles.js';
 import { tributeRate } from './subjects.js';
@@ -97,7 +98,7 @@ export function createFederation(state, founder, partner, name) {
 export function leaveFederation(state, kid) {
   const f = federationOf(state, kid); if (!f) return;
   f.members = f.members.filter((m) => m !== kid);
-  if (f.members.length < 2) { state.federations = state.federations.filter((x) => x !== f); chronicle(state, 'federation', `The ${f.name} dissolved.`, [kid], 2); }
+  if (f.members.length < 2) { vaultDissolved(state, f); state.federations = state.federations.filter((x) => x !== f); chronicle(state, 'federation', `The ${f.name} dissolved.`, [kid], 2); }
   else if (f.leader === kid) f.leader = f.members[0];
 }
 export function coalitionAgainst(state, target) { return state.coalitions.find((c) => c.target === target) || null; }
@@ -125,12 +126,12 @@ export function treatyTick(state, monthly) {
       if (t.type === 'vassal') {
         const rate = tributeRate(t) * (1 + (A.mods.tribute || 0)); // 1.4 vassal types
         const g = Math.max(0, (B.stats.prod?.gold || 0) * 30 * rate);
-        if (B.res.gold >= g) { B.res.gold -= g; A.res.gold += g; t.data.paid = (t.data.paid || 0) + g; }
+        if (B.res.gold >= g) { crownTransfer(state, B, A, g); t.data.paid = (t.data.paid || 0) + g; }
         else { t.data.missed = (t.data.missed || 0) + 1; }
       }
       if (t.type === 'tribute') {
         const g = t.data.gold || 0;
-        if (A.res.gold >= g) { A.res.gold -= g; B.res.gold += g; remember(state, t.b, t.a, 'tribute_paid', 0.3); }
+        if (A.res.gold >= g) { crownTransfer(state, A, B, g); remember(state, t.b, t.a, 'tribute_paid', 0.3); }
       }
     }
   }

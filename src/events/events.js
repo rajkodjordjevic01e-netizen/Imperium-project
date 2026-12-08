@@ -1,3 +1,4 @@
+import { book, coinWorld } from '../economy/coin.js';
 import { kinAvenge } from '../dynasty/kin.js';
 // Dynamic event engine. Events fire from real simulation conditions; each has options with real effects.
 // The player chooses through a decision dialog (the game auto-pauses); AI kingdoms choose by personality.
@@ -72,7 +73,7 @@ export const EVENTS = {
     title: 'Debt Crisis', cond: (s, k) => k.res.gold < -200, weight: 5, cooldown: 360,
     text: () => 'Creditors are at the gates of the treasury.',
     options: [
-      { label: 'Debase the coinage (+gold, −stability)', ai: { aggression: 1 }, effect: (s, k) => { k.res.gold += 800; k.stability = Math.max(0, k.stability - 12); tempMod(s, k, 'debased', 'Debased coinage', { trade: -0.15 }, 720); } },
+      { label: 'Debase the coinage (+gold, −stability)', ai: { aggression: 1 }, effect: (s, k) => { book(s, k, 800); coinWorld(s).minted += 800; k.stability = Math.max(0, k.stability - 12); tempMod(s, k, 'debased', 'Debased coinage', { trade: -0.15 }, 720); } },
       { label: 'Sell crown lands to nobles (+gold, −admin capacity)', ai: { economy: 1 }, effect: (s, k) => { k.res.gold += 1000; tempMod(s, k, 'sold_lands', 'Crown lands sold', { adminCap: -2 }, 1800); } },
       { label: 'Raise emergency taxes', ai: { military: 1 }, effect: (s, k) => { k.res.gold += 500; for (const p of provs(s, k)) p.happiness -= 10; } },
     ] },

@@ -1,3 +1,4 @@
+import { crownTransfer } from '../economy/coin.js';
 import { aiUse } from '../dev/usage.js';
 // 1.4 Great Power actions, prestige spending and envoys (docs/DESIGN_1_4.md sections 6 and 7).
 // Every action is available to the player and the AI through the same functions; the AI picks by personality.
@@ -267,6 +268,6 @@ export function gpTributeMonthly(state) {
     if (t.type !== 'gp_tribute') continue;
     const A = state.kingdoms[t.a], B = state.kingdoms[t.b]; if (!A?.alive || !B?.alive) continue;
     const g = Math.max(0, (B.stats?.prod?.gold || 0) * 30 * (t.data.rate || 0.05));
-    if (B.res.gold >= g) { B.res.gold -= g; A.res.gold += g; t.data.paid = (t.data.paid || 0) + g; }
+    if (B.res.gold >= g) { crownTransfer(state, B, A, g); t.data.paid = (t.data.paid || 0) + g; }
   }
 }

@@ -1,3 +1,4 @@
+import { book } from '../economy/coin.js';
 // 1.4 espionage depth (docs/DESIGN_1_4.md section 8): spy networks per target (0-100), the spymaster, the new
 // network missions and counter-espionage. Agents are the existing spies: assigning one to a target builds a network.
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
@@ -129,7 +130,7 @@ export function applyNetMission(state, k, T, m, rng) {
     }
     case 'steal_vault': {
       const f = federationOf(state, T.id); if (!f?.vault?.gold) return none('no vault to rob'); const g = Math.round((f.vault.gold || 0) * 0.05);
-      f.vault.gold -= g; k.res.gold += g;
+      f.vault.gold -= g; book(state, k, g);
       return `Our thieves took ${g} gold from the vault of the ${f.name}.`;
     }
     case 'sabotage_roads': {

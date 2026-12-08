@@ -3,6 +3,7 @@ import { registerMetrics } from '../dev/journal/registry.js';
 import { buildCost } from './construction.js';
 import { realmPrice, GOODS } from './realmmarket.js';
 import { MARKET } from './market.js';
+import { worldCoin, expectedCoin, coinWorld } from './coin.js';
 
 const income = (k) => (k.stats?.prod?.gold || 0); // gross gold per day
 const goodValue = (k, cost) => Object.entries(cost).reduce((t, [r, n]) => t + (r === 'gold' ? n : n * realmPrice(k, r)), 0);
@@ -22,5 +23,13 @@ registerMetrics('economy', [
   { id: 'realmPriceMedian', kind: 'world', label: 'Median realm price per good', value: (s, c) => Object.fromEntries(GOODS.map((g) => [g, c.median(c.alive.map((k) => realmPrice(k, g)))])) },
   { id: 'stockMedian', kind: 'world', label: 'Median realm stockpile per good', value: (s, c) => Object.fromEntries(['food', 'wood', 'stone', 'iron'].map((g) => [g, c.median(c.alive.map((k) => k.res[g] || 0))])) },
   { id: 'taxLevels', kind: 'world', label: 'Realms per tax level', value: (s, c) => c.alive.reduce((m, k) => { m[k.taxLevel] = (m[k.taxLevel] || 0) + 1; return m; }, {}) },
+  // 1.4.5.3 "Money from silver": where the coin is and whether the books balance
+  { id: 'corruptionShare', kind: 'realm', label: 'Corruption, % of last year\'s gross income', value: (s, k) => (k.lastYear?.income > 0 ? 100 * k.lastYear.corruption / k.lastYear.income : null) },
+  { id: 'coinFactor', kind: 'realm', label: 'People\'s coin against a month of output value (1 = the 1.4.5.2 level)', value: (s, k) => k.coinFactor ?? null },
+  { id: 'peopleCoin', kind: 'realm', label: 'Coin held by the people', value: (s, k) => k.coin ?? null },
+  { id: 'purses', kind: 'realm', label: 'Coin in province funds', value: (s, k) => k.provinces.reduce((t, pid) => t + (s.provinces[pid].purse || 0), 0) },
+  { id: 'worldCoin', kind: 'world', label: 'All coin in the world', value: (s) => worldCoin(s) },
+  { id: 'coinFlows', kind: 'world', label: 'Coin since the start: minted, paid in from abroad, carried abroad, worn, created outside the books', value: (s) => { const w = coinWorld(s); return { minted: w.minted, abroadIn: w.abroadIn, abroadOut: w.abroadOut, worn: w.worn, created: w.created + w.voided, merchants: w.pool }; } },
+  { id: 'coinBooksError', kind: 'world', label: 'Coin books: actual minus expected, % of world coin', value: (s) => { const a = worldCoin(s); return s.coin?.ready ? 100 * (a - expectedCoin(s)) / Math.max(1, Math.abs(a)) : null; } },
   { id: 'buildingsQueued', kind: 'realm', label: 'Buildings in construction', value: (s, k) => k.provinces.reduce((t, pid) => t + (s.provinces[pid].queue?.length || 0), 0) },
 ]);

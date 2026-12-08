@@ -1,3 +1,4 @@
+import { coinTickEnd, coinYearly } from '../economy/coin.js';
 // Fixed-step simulation: one call to tick() advances exactly one in-game day. Rendering never drives the
 // simulation; the UI calls tick() from a clock at the chosen speed. Monthly/yearly systems run on day boundaries.
 import { diplomacyMonthly } from '../diplomacy/monthly14.js';
@@ -56,6 +57,8 @@ export function tick(state) {
       stabilityTick(state, k);
       for (const pid of k.provinces) populationTick(state, state.provinces[pid], k, rng);
     }
+    coinTickEnd(state); // 1.4.5.3: the coin books open after the first day
+    if (yearly) coinYearly(state);
   });
   prof('military', () => { militaryTick(state, rng); fleetTick(state, rng); barbarianArmiesTick(state); });
   prof('diplomacy', () => { warTick(state); treatyTick(state, monthly); });

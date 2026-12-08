@@ -1,3 +1,4 @@
+import { book, toPool, fromPool, poolDaily } from './coin.js';
 // Global market with finite liquidity. Each good has a merchant stock; prices rise as stock is bought out and fall as
 // it is flooded. Stock relaxes toward an equilibrium that follows world production. Fees and monthly transport
 // capacity prevent unlimited arbitrage. Wars put caravans at risk.
@@ -49,7 +50,7 @@ export function trade(state, k, g, qty, rng) {
     const q = quote(state, k, g, qty);
     if (k.res.gold < q.gold) return { ok: false, msg: `Not enough gold (need ${q.gold}).` };
     if (k.res[g] + qty > k.storage) return { ok: false, msg: 'Not enough storage space.' };
-    k.res.gold -= q.gold; d.stock -= qty;
+    book(state, k, -q.gold); toPool(state, q.gold); d.stock -= qty;
     let got = qty; let lost = 0;
     if (atWar(state, k.id) && rng && rng.chance(0.15)) { lost = Math.round(qty * rng.float(0.2, 0.5)); got -= lost; }
     k.res[g] += got; k.marketTrades.buy += qty; mk.volume += q.gold;
@@ -59,7 +60,7 @@ export function trade(state, k, g, qty, rng) {
     const n = -qty;
     if (k.res[g] < n) return { ok: false, msg: `Not enough ${g}.` };
     const q = quote(state, k, g, qty);
-    k.res[g] -= n; d.stock += n; k.res.gold += q.gold; k.marketTrades.sell += n; mk.volume += q.gold;
+    k.res[g] -= n; d.stock += n; book(state, k, fromPool(state, q.gold, true)); d.stock -= n * (state.coin?.lastForeign || 0); k.marketTrades.sell += n; mk.volume += q.gold;
     d.price = priceFor(mk, g);
     return { ok: true, gold: q.gold, qty: n, msg: `Sold ${n} ${g} for ${q.gold} gold.` };
   }
@@ -80,5 +81,7 @@ export function marketTick(state) {
     for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.hist.push(Math.round(d.price * 1000) / 1000); if (d.hist.length > 60) d.hist.shift(); }
     const mi = materialIndex(state); for (const k of state.kingdoms) k.matIndex = mi; // building gold prices follow materials
   }
-  for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.stock = Math.max(1, d.stock * (1 - ECO2.worldDrain)); d.price += (priceFor(mk, g) - d.price) * ECO2.worldMove; } // 1.4.4: prices move 5% a day toward their level
+  let abroad = 0; for (const g of TRADE_GOODS) { const d = mk.goods[g]; abroad += d.stock * ECO2.worldDrain * d.price; }
+  const paid = poolDaily(state, abroad, isMonthStart(state.day)); // 1.4.5.3: foreign buyers take only what they can pay for
+  for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.stock = Math.max(1, d.stock * (1 - ECO2.worldDrain * paid)); d.price += (priceFor(mk, g) - d.price) * ECO2.worldMove; } // 1.4.4: prices move 5% a day toward their level
 }

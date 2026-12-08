@@ -1,3 +1,4 @@
+import { toPeople, priceLevel } from './coin.js';
 import { CROWN } from '../data/nobles.js';
 import { isAutonomous, managedReason } from '../territory/autonomy.js';
 // Construction queues (per province) and building prerequisites. Resources are paid when an order is queued;
@@ -16,7 +17,7 @@ export function plannedLevel(p, b) { return lvl(p, b) + p.queue.filter((q) => q.
 export function buildCost(k, b, level) {
   const d = BUILDINGS[b]; const cg = CULTURE_GROUPS[groupOf(k.culture)]?.buildCost?.[b] || 0; // 1.2 culture discounts (e.g. Imperial Palace -15%)
   const c = scaleRes(d.cost, Math.pow(d.growth, level - 1) * Math.max(0.5, 1 + (k.mods.buildCost || 0) + cg));
-  if (c.gold) c.gold = Math.round(c.gold * (k.matIndex ?? 1)); // 1.4.4: builders' pay follows the world price of materials
+  if (c.gold) c.gold = Math.round(c.gold * (k.matIndex ?? 1) * priceLevel(k)); // 1.4.4: builders' pay follows the world price of materials; 1.4.5.3 and the realm's price level
   return c;
 }
 /** 1.4.4: missing materials are bought automatically at the realm price (+10%). Returns { ok, buy, gold } or { ok: false }. */
@@ -67,7 +68,7 @@ export function cancelBuilding(state, k, p, index) {
   const q = p.queue[index]; if (!q || p.owner !== k.id) return { ok: false, reason: 'Nothing to cancel.' };
   // cancelling an earlier level of the same building also removes later levels of it (they depend on it)
   const removed = p.queue.filter((x, i) => i === index || (i > index && x.b === q.b));
-  for (const x of removed) { const f = x === p.queue[0] && x.left < x.days ? 0.6 : 1; addRes(k.res, x.cost, f); if (x.baron) p.purse = (p.purse || 0) + x.baron * f; } // 1.3: baron orders refund the baron's purse
+  for (const x of removed) { const f = x === p.queue[0] && x.left < x.days ? 0.6 : 1; addRes(k.res, x.cost, f); if (x.baron) { p.purse = (p.purse || 0) + x.baron * f; toPeople(state, k, -x.baron * f); } } // 1.3: baron orders refund the baron's purse
   p.queue = p.queue.filter((x) => !removed.includes(x));
   return { ok: true, removed: removed.length };
 }

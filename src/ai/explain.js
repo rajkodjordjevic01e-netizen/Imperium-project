@@ -17,7 +17,6 @@ export function decide(state, k, mind, minister, text, why = '', extra = null) {
   const g = goal ? goalLabel(state, goal) : null;
   const entry = { d: state.day, m: minister, t: text, w: why, g };
   if (extra?.score != null) entry.s = Math.round(extra.score * 100) / 100;
-  if (extra?.alts) entry.a = extra.alts;
   (mind.log || (mind.log = [])).push(entry);
   if (mind.log.length > MIND.logSize) mind.log.splice(0, mind.log.length - MIND.logSize);
   if (!extra?.quiet) activity(state, k.id, text, g ? `${g}. ${why}`.trim() : why);

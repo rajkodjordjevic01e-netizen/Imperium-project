@@ -1,3 +1,4 @@
+import { crownTransfer } from '../economy/coin.js';
 import { aiUse } from '../dev/usage.js';
 import { admissionPasses } from './subjects.js';
 import { addHonor, honorAcceptance, honorRefuses } from './standing.js';
@@ -208,8 +209,7 @@ export function propose(state, from, to, type, data = {}, rng) {
   if (needsEnvoy(type)) useEnvoy(state, F);
   if (type === 'guarantee') F.prestige -= 5;
   if (type === 'gift') {
-    F.res.gold -= data.gold;
-    T.res.gold += data.gold;
+    crownTransfer(state, F, T, data.gold);
     remember(state, to, from, 'gift', Math.min(2, data.gold / 500));
     adjust(state, to, from, { trust: Math.min(10, data.gold / 100) });
     return { ok: true, accepted: true, msg: `${T.name} gratefully accepted your gift.` };
@@ -259,7 +259,7 @@ export function applyProposal(state, from, to, type, data = {}) {
       if (!co.members.includes(to)) { co.members.push(to); chronicle(state, 'coalition', `${T.name} joined the coalition against ${state.kingdoms[data.target].name}.`, [to, data.target], 2); }
       break;
     }
-    case 'transfer': { const p = state.provinces[data.pid]; F.res.gold -= data.gold; T.res.gold += data.gold; transferForGold(state, p, from); chronicle(state, 'transfer', `${T.name} sold ${p.name} to ${F.name} for ${data.gold} gold.`, [from, to], 2); break; }
+    case 'transfer': { const p = state.provinces[data.pid]; crownTransfer(state, F, T, data.gold); transferForGold(state, p, from); chronicle(state, 'transfer', `${T.name} sold ${p.name} to ${F.name} for ${data.gold} gold.`, [from, to], 2); break; }
     case 'peace': { const w = state.wars.find((x) => x.id === data.war); if (w) makePeace(state, w, data.terms); break; }
   }
 }

@@ -1,3 +1,4 @@
+import { book, toPeople } from '../economy/coin.js';
 // @ts-check
 // 1.4.2 autonomous provinces (Rajko 2026-12-07): only the capital is managed directly. Every other province is run by
 // its baron (a noble house) or, where no house holds it, by a crown governor. The realm sets only a POLICY per
@@ -51,14 +52,16 @@ export function managerBuild(state, k, p) {
   });
   if (!best || (p.purse || 0) < best.v) return;
   if (!upkeepRoom(k, best.c.cost.gold || 0)) return; // 1.4.3: managers do not build what the crown cannot maintain
-  p.purse -= best.v;
+  p.purse -= best.v; toPeople(state, k, best.v); // 1.4.5.3: the fund pays the builders
   p.queue.push({ b: best.b, level: best.c.level, days: best.c.days, left: best.c.days, cost: {}, baron: best.v });
 }
 /** AI realms set the slider from their treasury: rich realms invest most of the income, poor ones little. */
 function aiInvest(state, k) {
   const v = goldSurplus(k) > 0 ? 1.5 : k.res.gold < 0 ? 0.1 : 0.5;
   const bonus = k.personality === 'merchant' || k.personality === 'expansionist' ? 0.1 : 0;
-  for (const pid of k.provinces) { const p = state.provinces[pid]; if (pid !== k.capital && !p.investSetByPlayer) p.invest = Math.min(INVEST_MAX, Math.round((v + bonus) * 20) / 20); }
+  // 1.4.5.3: a fund that already holds two months of the province's income gets nothing more until the manager spends it
+  // (coin idle in a chest is coin the people cannot pay taxes with)
+  for (const pid of k.provinces) { const p = state.provinces[pid]; if (pid !== k.capital && !p.investSetByPlayer) p.invest = (p.purse || 0) > provinceGoldMonth(p) * 2 ? 0 : Math.min(INVEST_MAX, Math.round((v + bonus) * 20) / 20); }
 }
 /** Monthly, every realm: pay the investment into each province fund, then let the managers build. */
 export function autonomyMonthly(state) {
@@ -68,7 +71,7 @@ export function autonomyMonthly(state) {
     for (const pid of k.provinces) {
       const p = state.provinces[pid]; if (!isAutonomous(k, p) || p.controller !== k.id) continue;
       const pay = Math.min(investGold(p), Math.max(0, Math.floor(k.res.gold)));
-      if (pay > 0) { k.res.gold -= pay; p.purse = (p.purse || 0) + pay; const led = k.ledger || (k.ledger = { income: 0, troops: 0, buildings: 0, corruption: 0, ironBuy: 0 }); led.invest = (led.invest || 0) + pay; }
+      if (pay > 0) { book(state, k, -pay); p.purse = (p.purse || 0) + pay; const led = k.ledger || (k.ledger = { income: 0, troops: 0, buildings: 0, corruption: 0, ironBuy: 0 }); led.invest = (led.invest || 0) + pay; }
       for (let i = 0; i < MAX_QUEUE; i++) { const n = p.queue.length; managerBuild(state, k, p); if (p.queue.length === n) break; }
     }
   }

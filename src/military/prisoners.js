@@ -1,3 +1,4 @@
+import { crownTransfer } from '../economy/coin.js';
 import { kinAvenge } from '../dynasty/kin.js';
 import { addHonor } from '../diplomacy/standing.js';
 import { HONOR } from '../data/diplo.js';
@@ -93,7 +94,7 @@ export function resolvePrisoners(state, pr, choice, rng) {
     if (c?.alive) {
       if (choice.general === 'ransom' && L?.alive) {
         const gold = Math.round(PRISONERS.ransomBase + PRISONERS.ransomPerSkill * (c.skills.martial || 0));
-        const paid = Math.min(Math.max(0, L.res.gold), gold); L.res.gold -= paid; W.res.gold += paid;
+        const paid = Math.min(Math.max(0, L.res.gold), gold); crownTransfer(state, L, W, paid);
         out.push(`ransomed ${c.name} for ${paid} gold`);
       } else if (choice.general === 'hostage' && L?.alive) {
         c.captive = { by: W.id, day: state.day }; c.post = null; for (const a of Object.values(state.armies)) if (a.general === c.id) a.general = null;

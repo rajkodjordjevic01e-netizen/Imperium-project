@@ -1,3 +1,4 @@
+import { vaultDissolved, crownTransfer, book, toPeople, moveProvinceCoin, dissolveCoin, coinWorld } from '../economy/coin.js';
 import { answerCall } from '../ai/reactions.js';
 import { rememberLoss } from '../ai/memory.js';
 import { legitimacyEvent } from '../nobles/houses.js';
@@ -223,7 +224,7 @@ export function makePeace(state, w, terms) {
     if (t) { removeTreaty(state, t); state.kingdoms[t.b].overlord = null; remember(state, t.a, t.b, 'independence'); }
     desc = `${WL.name} wins its independence`;
   }
-  if (terms.gold && terms.type !== 'tribute') { const g = Math.min(LL.res.gold, terms.gold); LL.res.gold -= g; WL.res.gold += g; desc += ` and ${Math.round(g)} gold`; }
+  if (terms.gold && terms.type !== 'tribute') { const g = Math.max(0, Math.min(LL.res.gold, terms.gold)); crownTransfer(state, LL, WL, g); desc += ` and ${Math.round(g)} gold`; }
   if (w.goal === 'civil_war' && winnerSide === 'def' && (terms.type === 'white' || terms.type === 'cede')) {
     // loyalists won: rebel provinces return
     const rebel = state.kingdoms[w.attLeader];
@@ -270,6 +271,7 @@ export function transferProvince(state, p, newOwner, how = 'conquest') {
   if (old !== null && (how === 'conquest' || how === 'treaty')) sackVault(state, p, newOwner); // 1.4 Federation Vault
   if (old !== null && newOwner !== null && ['conquest', 'treaty', 'rebellion'].includes(how)) { p.lostBy = { kid: old, day: state.day }; rememberLoss(state, old, p.id); } // 1.4 Reconquest casus belli; 1.4.5 AI memory
   p.owner = newOwner; p.controller = newOwner; p.occupiedSince = null; p.siege = null; p.queue = []; p.recruitQueue = [];
+  const movedCoin = moveProvinceCoin(state, p, old !== null ? state.kingdoms[old] : null, newOwner !== null ? state.kingdoms[newOwner] : null); // 1.4.5.3
   p.baron = null; p.direct = false; p.purse = 0; p.focusSetByAi = false; p.annexedDay = how === 'annexation' ? state.day : null; // 1.3: the new owner grants it to a house or rules it
   if (newOwner !== null) {
     const N = state.kingdoms[newOwner];
@@ -284,7 +286,7 @@ export function transferProvince(state, p, newOwner, how = 'conquest') {
     const mult = N.personality === 'conqueror' && !N.isPlayer ? 1.5 : 1;
     const share = O.res.gold > 0 ? O.res.gold * 0.1 / Math.max(1, O.provinces.length + 1) : 0;
     const gold = Math.round((p.pop * 0.25 + share) * mult);
-    if (gold > 0) { N.res.gold += gold; if (share > 0) O.res.gold -= share; N.lastLoot = { pid: p.id, gold, day: state.day }; }
+    if (gold > 0) { book(state, N, gold); if (share > 0) book(state, O, -share); toPeople(state, N, -Math.min(gold - share, movedCoin)); if (gold - share > movedCoin) coinWorld(state).created += gold - share - movedCoin; N.lastLoot = { pid: p.id, gold, day: state.day }; }
   }
   if (old !== null && state.kingdoms[old].provinces.length === 0) eliminate(state, state.kingdoms[old], newOwner);
 }
@@ -299,10 +301,12 @@ export function relocateCapital(state, K) {
 }
 export function eliminate(state, K, by) {
   if (!K.alive) return;
+  dissolveCoin(state, K, by); // 1.4.5.3: its coin passes to the victor (or the merchants)
   K.alive = false; K.fallen = state.day;
   for (const w of state.wars) if (w.active && (w.att.includes(K.id) || w.def.includes(K.id))) leaveWar(state, w, K.id);
   state.treaties = state.treaties.filter((t) => t.a !== K.id && t.b !== K.id);
   for (const f of state.federations) f.members = f.members.filter((m) => m !== K.id);
+  for (const f of state.federations) if (f.members.length < 2) vaultDissolved(state, f); // 1.4.5.3: the vault's coin is paid out, not lost
   state.federations = state.federations.filter((f) => f.members.length >= 2);
   for (const c of state.coalitions) c.members = c.members.filter((m) => m !== K.id);
   state.coalitions = state.coalitions.filter((c) => c.target !== K.id && c.members.length >= 2);

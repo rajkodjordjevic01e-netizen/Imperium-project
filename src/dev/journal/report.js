@@ -10,7 +10,7 @@ export const KEY_NUMBERS = [
   ['World population', 'population.worldPop'], ['Median province pop', 'population.provincePop'], ['Median happiness', 'population.happiness'], ['Median stability', 'politics.stability:med'],
   ['Median legitimacy', 'politics.legitimacy:med'], ['Median honour', 'politics.honour:med'], ['Median house loyalty', 'nobles.houseLoyalty:med'],
   ['Median gold', 'economy.gold:med'], ['Treasury, months of income (median)', 'economy.treasuryMonths:med'], ['Income per month (median)', 'economy.incomeMonth:med'],
-  ['University 5, days of income (median)', 'economy.univ5Days:med'], ['Realms in debt %', 'economy.debtShare'], ['Food stock, months (median)', 'economy.foodMonths:med'],
+  ['University 5, days of income (median)', 'economy.univ5Days:med'], ['Corruption, % of income (median)', 'economy.corruptionShare:med'], ['Coin factor (median)', 'economy.coinFactor:med'], ['World coin', 'economy.worldCoin'], ['Silver minted (total)', 'economy.coinFlows.minted'], ['Coin paid in from abroad (total)', 'economy.coinFlows.abroadIn'], ['Realms in debt %', 'economy.debtShare'], ['Food stock, months (median)', 'economy.foodMonths:med'],
   ['Food price', 'economy.worldPrice.food'], ['Wood price', 'economy.worldPrice.wood'], ['Stone price', 'economy.worldPrice.stone'], ['Iron price', 'economy.worldPrice.iron'],
   ['AI goals completed %', 'ai.goalCompletion'], ['Tech tree, leader %', 'research.treeShare:max'], ['Gunpowder realms', 'research.gunpowderRealms'],
   ['Largest faith, % of provinces', 'faith.largestFaithShare'], ['Living characters', 'nobles.livingChars'], ['ms per day (that year)', 'engine.msPerDay'],

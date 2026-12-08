@@ -1,3 +1,4 @@
+import { book, toPeople, toPool } from '../economy/coin.js';
 import { livingOf } from '../dynasty/characters.js';
 import { aiUse } from '../dev/usage.js';
 // 1.4 subjects and blocs: vassal types and liberty (the shared 1.3 loyalty formula), peaceful annexation,
@@ -130,21 +131,21 @@ export const fedArmy = (state, f) => (f.armyId != null ? state.armies[f.armyId] 
 export function deposit(state, k, gold) {
   const f = federationOf(state, k.id); if (!f) return { ok: false, reason: 'Not in a federation.' };
   initFederation(f); gold = Math.min(gold, k.res.gold, Math.max(0, vaultCap(f) - f.vault.gold)); if (gold <= 0) return { ok: false, reason: 'The vault is full.' };
-  k.res.gold -= gold; f.vault.gold += gold; f.vault.deposits[k.id] = (f.vault.deposits[k.id] || 0) + gold; (f.vault.voluntary = f.vault.voluntary || {})[k.id] = (f.vault.voluntary[k.id] || 0) + gold;
+  book(state, k, -gold); f.vault.gold += gold; f.vault.deposits[k.id] = (f.vault.deposits[k.id] || 0) + gold; (f.vault.voluntary = f.vault.voluntary || {})[k.id] = (f.vault.voluntary[k.id] || 0) + gold;
   return { ok: true, gold };
 }
 /** The host capital falls: the conqueror loots 30% of the vault. Called from transferProvince. */
 export function sackVault(state, p, conqueror) {
   for (const f of state.federations) {
     if (state.kingdoms[f.leader]?.capital !== p.id || !f.vault?.gold) continue;
-    const g = f.vault.gold * FEDERATION.sackShare; f.vault.gold -= g; if (conqueror != null && state.kingdoms[conqueror]) state.kingdoms[conqueror].res.gold += g;
+    const g = f.vault.gold * FEDERATION.sackShare; f.vault.gold -= g; if (conqueror != null && state.kingdoms[conqueror]) book(state, state.kingdoms[conqueror], g); else toPool(state, g);
     f.vault.looted = state.day;
     chronicle(state, 'federation', `${state.kingdoms[conqueror]?.name || 'Enemies'} sacked the vault of the ${f.name} (${Math.round(g)} gold).`, [conqueror, f.leader].filter((x) => x != null), 3);
   }
 }
 function splitFederation(state, f, why) {
   const tot = Object.values(f.vault.deposits).reduce((a, b) => a + b, 0) || 1;
-  for (const m of f.members) if (state.kingdoms[m]?.alive) state.kingdoms[m].res.gold += f.vault.gold * (f.vault.deposits[m] || 0) / tot;
+  { let paid = 0; for (const m of f.members) if (state.kingdoms[m]?.alive) { const g = f.vault.gold * (f.vault.deposits[m] || 0) / tot; book(state, state.kingdoms[m], g); paid += g; } toPool(state, f.vault.gold - paid); f.vault.gold = 0; } // 1.4.5.3: coin is never lost
   const a = fedArmy(state, f); if (a) delete state.armies[a.id];
   state.federations = state.federations.filter((x) => x !== f);
   chronicle(state, 'federation', `The ${f.name} broke apart (${why}); its vault was shared out by deposits.`, f.members, 3);
@@ -164,21 +165,21 @@ export function federationsMonthly(state, rng) {
       const K = state.kingdoms[m]; const inc = Math.max(0, (K.stats?.prod?.gold || 0) * 30);
       let g = inc * FEDERATION.deposit; if (!K.isPlayer && PERSONALITIES[K.personality]?.trade > 1.5) g *= 2;
       g = Math.min(g, Math.max(0, K.res.gold), Math.max(0, vaultCap(f) - f.vault.gold));
-      if (g > 0) { K.res.gold -= g; f.vault.gold += g; f.vault.deposits[m] = (f.vault.deposits[m] || 0) + g; if (g > inc * FEDERATION.deposit) (f.vault.voluntary = f.vault.voluntary || {})[m] = (f.vault.voluntary[m] || 0) + g - inc * FEDERATION.deposit; }
+      if (g > 0) { book(state, K, -g); f.vault.gold += g; f.vault.deposits[m] = (f.vault.deposits[m] || 0) + g; if (g > inc * FEDERATION.deposit) (f.vault.voluntary = f.vault.voluntary || {})[m] = (f.vault.voluntary[m] || 0) + g - inc * FEDERATION.deposit; }
     }
     // vault level up from the vault itself (council agrees when the vault is near full)
-    const L = f.vault.level; if (L < FEDERATION.vaultLevels && f.vault.gold >= Math.max(FEDERATION.vaultCost[L], vaultCap(f) * 0.8)) { f.vault.gold -= FEDERATION.vaultCost[L]; f.vault.level++; chronicle(state, 'federation', `The ${f.name} raised its vault to level ${f.vault.level}.`, f.members, 1); }
+    const L = f.vault.level; if (L < FEDERATION.vaultLevels && f.vault.gold >= Math.max(FEDERATION.vaultCost[L], vaultCap(f) * 0.8)) { f.vault.gold -= FEDERATION.vaultCost[L]; toPeople(state, state.kingdoms[f.leader], FEDERATION.vaultCost[L]); f.vault.level++; chronicle(state, 'federation', `The ${f.name} raised its vault to level ${f.vault.level}.`, f.members, 1); }
     // cohesion
     let d = FEDERATION.baseGain + FEDERATION.perVault * f.vault.level / 5;
     for (let i = 0; i < f.members.length; i++) for (let j = i + 1; j < f.members.length; j++) if (opinion(state, f.members[i], f.members[j]) < -20) d += FEDERATION.rivalry;
     const tp = fedPower(state, f) || 1; if (f.members.some((m) => powerScore(state, m) / tp > FEDERATION.dominantShare)) d += FEDERATION.dominant;
     f.cohesion = clamp(f.cohesion + d, 0, 100);
     // council spending: bail out a member deep in debt or starving
-    for (const m of f.members) { const K = state.kingdoms[m]; if (K.res.gold < -500 && f.vault.gold > 2000 && councilVote(state, f, (x) => x === m || opinion(state, x, m) > 0) > 0.5) { const g = Math.min(f.vault.gold * 0.25, -K.res.gold); f.vault.gold -= g; K.res.gold += g; chronicle(state, 'federation', `The ${f.name} bailed out ${K.name} (${Math.round(g)} gold).`, f.members, 1); } }
+    for (const m of f.members) { const K = state.kingdoms[m]; if (K.res.gold < -500 && f.vault.gold > 2000 && councilVote(state, f, (x) => x === m || opinion(state, x, m) > 0) > 0.5) { const g = Math.min(f.vault.gold * 0.25, -K.res.gold); f.vault.gold -= g; book(state, K, g); chronicle(state, 'federation', `The ${f.name} bailed out ${K.name} (${Math.round(g)} gold).`, f.members, 1); } }
     // a greedy president may embezzle; spies may notice
     const P = state.kingdoms[f.leader];
     if (!P.isPlayer && PERSONALITIES[P.personality]?.honor < 0.7 && f.vault.gold > 5000 && rng.chance(0.02)) {
-      const g = f.vault.gold * (FEDERATION.embezzle[0] + rng.next() * (FEDERATION.embezzle[1] - FEDERATION.embezzle[0])); f.vault.gold -= g; P.res.gold += g;
+      const g = f.vault.gold * (FEDERATION.embezzle[0] + rng.next() * (FEDERATION.embezzle[1] - FEDERATION.embezzle[0])); f.vault.gold -= g; book(state, P, g);
       if (rng.chance(0.35)) { f.cohesion = Math.max(0, f.cohesion + FEDERATION.embezzleCohesion); chronicle(state, 'federation', `${P.name} was caught embezzling from the ${f.name}.`, f.members, 2); }
     }
     fedArmyMonthly(state, f);
@@ -192,7 +193,7 @@ function fedArmyMonthly(state, f) {
   if (a && !state.armies[a.id]) { f.armyId = null; a = null; }
   if (a) {
     const n = unitCount(a.units), up = n * FEDERATION.upkeepPerMan;
-    if (f.vault.gold >= up) f.vault.gold -= up; else for (const t in a.units) a.units[t] = Math.floor(a.units[t] * (1 - FEDERATION.emptyDesertion));
+    if (f.vault.gold >= up) { f.vault.gold -= up; toPeople(state, P, up); } else for (const t in a.units) a.units[t] = Math.floor(a.units[t] * (1 - FEDERATION.emptyDesertion));
     if (!fedWar && !a.path.length) { // disbanded at peace: men go home
       delete state.armies[a.id]; f.armyId = null; return;
     }
@@ -209,7 +210,7 @@ function fedArmyMonthly(state, f) {
     p.pop -= take; raised += take;
   }
   if (raised < 100) return;
-  f.vault.gold -= raised * FEDERATION.recruitCostPerMan;
+  f.vault.gold -= raised * FEDERATION.recruitCostPerMan; toPeople(state, P, raised * FEDERATION.recruitCostPerMan);
   if (!a) { a = { id: state.nextId++, owner: f.leader, name: `${f.name} Army`, units: {}, loc: P.capital, path: [], progress: 0, general: null, morale: 100, formation: 'balanced', stance: 'attack', task: null, supply: 1, home: P.capital, created: state.day, fed: f.id }; state.armies[a.id] = a; f.armyId = a.id; }
   a.units.spearman = (a.units.spearman || 0) + Math.round(raised * 0.5); a.units.archer = (a.units.archer || 0) + Math.round(raised * 0.3); a.units.light_cavalry = (a.units.light_cavalry || 0) + Math.round(raised * 0.2);
 }

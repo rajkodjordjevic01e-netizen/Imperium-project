@@ -1,3 +1,4 @@
+import { book, toPeople, toPool, fromPool, exportEagerness, merchantsCanPay, importsMonthly, coinWorld } from './coin.js';
 // 1.4.4 economy 2 "Land, Labour, Market" (docs/DESIGN_ECONOMY_2.md): the realm market runs itself.
 // Each realm measures what it uses of every good (people, armies, construction, recruiting), sets its own price from the
 // world price and its local scarcity, and once a month sells what is above 150 days of use and buys when below 30 days.
@@ -55,10 +56,14 @@ export function realmTradeMonthly(state, k) {
   for (const g of GOODS) {
     const d = mk.goods[g]; if (!d) continue;
     const stock = k.res[g];
-    if (stock > level(k, g, 'sellAbove', 'sellAbove')) {
-      const q = stock - level(k, g, 'sellTo', 'sellTo');
-      const gold = q * d.price * sale * (1 - fee) * share;
-      k.res[g] -= q; d.stock += q; k.res.gold += gold; log.sold[g] = Math.round(q); log.duty += gold;
+    const eager = g === 'food' ? Math.max(0.7, exportEagerness(k)) : exportEagerness(k); // 1.4.5.3: coin-poor realms export sooner
+    const unitSale = d.price * sale * (1 - fee), canPay = merchantsCanPay(state) / Math.max(0.001, unitSale);
+    if (stock > level(k, g, 'sellAbove', 'sellAbove') * eager && canPay >= 1) {
+      const q = Math.min(stock - level(k, g, 'sellTo', 'sellTo') * eager, canPay); // merchants buy only what they can pay for
+      // 1.4.5.3: the merchants pay in coin; the crown takes its duty and the rest is the sellers' coin
+      const paid = fromPool(state, q * unitSale), gold = paid * share;
+      // goods bought with foreign coin leave for distant lands; the rest stays on the world market
+      k.res[g] -= q; d.stock += q * (1 - (coinWorld(state).lastForeign || 0)); book(state, k, gold); toPeople(state, k, paid - gold); log.sold[g] = Math.round(q); log.duty += gold;
       if (k.ledger) k.ledger.trade = (k.ledger.trade || 0) + gold;
     } else if (stock < level(k, g, 'buyBelow', 'buyBelow')) {
       let q = Math.min(level(k, g, 'buyTo', 'buyTo') - stock, d.stock * 0.1);
@@ -66,7 +71,7 @@ export function realmTradeMonthly(state, k) {
       const budget = Math.max(0, k.res.gold) * (g === 'food' ? 0.6 : 0.25);
       q = Math.min(q, budget / Math.max(0.01, unit), Math.max(0, k.storage - stock));
       if (q >= 1) {
-        const cost = q * unit; k.res.gold -= cost; k.res[g] += q; d.stock -= q; log.bought[g] = Math.round(q); log.paid += cost;
+        const cost = q * unit; book(state, k, -cost); toPool(state, cost); k.res[g] += q; d.stock -= q; log.bought[g] = Math.round(q); log.paid += cost;
         if (g === 'food') foodBought = q;
         if (k.ledger) k.ledger.imports = (k.ledger.imports || 0) + cost;
         if (k.resEnd) k.resEnd[g] = (k.resEnd[g] ?? stock) + q; // a purchase is not use
@@ -74,6 +79,7 @@ export function realmTradeMonthly(state, k) {
     }
     if (k.resEnd && log.sold[g]) k.resEnd[g] = k.res[g]; // a sale is not use either
   }
+  importsMonthly(state, k); // 1.4.5.3: coin-rich people buy foreign wares
   k.lastFoodBought = foodBought;
   k.lastTrade = { sold: log.sold, bought: log.bought, duty: Math.round(log.duty), paid: Math.round(log.paid), fee: Math.round(fee * 1000) / 1000 };
 }

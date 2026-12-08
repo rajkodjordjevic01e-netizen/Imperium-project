@@ -1,3 +1,4 @@
+import { priceLevel } from './coin.js';
 // Research: two tracks (civil / military) each researching one technology at a time from a shared queue.
 import { TECHS, TECH_RES_GROWTH, TECH_PTS_GROWTH, GUNPOWDER_MULT, TECH_SLOW } from '../data/techs.js';
 import { BUILDINGS } from '../data/buildings.js';
@@ -23,6 +24,7 @@ export function canResearch(state, k, t) {
   const d = TECHS[t]; if (!d) return { ok: false, reason: 'Unknown technology.' };
   const level = nextLevel(k, t);
   const cost = techCost(t, level), pts = techPoints(t, level);
+  if (cost.gold) cost.gold *= priceLevel(k); // 1.4.5.3: scholars are paid at the realm's price level
   const r = (reason) => ({ ok: false, reason, cost, pts, level });
   if (level > d.max) return r('Fully researched.');
   if (k.research[d.track]) return r(`Your ${d.track} scholars are busy with ${TECHS[k.research[d.track].id].name}.`);

@@ -1,3 +1,4 @@
+import { coinWorld } from '../src/economy/coin.js';
 // 1.4.4 economy 2 "Land, Labour, Market" plus the kept 1.4.3 checks (character index, gunpowder AI, garrisons, upkeep budget).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -72,6 +73,7 @@ test('tax is a share of output value at realm prices', () => {
 test('the realm sells gluts and buys shortages on its own', () => {
   const s = smallGame(); const k = s.kingdoms[1]; recomputeKingdom(s, k); k.storage = 1e6;
   k.res.wood = level(k, 'wood', 'sellAbove', 'sellAbove') * 2; for (const g of ['food', 'stone', 'iron']) k.res[g] = level(k, g, 'buyTo', 'buyTo'); const g0 = k.res.gold; const w0 = k.res.wood;
+  coinWorld(s).pool = 1e6; // 1.4.5.3: the foreign merchants pay out of the coin they hold
   realmTradeMonthly(s, k);
   assert.ok(k.res.wood < w0, 'glut sold'); assert.ok(k.res.gold > g0, 'crown earns duty');
   k.res.food = 0; k.res.gold = 1e6; realmTradeMonthly(s, k);

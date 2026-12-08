@@ -156,4 +156,4 @@ export const CONQUEST = {
 };
 
 /** Treasurer tax policy (design section 14). */
-export const TAX_POLICY = { base: 2, lowerBelowHappy: 55, raiseHappyMin: 62, peacefulMaxAboveBase: 0, needGoldMaxAboveBase: 1, warMaxAboveBase: 1 };
+export const TAX_POLICY = { base: 2, lowerBelowHappy: 55, raiseHappyMin: 62, peacefulMaxAboveBase: 0, needGoldMaxAboveBase: 1, warMaxAboveBase: 1, hoardMonths: 12 };

@@ -18,6 +18,8 @@ export const TARGETS = {
   priceAtLimit:      { label: 'A good at its world price cap or floor (years in a row)', amber: 2, red: 5, nearCap: 0.98, nearFloor: 0.02 },
   debtShare:         { label: 'Realms in debt (%)', amber: 5, red: 10 },
   treasuryMonths:    { label: 'Median gold reserve (months of income)', green: [2, 12], amber: [0.5, 24] },
+  corruptionShare:   { label: 'Median corruption (% of gross income)', amber: 10, red: 25 }, // 1.4.5.3 (proposed)
+  coinBooks:         { label: 'Coin books off (% of world coin)', amber: 0.1, red: 1 },       // 1.4.5.3: coin is conserved
   foodMonths:        { label: 'Median food stock (months of use)', green: [1, 12], redBelow: 0.25 },
   famineShare:       { label: 'Provinces in famine (%)', amber: 5, red: 15 },
   popGrowth:         { label: 'World population growth per year, 5-year average (%)', green: [0, 3], amber: [-2, 5] },

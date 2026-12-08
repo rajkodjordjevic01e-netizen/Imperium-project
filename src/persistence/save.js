@@ -53,6 +53,10 @@ export const MIGRATIONS = {
     }
     s.version = 13; return s;
   },
+  // 13 -> 14 (1.4.5.3 "Money from silver"): nothing to convert. On the first day after loading, each realm's people get
+  // one month of their output value in coin (so taxes continue where they were), silver deposits are read from the world
+  // seed and the foreign merchants get their starting coin; from then on no gold is printed (economy/coin.js).
+  13: (s) => { delete s.coin; for (const k of s.kingdoms || []) { delete k.coin; delete k.cx; delete k.coinFactor; delete k.coinBase; delete k.priceLevel; } s.version = 14; return s; },
 };
 function migrate11to12(s) {
   const LW = { wood: 300, stone: 150, gold: 250 }, G = 1.6;
@@ -180,6 +184,10 @@ export function deserialize(text) {
   let v = state.version ?? 0;
   while (v < SAVE_VERSION) { const m = MIGRATIONS[v]; if (!m) throw new Error(`No migration from save version ${v}.`); state = m(state); v = state.version; }
   if (v > SAVE_VERSION) throw new Error(`Save is from a newer version (${v}).`);
+  // 1.4.5.3 fix (save/load determinism): the AI's view of its wars holds the live war objects; after loading they would
+  // be stale copies until the next review, so a loaded game could think differently from the one that was saved
+  const warById = new Map((state.wars || []).map((w) => [w.id, w]));
+  for (const k of state.kingdoms || []) { const sit = k.mind?.sit; if (Array.isArray(sit?.wars)) sit.wars = sit.wars.map((w) => warById.get(w?.id) || w); }
   validate(state);
   return state;
 }

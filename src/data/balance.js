@@ -89,3 +89,23 @@ export const ROLES = {
   // Town Hall: the local counter to unrest: +0.1 unrest decay a day and -5% unrest growth per level (max -50%)
   townHallDecay: 0.1, townHallDamp: 0.05, townHallDampMax: 0.5,
 };
+
+/** 1.4.5.3 "Money from silver" (docs/DESIGN_COIN.md, D-126..D-135). Coin is a real stock: it is mined from silver
+ *  deposits or paid in by foreign buyers, it circulates between the crown and the people, and taxes take a share of
+ *  the coin the people actually hold. Nothing prints gold. */
+export const COIN = {
+  velocity: 0.25,       // the people's coin changes hands about three times a year (D-127)
+  startMonths: 6,       // the people start with six months of output value in coin (coin factor 1.5 on the first day)
+  royalty: 0.2,         // the crown's fifth of all silver mined (regalian right); the rest is the miners' and smelters' pay
+  silverRate: 0.04,     // coin per first miner per day at richness 1, before building level (D-128)
+  silverChance: { mountains: 0.4, hills: 0.25, tundra: 0.06, taiga: 0.05, desert: 0.04, forest: 0.03, steppe: 0.03, plains: 0.02, fertile: 0.02 },
+  richness: [0.5, 1.5], // deposit richness, fixed at world creation
+  wear: 0.005,          // share of the people's coin worn, lost or buried each year
+  abroadStart: 0.1,     // the outside world's purse at the start, as a share of the world's coin (D-130)
+  abroadIncome: 0.06,   // its own silver each year, as a share of the world's starting coin
+  poolLeak: 0.01,       // share of the foreign merchants' coin carried home each month
+  poolStart: 0.05,      // foreign merchants start with this share of the people's coin
+  priceMove: 1 / 90,   // wages and prices close this share of the gap to the coin's level each day (sticky prices, about a season)
+  importShare: 0.1,     // share of the coin above a month of output that the people spend on foreign wares each month
+  exportMin: 0.4,       // coin-poor realms sell surplus from 40% of the usual stock level (cheap goods attract merchants)
+};

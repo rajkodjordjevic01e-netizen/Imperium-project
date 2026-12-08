@@ -1,3 +1,4 @@
+import { silverMarginal } from './coin.js';
 // 1.4.4 economy 2 "Land, Labour, Market" (docs/DESIGN_ECONOMY_2.md). 60% of the peasants of a province work; nobles
 // never do. Sliders split the workforce between Food, Wood, Stone, Iron and Trade (the rest stay idle and form the
 // recruitment pool). There are no job slots: every sector's output follows a smooth curve on the province's land,
@@ -115,7 +116,7 @@ export function autoShares(p, k, opts = {}) {
     let best = null, bv = -1;
     for (const s of SECTORS) {
       if (s === 'farm' && k?.farmPlan) continue; // food follows the realm plan
-      const v = marginalOf(p, s, shares[s] * W, k) * price(SECTOR_GOOD[s]) * (weights[s] ?? 1);
+      const v = (marginalOf(p, s, shares[s] * W, k) * price(SECTOR_GOOD[s]) + (s === 'iron_mine' ? silverMarginal(p, shares[s] * W) : 0)) * (weights[s] ?? 1); // 1.4.5.3: silver veins pay the miners too
       if (v > bv) { bv = v; best = s; }
     }
     const add = Math.min(left, step); shares[best] += add; left -= add;

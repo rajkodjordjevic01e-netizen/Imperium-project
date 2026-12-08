@@ -169,7 +169,7 @@ test('save v12 -> v13: old AI state dropped, tradition kept, mind rebuilt on the
   for (const x of body.kingdoms) { x.aiStrategy = { mode: 'develop' }; x.warPlan = { target: 1 }; x.ai = { mode: 'x' }; delete x.tradition; delete x.mind; }
   w.body = JSON.stringify(body); w.checksum = hashString(w.body);
   const m = deserialize(JSON.stringify(w));
-  assert.equal(m.version, SAVE_VERSION); assert.equal(SAVE_VERSION, 13);
+  assert.equal(m.version, SAVE_VERSION); assert.equal(SAVE_VERSION, 14);
   for (const x of m.kingdoms) { assert.equal(x.aiStrategy, undefined); assert.equal(x.warPlan, undefined); assert.equal(x.ai, undefined); assert.equal(x.tradition, x.personality); }
   for (let d = 0; d < 3; d++) tick(m);
   assert.ok(m.kingdoms.filter((x) => x.alive && !x.isPlayer).every((x) => x.mind?.v === 1));

@@ -83,6 +83,6 @@ export function marketTick(state) {
   }
   let abroad = 0; for (const g of TRADE_GOODS) { const d = mk.goods[g]; abroad += d.stock * ECO2.worldDrain * d.price; }
   const paid = poolDaily(state, abroad, isMonthStart(state.day)); // 1.4.5.3: foreign buyers take what their purse pays for (D-130);
-  // stock beyond what the world market can hold is dumped abroad for nothing or spoils, up to the full drain at twice the norm
+  // stock beyond what the world market can hold is dumped abroad for nothing or spoils, up to the full drain at twice the norm (D-140)
   for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.stock = Math.max(1, d.stock * (1 - ECO2.worldDrain * Math.max(paid, clamp(d.stock / Math.max(1, d.eq) - 1, 0, 1)))); d.price += (priceFor(mk, g) - d.price) * ECO2.worldMove; } // 1.4.4: prices move 5% a day toward their level
 }

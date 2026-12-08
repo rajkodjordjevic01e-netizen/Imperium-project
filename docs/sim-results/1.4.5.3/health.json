@@ -1,0 +1,580 @@
+{
+ "targetsStatus": "proposed",
+ "health": {
+  "invariants": {
+   "label": "Invariant violations",
+   "status": "green",
+   "worst": "green",
+   "value": 0,
+   "samples": {
+    "green": 1825,
+    "amber": 0,
+    "red": 0
+   },
+   "first": {},
+   "where": null
+  },
+  "armyOverCap": {
+   "label": "Army over its size cap (monthly checks)",
+   "status": "red",
+   "worst": "red",
+   "value": 25,
+   "samples": {
+    "green": 1267,
+    "amber": 15,
+    "red": 543
+   },
+   "first": {
+    "amber": {
+     "year": 104,
+     "day": 38040,
+     "value": 1,
+     "where": "Serene Republic of Marezza army 66193 5052 men, cap 5000"
+    },
+    "red": {
+     "year": 105,
+     "day": 38490,
+     "value": 11,
+     "where": "Serene Republic of Marezza army 73930 9821 men, cap 8000"
+    }
+   },
+   "where": null
+  },
+  "landless": {
+   "label": "Realm alive with no provinces, or fallen realm owning land",
+   "status": "green",
+   "worst": "green",
+   "value": 0,
+   "samples": {
+    "green": 1825,
+    "amber": 0,
+    "red": 0
+   },
+   "first": {},
+   "where": null
+  },
+  "charsFromNothing": {
+   "label": "Characters appearing from nothing",
+   "status": "green",
+   "worst": "green",
+   "value": 0,
+   "samples": {
+    "green": 1825,
+    "amber": 0,
+    "red": 0
+   },
+   "first": {},
+   "where": null
+  },
+  "debtShare": {
+   "label": "Realms in debt (%)",
+   "status": "amber",
+   "worst": "red",
+   "value": 6.944444444444445,
+   "samples": {
+    "green": 1214,
+    "amber": 424,
+    "red": 187
+   },
+   "first": {
+    "amber": {
+     "year": 14,
+     "day": 5280,
+     "value": 6.67,
+     "where": "Free Commune of Zlatanica, Free Commune of Kalion, Tribal March of the Temuordu Horde"
+    },
+    "red": {
+     "year": 15,
+     "day": 5580,
+     "value": 10,
+     "where": "Župa of Slavovnik, Free Commune of Kalion, Tribal March of the Temuordu Horde"
+    }
+   },
+   "where": "Basileia of Kyreopolis, Hersirdom of Holmevag, Basileia of Serelonia"
+  },
+  "famineShare": {
+   "label": "Provinces in famine (%)",
+   "status": "red",
+   "worst": "red",
+   "value": 18.73767258382643,
+   "samples": {
+    "green": 1701,
+    "amber": 123,
+    "red": 1
+   },
+   "first": {
+    "amber": {
+     "year": 19,
+     "day": 6990,
+     "value": 5.85,
+     "where": "23 provinces, e.g. Ilmanesaari, Ethelstead, Karnenen"
+    },
+    "red": {
+     "year": 150,
+     "day": 54750,
+     "value": 18.74,
+     "where": "95 provinces, e.g. Shirarvan, Hrodenby, Lucrurinum"
+    }
+   },
+   "where": "95 provinces, e.g. Shirarvan, Hrodenby, Lucrurinum"
+  },
+  "warWithoutAim": {
+   "label": "AI war declared without an aim",
+   "status": "green",
+   "worst": "green",
+   "value": 0,
+   "samples": {
+    "green": 1825,
+    "amber": 0,
+    "red": 0
+   },
+   "first": {},
+   "where": null
+  },
+  "noGoalShare": {
+   "label": "AI realms with no goal for 5+ years (%)",
+   "status": "green",
+   "worst": "green",
+   "value": 0,
+   "samples": {
+    "green": 1825,
+    "amber": 0,
+    "red": 0
+   },
+   "first": {},
+   "where": null
+  },
+  "largestShare": {
+   "label": "Largest realm's share of owned provinces (%)",
+   "status": "green",
+   "worst": "green",
+   "value": 6.508875739644971,
+   "samples": {
+    "green": 1825,
+    "amber": 0,
+    "red": 0
+   },
+   "first": {},
+   "where": "Regnum of Claorentum"
+  },
+  "realmsAlive": {
+   "label": "Realms alive (scaled to the starting count; bands are for 41 at start)",
+   "status": "green",
+   "worst": "green",
+   "value": 72,
+   "samples": {
+    "green": 1825,
+    "amber": 0,
+    "red": 0
+   },
+   "first": {},
+   "where": null
+  },
+  "priceAtLimit": {
+   "label": "A good at its world price cap or floor (years in a row)",
+   "status": "red",
+   "worst": "red",
+   "value": 66,
+   "samples": {
+    "green": 78,
+    "amber": 3,
+    "red": 69
+   },
+   "first": {
+    "amber": {
+     "year": 79,
+     "day": 28835,
+     "value": 2,
+     "where": "wood at its cap"
+    },
+    "red": {
+     "year": 82,
+     "day": 29930,
+     "value": 5,
+     "where": "wood at its cap"
+    }
+   },
+   "where": "iron at its cap"
+  },
+  "treasuryMonths": {
+   "label": "Median gold reserve (months of income)",
+   "status": "green",
+   "worst": "red",
+   "value": 5.08,
+   "samples": {
+    "green": 54,
+    "amber": 49,
+    "red": 47
+   },
+   "first": {
+    "amber": {
+     "year": 1,
+     "day": 365,
+     "value": 1.17,
+     "where": null
+    },
+    "red": {
+     "year": 64,
+     "day": 23360,
+     "value": 24.5,
+     "where": null
+    }
+   },
+   "where": null
+  },
+  "corruptionShare": {
+   "label": "Median corruption (% of gross income)",
+   "status": "green",
+   "worst": "amber",
+   "value": 0,
+   "samples": {
+    "green": 98,
+    "amber": 52,
+    "red": 0
+   },
+   "first": {
+    "amber": {
+     "year": 64,
+     "day": 23360,
+     "value": 10.07,
+     "where": null
+    }
+   },
+   "where": null
+  },
+  "coinBooks": {
+   "label": "Coin books off (% of world coin)",
+   "status": "green",
+   "worst": "green",
+   "value": 0,
+   "samples": {
+    "green": 150,
+    "amber": 0,
+    "red": 0
+   },
+   "first": {},
+   "where": null
+  },
+  "foodMonths": {
+   "label": "Median food stock (months of use)",
+   "status": "amber",
+   "worst": "amber",
+   "value": 0.68,
+   "samples": {
+    "green": 139,
+    "amber": 11,
+    "red": 0
+   },
+   "first": {
+    "amber": {
+     "year": 1,
+     "day": 365,
+     "value": 0.62,
+     "where": null
+    }
+   },
+   "where": null
+  },
+  "quietYears": {
+   "label": "Years with no war anywhere (flag only)",
+   "status": "green",
+   "worst": "green",
+   "value": 0,
+   "samples": {
+    "green": 150,
+    "amber": 0,
+    "red": 0
+   },
+   "first": {},
+   "where": null
+  },
+  "slowestDay": {
+   "label": "Slowest single day (ms)",
+   "status": "red",
+   "worst": "red",
+   "value": 428.16,
+   "samples": {
+    "green": 41,
+    "amber": 96,
+    "red": 13
+   },
+   "first": {
+    "amber": {
+     "year": 35,
+     "day": 12775,
+     "value": 175.94,
+     "where": "day 12683"
+    },
+    "red": {
+     "year": 125,
+     "day": 45625,
+     "value": 431.96,
+     "where": "day 45291"
+    }
+   },
+   "where": "day 54597"
+  },
+  "goalCompletion": {
+   "label": "AI goals completed (%)",
+   "status": "red",
+   "worst": "red",
+   "value": 24.58,
+   "samples": {
+    "green": 22,
+    "amber": 118,
+    "red": 9
+   },
+   "first": {
+    "amber": {
+     "year": 2,
+     "day": 730,
+     "value": 91.67,
+     "where": null
+    },
+    "red": {
+     "year": 142,
+     "day": 51830,
+     "value": 24.91,
+     "where": null
+    }
+   },
+   "where": null
+  },
+  "popGrowth": {
+   "label": "World population growth per year, 5-year average (%)",
+   "status": "amber",
+   "worst": "red",
+   "value": -0.3775769573122978,
+   "samples": {
+    "green": 127,
+    "amber": 9,
+    "red": 9
+   },
+   "first": {
+    "red": {
+     "year": 6,
+     "day": 2190,
+     "value": 7.36,
+     "where": null
+    },
+    "amber": {
+     "year": 15,
+     "day": 5475,
+     "value": 4.95,
+     "where": null
+    }
+   },
+   "where": null
+  },
+  "firstGunpowder": {
+   "label": "First gunpowder realm (year)",
+   "status": "green",
+   "worst": "green",
+   "value": 117,
+   "samples": {
+    "green": 1,
+    "amber": 0,
+    "red": 0
+   },
+   "first": {},
+   "where": "Basileia of Kyreopolis"
+  },
+  "msPerDay": {
+   "label": "Average ms per game day (whole run)",
+   "status": "red",
+   "worst": "red",
+   "value": 62.4,
+   "samples": {
+    "green": 0,
+    "amber": 0,
+    "red": 1
+   },
+   "first": {
+    "red": {
+     "year": 150,
+     "day": 54750,
+     "value": 62.4,
+     "where": null
+    }
+   },
+   "where": null
+  },
+  "determinism": {
+   "label": "Save/load gives an identical game",
+   "status": "green",
+   "worst": "green",
+   "value": "yes",
+   "samples": {
+    "green": 1,
+    "amber": 0,
+    "red": 0
+   },
+   "first": {},
+   "where": null
+  }
+ },
+ "flags": [
+  {
+   "year": 1,
+   "day": 365,
+   "check": "treasuryMonths",
+   "status": "amber",
+   "value": 1.17,
+   "where": null
+  },
+  {
+   "year": 1,
+   "day": 365,
+   "check": "foodMonths",
+   "status": "amber",
+   "value": 0.62,
+   "where": null
+  },
+  {
+   "year": 2,
+   "day": 730,
+   "check": "goalCompletion",
+   "status": "amber",
+   "value": 91.67,
+   "where": null
+  },
+  {
+   "year": 6,
+   "day": 2190,
+   "check": "popGrowth",
+   "status": "red",
+   "value": 7.36,
+   "where": null
+  },
+  {
+   "year": 14,
+   "day": 5280,
+   "check": "debtShare",
+   "status": "amber",
+   "value": 6.67,
+   "where": "Free Commune of Zlatanica, Free Commune of Kalion, Tribal March of the Temuordu Horde"
+  },
+  {
+   "year": 15,
+   "day": 5475,
+   "check": "popGrowth",
+   "status": "amber",
+   "value": 4.95,
+   "where": null
+  },
+  {
+   "year": 15,
+   "day": 5580,
+   "check": "debtShare",
+   "status": "red",
+   "value": 10,
+   "where": "Župa of Slavovnik, Free Commune of Kalion, Tribal March of the Temuordu Horde"
+  },
+  {
+   "year": 19,
+   "day": 6990,
+   "check": "famineShare",
+   "status": "amber",
+   "value": 5.85,
+   "where": "23 provinces, e.g. Ilmanesaari, Ethelstead, Karnenen"
+  },
+  {
+   "year": 35,
+   "day": 12775,
+   "check": "slowestDay",
+   "status": "amber",
+   "value": 175.94,
+   "where": "day 12683"
+  },
+  {
+   "year": 64,
+   "day": 23360,
+   "check": "treasuryMonths",
+   "status": "red",
+   "value": 24.5,
+   "where": null
+  },
+  {
+   "year": 64,
+   "day": 23360,
+   "check": "corruptionShare",
+   "status": "amber",
+   "value": 10.07,
+   "where": null
+  },
+  {
+   "year": 79,
+   "day": 28835,
+   "check": "priceAtLimit",
+   "status": "amber",
+   "value": 2,
+   "where": "wood at its cap"
+  },
+  {
+   "year": 82,
+   "day": 29930,
+   "check": "priceAtLimit",
+   "status": "red",
+   "value": 5,
+   "where": "wood at its cap"
+  },
+  {
+   "year": 104,
+   "day": 38040,
+   "check": "armyOverCap",
+   "status": "amber",
+   "value": 1,
+   "where": "Serene Republic of Marezza army 66193 5052 men, cap 5000"
+  },
+  {
+   "year": 105,
+   "day": 38490,
+   "check": "armyOverCap",
+   "status": "red",
+   "value": 11,
+   "where": "Serene Republic of Marezza army 73930 9821 men, cap 8000"
+  },
+  {
+   "year": 125,
+   "day": 45625,
+   "check": "slowestDay",
+   "status": "red",
+   "value": 431.96,
+   "where": "day 45291"
+  },
+  {
+   "year": 142,
+   "day": 51830,
+   "check": "goalCompletion",
+   "status": "red",
+   "value": 24.91,
+   "where": null
+  },
+  {
+   "year": 150,
+   "day": 54750,
+   "check": "famineShare",
+   "status": "red",
+   "value": 18.74,
+   "where": "95 provinces, e.g. Shirarvan, Hrodenby, Lucrurinum"
+  },
+  {
+   "year": 150,
+   "day": 54750,
+   "check": "msPerDay",
+   "status": "red",
+   "value": 62.4,
+   "where": null
+  }
+ ],
+ "tally": {
+  "invariants": 0,
+  "invSamples": [],
+  "armyOverCap": 25,
+  "landless": 0,
+  "noAim": 0,
+  "noAimWars": [],
+  "landChanges": 2354
+ },
+ "metricErrors": {}
+}

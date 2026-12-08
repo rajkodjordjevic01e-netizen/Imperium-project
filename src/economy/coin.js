@@ -158,7 +158,7 @@ export function poolDaily(state, drainValue, monthly) {
   if (monthly) {
     const out = Math.max(0, w.pool) * COIN.poolLeak; w.pool -= out; w.abroadOut += out; w.abroad += out;
     // the merchants live among the realms: lodging, wages, tolls and their own households pay a share of their purse
-    // back to the people each month, in proportion to each realm's output (D-138)
+    // back to the people each month, in proportion to each realm's output (D-139)
     const back = Math.max(0, w.pool) * COIN.poolSpend; let V = 0;
     for (const k of state.kingdoms) if (k.alive && k.stats?.value > 0) V += k.stats.value;
     if (back > 0 && V > 0) { for (const k of state.kingdoms) if (k.alive && k.stats?.value > 0) k.coin = (k.coin || 0) + back * k.stats.value / V; w.pool -= back; }
@@ -175,7 +175,7 @@ export function importsMonthly(state, k) {
   const c = coinFactor(k), H = Math.max(0, k.coin || 0);
   if (!H) { k.lastImports = 0; k.lastWares = 0; return; }
   // everyday wares from the travelling merchants (salt, cloth, spice): coin goes to the merchants, who buy the
-  // realms' surplus with it. Without this the merchants' purse runs dry and the world market seizes up (D-138).
+  // realms' surplus with it. Without this the merchants' purse runs dry and the world market seizes up (D-139).
   const wares = H * COIN.waresShare * Math.min(1, c);
   k.coin -= wares; toPool(state, wares); k.lastWares = Math.round(wares);
   const spend = c > 1 ? (H - wares) * (1 - 1 / c) * COIN.importShare : 0;

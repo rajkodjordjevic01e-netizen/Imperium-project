@@ -8,6 +8,7 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 
 | Severity | Issue |
 |---|---|
+| High | **1.4.5.3 splintering:** with coin no longer printed, crowns build fewer Temples/Town Halls/Fortresses and fight more; 150-year run had 860 rebellions (1.4.5.2: 127), famine 18.7% at y150, about 2x slower. Mid-game crowns still hold 18-28 months while the people run short of coin. See docs/RELEASE_REPORT_1_4_5_3.md. |
 | High | **Food glut late (1.4.4 run):** the realm food plan aims for 1.0-1.35x of what is eaten, so the world food price falls to 0.2 (40% of base) by year 75. Fix candidate: aim 1.0-1.15x (needs Rajko's go + a long run). |
 | Medium | **Materials scarce late, iron at the price cap (1.4.4 run):** wood/stone/iron crowds are fixed per province while use grows with population; wood 3x base and iron at the 4x cap by year 75, building gold prices at the 2x material cap. Fix candidates: production buildings push crowd back 10%/level, or crowd grows a little with population. |
 | Medium | **Late materials at the price cap (1.4.5):** in the 100-year run iron reaches 5.6 and wood 2.8 near year 100 as populations grow very large; the food glut is fixed and confirmed (D-122). Gold piles up late (median 17 months of income at year 100). |

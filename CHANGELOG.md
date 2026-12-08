@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.5.3 (2026-12-08): money from silver
+
+- **Gold is no longer printed.** Coin comes only from silver mines and distant buyers and circulates between crowns, province funds, the people, vaults and the world merchants. Taxes take a share of the people's real coin; spending at home pays them back; debt never creates coin; a slow price level per realm scales gold costs and upkeep. Design: docs/DESIGN_COIN.md (D-126 to D-141). Save version 14. 150-year run: reserves 5 months and University 5 at 33 days of income at y150 (1.4.5.2: 79 months, 1.4 days), corruption 0, but many more rebellions, more famine late and about 2x slower. Report: docs/RELEASE_REPORT_1_4_5_3.md.
+
 ## 1.4.5.2 (2026-12-08): Run Journal (tooling only)
 
 - **Long headless runs record themselves.** Parameters dumped automatically, 80 metrics registered by 9 systems, yearly / 10-yearly / event tiers, 20 green-amber-red health checks with first-breach year and place, a one-page end report compared against the previous run, and `tools/journal-compare.mjs` for any two runs. Guide: docs/RUN_JOURNAL.md. No gameplay change; saves unchanged (version 13). 150-year validation: docs/RELEASE_REPORT_1_4_5_2.md.

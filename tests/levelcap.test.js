@@ -14,7 +14,7 @@ import { constructionTick } from '../src/economy/construction.js';
 test('every building stops at level 10; cost grows >= x1.55 and time >= x1.15 per level', () => {
   for (const b of BUILDING_IDS) {
     const d = BUILDINGS[b];
-    assert.equal(d.max, LEVEL_CAP, b);
+    assert.equal(d.max, b === 'landworks' ? 5 : LEVEL_CAP, b); // 1.4.3: Land Works stops at 5
     assert.ok(d.growth >= 1.55, b); assert.ok(d.timeGrowth >= 1.15, b);
   }
 });
@@ -28,7 +28,7 @@ test('no requirement asks for more than level 10 (11 only for capital-only build
 });
 test('scaled buildings keep their old full-build totals', () => {
   assert.equal(BUILDINGS.farm.jobs * 10, 400 * 20);
-  assert.equal(BUILDINGS.houses.housing * 10, 1500 * 25);
+  assert.equal(BUILDINGS.houses.housing, 2500); // 1.4.3: shelter cut from 3,750 (land now caps population)
   assert.equal(BUILDINGS.warehouse.storage * 10, 2500 * 15);
   assert.equal(BUILDINGS.market.jobs * 10, 120 * 15);
   assert.equal(levelScale('fortress'), 1);

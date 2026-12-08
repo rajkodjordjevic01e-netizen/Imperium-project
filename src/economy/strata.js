@@ -14,7 +14,7 @@ export const STRATA = {
   keepPeasants: 800,    // and enough villagers to work the land
   // growth bonuses per building level, PER MONTH (Rajko, 1.1)
   courtBuildings: ['palace', 'fortress', 'university', 'academy'], courtGrowth: 0.002,
-  landBuildings: ['farm', 'houses'], landGrowth: 0.003,
+  landBuildings: ['farm', 'houses'], landGrowth: 0.0005, // 1.4.3: was 0.003 (36%/yr at 10 levels), see DESIGN_1_4_3_ECONOMY
   // noble ceiling per province: base + per level (approved table); peasants are capped by housing (Houses +3,750/level since the 1.1 level cap)
   nobleBase: 150, nobleCapitalBase: 150, nobleCapPer: { palace: 150, fortress: 100, university: 75 },
 };

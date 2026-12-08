@@ -21,7 +21,7 @@ import { computeMods } from '../core/modifiers.js';
 import { restlessness } from './monthly.js';
 import { WORK, SECTORS, sectorMult, slotsOf, workforceOf, ensureWork, workforceTick } from './workforce.js';
 import { clamp, DAYS_PER_YEAR, isMonthStart } from '../core/util.js';
-import { ECON, PROD, HAPPY, STAB, SHORTAGE, ROLES } from '../data/balance.js';
+import { ECON, PROD, HAPPY, STAB, SHORTAGE, ROLES, LAND, TIERS, PRICES } from '../data/balance.js';
 
 export { ECON, PROD, HAPPY, STAB, SHORTAGE } from '../data/balance.js';
 
@@ -43,6 +43,47 @@ function governorBonus(c) {
 export function housingOf(state, p, k) {
   const t = TERRAIN[p.terrain];
   return Math.round((ECON.baseHousing * t.housing * Math.sqrt(p.cells / 44) + lvl(p, 'houses') * BUILDINGS.houses.housing) * (1 + (k?.mods.housing || 0)) * (isCapital(state, p) ? 1.25 : 1) * (p.river ? 1.1 : 1));
+}
+
+/** 1.4.3: people the province's land can feed (design doc section 1). */
+export function landCapOf(state, p, k) {
+  const f = LAND.fertility[p.terrain] ?? 0.6;
+  return Math.round(LAND.base * f * Math.sqrt((p.cells || 44) / 44) * (p.river ? LAND.river : 1) * (p.coastal ? LAND.coast : 1) * (isCapital(state, p) ? LAND.capital : 1)
+    * (1 + lvl(p, 'landworks') * LAND.works) * (1 + (k?.techs?.agriculture || 0) * LAND.agriculture));
+}
+/** 1.4.3: population ceiling = the lower of shelter (housing) and land. */
+export const ceilingOf = (state, p, k) => Math.min(housingOf(state, p, k), landCapOf(state, p, k));
+/** 1.4.3 job tiers: good jobs per sector (full output); the next equal block yields 60%, the rest 25%. */
+export function goodJobs(p, s, land) {
+  const size = Math.sqrt((p.cells || 44) / 44);
+  if (s === 'farm') return land * TIERS.farmLandShare;
+  if (s === 'market') return p.pop * TIERS.marketPopShare;
+  return (TIERS.perSize[s] || Infinity) * size;
+}
+/** Effective (full-output equivalent) workers for n workers with g good jobs. */
+export function tiered(n, g) {
+  if (!(g > 0) || !Number.isFinite(g)) return g === Infinity ? n : n * TIERS.rates[2];
+  const [a, b, c] = TIERS.rates;
+  const t1 = Math.min(n, g), t2 = Math.min(Math.max(0, n - g), g), t3 = Math.max(0, n - 2 * g);
+  return t1 * a + t2 * b + t3 * c;
+}
+/** 1.4.3: realm trade value = production-weighted average of the realm price indexes (0.4..1.5). */
+export function tradeValue(k) {
+  const pr = k.prices; if (!pr) return 1;
+  const prod = k.stats?.prod || {}; let w = 0, v = 0;
+  for (const g of PRICES.goods) { const x = Math.max(0, prod[g] || 0) * PRICES.value[g]; w += x; v += x * (pr[g] ?? 1); }
+  return w > 0 ? clamp(v / w, PRICES.tradeMin, PRICES.tradeMax) : 1;
+}
+/** Monthly: realm price indexes drift toward their supply targets. */
+export function realmPricesMonthly(k) {
+  const pr = k.prices || (k.prices = {});
+  for (const g of PRICES.goods) {
+    const fill = clamp((k.res[g] || 0) / Math.max(1, k.storage || 1), 0, 1);
+    const target = clamp(PRICES.hi - PRICES.slope * fill, PRICES.lo, PRICES.hi);
+    const cur = Number.isFinite(pr[g]) ? pr[g] : 1;
+    pr[g] = Math.round((cur + (target - cur) * PRICES.move) * 1000) / 1000;
+  }
+  k.tradeValue = Math.round(tradeValue(k) * 1000) / 1000;
 }
 
 export function overextension(state, k) {
@@ -78,12 +119,16 @@ export function provinceEconomy(state, p, k) {
   const general = (1 + lvl(p, 'guildhall') * PROD.guildhall + lvl(p, 'fortress') * PROD.fortress + gov.prod + (isCapital(state, p) ? PROD.capital : 0)) * happyEff * (1 - p.devastation * 0.7) * Math.max(0.3, 1 - ox) * colonyEff * (state.preset.resourceMult || 1) * (rebellion || occupied ? 0 : 1);
   const prod = { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 };
   const W = WORK.out;
-  prod.food = ((workers.farm || 0) * W.farm.food * sectorMult(p, 'farm', k) * foodSeason(state, p) + (workers.harbor || 0) * W.harbor.food) * (1 + (m.food || 0)) * general; // 1.1 seasons: harvests by climate
-  prod.wood = (workers.lumber_mill || 0) * W.lumber_mill.wood * sectorMult(p, 'lumber_mill') * (1 + (m.wood || 0)) * general;
-  prod.stone = (workers.quarry || 0) * W.quarry.stone * sectorMult(p, 'quarry') * (1 + (m.stone || 0)) * general;
-  prod.iron = (workers.iron_mine || 0) * W.iron_mine.iron * sectorMult(p, 'iron_mine') * (1 + (m.iron || 0)) * general;
+  // 1.4.3 job tiers: workers beyond the province's good jobs yield 60%, then 25% (eff = full-output equivalent)
+  const land = landCapOf(state, p, k);
+  const eff = {}; for (const s2 of ['farm', 'harbor', 'lumber_mill', 'quarry', 'iron_mine', 'market']) eff[s2] = tiered(workers[s2] || 0, goodJobs(p, s2, land));
+  prod.food = (eff.farm * W.farm.food * sectorMult(p, 'farm', k) * foodSeason(state, p) + eff.harbor * W.harbor.food) * (1 + (m.food || 0)) * general; // 1.1 seasons: harvests by climate
+  prod.wood = eff.lumber_mill * W.lumber_mill.wood * sectorMult(p, 'lumber_mill') * (1 + (m.wood || 0)) * general;
+  prod.stone = eff.quarry * W.quarry.stone * sectorMult(p, 'quarry') * (1 + (m.stone || 0)) * general;
+  prod.iron = eff.iron_mine * W.iron_mine.iron * sectorMult(p, 'iron_mine') * (1 + (m.iron || 0)) * general;
   const tradeMult = (1 + (m.trade || 0) + lvl(p, 'roads') * PROD.roadsTrade + lvl(p, 'harbor') * PROD.harborTrade) * (p.coastal ? COAST_MODS.trade : 1);
-  prod.gold += ((workers.market || 0) * W.market.gold * sectorMult(p, 'market') + (workers.harbor || 0) * W.harbor.gold) * tradeMult * general;
+  // 1.4.3: merchants earn by the realm's trade value (full stores = cheap goods = thin margins)
+  prod.gold += (eff.market * W.market.gold * sectorMult(p, 'market') + eff.harbor * W.harbor.gold) * tradeMult * general * (k.tradeValue ?? 1);
   // 1.3 Guildhall: a specialised guild boosts one product
   const guild = guildOf(p); if (guild) prod[ROLES.guilds[guild].res] *= 1 + lvl(p, 'guildhall') * ROLES.guilds[guild].per;
   const taxLevel = p.taxOverride ?? k.taxLevel;
@@ -94,7 +139,8 @@ export function provinceEconomy(state, p, k) {
   const share = crownShare(state, p); let baronGold = 0;
   if (share < 1) { baronGold = prod.gold * BARONS.withheld; for (const r in prod) prod[r] *= share; }
   const consumption = { food: p.pop * ECON.foodPerPop };
-  return { labor, jobs: totalJobs, employed, unemployed, workers, prod, tax, consumption, crownShare: share, baronGold, housing: housingOf(state, p, k), riot, rebellion, gov, happyEff, taxLevel, ox };
+  const shelter = housingOf(state, p, k);
+  return { labor, jobs: totalJobs, employed, unemployed, workers, eff, prod, tax, consumption, crownShare: share, baronGold, housing: Math.min(shelter, land), shelter, land, riot, rebellion, gov, happyEff, taxLevel, ox };
 }
 
 /** Daily equivalent of a province's building maintenance (charged monthly). */
@@ -190,6 +236,7 @@ export function economyTick(state, k, rng) {
       if (worst) { worst[0].buildings[worst[1]]--; k.modsDirty = true; chronicle(state, 'economy', `Unpaid builders let the ${BUILDINGS[worst[1]].name} of ${worst[0].name} fall into disrepair.`, [k.id], 1); }
     }
     k.maintDue = 0;
+    realmPricesMonthly(k); // 1.4.3
     const corr = k.res.gold > softCap ? (k.res.gold - softCap) * ECON.corruption : 0;
     if (k.ledger) k.ledger.corruption += corr;
     k.res.gold -= k.upkeepDue + corr;
@@ -234,15 +281,17 @@ export function populationTick(state, p, k, rng) {
   const crowd = peasants(p) / Math.max(1, housing); // housing is the peasant ceiling; nobles have their own (strata.js)
   const famine = p.famine || 0;
   // 1.1 growth model (approved): logistic near the housing cap; healthy growth needs food and contentment
-  const room = crowd <= 0.5 ? 1 : Math.pow(clamp((1 - crowd) / 0.5, 0, 1), 1.5); // full speed at half full, a trickle at 90%
+  const room = crowd <= 0.5 ? 1 : clamp((1 - crowd) / 0.5, 0, 1); // 1.4.3: full speed to half full, then in proportion to the room left (was ^1.5)
   const health = famine > 0 ? 0 : clamp((p.happiness - 35) / 35, -0.5, 1.15);     // content people raise families
   const births = p.pop * (ECON.birthRate / DAYS_PER_YEAR) * (1 + (m.popGrowth || 0)) * (1 - famine * 0.8) * (crowd > 1 ? 0.3 : 1);
   const deaths = p.pop * (ECON.deathRate / DAYS_PER_YEAR) * (1 + (m.mortality || 0)) * (1 + famine * 2) * (p.plague ? 3 : 1);
   let natural = births - deaths;
   natural = natural > 0 ? natural * room * Math.max(0, health) : natural;
   let delta = natural;
-  if (crowd > 1) delta -= (p.pop - housing) * 0.01; // homeless leave or perish
-  else if (p.happiness > 70 && crowd < 0.9) delta += Math.min(housing - p.pop, 3 + p.pop * 0.00004) * room; // settlers drawn by prosperity
+  const shelter = e.shelter ?? housing;
+  if (p.pop > shelter) delta -= (p.pop - shelter) * 0.01; // homeless leave or perish
+  else if (crowd > 1) delta -= (p.pop - housing) * LAND.excessLeave; // 1.4.3: more people than the land feeds drift away slowly
+  else if (p.happiness > 70 && crowd < 0.9) delta += Math.min(housing - p.pop, 3 + p.pop * 0.00004) * room * LAND.settlers; // settlers drawn by prosperity
   if (p.happiness < 40) delta -= p.pop * ECON.emigrationRate / 30 * (40 - p.happiness) / 40;
   if (crowd > 0.95 && !p.plague && rng && rng.chance(0.0003)) p.plague = state.day + 60; // crowding breeds disease
   if (p.pop > 0) { // strata: nobles and peasants grow separately; p.pop stays their sum
@@ -306,7 +355,7 @@ export function happinessBreakdown(state, p, k) {
   add('Idle workers', -clamp(e.unemployed / Math.max(1, e.labor) - 0.2, 0, 1) * 30); // 1.1: some idle hands are normal
   add('Quarry and mine work', -((p.workers?.quarry || 0) * WORK.quarryUnhappy + (p.workers?.iron_mine || 0) * WORK.ironUnhappy) / 1000);
   add('Famine', -(p.famine || 0) * HAPPY.famine);
-  add('Overcrowding', -clamp((p.pop / Math.max(1, e.housing) - 0.95) / 0.05, 0, 1) * 6 - clamp(p.pop / Math.max(1, e.housing) - 1, 0, 1) * 30);
+  const sh = e.shelter ?? e.housing; add('Overcrowding', -clamp((p.pop / Math.max(1, sh) - 0.95) / 0.05, 0, 1) * 6 - clamp(p.pop / Math.max(1, sh) - 1, 0, 1) * 30); // 1.4.3: shelter (beyond the land people leave slowly instead)
   add('War exhaustion', -k.warExhaustion * HAPPY.warExhaustion);
   add('Overextension', -overextension(state, k) * ECON.overextensionHappy * (1 + (m.overextension || 0)));
   add('Occupied', p.controller !== p.owner ? HAPPY.occupied : 0);

@@ -7,6 +7,7 @@ import { techCost, techPoints, researchRates } from '../src/economy/research.js'
 import { storageCap } from '../src/economy/economy.js';
 import { UNITS } from '../src/data/units.js';
 import { TECH_IDS, TECHS } from '../src/data/techs.js';
+const OUT = process.argv[2] || '/tmp/econ50.json', YEARS = +(process.argv[3] || 50);
 const s = createGame({ seed: 'r12', numAI: 40, size: 'large', preset: 'balanced', observer: true });
 const R = ['food', 'wood', 'stone', 'iron', 'gold'];
 const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
@@ -37,8 +38,11 @@ const sample = (y) => {
   row.goldIncomeMonths = per((k) => k.res.gold / Math.max(1, k.stats.prod.gold * 30));
   row.buildingLevelsPerProv = per((k) => k.provinces.reduce((a, pid) => a + Object.values(s.provinces[pid].buildings || {}).reduce((x, v) => x + v, 0), 0) / k.provinces.length);
   row.prices = Object.fromEntries(Object.entries(s.market.goods).map(([g, x]) => [g, Math.round(x.price * 100) / 100]));
+  row.msPerDay = lastMs; row.landPerProv = per((k) => k.provinces.reduce((a, pid) => a + (s.provinces[pid].stats?.land || 0), 0) / k.provinces.length);
+  row.foodShortRealms = al.filter((k) => k.foodShortageDays > 0).length;
   out.push(row); console.log(JSON.stringify(row));
-  fs.writeFileSync('/tmp/econ50.json', JSON.stringify(out, null, 1));
+  fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
 };
+let lastMs = 0;
 tick(s); sample(0);
-for (let y = 1; y <= 50; y++) { for (let d = 0; d < 365; d++) tick(s); if (y <= 5 || y % 5 === 0) sample(y); }
+for (let y = 1; y <= YEARS; y++) { const t0 = Date.now(); for (let d = 0; d < 365; d++) tick(s); lastMs = Math.round((Date.now() - t0) / 365 * 10) / 10; if (y <= 5 || y % 5 === 0) sample(y); }

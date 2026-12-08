@@ -5,7 +5,7 @@ import { aiUse } from '../dev/usage.js';
 // gifts, marriages, titles, imprisonment and exile, the Royal Court, active legitimacy, succession laws and
 // Commonwealth elections. Numbers in src/data/nobles.js. The AI plays by the same rules (aiNoblesMonthly).
 import { HOUSES as H, COUNCIL, BARONS as B, FOCUS, LEGIT, COURT, giftLoyalty, DOWRIES, SUCCESSION_LAWS, LAW_CHANGE, COMMONWEALTH, CROWN } from '../data/nobles.js';
-import { createChar, isAdult, age, marry, findHeir } from '../dynasty/characters.js';
+import { createChar, isAdult, age, marry, findHeir, livingOf, livingOfHouse } from '../dynasty/characters.js';
 import { dynastyName } from '../world/names.js';
 import { chronicle, notify, activity } from '../events/history.js';
 import { canBuild } from '../economy/construction.js';
@@ -15,12 +15,21 @@ import { clamp, DAYS_PER_YEAR, aiControlled } from '../core/util.js';
 const VALUE = { gold: 1, wood: 0.7, stone: 0.9, iron: 1.4, food: 0.5 };
 const alive = (state) => state.kingdoms.filter((k) => k.alive);
 import { kingsPeaceLoyalty, usurperPlotMult } from './privatewars.js';
-export const housesOf = (state, k) => Object.values(state.houses || {}).filter((h) => h.kingdomId === k.id && !h.gone);
+/** 1.4.3: per-day index of houses by realm (state._hx, not saved); re-checked on read, new houses appended by createHouse. */
+function houseIndex(state) {
+  let x = state._hx;
+  if (!x || x.day !== state.day || x.houses !== state.houses) {
+    x = state._hx = { day: state.day, houses: state.houses, byK: new Map() };
+    for (const h of Object.values(state.houses || {})) { if (h.gone) continue; let a = x.byK.get(h.kingdomId); if (!a) x.byK.set(h.kingdomId, (a = [])); a.push(h); }
+  }
+  return x;
+}
+export const housesOf = (state, k) => (houseIndex(state).byK.get(k.id) || []).filter((h) => h.kingdomId === k.id && !h.gone);
 export const houseOf = (state, id) => (id != null ? state.houses?.[id] : null);
 export const headOf = (state, h) => state.chars[h.headId];
 export const isLoyal = (h) => h.loyalty >= H.loyal;
 export const isDisloyal = (h) => h.loyalty < H.disloyal;
-export const membersOf = (state, h) => Object.values(state.chars).filter((c) => c.alive && c.house === h.id);
+export const membersOf = (state, h) => livingOfHouse(state, h.id); // 1.4.3 character index
 
 // ---------------------------------------------------------------- creation
 export function createHouse(state, rng, k, head = null) {
@@ -30,6 +39,7 @@ export function createHouse(state, rng, k, head = null) {
   const h = { id, kingdomId: k.id, name, headId: head.id, renown: rng.int(10, 40), specialty: rng.pick(H.specialties), goal: rng.pick(H.goals),
     loyalty: 55, gifts: [], grievances: [], seat: false, title: null, imprisoned: false, conspiracy: 0, demand: null, wealth: 0, loyalSince: null, founded: state.day, feud: false, marriage: null };
   (state.houses = state.houses || {})[id] = h;
+  if (state._hx && state._hx.day === state.day && state._hx.houses === state.houses) { let a = state._hx.byK.get(h.kingdomId); if (!a) state._hx.byK.set(h.kingdomId, (a = [])); a.push(h); }
   head.house = id; head.spec = h.specialty; head.noble = true;
   // a spouse and a child or two make a real family (kept small: only characters who matter are simulated)
   if (state.genesisOpen && isAdult(state, head) && rng.chance(0.7)) { // 1.4.2: families are only invented at world creation
@@ -46,7 +56,7 @@ export const houseTarget = (k) => clamp(H.min + Math.floor(k.provinces.length / 
 /** World generation / old saves: give every realm its houses (existing court nobles become house heads) and baronies. */
 export function initHouses(state, rng, k) {
   if (k.tribal) return;
-  const nobles = Object.values(state.chars).filter((c) => c.alive && c.kingdomId === k.id && c.noble && c.dynasty !== k.dynasty && !c.house && isAdult(state, c) && c.spouse == null);
+  const nobles = livingOf(state, k.id).filter((c) => c.noble && c.dynasty !== k.dynasty && !c.house && isAdult(state, c) && c.spouse == null);
   // 1.4.2 persistence: after world creation a realm's houses come only from nobles who already exist
   while (housesOf(state, k).length < houseTarget(k) && (state.genesisOpen || nobles.length)) createHouse(state, rng, k, nobles.shift() || null);
   assignBaronies(state, k);
@@ -167,7 +177,7 @@ export function grantTitle(state, k, h) {
 }
 export function revokeTitle(state, k, h) { if (!h.title) return { ok: false }; h.title = null; addGrievance(state, h, 12, 'title revoked'); return { ok: true }; }
 /** Unmarried adults of the ruling dynasty (the ruler included) whose marriage the crown arranges. */
-export const marriageableKin = (state, k) => Object.values(state.chars).filter((c) => c.alive && c.kingdomId === k.id && c.dynasty === k.dynasty && c.spouse == null && isAdult(state, c) && !c.captive);
+export const marriageableKin = (state, k) => livingOf(state, k.id).filter((c) => c.dynasty === k.dynasty && c.spouse == null && isAdult(state, c) && !c.captive);
 /**
  * 1.4.2 dynasty autonomy: the crown picks its own relative (relId); the house chooses which of its members to offer
  * (the unmarried adult of the opposite sex closest in age).
@@ -326,7 +336,7 @@ export function changeLaw(state, k, law) {
 /** Elective law: houses vote by loyalty and renown for a candidate (adult dynasty members and house heads). */
 export function election(state, k, excludeId = null) {
   const hs = housesOf(state, k).filter((h) => !h.imprisoned);
-  const cands = Object.values(state.chars).filter((c) => c.alive && c.id !== excludeId && c.kingdomId === k.id && isAdult(state, c) && !c.captive && (c.dynasty === k.dynasty || hs.some((h) => h.headId === c.id)));
+  const cands = livingOf(state, k.id).filter((c) => c.id !== excludeId && isAdult(state, c) && !c.captive && (c.dynasty === k.dynasty || hs.some((h) => h.headId === c.id)));
   if (!cands.length) return null;
   const votes = new Map();
   for (const h of hs) {
@@ -372,7 +382,7 @@ export function noblesMonthly(state, rng) {
     // cadet branches: a large house splits when the realm has room for another
     if (hs.length < H.max) { const big = hs.find((h) => membersOf(state, h).length > H.maxMembers); if (big) splitCadet(state, rng, k, big); }
     if (hs.length < houseTarget(k) && rng.chance(0.05)) { // a landed noble without a house founds one (never a stranger)
-      const n = Object.values(state.chars).find((c) => c.alive && c.kingdomId === k.id && c.noble && !c.house && c.dynasty !== k.dynasty && isAdult(state, c) && c.gender !== 'f');
+      const n = livingOf(state, k.id).find((c) => c.noble && !c.house && c.dynasty !== k.dynasty && isAdult(state, c) && c.gender !== 'f');
       if (n) createHouse(state, rng, k, n);
     }
     for (const pid of k.provinces) state.provinces[pid].levy = levyFactor(state, state.provinces[pid]);

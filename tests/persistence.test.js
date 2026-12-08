@@ -4,7 +4,7 @@ import { createGame, SAVE_VERSION } from '../src/sim/newgame.js';
 import { tick } from '../src/sim/engine.js';
 import { serialize, deserialize, validate } from '../src/persistence/save.js';
 
-const strip = (s) => { const { diffParams, _cache, _ncache, ...r } = s; return JSON.parse(JSON.stringify(r)); };
+const strip = (s) => { const { diffParams, _cache, _ncache, _chx, _hx, ...r } = s; return JSON.parse(JSON.stringify(r)); };
 test('save/load round-trip preserves the full state', () => {
   const s = createGame({ seed: 'save-1', size: 'small', numAI: 12, observer: true });
   for (let i = 0; i < 400; i++) tick(s);

@@ -7,6 +7,7 @@ import { BUILDINGS } from '../data/buildings.js';
 import { peasants } from './strata.js';
 import { clamp, aiControlled } from '../core/util.js';
 import { FOCUS } from '../data/nobles.js';
+import { TIERS, PRICES } from '../data/balance.js';
 
 export const WORK = {
   share: 0.6,          // share of peasants able to work
@@ -60,10 +61,31 @@ export function autoShares(p, k, opts = {}) {
     const sh = Math.min(left, want / W); shares[s] = sh; left -= sh; food += sh * W * perWorker;
   }
   if (slots.construction) { const sh = Math.min(left, 0.06, slots.construction / W); shares.construction = sh; left -= sh; }
+  // 1.4.3: the rest goes in small chunks to the sector whose next worker is worth most (job tier x realm price x weight)
   const rest = ['lumber_mill', 'quarry', 'iron_mine', 'market', 'farm', 'harbor'];
-  const room = Object.fromEntries(rest.map((s) => [s, Math.max(0, slots[s] / W - (shares[s] || 0)) * (weights[s] ?? 1)]));
-  const tot = Object.values(room).reduce((a, b) => a + b, 0);
-  if (tot > 0) for (const s of rest) { const add = Math.min(Math.max(0, slots[s] / W - (shares[s] || 0)), left * room[s] / tot); shares[s] = (shares[s] || 0) + add; }
+  const land = p.stats?.land ?? Infinity, size = Math.sqrt((p.cells || 44) / 44);
+  const good = (s) => s === 'farm' ? land * TIERS.farmLandShare : s === 'market' ? p.pop * TIERS.marketPopShare : (TIERS.perSize[s] || Infinity) * size;
+  const rate = (n, g) => (n < g ? TIERS.rates[0] : n < 2 * g ? TIERS.rates[1] : TIERS.rates[2]);
+  const price = (g) => (PRICES.value[g] || 1) * (k?.prices?.[g] ?? 1);
+  const unitValue = (s) => {
+    const o = WORK.out[s]; let v = 0;
+    for (const g in o) v += o[g] * (g === 'gold' ? (k?.tradeValue ?? 1) : price(g)) * (g === 'food' || s === 'market' ? 1 : sectorMult(p, s));
+    if (s === 'farm') v = o.food * sectorMult(p, 'farm', k) * price('food');
+    if (s === 'market') v *= sectorMult(p, 'market');
+    return v * (weights[s] ?? 1);
+  };
+  const uv = Object.fromEntries(rest.map((s) => [s, unitValue(s)]));
+  const chunk = Math.max(0.01, 0.025);
+  for (let guard = 0; left > 1e-6 && guard < 200; guard++) {
+    let best = null, bv = 0;
+    for (const s of rest) {
+      const cur = (shares[s] || 0) * W; if (cur >= slots[s] - 1) continue;
+      const v = uv[s] * rate(cur, good(s)); if (v > bv) { bv = v; best = s; }
+    }
+    if (!best) break;
+    const add = Math.min(left, chunk, Math.max(0, slots[best] / W - (shares[best] || 0)));
+    shares[best] = (shares[best] || 0) + add; left -= add;
+  }
   for (const s of SECTORS) shares[s] = Math.round((shares[s] || 0) * 1000) / 1000;
   return shares;
 }

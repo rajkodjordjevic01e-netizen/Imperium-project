@@ -31,6 +31,7 @@ export function createChar(state, rng, o) {
     noble: !!o.noble, culture: o.culture, post: null, deathCause: null,
   };
   state.chars[id] = c;
+  if (state._chx && state._chx.day === state.day && state._chx.chars === state.chars) indexAdd(state._chx, c); // 1.4.3 index
   if (c.father != null && state.chars[c.father]) state.chars[c.father].children.push(id);
   if (c.mother != null && state.chars[c.mother]) state.chars[c.mother].children.push(id);
   return c;
@@ -68,11 +69,33 @@ export function createNoble(state, rng, k) {
   return c;
 }
 
+/**
+ * 1.4.3 performance: a per-day index of living characters by realm and by house (state._chx, never saved). Full scans
+ * over every character were a quarter of a late-game day. Lists keep id order; entries are re-checked on read, so a
+ * death or departure the same day is respected; characters born today are appended by createChar.
+ */
+function indexAdd(x, c) {
+  x.all.push(c);
+  if (c.kingdomId != null) { let a = x.byK.get(c.kingdomId); if (!a) x.byK.set(c.kingdomId, (a = [])); a.push(c); }
+  if (c.house != null) { let a = x.byH.get(c.house); if (!a) x.byH.set(c.house, (a = [])); a.push(c); }
+}
+export function charIndex(state) {
+  let x = state._chx;
+  if (!x || x.day !== state.day || x.chars !== state.chars) {
+    x = state._chx = { day: state.day, chars: state.chars, all: [], byK: new Map(), byH: new Map() };
+    for (const id in state.chars) { const c = state.chars[id]; if (c.alive) indexAdd(x, c); }
+  }
+  return x;
+}
+/** Living characters of a realm (id order). */
+export const livingOf = (state, kid) => (charIndex(state).byK.get(kid) || []).filter((c) => c.alive && c.kingdomId === kid);
+/** Living members of a noble house (id order). */
+export const livingOfHouse = (state, hid) => (charIndex(state).byH.get(hid) || []).filter((c) => c.alive && c.house === hid);
+/** Every living character (id order). */
+export const livingAll = (state) => charIndex(state).all.filter((c) => c.alive);
 /** Living members of the kingdom's court: ruling family + nobles */
 export function courtOf(state, k) {
-  const out = [];
-  for (const id in state.chars) { const c = state.chars[id]; if (c.alive && c.kingdomId === k.id) out.push(c); }
-  return out;
+  return livingOf(state, k.id);
 }
 export function availableForPost(state, k, office = null) {
   const free = courtOf(state, k).filter((c) => isAdult(state, c) && !c.post && !c.captive); // 1.1: hostages can't serve
@@ -90,8 +113,9 @@ export function findLeader(state, K, prefer = [], culture = K?.culture) {
   const okc = (c) => c && c.alive && isAdult(state, c) && !c.captive && c.post?.type !== 'ruler' && c.id !== heirId && state.houses?.[c.house]?.headId !== c.id && canHold(state, c, 'ruler', { culture }, false);
   for (const c of prefer) if (okc(c)) return c;
   if (K) { const court = courtOf(state, K).filter(okc).sort((a, b) => a.loyalty - b.loyalty || a.id - b.id); if (court.length) return court[0]; }
-  const abroad = Object.values(state.chars).filter((c) => okc(c) && c.noble && c.culture === culture).sort((a, b) => a.loyalty - b.loyalty || a.id - b.id);
-  return abroad[0] || Object.values(state.chars).filter((c) => okc(c) && c.noble)[0] || null;
+  const all = livingAll(state);
+  const abroad = all.filter((c) => okc(c) && c.noble && c.culture === culture).sort((a, b) => a.loyalty - b.loyalty || a.id - b.id);
+  return abroad[0] || all.filter((c) => okc(c) && c.noble)[0] || null;
 }
 
 /** Annual death probability */

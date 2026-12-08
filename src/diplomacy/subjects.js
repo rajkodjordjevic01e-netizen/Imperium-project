@@ -1,3 +1,4 @@
+import { livingOf } from '../dynasty/characters.js';
 import { aiUse } from '../dev/usage.js';
 // 1.4 subjects and blocs: vassal types and liberty (the shared 1.3 loyalty formula), peaceful annexation,
 // federation council, cohesion, common market, Federation Vault and Federation Army.
@@ -45,7 +46,7 @@ export function changeTribute(state, k, vid, dir) {
 }
 export function demandWard(state, k, vid) {
   const t = vassalTreaty(state, k.id, vid); if (!t) return { ok: false, reason: 'Not your vassal.' };
-  const V = state.kingdoms[vid]; const heir = Object.values(state.chars).find((c) => c.alive && c.kingdomId === vid && c.dynasty === V.dynasty && c.id !== V.rulerId);
+  const V = state.kingdoms[vid]; const heir = livingOf(state, vid).find((c) => c.dynasty === V.dynasty && c.id !== V.rulerId);
   if (!heir) return { ok: false, reason: 'They have no heir to send.' };
   if (vassalLoyalty(state, t).value < 40) return { ok: false, reason: 'They are too restless to hand over their heir.' };
   t.data.ward = heir.id; chronicle(state, 'vassal', `${heir.name} of ${V.name} was sent to the court of ${k.name} as a ward.`, [k.id, vid], 1);

@@ -17,7 +17,8 @@ import { UNITS } from '../data/units.js';
 import { PERSONALITIES, DIFFICULTY, GOVERNMENTS, TAX_LEVELS, GOV_CHANGE } from '../data/politics.js';
 import { TERRAIN } from '../data/terrain.js';
 import { clamp, hasRes, DAYS_PER_YEAR, aiControlled } from '../core/util.js';
-import { lvl, isCapital, overextension, garrisonSize, ECON, distance } from '../economy/economy.js';
+import { lvl, isCapital, overextension, garrisonSize, ECON, distance, goodJobs } from '../economy/economy.js';
+import { slotsOf } from '../economy/workforce.js';
 import { hurryCost, hurryConstruction, canBuild, queueBuilding } from '../economy/construction.js';
 import { canResearch, startResearch } from '../economy/research.js';
 import { trade, priceFor, transportCap } from '../economy/market.js';
@@ -271,6 +272,9 @@ function chooseBuilding(state, k, ctx, dp, rng) {
     const cap = isCapital(state, p);
     const t = TERRAIN[p.terrain];
     const freeLabor = e.labor - e.jobs;
+    // 1.4.3 job tiers: more slots than twice the good jobs only add 25%-output work, so such buildings rank low
+    const sl = slotsOf(p); const tierRoom = (s) => (sl[s] < goodJobs(p, s, e.land ?? Infinity) * 1.5 ? 1 : sl[s] < goodJobs(p, s, e.land ?? Infinity) * 2 ? 0.6 : 0.25);
+    const landBound = (e.land ?? Infinity) <= (e.shelter ?? e.housing); // the land, not shelter, limits this province
     const border = p.neighbors.some((n) => { const o = state.provinces[n.id].owner; return o !== null && o !== k.id; });
     for (const b in BUILDINGS) {
       const d = BUILDINGS[b]; const L = lvl(p, b) + p.queue.filter((q) => q.b === b).length;
@@ -278,14 +282,15 @@ function chooseBuilding(state, k, ctx, dp, rng) {
       if (d.capitalOnly && !cap) continue; if (d.coastal && !p.coastal) continue;
       let need = 0, why = '';
       switch (b) {
-        case 'farm': need = (ctx.foodNet < 0 ? 3 : ctx.foodNet < (k.stats.foodUse || 0) * 0.1 ? 1.2 : k.res.food > k.storage * 0.7 ? 0 : 0.15) * (freeLabor > 100 ? 1.2 : 0.6) * t.food;
+        case 'farm': need = (ctx.foodNet < 0 ? 3 : ctx.foodNet < (k.stats.foodUse || 0) * 0.1 ? 1.2 : k.res.food > k.storage * 0.7 ? 0 : 0.15) * (freeLabor > 100 ? 1.2 : 0.6) * t.food * tierRoom('farm');
         why = ctx.foodNet < 0 ? 'Food deficit.' : 'More food for a growing population.';
         break;
         case 'harbor': need = (ctx.foodNet < 0 ? 2.2 : 0.4) * P.trade; why = 'Fishing and trade.'; break;
-        case 'lumber_mill': need = (freeLabor > 100 ? 1.4 : 0.3) * t.wood * scarce('wood'); why = 'Unemployed workers; timber needed.'; break;
-        case 'quarry': need = (freeLabor > 100 ? 1.3 : 0.3) * t.stone * scarce('stone'); why = 'Stone for walls and buildings.'; break;
-        case 'iron_mine': need = (freeLabor > 100 ? 1.3 : 0.3) * t.iron * scarce('iron') * (0.7 + P.military * 0.4); why = 'Iron for weapons.'; break;
-        case 'houses': need = p.pop > e.housing * 0.85 ? 2.2 : p.pop > e.housing * 0.7 ? 0.8 : 0.1; why = 'Overcrowding.'; break;
+        case 'lumber_mill': need = (freeLabor > 100 ? 1.4 : 0.3) * t.wood * scarce('wood') * tierRoom('lumber_mill'); why = 'Unemployed workers; timber needed.'; break;
+        case 'quarry': need = (freeLabor > 100 ? 1.3 : 0.3) * t.stone * scarce('stone') * tierRoom('quarry'); why = 'Stone for walls and buildings.'; break;
+        case 'iron_mine': need = (freeLabor > 100 ? 1.3 : 0.3) * t.iron * scarce('iron') * (0.7 + P.military * 0.4) * tierRoom('iron_mine'); why = 'Iron for weapons.'; break;
+        case 'houses': need = landBound ? 0.02 : p.pop > e.housing * 0.75 ? 2.2 : p.pop > e.housing * 0.6 ? 0.8 : 0.1; why = 'Overcrowding.'; break;
+        case 'landworks': need = !landBound ? 0.1 : p.pop > e.land * 0.8 ? 2.0 : p.pop > e.land * 0.6 ? 0.8 : 0.2; why = 'The land is nearly full; improve it to feed more people.'; break; // 1.4.3
         case 'warehouse': need = storageTight ? (k.res.gold > 5000 ? 0.6 : 2.0) / (L >= 3 ? 3 : 1) : 0.05; why = 'Storage nearly full.'; if (!cap && L >= 2) need *= 0.3; break;
         case 'market': need = (cap ? 1 : 0.5) * P.trade * (freeLabor > 50 ? 1.1 : 0.7); why = 'Commerce and trade capacity.'; break;
         case 'guildhall': need = L < 3 && p.pop > 8000 ? 0.8 * P.economy : 0.1; why = 'A guild for the main product.'; break;
@@ -341,13 +346,15 @@ function chooseTech(state, k, ctx, track, dp, rng) {
     const costG = (c.cost.gold || 0) + (c.cost.iron || 0) + (c.cost.wood || 0) * 0.7 + (c.cost.food || 0) * 0.5 + (c.cost.stone || 0) * 0.8;
     if (k.res.gold - (c.cost.gold || 0) < goldReserve(k)) continue;
     const score = w / Math.sqrt(level) / (1 + costG / Math.max(300, ctx.grossGold * 30)) * (1 + (rng.next() - 0.5) * 2 * dp.noise);
-    // gunpowder techs lock a research track for decades: start them only when nothing else is left (1.1 pacing)
+    // 1.4.3 (approved): a realm that qualifies for a gunpowder tech starts it at once (it takes decades by itself);
+    // before, the AI waited until no other military tech was left, which never happened after the 1.4.2 slowdown
     const slot = d.gp ? 'gp' : 'normal';
     if (!best[slot] || score > best[slot].score) best[slot] = { t, score };
     if (alts) alts.push([t, Math.round(score * 1000) / 1000]);
   }
-  if (alts && alts.length) devLog(state, { k: k.id, kind: 'research-' + track, choice: (best.normal || best.gp)?.t, why: best.normal ? 'best scored normal tech' : 'only gunpowder left', alternatives: alts.sort((x, y) => y[1] - x[1]).slice(0, 5) });
-  return (best.normal || best.gp)?.t || null;
+  const pick = best.gp || best.normal;
+  if (alts && alts.length) devLog(state, { k: k.id, kind: 'research-' + track, choice: pick?.t, why: best.gp ? 'qualified for gunpowder: start it now' : 'best scored tech', alternatives: alts.sort((x, y) => y[1] - x[1]).slice(0, 5) });
+  return pick?.t || null;
 }
 function expansionAI(state, k, ctx, dp, rng) {
   const P = W(k);

@@ -8,13 +8,15 @@
 // the building needs out of that fund; crown wood, stone and iron are never drawn.
 import { FOCUS } from '../data/nobles.js';
 import { canBuild } from '../economy/construction.js';
+import { goodJobs } from '../economy/economy.js';
+import { slotsOf } from '../economy/workforce.js';
 import { goldSurplus } from '../ai/ai.js';
 import { aiControlled } from '../core/util.js';
 
 export const INVEST_DEFAULT = 0.5;
 export const INVEST_MAX = 2; // up to twice the province's own gold income
 export const VALUE = { gold: 1, wood: 0.7, stone: 0.9, iron: 1.4, food: 0.5 }; // gold price the manager pays per unit
-const GENERAL = ['houses', 'farm', 'market', 'roads', 'town_hall', 'warehouse', 'temple', 'fortress'];
+const GENERAL = ['houses', 'landworks', 'farm', 'market', 'roads', 'town_hall', 'warehouse', 'temple', 'fortress'];
 const MAX_QUEUE = 2;
 
 export const isAutonomous = (k, p) => !!k && p.owner === k.id && p.id !== k.capital && !p.direct; // capital and crown lands are ruled by hand
@@ -39,14 +41,16 @@ export function managerBuild(state, k, p) {
   const h = p.baron ? state.houses?.[p.baron] : null;
   const list = [...focus, ...GENERAL.filter((b) => !focus.includes(b))];
   if (h?.specialty === 'mercantile' && !list.includes('market')) list.unshift('market');
-  const crowded = p.stats?.housing && p.pop > p.stats.housing * 0.85;
+  const crowded = p.stats?.housing && p.pop > p.stats.housing * 0.75; // 1.4.3: build ahead (growth slows from half full)
+  const landBound = (p.stats?.land ?? Infinity) <= (p.stats?.shelter ?? Infinity); // 1.4.3: houses only help when shelter is short
   let best = null;
+  const sl = slotsOf(p); const glut = (b) => (b in sl && b !== 'construction' && sl[b] >= goodJobs(p, b, p.stats?.land ?? Infinity) * 2 ? 5 : 0); // 1.4.3 job tiers
   list.forEach((b, i) => {
     const c = canBuild(state, k, p, b);
     if (!c.ok && !/Not enough resources|debt/.test(c.reason || '')) return;
     if (!c.cost) return;
     const inFocus = focus.includes(b);
-    const score = (p.buildings[b] || 0) + p.queue.filter((q) => q.b === b).length * 2 + i * 0.4 - (inFocus ? 2 : 0) - (b === 'houses' && crowded ? 6 : 0);
+    const score = (p.buildings[b] || 0) + p.queue.filter((q) => q.b === b).length * 2 + i * 0.4 - (inFocus ? 2 : 0) - (b === 'houses' && crowded && !landBound ? 6 : 0) - (b === 'landworks' && crowded && landBound ? 6 : 0) + (b === 'houses' && landBound ? 8 : 0) + glut(b);
     if (!best || score < best.score) best = { b, c, v: goldValue(c.cost), score };
   });
   if (!best || (p.purse || 0) < best.v) return;

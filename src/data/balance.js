@@ -15,6 +15,27 @@ export const ECON = {
   colonyBaseEff: 0.85,
 };
 
+/** 1.4.3 structural economy (docs/DESIGN_1_4_3_ECONOMY.md): land carrying capacity, job tiers, realm prices. */
+export const LAND = {
+  base: 9500,             // people a standard (44-cell) province of fertility 1 can sustain
+  fertility: { fertile: 1.3, plains: 1.0, steppe: 0.75, forest: 0.7, hills: 0.7, taiga: 0.5, mountains: 0.45, tundra: 0.45, desert: 0.4 },
+  river: 1.25, coast: 1.1, capital: 1.5,
+  works: 0.10,            // +10% land per Land Works level
+  agriculture: 0.03,      // +3% land per Agriculture level
+  excessLeave: 0.002,     // share of the people above the land ceiling who drift away each day
+  settlers: 0.5,          // settler inflow multiplier (halved)
+};
+/** Diminishing returns: good jobs per sector (full output), the next equal block at 60%, the rest at 25%. */
+export const TIERS = {
+  rates: [1, 0.6, 0.25],
+  farmLandShare: 0.25,    // good farm jobs = 25% of land capacity
+  perSize: { lumber_mill: 1500, quarry: 1200, iron_mine: 900, harbor: 600 }, // x sqrt(cells/44)
+  marketPopShare: 0.06,   // good market jobs = 6% of the province's people
+};
+/** Realm price index per good: clamp(hi - slope x stock/storage, lo, hi), moving 25% toward target each month. */
+export const PRICES = { goods: ['food', 'wood', 'stone', 'iron'], hi: 1.6, slope: 1.4, lo: 0.4, move: 0.25, tradeMin: 0.4, tradeMax: 1.5,
+  value: { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4 } };
+
 /** Province production and tax multipliers */
 export const PROD = {
   happyFull: 50, happyRiot: 25,        // full output at 50+ happiness; riots (no tax) below 25

@@ -33,6 +33,9 @@ export const MIGRATIONS = {
   8: (s) => { migrate8to9(s); s.version = 9; return s; },
   // 9 -> 10 (1.4.2): cumulative event counters (seeded from the surviving chronicle, marked partial), culture shares
   9: (s) => { migrate9to10(s); s.version = 10; return s; },
+  // 10 -> 11 (1.4.3 economy rework): neutral realm prices; Land Works start at 0. Provinces above the new land ceiling
+  // are left as they are and drift down slowly (0.2% of the excess a day), so nothing collapses on load.
+  10: (s) => { for (const k of s.kingdoms || []) { k.prices = k.prices || { food: 1, wood: 1, stone: 1, iron: 1 }; k.tradeValue = k.tradeValue ?? 1; k.modsDirty = true; } s.version = 11; return s; },
 };
 import { initRank } from '../culture/ranks.js';
 export const MIGRATE_1_4_2 = [
@@ -133,7 +136,7 @@ export function migrate1to2(s) {
   for (const p of s.provinces) if (p.nobles == null) p.nobles = Math.round(p.pop * 0.03); // population strata
 }
 export function serialize(state) {
-  const { diffParams, _cache, _ncache, _dev, ...rest } = state; // derived caches, not saved
+  const { diffParams, _cache, _ncache, _dev, _chx, _hx, ...rest } = state; // derived caches, not saved
   const body = JSON.stringify(rest);
   return JSON.stringify({ format: 'imperium-save', version: state.version, checksum: hashString(body), savedAt: Date.now(), day: state.day, body });
 }

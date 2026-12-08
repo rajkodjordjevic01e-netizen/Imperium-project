@@ -12,7 +12,7 @@ import { isAtWar, warsOf, declareWar, makePeace, evaluatePeace, computeWarScore,
 import { chronicle, notify, activity } from '../events/history.js';
 import { strength } from '../military/combat.js';
 import { PERSONALITIES } from '../data/politics.js';
-import { findHeir, isAdult, age } from '../dynasty/characters.js';
+import { findHeir, isAdult, age, livingOf } from '../dynasty/characters.js';
 import { royalMarriage } from '../dynasty/lifecycle.js';
 import { lvl } from '../economy/economy.js';
 import { bordering, neighborsOf } from '../sim/newgame.js';
@@ -194,7 +194,7 @@ export function canPropose(state, from, to, type, data = {}) {
 export function marriageCandidates(state, from, to, rel = null) {
   const pick = (kid) => {
     const K = state.kingdoms[kid];
-    return Object.values(state.chars).filter((c) => c.alive && c.kingdomId === kid && c.spouse == null && isAdult(state, c) && age(state, c) < 40 && c.dynasty === K.dynasty && !c.captive);
+    return livingOf(state, kid).filter((c) => c.spouse == null && isAdult(state, c) && age(state, c) < 40 && c.dynasty === K.dynasty && !c.captive);
   };
   const A = pick(from).filter((c) => rel == null || c.id === rel), B = pick(to);
   for (const a of A) { const b = B.filter((x) => x.gender !== a.gender).sort((x, y) => Math.abs(x.born - a.born) - Math.abs(y.born - a.born))[0]; if (b) return [a, b]; }

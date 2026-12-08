@@ -9,6 +9,9 @@ Last updated 2026-12-07 (1.4.2). Categories:
 
 ## Verified
 
+### 1.4.3 economy rework (2026-12-08)
+- Land carrying capacity, Land Works (5 levels), Houses 2,500 shelter, smooth growth; job tiers (100/60/25%); realm prices and trade value; AI land/worker/upkeep-budget logic; Gunpowder AI rule; paid garrison desertion in debt/famine; per-day character and house index. Save v11. Tests in tests/v143.test.js; 50-year before/after in docs/RELEASE_REPORT_1_4_3.md.
+
 | Feature | Evidence |
 |---|---|
 | Seeded procedural world (3 sizes, 5 presets), deterministic, fully connected | `world.test.js`; setup preview in browser test |

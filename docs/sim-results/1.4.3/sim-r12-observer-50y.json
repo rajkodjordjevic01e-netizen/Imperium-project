@@ -1,0 +1,6296 @@
+{
+ "seed": "r12",
+ "years": 50,
+ "numAI": 40,
+ "size": "large",
+ "mode": "observer",
+ "difficulty": "normal",
+ "preset": "balanced",
+ "continents": 0,
+ "resumedChunks": false,
+ "generationMs": 344,
+ "avgMsPerDay": 15.07,
+ "maxMsPerDay": 65,
+ "saveSizeKB": 7841,
+ "saveLoadDeterministic": true,
+ "armyCapOverChecks": 0,
+ "invariantViolations": 0,
+ "violations": [],
+ "realmsStart": 41,
+ "realmsCreated": 159,
+ "realmsAlive": 47,
+ "events": {
+  "wars": 169,
+  "peaces": 100,
+  "battles": 1851,
+  "rebellions": 117,
+  "successions": 61,
+  "deaths": 32,
+  "marriages": 104,
+  "treaties": 1692,
+  "federations": 790,
+  "coalitions": 11,
+  "conquests": 5,
+  "annexations": 106,
+  "colonies": 158,
+  "governments": 14,
+  "victories": 0,
+  "fallen": 112,
+  "greatPowerActs": 290,
+  "intrigue": 215,
+  "privateWars": 829,
+  "tribes": 4,
+  "warsByCb": {
+   "holy": 7,
+   "liberation": 7,
+   "retribution": 8,
+   "claim": 14,
+   "civil_war": 113,
+   "subjugation": 18,
+   "coalition": 2
+  }
+ },
+ "historyTypes": {
+  "start": 1,
+  "founding": 41,
+  "treaty": 1692,
+  "royal_marriage": 84,
+  "char_born": 2256,
+  "birth": 189,
+  "char_died": 839,
+  "marriage": 104,
+  "event": 4029,
+  "federation": 790,
+  "colony": 158,
+  "barbarian": 71,
+  "battle": 1851,
+  "pillage": 108,
+  "intrigue": 215,
+  "succession": 61,
+  "tribe": 4,
+  "faith": 747,
+  "war": 175,
+  "siege": 980,
+  "prisoners": 1081,
+  "war_join": 360,
+  "occupation": 1195,
+  "peace": 100,
+  "nobles": 179,
+  "assassination": 26,
+  "festival": 1041,
+  "annexation": 106,
+  "rebellion": 117,
+  "fall": 112,
+  "private_war": 829,
+  "treaty_broken": 23,
+  "economy": 929,
+  "rival": 40,
+  "capital": 24,
+  "death": 32,
+  "regency": 7,
+  "great_power": 290,
+  "title": 46,
+  "unrest": 234,
+  "conquest": 5,
+  "crown": 27,
+  "government": 14,
+  "court": 7,
+  "intervention": 1,
+  "vassal": 7,
+  "coalition": 11
+ },
+ "countsPartial": false,
+ "aiUsage": {
+  "war": {
+   "war_plan": {
+    "n": 65,
+    "by": {
+     "conqueror": 11,
+     "diplomat": 28,
+     "defender": 3,
+     "expansionist": 9,
+     "manipulator": 8,
+     "merchant": 6
+    }
+   },
+   "war_plan_claim_stage": {
+    "n": 23,
+    "by": {
+     "conqueror": 4,
+     "diplomat": 15,
+     "manipulator": 1,
+     "expansionist": 2,
+     "merchant": 1
+    }
+   },
+   "war_plan_cancelled": {
+    "n": 5,
+    "by": {
+     "conqueror": 3,
+     "diplomat": 2
+    }
+   },
+   "war_declared": {
+    "n": 48,
+    "by": {
+     "defender": 3,
+     "diplomat": 19,
+     "expansionist": 5,
+     "manipulator": 8,
+     "conqueror": 7,
+     "merchant": 6
+    }
+   },
+   "war_declared_with_cb": {
+    "n": 48,
+    "by": {
+     "defender": 3,
+     "diplomat": 19,
+     "expansionist": 5,
+     "manipulator": 8,
+     "conqueror": 7,
+     "merchant": 6
+    }
+   },
+   "war_declared_no_cb": {
+    "n": 0,
+    "by": {}
+   },
+   "holy_war": {
+    "n": 6,
+    "by": {
+     "diplomat": 3,
+     "expansionist": 3
+    }
+   },
+   "federation_war": {
+    "n": 0,
+    "by": {}
+   },
+   "peace_made": {
+    "n": 89,
+    "by": {
+     "diplomat": 11,
+     "expansionist": 10,
+     "manipulator": 8,
+     "merchant": 5,
+     "conqueror": 26,
+     "defender": 29
+    }
+   }
+  },
+  "intrigue": {
+   "scout": {
+    "n": 4160,
+    "by": {
+     "diplomat": 557,
+     "conqueror": 998,
+     "defender": 1183,
+     "expansionist": 435,
+     "merchant": 403,
+     "manipulator": 584
+    }
+   },
+   "fabricate_claim": {
+    "n": 406,
+    "by": {
+     "expansionist": 111,
+     "conqueror": 144,
+     "manipulator": 77,
+     "diplomat": 18,
+     "merchant": 56
+    }
+   },
+   "false_intel": {
+    "n": 419,
+    "by": {
+     "expansionist": 27,
+     "conqueror": 42,
+     "defender": 282,
+     "diplomat": 23,
+     "merchant": 7,
+     "manipulator": 38
+    }
+   },
+   "bribe_baron": {
+    "n": 2554,
+    "by": {
+     "manipulator": 281,
+     "diplomat": 1419,
+     "merchant": 235,
+     "conqueror": 474,
+     "expansionist": 145
+    }
+   },
+   "stir_feud": {
+    "n": 280,
+    "by": {
+     "manipulator": 225,
+     "expansionist": 52,
+     "merchant": 2,
+     "conqueror": 1
+    }
+   },
+   "steal_vault": {
+    "n": 5,
+    "by": {
+     "manipulator": 4,
+     "merchant": 1
+    }
+   },
+   "sabotage_roads": {
+    "n": 1284,
+    "by": {
+     "merchant": 189,
+     "defender": 438,
+     "conqueror": 200,
+     "expansionist": 182,
+     "manipulator": 275
+    }
+   },
+   "expose_fabrication": {
+    "n": 256,
+    "by": {
+     "defender": 169,
+     "diplomat": 18,
+     "conqueror": 46,
+     "merchant": 3,
+     "expansionist": 18,
+     "manipulator": 2
+    }
+   },
+   "poison_wells": {
+    "n": 2,
+    "by": {
+     "manipulator": 2
+    }
+   },
+   "incite": {
+    "n": 270,
+    "by": {
+     "manipulator": 270
+    }
+   },
+   "sabotage": {
+    "n": 220,
+    "by": {
+     "manipulator": 220
+    }
+   },
+   "steal_tech": {
+    "n": 101,
+    "by": {
+     "manipulator": 101
+    }
+   },
+   "assassinate": {
+    "n": 61,
+    "by": {
+     "manipulator": 61
+    }
+   },
+   "agents_assigned": {
+    "n": 35,
+    "by": {
+     "conqueror": 5,
+     "diplomat": 25,
+     "manipulator": 1,
+     "expansionist": 3,
+     "merchant": 1
+    }
+   }
+  },
+  "diplomacy": {
+   "proposal": {
+    "n": 9310,
+    "by": {
+     "defender": 1842,
+     "diplomat": 2357,
+     "manipulator": 1954,
+     "merchant": 818,
+     "expansionist": 1081,
+     "conqueror": 1258
+    }
+   },
+   "gp_action": {
+    "n": 273,
+    "by": {
+     "expansionist": 66,
+     "conqueror": 106,
+     "defender": 31,
+     "manipulator": 23,
+     "merchant": 4,
+     "diplomat": 43
+    }
+   },
+   "coronation": {
+    "n": 3,
+    "by": {
+     "conqueror": 1,
+     "defender": 2
+    }
+   },
+   "rank_coronation": {
+    "n": 37,
+    "by": {
+     "expansionist": 3,
+     "diplomat": 15,
+     "conqueror": 7,
+     "defender": 6,
+     "manipulator": 3,
+     "merchant": 3
+    }
+   },
+   "crown_take": {
+    "n": 27,
+    "by": {
+     "conqueror": 15,
+     "diplomat": 5,
+     "defender": 4,
+     "merchant": 2,
+     "expansionist": 1
+    }
+   },
+   "guarantee": {
+    "n": 0,
+    "by": {}
+   },
+   "coalition_join": {
+    "n": 1,
+    "by": {
+     "defender": 1
+    }
+   },
+   "vassal_tribute_set": {
+    "n": 9,
+    "by": {
+     "conqueror": 2,
+     "expansionist": 6,
+     "diplomat": 1
+    }
+   },
+   "vassal_ward": {
+    "n": 0,
+    "by": {}
+   },
+   "vassal_annex_start": {
+    "n": 0,
+    "by": {}
+   },
+   "vassal_release": {
+    "n": 0,
+    "by": {}
+   },
+   "tribe_action": {
+    "n": 61,
+    "by": {
+     "merchant": 18,
+     "conqueror": 15,
+     "diplomat": 15,
+     "defender": 8,
+     "expansionist": 5
+    }
+   }
+  },
+  "realm": {
+   "house_demand_answered": {
+    "n": 2116,
+    "by": {
+     "conqueror": 392,
+     "defender": 617,
+     "expansionist": 224,
+     "diplomat": 502,
+     "merchant": 192,
+     "manipulator": 189
+    }
+   },
+   "title_granted": {
+    "n": 168,
+    "by": {
+     "merchant": 19,
+     "manipulator": 11,
+     "defender": 35,
+     "expansionist": 17,
+     "conqueror": 41,
+     "diplomat": 45
+    }
+   },
+   "title_revoked": {
+    "n": 28,
+    "by": {
+     "conqueror": 26,
+     "expansionist": 2
+    }
+   },
+   "succession_law": {
+    "n": 42,
+    "by": {
+     "defender": 9,
+     "conqueror": 9,
+     "expansionist": 5,
+     "diplomat": 11,
+     "merchant": 5,
+     "manipulator": 3
+    }
+   },
+   "kings_peace": {
+    "n": 40,
+    "by": {
+     "conqueror": 7,
+     "merchant": 5,
+     "diplomat": 11,
+     "defender": 9,
+     "manipulator": 3,
+     "expansionist": 5
+    }
+   },
+   "feud_marriage": {
+    "n": 776,
+    "by": {
+     "diplomat": 250,
+     "merchant": 47,
+     "defender": 212,
+     "expansionist": 126,
+     "conqueror": 119,
+     "manipulator": 22
+    }
+   },
+   "private_war_forbid": {
+    "n": 2,
+    "by": {
+     "expansionist": 1,
+     "defender": 1
+    }
+   },
+   "private_war_arbitrate": {
+    "n": 0,
+    "by": {}
+   },
+   "private_war_back": {
+    "n": 12,
+    "by": {
+     "conqueror": 7,
+     "manipulator": 1,
+     "expansionist": 3,
+     "defender": 1
+    }
+   },
+   "private_war_allow": {
+    "n": 14,
+    "by": {
+     "defender": 8,
+     "conqueror": 4,
+     "expansionist": 1,
+     "diplomat": 1
+    }
+   },
+   "festival": {
+    "n": 1041,
+    "by": {
+     "conqueror": 221,
+     "defender": 448,
+     "expansionist": 14,
+     "merchant": 126,
+     "diplomat": 180,
+     "manipulator": 52
+    }
+   },
+   "culture_accepted": {
+    "n": 71,
+    "by": {
+     "conqueror": 12,
+     "diplomat": 22,
+     "expansionist": 9,
+     "manipulator": 7,
+     "defender": 13,
+     "merchant": 8
+    }
+   },
+   "government_change": {
+    "n": 14,
+    "by": {
+     "conqueror": 3,
+     "defender": 11
+    }
+   },
+   "hurry_build": {
+    "n": 863,
+    "by": {
+     "merchant": 218,
+     "conqueror": 213,
+     "defender": 200,
+     "diplomat": 200,
+     "manipulator": 32
+    }
+   }
+  },
+  "army": {
+   "army_split": {
+    "n": 103,
+    "by": {
+     "diplomat": 41,
+     "expansionist": 15,
+     "manipulator": 30,
+     "merchant": 17
+    }
+   },
+   "army_merge": {
+    "n": 609,
+    "by": {
+     "conqueror": 43,
+     "defender": 22,
+     "diplomat": 210,
+     "merchant": 40,
+     "expansionist": 229,
+     "manipulator": 65
+    }
+   },
+   "army_disband": {
+    "n": 59,
+    "by": {
+     "conqueror": 20,
+     "defender": 24,
+     "diplomat": 4,
+     "expansionist": 10,
+     "manipulator": 1
+    }
+   },
+   "recruit": {
+    "n": 9547,
+    "by": {
+     "merchant": 587,
+     "expansionist": 4705,
+     "diplomat": 2297,
+     "conqueror": 249,
+     "defender": 521,
+     "manipulator": 1188
+    }
+   }
+  }
+ },
+ "aiUsageAll": {
+  "recruit": {
+   "n": 9547,
+   "by": {
+    "merchant": 587,
+    "expansionist": 4705,
+    "diplomat": 2297,
+    "conqueror": 249,
+    "defender": 521,
+    "manipulator": 1188
+   }
+  },
+  "proposal": {
+   "n": 9310,
+   "by": {
+    "defender": 1842,
+    "diplomat": 2357,
+    "manipulator": 1954,
+    "merchant": 818,
+    "expansionist": 1081,
+    "conqueror": 1258
+   }
+  },
+  "scout": {
+   "n": 4160,
+   "by": {
+    "diplomat": 557,
+    "conqueror": 998,
+    "defender": 1183,
+    "expansionist": 435,
+    "merchant": 403,
+    "manipulator": 584
+   }
+  },
+  "sabotage": {
+   "n": 220,
+   "by": {
+    "manipulator": 220
+   }
+  },
+  "house_demand_answered": {
+   "n": 2116,
+   "by": {
+    "conqueror": 392,
+    "defender": 617,
+    "expansionist": 224,
+    "diplomat": 502,
+    "merchant": 192,
+    "manipulator": 189
+   }
+  },
+  "title_granted": {
+   "n": 168,
+   "by": {
+    "merchant": 19,
+    "manipulator": 11,
+    "defender": 35,
+    "expansionist": 17,
+    "conqueror": 41,
+    "diplomat": 45
+   }
+  },
+  "kings_peace": {
+   "n": 40,
+   "by": {
+    "conqueror": 7,
+    "merchant": 5,
+    "diplomat": 11,
+    "defender": 9,
+    "manipulator": 3,
+    "expansionist": 5
+   }
+  },
+  "succession_law": {
+   "n": 42,
+   "by": {
+    "defender": 9,
+    "conqueror": 9,
+    "expansionist": 5,
+    "diplomat": 11,
+    "merchant": 5,
+    "manipulator": 3
+   }
+  },
+  "army_merge": {
+   "n": 609,
+   "by": {
+    "conqueror": 43,
+    "defender": 22,
+    "diplomat": 210,
+    "merchant": 40,
+    "expansionist": 229,
+    "manipulator": 65
+   }
+  },
+  "sabotage_roads": {
+   "n": 1284,
+   "by": {
+    "merchant": 189,
+    "defender": 438,
+    "conqueror": 200,
+    "expansionist": 182,
+    "manipulator": 275
+   }
+  },
+  "fabricate_claim": {
+   "n": 406,
+   "by": {
+    "expansionist": 111,
+    "conqueror": 144,
+    "manipulator": 77,
+    "diplomat": 18,
+    "merchant": 56
+   }
+  },
+  "incite": {
+   "n": 270,
+   "by": {
+    "manipulator": 270
+   }
+  },
+  "bribe_baron": {
+   "n": 2554,
+   "by": {
+    "manipulator": 281,
+    "diplomat": 1419,
+    "merchant": 235,
+    "conqueror": 474,
+    "expansionist": 145
+   }
+  },
+  "stir_feud": {
+   "n": 280,
+   "by": {
+    "manipulator": 225,
+    "expansionist": 52,
+    "merchant": 2,
+    "conqueror": 1
+   }
+  },
+  "steal_tech": {
+   "n": 101,
+   "by": {
+    "manipulator": 101
+   }
+  },
+  "expose_fabrication": {
+   "n": 256,
+   "by": {
+    "defender": 169,
+    "diplomat": 18,
+    "conqueror": 46,
+    "merchant": 3,
+    "expansionist": 18,
+    "manipulator": 2
+   }
+  },
+  "false_intel": {
+   "n": 419,
+   "by": {
+    "expansionist": 27,
+    "conqueror": 42,
+    "defender": 282,
+    "diplomat": 23,
+    "merchant": 7,
+    "manipulator": 38
+   }
+  },
+  "war_plan": {
+   "n": 65,
+   "by": {
+    "conqueror": 11,
+    "diplomat": 28,
+    "defender": 3,
+    "expansionist": 9,
+    "manipulator": 8,
+    "merchant": 6
+   }
+  },
+  "war_plan_claim_stage": {
+   "n": 23,
+   "by": {
+    "conqueror": 4,
+    "diplomat": 15,
+    "manipulator": 1,
+    "expansionist": 2,
+    "merchant": 1
+   }
+  },
+  "agents_assigned": {
+   "n": 35,
+   "by": {
+    "conqueror": 5,
+    "diplomat": 25,
+    "manipulator": 1,
+    "expansionist": 3,
+    "merchant": 1
+   }
+  },
+  "war_plan_cancelled": {
+   "n": 5,
+   "by": {
+    "conqueror": 3,
+    "diplomat": 2
+   }
+  },
+  "assassinate": {
+   "n": 61,
+   "by": {
+    "manipulator": 61
+   }
+  },
+  "tribe_action": {
+   "n": 61,
+   "by": {
+    "merchant": 18,
+    "conqueror": 15,
+    "diplomat": 15,
+    "defender": 8,
+    "expansionist": 5
+   }
+  },
+  "tribe_marry": {
+   "n": 1,
+   "by": {
+    "merchant": 1
+   }
+  },
+  "war_declared": {
+   "n": 48,
+   "by": {
+    "defender": 3,
+    "diplomat": 19,
+    "expansionist": 5,
+    "manipulator": 8,
+    "conqueror": 7,
+    "merchant": 6
+   }
+  },
+  "war_declared_with_cb": {
+   "n": 48,
+   "by": {
+    "defender": 3,
+    "diplomat": 19,
+    "expansionist": 5,
+    "manipulator": 8,
+    "conqueror": 7,
+    "merchant": 6
+   }
+  },
+  "peace_made": {
+   "n": 89,
+   "by": {
+    "diplomat": 11,
+    "expansionist": 10,
+    "manipulator": 8,
+    "merchant": 5,
+    "conqueror": 26,
+    "defender": 29
+   }
+  },
+  "hurry_build": {
+   "n": 863,
+   "by": {
+    "merchant": 218,
+    "conqueror": 213,
+    "defender": 200,
+    "diplomat": 200,
+    "manipulator": 32
+   }
+  },
+  "festival": {
+   "n": 1041,
+   "by": {
+    "conqueror": 221,
+    "defender": 448,
+    "expansionist": 14,
+    "merchant": 126,
+    "diplomat": 180,
+    "manipulator": 52
+   }
+  },
+  "culture_accepted": {
+   "n": 71,
+   "by": {
+    "conqueror": 12,
+    "diplomat": 22,
+    "expansionist": 9,
+    "manipulator": 7,
+    "defender": 13,
+    "merchant": 8
+   }
+  },
+  "army_disband": {
+   "n": 59,
+   "by": {
+    "conqueror": 20,
+    "defender": 24,
+    "diplomat": 4,
+    "expansionist": 10,
+    "manipulator": 1
+   }
+  },
+  "tribe_gift": {
+   "n": 53,
+   "by": {
+    "merchant": 14,
+    "conqueror": 12,
+    "diplomat": 15,
+    "defender": 8,
+    "expansionist": 4
+   }
+  },
+  "title_revoked": {
+   "n": 28,
+   "by": {
+    "conqueror": 26,
+    "expansionist": 2
+   }
+  },
+  "feud_marriage": {
+   "n": 776,
+   "by": {
+    "diplomat": 250,
+    "merchant": 47,
+    "defender": 212,
+    "expansionist": 126,
+    "conqueror": 119,
+    "manipulator": 22
+   }
+  },
+  "tribe_horse": {
+   "n": 6,
+   "by": {
+    "merchant": 3,
+    "conqueror": 2,
+    "expansionist": 1
+   }
+  },
+  "private_war_allow": {
+   "n": 14,
+   "by": {
+    "defender": 8,
+    "conqueror": 4,
+    "expansionist": 1,
+    "diplomat": 1
+   }
+  },
+  "private_war_back": {
+   "n": 12,
+   "by": {
+    "conqueror": 7,
+    "manipulator": 1,
+    "expansionist": 3,
+    "defender": 1
+   }
+  },
+  "gp_action": {
+   "n": 273,
+   "by": {
+    "expansionist": 66,
+    "conqueror": 106,
+    "defender": 31,
+    "manipulator": 23,
+    "merchant": 4,
+    "diplomat": 43
+   }
+  },
+  "gp_arbitrate": {
+   "n": 27,
+   "by": {
+    "expansionist": 11,
+    "conqueror": 11,
+    "diplomat": 3,
+    "manipulator": 2
+   }
+  },
+  "rank_coronation": {
+   "n": 37,
+   "by": {
+    "expansionist": 3,
+    "diplomat": 15,
+    "conqueror": 7,
+    "defender": 6,
+    "manipulator": 3,
+    "merchant": 3
+   }
+  },
+  "gp_coronation": {
+   "n": 7,
+   "by": {
+    "conqueror": 5,
+    "expansionist": 1,
+    "defender": 1
+   }
+  },
+  "gp_sphere": {
+   "n": 65,
+   "by": {
+    "expansionist": 12,
+    "conqueror": 16,
+    "defender": 11,
+    "manipulator": 7,
+    "merchant": 3,
+    "diplomat": 16
+   }
+  },
+  "gp_demand_tribute": {
+   "n": 113,
+   "by": {
+    "conqueror": 51,
+    "expansionist": 32,
+    "defender": 10,
+    "manipulator": 9,
+    "diplomat": 11
+   }
+  },
+  "gp_guarantee": {
+   "n": 43,
+   "by": {
+    "conqueror": 8,
+    "expansionist": 8,
+    "defender": 9,
+    "merchant": 1,
+    "manipulator": 5,
+    "diplomat": 12
+   }
+  },
+  "coronation": {
+   "n": 3,
+   "by": {
+    "conqueror": 1,
+    "defender": 2
+   }
+  },
+  "crown_take": {
+   "n": 27,
+   "by": {
+    "conqueror": 15,
+    "diplomat": 5,
+    "defender": 4,
+    "merchant": 2,
+    "expansionist": 1
+   }
+  },
+  "tribe_settle": {
+   "n": 1,
+   "by": {
+    "conqueror": 1
+   }
+  },
+  "private_war_forbid": {
+   "n": 2,
+   "by": {
+    "expansionist": 1,
+    "defender": 1
+   }
+  },
+  "gp_congress": {
+   "n": 11,
+   "by": {
+    "expansionist": 2,
+    "conqueror": 8,
+    "diplomat": 1
+   }
+  },
+  "holy_war": {
+   "n": 6,
+   "by": {
+    "diplomat": 3,
+    "expansionist": 3
+   }
+  },
+  "government_change": {
+   "n": 14,
+   "by": {
+    "conqueror": 3,
+    "defender": 11
+   }
+  },
+  "army_split": {
+   "n": 103,
+   "by": {
+    "diplomat": 41,
+    "expansionist": 15,
+    "manipulator": 30,
+    "merchant": 17
+   }
+  },
+  "vassal_tribute_set": {
+   "n": 9,
+   "by": {
+    "conqueror": 2,
+    "expansionist": 6,
+    "diplomat": 1
+   }
+  },
+  "gp_enforce_peace": {
+   "n": 7,
+   "by": {
+    "conqueror": 7
+   }
+  },
+  "steal_vault": {
+   "n": 5,
+   "by": {
+    "manipulator": 4,
+    "merchant": 1
+   }
+  },
+  "poison_wells": {
+   "n": 2,
+   "by": {
+    "manipulator": 2
+   }
+  },
+  "coalition_join": {
+   "n": 1,
+   "by": {
+    "defender": 1
+   }
+  }
+ },
+ "ticksOver40ms": 289,
+ "worstTicks": [
+  {
+   "day": 16091,
+   "ms": 65
+  },
+  {
+   "day": 17245,
+   "ms": 65
+  },
+  {
+   "day": 13230,
+   "ms": 64
+  },
+  {
+   "day": 16241,
+   "ms": 64
+  },
+  {
+   "day": 17824,
+   "ms": 64
+  },
+  {
+   "day": 13839,
+   "ms": 63
+  },
+  {
+   "day": 14416,
+   "ms": 63
+  },
+  {
+   "day": 15785,
+   "ms": 63
+  },
+  {
+   "day": 11831,
+   "ms": 62
+  },
+  {
+   "day": 13564,
+   "ms": 61
+  }
+ ],
+ "profileMs": null,
+ "top5": [
+  {
+   "name": "Shahdom of Shirarstan",
+   "personality": "expansionist",
+   "provinces": 24,
+   "gold": 4097,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Serene Republic of Marezza",
+   "personality": "expansionist",
+   "provinces": 24,
+   "gold": -59125,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Regnum of Vesica",
+   "personality": "merchant",
+   "provinces": 19,
+   "gold": -21183,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Regnum of Valelium",
+   "personality": "diplomat",
+   "provinces": 17,
+   "gold": 102755,
+   "gov": "feudal_monarchy"
+  },
+  {
+   "name": "Tsardom of Vysheovgrad",
+   "personality": "conqueror",
+   "provinces": 17,
+   "gold": 142064,
+   "gov": "feudal_monarchy"
+  }
+ ],
+ "byPersonality": {
+  "conqueror": {
+   "start": 7,
+   "alive": 6,
+   "avgProv": 10.5
+  },
+  "merchant": {
+   "start": 5,
+   "alive": 4,
+   "avgProv": 8.8
+  },
+  "diplomat": {
+   "start": 11,
+   "alive": 10,
+   "avgProv": 11.8
+  },
+  "defender": {
+   "start": 10,
+   "alive": 9,
+   "avgProv": 9
+  },
+  "manipulator": {
+   "start": 3,
+   "alive": 3,
+   "avgProv": 7.3
+  },
+  "expansionist": {
+   "start": 5,
+   "alive": 4,
+   "avgProv": 17.8
+  }
+ },
+ "player": null,
+ "yearly": [
+  {
+   "year": 1,
+   "alive": 41,
+   "pop": 911227,
+   "gold": 4317,
+   "soldiers": 42975,
+   "activeWars": 0,
+   "totalWars": 0,
+   "treaties": 35,
+   "alliances": 15,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Ducatus of Tiburana",
+     "prov": 4,
+     "score": 510
+    },
+    {
+     "name": "Ducatus of Vesica",
+     "prov": 4,
+     "score": 499
+    },
+    {
+     "name": "Ducatus of Casorentum",
+     "prov": 4,
+     "score": 491
+    }
+   ],
+   "maxProv": 5,
+   "rebellions": 0,
+   "battles": 1,
+   "player": null,
+   "medianGold": 881,
+   "maxGold": 3436,
+   "medianIncome": 99.5,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.4,
+    "stone": 0.67,
+    "iron": 1.26
+   },
+   "armies": 43,
+   "avgArmy": 999,
+   "gov": {
+    "feudal_monarchy": 41
+   },
+   "chars": 697,
+   "historyLen": 205,
+   "totalPop": 911442,
+   "nobleShare": 3.1,
+   "medianHappy": 60,
+   "medianTreasuryMonths": 0.3,
+   "maintenanceShare": 36,
+   "medianLegit": 66,
+   "gunpowder": 0,
+   "techLeaderPct": 2,
+   "techMedianPct": 2,
+   "charsFromNothing": 0,
+   "ranksAbove0": 0,
+   "maxMilPtsTotal": 1361,
+   "maxMilRate": 4.7,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 3,
+   "ships": 4,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "medianHonor": 50,
+   "maxThreat": 0,
+   "greatPowers": 0,
+   "claims": 4,
+   "fabricated": 0,
+   "spheres": 0,
+   "gpTribute": 0,
+   "spyNetworks": 57,
+   "privateWars": 0,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.45,
+   "goldShares": {
+    "troops": 18.1,
+    "buildings": 15.2,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 66,
+    "saved": 0
+   },
+   "medianPiety": 978,
+   "food": {
+    "prod": 273,
+    "use": 234,
+    "spoiledMonth": 234,
+    "storedMonths": 1.6
+   }
+  },
+  {
+   "year": 2,
+   "alive": 41,
+   "pop": 993548,
+   "gold": 5012,
+   "soldiers": 42946,
+   "activeWars": 0,
+   "totalWars": 0,
+   "treaties": 78,
+   "alliances": 17,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Ducatus of Vesica",
+     "prov": 4,
+     "score": 609
+    },
+    {
+     "name": "Ducatus of Palinum",
+     "prov": 4,
+     "score": 577
+    },
+    {
+     "name": "Ducatus of Tiburana",
+     "prov": 4,
+     "score": 577
+    }
+   ],
+   "maxProv": 5,
+   "rebellions": 0,
+   "battles": 2,
+   "player": null,
+   "medianGold": 1244,
+   "maxGold": 4547,
+   "medianIncome": 116.6,
+   "medianProv": 4,
+   "debt": 1,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.31,
+    "stone": 0.46,
+    "iron": 1.4
+   },
+   "armies": 42,
+   "avgArmy": 1023,
+   "gov": {
+    "feudal_monarchy": 41
+   },
+   "chars": 724,
+   "historyLen": 338,
+   "totalPop": 993807,
+   "nobleShare": 3.2,
+   "medianHappy": 61,
+   "medianTreasuryMonths": 0.3,
+   "maintenanceShare": 41,
+   "medianLegit": 62,
+   "gunpowder": 0,
+   "techLeaderPct": 4,
+   "techMedianPct": 3,
+   "charsFromNothing": 0,
+   "ranksAbove0": 0,
+   "maxMilPtsTotal": 3525,
+   "maxMilRate": 7.2,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 4,
+   "ships": 5,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "medianHonor": 51,
+   "maxThreat": 0,
+   "greatPowers": 0,
+   "claims": 15,
+   "fabricated": 3,
+   "spheres": 0,
+   "gpTribute": 0,
+   "spyNetworks": 61,
+   "privateWars": 0,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 6.58,
+   "goldShares": {
+    "troops": 18.1,
+    "buildings": 20.4,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 60.5,
+    "saved": 1
+   },
+   "medianPiety": 2484,
+   "food": {
+    "prod": 317,
+    "use": 255,
+    "spoiledMonth": 329,
+    "storedMonths": 2.2
+   }
+  },
+  {
+   "year": 3,
+   "alive": 41,
+   "pop": 1092678,
+   "gold": 6133,
+   "soldiers": 40816,
+   "activeWars": 2,
+   "totalWars": 2,
+   "treaties": 100,
+   "alliances": 24,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Ducatus of Vesica",
+     "prov": 4,
+     "score": 775
+    },
+    {
+     "name": "Señorío of Barenosa",
+     "prov": 4,
+     "score": 730
+    },
+    {
+     "name": "Ducatus of Palinum",
+     "prov": 4,
+     "score": 707
+    }
+   ],
+   "maxProv": 6,
+   "rebellions": 0,
+   "battles": 10,
+   "player": null,
+   "medianGold": 1636,
+   "maxGold": 8617,
+   "medianIncome": 140.8,
+   "medianProv": 4,
+   "debt": 0,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.3,
+    "stone": 0.44,
+    "iron": 1.4
+   },
+   "armies": 44,
+   "avgArmy": 928,
+   "gov": {
+    "feudal_monarchy": 41
+   },
+   "chars": 760,
+   "historyLen": 480,
+   "totalPop": 1094464,
+   "nobleShare": 3.3,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 0.4,
+   "maintenanceShare": 42,
+   "medianLegit": 60,
+   "gunpowder": 0,
+   "techLeaderPct": 6,
+   "techMedianPct": 5,
+   "charsFromNothing": 0,
+   "ranksAbove0": 0,
+   "maxMilPtsTotal": 6177,
+   "maxMilRate": 7.5,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 5,
+   "ships": 6,
+   "navalBattles": 0,
+   "seaInvasions": 0,
+   "medianHonor": 51,
+   "maxThreat": 4,
+   "greatPowers": 0,
+   "claims": 38,
+   "fabricated": 6,
+   "spheres": 0,
+   "gpTribute": 0,
+   "spyNetworks": 64,
+   "privateWars": 0,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 6.66,
+   "goldShares": {
+    "troops": 17.4,
+    "buildings": 24,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 58.1,
+    "saved": 1.5
+   },
+   "medianPiety": 4127,
+   "food": {
+    "prod": 361,
+    "use": 283,
+    "spoiledMonth": 426,
+    "storedMonths": 2.7
+   }
+  },
+  {
+   "year": 4,
+   "alive": 41,
+   "pop": 1217868,
+   "gold": 6935,
+   "soldiers": 38417,
+   "activeWars": 3,
+   "totalWars": 4,
+   "treaties": 134,
+   "alliances": 26,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Ducatus of Coriana",
+     "prov": 4,
+     "score": 907
+    },
+    {
+     "name": "Señorío of Barenosa",
+     "prov": 5,
+     "score": 897
+    },
+    {
+     "name": "Ducatus of Vesica",
+     "prov": 4,
+     "score": 876
+    }
+   ],
+   "maxProv": 6,
+   "rebellions": 0,
+   "battles": 33,
+   "player": null,
+   "medianGold": 2705,
+   "maxGold": 13299,
+   "medianIncome": 161,
+   "medianProv": 4,
+   "debt": 3,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.28,
+    "stone": 0.57,
+    "iron": 1.49
+   },
+   "armies": 46,
+   "avgArmy": 835,
+   "gov": {
+    "feudal_monarchy": 41
+   },
+   "chars": 784,
+   "historyLen": 694,
+   "totalPop": 1219670,
+   "nobleShare": 3.6,
+   "medianHappy": 60,
+   "medianTreasuryMonths": 0.5,
+   "maintenanceShare": 44,
+   "medianLegit": 57,
+   "gunpowder": 0,
+   "techLeaderPct": 8,
+   "techMedianPct": 7,
+   "charsFromNothing": 0,
+   "ranksAbove0": 0,
+   "maxMilPtsTotal": 8844,
+   "maxMilRate": 9.8,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 6,
+   "ships": 8,
+   "navalBattles": 0,
+   "seaInvasions": 1,
+   "medianHonor": 52,
+   "maxThreat": 3,
+   "greatPowers": 0,
+   "claims": 58,
+   "fabricated": 6,
+   "spheres": 0,
+   "gpTribute": 0,
+   "spyNetworks": 64,
+   "privateWars": 0,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 6.88,
+   "goldShares": {
+    "troops": 17.4,
+    "buildings": 26.6,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 56.6,
+    "saved": 0.8
+   },
+   "medianPiety": 4944,
+   "food": {
+    "prod": 408,
+    "use": 319,
+    "spoiledMonth": 487,
+    "storedMonths": 2.9
+   }
+  },
+  {
+   "year": 5,
+   "alive": 42,
+   "pop": 1360400,
+   "gold": 7878,
+   "soldiers": 43722,
+   "activeWars": 2,
+   "totalWars": 8,
+   "treaties": 153,
+   "alliances": 32,
+   "federations": 6,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Ducatus of Palinum",
+     "prov": 5,
+     "score": 1113
+    },
+    {
+     "name": "Ducatus of Auriona",
+     "prov": 5,
+     "score": 1096
+    },
+    {
+     "name": "Ducatus of Vesica",
+     "prov": 4,
+     "score": 1092
+    }
+   ],
+   "maxProv": 7,
+   "rebellions": 2,
+   "battles": 77,
+   "player": null,
+   "medianGold": 3273,
+   "maxGold": 20458,
+   "medianIncome": 183.5,
+   "medianProv": 5,
+   "debt": 1,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.25,
+    "stone": 0.41,
+    "iron": 1.03
+   },
+   "armies": 52,
+   "avgArmy": 841,
+   "gov": {
+    "feudal_monarchy": 42
+   },
+   "chars": 823,
+   "historyLen": 968,
+   "totalPop": 1360573,
+   "nobleShare": 4,
+   "medianHappy": 60,
+   "medianTreasuryMonths": 0.5,
+   "maintenanceShare": 51,
+   "medianLegit": 57,
+   "gunpowder": 0,
+   "techLeaderPct": 10,
+   "techMedianPct": 8,
+   "charsFromNothing": 0,
+   "ranksAbove0": 0,
+   "maxMilPtsTotal": 11966,
+   "maxMilRate": 10.1,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 8,
+   "ships": 12,
+   "navalBattles": 0,
+   "seaInvasions": 1,
+   "medianHonor": 52,
+   "maxThreat": 4,
+   "greatPowers": 0,
+   "claims": 85,
+   "fabricated": 7,
+   "spheres": 0,
+   "gpTribute": 0,
+   "spyNetworks": 69,
+   "privateWars": 1,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.11,
+   "goldShares": {
+    "troops": 20.4,
+    "buildings": 29.4,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 49.7,
+    "saved": 0.7
+   },
+   "medianPiety": 5285,
+   "food": {
+    "prod": 448,
+    "use": 363,
+    "spoiledMonth": 530,
+    "storedMonths": 3
+   }
+  },
+  {
+   "year": 6,
+   "alive": 44,
+   "pop": 1517918,
+   "gold": 9227,
+   "soldiers": 40573,
+   "activeWars": 1,
+   "totalWars": 11,
+   "treaties": 173,
+   "alliances": 32,
+   "federations": 6,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Ducatus of Auriona",
+     "prov": 5,
+     "score": 1287
+    },
+    {
+     "name": "Ducatus of Palinum",
+     "prov": 5,
+     "score": 1267
+    },
+    {
+     "name": "Ducatus of Claorentum",
+     "prov": 5,
+     "score": 1230
+    }
+   ],
+   "maxProv": 7,
+   "rebellions": 5,
+   "battles": 120,
+   "player": null,
+   "medianGold": 4106,
+   "maxGold": 23010,
+   "medianIncome": 216.5,
+   "medianProv": 5,
+   "debt": 3,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.28,
+    "stone": 0.38,
+    "iron": 0.83
+   },
+   "armies": 58,
+   "avgArmy": 700,
+   "gov": {
+    "feudal_monarchy": 44
+   },
+   "chars": 857,
+   "historyLen": 1256,
+   "totalPop": 1509206,
+   "nobleShare": 4.7,
+   "medianHappy": 59,
+   "medianTreasuryMonths": 0.7,
+   "maintenanceShare": 50,
+   "medianLegit": 58,
+   "gunpowder": 0,
+   "techLeaderPct": 13,
+   "techMedianPct": 10,
+   "charsFromNothing": 0,
+   "ranksAbove0": 0,
+   "maxMilPtsTotal": 15942,
+   "maxMilRate": 12.4,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 17,
+   "navalBattles": 0,
+   "seaInvasions": 1,
+   "medianHonor": 53,
+   "maxThreat": 2,
+   "greatPowers": 0,
+   "claims": 101,
+   "fabricated": 8,
+   "spheres": 0,
+   "gpTribute": 0,
+   "spyNetworks": 72,
+   "privateWars": 4,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.29,
+   "goldShares": {
+    "troops": 22.7,
+    "buildings": 28.7,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 46.5,
+    "saved": 1.8
+   },
+   "medianPiety": 5283,
+   "food": {
+    "prod": 472,
+    "use": 398,
+    "spoiledMonth": 587,
+    "storedMonths": 3.5
+   }
+  },
+  {
+   "year": 7,
+   "alive": 43,
+   "pop": 1696664,
+   "gold": 11747,
+   "soldiers": 39093,
+   "activeWars": 1,
+   "totalWars": 15,
+   "treaties": 202,
+   "alliances": 41,
+   "federations": 6,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Ducatus of Coriana",
+     "prov": 5,
+     "score": 1697
+    },
+    {
+     "name": "Ducatus of Casorona",
+     "prov": 6,
+     "score": 1635
+    },
+    {
+     "name": "Ducatus of Claorentum",
+     "prov": 5,
+     "score": 1578
+    }
+   ],
+   "maxProv": 9,
+   "rebellions": 5,
+   "battles": 144,
+   "player": null,
+   "medianGold": 4412,
+   "maxGold": 28600,
+   "medianIncome": 262.6,
+   "medianProv": 5,
+   "debt": 1,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.27,
+    "stone": 0.39,
+    "iron": 0.69
+   },
+   "armies": 59,
+   "avgArmy": 663,
+   "gov": {
+    "feudal_monarchy": 43
+   },
+   "chars": 882,
+   "historyLen": 1492,
+   "totalPop": 1696989,
+   "nobleShare": 5.2,
+   "medianHappy": 55,
+   "medianTreasuryMonths": 0.7,
+   "maintenanceShare": 46,
+   "medianLegit": 58,
+   "gunpowder": 0,
+   "techLeaderPct": 15,
+   "techMedianPct": 12,
+   "charsFromNothing": 0,
+   "ranksAbove0": 0,
+   "maxMilPtsTotal": 19770,
+   "maxMilRate": 14,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 18,
+   "navalBattles": 0,
+   "seaInvasions": 2,
+   "medianHonor": 53,
+   "maxThreat": 5,
+   "greatPowers": 0,
+   "claims": 122,
+   "fabricated": 15,
+   "spheres": 0,
+   "gpTribute": 0,
+   "spyNetworks": 85,
+   "privateWars": 1,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.46,
+   "goldShares": {
+    "troops": 21.6,
+    "buildings": 28.2,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 50.7,
+    "saved": 2.4
+   },
+   "medianPiety": 5713,
+   "food": {
+    "prod": 501,
+    "use": 450,
+    "spoiledMonth": 664,
+    "storedMonths": 3.3
+   }
+  },
+  {
+   "year": 8,
+   "alive": 43,
+   "pop": 1872178,
+   "gold": 13067,
+   "soldiers": 41723,
+   "activeWars": 1,
+   "totalWars": 17,
+   "treaties": 219,
+   "alliances": 42,
+   "federations": 6,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Ducatus of Coriana",
+     "prov": 5,
+     "score": 1906
+    },
+    {
+     "name": "Boyardom of Vysheovgrad",
+     "prov": 5,
+     "score": 1866
+    },
+    {
+     "name": "Despotate of Serelonia",
+     "prov": 5,
+     "score": 1804
+    }
+   ],
+   "maxProv": 9,
+   "rebellions": 5,
+   "battles": 162,
+   "player": null,
+   "medianGold": 5378,
+   "maxGold": 24958,
+   "medianIncome": 291,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.3,
+    "stone": 0.48,
+    "iron": 0.76
+   },
+   "armies": 64,
+   "avgArmy": 652,
+   "gov": {
+    "feudal_monarchy": 43
+   },
+   "chars": 899,
+   "historyLen": 1690,
+   "totalPop": 1878128,
+   "nobleShare": 5.3,
+   "medianHappy": 57,
+   "medianTreasuryMonths": 0.6,
+   "maintenanceShare": 51,
+   "medianLegit": 57,
+   "gunpowder": 0,
+   "techLeaderPct": 16,
+   "techMedianPct": 14,
+   "charsFromNothing": 0,
+   "ranksAbove0": 0,
+   "maxMilPtsTotal": 24180,
+   "maxMilRate": 14.2,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 18,
+   "navalBattles": 0,
+   "seaInvasions": 2,
+   "medianHonor": 54,
+   "maxThreat": 3,
+   "greatPowers": 1,
+   "claims": 119,
+   "fabricated": 7,
+   "spheres": 0,
+   "gpTribute": 0,
+   "spyNetworks": 89,
+   "privateWars": 0,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.59,
+   "goldShares": {
+    "troops": 19.2,
+    "buildings": 29,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 53.3,
+    "saved": 0
+   },
+   "medianPiety": 6238,
+   "food": {
+    "prod": 580,
+    "use": 499,
+    "spoiledMonth": 697,
+    "storedMonths": 3.3
+   }
+  },
+  {
+   "year": 9,
+   "alive": 43,
+   "pop": 2060085,
+   "gold": 14565,
+   "soldiers": 45008,
+   "activeWars": 0,
+   "totalWars": 17,
+   "treaties": 220,
+   "alliances": 42,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Boyardom of Vysheovgrad",
+     "prov": 6,
+     "score": 2257
+    },
+    {
+     "name": "Ducatus of Coriana",
+     "prov": 5,
+     "score": 2134
+    },
+    {
+     "name": "Ducatus of Vesica",
+     "prov": 4,
+     "score": 2093
+    }
+   ],
+   "maxProv": 10,
+   "rebellions": 5,
+   "battles": 167,
+   "player": null,
+   "medianGold": 6088,
+   "maxGold": 29324,
+   "medianIncome": 340.6,
+   "medianProv": 5,
+   "debt": 1,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.27,
+    "stone": 0.57,
+    "iron": 0.55
+   },
+   "armies": 68,
+   "avgArmy": 662,
+   "gov": {
+    "feudal_monarchy": 43
+   },
+   "chars": 912,
+   "historyLen": 1833,
+   "totalPop": 2060018,
+   "nobleShare": 5.2,
+   "medianHappy": 54,
+   "medianTreasuryMonths": 0.6,
+   "maintenanceShare": 52,
+   "medianLegit": 60,
+   "gunpowder": 0,
+   "techLeaderPct": 19,
+   "techMedianPct": 15,
+   "charsFromNothing": 0,
+   "ranksAbove0": 1,
+   "maxMilPtsTotal": 29057,
+   "maxMilRate": 16.6,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 18,
+   "navalBattles": 0,
+   "seaInvasions": 2,
+   "medianHonor": 54,
+   "maxThreat": 3,
+   "greatPowers": 2,
+   "claims": 119,
+   "fabricated": 4,
+   "spheres": 0,
+   "gpTribute": 0,
+   "spyNetworks": 91,
+   "privateWars": 2,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.71,
+   "goldShares": {
+    "troops": 19.3,
+    "buildings": 32.2,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 49.7,
+    "saved": 0.8
+   },
+   "medianPiety": 6363,
+   "food": {
+    "prod": 655,
+    "use": 546,
+    "spoiledMonth": 745,
+    "storedMonths": 3.6
+   }
+  },
+  {
+   "year": 10,
+   "alive": 43,
+   "pop": 2254569,
+   "gold": 16850,
+   "soldiers": 48270,
+   "activeWars": 1,
+   "totalWars": 20,
+   "treaties": 221,
+   "alliances": 43,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Señorío of Barenosa",
+     "prov": 8,
+     "score": 2549
+    },
+    {
+     "name": "Boyardom of Vysheovgrad",
+     "prov": 8,
+     "score": 2515
+    },
+    {
+     "name": "Ducatus of Vesica",
+     "prov": 4,
+     "score": 2344
+    }
+   ],
+   "maxProv": 10,
+   "rebellions": 6,
+   "battles": 180,
+   "player": null,
+   "medianGold": 7147,
+   "maxGold": 19657,
+   "medianIncome": 378.5,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.29,
+    "stone": 0.49,
+    "iron": 0.59
+   },
+   "armies": 68,
+   "avgArmy": 710,
+   "gov": {
+    "feudal_monarchy": 43
+   },
+   "chars": 933,
+   "historyLen": 2053,
+   "totalPop": 2253104,
+   "nobleShare": 5.2,
+   "medianHappy": 52,
+   "medianTreasuryMonths": 0.6,
+   "maintenanceShare": 53,
+   "medianLegit": 61,
+   "gunpowder": 0,
+   "techLeaderPct": 21,
+   "techMedianPct": 17,
+   "charsFromNothing": 0,
+   "ranksAbove0": 3,
+   "maxMilPtsTotal": 34856,
+   "maxMilRate": 18.7,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 18,
+   "navalBattles": 0,
+   "seaInvasions": 2,
+   "medianHonor": 55,
+   "maxThreat": 5,
+   "greatPowers": 3,
+   "claims": 106,
+   "fabricated": 5,
+   "spheres": 0,
+   "gpTribute": 0,
+   "spyNetworks": 95,
+   "privateWars": 2,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 7.9,
+   "goldShares": {
+    "troops": 17.8,
+    "buildings": 32.2,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 46.7,
+    "saved": 0
+   },
+   "medianPiety": 6641,
+   "food": {
+    "prod": 729,
+    "use": 618,
+    "spoiledMonth": 804,
+    "storedMonths": 3.8
+   }
+  },
+  {
+   "year": 11,
+   "alive": 41,
+   "pop": 2421510,
+   "gold": 17649,
+   "soldiers": 48647,
+   "activeWars": 0,
+   "totalWars": 21,
+   "treaties": 219,
+   "alliances": 43,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 8,
+     "score": 3034
+    },
+    {
+     "name": "Ducatus of Neroria",
+     "prov": 11,
+     "score": 2699
+    },
+    {
+     "name": "Boyardom of Vysheovgrad",
+     "prov": 8,
+     "score": 2585
+    }
+   ],
+   "maxProv": 11,
+   "rebellions": 7,
+   "battles": 193,
+   "player": null,
+   "medianGold": 9816,
+   "maxGold": 34891,
+   "medianIncome": 427.5,
+   "medianProv": 5,
+   "debt": 0,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.29,
+    "stone": 0.44,
+    "iron": 0.49
+   },
+   "armies": 65,
+   "avgArmy": 748,
+   "gov": {
+    "feudal_monarchy": 41
+   },
+   "chars": 945,
+   "historyLen": 2261,
+   "totalPop": 2419694,
+   "nobleShare": 5.1,
+   "medianHappy": 53,
+   "medianTreasuryMonths": 0.9,
+   "maintenanceShare": 55,
+   "medianLegit": 63,
+   "gunpowder": 0,
+   "techLeaderPct": 23,
+   "techMedianPct": 19,
+   "charsFromNothing": 0,
+   "ranksAbove0": 4,
+   "maxMilPtsTotal": 41193,
+   "maxMilRate": 18.9,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 18,
+   "navalBattles": 0,
+   "seaInvasions": 2,
+   "medianHonor": 55,
+   "maxThreat": 3,
+   "greatPowers": 5,
+   "claims": 112,
+   "fabricated": 11,
+   "spheres": 1,
+   "gpTribute": 0,
+   "spyNetworks": 96,
+   "privateWars": 1,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 8.1,
+   "goldShares": {
+    "troops": 16.8,
+    "buildings": 36,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 45.9,
+    "saved": 1.2
+   },
+   "medianPiety": 7940,
+   "food": {
+    "prod": 844,
+    "use": 658,
+    "spoiledMonth": 969,
+    "storedMonths": 4
+   }
+  },
+  {
+   "year": 12,
+   "alive": 41,
+   "pop": 2584598,
+   "gold": 17737,
+   "soldiers": 42435,
+   "activeWars": 1,
+   "totalWars": 22,
+   "treaties": 224,
+   "alliances": 45,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 8,
+     "score": 3221
+    },
+    {
+     "name": "Regnum of Neroria",
+     "prov": 12,
+     "score": 2896
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 8,
+     "score": 2841
+    }
+   ],
+   "maxProv": 12,
+   "rebellions": 7,
+   "battles": 244,
+   "player": null,
+   "medianGold": 8615,
+   "maxGold": 32876,
+   "medianIncome": 444.7,
+   "medianProv": 6,
+   "debt": 0,
+   "medianStability": 67,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.32,
+    "stone": 0.4,
+    "iron": 0.55
+   },
+   "armies": 64,
+   "avgArmy": 663,
+   "gov": {
+    "feudal_monarchy": 41
+   },
+   "chars": 964,
+   "historyLen": 2555,
+   "totalPop": 2586235,
+   "nobleShare": 5.1,
+   "medianHappy": 52,
+   "medianTreasuryMonths": 0.6,
+   "maintenanceShare": 61,
+   "medianLegit": 64,
+   "gunpowder": 0,
+   "techLeaderPct": 24,
+   "techMedianPct": 21,
+   "charsFromNothing": 0,
+   "ranksAbove0": 5,
+   "maxMilPtsTotal": 48423,
+   "maxMilRate": 20.4,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 19,
+   "navalBattles": 0,
+   "seaInvasions": 2,
+   "medianHonor": 56,
+   "maxThreat": 3,
+   "greatPowers": 6,
+   "claims": 112,
+   "fabricated": 9,
+   "spheres": 1,
+   "gpTribute": 0,
+   "spyNetworks": 97,
+   "privateWars": 1,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 8.26,
+   "goldShares": {
+    "troops": 17.6,
+    "buildings": 37.3,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 42.2,
+    "saved": -0.2
+   },
+   "medianPiety": 7803,
+   "food": {
+    "prod": 813,
+    "use": 706,
+    "spoiledMonth": 944,
+    "storedMonths": 4.2
+   }
+  },
+  {
+   "year": 13,
+   "alive": 41,
+   "pop": 2728521,
+   "gold": 18825,
+   "soldiers": 39523,
+   "activeWars": 1,
+   "totalWars": 25,
+   "treaties": 277,
+   "alliances": 55,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 9,
+     "score": 3966
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 9,
+     "score": 3550
+    },
+    {
+     "name": "Regnum of Neroria",
+     "prov": 12,
+     "score": 3509
+    }
+   ],
+   "maxProv": 12,
+   "rebellions": 7,
+   "battles": 267,
+   "player": null,
+   "medianGold": 12407,
+   "maxGold": 46899,
+   "medianIncome": 448.2,
+   "medianProv": 6,
+   "debt": 1,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.23,
+    "stone": 0.4,
+    "iron": 0.59
+   },
+   "armies": 64,
+   "avgArmy": 618,
+   "gov": {
+    "feudal_monarchy": 41
+   },
+   "chars": 980,
+   "historyLen": 2842,
+   "totalPop": 2730263,
+   "nobleShare": 5.1,
+   "medianHappy": 51,
+   "medianTreasuryMonths": 1,
+   "maintenanceShare": 64,
+   "medianLegit": 64,
+   "gunpowder": 0,
+   "techLeaderPct": 26,
+   "techMedianPct": 22,
+   "charsFromNothing": 0,
+   "ranksAbove0": 10,
+   "maxMilPtsTotal": 55155,
+   "maxMilRate": 20.4,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 19,
+   "navalBattles": 0,
+   "seaInvasions": 2,
+   "medianHonor": 56,
+   "maxThreat": 3,
+   "greatPowers": 7,
+   "claims": 111,
+   "fabricated": 5,
+   "spheres": 3,
+   "gpTribute": 0,
+   "spyNetworks": 102,
+   "privateWars": 1,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 8.42,
+   "goldShares": {
+    "troops": 17.6,
+    "buildings": 39.7,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 36.3,
+    "saved": 2.2
+   },
+   "medianPiety": 8546,
+   "food": {
+    "prod": 932,
+    "use": 744,
+    "spoiledMonth": 988,
+    "storedMonths": 4.2
+   }
+  },
+  {
+   "year": 14,
+   "alive": 42,
+   "pop": 2895227,
+   "gold": 20494,
+   "soldiers": 46174,
+   "activeWars": 1,
+   "totalWars": 25,
+   "treaties": 313,
+   "alliances": 55,
+   "federations": 3,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Regnum of Neroria",
+     "prov": 12,
+     "score": 4158
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 9,
+     "score": 4132
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 9,
+     "score": 3884
+    }
+   ],
+   "maxProv": 12,
+   "rebellions": 8,
+   "battles": 272,
+   "player": null,
+   "medianGold": 16052,
+   "maxGold": 62675,
+   "medianIncome": 517.3,
+   "medianProv": 6,
+   "debt": 2,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.13,
+    "wood": 0.26,
+    "stone": 0.44,
+    "iron": 0.49
+   },
+   "armies": 69,
+   "avgArmy": 669,
+   "gov": {
+    "feudal_monarchy": 42
+   },
+   "chars": 997,
+   "historyLen": 3073,
+   "totalPop": 2895494,
+   "nobleShare": 5.1,
+   "medianHappy": 52,
+   "medianTreasuryMonths": 1.1,
+   "maintenanceShare": 68,
+   "medianLegit": 67,
+   "gunpowder": 0,
+   "techLeaderPct": 27,
+   "techMedianPct": 24,
+   "charsFromNothing": 0,
+   "ranksAbove0": 13,
+   "maxMilPtsTotal": 62192,
+   "maxMilRate": 21.4,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 19,
+   "navalBattles": 0,
+   "seaInvasions": 2,
+   "medianHonor": 56,
+   "maxThreat": 3,
+   "greatPowers": 8,
+   "claims": 119,
+   "fabricated": 6,
+   "spheres": 4,
+   "gpTribute": 0,
+   "spyNetworks": 103,
+   "privateWars": 0,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 8.68,
+   "goldShares": {
+    "troops": 16.8,
+    "buildings": 42.5,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 36,
+    "saved": 2.4
+   },
+   "medianPiety": 8709,
+   "food": {
+    "prod": 1064,
+    "use": 786,
+    "spoiledMonth": 1084,
+    "storedMonths": 4.4
+   }
+  },
+  {
+   "year": 15,
+   "alive": 44,
+   "pop": 3106820,
+   "gold": 23228,
+   "soldiers": 51301,
+   "activeWars": 2,
+   "totalWars": 27,
+   "treaties": 350,
+   "alliances": 56,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 10,
+     "score": 4728
+    },
+    {
+     "name": "Regnum of Neroria",
+     "prov": 12,
+     "score": 4536
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 9,
+     "score": 4191
+    }
+   ],
+   "maxProv": 13,
+   "rebellions": 10,
+   "battles": 304,
+   "player": null,
+   "medianGold": 21649,
+   "maxGold": 71358,
+   "medianIncome": 554.8,
+   "medianProv": 6,
+   "debt": 2,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.23,
+    "stone": 0.31,
+    "iron": 0.46
+   },
+   "armies": 67,
+   "avgArmy": 766,
+   "gov": {
+    "feudal_monarchy": 44
+   },
+   "chars": 1009,
+   "historyLen": 3373,
+   "totalPop": 3113610,
+   "nobleShare": 5.1,
+   "medianHappy": 50,
+   "medianTreasuryMonths": 1.2,
+   "maintenanceShare": 67,
+   "medianLegit": 68,
+   "gunpowder": 0,
+   "techLeaderPct": 29,
+   "techMedianPct": 26,
+   "charsFromNothing": 0,
+   "ranksAbove0": 15,
+   "maxMilPtsTotal": 69878,
+   "maxMilRate": 21.4,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 20,
+   "navalBattles": 1,
+   "seaInvasions": 2,
+   "medianHonor": 52,
+   "maxThreat": 2,
+   "greatPowers": 8,
+   "claims": 124,
+   "fabricated": 6,
+   "spheres": 6,
+   "gpTribute": 0,
+   "spyNetworks": 109,
+   "privateWars": 1,
+   "tribesInCamp": 6,
+   "tribesSettled": 0,
+   "armiesOverCap": 0,
+   "msPerDay": 8.89,
+   "goldShares": {
+    "troops": 20.5,
+    "buildings": 43.7,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 32.1,
+    "saved": 1.7
+   },
+   "medianPiety": 8576,
+   "food": {
+    "prod": 1100,
+    "use": 820,
+    "spoiledMonth": 1050,
+    "storedMonths": 4.3
+   }
+  },
+  {
+   "year": 16,
+   "alive": 46,
+   "pop": 3337725,
+   "gold": 24811,
+   "soldiers": 55110,
+   "activeWars": 3,
+   "totalWars": 29,
+   "treaties": 370,
+   "alliances": 55,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "Regnum of Neroria",
+     "prov": 12,
+     "score": 4717
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 9,
+     "score": 4591
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 10,
+     "score": 4537
+    }
+   ],
+   "maxProv": 15,
+   "rebellions": 11,
+   "battles": 310,
+   "player": null,
+   "medianGold": 22743,
+   "maxGold": 72632,
+   "medianIncome": 586.2,
+   "medianProv": 6,
+   "debt": 5,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.23,
+    "stone": 0.32,
+    "iron": 0.48
+   },
+   "armies": 67,
+   "avgArmy": 823,
+   "gov": {
+    "feudal_monarchy": 45,
+    "tribal": 1
+   },
+   "chars": 1024,
+   "historyLen": 3631,
+   "totalPop": 3338079,
+   "nobleShare": 5,
+   "medianHappy": 53,
+   "medianTreasuryMonths": 1,
+   "maintenanceShare": 67,
+   "medianLegit": 67,
+   "gunpowder": 0,
+   "techLeaderPct": 31,
+   "techMedianPct": 26,
+   "charsFromNothing": 0,
+   "ranksAbove0": 16,
+   "maxMilPtsTotal": 77564,
+   "maxMilRate": 21.5,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 20,
+   "navalBattles": 1,
+   "seaInvasions": 2,
+   "medianHonor": 53,
+   "maxThreat": 5,
+   "greatPowers": 8,
+   "claims": 126,
+   "fabricated": 1,
+   "spheres": 8,
+   "gpTribute": 0,
+   "spyNetworks": 108,
+   "privateWars": 1,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 9.11,
+   "goldShares": {
+    "troops": 20.4,
+    "buildings": 46.7,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 33.8,
+    "saved": 1.3
+   },
+   "medianPiety": 8697,
+   "food": {
+    "prod": 1156,
+    "use": 857,
+    "spoiledMonth": 1097,
+    "storedMonths": 4
+   }
+  },
+  {
+   "year": 17,
+   "alive": 45,
+   "pop": 3544511,
+   "gold": 25941,
+   "soldiers": 57874,
+   "activeWars": 4,
+   "totalWars": 33,
+   "treaties": 364,
+   "alliances": 60,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 10,
+     "score": 5895
+    },
+    {
+     "name": "Regnum of Neroria",
+     "prov": 13,
+     "score": 4993
+    },
+    {
+     "name": "Ducatus of Auriona",
+     "prov": 8,
+     "score": 4991
+    }
+   ],
+   "maxProv": 15,
+   "rebellions": 13,
+   "battles": 335,
+   "player": null,
+   "medianGold": 28262,
+   "maxGold": 117571,
+   "medianIncome": 602.2,
+   "medianProv": 7,
+   "debt": 2,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.23,
+    "stone": 0.33,
+    "iron": 0.49
+   },
+   "armies": 69,
+   "avgArmy": 839,
+   "gov": {
+    "feudal_monarchy": 44,
+    "tribal": 1
+   },
+   "chars": 1035,
+   "historyLen": 3981,
+   "totalPop": 3547999,
+   "nobleShare": 5,
+   "medianHappy": 53,
+   "medianTreasuryMonths": 1.4,
+   "maintenanceShare": 70,
+   "medianLegit": 67,
+   "gunpowder": 0,
+   "techLeaderPct": 32,
+   "techMedianPct": 28,
+   "charsFromNothing": 0,
+   "ranksAbove0": 17,
+   "maxMilPtsTotal": 85250,
+   "maxMilRate": 23.6,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 20,
+   "navalBattles": 1,
+   "seaInvasions": 2,
+   "medianHonor": 52,
+   "maxThreat": 6,
+   "greatPowers": 7,
+   "claims": 119,
+   "fabricated": 2,
+   "spheres": 7,
+   "gpTribute": 0,
+   "spyNetworks": 106,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 9.35,
+   "goldShares": {
+    "troops": 24.6,
+    "buildings": 46.1,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 26,
+    "saved": 2
+   },
+   "medianPiety": 8263,
+   "food": {
+    "prod": 1287,
+    "use": 903,
+    "spoiledMonth": 1159,
+    "storedMonths": 3.9
+   }
+  },
+  {
+   "year": 18,
+   "alive": 45,
+   "pop": 3683906,
+   "gold": 27027,
+   "soldiers": 49635,
+   "activeWars": 4,
+   "totalWars": 39,
+   "treaties": 376,
+   "alliances": 65,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 15,
+     "score": 5592
+    },
+    {
+     "name": "Regnum of Neroria",
+     "prov": 13,
+     "score": 5404
+    },
+    {
+     "name": "Ducatus of Auriona",
+     "prov": 8,
+     "score": 5352
+    }
+   ],
+   "maxProv": 15,
+   "rebellions": 17,
+   "battles": 411,
+   "player": null,
+   "medianGold": 21642,
+   "maxGold": 113608,
+   "medianIncome": 605.3,
+   "medianProv": 7,
+   "debt": 6,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.2,
+    "stone": 0.31,
+    "iron": 0.65
+   },
+   "armies": 69,
+   "avgArmy": 719,
+   "gov": {
+    "feudal_monarchy": 45
+   },
+   "chars": 1038,
+   "historyLen": 4530,
+   "totalPop": 3683388,
+   "nobleShare": 5,
+   "medianHappy": 48,
+   "medianTreasuryMonths": 0.9,
+   "maintenanceShare": 72,
+   "medianLegit": 67,
+   "gunpowder": 0,
+   "techLeaderPct": 34,
+   "techMedianPct": 29,
+   "charsFromNothing": 0,
+   "ranksAbove0": 17,
+   "maxMilPtsTotal": 93576,
+   "maxMilRate": 23.6,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 20,
+   "navalBattles": 1,
+   "seaInvasions": 2,
+   "medianHonor": 53,
+   "maxThreat": 5,
+   "greatPowers": 7,
+   "claims": 114,
+   "fabricated": 2,
+   "spheres": 7,
+   "gpTribute": 0,
+   "spyNetworks": 121,
+   "privateWars": 0,
+   "tribesInCamp": 4,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 9.67,
+   "goldShares": {
+    "troops": 25.4,
+    "buildings": 46.5,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 24.1,
+    "saved": -0.5
+   },
+   "medianPiety": 7884,
+   "food": {
+    "prod": 1074,
+    "use": 927,
+    "spoiledMonth": 1151,
+    "storedMonths": 3.7
+   }
+  },
+  {
+   "year": 19,
+   "alive": 46,
+   "pop": 3812001,
+   "gold": 25885,
+   "soldiers": 38594,
+   "activeWars": 2,
+   "totalWars": 42,
+   "treaties": 422,
+   "alliances": 66,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 16,
+     "score": 5923
+    },
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 14,
+     "score": 5596
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 12,
+     "score": 5590
+    }
+   ],
+   "maxProv": 16,
+   "rebellions": 20,
+   "battles": 487,
+   "player": null,
+   "medianGold": 16598,
+   "maxGold": 119075,
+   "medianIncome": 589.3,
+   "medianProv": 7,
+   "debt": 8,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.21,
+    "stone": 0.25,
+    "iron": 0.49
+   },
+   "armies": 59,
+   "avgArmy": 654,
+   "gov": {
+    "feudal_monarchy": 46
+   },
+   "chars": 1052,
+   "historyLen": 5038,
+   "totalPop": 3812263,
+   "nobleShare": 5,
+   "medianHappy": 49,
+   "medianTreasuryMonths": 1,
+   "maintenanceShare": 77,
+   "medianLegit": 68,
+   "gunpowder": 0,
+   "techLeaderPct": 35,
+   "techMedianPct": 30,
+   "charsFromNothing": 0,
+   "ranksAbove0": 17,
+   "maxMilPtsTotal": 101262,
+   "maxMilRate": 23.6,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 13,
+   "ships": 23,
+   "navalBattles": 1,
+   "seaInvasions": 2,
+   "medianHonor": 53,
+   "maxThreat": 4,
+   "greatPowers": 7,
+   "claims": 106,
+   "fabricated": 3,
+   "spheres": 10,
+   "gpTribute": 0,
+   "spyNetworks": 133,
+   "privateWars": 1,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 9.95,
+   "goldShares": {
+    "troops": 25.1,
+    "buildings": 47.7,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 7.3,
+    "saved": 2.4
+   },
+   "medianPiety": 9872,
+   "food": {
+    "prod": 1235,
+    "use": 956,
+    "spoiledMonth": 1145,
+    "storedMonths": 3.5
+   }
+  },
+  {
+   "year": 20,
+   "alive": 46,
+   "pop": 4023478,
+   "gold": 31096,
+   "soldiers": 56978,
+   "activeWars": 1,
+   "totalWars": 46,
+   "treaties": 551,
+   "alliances": 66,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 16,
+     "score": 6345
+    },
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 14,
+     "score": 5809
+    },
+    {
+     "name": "Regnum of Palinum",
+     "prov": 6,
+     "score": 5804
+    }
+   ],
+   "maxProv": 16,
+   "rebellions": 24,
+   "battles": 491,
+   "player": null,
+   "medianGold": 35667,
+   "maxGold": 122123,
+   "medianIncome": 729.2,
+   "medianProv": 7,
+   "debt": 2,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.19,
+    "stone": 0.27,
+    "iron": 0.61
+   },
+   "armies": 65,
+   "avgArmy": 877,
+   "gov": {
+    "feudal_monarchy": 45,
+    "absolute_monarchy": 1
+   },
+   "chars": 1065,
+   "historyLen": 5304,
+   "totalPop": 4024958,
+   "nobleShare": 5,
+   "medianHappy": 54,
+   "medianTreasuryMonths": 1.5,
+   "maintenanceShare": 71,
+   "medianLegit": 70,
+   "gunpowder": 0,
+   "techLeaderPct": 37,
+   "techMedianPct": 31,
+   "charsFromNothing": 0,
+   "ranksAbove0": 21,
+   "maxMilPtsTotal": 108948,
+   "maxMilRate": 25.5,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 13,
+   "ships": 30,
+   "navalBattles": 1,
+   "seaInvasions": 2,
+   "medianHonor": 54,
+   "maxThreat": 4,
+   "greatPowers": 7,
+   "claims": 106,
+   "fabricated": 5,
+   "spheres": 10,
+   "gpTribute": 0,
+   "spyNetworks": 133,
+   "privateWars": 1,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 10.12,
+   "goldShares": {
+    "troops": 24.1,
+    "buildings": 47.3,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 21.9,
+    "saved": 4.9
+   },
+   "medianPiety": 9387,
+   "food": {
+    "prod": 1348,
+    "use": 1031,
+    "spoiledMonth": 1300,
+    "storedMonths": 4.1
+   }
+  },
+  {
+   "year": 21,
+   "alive": 46,
+   "pop": 4217477,
+   "gold": 33188,
+   "soldiers": 71073,
+   "activeWars": 1,
+   "totalWars": 47,
+   "treaties": 557,
+   "alliances": 67,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 14,
+     "score": 7190
+    },
+    {
+     "name": "Regnum of Neroria",
+     "prov": 15,
+     "score": 7098
+    },
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 16,
+     "score": 6971
+    }
+   ],
+   "maxProv": 16,
+   "rebellions": 25,
+   "battles": 493,
+   "player": null,
+   "medianGold": 43114,
+   "maxGold": 136984,
+   "medianIncome": 789.9,
+   "medianProv": 7,
+   "debt": 1,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.2,
+    "stone": 0.27,
+    "iron": 0.57
+   },
+   "armies": 65,
+   "avgArmy": 1093,
+   "gov": {
+    "feudal_monarchy": 45,
+    "absolute_monarchy": 1
+   },
+   "chars": 1093,
+   "historyLen": 5526,
+   "totalPop": 4217972,
+   "nobleShare": 4.9,
+   "medianHappy": 56,
+   "medianTreasuryMonths": 2.7,
+   "maintenanceShare": 71,
+   "medianLegit": 69,
+   "gunpowder": 0,
+   "techLeaderPct": 38,
+   "techMedianPct": 33,
+   "charsFromNothing": 0,
+   "ranksAbove0": 22,
+   "maxMilPtsTotal": 116634,
+   "maxMilRate": 25.5,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 13,
+   "ships": 30,
+   "navalBattles": 1,
+   "seaInvasions": 2,
+   "medianHonor": 54,
+   "maxThreat": 4,
+   "greatPowers": 8,
+   "claims": 102,
+   "fabricated": 8,
+   "spheres": 11,
+   "gpTribute": 0,
+   "spyNetworks": 131,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 10.29,
+   "goldShares": {
+    "troops": 23.4,
+    "buildings": 46.9,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 20.5,
+    "saved": 2.8
+   },
+   "medianPiety": 9905,
+   "food": {
+    "prod": 1438,
+    "use": 1111,
+    "spoiledMonth": 1189,
+    "storedMonths": 4.1
+   }
+  },
+  {
+   "year": 22,
+   "alive": 44,
+   "pop": 4439810,
+   "gold": 35995,
+   "soldiers": 83453,
+   "activeWars": 1,
+   "totalWars": 49,
+   "treaties": 517,
+   "alliances": 67,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 16,
+     "score": 7567
+    },
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 14,
+     "score": 7186
+    },
+    {
+     "name": "Regnum of Neroria",
+     "prov": 15,
+     "score": 7075
+    }
+   ],
+   "maxProv": 16,
+   "rebellions": 26,
+   "battles": 500,
+   "player": null,
+   "medianGold": 34128,
+   "maxGold": 112904,
+   "medianIncome": 840.7,
+   "medianProv": 8,
+   "debt": 1,
+   "medianStability": 71,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.21,
+    "stone": 0.28,
+    "iron": 0.47
+   },
+   "armies": 62,
+   "avgArmy": 1346,
+   "gov": {
+    "feudal_monarchy": 43,
+    "absolute_monarchy": 1
+   },
+   "chars": 1118,
+   "historyLen": 5763,
+   "totalPop": 4439178,
+   "nobleShare": 4.9,
+   "medianHappy": 55,
+   "medianTreasuryMonths": 1.4,
+   "maintenanceShare": 71,
+   "medianLegit": 71,
+   "gunpowder": 0,
+   "techLeaderPct": 39,
+   "techMedianPct": 33,
+   "charsFromNothing": 0,
+   "ranksAbove0": 21,
+   "maxMilPtsTotal": 124320,
+   "maxMilRate": 25.5,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 13,
+   "ships": 32,
+   "navalBattles": 1,
+   "seaInvasions": 2,
+   "medianHonor": 56,
+   "maxThreat": 5,
+   "greatPowers": 8,
+   "claims": 113,
+   "fabricated": 8,
+   "spheres": 11,
+   "gpTribute": 0,
+   "spyNetworks": 132,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 10.45,
+   "goldShares": {
+    "troops": 25.2,
+    "buildings": 44.5,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 31,
+    "saved": -0.7
+   },
+   "medianPiety": 11547,
+   "food": {
+    "prod": 1525,
+    "use": 1178,
+    "spoiledMonth": 1400,
+    "storedMonths": 4.1
+   }
+  },
+  {
+   "year": 23,
+   "alive": 45,
+   "pop": 4597701,
+   "gold": 36185,
+   "soldiers": 83094,
+   "activeWars": 2,
+   "totalWars": 51,
+   "treaties": 417,
+   "alliances": 67,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 16,
+     "score": 7929
+    },
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 14,
+     "score": 7330
+    },
+    {
+     "name": "Regnum of Neroria",
+     "prov": 15,
+     "score": 7066
+    }
+   ],
+   "maxProv": 16,
+   "rebellions": 27,
+   "battles": 528,
+   "player": null,
+   "medianGold": 42554,
+   "maxGold": 129277,
+   "medianIncome": 831.3,
+   "medianProv": 8,
+   "debt": 1,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.19,
+    "stone": 0.31,
+    "iron": 0.63
+   },
+   "armies": 65,
+   "avgArmy": 1278,
+   "gov": {
+    "feudal_monarchy": 44,
+    "absolute_monarchy": 1
+   },
+   "chars": 1144,
+   "historyLen": 3256,
+   "totalPop": 4598054,
+   "nobleShare": 4.9,
+   "medianHappy": 49,
+   "medianTreasuryMonths": 2,
+   "maintenanceShare": 72,
+   "medianLegit": 72,
+   "gunpowder": 0,
+   "techLeaderPct": 41,
+   "techMedianPct": 34,
+   "charsFromNothing": 0,
+   "ranksAbove0": 22,
+   "maxMilPtsTotal": 132006,
+   "maxMilRate": 25.5,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 13,
+   "ships": 40,
+   "navalBattles": 1,
+   "seaInvasions": 2,
+   "medianHonor": 55,
+   "maxThreat": 6,
+   "greatPowers": 8,
+   "claims": 133,
+   "fabricated": 11,
+   "spheres": 10,
+   "gpTribute": 0,
+   "spyNetworks": 124,
+   "privateWars": 0,
+   "tribesInCamp": 4,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 10.6,
+   "goldShares": {
+    "troops": 27.2,
+    "buildings": 44.6,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 27.9,
+    "saved": 0.3
+   },
+   "medianPiety": 10373,
+   "food": {
+    "prod": 1405,
+    "use": 1216,
+    "spoiledMonth": 1390,
+    "storedMonths": 3.4
+   }
+  },
+  {
+   "year": 24,
+   "alive": 45,
+   "pop": 4818861,
+   "gold": 39272,
+   "soldiers": 94897,
+   "activeWars": 1,
+   "totalWars": 51,
+   "treaties": 438,
+   "alliances": 67,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 16,
+     "score": 8177
+    },
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 14,
+     "score": 7385
+    },
+    {
+     "name": "Regnum of Neroria",
+     "prov": 15,
+     "score": 7110
+    }
+   ],
+   "maxProv": 16,
+   "rebellions": 27,
+   "battles": 528,
+   "player": null,
+   "medianGold": 40869,
+   "maxGold": 161777,
+   "medianIncome": 895.2,
+   "medianProv": 8,
+   "debt": 2,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.2,
+    "stone": 0.26,
+    "iron": 0.52
+   },
+   "armies": 67,
+   "avgArmy": 1416,
+   "gov": {
+    "feudal_monarchy": 43,
+    "absolute_monarchy": 2
+   },
+   "chars": 1177,
+   "historyLen": 3451,
+   "totalPop": 4819001,
+   "nobleShare": 4.9,
+   "medianHappy": 53,
+   "medianTreasuryMonths": 1.9,
+   "maintenanceShare": 71,
+   "medianLegit": 71,
+   "gunpowder": 0,
+   "techLeaderPct": 42,
+   "techMedianPct": 35,
+   "charsFromNothing": 0,
+   "ranksAbove0": 25,
+   "maxMilPtsTotal": 140333,
+   "maxMilRate": 25.5,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 13,
+   "ships": 41,
+   "navalBattles": 1,
+   "seaInvasions": 2,
+   "medianHonor": 56,
+   "maxThreat": 7,
+   "greatPowers": 8,
+   "claims": 140,
+   "fabricated": 5,
+   "spheres": 11,
+   "gpTribute": 0,
+   "spyNetworks": 119,
+   "privateWars": 2,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 10.74,
+   "goldShares": {
+    "troops": 25.1,
+    "buildings": 43.9,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 24.2,
+    "saved": 1.8
+   },
+   "medianPiety": 9922,
+   "food": {
+    "prod": 1554,
+    "use": 1228,
+    "spoiledMonth": 1388,
+    "storedMonths": 4
+   }
+  },
+  {
+   "year": 25,
+   "alive": 45,
+   "pop": 4993777,
+   "gold": 41116,
+   "soldiers": 105318,
+   "activeWars": 2,
+   "totalWars": 52,
+   "treaties": 437,
+   "alliances": 71,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 17,
+     "score": 8682
+    },
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 16,
+     "score": 7449
+    },
+    {
+     "name": "Regnum of Neroria",
+     "prov": 15,
+     "score": 7074
+    }
+   ],
+   "maxProv": 17,
+   "rebellions": 27,
+   "battles": 530,
+   "player": null,
+   "medianGold": 58896,
+   "maxGold": 154306,
+   "medianIncome": 919,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.21,
+    "stone": 0.25,
+    "iron": 0.5
+   },
+   "armies": 66,
+   "avgArmy": 1596,
+   "gov": {
+    "feudal_monarchy": 43,
+    "absolute_monarchy": 2
+   },
+   "chars": 1207,
+   "historyLen": 3650,
+   "totalPop": 4993679,
+   "nobleShare": 4.9,
+   "medianHappy": 54,
+   "medianTreasuryMonths": 2.5,
+   "maintenanceShare": 72,
+   "medianLegit": 71,
+   "gunpowder": 0,
+   "techLeaderPct": 43,
+   "techMedianPct": 36,
+   "charsFromNothing": 0,
+   "ranksAbove0": 26,
+   "maxMilPtsTotal": 148156,
+   "maxMilRate": 25.5,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 13,
+   "ships": 41,
+   "navalBattles": 1,
+   "seaInvasions": 2,
+   "medianHonor": 56,
+   "maxThreat": 5,
+   "greatPowers": 8,
+   "claims": 136,
+   "fabricated": 3,
+   "spheres": 11,
+   "gpTribute": 0,
+   "spyNetworks": 120,
+   "privateWars": 2,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 10.83,
+   "goldShares": {
+    "troops": 25.6,
+    "buildings": 43.9,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 26.9,
+    "saved": 1.7
+   },
+   "medianPiety": 12033,
+   "food": {
+    "prod": 1555,
+    "use": 1241,
+    "spoiledMonth": 1410,
+    "storedMonths": 4.2
+   }
+  },
+  {
+   "year": 26,
+   "alive": 45,
+   "pop": 5100782,
+   "gold": 41236,
+   "soldiers": 97044,
+   "activeWars": 2,
+   "totalWars": 57,
+   "treaties": 479,
+   "alliances": 72,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 14,
+     "score": 8054
+    },
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 16,
+     "score": 7641
+    },
+    {
+     "name": "Kingdom of Valdarstad",
+     "prov": 11,
+     "score": 7050
+    }
+   ],
+   "maxProv": 17,
+   "rebellions": 30,
+   "battles": 639,
+   "player": null,
+   "medianGold": 56072,
+   "maxGold": 200682,
+   "medianIncome": 892.1,
+   "medianProv": 8,
+   "debt": 1,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.24,
+    "stone": 0.3,
+    "iron": 0.57
+   },
+   "armies": 73,
+   "avgArmy": 1329,
+   "gov": {
+    "feudal_monarchy": 43,
+    "absolute_monarchy": 2
+   },
+   "chars": 1219,
+   "historyLen": 4223,
+   "totalPop": 5099527,
+   "nobleShare": 4.9,
+   "medianHappy": 55,
+   "medianTreasuryMonths": 2.5,
+   "maintenanceShare": 74,
+   "medianLegit": 69,
+   "gunpowder": 0,
+   "techLeaderPct": 44,
+   "techMedianPct": 37,
+   "charsFromNothing": 0,
+   "ranksAbove0": 27,
+   "maxMilPtsTotal": 156895,
+   "maxMilRate": 25.7,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 40,
+   "navalBattles": 2,
+   "seaInvasions": 2,
+   "medianHonor": 57,
+   "maxThreat": 7,
+   "greatPowers": 9,
+   "claims": 136,
+   "fabricated": 4,
+   "spheres": 13,
+   "gpTribute": 0,
+   "spyNetworks": 131,
+   "privateWars": 1,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 10.96,
+   "goldShares": {
+    "troops": 29.3,
+    "buildings": 44.7,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 22.3,
+    "saved": 0.7
+   },
+   "medianPiety": 11057,
+   "food": {
+    "prod": 1552,
+    "use": 1250,
+    "spoiledMonth": 1441,
+    "storedMonths": 4.3
+   }
+  },
+  {
+   "year": 27,
+   "alive": 45,
+   "pop": 5243141,
+   "gold": 40421,
+   "soldiers": 114984,
+   "activeWars": 1,
+   "totalWars": 60,
+   "treaties": 519,
+   "alliances": 72,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 14,
+     "score": 9228
+    },
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 17,
+     "score": 8359
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 10,
+     "score": 7803
+    }
+   ],
+   "maxProv": 17,
+   "rebellions": 33,
+   "battles": 645,
+   "player": null,
+   "medianGold": 73974,
+   "maxGold": 200819,
+   "medianIncome": 885.7,
+   "medianProv": 8,
+   "debt": 1,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.19,
+    "stone": 0.26,
+    "iron": 0.59
+   },
+   "armies": 73,
+   "avgArmy": 1575,
+   "gov": {
+    "feudal_monarchy": 43,
+    "absolute_monarchy": 2
+   },
+   "chars": 1246,
+   "historyLen": 4461,
+   "totalPop": 5243100,
+   "nobleShare": 4.9,
+   "medianHappy": 58,
+   "medianTreasuryMonths": 2.9,
+   "maintenanceShare": 77,
+   "medianLegit": 70,
+   "gunpowder": 0,
+   "techLeaderPct": 45,
+   "techMedianPct": 38,
+   "charsFromNothing": 0,
+   "ranksAbove0": 29,
+   "maxMilPtsTotal": 165634,
+   "maxMilRate": 26.6,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 13,
+   "ships": 41,
+   "navalBattles": 2,
+   "seaInvasions": 2,
+   "medianHonor": 57,
+   "maxThreat": 8,
+   "greatPowers": 7,
+   "claims": 127,
+   "fabricated": 5,
+   "spheres": 10,
+   "gpTribute": 0,
+   "spyNetworks": 130,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 11.13,
+   "goldShares": {
+    "troops": 31,
+    "buildings": 47.8,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 22.2,
+    "saved": 0.3
+   },
+   "medianPiety": 11540,
+   "food": {
+    "prod": 1589,
+    "use": 1231,
+    "spoiledMonth": 1477,
+    "storedMonths": 4.1
+   }
+  },
+  {
+   "year": 28,
+   "alive": 47,
+   "pop": 5323954,
+   "gold": 43171,
+   "soldiers": 120799,
+   "activeWars": 3,
+   "totalWars": 64,
+   "treaties": 543,
+   "alliances": 73,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 0,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 14,
+     "score": 9863
+    },
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 17,
+     "score": 8805
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 10,
+     "score": 7850
+    }
+   ],
+   "maxProv": 17,
+   "rebellions": 36,
+   "battles": 650,
+   "player": null,
+   "medianGold": 73613,
+   "maxGold": 259962,
+   "medianIncome": 921.9,
+   "medianProv": 8,
+   "debt": 2,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.18,
+    "stone": 0.24,
+    "iron": 0.47
+   },
+   "armies": 76,
+   "avgArmy": 1589,
+   "gov": {
+    "feudal_monarchy": 44,
+    "absolute_monarchy": 3
+   },
+   "chars": 1290,
+   "historyLen": 4727,
+   "totalPop": 5338998,
+   "nobleShare": 5,
+   "medianHappy": 57,
+   "medianTreasuryMonths": 3.2,
+   "maintenanceShare": 74,
+   "medianLegit": 70,
+   "gunpowder": 0,
+   "techLeaderPct": 46,
+   "techMedianPct": 38,
+   "charsFromNothing": 0,
+   "ranksAbove0": 29,
+   "maxMilPtsTotal": 174373,
+   "maxMilRate": 27.1,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 13,
+   "ships": 41,
+   "navalBattles": 2,
+   "seaInvasions": 2,
+   "medianHonor": 57,
+   "maxThreat": 9,
+   "greatPowers": 8,
+   "claims": 118,
+   "fabricated": 5,
+   "spheres": 11,
+   "gpTribute": 0,
+   "spyNetworks": 131,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 11.26,
+   "goldShares": {
+    "troops": 30.5,
+    "buildings": 45.4,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 19.2,
+    "saved": 3.5
+   },
+   "medianPiety": 11733,
+   "food": {
+    "prod": 1553,
+    "use": 1224,
+    "spoiledMonth": 1486,
+    "storedMonths": 4.3
+   }
+  },
+  {
+   "year": 29,
+   "alive": 48,
+   "pop": 5457408,
+   "gold": 44759,
+   "soldiers": 106319,
+   "activeWars": 5,
+   "totalWars": 73,
+   "treaties": 516,
+   "alliances": 60,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 14,
+     "score": 10499
+    },
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 17,
+     "score": 9982
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 10,
+     "score": 7925
+    }
+   ],
+   "maxProv": 17,
+   "rebellions": 41,
+   "battles": 737,
+   "player": null,
+   "medianGold": 43517,
+   "maxGold": 189971,
+   "medianIncome": 932,
+   "medianProv": 8,
+   "debt": 4,
+   "medianStability": 69,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.19,
+    "stone": 0.29,
+    "iron": 0.54
+   },
+   "armies": 74,
+   "avgArmy": 1437,
+   "gov": {
+    "feudal_monarchy": 44,
+    "absolute_monarchy": 4
+   },
+   "chars": 1323,
+   "historyLen": 5344,
+   "totalPop": 5457116,
+   "nobleShare": 5,
+   "medianHappy": 52,
+   "medianTreasuryMonths": 2.3,
+   "maintenanceShare": 75,
+   "medianLegit": 70,
+   "gunpowder": 0,
+   "techLeaderPct": 47,
+   "techMedianPct": 39,
+   "charsFromNothing": 0,
+   "ranksAbove0": 28,
+   "maxMilPtsTotal": 183112,
+   "maxMilRate": 27.3,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 10,
+   "ships": 36,
+   "navalBattles": 8,
+   "seaInvasions": 2,
+   "medianHonor": 58,
+   "maxThreat": 7,
+   "greatPowers": 8,
+   "claims": 111,
+   "fabricated": 5,
+   "spheres": 13,
+   "gpTribute": 0,
+   "spyNetworks": 130,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 11.48,
+   "goldShares": {
+    "troops": 28.2,
+    "buildings": 47.7,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 27.7,
+    "saved": -1.7
+   },
+   "medianPiety": 10681,
+   "food": {
+    "prod": 1499,
+    "use": 1268,
+    "spoiledMonth": 1450,
+    "storedMonths": 4.3
+   }
+  },
+  {
+   "year": 30,
+   "alive": 52,
+   "pop": 5544123,
+   "gold": 48180,
+   "soldiers": 119518,
+   "activeWars": 6,
+   "totalWars": 77,
+   "treaties": 563,
+   "alliances": 67,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 1,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 14,
+     "score": 10856
+    },
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 18,
+     "score": 10709
+    },
+    {
+     "name": "Regnum of Tiburana",
+     "prov": 10,
+     "score": 8016
+    }
+   ],
+   "maxProv": 18,
+   "rebellions": 45,
+   "battles": 773,
+   "player": null,
+   "medianGold": 62002,
+   "maxGold": 201562,
+   "medianIncome": 936.3,
+   "medianProv": 7,
+   "debt": 7,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.2,
+    "stone": 0.3,
+    "iron": 0.63
+   },
+   "armies": 84,
+   "avgArmy": 1423,
+   "gov": {
+    "feudal_monarchy": 48,
+    "absolute_monarchy": 4
+   },
+   "chars": 1360,
+   "historyLen": 5756,
+   "totalPop": 5543571,
+   "nobleShare": 5,
+   "medianHappy": 52,
+   "medianTreasuryMonths": 2,
+   "maintenanceShare": 75,
+   "medianLegit": 69,
+   "gunpowder": 0,
+   "techLeaderPct": 48,
+   "techMedianPct": 39,
+   "charsFromNothing": 0,
+   "ranksAbove0": 28,
+   "maxMilPtsTotal": 192579,
+   "maxMilRate": 27.9,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 9,
+   "ships": 35,
+   "navalBattles": 10,
+   "seaInvasions": 2,
+   "medianHonor": 56,
+   "maxThreat": 12,
+   "greatPowers": 7,
+   "claims": 116,
+   "fabricated": 10,
+   "spheres": 13,
+   "gpTribute": 0,
+   "spyNetworks": 131,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 11.7,
+   "goldShares": {
+    "troops": 28,
+    "buildings": 45.3,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 19.6,
+    "saved": 4.2
+   },
+   "medianPiety": 10004,
+   "food": {
+    "prod": 1431,
+    "use": 1211,
+    "spoiledMonth": 1326,
+    "storedMonths": 3.2
+   }
+  },
+  {
+   "year": 31,
+   "alive": 51,
+   "pop": 5621350,
+   "gold": 47896,
+   "soldiers": 127245,
+   "activeWars": 7,
+   "totalWars": 83,
+   "treaties": 563,
+   "alliances": 63,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 14,
+     "score": 11213
+    },
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 18,
+     "score": 10890
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 11,
+     "score": 7893
+    }
+   ],
+   "maxProv": 18,
+   "rebellions": 49,
+   "battles": 782,
+   "player": null,
+   "medianGold": 57324,
+   "maxGold": 271939,
+   "medianIncome": 892.6,
+   "medianProv": 7,
+   "debt": 7,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.18,
+    "stone": 0.27,
+    "iron": 0.6
+   },
+   "armies": 91,
+   "avgArmy": 1398,
+   "gov": {
+    "feudal_monarchy": 46,
+    "absolute_monarchy": 5
+   },
+   "chars": 1388,
+   "historyLen": 3525,
+   "totalPop": 5621536,
+   "nobleShare": 5.1,
+   "medianHappy": 56,
+   "medianTreasuryMonths": 2.2,
+   "maintenanceShare": 73,
+   "medianLegit": 70,
+   "gunpowder": 0,
+   "techLeaderPct": 49,
+   "techMedianPct": 40,
+   "charsFromNothing": 0,
+   "ranksAbove0": 28,
+   "maxMilPtsTotal": 201318,
+   "maxMilRate": 30.2,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 11,
+   "ships": 37,
+   "navalBattles": 10,
+   "seaInvasions": 2,
+   "medianHonor": 56,
+   "maxThreat": 18,
+   "greatPowers": 7,
+   "claims": 123,
+   "fabricated": 7,
+   "spheres": 13,
+   "gpTribute": 0,
+   "spyNetworks": 133,
+   "privateWars": 1,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 11.89,
+   "goldShares": {
+    "troops": 24.5,
+    "buildings": 47.9,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 23.2,
+    "saved": 1.2
+   },
+   "medianPiety": 12452,
+   "food": {
+    "prod": 1419,
+    "use": 1172,
+    "spoiledMonth": 1293,
+    "storedMonths": 4.3
+   }
+  },
+  {
+   "year": 32,
+   "alive": 52,
+   "pop": 5719114,
+   "gold": 50392,
+   "soldiers": 139475,
+   "activeWars": 6,
+   "totalWars": 86,
+   "treaties": 561,
+   "alliances": 61,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 4,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 14,
+     "score": 11457
+    },
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 18,
+     "score": 11003
+    },
+    {
+     "name": "Regnum of Tiburana",
+     "prov": 10,
+     "score": 8224
+    }
+   ],
+   "maxProv": 18,
+   "rebellions": 52,
+   "battles": 782,
+   "player": null,
+   "medianGold": 79416,
+   "maxGold": 294924,
+   "medianIncome": 918.8,
+   "medianProv": 7,
+   "debt": 5,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.19,
+    "stone": 0.25,
+    "iron": 0.57
+   },
+   "armies": 93,
+   "avgArmy": 1500,
+   "gov": {
+    "feudal_monarchy": 47,
+    "absolute_monarchy": 5
+   },
+   "chars": 1429,
+   "historyLen": 3849,
+   "totalPop": 5715613,
+   "nobleShare": 5.1,
+   "medianHappy": 58,
+   "medianTreasuryMonths": 2.9,
+   "maintenanceShare": 73,
+   "medianLegit": 70,
+   "gunpowder": 0,
+   "techLeaderPct": 50,
+   "techMedianPct": 41,
+   "charsFromNothing": 0,
+   "ranksAbove0": 28,
+   "maxMilPtsTotal": 210981,
+   "maxMilRate": 30.2,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 11,
+   "ships": 38,
+   "navalBattles": 10,
+   "seaInvasions": 2,
+   "medianHonor": 55,
+   "maxThreat": 19,
+   "greatPowers": 8,
+   "claims": 122,
+   "fabricated": 6,
+   "spheres": 13,
+   "gpTribute": 0,
+   "spyNetworks": 139,
+   "privateWars": 1,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 12.1,
+   "goldShares": {
+    "troops": 25.5,
+    "buildings": 49.5,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 20.6,
+    "saved": 2.3
+   },
+   "medianPiety": 13792,
+   "food": {
+    "prod": 1479,
+    "use": 1150,
+    "spoiledMonth": 1302,
+    "storedMonths": 4.5
+   }
+  },
+  {
+   "year": 33,
+   "alive": 51,
+   "pop": 5751184,
+   "gold": 47609,
+   "soldiers": 109335,
+   "activeWars": 5,
+   "totalWars": 96,
+   "treaties": 727,
+   "alliances": 62,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 4,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 12122
+    },
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 18,
+     "score": 11280
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 11,
+     "score": 8115
+    }
+   ],
+   "maxProv": 18,
+   "rebellions": 59,
+   "battles": 922,
+   "player": null,
+   "medianGold": 36695,
+   "maxGold": 255485,
+   "medianIncome": 856,
+   "medianProv": 7,
+   "debt": 2,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.19,
+    "stone": 0.27,
+    "iron": 0.7
+   },
+   "armies": 95,
+   "avgArmy": 1151,
+   "gov": {
+    "feudal_monarchy": 47,
+    "absolute_monarchy": 4
+   },
+   "chars": 1455,
+   "historyLen": 4688,
+   "totalPop": 5752201,
+   "nobleShare": 5.1,
+   "medianHappy": 55,
+   "medianTreasuryMonths": 2.1,
+   "maintenanceShare": 73,
+   "medianLegit": 71,
+   "gunpowder": 0,
+   "techLeaderPct": 50,
+   "techMedianPct": 42,
+   "charsFromNothing": 0,
+   "ranksAbove0": 28,
+   "maxMilPtsTotal": 221835,
+   "maxMilRate": 31,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 11,
+   "ships": 38,
+   "navalBattles": 10,
+   "seaInvasions": 3,
+   "medianHonor": 55,
+   "maxThreat": 17,
+   "greatPowers": 8,
+   "claims": 130,
+   "fabricated": 9,
+   "spheres": 12,
+   "gpTribute": 0,
+   "spyNetworks": 146,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 12.39,
+   "goldShares": {
+    "troops": 24.9,
+    "buildings": 51.7,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 29.6,
+    "saved": -1.7
+   },
+   "medianPiety": 9774,
+   "food": {
+    "prod": 1486,
+    "use": 1125,
+    "spoiledMonth": 1363,
+    "storedMonths": 4.4
+   }
+  },
+  {
+   "year": 34,
+   "alive": 48,
+   "pop": 5869006,
+   "gold": 51209,
+   "soldiers": 114492,
+   "activeWars": 0,
+   "totalWars": 99,
+   "treaties": 873,
+   "alliances": 58,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 12373
+    },
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 19,
+     "score": 10610
+    },
+    {
+     "name": "Kingdom of Pohjnelahti",
+     "prov": 12,
+     "score": 8409
+    }
+   ],
+   "maxProv": 19,
+   "rebellions": 62,
+   "battles": 1023,
+   "player": null,
+   "medianGold": 63090,
+   "maxGold": 316689,
+   "medianIncome": 946.8,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 68,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.21,
+    "stone": 0.26,
+    "iron": 0.73
+   },
+   "armies": 93,
+   "avgArmy": 1231,
+   "gov": {
+    "feudal_monarchy": 45,
+    "absolute_monarchy": 3
+   },
+   "chars": 1491,
+   "historyLen": 5271,
+   "totalPop": 5869000,
+   "nobleShare": 5.1,
+   "medianHappy": 57,
+   "medianTreasuryMonths": 2.6,
+   "maintenanceShare": 74,
+   "medianLegit": 71,
+   "gunpowder": 0,
+   "techLeaderPct": 51,
+   "techMedianPct": 43,
+   "charsFromNothing": 0,
+   "ranksAbove0": 28,
+   "maxMilPtsTotal": 232689,
+   "maxMilRate": 31.1,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 11,
+   "ships": 38,
+   "navalBattles": 10,
+   "seaInvasions": 3,
+   "medianHonor": 58,
+   "maxThreat": 17,
+   "greatPowers": 8,
+   "claims": 134,
+   "fabricated": 10,
+   "spheres": 14,
+   "gpTribute": 0,
+   "spyNetworks": 143,
+   "privateWars": 1,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 12.6,
+   "goldShares": {
+    "troops": 23.1,
+    "buildings": 54.5,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 21.5,
+    "saved": 3.1
+   },
+   "medianPiety": 10975,
+   "food": {
+    "prod": 1585,
+    "use": 1309,
+    "spoiledMonth": 1568,
+    "storedMonths": 5.2
+   }
+  },
+  {
+   "year": 35,
+   "alive": 50,
+   "pop": 5966693,
+   "gold": 52820,
+   "soldiers": 119545,
+   "activeWars": 2,
+   "totalWars": 102,
+   "treaties": 886,
+   "alliances": 58,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 12009
+    },
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 19,
+     "score": 11074
+    },
+    {
+     "name": "Regnum of Tiburana",
+     "prov": 12,
+     "score": 9135
+    }
+   ],
+   "maxProv": 19,
+   "rebellions": 65,
+   "battles": 1043,
+   "player": null,
+   "medianGold": 89988,
+   "maxGold": 346532,
+   "medianIncome": 945.5,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 70,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.18,
+    "stone": 0.27,
+    "iron": 0.68
+   },
+   "armies": 95,
+   "avgArmy": 1258,
+   "gov": {
+    "feudal_monarchy": 47,
+    "absolute_monarchy": 3
+   },
+   "chars": 1536,
+   "historyLen": 5534,
+   "totalPop": 5968070,
+   "nobleShare": 5.2,
+   "medianHappy": 58,
+   "medianTreasuryMonths": 3.4,
+   "maintenanceShare": 73,
+   "medianLegit": 68,
+   "gunpowder": 0,
+   "techLeaderPct": 52,
+   "techMedianPct": 44,
+   "charsFromNothing": 0,
+   "ranksAbove0": 28,
+   "maxMilPtsTotal": 243543,
+   "maxMilRate": 30.9,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 11,
+   "ships": 38,
+   "navalBattles": 10,
+   "seaInvasions": 3,
+   "medianHonor": 56,
+   "maxThreat": 16,
+   "greatPowers": 8,
+   "claims": 133,
+   "fabricated": 6,
+   "spheres": 15,
+   "gpTribute": 0,
+   "spyNetworks": 149,
+   "privateWars": 1,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 12.76,
+   "goldShares": {
+    "troops": 21.3,
+    "buildings": 53.1,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 21.4,
+    "saved": 2.9
+   },
+   "medianPiety": 11129,
+   "food": {
+    "prod": 1554,
+    "use": 1310,
+    "spoiledMonth": 1482,
+    "storedMonths": 5.6
+   }
+  },
+  {
+   "year": 36,
+   "alive": 46,
+   "pop": 5993537,
+   "gold": 46180,
+   "soldiers": 100159,
+   "activeWars": 3,
+   "totalWars": 104,
+   "treaties": 646,
+   "alliances": 59,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 24,
+     "score": 14820
+    },
+    {
+     "name": "Kingdom of Pohjnelahti",
+     "prov": 13,
+     "score": 8833
+    },
+    {
+     "name": "Regnum of Tiburana",
+     "prov": 12,
+     "score": 8602
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 65,
+   "battles": 1161,
+   "player": null,
+   "medianGold": 53846,
+   "maxGold": 390488,
+   "medianIncome": 926.7,
+   "medianProv": 8,
+   "debt": 0,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.2,
+    "stone": 0.26,
+    "iron": 0.61
+   },
+   "armies": 91,
+   "avgArmy": 1101,
+   "gov": {
+    "feudal_monarchy": 43,
+    "absolute_monarchy": 3
+   },
+   "chars": 1556,
+   "historyLen": 3852,
+   "totalPop": 5996559,
+   "nobleShare": 5.2,
+   "medianHappy": 53,
+   "medianTreasuryMonths": 2.9,
+   "maintenanceShare": 78,
+   "medianLegit": 69,
+   "gunpowder": 0,
+   "techLeaderPct": 53,
+   "techMedianPct": 44,
+   "charsFromNothing": 0,
+   "ranksAbove0": 28,
+   "maxMilPtsTotal": 256950,
+   "maxMilRate": 38,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 11,
+   "ships": 38,
+   "navalBattles": 10,
+   "seaInvasions": 3,
+   "medianHonor": 59,
+   "maxThreat": 15,
+   "greatPowers": 8,
+   "claims": 123,
+   "fabricated": 7,
+   "spheres": 13,
+   "gpTribute": 0,
+   "spyNetworks": 148,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 12.96,
+   "goldShares": {
+    "troops": 21.9,
+    "buildings": 52.4,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 27.5,
+    "saved": 0.1
+   },
+   "medianPiety": 13493,
+   "food": {
+    "prod": 1539,
+    "use": 1348,
+    "spoiledMonth": 1597,
+    "storedMonths": 5
+   }
+  },
+  {
+   "year": 37,
+   "alive": 50,
+   "pop": 5965985,
+   "gold": 38588,
+   "soldiers": 76870,
+   "activeWars": 6,
+   "totalWars": 110,
+   "treaties": 499,
+   "alliances": 59,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 24,
+     "score": 15337
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 14,
+     "score": 9307
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 11,
+     "score": 8363
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 71,
+   "battles": 1237,
+   "player": null,
+   "medianGold": 43769,
+   "maxGold": 418735,
+   "medianIncome": 724.1,
+   "medianProv": 8,
+   "debt": 13,
+   "medianStability": 61,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.18,
+    "stone": 0.23,
+    "iron": 0.54
+   },
+   "armies": 75,
+   "avgArmy": 1025,
+   "gov": {
+    "feudal_monarchy": 47,
+    "absolute_monarchy": 3
+   },
+   "chars": 1594,
+   "historyLen": 4454,
+   "totalPop": 5957388,
+   "nobleShare": 5.2,
+   "medianHappy": 52,
+   "medianTreasuryMonths": 2.8,
+   "maintenanceShare": 88,
+   "medianLegit": 68,
+   "gunpowder": 0,
+   "techLeaderPct": 54,
+   "techMedianPct": 45,
+   "charsFromNothing": 0,
+   "ranksAbove0": 28,
+   "maxMilPtsTotal": 270630,
+   "maxMilRate": 38,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 11,
+   "ships": 38,
+   "navalBattles": 10,
+   "seaInvasions": 3,
+   "medianHonor": 57,
+   "maxThreat": 12,
+   "greatPowers": 8,
+   "claims": 125,
+   "fabricated": 8,
+   "spheres": 13,
+   "gpTribute": 0,
+   "spyNetworks": 143,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 13.19,
+   "goldShares": {
+    "troops": 31.9,
+    "buildings": 60.9,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 8.9,
+    "saved": 0
+   },
+   "medianPiety": 13207,
+   "food": {
+    "prod": 1337,
+    "use": 1260,
+    "spoiledMonth": 1226,
+    "storedMonths": 4.1
+   }
+  },
+  {
+   "year": 38,
+   "alive": 53,
+   "pop": 5822482,
+   "gold": 37593,
+   "soldiers": 62623,
+   "activeWars": 7,
+   "totalWars": 115,
+   "treaties": 541,
+   "alliances": 63,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 24,
+     "score": 15583
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 14,
+     "score": 8627
+    },
+    {
+     "name": "Kingdom of Jorenstad",
+     "prov": 11,
+     "score": 8340
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 76,
+   "battles": 1272,
+   "player": null,
+   "medianGold": 26369,
+   "maxGold": 436079,
+   "medianIncome": 631.7,
+   "medianProv": 8,
+   "debt": 17,
+   "medianStability": 58,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.18,
+    "stone": 0.23,
+    "iron": 0.7
+   },
+   "armies": 73,
+   "avgArmy": 858,
+   "gov": {
+    "feudal_monarchy": 50,
+    "absolute_monarchy": 3
+   },
+   "chars": 1621,
+   "historyLen": 5016,
+   "totalPop": 5820114,
+   "nobleShare": 5.3,
+   "medianHappy": 51,
+   "medianTreasuryMonths": 2.6,
+   "maintenanceShare": 89,
+   "medianLegit": 69,
+   "gunpowder": 0,
+   "techLeaderPct": 55,
+   "techMedianPct": 45,
+   "charsFromNothing": 0,
+   "ranksAbove0": 29,
+   "maxMilPtsTotal": 284310,
+   "maxMilRate": 38,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 39,
+   "navalBattles": 10,
+   "seaInvasions": 3,
+   "medianHonor": 57,
+   "maxThreat": 13,
+   "greatPowers": 8,
+   "claims": 120,
+   "fabricated": 5,
+   "spheres": 8,
+   "gpTribute": 0,
+   "spyNetworks": 151,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 13.39,
+   "goldShares": {
+    "troops": 24.5,
+    "buildings": 63.3,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 2.4,
+    "saved": 0
+   },
+   "medianPiety": 13136,
+   "food": {
+    "prod": 1162,
+    "use": 1140,
+    "spoiledMonth": 1083,
+    "storedMonths": 3.2
+   }
+  },
+  {
+   "year": 39,
+   "alive": 57,
+   "pop": 5737968,
+   "gold": 43167,
+   "soldiers": 78016,
+   "activeWars": 10,
+   "totalWars": 128,
+   "treaties": 730,
+   "alliances": 60,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 24,
+     "score": 15988
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 14,
+     "score": 8870
+    },
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 16,
+     "score": 8630
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 87,
+   "battles": 1374,
+   "player": null,
+   "medianGold": 21139,
+   "maxGold": 462901,
+   "medianIncome": 688.6,
+   "medianProv": 6,
+   "debt": 11,
+   "medianStability": 53,
+   "prices": {
+    "food": 0.18,
+    "wood": 0.18,
+    "stone": 0.23,
+    "iron": 0.43
+   },
+   "armies": 82,
+   "avgArmy": 951,
+   "gov": {
+    "feudal_monarchy": 55,
+    "absolute_monarchy": 2
+   },
+   "chars": 1648,
+   "historyLen": 5804,
+   "totalPop": 5735546,
+   "nobleShare": 5.4,
+   "medianHappy": 54,
+   "medianTreasuryMonths": 1.3,
+   "maintenanceShare": 81,
+   "medianLegit": 66,
+   "gunpowder": 0,
+   "techLeaderPct": 55,
+   "techMedianPct": 46,
+   "charsFromNothing": 0,
+   "ranksAbove0": 29,
+   "maxMilPtsTotal": 297990,
+   "maxMilRate": 38,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 8,
+   "ships": 32,
+   "navalBattles": 18,
+   "seaInvasions": 3,
+   "medianHonor": 51,
+   "maxThreat": 12,
+   "greatPowers": 8,
+   "claims": 115,
+   "fabricated": 10,
+   "spheres": 8,
+   "gpTribute": 0,
+   "spyNetworks": 155,
+   "privateWars": 1,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 13.55,
+   "goldShares": {
+    "troops": 23.5,
+    "buildings": 71,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": -10.2,
+    "saved": -0.2
+   },
+   "medianPiety": 11032,
+   "food": {
+    "prod": 1398,
+    "use": 984,
+    "spoiledMonth": 1043,
+    "storedMonths": 4.4
+   }
+  },
+  {
+   "year": 40,
+   "alive": 51,
+   "pop": 5832570,
+   "gold": 45619,
+   "soldiers": 133841,
+   "activeWars": 5,
+   "totalWars": 132,
+   "treaties": 697,
+   "alliances": 59,
+   "federations": 5,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 24,
+     "score": 16500
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 9705
+    },
+    {
+     "name": "Regnum of Valelium",
+     "prov": 16,
+     "score": 8695
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 91,
+   "battles": 1388,
+   "player": null,
+   "medianGold": 38783,
+   "maxGold": 524109,
+   "medianIncome": 690.4,
+   "medianProv": 8,
+   "debt": 9,
+   "medianStability": 60,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.19,
+    "stone": 0.23,
+    "iron": 0.66
+   },
+   "armies": 83,
+   "avgArmy": 1613,
+   "gov": {
+    "feudal_monarchy": 49,
+    "absolute_monarchy": 2
+   },
+   "chars": 1694,
+   "historyLen": 3999,
+   "totalPop": 5830486,
+   "nobleShare": 5.4,
+   "medianHappy": 58,
+   "medianTreasuryMonths": 2.1,
+   "maintenanceShare": 76,
+   "medianLegit": 66,
+   "gunpowder": 0,
+   "techLeaderPct": 55,
+   "techMedianPct": 46,
+   "charsFromNothing": 0,
+   "ranksAbove0": 29,
+   "maxMilPtsTotal": 311670,
+   "maxMilRate": 38,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 9,
+   "ships": 35,
+   "navalBattles": 20,
+   "seaInvasions": 3,
+   "medianHonor": 55,
+   "maxThreat": 10,
+   "greatPowers": 9,
+   "claims": 103,
+   "fabricated": 7,
+   "spheres": 8,
+   "gpTribute": 0,
+   "spyNetworks": 151,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 13.72,
+   "goldShares": {
+    "troops": 21.4,
+    "buildings": 58.2,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 5.9,
+    "saved": 4
+   },
+   "medianPiety": 10502,
+   "food": {
+    "prod": 1462,
+    "use": 1108,
+    "spoiledMonth": 1185,
+    "storedMonths": 5.8
+   }
+  },
+  {
+   "year": 41,
+   "alive": 50,
+   "pop": 5962106,
+   "gold": 50948,
+   "soldiers": 145272,
+   "activeWars": 4,
+   "totalWars": 140,
+   "treaties": 679,
+   "alliances": 57,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 24,
+     "score": 16899
+    },
+    {
+     "name": "Regnum of Valelium",
+     "prov": 16,
+     "score": 9939
+    },
+    {
+     "name": "Shahdom of Shirarstan",
+     "prov": 24,
+     "score": 9654
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 98,
+   "battles": 1404,
+   "player": null,
+   "medianGold": 74143,
+   "maxGold": 581882,
+   "medianIncome": 791.5,
+   "medianProv": 8,
+   "debt": 8,
+   "medianStability": 62,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.2,
+    "stone": 0.31,
+    "iron": 0.64
+   },
+   "armies": 88,
+   "avgArmy": 1651,
+   "gov": {
+    "feudal_monarchy": 47,
+    "absolute_monarchy": 3
+   },
+   "chars": 1712,
+   "historyLen": 4404,
+   "totalPop": 5961499,
+   "nobleShare": 5.3,
+   "medianHappy": 58,
+   "medianTreasuryMonths": 2.8,
+   "maintenanceShare": 77,
+   "medianLegit": 66,
+   "gunpowder": 0,
+   "techLeaderPct": 56,
+   "techMedianPct": 48,
+   "charsFromNothing": 0,
+   "ranksAbove0": 29,
+   "maxMilPtsTotal": 325350,
+   "maxMilRate": 38,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 9,
+   "ships": 35,
+   "navalBattles": 20,
+   "seaInvasions": 3,
+   "medianHonor": 58,
+   "maxThreat": 14,
+   "greatPowers": 7,
+   "claims": 90,
+   "fabricated": 5,
+   "spheres": 9,
+   "gpTribute": 0,
+   "spyNetworks": 137,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 13.84,
+   "goldShares": {
+    "troops": 20.9,
+    "buildings": 56.3,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 5,
+    "saved": 7.4
+   },
+   "medianPiety": 11255,
+   "food": {
+    "prod": 1528,
+    "use": 1191,
+    "spoiledMonth": 1303,
+    "storedMonths": 5.5
+   }
+  },
+  {
+   "year": 42,
+   "alive": 50,
+   "pop": 6049757,
+   "gold": 51924,
+   "soldiers": 160561,
+   "activeWars": 3,
+   "totalWars": 142,
+   "treaties": 564,
+   "alliances": 58,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 24,
+     "score": 16646
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 11176
+    },
+    {
+     "name": "Regnum of Valelium",
+     "prov": 16,
+     "score": 10353
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 99,
+   "battles": 1437,
+   "player": null,
+   "medianGold": 68362,
+   "maxGold": 659859,
+   "medianIncome": 853,
+   "medianProv": 8,
+   "debt": 3,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.14,
+    "wood": 0.22,
+    "stone": 0.33,
+    "iron": 0.69
+   },
+   "armies": 90,
+   "avgArmy": 1784,
+   "gov": {
+    "feudal_monarchy": 47,
+    "absolute_monarchy": 3
+   },
+   "chars": 1758,
+   "historyLen": 4750,
+   "totalPop": 6049653,
+   "nobleShare": 5.3,
+   "medianHappy": 62,
+   "medianTreasuryMonths": 3.4,
+   "maintenanceShare": 75,
+   "medianLegit": 66,
+   "gunpowder": 0,
+   "techLeaderPct": 56,
+   "techMedianPct": 48,
+   "charsFromNothing": 0,
+   "ranksAbove0": 28,
+   "maxMilPtsTotal": 340170,
+   "maxMilRate": 38,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 9,
+   "ships": 35,
+   "navalBattles": 20,
+   "seaInvasions": 3,
+   "medianHonor": 59,
+   "maxThreat": 14,
+   "greatPowers": 8,
+   "claims": 93,
+   "fabricated": 9,
+   "spheres": 14,
+   "gpTribute": 0,
+   "spyNetworks": 145,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 13.95,
+   "goldShares": {
+    "troops": 22.4,
+    "buildings": 55.2,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 20.3,
+    "saved": 2.6
+   },
+   "medianPiety": 11292,
+   "food": {
+    "prod": 1543,
+    "use": 1280,
+    "spoiledMonth": 1417,
+    "storedMonths": 4.8
+   }
+  },
+  {
+   "year": 43,
+   "alive": 49,
+   "pop": 6157804,
+   "gold": 53229,
+   "soldiers": 157389,
+   "activeWars": 3,
+   "totalWars": 143,
+   "treaties": 561,
+   "alliances": 58,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 24,
+     "score": 17345
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 11993
+    },
+    {
+     "name": "Shahdom of Shirarstan",
+     "prov": 24,
+     "score": 10839
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 99,
+   "battles": 1505,
+   "player": null,
+   "medianGold": 67966,
+   "maxGold": 800772,
+   "medianIncome": 873.4,
+   "medianProv": 8,
+   "debt": 6,
+   "medianStability": 66,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.2,
+    "stone": 0.25,
+    "iron": 0.65
+   },
+   "armies": 88,
+   "avgArmy": 1789,
+   "gov": {
+    "feudal_monarchy": 46,
+    "absolute_monarchy": 3
+   },
+   "chars": 1788,
+   "historyLen": 5188,
+   "totalPop": 6155362,
+   "nobleShare": 5.3,
+   "medianHappy": 58,
+   "medianTreasuryMonths": 2.8,
+   "maintenanceShare": 73,
+   "medianLegit": 68,
+   "gunpowder": 0,
+   "techLeaderPct": 56,
+   "techMedianPct": 49,
+   "charsFromNothing": 0,
+   "ranksAbove0": 28,
+   "maxMilPtsTotal": 353850,
+   "maxMilRate": 38,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 9,
+   "ships": 35,
+   "navalBattles": 20,
+   "seaInvasions": 3,
+   "medianHonor": 59,
+   "maxThreat": 12,
+   "greatPowers": 8,
+   "claims": 97,
+   "fabricated": 8,
+   "spheres": 15,
+   "gpTribute": 0,
+   "spyNetworks": 144,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 14.06,
+   "goldShares": {
+    "troops": 19.9,
+    "buildings": 53.6,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 22.6,
+    "saved": 0.9
+   },
+   "medianPiety": 12139,
+   "food": {
+    "prod": 1561,
+    "use": 1286,
+    "spoiledMonth": 1405,
+    "storedMonths": 4.6
+   }
+  },
+  {
+   "year": 44,
+   "alive": 51,
+   "pop": 6244509,
+   "gold": 54181,
+   "soldiers": 148701,
+   "activeWars": 4,
+   "totalWars": 149,
+   "treaties": 572,
+   "alliances": 58,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 24,
+     "score": 18035
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 11623
+    },
+    {
+     "name": "Shahdom of Shirarstan",
+     "prov": 24,
+     "score": 11394
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 104,
+   "battles": 1547,
+   "player": null,
+   "medianGold": 71984,
+   "maxGold": 733463,
+   "medianIncome": 895.7,
+   "medianProv": 8,
+   "debt": 3,
+   "medianStability": 62,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.2,
+    "stone": 0.3,
+    "iron": 0.59
+   },
+   "armies": 92,
+   "avgArmy": 1616,
+   "gov": {
+    "feudal_monarchy": 47,
+    "absolute_monarchy": 4
+   },
+   "chars": 1816,
+   "historyLen": 5605,
+   "totalPop": 6241756,
+   "nobleShare": 5.4,
+   "medianHappy": 59,
+   "medianTreasuryMonths": 3.4,
+   "maintenanceShare": 74,
+   "medianLegit": 67,
+   "gunpowder": 0,
+   "techLeaderPct": 57,
+   "techMedianPct": 49,
+   "charsFromNothing": 0,
+   "ranksAbove0": 27,
+   "maxMilPtsTotal": 367530,
+   "maxMilRate": 38,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 11,
+   "ships": 38,
+   "navalBattles": 20,
+   "seaInvasions": 3,
+   "medianHonor": 57,
+   "maxThreat": 19,
+   "greatPowers": 7,
+   "claims": 110,
+   "fabricated": 7,
+   "spheres": 14,
+   "gpTribute": 0,
+   "spyNetworks": 142,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 14.19,
+   "goldShares": {
+    "troops": 19.6,
+    "buildings": 57.7,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 18.1,
+    "saved": 2.8
+   },
+   "medianPiety": 11094,
+   "food": {
+    "prod": 1627,
+    "use": 1167,
+    "spoiledMonth": 1393,
+    "storedMonths": 5
+   }
+  },
+  {
+   "year": 45,
+   "alive": 49,
+   "pop": 6364663,
+   "gold": 56484,
+   "soldiers": 162641,
+   "activeWars": 2,
+   "totalWars": 150,
+   "treaties": 562,
+   "alliances": 58,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 24,
+     "score": 18395
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 12266
+    },
+    {
+     "name": "Shahdom of Shirarstan",
+     "prov": 24,
+     "score": 11769
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 104,
+   "battles": 1548,
+   "player": null,
+   "medianGold": 85535,
+   "maxGold": 623374,
+   "medianIncome": 943.1,
+   "medianProv": 8,
+   "debt": 3,
+   "medianStability": 64,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.18,
+    "stone": 0.31,
+    "iron": 0.52
+   },
+   "armies": 93,
+   "avgArmy": 1749,
+   "gov": {
+    "feudal_monarchy": 45,
+    "absolute_monarchy": 4
+   },
+   "chars": 1844,
+   "historyLen": 5833,
+   "totalPop": 6364886,
+   "nobleShare": 5.4,
+   "medianHappy": 60,
+   "medianTreasuryMonths": 3.3,
+   "maintenanceShare": 74,
+   "medianLegit": 68,
+   "gunpowder": 0,
+   "techLeaderPct": 58,
+   "techMedianPct": 51,
+   "charsFromNothing": 0,
+   "ranksAbove0": 27,
+   "maxMilPtsTotal": 381210,
+   "maxMilRate": 38,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 39,
+   "navalBattles": 20,
+   "seaInvasions": 3,
+   "medianHonor": 57,
+   "maxThreat": 20,
+   "greatPowers": 9,
+   "claims": 124,
+   "fabricated": 3,
+   "spheres": 16,
+   "gpTribute": 0,
+   "spyNetworks": 136,
+   "privateWars": 1,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 14.37,
+   "goldShares": {
+    "troops": 19.9,
+    "buildings": 54.1,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 19.9,
+    "saved": 1.1
+   },
+   "medianPiety": 15817,
+   "food": {
+    "prod": 1630,
+    "use": 1300,
+    "spoiledMonth": 1517,
+    "storedMonths": 5.8
+   }
+  },
+  {
+   "year": 46,
+   "alive": 49,
+   "pop": 6440640,
+   "gold": 59380,
+   "soldiers": 187967,
+   "activeWars": 2,
+   "totalWars": 151,
+   "treaties": 575,
+   "alliances": 58,
+   "federations": 4,
+   "coalitions": 0,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Serene Republic of Marezza",
+     "prov": 24,
+     "score": 18955
+    },
+    {
+     "name": "Shahdom of Shirarstan",
+     "prov": 24,
+     "score": 13235
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 12780
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 104,
+   "battles": 1558,
+   "player": null,
+   "medianGold": 88341,
+   "maxGold": 727007,
+   "medianIncome": 880.9,
+   "medianProv": 8,
+   "debt": 1,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.19,
+    "stone": 0.3,
+    "iron": 0.61
+   },
+   "armies": 94,
+   "avgArmy": 2000,
+   "gov": {
+    "feudal_monarchy": 45,
+    "absolute_monarchy": 4
+   },
+   "chars": 1882,
+   "historyLen": 3943,
+   "totalPop": 6440849,
+   "nobleShare": 5.4,
+   "medianHappy": 59,
+   "medianTreasuryMonths": 3.5,
+   "maintenanceShare": 74,
+   "medianLegit": 67,
+   "gunpowder": 0,
+   "techLeaderPct": 59,
+   "techMedianPct": 51,
+   "charsFromNothing": 0,
+   "ranksAbove0": 27,
+   "maxMilPtsTotal": 394890,
+   "maxMilRate": 38,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 39,
+   "navalBattles": 20,
+   "seaInvasions": 3,
+   "medianHonor": 58,
+   "maxThreat": 26,
+   "greatPowers": 9,
+   "claims": 128,
+   "fabricated": 3,
+   "spheres": 17,
+   "gpTribute": 0,
+   "spyNetworks": 136,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 14.52,
+   "goldShares": {
+    "troops": 20.7,
+    "buildings": 54.2,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 19.3,
+    "saved": 1.4
+   },
+   "medianPiety": 18351,
+   "food": {
+    "prod": 1648,
+    "use": 1305,
+    "spoiledMonth": 1410,
+    "storedMonths": 6
+   }
+  },
+  {
+   "year": 47,
+   "alive": 48,
+   "pop": 6510160,
+   "gold": 54085,
+   "soldiers": 151335,
+   "activeWars": 2,
+   "totalWars": 154,
+   "treaties": 559,
+   "alliances": 58,
+   "federations": 4,
+   "coalitions": 1,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Shahdom of Shirarstan",
+     "prov": 24,
+     "score": 13432
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 13298
+    },
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 17,
+     "score": 11037
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 105,
+   "battles": 1681,
+   "player": null,
+   "medianGold": 84201,
+   "maxGold": 847156,
+   "medianIncome": 914.4,
+   "medianProv": 9,
+   "debt": 3,
+   "medianStability": 65,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.18,
+    "stone": 0.31,
+    "iron": 0.74
+   },
+   "armies": 82,
+   "avgArmy": 1846,
+   "gov": {
+    "feudal_monarchy": 44,
+    "absolute_monarchy": 4
+   },
+   "chars": 1933,
+   "historyLen": 4513,
+   "totalPop": 6510036,
+   "nobleShare": 5.4,
+   "medianHappy": 55,
+   "medianTreasuryMonths": 3.5,
+   "maintenanceShare": 74,
+   "medianLegit": 70,
+   "gunpowder": 0,
+   "techLeaderPct": 59,
+   "techMedianPct": 52,
+   "charsFromNothing": 0,
+   "ranksAbove0": 27,
+   "maxMilPtsTotal": 408558,
+   "maxMilRate": 37.9,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 39,
+   "navalBattles": 20,
+   "seaInvasions": 3,
+   "medianHonor": 61,
+   "maxThreat": 30,
+   "greatPowers": 8,
+   "claims": 144,
+   "fabricated": 5,
+   "spheres": 17,
+   "gpTribute": 0,
+   "spyNetworks": 134,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 14.67,
+   "goldShares": {
+    "troops": 21.3,
+    "buildings": 54.2,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 20.1,
+    "saved": 1.5
+   },
+   "medianPiety": 15886,
+   "food": {
+    "prod": 1634,
+    "use": 1332,
+    "spoiledMonth": 1649,
+    "storedMonths": 5.9
+   }
+  },
+  {
+   "year": 48,
+   "alive": 48,
+   "pop": 6590234,
+   "gold": 50627,
+   "soldiers": 161276,
+   "activeWars": 3,
+   "totalWars": 155,
+   "treaties": 555,
+   "alliances": 59,
+   "federations": 4,
+   "coalitions": 1,
+   "vassals": 2,
+   "top": [
+    {
+     "name": "Shahdom of Shirarstan",
+     "prov": 24,
+     "score": 13556
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 12755
+    },
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 17,
+     "score": 11059
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 105,
+   "battles": 1685,
+   "player": null,
+   "medianGold": 85439,
+   "maxGold": 968730,
+   "medianIncome": 891.7,
+   "medianProv": 9,
+   "debt": 4,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.15,
+    "wood": 0.18,
+    "stone": 0.23,
+    "iron": 0.7
+   },
+   "armies": 86,
+   "avgArmy": 1875,
+   "gov": {
+    "feudal_monarchy": 43,
+    "imperial_administration": 1,
+    "absolute_monarchy": 4
+   },
+   "chars": 1972,
+   "historyLen": 4755,
+   "totalPop": 6591652,
+   "nobleShare": 5.4,
+   "medianHappy": 57,
+   "medianTreasuryMonths": 3.6,
+   "maintenanceShare": 78,
+   "medianLegit": 69,
+   "gunpowder": 0,
+   "techLeaderPct": 59,
+   "techMedianPct": 52,
+   "charsFromNothing": 0,
+   "ranksAbove0": 27,
+   "maxMilPtsTotal": 423339,
+   "maxMilRate": 37.9,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 11,
+   "ships": 38,
+   "navalBattles": 21,
+   "seaInvasions": 5,
+   "medianHonor": 62,
+   "maxThreat": 29,
+   "greatPowers": 7,
+   "claims": 142,
+   "fabricated": 3,
+   "spheres": 14,
+   "gpTribute": 0,
+   "spyNetworks": 140,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 14.79,
+   "goldShares": {
+    "troops": 21.9,
+    "buildings": 55.7,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 18.5,
+    "saved": 1.7
+   },
+   "medianPiety": 16548,
+   "food": {
+    "prod": 1656,
+    "use": 1343,
+    "spoiledMonth": 1452,
+    "storedMonths": 6
+   }
+  },
+  {
+   "year": 49,
+   "alive": 47,
+   "pop": 6653052,
+   "gold": 52575,
+   "soldiers": 163898,
+   "activeWars": 4,
+   "totalWars": 162,
+   "treaties": 546,
+   "alliances": 58,
+   "federations": 4,
+   "coalitions": 1,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Shahdom of Shirarstan",
+     "prov": 24,
+     "score": 13640
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 12854
+    },
+    {
+     "name": "Imperium of Tiburana",
+     "prov": 14,
+     "score": 11298
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 111,
+   "battles": 1741,
+   "player": null,
+   "medianGold": 94054,
+   "maxGold": 735231,
+   "medianIncome": 965.3,
+   "medianProv": 9,
+   "debt": 2,
+   "medianStability": 63,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.19,
+    "stone": 0.23,
+    "iron": 0.55
+   },
+   "armies": 95,
+   "avgArmy": 1725,
+   "gov": {
+    "feudal_monarchy": 40,
+    "imperial_administration": 1,
+    "absolute_monarchy": 6
+   },
+   "chars": 2030,
+   "historyLen": 5200,
+   "totalPop": 6645484,
+   "nobleShare": 5.4,
+   "medianHappy": 60,
+   "medianTreasuryMonths": 3.1,
+   "maintenanceShare": 78,
+   "medianLegit": 69,
+   "gunpowder": 0,
+   "techLeaderPct": 60,
+   "techMedianPct": 53,
+   "charsFromNothing": 0,
+   "ranksAbove0": 27,
+   "maxMilPtsTotal": 436586,
+   "maxMilRate": 37,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 39,
+   "navalBattles": 21,
+   "seaInvasions": 7,
+   "medianHonor": 62,
+   "maxThreat": 31,
+   "greatPowers": 8,
+   "claims": 138,
+   "fabricated": 4,
+   "spheres": 14,
+   "gpTribute": 0,
+   "spyNetworks": 138,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 14.93,
+   "goldShares": {
+    "troops": 21.9,
+    "buildings": 56.8,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 19.7,
+    "saved": 0.3
+   },
+   "medianPiety": 17070,
+   "food": {
+    "prod": 1708,
+    "use": 1346,
+    "spoiledMonth": 1557,
+    "storedMonths": 5.3
+   }
+  },
+  {
+   "year": 50,
+   "alive": 47,
+   "pop": 6696818,
+   "gold": 47282,
+   "soldiers": 147010,
+   "activeWars": 4,
+   "totalWars": 168,
+   "treaties": 538,
+   "alliances": 58,
+   "federations": 4,
+   "coalitions": 1,
+   "vassals": 3,
+   "top": [
+    {
+     "name": "Shahdom of Shirarstan",
+     "prov": 24,
+     "score": 13916
+    },
+    {
+     "name": "County of Barenosa",
+     "prov": 15,
+     "score": 13385
+    },
+    {
+     "name": "Tsardom of Vysheovgrad",
+     "prov": 17,
+     "score": 11742
+    }
+   ],
+   "maxProv": 24,
+   "rebellions": 116,
+   "battles": 1849,
+   "player": null,
+   "medianGold": 85379,
+   "maxGold": 743614,
+   "medianIncome": 794.9,
+   "medianProv": 9,
+   "debt": 7,
+   "medianStability": 61,
+   "prices": {
+    "food": 0.16,
+    "wood": 0.18,
+    "stone": 0.27,
+    "iron": 0.5
+   },
+   "armies": 83,
+   "avgArmy": 1771,
+   "gov": {
+    "feudal_monarchy": 40,
+    "imperial_administration": 1,
+    "absolute_monarchy": 6
+   },
+   "chars": 2070,
+   "historyLen": 5798,
+   "totalPop": 6695360,
+   "nobleShare": 5.3,
+   "medianHappy": 54,
+   "medianTreasuryMonths": 3.4,
+   "maintenanceShare": 80,
+   "medianLegit": 67,
+   "gunpowder": 0,
+   "techLeaderPct": 61,
+   "techMedianPct": 53,
+   "charsFromNothing": 0,
+   "ranksAbove0": 26,
+   "maxMilPtsTotal": 449429,
+   "maxMilRate": 37,
+   "gpProgress": 0,
+   "gpReady": 0,
+   "fleets": 12,
+   "ships": 39,
+   "navalBattles": 21,
+   "seaInvasions": 7,
+   "medianHonor": 63,
+   "maxThreat": 30,
+   "greatPowers": 8,
+   "claims": 132,
+   "fabricated": 7,
+   "spheres": 14,
+   "gpTribute": 0,
+   "spyNetworks": 140,
+   "privateWars": 0,
+   "tribesInCamp": 5,
+   "tribesSettled": 1,
+   "armiesOverCap": 0,
+   "msPerDay": 15.07,
+   "goldShares": {
+    "troops": 23.3,
+    "buildings": 59.1,
+    "corruption": 0,
+    "ironBuy": 0,
+    "other": 15.6,
+    "saved": 0
+   },
+   "medianPiety": 15142,
+   "food": {
+    "prod": 1533,
+    "use": 1357,
+    "spoiledMonth": 1353,
+    "storedMonths": 6.2
+   }
+  }
+ ]
+}

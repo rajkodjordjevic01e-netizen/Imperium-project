@@ -79,8 +79,13 @@ Each sector in each province has a number of **good jobs**. Building levels stil
   - Before, the AI waited until no other military technology was left, which never happened.
 - Expected first Gunpowder around year 90-110 (800,000 points at 47-57 points a day). This is reported, not forced.
 
+## 5b. Added after the first 50-year run
+- **Upkeep budget for the AI:** a building is started only if building and troop upkeep stay within 70% of gold income. The 2% rate is unchanged.
+- **Garrison fix:** paid garrison troops desert in debt and in famine, like field armies. Free building garrisons stay.
+
 ## 6. Saves
-- Save version 10 becomes 11. The migration adds empty realm prices and Land Works level 0.
+- Save version 10 becomes 11. The migration adds neutral realm prices and Land Works level 0.
+- Houses levels in old saves are raised ×1.5 (max 10, capital 11). Shelter the level cap cannot hold is kept as extra shelter, so nobody becomes homeless on load.
 - Old provinces above the new ceiling drift down slowly (0.07% of the excess a day, about a quarter a year), and old Houses levels are raised x1.5 so their shelter is kept, with no sudden collapse.
 - The v1.0.1 fixture and all existing tests must keep passing.
 

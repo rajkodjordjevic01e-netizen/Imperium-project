@@ -1,6 +1,6 @@
 # Known Issues and Limitations
 
-Status as of 1.4.2 (2026-12-07). Severity: **High** affects play noticeably, **Medium** is visible but workable, **Low** is cosmetic or minor.
+Status as of 1.4.3 (2026-12-08). Severity: **High** affects play noticeably, **Medium** is visible but workable, **Low** is cosmetic or minor.
 
 ## Balance
 
@@ -8,6 +8,10 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 
 | Severity | Issue |
 |---|---|
+| Medium | **Materials still pile up (1.4.3 run):** wood, stone and food sit at about 83% of storage at year 50, so realm prices stay low (0.4-0.5). Production still exceeds what buildings and armies use; needs more material uses or lower output per worker (open for Rajko). |
+| Low | **Happiness 54 at year 50 (1.4.3):** with tighter gold, 26 of 47 AI realms tax Very High. An AI choice, not forced. |
+| Low | **Gunpowder probably after year 100 (1.4.3):** no realm qualifies by year 50 (1.4.2: five). Needs a 100-year run to confirm. |
+| Low | **Upkeep tight (1.4.3):** median building + troop upkeep is 80% of income at year 50; the AI's 70% budget gates new buildings, but income drops in war. |
 | Medium | **Food sits just above the market price floor** in most worlds (about 0.15-0.2 against a floor of 0.125). Population-based demand and 2% spoilage helped only a little, so selling food earns almost nothing. |
 | Low | **Happiness a little high** (1.4.2 run): 75 at year 50 (target 55-70); stability 66 is on target. Wars (158), rebellions (105) and coalitions now happen. |
 | Low | **Gold hoarding fixed in 1.4.2**: median treasury about 2 months of income at year 50 (1.4.1: 79), because province investment spends it. Watch that realms can still afford wars. |
@@ -15,7 +19,7 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 | Low | **Small maps rarely rise in rank**: rank thresholds count provinces, so on Small maps no realm rose in 10 years. |
 | Low | **Translation**: written by Claude, not checked by a native speaker. Generated names of people, places and realms stay as generated in both scripts. |
 | Low | **Vassals are rare** (4 at year 50): demanding vassalage costs 20 prestige. |
-| Medium | **Treasuries grow with income.** Corruption only starts above 12 months of income, and AI realms usually stay below that. Absolute gold reserves still reach millions in long games. |
+| Low | **Treasuries grow with income.** 1.4.3: incomes are about 3x smaller and the median treasury is 3.4 months of income at year 50. |
 | Medium | **Peaceful realms outgrow conquerors.** Merchant and Diplomat realms end largest, and Conqueror realms smallest, as in v1. Wars are frequent but rarely end in large transfers of land. |
 | Low | **Piety is plentiful**: median 66,000 at year 50 in the 1.3 run. |
 | Low | **Nobles are calm in AI hands**: 2 noble revolts in 50 years, 11 disloyal houses at the end; the AI never changes its succession law. |

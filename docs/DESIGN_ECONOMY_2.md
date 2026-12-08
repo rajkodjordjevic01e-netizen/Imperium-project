@@ -18,7 +18,7 @@
 
 | Sector | Rate per worker per day | Terrain yield | Crowding scale C (workers) |
 |---|---|---|---|
-| Food (Farms) | 0.05 food | farm yield (plains 1.5, fertile 1.6, forest 0.8, desert 0.5; river ×1.5) | 2,500 × √(cells/44) × (1 + 0.10 × Farms + 0.10 × Harbor) |
+| Food (Farms) | 0.07 food | farm yield (plains 1.5, fertile 1.6, forest 0.8, desert 0.5; river ×1.5) | 2,500 × √(cells/44) × (1 + 0.10 × Farms + 0.10 × Harbor) |
 | Wood (Lumber) | 0.035 wood | forest 1.75 … desert 0.25 | 1,200 × √(cells/44) |
 | Stone (Quarry) | 0.028 stone | hills/mountains 1.75 | 900 × √(cells/44) |
 | Iron (Mine) | 0.02 iron | mountains 1.75 | 600 × √(cells/44) |
@@ -34,7 +34,7 @@
   - A median plains province of 5,300 people needs about 1,500 farmers for its 106 food.
   - With Farms 2, its land feeds at most about 7,300 people if half the workers farm, or 12,000 if 70% farm.
 - **Growth per year:**
-  `1% (births − deaths) × contentment + 6% × (food ratio − 1)` (food ratio clamped −0.5…+0.25) `+ 0.15% per Houses level`
+  `1% (births − deaths) × contentment + 3% × (food ratio − 1)` (food ratio clamped −0.5…+0.25) `+ 0.08% per Houses level`
   - The food ratio is food produced plus food bought, divided by food eaten, averaged monthly over the realm and the province.
   - Population settles where the land and the workers you send to it just feed everyone. Improving the land (Farms, Harbor, Agriculture) moves that point.
 - **No ceilings:** the land ceiling, housing cap and job tiers are removed.

@@ -25,7 +25,7 @@ export const BARONS = {
 export const FOCUS = {
   economy: { name: 'Economy', builds: ['market', 'farm', 'lumber_mill', 'quarry', 'iron_mine', 'guildhall', 'roads', 'warehouse'], work: { weights: { market: 1.4 } } },
   military: { name: 'Military', builds: ['barracks', 'archery_range', 'stables', 'fortress', 'training_grounds', 'iron_mine'], work: { weights: { iron_mine: 1.5, lumber_mill: 1.2 } } },
-  growth: { name: 'Growth', builds: ['houses', 'landworks', 'farm', 'town_hall', 'warehouse', 'roads'], work: { weights: { farm: 1.4 } } },
+  growth: { name: 'Growth', builds: ['houses', 'farm', 'town_hall', 'warehouse', 'roads'], work: { weights: { farm: 1.4 } } },
   faith: { name: 'Faith', builds: ['temple', 'town_hall', 'houses', 'farm'], work: {} },
 };
 

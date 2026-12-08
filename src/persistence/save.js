@@ -39,7 +39,25 @@ export const MIGRATIONS = {
   // Where the level cap stops that, the missing shelter is kept as p.extraShelter (old houses still stand).
   10: (s) => { for (const p of s.provinces || []) if (p.buildings?.houses) { const cap = p.owner != null && s.kingdoms[p.owner]?.capital === p.id; const old = p.buildings.houses; p.buildings.houses = Math.min(cap ? 11 : 10, Math.ceil(old * 1.5)); const miss = old * 3750 - p.buildings.houses * 2500; if (miss > 0) p.extraShelter = miss; }
     for (const k of s.kingdoms || []) { k.prices = k.prices || { food: 1, wood: 1, stone: 1, iron: 1 }; k.tradeValue = k.tradeValue ?? 1; k.modsDirty = true; } s.version = 11; return s; },
+  // 11 -> 12 (1.4.4 economy 2 "Land, Labour, Market"): Land Works are gone (no land ceiling any more); built levels and
+  // queued ones are refunded in full to the owner. Old 1.4.3 realm prices are dropped; realm prices and use estimates
+  // start neutral and the world market restarts at its target stock. Sliders with old sectors are re-planned on load.
+  11: (s) => { migrate11to12(s); s.version = 12; return s; },
 };
+function migrate11to12(s) {
+  const LW = { wood: 300, stone: 150, gold: 250 }, G = 1.6;
+  const refund = (k, lv) => { if (!k) return; for (const r of Object.keys(LW)) k.res[r] = (k.res[r] || 0) + Math.round(LW[r] * Math.pow(G, lv - 1)); };
+  for (const p of s.provinces || []) {
+    const k = p.owner != null ? s.kingdoms?.[p.owner] : null;
+    const lv = p.buildings?.landworks || 0;
+    for (let l = 1; l <= lv; l++) refund(k, l);
+    if (p.buildings) delete p.buildings.landworks;
+    if (Array.isArray(p.queue)) { for (const q of p.queue) if (q.b === 'landworks') refund(k, q.level || 1); p.queue = p.queue.filter((q) => q.b !== 'landworks'); }
+    if (p.work && ('harbor' in p.work || 'construction' in p.work)) p.workAuto = true;
+  }
+  for (const k of s.kingdoms || []) { delete k.prices; delete k.tradeValue; k.rp = {}; k.use = {}; k.foodRatio = 1.1; k.matIndex = 1; k.modsDirty = true; }
+  if (s.market) s.market.eco2 = false;
+}
 import { initRank } from '../culture/ranks.js';
 export const MIGRATE_1_4_2 = [
   (s) => {

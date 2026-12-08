@@ -19,9 +19,8 @@ import { UNITS, UNIT_IDS, TRAIN_BUILDING, FORMATIONS, fortressStats } from '../d
 import { TERRAIN } from '../data/terrain.js';
 import { RELIGIONS, SPECIAL_RESOURCES, TAX_LEVELS, PERSONALITIES, GOVERNMENTS } from '../data/politics.js';
 import { canBuild, queueBuilding, maxLevel, cancelBuilding, MAX_QUEUE, hurryCost, hurryConstruction } from '../economy/construction.js';
-import { WORK, SECTORS, SECTOR_NAME, sectorMult, slotsOf, workforceOf, ensureWork, setShare, autoShares } from '../economy/workforce.js';
-import { lvl, isCapital, garrisonSize, happinessBreakdown, housingOf, guildOf, landCapOf, goodJobs } from '../economy/economy.js';
-import { LAND_WORKS_KIND } from '../data/buildings.js';
+import { WORK, SECTORS, SECTOR_NAME, SECTOR_GOOD, workforceOf, ensureWork, setShare, autoShares, marginalOf, crowdOf } from '../economy/workforce.js';
+import { lvl, isCapital, garrisonSize, happinessBreakdown, housingOf, guildOf } from '../economy/economy.js';
 import { ROLES } from '../data/balance.js';
 import { canRecruit, recruit, cancelRecruit, trainingCapacity, armiesAt, armySpeed, estimateDays, mergeArmies, splitArmy, disband, toGarrison, fromGarrison, assignGeneral, releaseGeneral, hostile, canAttackProvince, BARBARIAN, drawPool } from '../military/armies.js';
 import { strength, unitCount } from '../military/combat.js';
@@ -92,20 +91,19 @@ function workTab(app, p) {
       Object.entries(ROLES.guilds).map(([id, d]) => h('button', { class: 'btn small' + (p.guild === id ? ' active' : ''), tip: `+${Math.round(d.per * 100)}% ${d.res} per Guildhall level (now +${Math.round(d.per * lvl(p, 'guildhall') * 100)}%).`, onclick: () => { p.guild = id; app.refreshSide(); } }, d.name))));
   }
   if (p.id !== k.capital) { el.append(h('div', { class: 'small muted' }, 'Its manager staffs the jobs by the province focus. Only the capital\'s work sliders are set by hand.')); return el; }
-  const W = workforceOf(p), sl = slotsOf(p);
+  const W = workforceOf(p);
   const used = SECTORS.reduce((a, x) => a + (p.work[x] || 0), 0);
-  el.append(h('div', { class: 'small' }, `Workforce: ${fmtNum(W)} (60% of ${fmtNum(peasants(p))} peasants; nobles never work). Idle: ${Math.round(Math.max(0, 1 - used) * 100)}% planned, ${fmtNum(Math.max(0, W - SECTORS.reduce((a, x) => a + (p.workers[x] || 0), 0)))} now. Idle hands pay half tax and are the pool for recruits. Workers move 15% of the way to new targets each day.`));
+  el.append(h('div', { class: 'small' }, `Workforce: ${fmtNum(W)} (60% of ${fmtNum(peasants(p))} peasants; nobles never work). Idle: ${Math.round(Math.max(0, 1 - used) * 100)}% planned, ${fmtNum(Math.max(0, W - SECTORS.reduce((a, x) => a + (p.workers[x] || 0), 0)))} now. Idle hands are the pool for recruits. Workers move 15% of the way to new targets each day.`));
   el.append(h('div', { class: 'row', style: { margin: '6px 0' } },
-    h('button', { class: 'btn small' + (p.workAuto ? ' active' : ''), tip: 'Fill food jobs first, then spread the rest by free job slots. Re-planned every month.', onclick: () => { p.work = autoShares(p, k); p.workAuto = true; app.refreshSide(); } }, p.workAuto ? 'Auto (on)' : 'Auto'),
+    h('button', { class: 'btn small' + (p.workAuto ? ' active' : ''), tip: 'Enough food for the realm first, then each worker where the next one is worth most at realm prices. Re-planned every month.', onclick: () => { p.work = autoShares(p, k); p.workAuto = true; app.refreshSide(); } }, p.workAuto ? 'Auto (on)' : 'Auto'),
     h('span', { class: 'small muted' }, p.workAuto ? 'Sliders are planned automatically each month. Moving one switches this province to manual.' : 'Manual plan.')));
-  const out = { farm: () => `${(WORK.out.farm.food * sectorMult(p, 'farm')).toFixed(3)} food`, harbor: () => `${WORK.out.harbor.food} food + ${WORK.out.harbor.gold} gold`, lumber_mill: () => `${(WORK.out.lumber_mill.wood * sectorMult(p, 'lumber_mill')).toFixed(3)} wood`, quarry: () => `${(WORK.out.quarry.stone * sectorMult(p, 'quarry')).toFixed(3)} stone, −1 happiness per 1,000`, iron_mine: () => `${(WORK.out.iron_mine.iron * sectorMult(p, 'iron_mine')).toFixed(3)} iron, −2 happiness per 1,000`, market: () => `${(WORK.out.market.gold * sectorMult(p, 'market')).toFixed(3)} gold, +10 trade capacity per 100`, construction: () => `+5% build speed per 100 (max +50%)` };
   const tbl = h('div', { class: 'col' });
   for (const x of SECTORS) {
-    const cap = W ? Math.min(1, sl[x] / W) : 0;
-    const val = h('span', { class: 'small', style: { minWidth: '92px', textAlign: 'right' } }, `${fmtNum(p.workers[x] || 0)} / ${fmtNum(sl[x])}`);
-    const r = h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round((p.work[x] || 0) * 100), disabled: !sl[x],
-      oninput: () => { setShare(p, x, Math.min(+r.value / 100, cap)); app.refreshSide(); } });
-    tbl.append(h('div', { class: 'row', tip: `<h4>${SECTOR_NAME[x]}</h4>Per worker per day: ${out[x]()}.<br>Job slots: ${fmtNum(sl[x])}${x === 'construction' ? ' (only while something is being built)' : ''}.${x !== 'construction' && p.stats?.land ? `<br>Good jobs (full output): ${fmtNum(Math.round(goodJobs(p, x, p.stats.land)))}; the next as many give 60%, the rest 25%.` : ''}` },
+    const g = SECTOR_GOOD[x], n = p.workers[x] || 0;
+    const val = h('span', { class: 'small', style: { minWidth: '92px', textAlign: 'right' } }, `${fmtNum(n)} · ${fmtNum(p.stats?.out?.[x] || 0)} ${g}`);
+    const r = h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round((p.work[x] || 0) * 100),
+      oninput: () => { setShare(p, x, +r.value / 100); app.refreshSide(); } });
+    tbl.append(h('div', { class: 'row', tip: `<h4>${SECTOR_NAME[x]}</h4>The first worker makes ${marginalOf(p, x, 0, k).toFixed(3)} ${g} a day; the next one now adds ${marginalOf(p, x, n, k).toFixed(3)}. The land here takes about ${fmtNum(Math.round(crowdOf(p, x)))} workers before each new one adds less than 40%.${x === 'quarry' ? '<br>−1 happiness per 1,000 workers.' : x === 'iron_mine' ? '<br>−2 happiness per 1,000 workers.' : ''}` },
       h('span', { style: { minWidth: '86px' } }, SECTOR_NAME[x]), r, h('span', { class: 'small', style: { minWidth: '36px' } }, Math.round((p.work[x] || 0) * 100) + '%'), val));
   }
   el.append(tbl);
@@ -165,7 +163,7 @@ function provinceOverview(app, p) {
   const st = p.stats;
   const housing = k ? housingOf(s, p, k) : null;
   el.append(kv(
-    'Population', h('span', { tip: k ? `The ceiling is the lower of shelter (Houses) and the land (fertility, river, coast, ${LAND_WORKS_KIND[p.terrain] || 'Land Works'}, Agriculture).<br>Shelter: ${fmtNum(housing)}<br>Land: ${fmtNum(landCapOf(s, p, k))}` : '' }, fmtNum(p.pop), housing ? h('span', { class: 'muted' }, ` / ${fmtNum(Math.min(housing, landCapOf(s, p, k)))} ${landCapOf(s, p, k) < housing ? 'land' : 'housing'}`) : null),
+    'Population', h('span', { tip: k ? `No ceiling: food decides how many people the province can keep. Shelter (base + 2,500 per Houses level): ${fmtNum(housing)}; above it people are unhappier, have fewer children and catch disease more easily.` : '' }, fmtNum(p.pop), housing ? h('span', { class: p.pop > housing ? 'warn' : 'muted' }, ` / ${fmtNum(housing)} shelter`) : null),
     'Nobility · Peasants', h('span', { tip: 'Nobles pay twice the tax of a peasant but are few and have fewer children. Pikemen, Knights and Holy Order Knights can only be raised from the nobility. Palace, Fortress, University and War Academy levels here add +0.2% noble growth per month each. Nobles never work in the fields or workshops.' }, `${fmtNum(nobles(p))} · ${fmtNum(peasants(p))}${courtLevels(p) ? ` (+${(courtLevels(p) * 0.2).toFixed(1)}%/month)` : ''}`),
     'Happiness', k ? h('div', { tip: () => happyTip(s, p, k) }, h('span', { class: p.happiness < 25 ? 'bad' : p.happiness > 60 ? 'good' : '' }, Math.round(p.happiness)), bar(p.happiness, 100, p.happiness < 25 ? 'red' : 'green')) : '—',
     'Unrest', k ? h('div', null, h('span', { class: p.unrest > 50 ? 'bad' : '' }, Math.round(p.unrest)), bar(p.unrest, 100, 'red')) : '—',
@@ -183,7 +181,7 @@ function provinceOverview(app, p) {
     const g = h('div', { class: 'row wrap' });
     for (const r of ['food', 'wood', 'stone', 'iron', 'gold']) g.append(h('span', { class: 'res', tip: r === 'gold' ? `Tax ${fmtNum(st.tax)} + markets ${fmtNum(st.prod.gold - st.tax)}` : null }, icon(r), h('span', { class: 'v' }, fmtNum(st.prod[r]))));
     el.append(g);
-    el.append(h('div', { class: 'small muted', style: { marginTop: '4px' } }, `Workers ${fmtNum(st.employed)} of ${fmtNum(st.labor)} able (jobs ${fmtNum(st.jobs)}) · unemployed ${fmtNum(st.unemployed)} · eats ${fmtNum(st.consumption.food)} food`));
+    el.append(h('div', { class: 'small muted', style: { marginTop: '4px' } }, `Workers ${fmtNum(st.employed)} of ${fmtNum(st.labor)} able · idle ${fmtNum(st.unemployed)} · eats ${fmtNum(st.consumption.food)} food · output worth ${fmtNum(st.value || 0)} gold a day`));
     if (st.riot) el.append(h('div', { class: 'bad small' }, 'Riots: no taxes are collected.'));
   }
   if (mine) {
@@ -243,7 +241,7 @@ function buildTab(app, p) {
       const c = canBuild(s, me, p, b);
       if (!c.ok && L === 0 && /capital|coastal/i.test(c.reason)) continue;
       box.append(h('div', { class: 'row', style: { padding: '3px 0', borderBottom: '1px solid #ffffff0d' } },
-        h('div', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}${d.jobs ? `<br>Jobs: ${d.jobs} per level` : ''}<br>Highest level ${d.max}; ${d.max + 1} in the capital (level ${d.max + 1} also gives +2 prestige).` }, h('div', null, d.name, ' ', h('span', { class: 'muted' }, `lv ${L}/${maxLevel(s, p, b)}`)), h('div', { class: 'small' }, costList(c.cost, me.res), h('span', { class: 'muted' }, ` ${c.days}d`))),
+        h('div', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}<br>Highest level ${d.max}; ${d.max + 1} in the capital (level ${d.max + 1} also gives +2 prestige).` }, h('div', null, d.name, ' ', h('span', { class: 'muted' }, `lv ${L}/${maxLevel(s, p, b)}`)), h('div', { class: 'small' }, costList(c.cost, me.res), h('span', { class: 'muted' }, ` ${c.days}d`))),
         h('button', { class: 'btn small' + (c.ok ? ' primary' : ''), disabled: !c.ok, tip: c.ok ? `Build level ${c.level}` : c.reason, onclick: () => app.act(queueBuilding(s, me, p, b), `${d.name} level ${c.level} queued.`) }, L ? '▲' : 'Build')));
     }
     el.append(box);

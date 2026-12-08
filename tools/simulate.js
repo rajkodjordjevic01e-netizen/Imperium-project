@@ -15,12 +15,14 @@ import { armyCaps } from '../src/military/armies.js';
 import { RESOURCES, DAYS_PER_YEAR } from '../src/core/util.js';
 import { researchRates } from '../src/economy/research.js';
 import { invariants, snapshot, digest, enableDevLog } from '../src/dev/devtools.js';
+import { econRow } from './econ-row.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const years = +arg('years', 5), seed = arg('seed', 'sim'), numAI = +arg('ai', 40), size = arg('size', 'medium'), mode = arg('mode', 'observer'), difficulty = arg('difficulty', 'normal');
 const outDir = arg('out', 'test-output');
 const preset = arg('preset', 'balanced'), continents = +arg('continents', 0), ckptYears = +arg('checkpoint', 5), chunkYears = +arg('chunk-years', 0);
 fs.mkdirSync(outDir, { recursive: true });
+const auditFile = arg('audit', ''); // 1.4.4: economy rows (tools/econ-row.mjs) every 5 years, appended as JSON lines
 
 const t0 = performance.now();
 const runName = `sim-${seed}-${mode}-${years}y`;
@@ -109,6 +111,7 @@ for (let d = state.day + 1; d <= years * DAYS_PER_YEAR; d++) {
     row.food = { prod: Math.round(median(alive.map((k) => k.stats.prod?.food || 0))), use: Math.round(median(alive.map((k) => (k.stats.foodUse || 0) + (k.stats.armyUpkeep?.food || 0)))),
       spoiledMonth: Math.round(median(alive.map((k) => k.lastSpoiled || 0))), storedMonths: Math.round(median(alive.map((k) => k.res.food / Math.max(1, ((k.stats.foodUse || 0) + (k.stats.armyUpkeep?.food || 0)) * 30))) * 10) / 10 };
     yearly.push(row); snaps.push(snapshot(state));
+    if (auditFile && (row.year <= 5 || row.year % 5 === 0)) fs.appendFileSync(auditFile, JSON.stringify(econRow(state, row.year, row.msPerDay)) + '\n');
     if (ckptYears && row.year % ckptYears === 0 && state.day < years * DAYS_PER_YEAR) {
       fs.writeFileSync(ckptFile, JSON.stringify({ save: serialize(state), yearly, snaps, tickMs, maxTick, capOver, violations, genMs, ledgerPrev, worstTicks, slowTicks }));
       if (chunkYears && state.day - startDay >= chunkYears * DAYS_PER_YEAR) { console.log(`checkpoint at year ${row.year}; re-run to continue`); process.exit(3); }

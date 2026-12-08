@@ -82,7 +82,7 @@ test('stored food spoils 2% each month, less with Warehouses (1.3)', () => {
   k.res.food = 2000;
   economyTick(s, k, rng);
   assert.ok(k.lastSpoiled > 0 && near(k.lastSpoiled, Math.round(k.lastSpoiled)));
-  assert.ok(Math.abs(k.lastSpoiled - (k.res.food + k.lastSpoiled) * spoilRate(s, k)) <= 1);
+  assert.ok(k.lastSpoiled <= (2000 + k.stats.prod.food) * spoilRate(s, k) + 1); // 1.4.4: the monthly realm trade runs after spoilage
   assert.ok(spoilRate(s, k) <= 0.02 && spoilRate(s, k) >= 0.01);
 });
 test('stability breakdown sums to the target the tick drifts toward', () => {

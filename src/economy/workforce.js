@@ -1,26 +1,25 @@
-// Workforce sliders (patch 1.1, approved by Rajko). 60% of the peasants of a province work; nobles never do.
-// Each province has target shares per sector (sliders). Jobs are limited by building slots. Workers drift toward
-// the targets by 15% of the gap per day. Idle workers pay half tax and form the recruitment pool.
-// See DECISION_LOG D-036.
+// 1.4.4 economy 2 "Land, Labour, Market" (docs/DESIGN_ECONOMY_2.md). 60% of the peasants of a province work; nobles
+// never do. Sliders split the workforce between Food, Wood, Stone, Iron and Trade (the rest stay idle and form the
+// recruitment pool). There are no job slots: every sector's output follows a smooth curve on the province's land,
+//   out = rate x terrain yield x C x (1 - e^(-workers/C)) x (1 + 0.08 x building level) x modifiers,
+// so the first hands on the land produce most and each further one a little less. Workers drift toward the sliders
+// by 15% of the gap per day.
 import { CULTURE_GROUPS, groupOf } from '../data/cultures.js';
-import { BUILDINGS } from '../data/buildings.js';
 import { peasants } from './strata.js';
 import { clamp, aiControlled } from '../core/util.js';
 import { FOCUS } from '../data/nobles.js';
-import { TIERS, PRICES } from '../data/balance.js';
+import { ECO2 } from '../data/balance.js';
 
 export const WORK = {
-  share: 0.6,          // share of peasants able to work
+  share: ECO2.workShare,
   move: 0.15,          // share of the gap closed per day when sliders change
-  idleTax: 0.5,        // idle workers pay half tax
-  constructionSlots: 1000, constructionPer100: 0.05, constructionCap: 0.5,
   quarryUnhappy: 1, ironUnhappy: 2, // happiness lost per 1,000 workers
   marketTradeCap: 10,  // market transport capacity per 100 market workers
-  // per worker per day
-  out: { farm: { food: 0.042 }, harbor: { food: 0.035, gold: 0.005 }, lumber_mill: { wood: 0.025 }, quarry: { stone: 0.02 }, iron_mine: { iron: 0.015 }, market: { gold: 0.035 } },
 };
-export const SECTORS = ['farm', 'harbor', 'lumber_mill', 'quarry', 'iron_mine', 'market', 'construction'];
-export const SECTOR_NAME = { farm: 'Farms', harbor: 'Harbor', lumber_mill: 'Lumber', quarry: 'Quarry', iron_mine: 'Iron mine', market: 'Market', construction: 'Construction' };
+export const SECTORS = ['farm', 'lumber_mill', 'quarry', 'iron_mine', 'market'];
+export const SECTOR_NAME = { farm: 'Food', lumber_mill: 'Wood', quarry: 'Stone', iron_mine: 'Iron', market: 'Trade' };
+export const SECTOR_GOOD = { farm: 'food', lumber_mill: 'wood', quarry: 'stone', iron_mine: 'iron', market: 'gold' };
+export const SECTOR_BUILDING = { farm: 'farm', lumber_mill: 'lumber_mill', quarry: 'quarry', iron_mine: 'iron_mine', market: 'market' };
 
 // terrain multipliers per sector (approved: farms plains/river x1.5, desert/tundra x0.5; lumber forest x1.75;
 // quarry hills/mountains x1.75; iron mountains x1.75; market roads/river x1.25)
@@ -38,65 +37,91 @@ export function sectorMult(p, s, k = null) {
   return 1;
 }
 export const workforceOf = (p) => Math.floor(peasants(p) * WORK.share);
-export function slotsOf(p) {
-  const out = {};
-  for (const s of SECTORS) {
-    if (s === 'construction') { out[s] = p.queue?.length ? WORK.constructionSlots : 0; continue; }
-    out[s] = (p.buildings[s] || 0) * (BUILDINGS[s].jobs || 0);
-  }
-  return out;
+const size = (p) => Math.sqrt((p.cells || 44) / 44);
+/** Crowding scale C (workers) of a sector in a province. */
+export function crowdOf(p, s) {
+  const b = p.buildings || {};
+  if (s === 'market') return Math.max(50, p.pop * ECO2.marketCrowd * (1 + (b.roads || 0) * ECO2.roadsCrowd));
+  let c = ECO2.crowd[s] * size(p);
+  if (s === 'farm') c *= 1 + (b.farm || 0) * ECO2.farmCrowdPerLevel + (p.coastal ? (b.harbor || 0) * ECO2.harborCrowdPerLevel : 0);
+  return c;
 }
-/** Default slider shares: food first (enough for the province and a realm deficit), then the rest by job slots. */
+/** Output per worker of the first worker (before modifiers other than terrain and building level). */
+export function rateOf(p, s, k = null) {
+  return ECO2.rate[s] * sectorMult(p, s, k) * (1 + ((p.buildings || {})[SECTOR_BUILDING[s]] || 0) * ECO2.levelBonus);
+}
+/** Base output of n workers (no realm modifiers): rate x C x (1 - e^(-n/C)). */
+export function sectorOutput(p, s, n, k = null) {
+  const C = crowdOf(p, s); return rateOf(p, s, k) * C * (1 - Math.exp(-Math.max(0, n) / C));
+}
+/** Output of the next worker. */
+export function marginalOf(p, s, n, k = null) { return rateOf(p, s, k) * Math.exp(-Math.max(0, n) / crowdOf(p, s)); }
+
+const MAX_FOOD = 0.75;
+/** Food the realm aims to grow, as a multiple of what it eats: more when the stores are low. */
+export function foodTarget(k) {
+  const eat = (k?.stats?.foodUse || 0) + (k?.stats?.armyUpkeep?.food || 0);
+  const days = eat > 0 ? (k.res?.food || 0) / eat : 90;
+  return k?.foodPriority ? 1.35 : days < 30 ? 1.25 : days < 60 ? 1.15 : days > 200 ? 1.0 : 1.08;
+}
+/** Monthly realm-wide food plan: farmers go, 2.5% of a province's workforce at a time, wherever the next farmer grows
+ *  the most food, until the realm's target is met (each province at most 75% on food). */
+export function planFood(state, k) {
+  const ps = k.provinces.map((pid) => state.provinces[pid]).filter((p) => p.controller === k.id);
+  const need = ((k.stats?.foodUse || 0) + (k.stats?.armyUpkeep?.food || 0)) * foodTarget(k);
+  const fm = 1 + (k.mods?.food || 0);
+  const W = new Map(), share = new Map(); for (const p of ps) { W.set(p.id, Math.max(1, workforceOf(p))); share.set(p.id, 0); }
+  let food = 0;
+  for (let guard = 0; food < need && guard < 4000; guard++) {
+    let best = null, bv = 0;
+    for (const p of ps) { const sh = share.get(p.id); if (sh >= MAX_FOOD) continue; const v = marginalOf(p, 'farm', sh * W.get(p.id), k); if (v > bv) { bv = v; best = p; } }
+    if (!best) break;
+    const w = W.get(best.id), sh = share.get(best.id), add = Math.min(0.025, MAX_FOOD - sh);
+    food += (sectorOutput(best, 'farm', (sh + add) * w, k) - sectorOutput(best, 'farm', sh * w, k)) * fm;
+    share.set(best.id, sh + add);
+  }
+  k.farmPlan = Object.fromEntries([...share.entries()]);
+}
+/** Default sliders: enough food for the realm's target, then each further 2.5% to the sector whose next worker is
+ *  worth most at realm prices (personality weights apply). */
 export function autoShares(p, k, opts = {}) {
-  const W = Math.max(1, workforceOf(p)), slots = slotsOf(p);
+  const W = Math.max(1, workforceOf(p));
   const idle = opts.idle ?? 0.08;
   const weights = opts.weights || {};
-  const shares = {}; let left = 1 - idle;
-  // food: own consumption x1.15, or everything if the realm is starving
-  const needFood = k?.foodPriority ? Infinity : p.pop * 0.01 * 1.15;
-  let food = 0;
-  for (const s of ['farm', 'harbor']) {
-    const perWorker = WORK.out[s].food * sectorMult(p, s);
-    const want = Math.min(slots[s], Math.max(0, (needFood - food) / perWorker));
-    const sh = Math.min(left, want / W); shares[s] = sh; left -= sh; food += sh * W * perWorker;
+  const shares = {}; for (const s of SECTORS) shares[s] = 0;
+  let left = 1 - idle;
+  // food: the realm-wide plan (farmers where the land gives most food first), else this province's own need
+  let farm = k?.farmPlan?.[p.id];
+  if (farm == null) {
+    const armyPerHead = k?.stats?.pop > 0 ? (k.stats.armyUpkeep?.food || 0) / k.stats.pop : 0;
+    const need = p.pop * (ECO2.food + armyPerHead) * foodTarget(k);
+    const A = rateOf(p, 'farm', k) * crowdOf(p, 'farm') * (1 + (k?.mods?.food || 0)), C = crowdOf(p, 'farm');
+    farm = need >= A * 0.98 ? MAX_FOOD : -C * Math.log(1 - need / A) / W;
   }
-  if (slots.construction) { const sh = Math.min(left, 0.06, slots.construction / W); shares.construction = sh; left -= sh; }
-  // 1.4.3: the rest goes in small chunks to the sector whose next worker is worth most (job tier x realm price x weight)
-  const rest = ['lumber_mill', 'quarry', 'iron_mine', 'market', 'farm', 'harbor'];
-  const land = p.stats?.land ?? Infinity, size = Math.sqrt((p.cells || 44) / 44);
-  const good = (s) => s === 'farm' ? land * TIERS.farmLandShare : s === 'market' ? p.pop * TIERS.marketPopShare : (TIERS.perSize[s] || Infinity) * size;
-  const rate = (n, g) => (n < g ? TIERS.rates[0] : n < 2 * g ? TIERS.rates[1] : TIERS.rates[2]);
-  const price = (g) => (PRICES.value[g] || 1) * (k?.prices?.[g] ?? 1);
-  const unitValue = (s) => {
-    const o = WORK.out[s]; let v = 0;
-    for (const g in o) v += o[g] * (g === 'gold' ? (k?.tradeValue ?? 1) : price(g)) * (g === 'food' || s === 'market' ? 1 : sectorMult(p, s));
-    if (s === 'farm') v = o.food * sectorMult(p, 'farm', k) * price('food');
-    if (s === 'market') v *= sectorMult(p, 'market');
-    return v * (weights[s] ?? 1);
-  };
-  const uv = Object.fromEntries(rest.map((s) => [s, unitValue(s)]));
-  const chunk = Math.max(0.01, 0.025);
-  for (let guard = 0; left > 1e-6 && guard < 200; guard++) {
-    let best = null, bv = 0;
-    for (const s of rest) {
-      const cur = (shares[s] || 0) * W; if (cur >= slots[s] - 1) continue;
-      const v = uv[s] * rate(cur, good(s)); if (v > bv) { bv = v; best = s; }
+  shares.farm = Math.min(left, MAX_FOOD, Math.max(0, farm)); left -= shares.farm;
+  const price = (g) => g === 'gold' ? 1 : (k?.rp?.[g] ?? BASE_PRICE[g]);
+  const step = 0.025;
+  for (let guard = 0; left > 1e-6 && guard < 60; guard++) {
+    let best = null, bv = -1;
+    for (const s of SECTORS) {
+      if (s === 'farm' && k?.farmPlan) continue; // food follows the realm plan
+      const v = marginalOf(p, s, shares[s] * W, k) * price(SECTOR_GOOD[s]) * (weights[s] ?? 1);
+      if (v > bv) { bv = v; best = s; }
     }
-    if (!best) break;
-    const add = Math.min(left, chunk, Math.max(0, slots[best] / W - (shares[best] || 0)));
-    shares[best] = (shares[best] || 0) + add; left -= add;
+    const add = Math.min(left, step); shares[best] += add; left -= add;
   }
-  for (const s of SECTORS) shares[s] = Math.round((shares[s] || 0) * 1000) / 1000;
+  for (const s of SECTORS) shares[s] = Math.round(shares[s] * 1000) / 1000;
   return shares;
 }
+export const BASE_PRICE = { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4 };
 /** Personality-driven AI allocation: soldiers' realms keep more idle hands for recruits, merchants staff markets. */
 export const AI_WORK = {
   conqueror: { idle: 0.18 }, expansionist: { idle: 0.14 }, defender: { idle: 0.12, weights: { quarry: 1.4 } },
   merchant: { idle: 0.06, weights: { market: 1.8 } }, diplomat: { idle: 0.08, weights: { market: 1.3 } }, manipulator: { idle: 0.1 },
 };
 export function ensureWork(p, k) {
-  if (!p.work) { p.work = autoShares(p, k); p.workAuto = true; }
-  if (!p.workers) { const W = workforceOf(p), sl = slotsOf(p); p.workers = {}; for (const s of SECTORS) p.workers[s] = Math.min(sl[s], (p.work[s] || 0) * W); }
+  if (!p.work || p.work.harbor != null || p.work.construction != null) { p.work = autoShares(p, k); p.workAuto = true; } // 1.4.4: old slider sets are re-planned
+  if (!p.workers || p.workers.harbor != null || p.workers.construction != null) { const W = workforceOf(p); p.workers = {}; for (const s of SECTORS) p.workers[s] = (p.work[s] || 0) * W; }
 }
 /** Set one slider (player). Other sliders are scaled down if the total would exceed 100%. */
 export function setShare(p, sector, value) {
@@ -110,14 +135,14 @@ export function setShare(p, sector, value) {
   if (sum + value > 1 && sum > 0) for (const s of others) p.work[s] = (p.work[s] || 0) * (1 - value) / sum;
   return { ok: true };
 }
-/** Daily: workers move 15% of the way toward the targets (capped by job slots and by the workforce). */
+/** Daily: workers move 15% of the way toward the targets (capped by the workforce). */
 export function workforceTick(p, k) {
   ensureWork(p, k);
-  const W = workforceOf(p), sl = slotsOf(p);
+  const W = workforceOf(p);
   let total = 0;
   for (const s of SECTORS) {
-    const target = Math.min(sl[s], (p.work[s] || 0) * W);
-    const cur = Math.min(p.workers[s] || 0, sl[s]);
+    const target = (p.work[s] || 0) * W;
+    const cur = p.workers[s] || 0;
     p.workers[s] = cur + (target - cur) * WORK.move;
     total += p.workers[s];
   }
@@ -125,13 +150,14 @@ export function workforceTick(p, k) {
 }
 /** Monthly: provinces on Auto (and every AI province) re-plan their sliders. */
 export function autoWorkMonthly(state, k) {
+  planFood(state, k); // 1.4.4: realm-wide food plan first
   const pref = !aiControlled(k) ? {} : (AI_WORK[k.personality] || {});
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
-    // 1.3: provinces run by a baron staff their own jobs by the baron's focus; sliders only in the capital and direct rule
-    const managed = !p.direct; // 1.4.2 (crown lands and the capital keep their sliders): every province but the capital staffs itself by its focus
+    const managed = !p.direct; // 1.4.2: every province but the capital (and crown lands) staffs itself by its focus
     if (managed) { p.work = autoShares(p, k, { ...pref, ...(FOCUS[p.focus] || FOCUS.economy).work }); p.workAuto = true; continue; }
     if (!p.work || p.workAuto || !k.isPlayer) { p.work = autoShares(p, k, pref); p.workAuto = k.isPlayer ? true : p.workAuto; }
   }
 }
-export const constructionBonus = (p) => Math.min(WORK.constructionCap, ((p.workers?.construction) || 0) / 100 * WORK.constructionPer100);
+/** 1.4.4: construction crews are no longer a slider (kept for callers; no bonus). */
+export const constructionBonus = () => 0;

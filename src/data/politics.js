@@ -1,11 +1,11 @@
 // Governments, religions, special resources, AI personalities, difficulty, world presets, tax levels.
 export const TAX_LEVELS = [
-  { name: 'Very Low', rate: 0.002, happy: +12 },
-  { name: 'Low', rate: 0.004, happy: +6 },
-  { name: 'Moderate', rate: 0.006, happy: 0 },
-  { name: 'High', rate: 0.008, happy: -8 },
-  { name: 'Very High', rate: 0.010, happy: -18 },
-  { name: 'Extortionate', rate: 0.013, happy: -32 },
+  { name: 'Very Low', rate: 0.002, share: 0.08, happy: +12 },
+  { name: 'Low', rate: 0.004, share: 0.12, happy: +6 },
+  { name: 'Moderate', rate: 0.006, share: 0.16, happy: 0 },
+  { name: 'High', rate: 0.008, share: 0.20, happy: -8 },
+  { name: 'Very High', rate: 0.010, share: 0.25, happy: -18 },
+  { name: 'Extortionate', rate: 0.013, share: 0.32, happy: -32 },
 ];
 
 export const GOVERNMENTS = {

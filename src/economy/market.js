@@ -3,8 +3,10 @@
 // capacity prevent unlimited arbitrage. Wars put caravans at risk.
 import { TRADE_GOODS, clamp, isMonthStart } from '../core/util.js';
 import { lvl, effLvl } from './economy.js';
+import { ECO2 } from '../data/balance.js';
+import { materialIndex } from './realmmarket.js';
 
-export const MARKET = { basePrice: { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4 }, elasticity: 0.8, regen: 0.01, baseFee: 0.08, minPrice: 0.25, maxPrice: 4.0, transportBase: 3000, transportPerMarket: 1200,
+export const MARKET = { basePrice: { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4 }, elasticity: 0.8, regen: 0.01, baseFee: 0.08, minPrice: 0.1, maxPrice: 4.0, transportBase: 3000, transportPerMarket: 1200,
   demand: { food: 0.015, wood: 0.004, stone: 0.003, iron: 0.004 } }; // daily share of merchant stock consumed per 20M world population (1.1)
 
 export function initMarket(state) {
@@ -64,18 +66,19 @@ export function trade(state, k, g, qty, rng) {
 }
 function atWar(state, kid) { return state.wars.some((w) => w.active && (w.att.includes(kid) || w.def.includes(kid))); }
 
-/** Daily: stock relaxes toward equilibrium; equilibrium follows world production. Monthly transport reset. */
+/** Daily (1.4.4 economy 2): the world target stock is 10 days of what all realms use; stocks drain 1% a day as goods
+ *  are used up abroad. Prices follow stock against target (many sellers: cheap; little supply: dear). Monthly transport reset. */
 export function marketTick(state) {
   const mk = state.market;
   if (isMonthStart(state.day)) {
-    const world = { food: 0, wood: 0, stone: 0, iron: 0 };
-    for (const k of state.kingdoms) if (k.alive && k.stats?.prod) for (const g of TRADE_GOODS) world[g] += Math.max(0, k.stats.prod[g] - (g === 'food' ? k.stats.foodUse : 0) * 0.9);
-    for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.eq = clamp(d.eq * 0.8 + Math.max(20000, world[g] * 15) * 0.2, 15000, 2e6); }
+    const use = { food: 0, wood: 0, stone: 0, iron: 0 };
+    for (const k of state.kingdoms) if (k.alive && k.use) for (const g of TRADE_GOODS) use[g] += k.use[g] || 0;
+    for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.eq = clamp(Math.max(2000, use[g] * ECO2.worldDays), 2000, 5e6); if (!mk.eco2) d.stock = d.eq; }
+    mk.eco2 = true; // 1.4.4: first month (or a migrated save) starts at the target, prices at base
     for (const k of state.kingdoms) k.marketTrades = { buy: 0, sell: 0 };
     mk.worldPop = state.kingdoms.reduce((t, k) => t + (k.alive ? (k.stats?.pop || 0) : 0), 0);
     for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.hist.push(Math.round(d.price * 1000) / 1000); if (d.hist.length > 60) d.hist.shift(); }
+    const mi = materialIndex(state); for (const k of state.kingdoms) k.matIndex = mi; // building gold prices follow materials
   }
-  // 1.1: towns and villages across the world consume goods every day, so dumped surpluses get used up
-  const pop = mk.worldPop || 0;
-  for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.stock += (d.eq - d.stock) * MARKET.regen; d.stock -= d.stock * Math.min(0.012, pop / 2e7 * MARKET.demand[g]); d.price = priceFor(mk, g); }
+  for (const g of TRADE_GOODS) { const d = mk.goods[g]; d.stock = Math.max(1, d.stock * (1 - ECO2.worldDrain)); d.price += (priceFor(mk, g) - d.price) * ECO2.worldMove; } // 1.4.4: prices move 5% a day toward their level
 }

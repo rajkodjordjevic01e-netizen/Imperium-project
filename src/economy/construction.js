@@ -15,7 +15,16 @@ export function maxLevel(state, p, b) { return maxLevelOf(b, isCapital(state, p)
 export function plannedLevel(p, b) { return lvl(p, b) + p.queue.filter((q) => q.b === b).length; }
 export function buildCost(k, b, level) {
   const d = BUILDINGS[b]; const cg = CULTURE_GROUPS[groupOf(k.culture)]?.buildCost?.[b] || 0; // 1.2 culture discounts (e.g. Imperial Palace -15%)
-  return scaleRes(d.cost, Math.pow(d.growth, level - 1) * Math.max(0.5, 1 + (k.mods.buildCost || 0) + cg));
+  const c = scaleRes(d.cost, Math.pow(d.growth, level - 1) * Math.max(0.5, 1 + (k.mods.buildCost || 0) + cg));
+  if (c.gold) c.gold = Math.round(c.gold * (k.matIndex ?? 1)); // 1.4.4: builders' pay follows the world price of materials
+  return c;
+}
+/** 1.4.4: missing materials are bought automatically at the realm price (+10%). Returns { ok, buy, gold } or { ok: false }. */
+export function purchasePlan(k, cost) {
+  const buy = {}; let gold = 0;
+  for (const r in cost) { if (r === 'gold') continue; const miss = (cost[r] || 0) - (k.res[r] || 0); if (miss > 0) { buy[r] = Math.ceil(miss); gold += Math.ceil(miss) * (k.rp?.[r] ?? { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4 }[r] ?? 1) * 1.1; } }
+  gold = Math.ceil(gold);
+  return k.res.gold >= (cost.gold || 0) + gold ? { ok: true, buy, gold } : { ok: false, buy, gold };
 }
 export function buildDays(state, k, p, b, level) {
   const d = BUILDINGS[b]; const gov = governorOf(state, p);
@@ -40,7 +49,7 @@ export function canBuild(state, k, p, b) {
   if (d.reqTech) for (const t in d.reqTech) if ((k.techs[t] || 0) < d.reqTech[t]) return r(`Requires the ${t} technology level ${d.reqTech[t]}.`);
   if (p.happiness < 10 && p.unrest > 50) return r('The province is in open rebellion.');
   if (k.res.gold < 0) return r('The treasury is in debt: construction is suspended.');
-  if (!hasRes(k.res, cost)) return r('Not enough resources.');
+  if (!hasRes(k.res, cost)) { const pl = purchasePlan(k, cost); if (!pl.ok) return r('Not enough resources.'); return { ok: true, cost, days, level, buy: pl }; } // 1.4.4: buys what is missing
   return { ok: true, cost, days, level };
 }
 export function queueBuilding(state, k, p, b, opts = {}) {
@@ -48,6 +57,7 @@ export function queueBuilding(state, k, p, b, opts = {}) {
   if (!opts.steward && k.isPlayer && !k.autoManage && isAutonomous(k, p)) return { ok: false, reason: managedReason(state, p) };
   const c = canBuild(state, k, p, b);
   if (!c.ok) return c;
+  if (c.buy) { for (const r in c.buy.buy) k.res[r] += c.buy.buy[r]; k.res.gold -= c.buy.gold; if (k.ledger) k.ledger.imports = (k.ledger.imports || 0) + c.buy.gold; }
   payRes(k.res, c.cost);
   p.queue.push({ b, level: c.level, days: c.days, left: c.days, cost: c.cost });
   return c;

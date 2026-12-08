@@ -15,26 +15,26 @@ export const ECON = {
   colonyBaseEff: 0.85,
 };
 
-/** 1.4.3 structural economy (docs/DESIGN_1_4_3_ECONOMY.md): land carrying capacity, job tiers, realm prices. */
-export const LAND = {
-  base: 9500,             // people a standard (44-cell) province of fertility 1 can sustain
-  fertility: { fertile: 1.3, plains: 1.0, steppe: 0.75, forest: 0.7, hills: 0.7, taiga: 0.5, mountains: 0.45, tundra: 0.45, desert: 0.4 },
-  river: 1.25, coast: 1.1, capital: 1.5,
-  works: 0.10,            // +10% land per Land Works level
-  agriculture: 0.03,      // +3% land per Agriculture level
-  excessLeave: 0.0007,    // share of the people above the land ceiling who drift away each day (~23% of the excess a year)
-  settlers: 0.5,          // settler inflow multiplier (halved)
+/** 1.4.4 economy 2 "Land, Labour, Market" (docs/DESIGN_ECONOMY_2.md). */
+export const ECO2 = {
+  workShare: 0.6,
+  // output = rate x terrain yield x C x (1 - e^(-workers/C)) x (1 + 0.08 x level) x mods
+  rate: { farm: 0.07, lumber_mill: 0.035, quarry: 0.028, iron_mine: 0.02, market: 0.05 },
+  crowd: { farm: 2500, lumber_mill: 1200, quarry: 900, iron_mine: 600 }, // x sqrt(cells/44); market: share of people
+  marketCrowd: 0.05, roadsCrowd: 0.05, farmCrowdPerLevel: 0.10, harborCrowdPerLevel: 0.10,
+  levelBonus: 0.08,
+  food: 0.02, armyFoodMult: 2,
+  needs: { wood: 0.002, stone: 0.0005, iron: 0.0003 }, // per person per day (firewood, repairs, tools)
+  growth: { foodWeight: 0.03, foodLo: -0.5, foodHi: 0.25, perHouse: 0.0008, crowdBirths: 0.7 },
+  shelterPerHouse: 2500,
+  // market
+  worldDays: 60, worldDrain: 0.01, worldMove: 0.05, worldElastic: 0.8, worldMin: 0.1, worldMax: 4,
+  localDays: 90, localElastic: 0.4, localMin: 0.6, localMax: 1.8, localMove: 0.1,
+  sellAbove: 150, sellTo: 120, buyBelow: 30, buyTo: 60, storeShare: { local: 0.5, sellAbove: 0.8, sellTo: 0.6, buyBelow: 0.2, buyTo: 0.35 }, // days of use, but never more than these shares of storage
+  fee: 0.08, feeHarbor: 0.005, feeRoads: 0.003, feeMin: 0.02, marketSale: 0.02,
+  townHall: 0.03,
+  matIndexMin: 0.5, matIndexMax: 2,
 };
-/** Diminishing returns: good jobs per sector (full output), the next equal block at 60%, the rest at 25%. */
-export const TIERS = {
-  rates: [1, 0.6, 0.25],
-  farmLandShare: 0.25,    // good farm jobs = 25% of land capacity
-  perSize: { lumber_mill: 1500, quarry: 1200, iron_mine: 900, harbor: 600 }, // x sqrt(cells/44)
-  marketPopShare: 0.06,   // good market jobs = 6% of the province's people
-};
-/** Realm price index per good: clamp(hi - slope x stock/storage, lo, hi), moving 25% toward target each month. */
-export const PRICES = { goods: ['food', 'wood', 'stone', 'iron'], hi: 1.6, slope: 1.4, lo: 0.4, move: 0.25, tradeMin: 0.4, tradeMax: 1.5,
-  value: { food: 0.5, wood: 0.7, stone: 0.9, iron: 1.4 } };
 
 /** Province production and tax multipliers */
 export const PROD = {

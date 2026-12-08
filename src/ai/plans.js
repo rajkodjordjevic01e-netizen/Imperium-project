@@ -166,7 +166,7 @@ function declarePlanned(state, k, mind, plan, ratio) {
   const cb = bestCasusBelli(state, k.id, plan.target, goal);
   const why = `${plan.goal === 'avenge' ? 'Vengeance' : plan.goal === 'reclaim' ? 'Retaking our lost land' : 'Conquest'}: our forces ${ratio.toFixed(1)}x theirs; casus belli ${cb.type}; relations ${opinion(state, k.id, plan.target)}.`;
   const before = warsOf(state, k.id).map((w) => w.id);
-  const newWar = () => warsOf(state, k.id).find((w) => !before.includes(w.id)) || null;
+  const newWar = () => { const w = warsOf(state, k.id).find((x) => !before.includes(x.id)) || null; if (w) w.aiGoal = { [k.id]: plan.goal }; return w; };
   if (goal === 'conquest' && (mind.pers.piety >= 1.1 || (state.holySites || []).some((h) => h.faith === k.religion && h.holder === plan.target)) && aiMaybeHolyWar(state, k, plan.target)) {
     aiUse(state, k, 'holy_war'); aiUse(state, k, 'war_declared'); aiUse(state, k, 'war_declared_with_cb');
     decide(state, k, mind, 'marshal', `Proclaimed a holy war against ${T.name}.`, why); return newWar();

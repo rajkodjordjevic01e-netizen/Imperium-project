@@ -276,7 +276,7 @@ export function foundFaith(state, k, { name, color, tenets }) {
     const strongest = alive(state).filter((x) => x.religion === f && x.id !== k.id && canDeclareWar(state, x.id, k.id).ok).sort((a, b) => militaryPower(state, b.id) - militaryPower(state, a.id))[0];
     if (!strongest) continue;
     const r = declareWar(state, strongest.id, k.id, 'conquest', { name: `War against the ${name}`, cb: { type: 'holy', provinces: [] } });
-    if (r.ok) { r.war.holy = true; r.war.faith = f; r.war.targetFaith = id; r.war.founding = k.id; strongest.prestige += 2; wars.push(r.war.id); strongest.modsDirty = true; }
+    if (r.ok) { r.war.holy = true; r.war.faith = f; r.war.targetFaith = id; r.war.founding = k.id; r.war.aiGoal = { [strongest.id]: 'faith' }; strongest.prestige += 2; wars.push(r.war.id); strongest.modsDirty = true; }
   }
   k.founding = { faith: id, old, day: state.day, wars, done: false, piety0: k.piety };
   if (!wars.length) foundingWarsCheck(state, k);

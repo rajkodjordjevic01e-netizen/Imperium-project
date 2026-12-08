@@ -130,12 +130,19 @@ const copy = deserialize(text);
 for (let i = 0; i < 60; i++) { tick(state); tick(copy); }
 const strip = (s) => { const t = JSON.parse(serialize(s)); return hashString(t.body); };
 const determinism = strip(state) === strip(copy);
+// 1.4.5: name the first fields that differ, so a failure can be traced
+const detDiffs = [];
+if (!determinism) {
+  const A = JSON.parse(JSON.parse(serialize(state)).body), B = JSON.parse(JSON.parse(serialize(copy)).body);
+  const walk = (x, y, p) => { if (detDiffs.length >= 20) return; if (typeof x !== typeof y || (x === null) !== (y === null) || (typeof x !== 'object' && x !== y)) { detDiffs.push(`${p}: ${JSON.stringify(x)?.slice(0, 80)} | ${JSON.stringify(y)?.slice(0, 80)}`); return; } if (x && typeof x === 'object') for (const key of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[key], y[key], p + '.' + key); };
+  walk(A, B, ''); fs.writeFileSync(`${outDir}/${runName}.determinism.txt`, detDiffs.join('\n') + '\n'); fs.writeFileSync(`${outDir}/${runName}.end-save.json`, text);
+}
 
 const alive = state.kingdoms.filter((k) => k.alive);
 const counts = (type) => state.stats.counts?.[type] || 0; // 1.4.2: cumulative counters, not the pruned chronicle
 const summary = {
   seed, years, numAI, size, mode, difficulty, preset, continents, resumedChunks: !!resumed, generationMs: Math.round(resumed?.genMs ?? genMs), avgMsPerDay: Math.round(tickMs / (years * DAYS_PER_YEAR) * 100) / 100, maxMsPerDay: Math.round(maxTick),
-  saveSizeKB: Math.round(text.length / 1024), saveLoadDeterministic: determinism, armyCapOverChecks: capOver, invariantViolations: violations.length, violations,
+  saveSizeKB: Math.round(text.length / 1024), saveLoadDeterministic: determinism, determinismDiffs: detDiffs, armyCapOverChecks: capOver, invariantViolations: violations.length, violations,
   realmsStart: state.settings.numAI + 1, realmsCreated: state.kingdoms.length, realmsAlive: alive.length,
   events: { wars: state.wars.length, peaces: counts('peace'), battles: counts('battle'), rebellions: counts('rebellion'), successions: counts('succession'), deaths: counts('death'), marriages: counts('marriage'), treaties: counts('treaty'), federations: counts('federation'), coalitions: counts('coalition'), conquests: counts('conquest'), annexations: counts('annexation'), colonies: counts('colony'), governments: counts('government'), victories: counts('victory'), fallen: counts('fall') + counts('eliminated'),
     greatPowerActs: counts('great_power'), intrigue: counts('intrigue'), privateWars: counts('private_war'), tribes: counts('tribe'),

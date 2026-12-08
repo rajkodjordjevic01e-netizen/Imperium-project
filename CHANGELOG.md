@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.5 (2026-12-08): AI 2 "Ruler and Council"
+
+- **The whole AI is new; the old one is removed.** Every AI realm now thinks like a ruler with a council: it sees only what it can see, remembers, picks a few aims, plans the steps, budgets its gold and then acts daily. Design: docs/DESIGN_AI_2.md.
+- **One action registry:** every system (economy, buildings, research, army, fleet, diplomacy, great powers, vassals, faith, culture, espionage, government) offers its actions to the AI in one place. Each action is scored by what it is worth to the realm against what it costs, in months of income.
+- **Perception without cheating:** strength of other realms comes from vision, spy reports or rumour, with a minister's skill error on top; realms beyond the fog are never targets.
+- **Memory:** debts of honour, promises, lessons (a failed plan is not retried against the same realm for 10 years), lost land (remembered 50 years) and grudges.
+- **Goals:** 2-3 aims at a time (Prosper, Secure the realm, Restore order, Recover finances, Conquer, Avenge, Reclaim lost land, Expand peacefully, Rise in rank, Spread the faith, Build alliances, Contain a rival, Break free, Rule the sea, Advance learning) plus a forced "Win this war" in every war. Reviewed every 12-24 months or after a shock.
+- **Council:** six ministers (Treasurer, Steward, Marshal, Chancellor, Spymaster, Priest) from the court; a minister's skill sets how well they judge; an empty seat is an unnamed official. Gold above a reserve (3 months of upkeep, 6 at war) is split between them by the aims; a clearly worthwhile big project can draw on every share.
+- **Plans with steps and deadlines** (scout, claim, army, allies, declare), dropped when too costly, when the odds fall under 30% or after two missed deadlines. After a war a realm rests 3-8 years before choosing another.
+- **Personality** comes from the ruler's traits plus the realm's tradition; the old archetype names stay as labels. A new ruler can change a realm's course.
+- **Difficulty changes only how well the AI thinks** (how far it plans, how often it reviews, how much it misjudges, whether it coordinates). No aggression multiplier, no bonuses.
+- **You can see it:** the diplomacy screen shows a realm's intentions if you are allied, married into it or have a spy network of level 2+ there ("Unknown intentions" otherwise). Developer mode shows each realm's full mind (aims, plans, council, budget, memory, decision log with reasons).
+- **Economy fixes from 1.4.4:** food plan aims at 1.10x need (1.20 at war or when stores are low, 1.00 when full); Lumber Mill, Stone Quarry and Iron Mine take 10% more workers per level before crowding; AI taxes start and stay Moderate in peace (High at most in debt or war).
+- Save version 13; 1.4.4 saves load (the old AI state is dropped and each realm rebuilds its mind on the first day). Government rework renumbered to 1.4.6.
+
 ## 1.4.4 (2026-12-08): economy 2 "Land, Labour, Market"
 
 - **New economy, old one removed:** no land ceiling, no job tiers, no Land Works. You build, set the capital's worker sliders and the tax rate; everything else runs itself.

@@ -65,8 +65,14 @@ export function foodTarget(k) {
   const days = eat > 0 ? (k.res?.food || 0) / eat : 90;
   // 1.4.5 (D-112): 1.10 normally; 1.20 when stores run low (<60 days), at war or by royal priority; 1.00 when full
   const F = ECO2.foodTarget;
-  if (k?.foodPriority || days < 60 || k?.mind?.atWar) return F.high;
-  return days > 120 ? F.full : F.normal; // 1.4.5: full stores at 120 days (realms sell above 150), not 200
+  // granaries can be full long before 120 days of use in a big realm: full means 120 days OR 75% of storage (D-121)
+  // and when grain is cheap at home (realm price under 70% of base) farmers grow only what is eaten: the rest of the
+  // hands go where goods are dear (supply and demand, D-121)
+  const full = days > 120 || (k?.storage > 0 && (k.res?.food || 0) >= k.storage * 0.75) || (k?.rp?.food != null && k.rp.food < BASE_PRICE.food * 0.7);
+  if (k?.foodPriority || days < 30) return F.high;
+  if (full) return F.full;
+  if (k?.mind?.atWar && days < 90) return F.high;
+  return F.normal;
 }
 /** Monthly realm-wide food plan: farmers go, 2.5% of a province's workforce at a time, wherever the next farmer grows
  *  the most food, until the realm's target is met (each province at most 75% on food). */

@@ -14,6 +14,7 @@ import { ACTIONS, canPropose, propose, evaluateProposal, militaryPower, cancelTr
 import { opinion, dims, memories } from '../../diplomacy/relations.js';
 import { WAR_GOALS, isAtWar, warsOf, canDeclareWar, declareWar, sideOf, leaveWar } from '../../diplomacy/wars.js';
 import { describeTerms } from '../../diplomacy/terms.js';
+import { describeGoals } from '../../ai/explain.js';
 import { age, isAdult } from '../../dynasty/characters.js';
 import { MISSIONS, SPY_COST, spyCapacity, recruitSpy, successChance, sendMission, classifyIntel, publicInfo } from '../../intel/espionage.js';
 import { netOf, agentsOn, agentsAssigned, assignAgents, isNetMission, canNetMission, spymasterOf } from '../../intel/networks.js';
@@ -85,6 +86,8 @@ export const kingdom = {
         h('div', { class: 'grid2' }, ['trust', 'hostility', 'fear', 'respect', 'alignment'].map((x) => h('div', null, h('div', { class: 'row small' }, h('span', { class: 'grow' }, nice(x)), Math.round(d[x])), bar(d[x] + 100, 200, x === 'hostility' || x === 'fear' ? 'red' : 'green')))),
         h('div', { class: 'small', style: { marginTop: '6px' } }, h('b', null, 'They remember: '), memories(s, kid, me.id).map((m) => h('span', { class: 'pill', tip: `strength ${m.strength}, ${fmtDate(m.day)}` }, m.name)).concat(memories(s, kid, me.id).length ? [] : [h('span', { class: 'muted' }, 'nothing notable')]))));
       left.append(intelBox(app, kid));
+      // 1.4.5 AI 2: their aims, if we can know them (ally, spy network level 2+, or a royal marriage)
+      if (!K.isPlayer) left.append(section('Intentions', h('div', { class: 'small' }, describeGoals(s, me.id, K).map((x) => h('div', null, x)))));
     } else if (observer || (me && kid === me.id)) {
       left.append(section('Realm statistics', kv('Population', fmtNum(K.stats.pop), 'Gold', fmtNum(K.res.gold), 'Income/day', fmtNum(K.stats.prod?.gold || 0), 'Soldiers', fmtNum((K.stats.soldiers || 0) + (K.stats.garrison || 0)), 'Military power', fmtNum(militaryPower(s, kid)), 'Stability', Math.round(K.stability), 'Personality', PERSONALITIES[K.personality]?.name)));
     }

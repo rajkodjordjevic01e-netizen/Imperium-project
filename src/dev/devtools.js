@@ -1,4 +1,5 @@
 import { housesOf, directUsed, lawOf } from '../nobles/houses.js';
+import { mindSummary } from '../ai/explain.js';
 // Developer mode (1.2): machine-readable insight into a running world, built mainly for automated analysis.
 // Pure functions over game state (no DOM), shared by tools/dev.js, tools/simulate.js and the in-game inspector.
 // Nothing here changes the game: it only reads state (computeMods is re-run with a trace, never stored).
@@ -64,6 +65,7 @@ export function explainKingdom(state, k, { logTail = 30 } = {}) {
       soldiers: s.soldiers, garrison: s.garrison, power: militaryPower(state, k.id) },
     diplomacy: { wars: state.wars.filter((w) => w.active && (w.att.includes(k.id) || w.def.includes(k.id))).map((w) => w.name), allies: (k.allies || []).length, vassals: (k.vassals || []).length },
     recentActivity: (k.activity || []).slice(-10),
+    mind: mindSummary(state, k), // 1.4.5 AI 2: personality, goals, plans, council, budget, memory, decision log
     aiLog: state._dev ? state._dev.log.filter((e) => e.k === k.id).slice(-logTail) : 'enable with enableDevLog(state)',
   });
 }

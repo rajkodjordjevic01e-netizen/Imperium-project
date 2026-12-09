@@ -6,7 +6,7 @@ export function h(tag, attrs, ...kids) {
     if (v === undefined || v === null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
-    else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k.startsWith('on')) { el.addEventListener(k.slice(2).toLowerCase(), v); el._h = 1; }
     else if (k === 'html') el.innerHTML = v;
     else if (k === 'tip') { el.dataset.tip = typeof v === 'function' ? '' : v; if (typeof v === 'function') el._tip = v; }
     else if (k === 'value') el.value = v;
@@ -15,6 +15,37 @@ export function h(tag, attrs, ...kids) {
   for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return el;
 }
+// 1.4.6.1: patch a live container to match freshly rendered content instead of throwing it away.
+// Keeps focus, typed text, open drop-downs, scroll and hover alive while the game runs. An element with
+// event handlers is kept only when it is identical (its handlers may hold stale values otherwise); an
+// element holding the focus is never replaced.
+const focusIn = (n) => { const a = document.activeElement; return !!a && a !== document.body && (n === a || (n.contains && n.contains(a))); };
+function sameAttrs(a, b) {
+  if (a.attributes.length !== b.attributes.length) return false;
+  for (const at of a.attributes) if (b.getAttribute(at.name) !== at.value) return false;
+  return true;
+}
+function morphNode(a, b) {
+  if (a.isEqualNode(b)) { if (b._tip) a._tip = b._tip; return; }
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { if (!focusIn(a)) a.replaceWith(b); return; }
+  if (a.nodeType !== 1) { a.nodeValue = b.nodeValue; return; }
+  const f = focusIn(a);
+  if (!f && (a._h || b._h || !sameAttrs(a, b) || a.nodeName === 'svg' || a.nodeName === 'CANVAS')) { a.replaceWith(b); return; }
+  if (a === document.activeElement) return; // the field being used keeps its own state
+  if (!sameAttrs(a, b)) { for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name); for (const at of b.attributes) a.setAttribute(at.name, at.value); }
+  a._tip = b._tip;
+  morphChildren(a, b);
+}
+export function morphChildren(a, b) {
+  const o = [...a.childNodes], n = [...b.childNodes];
+  const m = Math.min(o.length, n.length);
+  for (let i = 0; i < m; i++) morphNode(o[i], n[i]);
+  for (let i = m; i < o.length; i++) if (!focusIn(o[i])) o[i].remove();
+  for (let i = m; i < n.length; i++) a.append(n[i]);
+}
+/** True while the player is typing in a field or has a drop-down open. */
+export function userBusy() { const a = document.activeElement; return !!a && a.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea'); }
+
 export function svgIcon(markup, cls = '') { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); if (cls) s.setAttribute('class', cls); s.innerHTML = markup; return s; }
 
 // ---- tooltips (data-tip text or el._tip() returning html/node)

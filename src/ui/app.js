@@ -5,7 +5,7 @@ import { openDevPanel } from './devpanel.js';
 import { knowsKingdom } from '../intel/fog.js';
 import { seasonOf, SEASONS } from '../world/seasons.js';
 import { fogged, seenOwner } from '../intel/fog.js';
-import { h, modal, toast, setToastBox, confirmDialog, hideTip } from './dom.js';
+import { h, modal, toast, setToastBox, confirmDialog, hideTip, morphChildren } from './dom.js';
 import { icon, setPortraitDay } from './icons.js';
 import { MapView, MAP_MODES } from './map.js';
 import { tick } from '../sim/engine.js';
@@ -177,10 +177,13 @@ export class App {
     const hb = hubOf(this.screen); const tabs = hb ? tabsFor(hb, !!this.me) : [];
     const tabBar = tabs.length > 1 || (hb && !tabs.some(([t]) => t === this.screen)) ? h('nav', { class: 'hub-tabs' }, h('span', { class: 'hub-name' }, hb.label), ...tabs.map(([t, n]) => h('button', { class: 'hub-tab' + (t === this.screen ? ' on' : ''), onclick: () => this.openScreen(t) }, n)), !tabs.some(([t]) => t === this.screen) ? h('button', { class: 'hub-tab on' }, def.title) : null) : null;
     const el = h('div', { class: 'screen' }, tabBar, h('header', null, h('h2', null, def.title), def.headerExtra ? def.headerExtra(this) : null, h('button', { class: 'btn close', onclick: () => this.closeScreen() }, '✕ Close')), body);
+    // 1.4.6.1: the same screen is patched in place (keeps typing, drop-downs and scroll); a new screen replaces it
+    if (this.screenEl && this.screenEl._id === this.screen + '|' + this.screenArg) { morphChildren(this.screenEl, h('div', null, [...el.childNodes])); return; }
+    el._id = this.screen + '|' + this.screenArg;
     if (this.screenEl) this.screenEl.replaceWith(el); else this.el.screenHost.append(el);
     this.screenEl = el; body.scrollTop = scrollTop;
   }
-  refreshSide() { if (!this.state) return; const st = this.el.side.scrollTop; this.el.side.innerHTML = ''; this.el.side.append(renderSide(this)); this.el.side.scrollTop = st; }
+  refreshSide() { if (!this.state) return; morphChildren(this.el.side, h('div', null, renderSide(this))); } // 1.4.6.1: patched in place, never wiped
   refreshAll() { if (!this.state) return; setPortraitDay(this.state.day); this.renderTop(); this.refreshSide(); if (this.screen) this.renderScreen(); this.updateBadges(); this.map.dirty = true; }
   /** call after any player action */
   act(result, okMsg) {

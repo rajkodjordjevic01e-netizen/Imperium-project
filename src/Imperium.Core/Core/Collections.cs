@@ -148,3 +148,9 @@ public sealed class NumMap : IEnumerable<KeyValuePair<string, double>>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     public static NumMap Of(params (string, double)[] kv) { var n = new NumMap(); foreach (var (k, v) in kv) n[k] = v; return n; }
 }
+
+public static class NumMapExt
+{
+    /// <summary>JS `m?.[k] ?? d`: the value if the key exists, else d.</summary>
+    public static double Get(this NumMap m, string k, double d) => m != null && m.Has(k) ? m[k] : d;
+}

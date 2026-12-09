@@ -14,6 +14,8 @@ for (const [mod, o] of Object.entries(all)) for (const [k, v] of Object.entries(
   seen.set(k, { j, v, mod }); order.push(k);
 }
 const types = []; let tn = 0;
+// shape overrides by type hint (path): id-keyed tables with few keys, records of maps
+const FORCE = { SHIPS: 'table', FAITH_IDENTITY: 'table', RELIGIONS: 'table', VASSAL_TYPES: 'table', WIND_levels: 'table', RIVER_LOOK: 'table', SEASON_FX: 'rec', SEASON_FX_food: 'omapnum', SEASON_FX_move: 'omapnum', SEASON_FX_attrition: 'omapnum' };
 const isNum = (v) => typeof v === 'number'; const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const lit = (v) => { if (Number.isNaN(v)) return 'double.NaN'; if (v === Infinity) return 'double.PositiveInfinity'; if (v === -Infinity) return 'double.NegativeInfinity'; const s = String(v); return /[.eE]/.test(s) ? s : s + '.0'; };
 const str = (s) => JSON.stringify(s);
@@ -27,17 +29,26 @@ function shapeOf(samples, hint) {
   if (nonNull.every((x) => typeof x === 'string')) return { t: 'str', cs: 'string' };
   if (nonNull.every((x) => typeof x === 'boolean')) return { t: 'bool', cs: 'bool' };
   if (nonNull.every(Array.isArray)) {
+    const flat = nonNull.flat();
+    if (flat.length && !flat.every(isNum) && !flat.every((x) => typeof x === 'string') && flat.every((x) => isNum(x) || typeof x === 'string')) return { t: 'arr', inner: { t: 'mixed', cs: 'object' }, cs: 'List<object>' };
     const inner = shapeOf(nonNull.flat(), hint + 'Item');
     return { t: 'arr', inner, cs: `List<${inner.cs}>` };
   }
   if (nonNull.every(isObj)) {
+    const force = FORCE[hint];
+    if (force === 'omapnum') return { t: 'omap', inner: { t: 'nummap', cs: 'NumMap' }, cs: 'OMap<NumMap>' };
+    if (force === 'table') { const rec = recordOf(nonNull.flatMap((o) => Object.values(o)), hint); return { t: 'table', rec, cs: `OMap<${rec.name}>` }; }
+    if (force === 'rec') { const rec = recordOf(nonNull, hint); return { t: 'rec', rec, cs: rec.name }; }
     const vals = nonNull.flatMap((o) => Object.values(o));
     if (vals.length && vals.every(isNum)) return { t: 'nummap', cs: 'NumMap' };
+    if (vals.length && vals.every((x) => typeof x === 'string')) return { t: 'omap', inner: { t: 'str', cs: 'string' }, cs: 'OMap<string>' };
+    if (vals.length && vals.every((x) => typeof x === 'boolean')) return { t: 'omap', inner: { t: 'bool', cs: 'bool' }, cs: 'OMap<bool>' };
     const keysets = nonNull.map((o) => Object.keys(o).join(','));
     const allKeys = [...new Set(nonNull.flatMap((o) => Object.keys(o)))];
     const allIdent = allKeys.every((k) => ident(k) && !/^\d/.test(k));
     // table: object whose values are all objects with overlapping fields, and keys look like ids
     const valsObj = vals.length && vals.every((x) => isObj(x));
+    if (valsObj && (allKeys.length > 3 || !allIdent) && nonNull.length === 1 && vals.every((o) => Object.values(o).length && Object.values(o).every(isNum))) return { t: 'omap', inner: { t: 'nummap', cs: 'NumMap' }, cs: 'OMap<NumMap>' };
     if (valsObj && (allKeys.length > 3 || !allIdent) && nonNull.length === 1 && hint !== '__noTable') {
       const rec = recordOf(vals, hint);
       return { t: 'table', rec, cs: `OMap<${rec.name}>` };
@@ -80,7 +91,12 @@ function valueExpr(v, sh) {
       for (const f of sh.rec.fields) { const e = valueExpr(v[f.k], f.sh); if (e !== null && e !== 'null') parts.push(`${ident(f.k)} = ${e}`); }
       return `new ${sh.rec.name}() { ${parts.join(', ')} }`;
     }
-    default: return 'null';
+    case 'mixed': return typeof v === 'number' ? '(object)' + lit(v) : str(v);
+    default: // mixed: number or [numbers] (e.g. mission days 30 or [180, 360]) boxed as object
+      if (typeof v === 'number') return '(object)' + lit(v);
+      if (Array.isArray(v) && v.every(isNum)) return `new List<double>() { ${v.map(lit).join(', ')} }`;
+      if (typeof v === 'string') return str(v);
+      return 'null';
   }
 }
 const fieldsOut = [];

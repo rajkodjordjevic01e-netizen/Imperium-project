@@ -44,7 +44,7 @@ public sealed partial class World
     public List<object> pending;
     public List<HolySites> holySites;
     public Leagues leagues;
-    public JsObj customFaiths;
+    public OMap<CustomFaith> customFaiths;
     public OMap<House> houses;
     public List<Tribe> tribes;
     public double campTarget;
@@ -180,7 +180,10 @@ public sealed partial class Province
     public double happiness;
     public double unrest;
     public double? taxOverride;
-    public object governor;
+    public string guild;
+    public double extraShelter;
+    public List<ProvinceModifier> modifiers;
+    public int? governor;
     public NumMap garrison;
     public double wallHp;
     public string religion;
@@ -205,7 +208,7 @@ public sealed partial class Province
     public NumMap work;
     public bool workAuto;
     public NumMap workers;
-    public double silver;
+    public double? silver;
     public string focus;
     public string holySite;
     public double clergy;
@@ -213,11 +216,11 @@ public sealed partial class Province
     public double conv;
     public double purse;
     public double happyTarget;
-    public double invest;
+    public double? invest;
     public bool focusSetByAi;
-    public double levy;
+    public double? levy;
     public double assim;
-    public object plague;
+    public double? plague;
     public double? annexedDay;
     public NumMap rebelHeld;
     public NumMap lostBy;
@@ -244,7 +247,7 @@ public sealed partial class ProvincesQueue
     public double days;
     public double left;
     public NumMap cost;
-    public int baron;
+    public double baron;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -338,6 +341,7 @@ public sealed partial class Kingdom
     public bool nameFixed;
     public bool isPlayer;
     public bool alive;
+    public bool tribal;
     public int capital;
     public string culture;
     public string religion;
@@ -352,11 +356,11 @@ public sealed partial class Kingdom
     public NumMap res;
     public NumMap rp;
     public NumMap use;
-    public double foodRatio;
+    public double? foodRatio;
     public double matIndex;
     public NumMap techs;
     public KingdomsResearch research;
-    public List<object> researchQueue;
+    public List<string> researchQueue;
     public double taxLevel;
     public List<int> provinces;
     public double stability;
@@ -394,16 +398,16 @@ public sealed partial class Kingdom
     public bool modsDirty;
     public double storage;
     public double arsenalCut;
-    public double rank;
+    public double? rank;
     public string rankDynasty;
     public object crownDue;
     public object rankLowSince;
     public NumMap cx;
-    public double coin;
-    public double coinFactor;
-    public double coinBase;
-    public double priceLevel;
-    public KingdomsLack lack;
+    public double? coin;
+    public double? coinFactor;
+    public double? coinBase;
+    public double? priceLevel;
+    public OMap<bool> lack;
     public NumMap ledger;
     public double upkeepDue;
     public double maintDue;
@@ -425,7 +429,7 @@ public sealed partial class Kingdom
     public double lastFoodBought;
     public KingdomsLastTrade lastTrade;
     public IdMap<double> farmPlan;
-    public double lastWarDay;
+    public double? lastWarDay;
     public double rivalGraceUntil;
     public double gpChecks;
     public IdMap<double> spyNet;
@@ -438,7 +442,7 @@ public sealed partial class Kingdom
     public double tradeIncome;
     public NumMap lastYear;
     public NumMap ledgerYear;
-    public int rival;
+    public int? rival;
     public double rivalSince;
     public bool rivalWarned;
     public bool rivalPenaltyWarned;
@@ -724,7 +728,7 @@ public sealed partial class Character
     public int id;
     public string name;
     public string dynasty;
-    public int kingdomId;
+    public int? kingdomId;
     public string gender;
     public double born;
     public double? died;
@@ -754,8 +758,8 @@ public sealed partial class Character
 public sealed partial class Post
 {
     public string type;
-    public int army;
-    public int fleet;
+    public int? army;
+    public int? fleet;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -782,8 +786,8 @@ public sealed partial class Army
     public double occupyDays;
     public int? siegeOf;
     public bool bloodied;
-    public int fed;
-    public int warband;
+    public int? fed;
+    public int? warband;
     public double warbandUntil;
     public object transport;
     public object embarked;
@@ -842,7 +846,7 @@ public sealed partial class War
     public WarsResult result;
     public double end;
     public IdMap<bool> _aimDone;
-    public int fed;
+    public int? fed;
     public double sphere;
     public bool holy;
     public string faith;
@@ -1006,7 +1010,7 @@ public sealed partial class HistoryEntry
     public double day;
     public string type;
     public string text;
-    public List<double> k;
+    public List<int> k;
     public double imp;
     public NumMap x;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
@@ -1818,7 +1822,7 @@ public sealed partial class CoinBook
     public double baseCoin;
     public double baseValue;
     public double @base;
-    public double abroad;
+    public double? abroad;
     public double lastForeign;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
@@ -1859,5 +1863,14 @@ public sealed partial class MarketGood
     public double stock;
     public double eq;
     public List<double> hist;
+    [JsonExtensionData] public Dictionary<string, JsonElement> extra;
+}
+
+public sealed partial class ProvinceModifier
+{
+    public string id;
+    public string name;
+    public double happiness;
+    public double until;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }

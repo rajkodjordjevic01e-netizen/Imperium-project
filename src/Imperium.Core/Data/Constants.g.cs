@@ -7,7 +7,7 @@ namespace Imperium.Data;
 public static partial class C
 {
     /// <summary>ai/explain.js</summary>
-    public static readonly PLAN_NAMES_T PLAN_NAMES = new PLAN_NAMES_T() { develop = "Develop the realm", conquest = "Conquer", prepare = "Prepare a war on", war = "Win the war", coalition = "Contain", freedom = "Break free from", defend = "Defend the realm" };
+    public static readonly OMap<string> PLAN_NAMES = new() { ["develop"] = "Develop the realm", ["conquest"] = "Conquer", ["prepare"] = "Prepare a war on", ["war"] = "Win the war", ["coalition"] = "Contain", ["freedom"] = "Break free from", ["defend"] = "Defend the realm" };
     /// <summary>ai/perception.js</summary>
     public static readonly NumMap INTEL = NumMap.Of(("freshDays", 120.0), ("staleDays", 360.0), ("rumour", 0.45));
     /// <summary>battle/field.js</summary>
@@ -29,7 +29,7 @@ public static partial class C
     /// <summary>battle/naval.js</summary>
     public static readonly double SW = 1200.0;
     /// <summary>battle/naval.js</summary>
-    public static readonly WIND_T WIND = new WIND_T() { levels = new WIND_levels_T() { calm = new WIND_levels_calm_T() { str = 0.25, name = "Calm" }, moderate = new WIND_levels_moderate_T() { str = 0.6, name = "Moderate wind" }, strong = new WIND_levels_strong_T() { str = 1.0, name = "Strong wind" } }, sens = NumMap.Of(("light", 0.35), ("medium", 0.8), ("heavy", 1.0)), downwindBonus = 0.45, irons = 0.18, noGo = 2.35, gauge = 0.1, strongAim = 0.25, drift = 0.02 };
+    public static readonly WIND_T WIND = new WIND_T() { levels = new() { ["calm"] = new WIND_levels_T() { str = 0.25, name = "Calm" }, ["moderate"] = new WIND_levels_T() { str = 0.6, name = "Moderate wind" }, ["strong"] = new WIND_levels_T() { str = 1.0, name = "Strong wind" } }, sens = NumMap.Of(("light", 0.35), ("medium", 0.8), ("heavy", 1.0)), downwindBonus = 0.45, irons = 0.18, noGo = 2.35, gauge = 0.1, strongAim = 0.25, drift = 0.02 };
     /// <summary>battle/tactical.js</summary>
     public static readonly NumMap AMMO = NumMap.Of(("archer", 24.0), ("crossbowman", 20.0), ("handgunner", 14.0), ("pistoleer", 10.0), ("catapult", 30.0), ("trebuchet", 24.0), ("cannon", 30.0));
     /// <summary>battle/tactical.js</summary>
@@ -65,9 +65,9 @@ public static partial class C
     /// <summary>culture/culture.js</summary>
     public static readonly OMap<CULTURE_GROUPS_T> CULTURE_GROUPS = new() { ["imperial"] = new CULTURE_GROUPS_T() { name = "Imperial", color = "#b8483c", where = "Central fertile plains and old cities", mods = NumMap.Of(("tax", 0.1), ("adminCap", 1.0), ("cavAtt", -0.1), ("trainTime", 0.1)), buildCost = NumMap.Of(("palace", -0.15), ("roads", -0.15)), desc = "+10% tax, +1 administrative capacity, Palace and Roads 15% cheaper. -10% cavalry attack, 10% slower recruiting." }, ["highland"] = new CULTURE_GROUPS_T() { name = "Highland", color = "#7a6a9a", where = "Hills and mountains", mods = NumMap.Of(("hillDef", 0.15), ("iron", 0.1), ("trade", -0.1), ("popGrowth", -0.1)), buildCost = NumMap.Of(("fortress", -0.15)), desc = "+15% defence when defending in hills and mountains, Fortress 15% cheaper, +10% iron. -10% trade, 10% slower growth." }, ["maritime"] = new CULTURE_GROUPS_T() { name = "Maritime", color = "#3f7fae", where = "Coasts and islands", mods = NumMap.Of(("trade", 0.2), ("fleetCost", -0.15), ("heavyInf", -0.1)), desc = "+20% trade, ships 15% cheaper. -10% attack for heavy infantry (Swordsmen, Pikemen, Men-at-Arms)." }, ["northern"] = new CULTURE_GROUPS_T() { name = "Northern", color = "#5e8f8a", where = "The cold north", mods = NumMap.Of(("morale", 6.0), ("noWinterAttrition", 1.0), ("wood", 0.1), ("food", -0.1), ("civilResearch", -0.05)), desc = "+10% morale (+6), no winter attrition, +10% wood. -10% food, -5% civil research." }, ["southern"] = new CULTURE_GROUPS_T() { name = "Southern", color = "#c99a3a", where = "Deserts and the hot south", mods = NumMap.Of(("trade", 0.15), ("noHeatAttrition", 1.0), ("heavyInf", -0.1)), desc = "+15% trade (caravans), no summer heat attrition, desert farms x0.75 instead of x0.5. -10% attack for heavy infantry; armoured troops tire faster (from 1.5, when battle fatigue arrives).", desertFarm = 0.75 }, ["drevan"] = new CULTURE_GROUPS_T() { name = "Drevan", color = "#5f8a4a", where = "Forested river plains and hills between the heartland and the north", mods = NumMap.Of(("wood", 0.1), ("lightCavAtt", 0.1), ("spearAtt", 0.1), ("devastationRecovery", 0.25), ("houseLoyalty", 1.0), ("tax", -0.1), ("grudgeGrowth", 0.1)), desc = "+10% wood, +10% attack for Light Cavalry and Spearmen, devastated land recovers 25% faster, +1 noble house loyalty. -10% tax, noble feuds grow 10% faster." }, ["steppe"] = new CULTURE_GROUPS_T() { name = "Steppe", color = "#a88a5a", where = "The steppe homeland of the tribes", mods = NumMap.Of(), desc = "The culture of the steppe tribes. No group bonuses.", tribal = true } };
     /// <summary>data/ai.js</summary>
-    public static readonly OMap<AI_DIFFICULTY_T> AI_DIFFICULTY = new() { ["easy"] = new AI_DIFFICULTY_T() { estErr = 0.25, plans = 2.0, strategyDays = 730.0, exchequerDays = 60.0, opportunism = 0.5, coordination = 0.0, horizon = 1.0, reviewDays = 60.0 }, ["normal"] = new AI_DIFFICULTY_T() { estErr = 0.12, plans = 4.0, strategyDays = 365.0, exchequerDays = 30.0, opportunism = 1.0, coordination = 0.5, horizon = 3.0, reviewDays = 30.0 }, ["hard"] = new AI_DIFFICULTY_T() { estErr = 0.05, plans = 8.0, strategyDays = 365.0, exchequerDays = 30.0, opportunism = 1.0, coordination = 1.0, horizon = 5.0, reviewDays = 30.0 }, ["very_hard"] = new AI_DIFFICULTY_T() { estErr = 0.02, plans = 12.0, strategyDays = 180.0, exchequerDays = 15.0, opportunism = 1.0, coordination = 1.0, horizon = 99.0, reviewDays = 15.0 } };
+    public static readonly OMap<NumMap> AI_DIFFICULTY = new() { ["easy"] = NumMap.Of(("estErr", 0.25), ("plans", 2.0), ("strategyDays", 730.0), ("exchequerDays", 60.0), ("opportunism", 0.5), ("coordination", 0.0), ("horizon", 1.0), ("reviewDays", 60.0)), ["normal"] = NumMap.Of(("estErr", 0.12), ("plans", 4.0), ("strategyDays", 365.0), ("exchequerDays", 30.0), ("opportunism", 1.0), ("coordination", 0.5), ("horizon", 3.0), ("reviewDays", 30.0)), ["hard"] = NumMap.Of(("estErr", 0.05), ("plans", 8.0), ("strategyDays", 365.0), ("exchequerDays", 30.0), ("opportunism", 1.0), ("coordination", 1.0), ("horizon", 5.0), ("reviewDays", 30.0)), ["very_hard"] = NumMap.Of(("estErr", 0.02), ("plans", 12.0), ("strategyDays", 180.0), ("exchequerDays", 15.0), ("opportunism", 1.0), ("coordination", 1.0), ("horizon", 99.0), ("reviewDays", 15.0)) };
     /// <summary>data/ai.js</summary>
-    public static readonly OMap<ARCHETYPE_SIGNATURE_T> ARCHETYPE_SIGNATURE = new() { ["conqueror"] = new ARCHETYPE_SIGNATURE_T() { aggression = 1.0, risk = 0.6, honour = -0.3 }, ["merchant"] = new ARCHETYPE_SIGNATURE_T() { aggression = -0.4, greed = 1.0 }, ["diplomat"] = new ARCHETYPE_SIGNATURE_T() { aggression = -0.3, honour = 1.0, patience = 0.2 }, ["defender"] = new ARCHETYPE_SIGNATURE_T() { aggression = -0.4, risk = -0.8, patience = 0.8 }, ["manipulator"] = new ARCHETYPE_SIGNATURE_T() { risk = 0.3, honour = -1.0 }, ["expansionist"] = new ARCHETYPE_SIGNATURE_T() { aggression = 0.5, greed = 0.5, patience = 0.3 } };
+    public static readonly OMap<NumMap> ARCHETYPE_SIGNATURE = new() { ["conqueror"] = NumMap.Of(("aggression", 1.0), ("risk", 0.6), ("honour", -0.3)), ["merchant"] = NumMap.Of(("greed", 1.0), ("aggression", -0.4)), ["diplomat"] = NumMap.Of(("honour", 1.0), ("aggression", -0.3), ("patience", 0.2)), ["defender"] = NumMap.Of(("patience", 0.8), ("risk", -0.8), ("aggression", -0.4)), ["manipulator"] = NumMap.Of(("honour", -1.0), ("risk", 0.3)), ["expansionist"] = NumMap.Of(("greed", 0.5), ("aggression", 0.5), ("patience", 0.3)) };
     /// <summary>data/ai.js</summary>
     public static readonly FRIENDS_T FRIENDS = new FRIENDS_T() { goodOpinion = 40.0, oldFriendYears = 10.0, collapseOpinion = -40.0, collapseMonths = 12.0, grievanceYears = 10.0, grievances = new() { "broke_treaty", "betrayed_ally", "declared_war", "took_land", "refused_call", "assassination", "pillaged", "executed_prisoners", "excommunicated", "independence" } };
     /// <summary>data/ai.js</summary>
@@ -89,7 +89,7 @@ public static partial class C
     /// <summary>data/ai.js</summary>
     public static readonly NumMap TIME_BUDGET = NumMap.Of(("reviewsPerDayMin", 3.0), ("reviewsSpread", 1.6), ("msAvgTarget", 8.0));
     /// <summary>data/ai.js</summary>
-    public static readonly OMap<TRADITION_T> TRADITION = new() { ["conqueror"] = new TRADITION_T() { aggression = 0.2, risk = 0.1, honour = -0.1 }, ["merchant"] = new TRADITION_T() { aggression = -0.1, greed = 0.2 }, ["diplomat"] = new TRADITION_T() { aggression = -0.1, honour = 0.2 }, ["defender"] = new TRADITION_T() { aggression = -0.1, risk = -0.1, patience = 0.2 }, ["manipulator"] = new TRADITION_T() { risk = 0.1, honour = -0.2 }, ["expansionist"] = new TRADITION_T() { aggression = 0.1, greed = 0.1, patience = 0.1 } };
+    public static readonly OMap<NumMap> TRADITION = new() { ["conqueror"] = NumMap.Of(("aggression", 0.2), ("risk", 0.1), ("honour", -0.1)), ["merchant"] = NumMap.Of(("greed", 0.2), ("aggression", -0.1)), ["diplomat"] = NumMap.Of(("honour", 0.2), ("aggression", -0.1)), ["defender"] = NumMap.Of(("patience", 0.2), ("risk", -0.1), ("aggression", -0.1)), ["manipulator"] = NumMap.Of(("honour", -0.2), ("risk", 0.1)), ["expansionist"] = NumMap.Of(("aggression", 0.1), ("greed", 0.1), ("patience", 0.1)) };
     /// <summary>data/ai.js</summary>
     public static readonly OMap<TRAIT_WEIGHTS_T> TRAIT_WEIGHTS = new() { ["ambitious"] = new TRAIT_WEIGHTS_T() { aggression = 0.3, patience = -0.2, risk = 0.2 }, ["cruel"] = new TRAIT_WEIGHTS_T() { aggression = 0.2, honour = -0.2 }, ["brave"] = new TRAIT_WEIGHTS_T() { aggression = 0.2, patience = -0.1, risk = 0.3 }, ["strategist"] = new TRAIT_WEIGHTS_T() { aggression = 0.2, patience = 0.3 }, ["siegemaster"] = new TRAIT_WEIGHTS_T() { aggression = 0.1 }, ["craven"] = new TRAIT_WEIGHTS_T() { aggression = -0.3, risk = -0.4 }, ["just"] = new TRAIT_WEIGHTS_T() { aggression = -0.1, honour = 0.4 }, ["pious"] = new TRAIT_WEIGHTS_T() { aggression = -0.1, piety = 0.5 }, ["greedy"] = new TRAIT_WEIGHTS_T() { greed = 0.4 }, ["builder"] = new TRAIT_WEIGHTS_T() { greed = 0.2 }, ["administrator"] = new TRAIT_WEIGHTS_T() { greed = 0.2 }, ["frugal"] = new TRAIT_WEIGHTS_T() { patience = 0.2, greed = -0.1 }, ["charismatic"] = new TRAIT_WEIGHTS_T() { honour = 0.1, greed = -0.1 }, ["schemer"] = new TRAIT_WEIGHTS_T() { honour = -0.4, piety = -0.2 }, ["scholar"] = new TRAIT_WEIGHTS_T() { patience = 0.2, piety = -0.1 }, ["loyal"] = new TRAIT_WEIGHTS_T() { honour = 0.3 }, ["sickly"] = new TRAIT_WEIGHTS_T() { risk = -0.1 }, ["robust"] = new TRAIT_WEIGHTS_T() {  } };
     /// <summary>data/ai.js</summary>
@@ -135,17 +135,17 @@ public static partial class C
     /// <summary>data/characters.js</summary>
     public static readonly List<string> TRAIT_IDS = new() { "brave", "craven", "strategist", "siegemaster", "administrator", "just", "cruel", "greedy", "charismatic", "ambitious", "loyal", "pious", "schemer", "scholar", "builder", "sickly", "robust", "frugal" };
     /// <summary>data/cultures.js</summary>
-    public static readonly OMap<CULTURES_T> CULTURES = new() { ["aurelian"] = new CULTURES_T() { group = "imperial", name = "Aurelian", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Aur", "Val", "Cor", "Lucr", "Tib", "Fl", "Mar", "Sev", "Oct", "Cas", "Ner", "Ves", "Pal", "Clau" }, mid = new() { "", "e", "i", "an", "el", "or", "ur" }, suf = new() { "ium", "ia", "ona", "entum", "ica", "ana", "orum", "inum", "acum" }, male = new() { "Aurelan", "Cassian", "Decimar", "Flavian", "Lucan", "Marcel", "Octavan", "Severin", "Tiberan", "Valens", "Corvin", "Quintar", "Aemilan", "Gaivus" }, female = new() { "Aurelia", "Cassia", "Flavina", "Livila", "Lucilla", "Marcella", "Octavina", "Severa", "Valeria", "Corvina", "Drusila", "Emilia", "Julana", "Tertia" }, dyn = new() { "ian", "ius", "inus", "anus", "ex" }, realm = new() { "Dominion", "Realm", "Crown", "Province" } } }, ["vasilean"] = new CULTURES_T() { group = "imperial", name = "Vasilean", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Theo", "Nik", "Kal", "Mes", "Chry", "Pal", "Thes", "Ser", "Dor", "Lyk", "Eph", "Kyr", "Sym", "Phil" }, mid = new() { "", "o", "a", "e", "is", "an", "el" }, suf = new() { "polis", "ikon", "eia", "ada", "onia", "opolis", "ion", "ene", "ara" }, male = new() { "Andronikos", "Basilios", "Demetrios", "Isaakios", "Kallistos", "Leontios", "Manouel", "Nikephoros", "Theodoros", "Ioannes", "Alexios", "Michael", "Konstas", "Stephanos" }, female = new() { "Anna", "Eirene", "Eudokia", "Helena", "Kassia", "Maria", "Theodora", "Zoe", "Euphrosyne", "Thekla", "Agathe", "Sophia", "Xenia", "Melane" }, dyn = new() { "enos", "ates", "ikos", "opoulos", "ides" }, realm = new() { "Despotate", "Realm", "Crown", "Dominion" } } }, ["eadmark"] = new CULTURES_T() { group = "highland", name = "Eadmark", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Ead", "Wulf", "Ash", "Oak", "Hun", "Ald", "Bran", "Ceol", "Ethel", "Wig", "Sax", "Lef", "Os", "Ham" }, mid = new() { "", "ing", "el", "er", "an", "wy" }, suf = new() { "ham", "ton", "wick", "ford", "burh", "stead", "ley", "mere", "dun" }, male = new() { "Aelfric", "Beorn", "Cuthred", "Eadwig", "Godric", "Leofwine", "Oswy", "Wulfstan", "Aethelbald", "Ceolric", "Eadmund", "Sigebert", "Hereward", "Wigmund" }, female = new() { "Aelfgifu", "Eadgyth", "Godgifu", "Hild", "Leofrun", "Mildreth", "Wulfrun", "Aethelflaed", "Cyneburh", "Eadburh", "Osthryth", "Sigeburh", "Werburh", "Ealhswith" }, dyn = new() { "ing", "ingas", "wold", "ric" }, realm = new() { "Kingdom", "Realm", "Shire", "March" } } }, ["dunvaric"] = new CULTURES_T() { group = "highland", name = "Dunvaric", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Dun", "Kil", "Bal", "Glen", "Inver", "Ard", "Strath", "Kin", "Loch", "Ben", "Aber", "Drum", "Tor", "Cul" }, mid = new() { "", "a", "na", "ach", "ar", "more" }, suf = new() { "more", "ach", "dair", "lin", "rossa", "garry", "veen", "darra", "kill" }, male = new() { "Aedan", "Brennach", "Cormac", "Domnall", "Eochaid", "Fergus", "Lorcan", "Niall", "Ruairc", "Tadhg", "Cathal", "Conall", "Diarmaid", "Fiachra" }, female = new() { "Aisling", "Brigid", "Caoimhe", "Derbail", "Eithne", "Fionnuala", "Gormlaith", "Muirenn", "Niamh", "Orlaith", "Sadb", "Siobhan", "Une", "Clodagh" }, dyn = new() { "ach", "agan", "ain", "aire" }, realm = new() { "Kingdom", "Realm", "Lordship", "Glens" } } }, ["serenese"] = new CULTURES_T() { group = "maritime", name = "Serenese", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Ser", "Lag", "Mur", "Tor", "Cam", "Riv", "Can", "Pol", "Bur", "Lid", "Chi", "Mar", "Vel", "Gra" }, mid = new() { "", "a", "e", "en", "ol", "an" }, suf = new() { "ezza", "aro", "ana", "ina", "etto", "ugia", "ago", "ona", "ello" }, male = new() { "Andrea", "Bortolo", "Domenego", "Fantin", "Giacomel", "Lunardo", "Marin", "Nicolò", "Piero", "Tomà", "Zuan", "Alvise", "Bernardin", "Ziliol" }, female = new() { "Anzola", "Bettina", "Caterina", "Elena", "Franceschina", "Isabetta", "Lucrezia", "Marieta", "Orsola", "Pellegrina", "Zanetta", "Chiara", "Moresina", "Lena" }, dyn = new() { "ier", "an", "ani", "ardo", "igo" }, realm = new() { "Most Serene Republic", "Signory", "Lagoon", "Realm" } } }, ["skerrish"] = new CULTURES_T() { group = "maritime", name = "Skerrish", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Sker", "Hval", "Sund", "Ey", "Holm", "Nes", "Vag", "Rost", "Fær", "Hav", "Strau", "Kalv", "Brei", "Ut" }, mid = new() { "", "a", "e", "ar", "ey" }, suf = new() { "vik", "ey", "nes", "sund", "holm", "vag", "fjord", "sker", "hamn" }, male = new() { "Asbjorn", "Brand", "Eyvind", "Hakon", "Hallvard", "Ketil", "Olaf", "Ragnvald", "Skeggi", "Thorfinn", "Ulfkel", "Vemund", "Sveinn", "Ottar" }, female = new() { "Aslaug", "Bergljot", "Eldrid", "Gyda", "Hallgerd", "Jorunn", "Ragnhild", "Sigrun", "Thorunn", "Unn", "Alfhild", "Gunnhild", "Ingibjorg", "Svanhild" }, dyn = new() { "ung", "ling", "sen", "ey" }, realm = new() { "Jarldom", "Isles", "Sea-Realm", "Kingdom" } } }, ["corsani"] = new CULTURES_T() { group = "maritime", name = "Corsani", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Cor", "Alb", "Bar", "Cas", "Mon", "Tar", "Val", "Ler", "Gir", "Ama", "Port", "Sal", "Bel", "Our" }, mid = new() { "", "a", "el", "en", "ar", "o" }, suf = new() { "ona", "osa", "eda", "ella", "iña", "era", "ales", "ejo", "ares" }, male = new() { "Alvar", "Berenguer", "Diego", "Fernan", "Guillem", "Jaume", "Martí", "Nuño", "Pere", "Ramon", "Sancho", "Vidal", "Gonzalo", "Ermengol" }, female = new() { "Aldonça", "Blanca", "Elvira", "Ermessenda", "Guiomar", "Leonor", "Mafalda", "Sancha", "Teresa", "Urraca", "Violant", "Constança", "Estefania", "Marquesa" }, dyn = new() { "ez", "és", "ell", "ada" }, realm = new() { "County", "Crown", "Kingdom", "Realm" } } }, ["hrodmark"] = new CULTURES_T() { group = "northern", name = "Hrodmark", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Hrod", "Grim", "Thor", "Ulf", "Sig", "Hal", "Bjor", "Vald", "Jor", "Kar", "Hed", "Rav", "Ask", "Fros" }, mid = new() { "", "a", "en", "ar", "el" }, suf = new() { "heim", "mark", "gard", "stad", "by", "fjell", "lund", "vang", "berg" }, male = new() { "Arnulf", "Bjarni", "Eirik", "Gunnar", "Halfdan", "Ivar", "Knut", "Orm", "Ragnar", "Sigurd", "Sten", "Torvald", "Ulf", "Vali" }, female = new() { "Astrid", "Bodil", "Freydis", "Gudrun", "Helga", "Ingrid", "Ragna", "Sigrid", "Solveig", "Thyra", "Ylva", "Asa", "Dagny", "Runa" }, dyn = new() { "ing", "ung", "sson", "ling" }, realm = new() { "Kingdom", "Realm", "Mark", "Hold" } } }, ["kalevan"] = new CULTURES_T() { group = "northern", name = "Kalevan", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Kal", "Väin", "Tuo", "Hä", "Kar", "Lap", "Saa", "Joki", "Kuu", "Pohj", "Ilma", "Sal", "Tai", "Var" }, mid = new() { "", "a", "i", "o", "ka", "ne" }, suf = new() { "la", "järvi", "koski", "saari", "niemi", "mäki", "lahti", "vaara", "nen" }, male = new() { "Ahti", "Ilmari", "Joukahainen", "Kauko", "Lemmikki", "Otso", "Pellervo", "Tapio", "Unto", "Väinö", "Aslak", "Kullervo", "Sampo", "Tuure" }, female = new() { "Aino", "Annikki", "Hellevi", "Ilma", "Kyllikki", "Lemmitty", "Marjatta", "Sinikka", "Tellervo", "Vellamo", "Aili", "Kielo", "Siiri", "Tuuli" }, dyn = new() { "nen", "la", "inen", "lainen" }, realm = new() { "Kingdom", "Realm", "Lakes", "Land" } } }, ["zahiri"] = new CULTURES_T() { group = "southern", name = "Zahiri", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Zah", "Qas", "Ras", "Dar", "Mad", "Bab", "Sul", "Jab", "Wad", "Har", "Nur", "Bad", "Tal", "Qal" }, mid = new() { "", "a", "i", "an", "ar", "ib" }, suf = new() { "ara", "iya", "abad", "adir", "ein", "ira", "ah", "un", "ifa" }, male = new() { "Abbas", "Faris", "Hamid", "Idris", "Jamal", "Khalid", "Mansur", "Nasir", "Rashid", "Salim", "Tariq", "Yusuf", "Zaid", "Harun" }, female = new() { "Amina", "Fatin", "Halima", "Jamila", "Layla", "Maryam", "Nur", "Rabia", "Safiya", "Yasmin", "Zahra", "Lubna", "Samira", "Dunya" }, dyn = new() { "id", "ani", "iya", "un" }, realm = new() { "Emirate", "Sultanate", "Realm", "Dominion" } } }, ["farsani"] = new CULTURES_T() { group = "southern", name = "Farsani", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Far", "Pas", "Kar", "Nish", "Ist", "Bam", "Ard", "Shir", "Zar", "Mar", "Kum", "Rey", "Gur", "Tus" }, mid = new() { "", "a", "e", "an", "ash", "ar" }, suf = new() { "abad", "shahr", "gird", "ristan", "abar", "van", "kand", "stan", "esh" }, male = new() { "Ardashir", "Bahram", "Dariush", "Farhad", "Hormoz", "Kavad", "Khusrau", "Mehran", "Narseh", "Peroz", "Rostam", "Shapur", "Vahram", "Zarir" }, female = new() { "Azarmidokht", "Banu", "Gordiya", "Mahin", "Nahid", "Parisa", "Roshan", "Shirin", "Tahmina", "Yasaman", "Arezu", "Katayun", "Mitra", "Soudabeh" }, dyn = new() { "id", "an", "ak", "ian" }, realm = new() { "Shahdom", "Satrapy", "Realm", "Dominion" } } }, ["rasan"] = new CULTURES_T() { group = "drevan", name = "Rasan", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Ras", "Zvec", "Brod", "Bel", "Drag", "Zlat", "Vran", "Dub", "Kos", "Slav", "Mor", "Tor", "Bor", "Prizr" }, mid = new() { "", "o", "a", "e", "ov", "an" }, suf = new() { "grad", "ac", "ica", "ovo", "evo", "an", "ište", "ina", "nik" }, male = new() { "Stefan", "Uroš", "Dragutin", "Vukan", "Nemanja", "Radoslav", "Vladislav", "Miloš", "Desimir", "Branko", "Dobroslav", "Strahinja", "Vojislav", "Hranislav" }, female = new() { "Jelena", "Milica", "Anka", "Dragana", "Jefimija", "Ljubica", "Mara", "Neda", "Radmila", "Stanislava", "Vukosava", "Desislava", "Bojana", "Zorka" }, dyn = new() { "anić", "ović", "ić", "ević" }, realm = new() { "Župa", "Principality", "Tsardom", "Lands" } } }, ["volodan"] = new CULTURES_T() { group = "drevan", name = "Volodan", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Volod", "Nov", "Bel", "Yar", "Pere", "Smol", "Tver", "Rost", "Mur", "Gal", "Pol", "Lad", "Ost", "Vyshe" }, mid = new() { "", "o", "a", "e", "go", "ov" }, suf = new() { "grad", "ozersk", "slavl", "gorod", "sk", "mir", "ets", "ov", "ino" }, male = new() { "Yaroslav", "Mstislav", "Vsevolod", "Izyaslav", "Rurik", "Svyatopolk", "Vladimir", "Gleb", "Boris", "Oleg", "Igor", "Rostislav", "Vyacheslav", "Dobrynya" }, female = new() { "Olga", "Anastasia", "Predslava", "Rogneda", "Yefrosinya", "Malusha", "Ingigerd", "Zbyslava", "Evpraksia", "Vysheslava", "Dobrodeya", "Lyubava", "Zlata", "Verkhuslava" }, dyn = new() { "ovich", "ich", "sky", "in" }, realm = new() { "Principality", "Grand Principality", "Tsardom", "Lands" } } }, ["lechan"] = new CULTURES_T() { group = "drevan", name = "Lechan", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Lech", "Krak", "Gniez", "Pozn", "Brat", "Ołom", "Vysh", "Pras", "Brno", "Plock", "Kal", "Sand", "Wrat", "Lub" }, mid = new() { "", "o", "a", "e", "ow", "ny" }, suf = new() { "ov", "ice", "any", "ín", "no", "slav", "ec", "owa", "any" }, male = new() { "Bolesław", "Přemysl", "Mieszko", "Spytihněv", "Bořivoj", "Władysław", "Kazimír", "Václav", "Ziemomysł", "Soběslav", "Jaromír", "Oldřich", "Bretislav", "Leszek" }, female = new() { "Dobrava", "Ludmila", "Svatava", "Rycheza", "Dubravka", "Kunhuta", "Bolesława", "Emma", "Judita", "Swiętosława", "Milada", "Božena", "Vratislava", "Mlada" }, dyn = new() { "ovec", "ski", "ovic", "ek" }, realm = new() { "Duchy", "Kingdom", "Crown", "Lands" } } }, ["tarkhai"] = new CULTURES_T() { group = "steppe", name = "Tarkhai", ranks = new() { new() { null, null, null }, new() { null, null, null }, new() { null, null, null } }, pool = new CULTURES_pool_T() { pre = new() { "Tark", "Kara", "Ak", "Kok", "Ulu", "Bor", "Tol", "Kip", "Sar", "Alt", "Tem", "Ork", "Bash", "Qar" }, mid = new() { "", "a", "u", "ai", "un", "ar" }, suf = new() { "tai", "kent", "tash", "ordu", "gan", "bulak", "kul", "tau", "yurt" }, male = new() { "Arslan", "Batu", "Bilge", "Kaidu", "Kutlug", "Mengu", "Nogai", "Temur", "Toghrul", "Tolui", "Kul Tegin", "Berke", "Orda", "Subutai" }, female = new() { "Aigerim", "Altani", "Borte", "Chabi", "Khutulun", "Oghul", "Sorgha", "Toregene", "Yesui", "Ebegei", "Alaqai", "Mandukhai", "Nomolun", "Qulan" }, dyn = new() { "id", "ai", "un", "ar" }, realm = new() { "Khanate", "Horde", "Ulus", "Confederation" } } } };
+    public static readonly OMap<CULTURES_T> CULTURES = new() { ["aurelian"] = new CULTURES_T() { group = "imperial", name = "Aurelian", ranks = new() { new() { (object)0.0, "Dux", "Ducatus" }, new() { (object)6.0, "Rex", "Regnum" }, new() { (object)14.0, "Imperator", "Imperium" } }, pool = new CULTURES_pool_T() { pre = new() { "Aur", "Val", "Cor", "Lucr", "Tib", "Fl", "Mar", "Sev", "Oct", "Cas", "Ner", "Ves", "Pal", "Clau" }, mid = new() { "", "e", "i", "an", "el", "or", "ur" }, suf = new() { "ium", "ia", "ona", "entum", "ica", "ana", "orum", "inum", "acum" }, male = new() { "Aurelan", "Cassian", "Decimar", "Flavian", "Lucan", "Marcel", "Octavan", "Severin", "Tiberan", "Valens", "Corvin", "Quintar", "Aemilan", "Gaivus" }, female = new() { "Aurelia", "Cassia", "Flavina", "Livila", "Lucilla", "Marcella", "Octavina", "Severa", "Valeria", "Corvina", "Drusila", "Emilia", "Julana", "Tertia" }, dyn = new() { "ian", "ius", "inus", "anus", "ex" }, realm = new() { "Dominion", "Realm", "Crown", "Province" } } }, ["vasilean"] = new CULTURES_T() { group = "imperial", name = "Vasilean", ranks = new() { new() { (object)0.0, "Despot", "Despotate" }, new() { (object)6.0, "Basileus", "Basileia" }, new() { (object)14.0, "Basileus Autokrator", "Autokratoria" } }, pool = new CULTURES_pool_T() { pre = new() { "Theo", "Nik", "Kal", "Mes", "Chry", "Pal", "Thes", "Ser", "Dor", "Lyk", "Eph", "Kyr", "Sym", "Phil" }, mid = new() { "", "o", "a", "e", "is", "an", "el" }, suf = new() { "polis", "ikon", "eia", "ada", "onia", "opolis", "ion", "ene", "ara" }, male = new() { "Andronikos", "Basilios", "Demetrios", "Isaakios", "Kallistos", "Leontios", "Manouel", "Nikephoros", "Theodoros", "Ioannes", "Alexios", "Michael", "Konstas", "Stephanos" }, female = new() { "Anna", "Eirene", "Eudokia", "Helena", "Kassia", "Maria", "Theodora", "Zoe", "Euphrosyne", "Thekla", "Agathe", "Sophia", "Xenia", "Melane" }, dyn = new() { "enos", "ates", "ikos", "opoulos", "ides" }, realm = new() { "Despotate", "Realm", "Crown", "Dominion" } } }, ["eadmark"] = new CULTURES_T() { group = "highland", name = "Eadmark", ranks = new() { new() { (object)0.0, "Ealdorman", "Ealdormanry" }, new() { (object)6.0, "Cyning", "Kingdom" }, new() { (object)14.0, "High Cyning", "High Kingdom" } }, pool = new CULTURES_pool_T() { pre = new() { "Ead", "Wulf", "Ash", "Oak", "Hun", "Ald", "Bran", "Ceol", "Ethel", "Wig", "Sax", "Lef", "Os", "Ham" }, mid = new() { "", "ing", "el", "er", "an", "wy" }, suf = new() { "ham", "ton", "wick", "ford", "burh", "stead", "ley", "mere", "dun" }, male = new() { "Aelfric", "Beorn", "Cuthred", "Eadwig", "Godric", "Leofwine", "Oswy", "Wulfstan", "Aethelbald", "Ceolric", "Eadmund", "Sigebert", "Hereward", "Wigmund" }, female = new() { "Aelfgifu", "Eadgyth", "Godgifu", "Hild", "Leofrun", "Mildreth", "Wulfrun", "Aethelflaed", "Cyneburh", "Eadburh", "Osthryth", "Sigeburh", "Werburh", "Ealhswith" }, dyn = new() { "ing", "ingas", "wold", "ric" }, realm = new() { "Kingdom", "Realm", "Shire", "March" } } }, ["dunvaric"] = new CULTURES_T() { group = "highland", name = "Dunvaric", ranks = new() { new() { (object)0.0, "Toísech", "Túath" }, new() { (object)6.0, "Rí", "Kingdom" }, new() { (object)14.0, "Ard Rí", "High Kingship" } }, pool = new CULTURES_pool_T() { pre = new() { "Dun", "Kil", "Bal", "Glen", "Inver", "Ard", "Strath", "Kin", "Loch", "Ben", "Aber", "Drum", "Tor", "Cul" }, mid = new() { "", "a", "na", "ach", "ar", "more" }, suf = new() { "more", "ach", "dair", "lin", "rossa", "garry", "veen", "darra", "kill" }, male = new() { "Aedan", "Brennach", "Cormac", "Domnall", "Eochaid", "Fergus", "Lorcan", "Niall", "Ruairc", "Tadhg", "Cathal", "Conall", "Diarmaid", "Fiachra" }, female = new() { "Aisling", "Brigid", "Caoimhe", "Derbail", "Eithne", "Fionnuala", "Gormlaith", "Muirenn", "Niamh", "Orlaith", "Sadb", "Siobhan", "Une", "Clodagh" }, dyn = new() { "ach", "agan", "ain", "aire" }, realm = new() { "Kingdom", "Realm", "Lordship", "Glens" } } }, ["serenese"] = new CULTURES_T() { group = "maritime", name = "Serenese", ranks = new() { new() { (object)0.0, "Signore", "Signoria" }, new() { (object)6.0, "Doge", "Serene Republic" }, new() { (object)14.0, "Doge Serenissimo", "Most Serene Republic" } }, pool = new CULTURES_pool_T() { pre = new() { "Ser", "Lag", "Mur", "Tor", "Cam", "Riv", "Can", "Pol", "Bur", "Lid", "Chi", "Mar", "Vel", "Gra" }, mid = new() { "", "a", "e", "en", "ol", "an" }, suf = new() { "ezza", "aro", "ana", "ina", "etto", "ugia", "ago", "ona", "ello" }, male = new() { "Andrea", "Bortolo", "Domenego", "Fantin", "Giacomel", "Lunardo", "Marin", "Nicolò", "Piero", "Tomà", "Zuan", "Alvise", "Bernardin", "Ziliol" }, female = new() { "Anzola", "Bettina", "Caterina", "Elena", "Franceschina", "Isabetta", "Lucrezia", "Marieta", "Orsola", "Pellegrina", "Zanetta", "Chiara", "Moresina", "Lena" }, dyn = new() { "ier", "an", "ani", "ardo", "igo" }, realm = new() { "Most Serene Republic", "Signory", "Lagoon", "Realm" } } }, ["skerrish"] = new CULTURES_T() { group = "maritime", name = "Skerrish", ranks = new() { new() { (object)0.0, "Hersir", "Hersirdom" }, new() { (object)5.0, "Jarl", "Jarldom" }, new() { (object)12.0, "Sea-King", "Sea-Kingdom" } }, pool = new CULTURES_pool_T() { pre = new() { "Sker", "Hval", "Sund", "Ey", "Holm", "Nes", "Vag", "Rost", "Fær", "Hav", "Strau", "Kalv", "Brei", "Ut" }, mid = new() { "", "a", "e", "ar", "ey" }, suf = new() { "vik", "ey", "nes", "sund", "holm", "vag", "fjord", "sker", "hamn" }, male = new() { "Asbjorn", "Brand", "Eyvind", "Hakon", "Hallvard", "Ketil", "Olaf", "Ragnvald", "Skeggi", "Thorfinn", "Ulfkel", "Vemund", "Sveinn", "Ottar" }, female = new() { "Aslaug", "Bergljot", "Eldrid", "Gyda", "Hallgerd", "Jorunn", "Ragnhild", "Sigrun", "Thorunn", "Unn", "Alfhild", "Gunnhild", "Ingibjorg", "Svanhild" }, dyn = new() { "ung", "ling", "sen", "ey" }, realm = new() { "Jarldom", "Isles", "Sea-Realm", "Kingdom" } } }, ["corsani"] = new CULTURES_T() { group = "maritime", name = "Corsani", ranks = new() { new() { (object)0.0, "Señor", "Señorío" }, new() { (object)6.0, "Comte", "County" }, new() { (object)14.0, "Rey", "Crown" } }, pool = new CULTURES_pool_T() { pre = new() { "Cor", "Alb", "Bar", "Cas", "Mon", "Tar", "Val", "Ler", "Gir", "Ama", "Port", "Sal", "Bel", "Our" }, mid = new() { "", "a", "el", "en", "ar", "o" }, suf = new() { "ona", "osa", "eda", "ella", "iña", "era", "ales", "ejo", "ares" }, male = new() { "Alvar", "Berenguer", "Diego", "Fernan", "Guillem", "Jaume", "Martí", "Nuño", "Pere", "Ramon", "Sancho", "Vidal", "Gonzalo", "Ermengol" }, female = new() { "Aldonça", "Blanca", "Elvira", "Ermessenda", "Guiomar", "Leonor", "Mafalda", "Sancha", "Teresa", "Urraca", "Violant", "Constança", "Estefania", "Marquesa" }, dyn = new() { "ez", "és", "ell", "ada" }, realm = new() { "County", "Crown", "Kingdom", "Realm" } } }, ["hrodmark"] = new CULTURES_T() { group = "northern", name = "Hrodmark", ranks = new() { new() { (object)0.0, "Jarl", "Jarldom" }, new() { (object)6.0, "Konung", "Kingdom" }, new() { (object)14.0, "High Konung", "High Kingdom" } }, pool = new CULTURES_pool_T() { pre = new() { "Hrod", "Grim", "Thor", "Ulf", "Sig", "Hal", "Bjor", "Vald", "Jor", "Kar", "Hed", "Rav", "Ask", "Fros" }, mid = new() { "", "a", "en", "ar", "el" }, suf = new() { "heim", "mark", "gard", "stad", "by", "fjell", "lund", "vang", "berg" }, male = new() { "Arnulf", "Bjarni", "Eirik", "Gunnar", "Halfdan", "Ivar", "Knut", "Orm", "Ragnar", "Sigurd", "Sten", "Torvald", "Ulf", "Vali" }, female = new() { "Astrid", "Bodil", "Freydis", "Gudrun", "Helga", "Ingrid", "Ragna", "Sigrid", "Solveig", "Thyra", "Ylva", "Asa", "Dagny", "Runa" }, dyn = new() { "ing", "ung", "sson", "ling" }, realm = new() { "Kingdom", "Realm", "Mark", "Hold" } } }, ["kalevan"] = new CULTURES_T() { group = "northern", name = "Kalevan", ranks = new() { new() { (object)0.0, "Päämies", "Chieftaincy" }, new() { (object)6.0, "Kuningas", "Kingdom" }, new() { (object)14.0, "Suurkuningas", "Great Kingdom" } }, pool = new CULTURES_pool_T() { pre = new() { "Kal", "Väin", "Tuo", "Hä", "Kar", "Lap", "Saa", "Joki", "Kuu", "Pohj", "Ilma", "Sal", "Tai", "Var" }, mid = new() { "", "a", "i", "o", "ka", "ne" }, suf = new() { "la", "järvi", "koski", "saari", "niemi", "mäki", "lahti", "vaara", "nen" }, male = new() { "Ahti", "Ilmari", "Joukahainen", "Kauko", "Lemmikki", "Otso", "Pellervo", "Tapio", "Unto", "Väinö", "Aslak", "Kullervo", "Sampo", "Tuure" }, female = new() { "Aino", "Annikki", "Hellevi", "Ilma", "Kyllikki", "Lemmitty", "Marjatta", "Sinikka", "Tellervo", "Vellamo", "Aili", "Kielo", "Siiri", "Tuuli" }, dyn = new() { "nen", "la", "inen", "lainen" }, realm = new() { "Kingdom", "Realm", "Lakes", "Land" } } }, ["zahiri"] = new CULTURES_T() { group = "southern", name = "Zahiri", ranks = new() { new() { (object)0.0, "Sheikh", "Sheikhdom" }, new() { (object)5.0, "Emir", "Emirate" }, new() { (object)12.0, "Sultan", "Sultanate" } }, pool = new CULTURES_pool_T() { pre = new() { "Zah", "Qas", "Ras", "Dar", "Mad", "Bab", "Sul", "Jab", "Wad", "Har", "Nur", "Bad", "Tal", "Qal" }, mid = new() { "", "a", "i", "an", "ar", "ib" }, suf = new() { "ara", "iya", "abad", "adir", "ein", "ira", "ah", "un", "ifa" }, male = new() { "Abbas", "Faris", "Hamid", "Idris", "Jamal", "Khalid", "Mansur", "Nasir", "Rashid", "Salim", "Tariq", "Yusuf", "Zaid", "Harun" }, female = new() { "Amina", "Fatin", "Halima", "Jamila", "Layla", "Maryam", "Nur", "Rabia", "Safiya", "Yasmin", "Zahra", "Lubna", "Samira", "Dunya" }, dyn = new() { "id", "ani", "iya", "un" }, realm = new() { "Emirate", "Sultanate", "Realm", "Dominion" } } }, ["farsani"] = new CULTURES_T() { group = "southern", name = "Farsani", ranks = new() { new() { (object)0.0, "Marzban", "Marzbanate" }, new() { (object)6.0, "Shah", "Shahdom" }, new() { (object)14.0, "Shahanshah", "Shahanshahdom" } }, pool = new CULTURES_pool_T() { pre = new() { "Far", "Pas", "Kar", "Nish", "Ist", "Bam", "Ard", "Shir", "Zar", "Mar", "Kum", "Rey", "Gur", "Tus" }, mid = new() { "", "a", "e", "an", "ash", "ar" }, suf = new() { "abad", "shahr", "gird", "ristan", "abar", "van", "kand", "stan", "esh" }, male = new() { "Ardashir", "Bahram", "Dariush", "Farhad", "Hormoz", "Kavad", "Khusrau", "Mehran", "Narseh", "Peroz", "Rostam", "Shapur", "Vahram", "Zarir" }, female = new() { "Azarmidokht", "Banu", "Gordiya", "Mahin", "Nahid", "Parisa", "Roshan", "Shirin", "Tahmina", "Yasaman", "Arezu", "Katayun", "Mitra", "Soudabeh" }, dyn = new() { "id", "an", "ak", "ian" }, realm = new() { "Shahdom", "Satrapy", "Realm", "Dominion" } } }, ["rasan"] = new CULTURES_T() { group = "drevan", name = "Rasan", ranks = new() { new() { (object)0.0, "Župan", "Župa" }, new() { (object)5.0, "Knez", "Kneževina" }, new() { (object)12.0, "Car", "Carstvo" } }, pool = new CULTURES_pool_T() { pre = new() { "Ras", "Zvec", "Brod", "Bel", "Drag", "Zlat", "Vran", "Dub", "Kos", "Slav", "Mor", "Tor", "Bor", "Prizr" }, mid = new() { "", "o", "a", "e", "ov", "an" }, suf = new() { "grad", "ac", "ica", "ovo", "evo", "an", "ište", "ina", "nik" }, male = new() { "Stefan", "Uroš", "Dragutin", "Vukan", "Nemanja", "Radoslav", "Vladislav", "Miloš", "Desimir", "Branko", "Dobroslav", "Strahinja", "Vojislav", "Hranislav" }, female = new() { "Jelena", "Milica", "Anka", "Dragana", "Jefimija", "Ljubica", "Mara", "Neda", "Radmila", "Stanislava", "Vukosava", "Desislava", "Bojana", "Zorka" }, dyn = new() { "anić", "ović", "ić", "ević" }, realm = new() { "Župa", "Principality", "Tsardom", "Lands" } } }, ["volodan"] = new CULTURES_T() { group = "drevan", name = "Volodan", ranks = new() { new() { (object)0.0, "Boyar", "Boyardom" }, new() { (object)5.0, "Knyaz", "Knyazhestvo" }, new() { (object)12.0, "Tsar", "Tsardom" } }, pool = new CULTURES_pool_T() { pre = new() { "Volod", "Nov", "Bel", "Yar", "Pere", "Smol", "Tver", "Rost", "Mur", "Gal", "Pol", "Lad", "Ost", "Vyshe" }, mid = new() { "", "o", "a", "e", "go", "ov" }, suf = new() { "grad", "ozersk", "slavl", "gorod", "sk", "mir", "ets", "ov", "ino" }, male = new() { "Yaroslav", "Mstislav", "Vsevolod", "Izyaslav", "Rurik", "Svyatopolk", "Vladimir", "Gleb", "Boris", "Oleg", "Igor", "Rostislav", "Vyacheslav", "Dobrynya" }, female = new() { "Olga", "Anastasia", "Predslava", "Rogneda", "Yefrosinya", "Malusha", "Ingigerd", "Zbyslava", "Evpraksia", "Vysheslava", "Dobrodeya", "Lyubava", "Zlata", "Verkhuslava" }, dyn = new() { "ovich", "ich", "sky", "in" }, realm = new() { "Principality", "Grand Principality", "Tsardom", "Lands" } } }, ["lechan"] = new CULTURES_T() { group = "drevan", name = "Lechan", ranks = new() { new() { (object)0.0, "Vladyka", "Vladyctví" }, new() { (object)5.0, "Kníže", "Knížectví" }, new() { (object)10.0, "Král", "Království" } }, pool = new CULTURES_pool_T() { pre = new() { "Lech", "Krak", "Gniez", "Pozn", "Brat", "Ołom", "Vysh", "Pras", "Brno", "Plock", "Kal", "Sand", "Wrat", "Lub" }, mid = new() { "", "o", "a", "e", "ow", "ny" }, suf = new() { "ov", "ice", "any", "ín", "no", "slav", "ec", "owa", "any" }, male = new() { "Bolesław", "Přemysl", "Mieszko", "Spytihněv", "Bořivoj", "Władysław", "Kazimír", "Václav", "Ziemomysł", "Soběslav", "Jaromír", "Oldřich", "Bretislav", "Leszek" }, female = new() { "Dobrava", "Ludmila", "Svatava", "Rycheza", "Dubravka", "Kunhuta", "Bolesława", "Emma", "Judita", "Swiętosława", "Milada", "Božena", "Vratislava", "Mlada" }, dyn = new() { "ovec", "ski", "ovic", "ek" }, realm = new() { "Duchy", "Kingdom", "Crown", "Lands" } } }, ["tarkhai"] = new CULTURES_T() { group = "steppe", name = "Tarkhai", ranks = new() { new() { (object)0.0, "Bey", "Beylik" }, new() { (object)3.0, "Khan", "Khanate" }, new() { (object)10.0, "Khagan", "Khaganate" } }, pool = new CULTURES_pool_T() { pre = new() { "Tark", "Kara", "Ak", "Kok", "Ulu", "Bor", "Tol", "Kip", "Sar", "Alt", "Tem", "Ork", "Bash", "Qar" }, mid = new() { "", "a", "u", "ai", "un", "ar" }, suf = new() { "tai", "kent", "tash", "ordu", "gan", "bulak", "kul", "tau", "yurt" }, male = new() { "Arslan", "Batu", "Bilge", "Kaidu", "Kutlug", "Mengu", "Nogai", "Temur", "Toghrul", "Tolui", "Kul Tegin", "Berke", "Orda", "Subutai" }, female = new() { "Aigerim", "Altani", "Borte", "Chabi", "Khutulun", "Oghul", "Sorgha", "Toregene", "Yesui", "Ebegei", "Alaqai", "Mandukhai", "Nomolun", "Qulan" }, dyn = new() { "id", "ai", "un", "ar" }, realm = new() { "Khanate", "Horde", "Ulus", "Confederation" } } } };
     /// <summary>data/cultures.js</summary>
     public static readonly List<string> CULTURE_IDS = new() { "aurelian", "vasilean", "eadmark", "dunvaric", "serenese", "skerrish", "corsani", "hrodmark", "kalevan", "zahiri", "farsani", "rasan", "volodan", "lechan", "tarkhai" };
     /// <summary>data/cultures.js</summary>
-    public static readonly CULTURE_RULES_T CULTURE_RULES = new CULTURE_RULES_T() { foreignHappy = -5.0, foreignTax = -0.1, assimilationPerYear = 0.0025, minShare = 0.005, drevanTempMax = 0.45, sameGroupMult = 2.0, templeMult = 0.1, townHallMult = 0.1, nobleMult = 0.5, acceptedBase = 1.0, acceptedPerPalace = 0.3333333333333333, relationsSameGroup = 5.0, relationsOpposite = -5.0, opposite = new CULTURE_RULES_opposite_T() { northern = "southern", southern = "northern", imperial = "highland", highland = "imperial" } };
+    public static readonly CULTURE_RULES_T CULTURE_RULES = new CULTURE_RULES_T() { foreignHappy = -5.0, foreignTax = -0.1, assimilationPerYear = 0.0025, minShare = 0.005, drevanTempMax = 0.45, sameGroupMult = 2.0, templeMult = 0.1, townHallMult = 0.1, nobleMult = 0.5, acceptedBase = 1.0, acceptedPerPalace = 0.3333333333333333, relationsSameGroup = 5.0, relationsOpposite = -5.0, opposite = new() { ["northern"] = "southern", ["southern"] = "northern", ["imperial"] = "highland", ["highland"] = "imperial" } };
     /// <summary>data/cultures.js</summary>
     public static readonly OMap<GENDER_LAW_T> GENDER_LAW = new() { ["dunvaric"] = new GENDER_LAW_T() { women = "fallback" }, ["kalevan"] = new GENDER_LAW_T() { women = "fallback" }, ["skerrish"] = new GENDER_LAW_T() { women = "fallback" }, ["tarkhai"] = new GENDER_LAW_T() { women = "fallback", commandFallback = true } };
     /// <summary>data/cultures.js</summary>
     public static readonly List<string> GROUP_IDS = new() { "imperial", "highland", "maritime", "northern", "southern", "drevan" };
     /// <summary>data/cultures.js</summary>
-    public static readonly LEGACY_CULTURE_T LEGACY_CULTURE = new LEGACY_CULTURE_T() { north = "hrodmark", west = "aurelian", east = "vasilean", south = "zahiri", steppe = "farsani", aldmeric = "aurelian", velikan = "vasilean", cairnish = "eadmark", gorvan = "dunvaric", tidewater = "serenese", nordmark = "hrodmark", taigan = "kalevan", solari = "zahiri", qaradi = "farsani" };
+    public static readonly OMap<string> LEGACY_CULTURE = new() { ["north"] = "hrodmark", ["west"] = "aurelian", ["east"] = "vasilean", ["south"] = "zahiri", ["steppe"] = "farsani", ["aldmeric"] = "aurelian", ["velikan"] = "vasilean", ["cairnish"] = "eadmark", ["gorvan"] = "dunvaric", ["tidewater"] = "serenese", ["nordmark"] = "hrodmark", ["taigan"] = "kalevan", ["solari"] = "zahiri", ["qaradi"] = "farsani" };
     /// <summary>data/cultures.js</summary>
     public static readonly List<string> MAP_CULTURE_IDS = new() { "aurelian", "vasilean", "eadmark", "dunvaric", "serenese", "skerrish", "corsani", "hrodmark", "kalevan", "zahiri", "farsani", "rasan", "volodan", "lechan" };
     /// <summary>data/cultures.js</summary>
@@ -171,7 +171,7 @@ public static partial class C
     /// <summary>data/diplo.js</summary>
     public static readonly NumMap PEACE = NumMap.Of(("sphereMult", 1.5), ("negotiationFloor", 0.5));
     /// <summary>data/diplo.js</summary>
-    public static readonly OMap<PEACE_CLAUSES_T> PEACE_CLAUSES = new() { ["cede"] = new PEACE_CLAUSES_T() { @base = 10.0, perValue = 3.0, capital = 30.0 }, ["gold"] = new PEACE_CLAUSES_T() { goldPerPoint = 150.0 }, ["reparations"] = new PEACE_CLAUSES_T() { @base = 15.0, goldPerPoint = 200.0, tenYears = 1.5 }, ["vassalize"] = new PEACE_CLAUSES_T() { @base = 60.0 }, ["break_alliance"] = new PEACE_CLAUSES_T() { @base = 15.0, banYears = 10.0 }, ["leave_federation"] = new PEACE_CLAUSES_T() { @base = 20.0 }, ["leave_coalition"] = new PEACE_CLAUSES_T() { @base = 20.0 }, ["release_vassal"] = new PEACE_CLAUSES_T() { @base = 25.0 }, ["release_province"] = new PEACE_CLAUSES_T() { @base = 25.0 }, ["humiliate"] = new PEACE_CLAUSES_T() { @base = 10.0, prestige = 15.0, legitimacy = -5.0 }, ["prisoners"] = new PEACE_CLAUSES_T() { @base = 5.0 }, ["claims"] = new PEACE_CLAUSES_T() { @base = 5.0 }, ["independence"] = new PEACE_CLAUSES_T() { @base = 40.0 } };
+    public static readonly OMap<NumMap> PEACE_CLAUSES = new() { ["cede"] = NumMap.Of(("base", 10.0), ("perValue", 3.0), ("capital", 30.0)), ["gold"] = NumMap.Of(("goldPerPoint", 150.0)), ["reparations"] = NumMap.Of(("base", 15.0), ("goldPerPoint", 200.0), ("tenYears", 1.5)), ["vassalize"] = NumMap.Of(("base", 60.0)), ["break_alliance"] = NumMap.Of(("base", 15.0), ("banYears", 10.0)), ["leave_federation"] = NumMap.Of(("base", 20.0)), ["leave_coalition"] = NumMap.Of(("base", 20.0)), ["release_vassal"] = NumMap.Of(("base", 25.0)), ["release_province"] = NumMap.Of(("base", 25.0)), ["humiliate"] = NumMap.Of(("base", 10.0), ("prestige", 15.0), ("legitimacy", -5.0)), ["prisoners"] = NumMap.Of(("base", 5.0)), ["claims"] = NumMap.Of(("base", 5.0)), ["independence"] = NumMap.Of(("base", 40.0)) };
     /// <summary>data/diplo.js</summary>
     public static readonly NumMap PRESTIGE = NumMap.Of(("demandVassal", 20.0), ("coronation", 30.0), ("coronationLegit", 10.0), ("coronationYears", 10.0), ("marriageClaim", 15.0), ("hostElection", 10.0), ("electionYears", 5.0));
     /// <summary>data/diplo.js</summary>
@@ -181,7 +181,7 @@ public static partial class C
     /// <summary>data/diplo.js</summary>
     public static readonly NumMap RIVAL = NumMap.Of(("opinion", -30.0), ("warScore", 1.2), ("changeYears", 10.0), ("graceStartDays", 365.0), ("graceLostDays", 30.0), ("noRivalLegit", 0.5), ("noRivalPrestige", 1.0));
     /// <summary>data/diplo.js</summary>
-    public static readonly SPY_NET_T SPY_NET = new SPY_NET_T() { perSpyMonth = 2.0, spymasterPerSkill = 0.03, maxNet = 100.0, caughtLoss = new() { 20.0, 40.0 }, decayMonth = 0.5, missions = new() { ["fabricate_claim"] = new SPY_NET_missions_T() { name = "Fabricate claim", net = 30.0, spies = 2.0, @base = 0.8, cost = 15.0, desc = "Forge documents for a claim on one of their provinces (a casus belli)." }, ["bribe_baron"] = new SPY_NET_missions_T() { name = "Bribe a baron", net = 40.0, spies = 1.0, @base = 0.6, cost = 10.0, desc = "-15 loyalty for one of their noble houses.", gold = 1500.0 }, ["stir_feud"] = new SPY_NET_missions_T() { name = "Stir a feud", net = 40.0, spies = 2.0, @base = 0.55, cost = 10.0, desc = "Turn two of their houses against each other (+20 grudge)." }, ["steal_vault"] = new SPY_NET_missions_T() { name = "Steal from vault", net = 60.0, spies = 3.0, @base = 0.4, cost = 20.0, desc = "Take 5% of their federation vault." }, ["sabotage_roads"] = new SPY_NET_missions_T() { name = "Sabotage roads", net = 30.0, spies = 2.0, @base = 0.55, cost = 10.0, desc = "Their Roads in a province lose a level." }, ["expose_fabrication"] = new SPY_NET_missions_T() { name = "Expose forgery", net = 20.0, spies = 1.0, @base = 0.7, cost = 5.0, desc = "Reveal a claim they forged against you; it is void and they lose honour." }, ["false_intel"] = new SPY_NET_missions_T() { name = "Plant false intel", net = 50.0, spies = 2.0, @base = 0.5, cost = 10.0, desc = "For a year their AI misjudges your armies by up to 30%." }, ["poison_wells"] = new SPY_NET_missions_T() { name = "Poison wells", net = 70.0, spies = 3.0, @base = 0.35, cost = 25.0, desc = "Famine and unrest in a province (plague comes in 1.7). Exposure is a grave crime." } } };
+    public static readonly SPY_NET_T SPY_NET = new SPY_NET_T() { perSpyMonth = 2.0, spymasterPerSkill = 0.03, maxNet = 100.0, caughtLoss = new() { 20.0, 40.0 }, decayMonth = 0.5, missions = new() { ["fabricate_claim"] = new SPY_NET_missions_T() { name = "Fabricate claim", net = 30.0, days = new List<double>() { 180.0, 360.0 }, spies = 2.0, @base = 0.8, cost = 15.0, desc = "Forge documents for a claim on one of their provinces (a casus belli)." }, ["bribe_baron"] = new SPY_NET_missions_T() { name = "Bribe a baron", net = 40.0, days = (object)30.0, spies = 1.0, @base = 0.6, cost = 10.0, desc = "-15 loyalty for one of their noble houses.", gold = 1500.0 }, ["stir_feud"] = new SPY_NET_missions_T() { name = "Stir a feud", net = 40.0, days = (object)45.0, spies = 2.0, @base = 0.55, cost = 10.0, desc = "Turn two of their houses against each other (+20 grudge)." }, ["steal_vault"] = new SPY_NET_missions_T() { name = "Steal from vault", net = 60.0, days = (object)60.0, spies = 3.0, @base = 0.4, cost = 20.0, desc = "Take 5% of their federation vault." }, ["sabotage_roads"] = new SPY_NET_missions_T() { name = "Sabotage roads", net = 30.0, days = (object)30.0, spies = 2.0, @base = 0.55, cost = 10.0, desc = "Their Roads in a province lose a level." }, ["expose_fabrication"] = new SPY_NET_missions_T() { name = "Expose forgery", net = 20.0, days = (object)30.0, spies = 1.0, @base = 0.7, cost = 5.0, desc = "Reveal a claim they forged against you; it is void and they lose honour." }, ["false_intel"] = new SPY_NET_missions_T() { name = "Plant false intel", net = 50.0, days = (object)45.0, spies = 2.0, @base = 0.5, cost = 10.0, desc = "For a year their AI misjudges your armies by up to 30%." }, ["poison_wells"] = new SPY_NET_missions_T() { name = "Poison wells", net = 70.0, days = (object)60.0, spies = 3.0, @base = 0.35, cost = 25.0, desc = "Famine and unrest in a province (plague comes in 1.7). Exposure is a grave crime." } } };
     /// <summary>data/diplo.js</summary>
     public static readonly NumMap THREAT = NumMap.Of(("decayYear", 1.0), ("peaceDecayYear", 1.0), ("extraProvince", 2.0), ("max", 100.0));
     /// <summary>data/diplo.js</summary>
@@ -189,11 +189,11 @@ public static partial class C
     /// <summary>data/diplo.js</summary>
     public static readonly NumMap VASSALS = NumMap.Of(("powerTerm", 60.0), ("powerCap", 40.0), ("noTroopsAbove", 50.0), ("rebelAbove", 80.0), ("annexYears", 10.0), ("annexBelow", 30.0), ("annexDuration", 1825.0), ("differentFaith", -15.0));
     /// <summary>data/diplo.js</summary>
-    public static readonly VASSAL_TYPES_T VASSAL_TYPES = new VASSAL_TYPES_T() { tributary = new VASSAL_TYPES_tributary_T() { name = "Tributary", rate = 0.2, levy = 0.0, desc = "20% tribute, no troops." }, feudal = new VASSAL_TYPES_feudal_T() { name = "Feudal", rate = 0.15, levy = 0.2, desc = "15% tribute and a levy of 20% of its army in your wars." }, march = new VASSAL_TYPES_march_T() { name = "March", rate = 0.0, levy = 0.0, defense = 0.2, desc = "No tribute; guards a border with +20% defence." } };
+    public static readonly OMap<VASSAL_TYPES_T> VASSAL_TYPES = new() { ["tributary"] = new VASSAL_TYPES_T() { name = "Tributary", rate = 0.2, levy = 0.0, desc = "20% tribute, no troops." }, ["feudal"] = new VASSAL_TYPES_T() { name = "Feudal", rate = 0.15, levy = 0.2, desc = "15% tribute and a levy of 20% of its army in your wars." }, ["march"] = new VASSAL_TYPES_T() { name = "March", rate = 0.0, levy = 0.0, desc = "No tribute; guards a border with +20% defence.", defense = 0.2 } };
     /// <summary>data/faiths.js</summary>
     public static readonly FAITH_T FAITH = new FAITH_T() { pietyPerTempleLevel = 60.0, pietyPer100Clergy = 1.0, theocracyPiety = 0.2, piousRulerPiety = 0.15, holyWarPiety = 0.5, tolerancePiety = -0.25, pietyCapMonths = 12.0, pietyCapMin = 3000.0, pietyDecay = 0.1, clergyShare = 0.01, clergyPerTempleLevel = 60.0, clergyHappyPer100 = 1.0, clergyHappyMax = 4.0, convBase = 0.02, convPerTemple = 0.03, convClergy = 3.0, convBorderPerTemple = 0.01, missionaryProgress = 0.25, sitesPerFaith = 3.0, sitePiety = 25.0, sitePrestige = 0.1, siteForeignPrestige = 0.05, siteLossStability = 5.0, cost = NumMap.Of(("missionary", 600.0), ("holyWar", 5000.0), ("excommunicate", 6000.0), ("league", 3000.0)), excommunicationDays = 1800.0, excommunicationStability = 10.0, holyWarMorale = 10.0, holyWarAtt = 0.05, holyWarExhaustion = 0.5, holyWarWinPiety = 500.0, leagueOpinion = 5.0 };
     /// <summary>data/faiths.js</summary>
-    public static readonly FAITH_IDENTITY_T FAITH_IDENTITY = new FAITH_IDENTITY_T() { radiant = new FAITH_IDENTITY_radiant_T() { mods = NumMap.Of(("tax", 0.1), ("stability", 2.0)), holyWarCostMult = 1.5, desc = "+10% tax, +2 stability. Holy wars cost 50% more piety." }, covenant = new FAITH_IDENTITY_covenant_T() { mods = NumMap.Of(("civilResearch", 0.1), ("acceptance", 3.0), ("morale", -5.0)), holyWarCostMult = 1.0, desc = "+10% research, +3 diplomatic acceptance, -5% morale." }, ancestors = new FAITH_IDENTITY_ancestors_T() { mods = NumMap.Of(("morale", 10.0), ("nobleGrowth", 0.1), ("trade", -0.05)), holyWarCostMult = 1.0, desc = "+10% morale, +10% noble growth, -5% trade." } };
+    public static readonly OMap<FAITH_IDENTITY_T> FAITH_IDENTITY = new() { ["radiant"] = new FAITH_IDENTITY_T() { mods = NumMap.Of(("tax", 0.1), ("stability", 2.0)), holyWarCostMult = 1.5, desc = "+10% tax, +2 stability. Holy wars cost 50% more piety." }, ["covenant"] = new FAITH_IDENTITY_T() { mods = NumMap.Of(("civilResearch", 0.1), ("acceptance", 3.0), ("morale", -5.0)), holyWarCostMult = 1.0, desc = "+10% research, +3 diplomatic acceptance, -5% morale." }, ["ancestors"] = new FAITH_IDENTITY_T() { mods = NumMap.Of(("morale", 10.0), ("nobleGrowth", 0.1), ("trade", -0.05)), holyWarCostMult = 1.0, desc = "+10% morale, +10% noble growth, -5% trade." } };
     /// <summary>data/faiths.js</summary>
     public static readonly FOUNDING_T FOUNDING = new FOUNDING_T() { cost = 50000.0, templeLevel = 10.0, tenetCount = 2.0, winDays = 1800.0, win = NumMap.Of(("happiness", 10.0), ("faithSpread", 0.15)), winLegitimacy = 20.0, deterDays = 1800.0, lossPietyShare = 0.5 };
     /// <summary>data/faiths.js</summary>
@@ -201,9 +201,9 @@ public static partial class C
     /// <summary>data/faiths.js</summary>
     public static readonly NumMap ZEAL = NumMap.Of(("conqueror", 1.3), ("merchant", 0.5), ("diplomat", 0.9), ("defender", 1.1), ("manipulator", 0.8), ("expansionist", 1.0));
     /// <summary>data/flags.js</summary>
-    public static readonly List<DIVISIONSItem_T> DIVISIONS = new() { new DIVISIONSItem_T() { id = "plain", name = "Plain" }, new DIVISIONSItem_T() { id = "pale", name = "Halved vertically" }, new DIVISIONSItem_T() { id = "fess", name = "Halved horizontally" }, new DIVISIONSItem_T() { id = "quarterly", name = "Quartered" }, new DIVISIONSItem_T() { id = "cross", name = "Cross" }, new DIVISIONSItem_T() { id = "saltire", name = "Saltire" }, new DIVISIONSItem_T() { id = "chief", name = "Top band" }, new DIVISIONSItem_T() { id = "bend", name = "Diagonal" }, new DIVISIONSItem_T() { id = "border", name = "Border" }, new DIVISIONSItem_T() { id = "stripes", name = "Stripes" } };
+    public static readonly List<OMap<string>> DIVISIONS = new() { new() { ["id"] = "plain", ["name"] = "Plain" }, new() { ["id"] = "pale", ["name"] = "Halved vertically" }, new() { ["id"] = "fess", ["name"] = "Halved horizontally" }, new() { ["id"] = "quarterly", ["name"] = "Quartered" }, new() { ["id"] = "cross", ["name"] = "Cross" }, new() { ["id"] = "saltire", ["name"] = "Saltire" }, new() { ["id"] = "chief", ["name"] = "Top band" }, new() { ["id"] = "bend", ["name"] = "Diagonal" }, new() { ["id"] = "border", ["name"] = "Border" }, new() { ["id"] = "stripes", ["name"] = "Stripes" } };
     /// <summary>data/flags.js</summary>
-    public static readonly List<FLAG_COLORSItem_T> FLAG_COLORS = new() { new FLAG_COLORSItem_T() { id = "red", name = "Crimson", hex = "#a3222a" }, new FLAG_COLORSItem_T() { id = "blue", name = "Azure", hex = "#1f4f9a" }, new FLAG_COLORSItem_T() { id = "green", name = "Forest", hex = "#2b6b34" }, new FLAG_COLORSItem_T() { id = "black", name = "Sable", hex = "#1d1a18" }, new FLAG_COLORSItem_T() { id = "purple", name = "Purple", hex = "#5e2c7a" }, new FLAG_COLORSItem_T() { id = "orange", name = "Ochre", hex = "#c06a1c" }, new FLAG_COLORSItem_T() { id = "teal", name = "Teal", hex = "#1e6f6c" }, new FLAG_COLORSItem_T() { id = "maroon", name = "Maroon", hex = "#5a1b20" }, new FLAG_COLORSItem_T() { id = "white", name = "Argent", hex = "#eeeae0" }, new FLAG_COLORSItem_T() { id = "gold", name = "Or", hex = "#e0b32e" }, new FLAG_COLORSItem_T() { id = "sky", name = "Sky", hex = "#7fb2dc" }, new FLAG_COLORSItem_T() { id = "grey", name = "Ash", hex = "#8a8780" } };
+    public static readonly List<OMap<string>> FLAG_COLORS = new() { new() { ["id"] = "red", ["name"] = "Crimson", ["hex"] = "#a3222a" }, new() { ["id"] = "blue", ["name"] = "Azure", ["hex"] = "#1f4f9a" }, new() { ["id"] = "green", ["name"] = "Forest", ["hex"] = "#2b6b34" }, new() { ["id"] = "black", ["name"] = "Sable", ["hex"] = "#1d1a18" }, new() { ["id"] = "purple", ["name"] = "Purple", ["hex"] = "#5e2c7a" }, new() { ["id"] = "orange", ["name"] = "Ochre", ["hex"] = "#c06a1c" }, new() { ["id"] = "teal", ["name"] = "Teal", ["hex"] = "#1e6f6c" }, new() { ["id"] = "maroon", ["name"] = "Maroon", ["hex"] = "#5a1b20" }, new() { ["id"] = "white", ["name"] = "Argent", ["hex"] = "#eeeae0" }, new() { ["id"] = "gold", ["name"] = "Or", ["hex"] = "#e0b32e" }, new() { ["id"] = "sky", ["name"] = "Sky", ["hex"] = "#7fb2dc" }, new() { ["id"] = "grey", ["name"] = "Ash", ["hex"] = "#8a8780" } };
     /// <summary>data/flags.js</summary>
     public static readonly OMap<SYMBOLS_T> SYMBOLS = new() { ["none"] = new SYMBOLS_T() { name = "None", d = "" }, ["crown"] = new SYMBOLS_T() { name = "Crown", d = "M3 18 L3 8 L8 12 L12 5 L16 12 L21 8 L21 18 Z M3 19.5 H21 V21 H3 Z" }, ["star"] = new SYMBOLS_T() { name = "Star", d = "M12 2.5 L14.6 9 L21.5 9.3 L16.1 13.6 L18 20.5 L12 16.6 L6 20.5 L7.9 13.6 L2.5 9.3 L9.4 9 Z" }, ["moon"] = new SYMBOLS_T() { name = "Crescent", d = "M15 3 A9 9 0 1 0 15 21 A7 7 0 1 1 15 3 Z" }, ["tower"] = new SYMBOLS_T() { name = "Tower", d = "M6 21 V9 H5 V4 H8 V6 H10.5 V4 H13.5 V6 H16 V4 H19 V9 H18 V21 H14 V16 A2 2 0 0 0 10 16 V21 Z" }, ["sword"] = new SYMBOLS_T() { name = "Sword", d = "M11 2 H13 V15 H11 Z M7 15 H17 V17 H7 Z M11 17 H13 V21 H11 Z M10.5 21 H13.5 V22.5 H10.5 Z" }, ["sun"] = new SYMBOLS_T() { name = "Sun", d = "M12 7 A5 5 0 1 1 12 17 A5 5 0 1 1 12 7 Z M11 1 H13 L12 5 Z M11 23 H13 L12 19 Z M1 11 V13 L5 12 Z M23 11 V13 L19 12 Z M3.5 5 L5 3.5 L7.5 7.5 Z M20.5 19 L19 20.5 L16.5 16.5 Z M19 3.5 L20.5 5 L16.5 7.5 Z M5 20.5 L3.5 19 L7.5 16.5 Z" }, ["key"] = new SYMBOLS_T() { name = "Key", d = "M8 3 A5 5 0 1 1 8 13 A5 5 0 1 1 8 3 Z M8 6 A2 2 0 1 0 8 10 A2 2 0 1 0 8 6 Z M12 7 H22 V9.5 H20 V12 H18 V9.5 H16 V11 H14 V9.5 H12 Z" }, ["tree"] = new SYMBOLS_T() { name = "Tree", d = "M12 2 L19 11 H15.5 L20 17 H13.2 V22 H10.8 V17 H4 L8.5 11 H5 Z" }, ["cross"] = new SYMBOLS_T() { name = "Cross", d = "M10 2 H14 V8 H20 V12 H14 V22 H10 V12 H4 V8 H10 Z" }, ["lily"] = new SYMBOLS_T() { name = "Lily", d = "M12 2 C15 6 15 10 12 14 C9 10 9 6 12 2 Z M11 13 C7 7 3 9 4 13 C5 12 7 12 9 15 Z M13 13 C17 7 21 9 20 13 C19 12 17 12 15 15 Z M7 15 H17 V17 H7 Z M11 17 H13 V22 H11 Z" }, ["horse"] = new SYMBOLS_T() { name = "Horse head", d = "M7 22 C6 16 7 12 9 9 L6 9 L5 7 L9 4 L11 2 L12 4 C16 4 19 8 19 13 L19 22 Z" }, ["boar"] = new SYMBOLS_T() { name = "Tusk", d = "M4 20 C4 10 10 4 20 4 C14 8 11 13 11 20 Z" }, ["anchor"] = new SYMBOLS_T() { name = "Anchor", d = "M11 6 H13 V19 C15.5 18.6 17.5 17 18.5 14.5 L16.5 14 L20 10.5 L21 15.5 L20 15 C18.5 19 15.5 21.5 12 21.5 C8.5 21.5 5.5 19 4 15 L3 15.5 L4 10.5 L7.5 14 L5.5 14.5 C6.5 17 8.5 18.6 11 19 Z M12 1.5 A2.5 2.5 0 1 1 12 6.5 A2.5 2.5 0 1 1 12 1.5 Z M8 8 H16 V10 H8 Z" }, ["eagle"] = new SYMBOLS_T() { name = "Wings", d = "M12 6 L14 9 L22 5 L19 11 L22 11 L16 15 L14 14 L13 21 H11 L10 14 L8 15 L2 11 L5 11 L2 5 L10 9 Z" }, ["wheel"] = new SYMBOLS_T() { name = "Wheel", d = "M12 2 A10 10 0 1 1 12 22 A10 10 0 1 1 12 2 Z M12 5 A7 7 0 1 0 12 19 A7 7 0 1 0 12 5 Z M11 4 H13 V20 H11 Z M4 11 H20 V13 H4 Z" } };
     /// <summary>data/flags.js</summary>
@@ -211,7 +211,7 @@ public static partial class C
     /// <summary>data/journal-targets.js</summary>
     public static readonly List<string> NOTABLE_EVENTS = new() { "war", "peace", "conquest", "fall", "eliminated", "rebellion", "independence", "coalition", "treaty_broken", "government", "transfer", "annexation", "victory", "assassination", "capital", "private_war", "federation", "colony", "intervention", "nobles", "crown", "regency", "inheritance" };
     /// <summary>data/journal-targets.js</summary>
-    public static readonly OMap<TARGETS_T> TARGETS = new() { ["invariants"] = new TARGETS_T() { label = "Invariant violations", red = 1.0 }, ["determinism"] = new TARGETS_T() { label = "Save/load gives an identical game" }, ["charsFromNothing"] = new TARGETS_T() { label = "Characters appearing from nothing", red = 1.0 }, ["armyOverCap"] = new TARGETS_T() { label = "Army over its size cap (monthly checks)", red = 11.0 }, ["landless"] = new TARGETS_T() { label = "Realm alive with no provinces, or fallen realm owning land", red = 1.0 }, ["msPerDay"] = new TARGETS_T() { label = "Average ms per game day (whole run)", red = 40.0 }, ["slowestDay"] = new TARGETS_T() { label = "Slowest single day (ms)", red = 400.0 }, ["priceAtLimit"] = new TARGETS_T() { label = "A good at its world price cap or floor (years in a row)", red = 5.0, nearCap = 0.98, nearFloor = 0.02 }, ["debtShare"] = new TARGETS_T() { label = "Realms in debt (%)", red = 10.0 }, ["treasuryMonths"] = new TARGETS_T() { label = "Median gold reserve (months of income)", green = new() { 2.0, 12.0 } }, ["corruptionShare"] = new TARGETS_T() { label = "Median corruption (% of gross income)", red = 25.0 }, ["coinBooks"] = new TARGETS_T() { label = "Coin books off (% of world coin)", red = 1.0 }, ["foodMonths"] = new TARGETS_T() { label = "Median food stock (months of use)", green = new() { 1.0, 12.0 }, redBelow = 0.25 }, ["famineShare"] = new TARGETS_T() { label = "Provinces in famine (%)", red = 15.0 }, ["popGrowth"] = new TARGETS_T() { label = "World population growth per year, 5-year average (%)", green = new() { 0.0, 3.0 } }, ["goalCompletion"] = new TARGETS_T() { label = "AI wars ended with aim met (%)", green = new() { 50.0, 100.0 }, amberFrom = 30.0, minResolved = 20.0 }, ["warGuard"] = new TARGETS_T() { label = "AI wars declared with the Home Front guard breached", red = 1.0 }, ["noGoalShare"] = new TARGETS_T() { label = "AI realms with no goal for 5+ years (%)", red = 25.0, days = 1825.0 }, ["warWithoutAim"] = new TARGETS_T() { label = "AI war declared without an aim", red = 1.0 }, ["largestShare"] = new TARGETS_T() { label = "Largest realm's share of owned provinces (%)", red = 40.0 }, ["realmsAlive"] = new TARGETS_T() { label = "Realms alive (scaled to the starting count; bands are for 41 at start)", redBelow = 8.0, amberBelow = 15.0, ofStart = 41.0 }, ["quietYears"] = new TARGETS_T() { label = "Years with no war anywhere (flag only)" }, ["firstGunpowder"] = new TARGETS_T() { label = "First gunpowder realm (year)", amberFrom = 70.0, greenFrom = 90.0 } };
+    public static readonly OMap<TARGETS_T> TARGETS = new() { ["invariants"] = new TARGETS_T() { label = "Invariant violations", red = 1.0 }, ["determinism"] = new TARGETS_T() { label = "Save/load gives an identical game" }, ["charsFromNothing"] = new TARGETS_T() { label = "Characters appearing from nothing", red = 1.0 }, ["armyOverCap"] = new TARGETS_T() { label = "Army over its size cap (monthly checks)", red = 11.0, amber = (object)1.0 }, ["landless"] = new TARGETS_T() { label = "Realm alive with no provinces, or fallen realm owning land", red = 1.0 }, ["msPerDay"] = new TARGETS_T() { label = "Average ms per game day (whole run)", red = 40.0, amber = (object)25.0 }, ["slowestDay"] = new TARGETS_T() { label = "Slowest single day (ms)", red = 400.0, amber = (object)150.0 }, ["priceAtLimit"] = new TARGETS_T() { label = "A good at its world price cap or floor (years in a row)", red = 5.0, amber = (object)2.0, nearCap = 0.98, nearFloor = 0.02 }, ["debtShare"] = new TARGETS_T() { label = "Realms in debt (%)", red = 10.0, amber = (object)5.0 }, ["treasuryMonths"] = new TARGETS_T() { label = "Median gold reserve (months of income)", amber = new List<double>() { 0.5, 24.0 }, green = new() { 2.0, 12.0 } }, ["corruptionShare"] = new TARGETS_T() { label = "Median corruption (% of gross income)", red = 25.0, amber = (object)10.0 }, ["coinBooks"] = new TARGETS_T() { label = "Coin books off (% of world coin)", red = 1.0, amber = (object)0.1 }, ["foodMonths"] = new TARGETS_T() { label = "Median food stock (months of use)", green = new() { 1.0, 12.0 }, redBelow = 0.25 }, ["famineShare"] = new TARGETS_T() { label = "Provinces in famine (%)", red = 15.0, amber = (object)5.0 }, ["popGrowth"] = new TARGETS_T() { label = "World population growth per year, 5-year average (%)", amber = new List<double>() { -2.0, 5.0 }, green = new() { 0.0, 3.0 } }, ["goalCompletion"] = new TARGETS_T() { label = "AI wars ended with aim met (%)", green = new() { 50.0, 100.0 }, amberFrom = 30.0, minResolved = 20.0 }, ["warGuard"] = new TARGETS_T() { label = "AI wars declared with the Home Front guard breached", red = 1.0 }, ["noGoalShare"] = new TARGETS_T() { label = "AI realms with no goal for 5+ years (%)", red = 25.0, amber = (object)10.0, days = 1825.0 }, ["warWithoutAim"] = new TARGETS_T() { label = "AI war declared without an aim", red = 1.0 }, ["largestShare"] = new TARGETS_T() { label = "Largest realm's share of owned provinces (%)", red = 40.0, amber = (object)25.0 }, ["realmsAlive"] = new TARGETS_T() { label = "Realms alive (scaled to the starting count; bands are for 41 at start)", redBelow = 8.0, amberBelow = 15.0, ofStart = 41.0 }, ["quietYears"] = new TARGETS_T() { label = "Years with no war anywhere (flag only)", amber = (object)20.0 }, ["firstGunpowder"] = new TARGETS_T() { label = "First gunpowder realm (year)", amberFrom = 70.0, greenFrom = 90.0 } };
     /// <summary>data/journal-targets.js</summary>
     public static readonly string TARGETS_STATUS = "proposed";
     /// <summary>data/nobles.js</summary>
@@ -219,7 +219,7 @@ public static partial class C
     /// <summary>data/nobles.js</summary>
     public static readonly NumMap COMMONWEALTH = NumMap.Of(("civilLaw", 8.0), ("university", 11.0), ("loyalHouses", 3.0), ("loyalDays", 3600.0));
     /// <summary>data/nobles.js</summary>
-    public static readonly COUNCIL_T COUNCIL = new COUNCIL_T() { @base = 3.0, perPalace = 0.5, max = 8.0, loyalty = 10.0, bonus = new() { ["martial"] = new COUNCIL_bonus_T() { infAtt = 0.03, cavAtt = 0.03 }, ["mercantile"] = new COUNCIL_bonus_T() { tax = 0.04, trade = 0.04 }, ["pious"] = new COUNCIL_bonus_T() { stability = 1.0 }, ["scholarly"] = new COUNCIL_bonus_T() { civilResearch = 0.05 }, ["intrigue"] = new COUNCIL_bonus_T() { spyAtt = 1.0 } } };
+    public static readonly COUNCIL_T COUNCIL = new COUNCIL_T() { @base = 3.0, perPalace = 0.5, max = 8.0, loyalty = 10.0, bonus = new() { ["martial"] = NumMap.Of(("infAtt", 0.03), ("cavAtt", 0.03)), ["mercantile"] = NumMap.Of(("tax", 0.04), ("trade", 0.04)), ["pious"] = NumMap.Of(("stability", 1.0)), ["scholarly"] = NumMap.Of(("civilResearch", 0.05)), ["intrigue"] = NumMap.Of(("spyAtt", 1.0)) } };
     /// <summary>data/nobles.js</summary>
     public static readonly NumMap COURT = NumMap.Of(("minPct", 3.0), ("maxPct", 10.0), ("loyaltyPerPct", 1.0));
     /// <summary>data/nobles.js</summary>
@@ -237,7 +237,7 @@ public static partial class C
     /// <summary>data/nobles.js</summary>
     public static readonly NumMap LEGIT = NumMap.Of(("perPalace", 0.1), ("perLoyalHouse", 0.3), ("faithShare", 0.2), ("adultHeir", 0.2), ("perDisloyalHouse", -0.4), ("noHeir", -0.3), ("regency", -0.2), ("courtPerPct", 0.04), ("warWin", 5.0), ("holyWarWin", 10.0), ("warLoss", -5.0), ("capitalLost", -15.0), ("treatyBreak", -4.0), ("excommunicated", -10.0), ("high", 80.0), ("low", 50.0), ("crisis", 30.0), ("pretenderChance", 0.03), ("regression", 0.08));
     /// <summary>data/nobles.js</summary>
-    public static readonly SPECIALTY_NAMES_T SPECIALTY_NAMES = new SPECIALTY_NAMES_T() { martial = "Martial", mercantile = "Mercantile", pious = "Pious", scholarly = "Scholarly", intrigue = "Intrigue" };
+    public static readonly OMap<string> SPECIALTY_NAMES = new() { ["martial"] = "Martial", ["mercantile"] = "Mercantile", ["pious"] = "Pious", ["scholarly"] = "Scholarly", ["intrigue"] = "Intrigue" };
     /// <summary>data/nobles.js</summary>
     public static readonly OMap<SUCCESSION_LAWS_T> SUCCESSION_LAWS = new() { ["primogeniture"] = new SUCCESSION_LAWS_T() { name = "Primogeniture", desc = "The eldest child inherits. Stable, but a weak heir is a risk." }, ["seniority"] = new SUCCESSION_LAWS_T() { name = "Seniority", desc = "The eldest member of the dynasty inherits. Experienced rulers, often old." }, ["elective"] = new SUCCESSION_LAWS_T() { name = "Elective", desc = "The noble houses vote, weighted by renown and loyalty. The best candidate, but a narrow win costs legitimacy." }, ["tanistry"] = new SUCCESSION_LAWS_T() { name = "Tanistry", desc = "Tribal only: the clan picks the strongest. Strife and splits on every death.", tribalOnly = true } };
     /// <summary>data/politics.js</summary>
@@ -253,7 +253,7 @@ public static partial class C
     /// <summary>data/politics.js</summary>
     public static readonly OMap<PRESETS_T> PRESETS = new() { ["balanced"] = new PRESETS_T() { name = "Balanced", landRatio = 0.55, continents = 1.0, resourceMult = 1.0, specialChance = 0.12, startArmyMult = 1.0, barbarianDensity = 1.0, independentShare = 0.35, mountainBias = 0.0, desc = "One continent, balanced resources." }, ["rich"] = new PRESETS_T() { name = "Resource-Rich", landRatio = 0.58, continents = 1.0, resourceMult = 1.35, specialChance = 0.22, startArmyMult = 0.9, barbarianDensity = 0.8, independentShare = 0.4, mountainBias = 0.03, desc = "More fertile land and special resources. Faster economies." }, ["militarized"] = new PRESETS_T() { name = "Militarized", landRatio = 0.55, continents = 1.0, resourceMult = 0.95, specialChance = 0.1, startArmyMult = 2.2, barbarianDensity = 1.6, independentShare = 0.25, mountainBias = 0.0, desc = "Large starting armies, more barbarians, aggressive rulers.", aggressionBonus = 0.3 }, ["fragmented"] = new PRESETS_T() { name = "Fragmented", landRatio = 0.45, continents = 4.0, resourceMult = 1.0, specialChance = 0.12, startArmyMult = 1.0, barbarianDensity = 1.0, independentShare = 0.35, mountainBias = 0.06, desc = "Several landmasses and mountain ranges split the world." }, ["random"] = new PRESETS_T() { name = "Random", desc = "Parameters are rolled from the seed.", random = true } };
     /// <summary>data/politics.js</summary>
-    public static readonly RELIGIONS_T RELIGIONS = new RELIGIONS_T() { radiant = new RELIGIONS_radiant_T() { name = "Radiant Faith", color = "#e8c15a" }, covenant = new RELIGIONS_covenant_T() { name = "Old Covenant", color = "#6aa0d8" }, ancestors = new RELIGIONS_ancestors_T() { name = "Way of the Ancestors", color = "#c46a4a" } };
+    public static readonly OMap<RELIGIONS_T> RELIGIONS = new() { ["radiant"] = new RELIGIONS_T() { name = "Radiant Faith", color = "#e8c15a" }, ["covenant"] = new RELIGIONS_T() { name = "Old Covenant", color = "#6aa0d8" }, ["ancestors"] = new RELIGIONS_T() { name = "Way of the Ancestors", color = "#c46a4a" } };
     /// <summary>data/politics.js</summary>
     public static readonly List<string> RELIGION_IDS = new() { "radiant", "covenant", "ancestors" };
     /// <summary>data/politics.js</summary>
@@ -267,11 +267,11 @@ public static partial class C
     /// <summary>data/ships.js</summary>
     public static readonly NumMap NAVAL = NumMap.Of(("homeWaterMult", 1.5), ("flagshipHull", 0.25), ("flagshipMorale", 10.0), ("retreatMorale", 25.0), ("rounds", 8.0), ("dmgPerRound", 0.45), ("cooldown", 10.0), ("repairPerDay", 0.04), ("windEdge", 0.08), ("admiralPerMartial", 0.012), ("oceanDepth", 7.0));
     /// <summary>data/ships.js</summary>
-    public static readonly SHIPS_T SHIPS = new SHIPS_T() { light = new SHIPS_light_T() { name = "Light Ship", @short = "Light", att = 20.0, hull = 150.0, carry = 250.0, speed = 6.5, harbor = 1.0, days = 20.0, cost = NumMap.Of(("wood", 300.0), ("iron", 50.0), ("gold", 200.0)), upkeep = 60.0, home = "river", river = true, morale = 60.0, desc = "Fast oared galley. The only ship that can sail up rivers. Fights best on rivers." }, medium = new SHIPS_medium_T() { name = "Medium Ship", @short = "Medium", att = 40.0, hull = 300.0, carry = 500.0, speed = 5.5, harbor = 4.0, days = 35.0, cost = NumMap.Of(("wood", 600.0), ("iron", 120.0), ("gold", 450.0)), upkeep = 130.0, home = "coast", river = false, morale = 70.0, desc = "Sailing cog for coastal waters. Fights best near the shore." }, heavy = new SHIPS_heavy_T() { name = "Heavy Ship", @short = "Heavy", att = 70.0, hull = 600.0, carry = 1000.0, speed = 4.5, harbor = 7.0, days = 50.0, cost = NumMap.Of(("wood", 1200.0), ("iron", 250.0), ("gold", 900.0)), upkeep = 280.0, home = "ocean", river = false, morale = 80.0, desc = "Great carrack for the open ocean. Fights best far from land." } };
+    public static readonly OMap<SHIPS_T> SHIPS = new() { ["light"] = new SHIPS_T() { name = "Light Ship", @short = "Light", att = 20.0, hull = 150.0, carry = 250.0, speed = 6.5, harbor = 1.0, days = 20.0, cost = NumMap.Of(("wood", 300.0), ("iron", 50.0), ("gold", 200.0)), upkeep = 60.0, home = "river", river = true, morale = 60.0, desc = "Fast oared galley. The only ship that can sail up rivers. Fights best on rivers." }, ["medium"] = new SHIPS_T() { name = "Medium Ship", @short = "Medium", att = 40.0, hull = 300.0, carry = 500.0, speed = 5.5, harbor = 4.0, days = 35.0, cost = NumMap.Of(("wood", 600.0), ("iron", 120.0), ("gold", 450.0)), upkeep = 130.0, home = "coast", river = false, morale = 70.0, desc = "Sailing cog for coastal waters. Fights best near the shore." }, ["heavy"] = new SHIPS_T() { name = "Heavy Ship", @short = "Heavy", att = 70.0, hull = 600.0, carry = 1000.0, speed = 4.5, harbor = 7.0, days = 50.0, cost = NumMap.Of(("wood", 1200.0), ("iron", 250.0), ("gold", 900.0)), upkeep = 280.0, home = "ocean", river = false, morale = 80.0, desc = "Great carrack for the open ocean. Fights best far from land." } };
     /// <summary>data/ships.js</summary>
     public static readonly List<string> SHIP_TYPES = new() { "light", "medium", "heavy" };
     /// <summary>data/ships.js</summary>
-    public static readonly WATER_NAMES_T WATER_NAMES = new WATER_NAMES_T() { river = "River", coast = "Coastal waters", ocean = "Open ocean" };
+    public static readonly OMap<string> WATER_NAMES = new() { ["river"] = "River", ["coast"] = "Coastal waters", ["ocean"] = "Open ocean" };
     /// <summary>data/techs.js</summary>
     public static readonly double GUNPOWDER_MULT = 3.0;
     /// <summary>data/techs.js</summary>
@@ -287,7 +287,7 @@ public static partial class C
     /// <summary>data/techs.js</summary>
     public static readonly double TECH_RES_GROWTH = 1.4;
     /// <summary>data/techs.js</summary>
-    public static readonly TECH_SLOW_T TECH_SLOW = new TECH_SLOW_T() { pts = 9.0, res = 1.5, gunpowderPtsGrowth = 1.5, gateFrom = 4.0, gateOffset = 1.0, gate = new TECH_SLOW_gate_T() { civil = "university", military = "academy" }, outerShare = 0.5 };
+    public static readonly TECH_SLOW_T TECH_SLOW = new TECH_SLOW_T() { pts = 9.0, res = 1.5, gunpowderPtsGrowth = 1.5, gateFrom = 4.0, gateOffset = 1.0, gate = new() { ["civil"] = "university", ["military"] = "academy" }, outerShare = 0.5 };
     /// <summary>data/terrain.js</summary>
     public static readonly NumMap COAST_MODS = NumMap.Of(("food", 1.05), ("trade", 1.1));
     /// <summary>data/terrain.js</summary>
@@ -307,7 +307,7 @@ public static partial class C
     /// <summary>data/units.js</summary>
     public static readonly NumMap IRON_UPKEEP = NumMap.Of(("spearman", 0.0005), ("swordsman", 0.002), ("pikeman", 0.0015), ("man_at_arms", 0.003), ("crossbowman", 0.0015), ("light_cavalry", 0.001), ("knight", 0.004), ("holy_knight", 0.004), ("catapult", 0.01), ("trebuchet", 0.02), ("handgunner", 0.002), ("pistoleer", 0.003), ("cannon", 0.05));
     /// <summary>data/units.js</summary>
-    public static readonly TRAIN_BUILDING_T TRAIN_BUILDING = new TRAIN_BUILDING_T() { infantry = "barracks", ranged = "archery_range", cavalry = "stables", siege = "siege_workshop" };
+    public static readonly OMap<string> TRAIN_BUILDING = new() { ["infantry"] = "barracks", ["ranged"] = "archery_range", ["cavalry"] = "stables", ["siege"] = "siege_workshop" };
     /// <summary>data/units.js</summary>
     public static readonly OMap<UNITS_T> UNITS = new() { ["militia"] = new UNITS_T() { name = "Militia", morale = 45.0, bspeed = 1.0, cls = "infantry", tier = 1.0, att = 4.0, def = 2.0, hp = 30.0, speed = 3.2, carry = 10.0, cost = NumMap.Of(("food", 6.0), ("wood", 4.0), ("gold", 5.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.0072), ("food", 0.008)), days = 4.0, req = new UNITS_req_T() { b = NumMap.Of(("barracks", 1.0)) }, desc = "Cheap levy. Weak, but fills the line." }, ["spearman"] = new UNITS_T() { name = "Spearmen", morale = 60.0, bspeed = 1.0, cls = "infantry", tier = 1.0, att = 7.0, def = 5.0, hp = 50.0, speed = 3.0, carry = 15.0, cost = NumMap.Of(("wood", 12.0), ("iron", 5.0), ("gold", 9.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.0144), ("food", 0.01), ("iron", 0.0005)), days = 6.0, req = new UNITS_req_T() { b = NumMap.Of(("barracks", 1.0)) }, desc = "Solid line infantry, strong against cavalry.", bonus = NumMap.Of(("cavalry", 1.6)), wallDmg = 0.02 }, ["swordsman"] = new UNITS_T() { name = "Swordsmen", morale = 70.0, bspeed = 1.05, cls = "infantry", tier = 2.0, att = 11.0, def = 6.0, hp = 60.0, speed = 3.0, carry = 15.0, cost = NumMap.Of(("wood", 4.0), ("iron", 15.0), ("gold", 15.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.0216), ("food", 0.01), ("iron", 0.002)), days = 8.0, req = new UNITS_req_T() { b = NumMap.Of(("barracks", 2.0)), t = NumMap.Of(("smithing", 1.0)) }, desc = "Aggressive infantry; cuts down archers and helps assault walls.", bonus = NumMap.Of(("ranged", 1.3), ("infantry", 1.1)), wallDmg = 0.04 }, ["pikeman"] = new UNITS_T() { name = "Pikemen", morale = 72.0, bspeed = 0.8, cls = "infantry", tier = 2.0, att = 9.0, def = 10.0, hp = 70.0, speed = 2.8, carry = 12.0, cost = NumMap.Of(("wood", 18.0), ("iron", 10.0), ("gold", 14.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.0198), ("food", 0.01), ("iron", 0.0015)), days = 8.0, req = new UNITS_req_T() { b = NumMap.Of(("barracks", 3.0)), t = NumMap.Of(("polearms", 1.0)) }, desc = "Heavy spear wall, deadly to cavalry.", bonus = NumMap.Of(("cavalry", 2.0)), wallDmg = 0.02, stratum = "noble" }, ["man_at_arms"] = new UNITS_T() { name = "Men-at-Arms", morale = 85.0, bspeed = 0.85, cls = "infantry", tier = 3.0, att = 16.0, def = 13.0, hp = 95.0, speed = 2.7, carry = 20.0, cost = NumMap.Of(("wood", 6.0), ("iron", 30.0), ("gold", 32.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.0432), ("food", 0.012), ("iron", 0.003)), days = 12.0, req = new UNITS_req_T() { b = NumMap.Of(("barracks", 4.0)), t = NumMap.Of(("plate_armor", 1.0)) }, desc = "Elite armoured infantry.", bonus = NumMap.Of(("infantry", 1.15)), wallDmg = 0.05 }, ["archer"] = new UNITS_T() { name = "Archers", morale = 55.0, bspeed = 1.05, cls = "ranged", tier = 1.0, att = 8.0, def = 2.0, hp = 35.0, speed = 3.2, carry = 10.0, cost = NumMap.Of(("wood", 16.0), ("gold", 9.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.0144), ("food", 0.01)), days = 6.0, req = new UNITS_req_T() { b = NumMap.Of(("archery_range", 1.0)) }, desc = "Ranged volleys before melee. Excellent on walls.", volleys = 3.0 }, ["crossbowman"] = new UNITS_T() { name = "Crossbowmen", morale = 62.0, bspeed = 0.95, cls = "ranged", tier = 2.0, att = 13.0, def = 4.0, hp = 45.0, speed = 2.9, carry = 10.0, cost = NumMap.Of(("wood", 14.0), ("iron", 10.0), ("gold", 15.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.0234), ("food", 0.01), ("iron", 0.0015)), days = 9.0, req = new UNITS_req_T() { b = NumMap.Of(("archery_range", 3.0)), t = NumMap.Of(("crossbows", 1.0)) }, desc = "Heavier ranged infantry with a stronger bolt.", bonus = NumMap.Of(("cavalry", 1.2), ("infantry", 1.1)), volleys = 2.0 }, ["light_cavalry"] = new UNITS_T() { name = "Light Cavalry", morale = 65.0, bspeed = 2.6, cls = "cavalry", tier = 1.0, att = 11.0, def = 4.0, hp = 75.0, speed = 6.0, carry = 40.0, cost = NumMap.Of(("wood", 10.0), ("iron", 8.0), ("food", 20.0), ("gold", 22.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.036), ("food", 0.025), ("iron", 0.001)), days = 10.0, req = new UNITS_req_T() { b = NumMap.Of(("stables", 1.0)) }, desc = "Fast raiders and flankers. Ride down archers and siege crews.", bonus = NumMap.Of(("ranged", 1.5), ("siege", 1.6)) }, ["knight"] = new UNITS_T() { name = "Knights", morale = 90.0, bspeed = 2.0, cls = "cavalry", tier = 3.0, att = 22.0, def = 14.0, hp = 130.0, speed = 4.5, carry = 30.0, cost = NumMap.Of(("wood", 10.0), ("iron", 35.0), ("food", 30.0), ("gold", 60.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.072), ("food", 0.03), ("iron", 0.004)), days = 16.0, req = new UNITS_req_T() { b = NumMap.Of(("stables", 3.0)), t = NumMap.Of(("heavy_cavalry", 1.0)) }, desc = "Devastating shock cavalry.", bonus = NumMap.Of(("infantry", 1.2), ("ranged", 1.4)), stratum = "noble" }, ["ram"] = new UNITS_T() { name = "Battering Ram", morale = 50.0, bspeed = 0.4, cls = "siege", tier = 1.0, att = 0.0, def = 6.0, hp = 200.0, speed = 2.0, carry = 0.0, cost = NumMap.Of(("wood", 120.0), ("iron", 10.0), ("gold", 40.0)), pop = 8.0, upkeep = NumMap.Of(("gold", 0.144), ("food", 0.08)), days = 10.0, req = new UNITS_req_T() { b = NumMap.Of(("siege_workshop", 1.0)) }, desc = "Breaks gates and walls during sieges. Useless in the field.", wallDmg = 6.0 }, ["catapult"] = new UNITS_T() { name = "Catapult", morale = 50.0, bspeed = 0.3, cls = "siege", tier = 2.0, att = 30.0, def = 2.0, hp = 120.0, speed = 1.8, carry = 0.0, cost = NumMap.Of(("wood", 200.0), ("iron", 40.0), ("stone", 40.0), ("gold", 90.0)), pop = 10.0, upkeep = NumMap.Of(("gold", 0.27), ("food", 0.1), ("iron", 0.01)), days = 14.0, req = new UNITS_req_T() { b = NumMap.Of(("siege_workshop", 2.0)), t = NumMap.Of(("siege_engineering", 1.0)) }, desc = "Bombards walls and enemy lines.", wallDmg = 15.0, volleys = 2.0 }, ["trebuchet"] = new UNITS_T() { name = "Trebuchet", morale = 55.0, bspeed = 0.2, cls = "siege", tier = 3.0, att = 45.0, def = 2.0, hp = 150.0, speed = 1.5, carry = 0.0, cost = NumMap.Of(("wood", 350.0), ("iron", 60.0), ("stone", 80.0), ("gold", 160.0)), pop = 12.0, upkeep = NumMap.Of(("gold", 0.45), ("food", 0.12), ("iron", 0.02)), days = 20.0, req = new UNITS_req_T() { b = NumMap.Of(("siege_workshop", 4.0)), t = NumMap.Of(("siege_engineering", 4.0)) }, desc = "Massive counterweight engine, crushes fortresses.", wallDmg = 40.0, volleys = 2.0 }, ["handgunner"] = new UNITS_T() { name = "Handgunners", morale = 68.0, bspeed = 0.9, cls = "ranged", tier = 4.0, att = 26.0, def = 5.0, hp = 50.0, speed = 2.8, carry = 10.0, cost = NumMap.Of(("wood", 10.0), ("iron", 30.0), ("stone", 6.0), ("gold", 60.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.06), ("food", 0.011), ("iron", 0.002)), days = 14.0, req = new UNITS_req_T() { b = NumMap.Of(("arsenal", 1.0)), t = NumMap.Of(("handgonnes", 1.0)) }, desc = "Gunpowder infantry. Slow, costly volleys that punch through plate armour.", bonus = NumMap.Of(("cavalry", 1.35), ("infantry", 1.15)), volleys = 2.0, pierce = 1.0, trainAt = "arsenal", gunpowder = true }, ["pistoleer"] = new UNITS_T() { name = "Pistoleers", morale = 75.0, bspeed = 2.4, cls = "cavalry", tier = 4.0, att = 25.0, def = 9.0, hp = 105.0, speed = 5.6, carry = 35.0, cost = NumMap.Of(("wood", 8.0), ("iron", 30.0), ("food", 30.0), ("gold", 95.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.085), ("food", 0.028), ("iron", 0.003)), days = 16.0, req = new UNITS_req_T() { b = NumMap.Of(("arsenal", 3.0)), t = NumMap.Of(("wheellock_pistols", 1.0)) }, desc = "Light cavalry with wheel-lock pistols: fire at close range, wheel away, reload.", bonus = NumMap.Of(("cavalry", 1.35), ("infantry", 1.1), ("siege", 1.6)), pierce = 0.6, trainAt = "arsenal", gunpowder = true }, ["cannon"] = new UNITS_T() { name = "Cannon", morale = 60.0, bspeed = 0.3, cls = "siege", tier = 4.0, att = 85.0, def = 3.0, hp = 180.0, speed = 1.3, carry = 0.0, cost = NumMap.Of(("wood", 250.0), ("iron", 220.0), ("stone", 60.0), ("gold", 420.0)), pop = 14.0, upkeep = NumMap.Of(("gold", 0.75), ("food", 0.15), ("iron", 0.05)), days = 26.0, req = new UNITS_req_T() { b = NumMap.Of(("arsenal", 5.0)), t = NumMap.Of(("bombards", 1.0)) }, desc = "Bronze siege gun. Shatters walls in days and tears through packed ranks.", wallDmg = 110.0, volleys = 3.0, pierce = 0.5, trainAt = "arsenal", gunpowder = true, gpSlots = 150.0 }, ["holy_knight"] = new UNITS_T() { name = "Holy Order Knights", morale = 90.0, bspeed = 2.0, cls = "cavalry", tier = 3.0, att = 22.0, def = 14.0, hp = 130.0, speed = 4.5, carry = 30.0, cost = NumMap.Of(("wood", 10.0), ("iron", 35.0), ("food", 30.0)), pop = 1.0, upkeep = NumMap.Of(("gold", 0.0), ("food", 0.03), ("iron", 0.004)), days = 16.0, req = new UNITS_req_T() { b = NumMap.Of(("temple", 5.0)) }, desc = "Sworn knights of the faith. Knight stats, paid in piety instead of gold; stronger the more realms share the faith, the more of the world it holds, and the more holy sites you keep. 80 per Temple level in the realm. Without piety 10% desert each month.", bonus = NumMap.Of(("infantry", 1.2), ("ranged", 1.4)), stratum = "noble", trainAt = "temple", pietyCost = 30.0, pietyUpkeep = 2.2, holy = true }, ["bodyguard"] = new UNITS_T() { name = "General's Bodyguard", morale = 95.0, bspeed = 2.1, cls = "cavalry", tier = 3.0, att = 24.0, def = 16.0, hp = 140.0, speed = 4.5, carry = 0.0, cost = NumMap.Of(), pop = 0.0, upkeep = NumMap.Of(("gold", 0.0), ("food", 0.0)), days = 0.0, desc = "Hand-picked heavy horsemen sworn to the general. If the general falls, the whole army breaks — keep them out of harm's way. Their presence steadies nearby troops.", bonus = NumMap.Of(("infantry", 1.15), ("ranged", 1.3)), noRecruit = true } };
     /// <summary>data/units.js</summary>
@@ -343,21 +343,21 @@ public static partial class C
     /// <summary>economy/workforce.js</summary>
     public static readonly List<string> SECTORS = new() { "farm", "lumber_mill", "quarry", "iron_mine", "market" };
     /// <summary>economy/workforce.js</summary>
-    public static readonly SECTOR_BUILDING_T SECTOR_BUILDING = new SECTOR_BUILDING_T() { farm = "farm", lumber_mill = "lumber_mill", quarry = "quarry", iron_mine = "iron_mine", market = "market" };
+    public static readonly OMap<string> SECTOR_BUILDING = new() { ["farm"] = "farm", ["lumber_mill"] = "lumber_mill", ["quarry"] = "quarry", ["iron_mine"] = "iron_mine", ["market"] = "market" };
     /// <summary>economy/workforce.js</summary>
-    public static readonly SECTOR_GOOD_T SECTOR_GOOD = new SECTOR_GOOD_T() { farm = "food", lumber_mill = "wood", quarry = "stone", iron_mine = "iron", market = "gold" };
+    public static readonly OMap<string> SECTOR_GOOD = new() { ["farm"] = "food", ["lumber_mill"] = "wood", ["quarry"] = "stone", ["iron_mine"] = "iron", ["market"] = "gold" };
     /// <summary>economy/workforce.js</summary>
-    public static readonly SECTOR_NAME_T SECTOR_NAME = new SECTOR_NAME_T() { farm = "Food", lumber_mill = "Wood", quarry = "Stone", iron_mine = "Iron", market = "Trade" };
+    public static readonly OMap<string> SECTOR_NAME = new() { ["farm"] = "Food", ["lumber_mill"] = "Wood", ["quarry"] = "Stone", ["iron_mine"] = "Iron", ["market"] = "Trade" };
     /// <summary>economy/workforce.js</summary>
     public static readonly NumMap WORK = NumMap.Of(("share", 0.6), ("move", 0.15), ("quarryUnhappy", 1.0), ("ironUnhappy", 2.0), ("marketTradeCap", 10.0));
     /// <summary>intel/espionage.js</summary>
-    public static readonly OMap<MISSIONS_T> MISSIONS = new() { ["scout_military"] = new MISSIONS_T() { name = "Scout armies", @base = 0.8, spies = 1.0, desc = "Estimate the target's armies, garrisons and fortresses." }, ["scout_economy"] = new MISSIONS_T() { name = "Scout economy", @base = 0.85, spies = 1.0, desc = "Estimate treasury, production and population." }, ["scout_tech"] = new MISSIONS_T() { name = "Scout technology", @base = 0.7, spies = 1.0, desc = "Learn the target's technology levels." }, ["scout_court"] = new MISSIONS_T() { name = "Scout court", @base = 0.75, spies = 1.0, desc = "Learn about the ruler, heirs, loyalty and stability." }, ["sabotage"] = new MISSIONS_T() { name = "Sabotage", @base = 0.45, spies = 2.0, desc = "Destroy a construction in progress or damage a building." }, ["incite"] = new MISSIONS_T() { name = "Incite unrest", @base = 0.45, spies = 2.0, desc = "Stir up unrest in the target's least happy province." }, ["steal_tech"] = new MISSIONS_T() { name = "Steal technology", @base = 0.35, spies = 3.0, desc = "Copy research progress the target is ahead in." }, ["assassinate"] = new MISSIONS_T() { name = "Assassinate heir", @base = 0.2, spies = 4.0, desc = "Murder the target's heir. Discovery is a cause for war." }, ["fabricate_claim"] = new MISSIONS_T() { name = "Fabricate claim", @base = 0.8, spies = 2.0, desc = "Forge documents for a claim on one of their provinces (a casus belli).", net = 30.0, cost = 15.0 }, ["bribe_baron"] = new MISSIONS_T() { name = "Bribe a baron", @base = 0.6, spies = 1.0, desc = "-15 loyalty for one of their noble houses.", net = 40.0, cost = 10.0, gold = 1500.0 }, ["stir_feud"] = new MISSIONS_T() { name = "Stir a feud", @base = 0.55, spies = 2.0, desc = "Turn two of their houses against each other (+20 grudge).", net = 40.0, cost = 10.0 }, ["steal_vault"] = new MISSIONS_T() { name = "Steal from vault", @base = 0.4, spies = 3.0, desc = "Take 5% of their federation vault.", net = 60.0, cost = 20.0 }, ["sabotage_roads"] = new MISSIONS_T() { name = "Sabotage roads", @base = 0.55, spies = 2.0, desc = "Their Roads in a province lose a level.", net = 30.0, cost = 10.0 }, ["expose_fabrication"] = new MISSIONS_T() { name = "Expose forgery", @base = 0.7, spies = 1.0, desc = "Reveal a claim they forged against you; it is void and they lose honour.", net = 20.0, cost = 5.0 }, ["false_intel"] = new MISSIONS_T() { name = "Plant false intel", @base = 0.5, spies = 2.0, desc = "For a year their AI misjudges your armies by up to 30%.", net = 50.0, cost = 10.0 }, ["poison_wells"] = new MISSIONS_T() { name = "Poison wells", @base = 0.35, spies = 3.0, desc = "Famine and unrest in a province (plague comes in 1.7). Exposure is a grave crime.", net = 70.0, cost = 25.0 } };
+    public static readonly OMap<MISSIONS_T> MISSIONS = new() { ["scout_military"] = new MISSIONS_T() { name = "Scout armies", days = (object)8.0, @base = 0.8, spies = 1.0, desc = "Estimate the target's armies, garrisons and fortresses." }, ["scout_economy"] = new MISSIONS_T() { name = "Scout economy", days = (object)8.0, @base = 0.85, spies = 1.0, desc = "Estimate treasury, production and population." }, ["scout_tech"] = new MISSIONS_T() { name = "Scout technology", days = (object)12.0, @base = 0.7, spies = 1.0, desc = "Learn the target's technology levels." }, ["scout_court"] = new MISSIONS_T() { name = "Scout court", days = (object)10.0, @base = 0.75, spies = 1.0, desc = "Learn about the ruler, heirs, loyalty and stability." }, ["sabotage"] = new MISSIONS_T() { name = "Sabotage", days = (object)15.0, @base = 0.45, spies = 2.0, desc = "Destroy a construction in progress or damage a building." }, ["incite"] = new MISSIONS_T() { name = "Incite unrest", days = (object)20.0, @base = 0.45, spies = 2.0, desc = "Stir up unrest in the target's least happy province." }, ["steal_tech"] = new MISSIONS_T() { name = "Steal technology", days = (object)25.0, @base = 0.35, spies = 3.0, desc = "Copy research progress the target is ahead in." }, ["assassinate"] = new MISSIONS_T() { name = "Assassinate heir", days = (object)30.0, @base = 0.2, spies = 4.0, desc = "Murder the target's heir. Discovery is a cause for war." }, ["fabricate_claim"] = new MISSIONS_T() { name = "Fabricate claim", days = new List<double>() { 180.0, 360.0 }, @base = 0.8, spies = 2.0, desc = "Forge documents for a claim on one of their provinces (a casus belli).", net = 30.0, cost = 15.0 }, ["bribe_baron"] = new MISSIONS_T() { name = "Bribe a baron", days = (object)30.0, @base = 0.6, spies = 1.0, desc = "-15 loyalty for one of their noble houses.", net = 40.0, cost = 10.0, gold = 1500.0 }, ["stir_feud"] = new MISSIONS_T() { name = "Stir a feud", days = (object)45.0, @base = 0.55, spies = 2.0, desc = "Turn two of their houses against each other (+20 grudge).", net = 40.0, cost = 10.0 }, ["steal_vault"] = new MISSIONS_T() { name = "Steal from vault", days = (object)60.0, @base = 0.4, spies = 3.0, desc = "Take 5% of their federation vault.", net = 60.0, cost = 20.0 }, ["sabotage_roads"] = new MISSIONS_T() { name = "Sabotage roads", days = (object)30.0, @base = 0.55, spies = 2.0, desc = "Their Roads in a province lose a level.", net = 30.0, cost = 10.0 }, ["expose_fabrication"] = new MISSIONS_T() { name = "Expose forgery", days = (object)30.0, @base = 0.7, spies = 1.0, desc = "Reveal a claim they forged against you; it is void and they lose honour.", net = 20.0, cost = 5.0 }, ["false_intel"] = new MISSIONS_T() { name = "Plant false intel", days = (object)45.0, @base = 0.5, spies = 2.0, desc = "For a year their AI misjudges your armies by up to 30%.", net = 50.0, cost = 10.0 }, ["poison_wells"] = new MISSIONS_T() { name = "Poison wells", days = (object)60.0, @base = 0.35, spies = 3.0, desc = "Famine and unrest in a province (plague comes in 1.7). Exposure is a grave crime.", net = 70.0, cost = 25.0 } };
     /// <summary>intel/espionage.js</summary>
     public static readonly NumMap SPY_COST = NumMap.Of(("gold", 120.0));
     /// <summary>intel/fog.js</summary>
     public static readonly NumMap FOG = NumMap.Of(("radius", 2.0), ("armyRadius", 1.0), ("fleetRadius", 1.0), ("spyDays", 90.0));
     /// <summary>intel/networks.js</summary>
-    public static readonly OMap<NET_MISSIONS_T> NET_MISSIONS = new() { ["fabricate_claim"] = new NET_MISSIONS_T() { name = "Fabricate claim", net = 30.0, spies = 2.0, @base = 0.8, cost = 15.0, desc = "Forge documents for a claim on one of their provinces (a casus belli)." }, ["bribe_baron"] = new NET_MISSIONS_T() { name = "Bribe a baron", net = 40.0, spies = 1.0, @base = 0.6, cost = 10.0, desc = "-15 loyalty for one of their noble houses.", gold = 1500.0 }, ["stir_feud"] = new NET_MISSIONS_T() { name = "Stir a feud", net = 40.0, spies = 2.0, @base = 0.55, cost = 10.0, desc = "Turn two of their houses against each other (+20 grudge)." }, ["steal_vault"] = new NET_MISSIONS_T() { name = "Steal from vault", net = 60.0, spies = 3.0, @base = 0.4, cost = 20.0, desc = "Take 5% of their federation vault." }, ["sabotage_roads"] = new NET_MISSIONS_T() { name = "Sabotage roads", net = 30.0, spies = 2.0, @base = 0.55, cost = 10.0, desc = "Their Roads in a province lose a level." }, ["expose_fabrication"] = new NET_MISSIONS_T() { name = "Expose forgery", net = 20.0, spies = 1.0, @base = 0.7, cost = 5.0, desc = "Reveal a claim they forged against you; it is void and they lose honour." }, ["false_intel"] = new NET_MISSIONS_T() { name = "Plant false intel", net = 50.0, spies = 2.0, @base = 0.5, cost = 10.0, desc = "For a year their AI misjudges your armies by up to 30%." }, ["poison_wells"] = new NET_MISSIONS_T() { name = "Poison wells", net = 70.0, spies = 3.0, @base = 0.35, cost = 25.0, desc = "Famine and unrest in a province (plague comes in 1.7). Exposure is a grave crime." } };
+    public static readonly OMap<NET_MISSIONS_T> NET_MISSIONS = new() { ["fabricate_claim"] = new NET_MISSIONS_T() { name = "Fabricate claim", net = 30.0, days = new List<double>() { 180.0, 360.0 }, spies = 2.0, @base = 0.8, cost = 15.0, desc = "Forge documents for a claim on one of their provinces (a casus belli)." }, ["bribe_baron"] = new NET_MISSIONS_T() { name = "Bribe a baron", net = 40.0, days = (object)30.0, spies = 1.0, @base = 0.6, cost = 10.0, desc = "-15 loyalty for one of their noble houses.", gold = 1500.0 }, ["stir_feud"] = new NET_MISSIONS_T() { name = "Stir a feud", net = 40.0, days = (object)45.0, spies = 2.0, @base = 0.55, cost = 10.0, desc = "Turn two of their houses against each other (+20 grudge)." }, ["steal_vault"] = new NET_MISSIONS_T() { name = "Steal from vault", net = 60.0, days = (object)60.0, spies = 3.0, @base = 0.4, cost = 20.0, desc = "Take 5% of their federation vault." }, ["sabotage_roads"] = new NET_MISSIONS_T() { name = "Sabotage roads", net = 30.0, days = (object)30.0, spies = 2.0, @base = 0.55, cost = 10.0, desc = "Their Roads in a province lose a level." }, ["expose_fabrication"] = new NET_MISSIONS_T() { name = "Expose forgery", net = 20.0, days = (object)30.0, spies = 1.0, @base = 0.7, cost = 5.0, desc = "Reveal a claim they forged against you; it is void and they lose honour." }, ["false_intel"] = new NET_MISSIONS_T() { name = "Plant false intel", net = 50.0, days = (object)45.0, spies = 2.0, @base = 0.5, cost = 10.0, desc = "For a year their AI misjudges your armies by up to 30%." }, ["poison_wells"] = new NET_MISSIONS_T() { name = "Poison wells", net = 70.0, days = (object)60.0, spies = 3.0, @base = 0.35, cost = 25.0, desc = "Famine and unrest in a province (plague comes in 1.7). Exposure is a grave crime." } };
     /// <summary>military/armies.js</summary>
     public static readonly NumMap ARMY_CAPS = NumMap.Of(("baseSize", 5000.0), ("perPalace", 1000.0), ("baseCount", 2.0), ("academyPer", 2.0));
     /// <summary>military/armies.js</summary>
@@ -373,7 +373,7 @@ public static partial class C
     /// <summary>sim/engine.js</summary>
     public static readonly PROFILE_T PROFILE = new PROFILE_T() { enabled = false, t = new PROFILE_t_T() {  } };
     /// <summary>sim/newgame.js</summary>
-    public static readonly DEFAULT_SETTINGS_T DEFAULT_SETTINGS = new DEFAULT_SETTINGS_T() { continents = 0.0, fog = true, seed = "imperium", size = "medium", numAI = 40.0, difficulty = "normal", aggression = 1.0, startingResources = "normal", startingConditions = "balanced", preset = "balanced", speed = 1.0, victory = new DEFAULT_SETTINGS_victory_T() { military = true, economic = true, diplomatic = true, territorial = true, dynastic = true }, intervals = new DEFAULT_SETTINGS_intervals_T() { diplomacy = 30.0, market = 1.0, events = 1.0 }, aiBonus = 0.0, observer = false };
+    public static readonly DEFAULT_SETTINGS_T DEFAULT_SETTINGS = new DEFAULT_SETTINGS_T() { continents = 0.0, fog = true, seed = "imperium", size = "medium", numAI = 40.0, difficulty = "normal", aggression = 1.0, startingResources = "normal", startingConditions = "balanced", preset = "balanced", speed = 1.0, victory = new() { ["military"] = true, ["economic"] = true, ["diplomatic"] = true, ["territorial"] = true, ["dynastic"] = true }, intervals = new DEFAULT_SETTINGS_intervals_T() { diplomacy = 30.0, market = 1.0, events = 1.0 }, aiBonus = 0.0, observer = false };
     /// <summary>sim/newgame.js</summary>
     public static readonly double FAIR_START = 0.8;
     /// <summary>sim/newgame.js</summary>
@@ -397,35 +397,24 @@ public static partial class C
     /// <summary>world/generator.js</summary>
     public static readonly NumMap TID = NumMap.Of(("ocean", 0.0), ("lake", 1.0), ("plains", 2.0), ("fertile", 3.0), ("forest", 4.0), ("hills", 5.0), ("mountains", 6.0), ("steppe", 7.0), ("tundra", 8.0), ("taiga", 9.0), ("desert", 10.0));
     /// <summary>world/generator.js</summary>
-    public static readonly OMap<WORLD_SIZES_T> WORLD_SIZES = new() { ["small"] = new WORLD_SIZES_T() { w = 180.0, h = 120.0, provCells = 40.0 }, ["medium"] = new WORLD_SIZES_T() { w = 240.0, h = 160.0, provCells = 44.0 }, ["large"] = new WORLD_SIZES_T() { w = 300.0, h = 200.0, provCells = 50.0 }, ["extreme"] = new WORLD_SIZES_T() { w = 424.0, h = 283.0, provCells = 52.0 } };
+    public static readonly OMap<NumMap> WORLD_SIZES = new() { ["small"] = NumMap.Of(("w", 180.0), ("h", 120.0), ("provCells", 40.0)), ["medium"] = NumMap.Of(("w", 240.0), ("h", 160.0), ("provCells", 44.0)), ["large"] = NumMap.Of(("w", 300.0), ("h", 200.0), ("provCells", 50.0)), ["extreme"] = NumMap.Of(("w", 424.0), ("h", 283.0), ("provCells", 52.0)) };
     /// <summary>world/names.js</summary>
     public static readonly List<string> CULTURE_IDS_world_names = new() { "aurelian", "vasilean", "eadmark", "dunvaric", "serenese", "skerrish", "corsani", "hrodmark", "kalevan", "zahiri", "farsani", "rasan", "volodan", "lechan" };
     /// <summary>world/seasons.js</summary>
-    public static readonly RIVER_LOOK_T RIVER_LOOK = new RIVER_LOOK_T() { winter = new RIVER_LOOK_winter_T() { color = "rgba(228,240,248,.95)", climates = new() { "arctic", "cold" } }, spring = new RIVER_LOOK_spring_T() { color = "rgba(118,94,58,.5)", climates = new() { "arctic", "cold", "temperate", "warm" } }, autumn = new RIVER_LOOK_autumn_T() { color = "rgba(118,94,58,.45)", climates = new() { "cold", "temperate", "warm" } } };
+    public static readonly OMap<RIVER_LOOK_T> RIVER_LOOK = new() { ["winter"] = new RIVER_LOOK_T() { color = "rgba(228,240,248,.95)", climates = new() { "arctic", "cold" } }, ["spring"] = new RIVER_LOOK_T() { color = "rgba(118,94,58,.5)", climates = new() { "arctic", "cold", "temperate", "warm" } }, ["autumn"] = new RIVER_LOOK_T() { color = "rgba(118,94,58,.45)", climates = new() { "cold", "temperate", "warm" } } };
     /// <summary>world/seasons.js</summary>
     public static readonly OMap<SEASONS_T> SEASONS = new() { ["winter"] = new SEASONS_T() { name = "Winter", icon = "❄", desc = "Lean harvests in the north, slow marches through snow and mud, armies in hostile land suffer attrition, storms at sea. In the hot south winter is the growing season." }, ["spring"] = new SEASONS_T() { name = "Spring", icon = "🌱", desc = "Sowing season. Thaw slows marches in the cold north; spring rains." }, ["summer"] = new SEASONS_T() { name = "Summer", icon = "☀", desc = "Campaigning season. Good harvests in the north; the hot south suffers drought." }, ["autumn"] = new SEASONS_T() { name = "Autumn", icon = "🍂", desc = "Harvest time: food production peaks. Autumn rains and mud." } };
     /// <summary>world/seasons.js</summary>
-    public static readonly OMap<SEASON_FX_T> SEASON_FX = new() { ["food"] = new SEASON_FX_T() {  }, ["move"] = new SEASON_FX_T() {  }, ["attrition"] = new SEASON_FX_T() {  }, ["rain"] = new SEASON_FX_T() {  }, ["sea"] = new SEASON_FX_T() { winterSpeed = 0.85, stormChance = 0.02, stormDamage = 0.04 } };
+    public static readonly SEASON_FX_T SEASON_FX = new SEASON_FX_T() { food = new() { ["winter"] = NumMap.Of(("arctic", 0.4), ("cold", 0.6), ("temperate", 0.8), ("warm", 0.95), ("hot", 1.15)), ["spring"] = NumMap.Of(("arctic", 0.95), ("cold", 0.95), ("temperate", 0.95), ("warm", 1.0), ("hot", 1.0)), ["summer"] = NumMap.Of(("arctic", 1.35), ("cold", 1.2), ("temperate", 1.05), ("warm", 0.95), ("hot", 0.75)), ["autumn"] = NumMap.Of(("arctic", 1.3), ("cold", 1.25), ("temperate", 1.2), ("warm", 1.1), ("hot", 1.1)) }, move = new() { ["winter"] = NumMap.Of(("arctic", 0.6), ("cold", 0.7), ("temperate", 0.85), ("warm", 1.0), ("hot", 1.0)), ["spring"] = NumMap.Of(("arctic", 0.85), ("cold", 0.9), ("temperate", 1.0), ("warm", 1.0), ("hot", 1.0)), ["summer"] = NumMap.Of(("arctic", 1.0), ("cold", 1.0), ("temperate", 1.0), ("warm", 1.0), ("hot", 0.95)), ["autumn"] = NumMap.Of(("arctic", 0.9), ("cold", 0.95), ("temperate", 0.92), ("warm", 1.0), ("hot", 1.0)) }, attrition = new() { ["winter"] = NumMap.Of(("arctic", 0.02), ("cold", 0.012), ("temperate", 0.005), ("warm", 0.0), ("hot", 0.0)), ["summer"] = NumMap.Of(("hot", 0.006), ("warm", 0.002)) }, rain = NumMap.Of(("winter", 0.8), ("spring", 1.3), ("summer", 0.6), ("autumn", 1.5)), sea = NumMap.Of(("winterSpeed", 0.85), ("stormChance", 0.02), ("stormDamage", 0.04)) };
     /// <summary>world/seasons.js</summary>
     public static readonly List<string> SEASON_IDS = new() { "winter", "spring", "summer", "autumn" };
     /// <summary>world/seasons.js</summary>
     public static readonly OMap<SEASON_TINT_T> SEASON_TINT = new() { ["winter"] = new SEASON_TINT_T() { arctic = new() { 246.0, 248.0, 252.0, 0.55 }, cold = new() { 246.0, 248.0, 252.0, 0.38 }, temperate = new() { 246.0, 248.0, 252.0, 0.12 }, hot = new() { 110.0, 160.0, 80.0, 0.08 } }, ["spring"] = new SEASON_TINT_T() { arctic = new() { 236.0, 240.0, 242.0, 0.2 }, cold = new() { 120.0, 170.0, 80.0, 0.1 }, temperate = new() { 104.0, 176.0, 70.0, 0.15 }, hot = new() { 186.0, 170.0, 110.0, 0.06 }, warm = new() { 118.0, 170.0, 70.0, 0.11 } }, ["summer"] = new SEASON_TINT_T() { arctic = new() { 120.0, 160.0, 80.0, 0.08 }, cold = new() { 150.0, 172.0, 80.0, 0.08 }, temperate = new() { 214.0, 190.0, 92.0, 0.12 }, hot = new() { 168.0, 118.0, 62.0, 0.24 }, warm = new() { 214.0, 180.0, 80.0, 0.16 } }, ["autumn"] = new SEASON_TINT_T() { arctic = new() { 205.0, 205.0, 195.0, 0.16 }, cold = new() { 196.0, 118.0, 48.0, 0.14 }, temperate = new() { 206.0, 128.0, 48.0, 0.16 }, warm = new() { 192.0, 140.0, 72.0, 0.1 } } };
 }
 
-public sealed class PLAN_NAMES_T
-{
-    public string develop;
-    public string conquest;
-    public string prepare;
-    public string war;
-    public string coalition;
-    public string freedom;
-    public string defend;
-}
-
 public sealed class WIND_T
 {
-    public WIND_levels_T levels;
+    public OMap<WIND_levels_T> levels;
     public NumMap sens;
     public double downwindBonus;
     public double irons;
@@ -436,25 +425,6 @@ public sealed class WIND_T
 }
 
 public sealed class WIND_levels_T
-{
-    public WIND_levels_calm_T calm;
-    public WIND_levels_moderate_T moderate;
-    public WIND_levels_strong_T strong;
-}
-
-public sealed class WIND_levels_calm_T
-{
-    public double str;
-    public string name;
-}
-
-public sealed class WIND_levels_moderate_T
-{
-    public double str;
-    public string name;
-}
-
-public sealed class WIND_levels_strong_T
 {
     public double str;
     public string name;
@@ -476,27 +446,6 @@ public sealed class CULTURE_GROUPS_T
     public string desc;
     public double? desertFarm;
     public bool tribal;
-}
-
-public sealed class AI_DIFFICULTY_T
-{
-    public double estErr;
-    public double plans;
-    public double strategyDays;
-    public double exchequerDays;
-    public double opportunism;
-    public double coordination;
-    public double horizon;
-    public double reviewDays;
-}
-
-public sealed class ARCHETYPE_SIGNATURE_T
-{
-    public double? aggression;
-    public double? risk;
-    public double? honour;
-    public double? greed;
-    public double? patience;
 }
 
 public sealed class FRIENDS_T
@@ -539,15 +488,6 @@ public sealed class PERSONALITY_EFFECT_T
     public NumMap wealth;
     public List<double> revolt;
     public List<double> odds;
-}
-
-public sealed class TRADITION_T
-{
-    public double? aggression;
-    public double? risk;
-    public double? honour;
-    public double? greed;
-    public double? patience;
 }
 
 public sealed class TRAIT_WEIGHTS_T
@@ -734,39 +674,13 @@ public sealed class CULTURE_RULES_T
     public double acceptedPerPalace;
     public double relationsSameGroup;
     public double relationsOpposite;
-    public CULTURE_RULES_opposite_T opposite;
-}
-
-public sealed class CULTURE_RULES_opposite_T
-{
-    public string northern;
-    public string southern;
-    public string imperial;
-    public string highland;
+    public OMap<string> opposite;
 }
 
 public sealed class GENDER_LAW_T
 {
     public string women;
     public bool commandFallback;
-}
-
-public sealed class LEGACY_CULTURE_T
-{
-    public string north;
-    public string west;
-    public string east;
-    public string south;
-    public string steppe;
-    public string aldmeric;
-    public string velikan;
-    public string cairnish;
-    public string gorvan;
-    public string tidewater;
-    public string nordmark;
-    public string taigan;
-    public string solari;
-    public string qaradi;
 }
 
 public sealed class RANK_RULES_T
@@ -907,18 +821,6 @@ public sealed class GREAT_POWER_actions_T
     public double? attackThreat;
 }
 
-public sealed class PEACE_CLAUSES_T
-{
-    public double? @base;
-    public double? perValue;
-    public double? capital;
-    public double? goldPerPoint;
-    public double? tenYears;
-    public double? banYears;
-    public double? prestige;
-    public double? legitimacy;
-}
-
 public sealed class SPY_NET_T
 {
     public double perSpyMonth;
@@ -969,34 +871,11 @@ public sealed class TRIBES_T
 
 public sealed class VASSAL_TYPES_T
 {
-    public VASSAL_TYPES_tributary_T tributary;
-    public VASSAL_TYPES_feudal_T feudal;
-    public VASSAL_TYPES_march_T march;
-}
-
-public sealed class VASSAL_TYPES_tributary_T
-{
     public string name;
     public double rate;
     public double levy;
     public string desc;
-}
-
-public sealed class VASSAL_TYPES_feudal_T
-{
-    public string name;
-    public double rate;
-    public double levy;
-    public string desc;
-}
-
-public sealed class VASSAL_TYPES_march_T
-{
-    public string name;
-    public double rate;
-    public double levy;
-    public double defense;
-    public string desc;
+    public double? defense;
 }
 
 public sealed class FAITH_T
@@ -1036,27 +915,6 @@ public sealed class FAITH_T
 
 public sealed class FAITH_IDENTITY_T
 {
-    public FAITH_IDENTITY_radiant_T radiant;
-    public FAITH_IDENTITY_covenant_T covenant;
-    public FAITH_IDENTITY_ancestors_T ancestors;
-}
-
-public sealed class FAITH_IDENTITY_radiant_T
-{
-    public NumMap mods;
-    public double holyWarCostMult;
-    public string desc;
-}
-
-public sealed class FAITH_IDENTITY_covenant_T
-{
-    public NumMap mods;
-    public double holyWarCostMult;
-    public string desc;
-}
-
-public sealed class FAITH_IDENTITY_ancestors_T
-{
     public NumMap mods;
     public double holyWarCostMult;
     public string desc;
@@ -1079,19 +937,6 @@ public sealed class TENETS_T
     public string name;
     public NumMap mods;
     public string desc;
-}
-
-public sealed class DIVISIONSItem_T
-{
-    public string id;
-    public string name;
-}
-
-public sealed class FLAG_COLORSItem_T
-{
-    public string id;
-    public string name;
-    public string hex;
 }
 
 public sealed class SYMBOLS_T
@@ -1123,18 +968,7 @@ public sealed class COUNCIL_T
     public double perPalace;
     public double max;
     public double loyalty;
-    public OMap<COUNCIL_bonus_T> bonus;
-}
-
-public sealed class COUNCIL_bonus_T
-{
-    public double? infAtt;
-    public double? cavAtt;
-    public double? tax;
-    public double? trade;
-    public double? stability;
-    public double? civilResearch;
-    public double? spyAtt;
+    public OMap<NumMap> bonus;
 }
 
 public sealed class CROWN_T
@@ -1201,15 +1035,6 @@ public sealed class HOUSES_T
     public double demandDays;
     public double refuseGrievance;
     public double grievanceDays;
-}
-
-public sealed class SPECIALTY_NAMES_T
-{
-    public string martial;
-    public string mercantile;
-    public string pious;
-    public string scholarly;
-    public string intrigue;
 }
 
 public sealed class SUCCESSION_LAWS_T
@@ -1290,25 +1115,6 @@ public sealed class PRESETS_T
 
 public sealed class RELIGIONS_T
 {
-    public RELIGIONS_radiant_T radiant;
-    public RELIGIONS_covenant_T covenant;
-    public RELIGIONS_ancestors_T ancestors;
-}
-
-public sealed class RELIGIONS_radiant_T
-{
-    public string name;
-    public string color;
-}
-
-public sealed class RELIGIONS_covenant_T
-{
-    public string name;
-    public string color;
-}
-
-public sealed class RELIGIONS_ancestors_T
-{
     public string name;
     public string color;
 }
@@ -1330,13 +1136,6 @@ public sealed class TAX_LEVELSItem_T
 
 public sealed class SHIPS_T
 {
-    public SHIPS_light_T light;
-    public SHIPS_medium_T medium;
-    public SHIPS_heavy_T heavy;
-}
-
-public sealed class SHIPS_light_T
-{
     public string name;
     public string @short;
     public double att;
@@ -1351,49 +1150,6 @@ public sealed class SHIPS_light_T
     public bool river;
     public double morale;
     public string desc;
-}
-
-public sealed class SHIPS_medium_T
-{
-    public string name;
-    public string @short;
-    public double att;
-    public double hull;
-    public double carry;
-    public double speed;
-    public double harbor;
-    public double days;
-    public NumMap cost;
-    public double upkeep;
-    public string home;
-    public bool river;
-    public double morale;
-    public string desc;
-}
-
-public sealed class SHIPS_heavy_T
-{
-    public string name;
-    public string @short;
-    public double att;
-    public double hull;
-    public double carry;
-    public double speed;
-    public double harbor;
-    public double days;
-    public NumMap cost;
-    public double upkeep;
-    public string home;
-    public bool river;
-    public double morale;
-    public string desc;
-}
-
-public sealed class WATER_NAMES_T
-{
-    public string river;
-    public string coast;
-    public string ocean;
 }
 
 public sealed class MOD_CAPS_T
@@ -1427,14 +1183,8 @@ public sealed class TECH_SLOW_T
     public double gunpowderPtsGrowth;
     public double gateFrom;
     public double gateOffset;
-    public TECH_SLOW_gate_T gate;
+    public OMap<string> gate;
     public double outerShare;
-}
-
-public sealed class TECH_SLOW_gate_T
-{
-    public string civil;
-    public string military;
 }
 
 public sealed class TERRAIN_T
@@ -1473,14 +1223,6 @@ public sealed class FORMATIONS_T
     public double tactics;
     public string desc;
     public double? rangedBonus;
-}
-
-public sealed class TRAIN_BUILDING_T
-{
-    public string infantry;
-    public string ranged;
-    public string cavalry;
-    public string siege;
 }
 
 public sealed class UNITS_T
@@ -1590,33 +1332,6 @@ public sealed class STRATA_T
     public NumMap nobleCapPer;
 }
 
-public sealed class SECTOR_BUILDING_T
-{
-    public string farm;
-    public string lumber_mill;
-    public string quarry;
-    public string iron_mine;
-    public string market;
-}
-
-public sealed class SECTOR_GOOD_T
-{
-    public string farm;
-    public string lumber_mill;
-    public string quarry;
-    public string iron_mine;
-    public string market;
-}
-
-public sealed class SECTOR_NAME_T
-{
-    public string farm;
-    public string lumber_mill;
-    public string quarry;
-    public string iron_mine;
-    public string market;
-}
-
 public sealed class MISSIONS_T
 {
     public string name;
@@ -1665,20 +1380,11 @@ public sealed class DEFAULT_SETTINGS_T
     public string startingConditions;
     public string preset;
     public double speed;
-    public DEFAULT_SETTINGS_victory_T victory;
+    public OMap<bool> victory;
     public DEFAULT_SETTINGS_intervals_T intervals;
     public double aiBonus;
     public object playerName;
     public bool observer;
-}
-
-public sealed class DEFAULT_SETTINGS_victory_T
-{
-    public bool military;
-    public bool economic;
-    public bool diplomatic;
-    public bool territorial;
-    public bool dynastic;
 }
 
 public sealed class DEFAULT_SETTINGS_intervals_T
@@ -1695,33 +1401,7 @@ public sealed class VICTORIES_T
     public string desc;
 }
 
-public sealed class WORLD_SIZES_T
-{
-    public double w;
-    public double h;
-    public double provCells;
-}
-
 public sealed class RIVER_LOOK_T
-{
-    public RIVER_LOOK_winter_T winter;
-    public RIVER_LOOK_spring_T spring;
-    public RIVER_LOOK_autumn_T autumn;
-}
-
-public sealed class RIVER_LOOK_winter_T
-{
-    public string color;
-    public List<string> climates;
-}
-
-public sealed class RIVER_LOOK_spring_T
-{
-    public string color;
-    public List<string> climates;
-}
-
-public sealed class RIVER_LOOK_autumn_T
 {
     public string color;
     public List<string> climates;
@@ -1736,13 +1416,11 @@ public sealed class SEASONS_T
 
 public sealed class SEASON_FX_T
 {
-    public object winter;
-    public object spring;
-    public object summer;
-    public object autumn;
-    public double? winterSpeed;
-    public double? stormChance;
-    public double? stormDamage;
+    public OMap<NumMap> food;
+    public OMap<NumMap> move;
+    public OMap<NumMap> attrition;
+    public NumMap rain;
+    public NumMap sea;
 }
 
 public sealed class SEASON_TINT_T

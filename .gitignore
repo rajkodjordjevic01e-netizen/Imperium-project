@@ -4,3 +4,7 @@ node_modules/
 test-output/
 tools/shots/
 docs/sim-results/**/*.ckpt.json
+*.zip
+*.bundle
+imperium-sims/
+docs/sim-results/**/journal/

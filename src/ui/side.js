@@ -177,11 +177,11 @@ function provinceOverview(app, p) {
   ));
   if (st && k) {
     el.append(h('div', { class: 'sep' }));
-    el.append(h('h4', null, 'Daily output'));
+    el.append(h('h4', null, 'Output per month'));
     const g = h('div', { class: 'row wrap' });
-    for (const r of ['food', 'wood', 'stone', 'iron', 'gold']) g.append(h('span', { class: 'res', tip: r === 'gold' ? `Tax ${fmtNum(st.tax)} + markets ${fmtNum(st.prod.gold - st.tax)}` : null }, icon(r), h('span', { class: 'v' }, fmtNum(st.prod[r]))));
+    for (const r of ['food', 'wood', 'stone', 'iron', 'gold']) g.append(h('span', { class: 'res', tip: r === 'gold' ? `Per month: tax ${fmtNum(st.tax * 30)} + markets ${fmtNum((st.prod.gold - st.tax) * 30)}` : null }, icon(r), h('span', { class: 'v' }, fmtNum(st.prod[r] * 30))));
     el.append(g);
-    el.append(h('div', { class: 'small muted', style: { marginTop: '4px' } }, `Workers ${fmtNum(st.employed)} of ${fmtNum(st.labor)} able · idle ${fmtNum(st.unemployed)} · eats ${fmtNum(st.consumption.food)} food · output worth ${fmtNum(st.value || 0)} gold a day`));
+    el.append(h('div', { class: 'small muted', style: { marginTop: '4px' } }, `Workers ${fmtNum(st.employed)} of ${fmtNum(st.labor)} able · idle ${fmtNum(st.unemployed)} · eats ${fmtNum(st.consumption.food * 30)} food · output worth ${fmtNum((st.value || 0) * 30)} gold a month`));
     if (st.riot) el.append(h('div', { class: 'bad small' }, 'Riots: no taxes are collected.'));
   }
   if (mine) {

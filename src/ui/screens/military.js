@@ -39,7 +39,7 @@ export const military = {
     const ups = k.stats.armyUpkeep;
     root.append(h('div', { class: 'cols' }, section('Garrisons & training', gt),
       h('div', null,
-        section('Upkeep', kv('Gold per day', fmtNum(ups.gold), 'Food per day', fmtNum(ups.food), 'Share of income', Math.round(ups.gold / Math.max(1, k.stats.prod.gold) * 100) + '%'), h('div', { class: 'small muted' }, 'If the treasury runs dry, troops desert.')),
+        section('Upkeep', kv('Gold per month', fmtNum(ups.gold * 30), 'Food per month', fmtNum(ups.food * 30), 'Share of income', Math.round(ups.gold / Math.max(1, k.stats.prod.gold) * 100) + '%'), h('div', { class: 'small muted' }, 'If the treasury runs dry, troops desert.')),
         section('Wars', warsOf(s, k.id).length ? warsOf(s, k.id).map((w) => h('div', { class: 'row card tight', style: { cursor: 'pointer' }, onclick: () => app.openScreen('war', w.id) }, h('span', { class: 'grow' }, w.name), h('span', { class: (w.att.includes(k.id) ? w.score : -w.score) >= 0 ? 'good' : 'bad' }, `score ${Math.round(w.att.includes(k.id) ? w.score : -w.score)}`))) : h('div', { class: 'muted' }, 'At peace.')),
         section('Formations', Object.values(FORMATIONS).map((f) => h('div', { class: 'small' + ((k.techs.tactics || 0) < f.tactics ? ' muted' : '') }, h('b', null, f.name), ` — ${f.desc}${f.tactics ? ` (Tactics ${f.tactics})` : ''}`))))));
     const ut = h('div', { class: 'ucards' }, UNIT_IDS.map((u) => unitCard(u, { flag: k.flag, have: k.res, mods: k.mods })));

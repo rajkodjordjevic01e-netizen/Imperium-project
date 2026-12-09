@@ -14,10 +14,10 @@ export const rankings_ = {
   title: 'World Rankings',
   render(app) {
     const s = app.state; const all = rankings(s); const rows = all.filter((r) => knowsKingdom(s, r.id)); // fog of war: only realms you have met
-    const cols = [['score', 'Score'], ['power', 'Military power'], ['income', 'Gold/day'], ['pop', 'Population'], ['provinces', 'Provinces'], ['tech', 'Tech levels'], ['prestige', 'Prestige'], ['vassals', 'Vassals']];
+    const cols = [['score', 'Score'], ['power', 'Military power'], ['income', 'Gold/month'], ['pop', 'Population'], ['provinces', 'Provinces'], ['tech', 'Tech levels'], ['prestige', 'Prestige'], ['vassals', 'Vassals']];
     rows.sort((a, b) => b[rankKey] - a[rankKey]);
     const tbl = h('table', { class: 'tbl' }, h('tr', null, h('th', null, '#'), h('th', null, 'Realm'), cols.map(([k, l]) => h('th', { style: { cursor: 'pointer' }, onclick: () => { rankKey = k; app.renderScreen(); } }, l + (rankKey === k ? ' ▼' : '')))));
-    rows.forEach((r, i) => tbl.append(h('tr', { class: 'click' + (r.id === s.playerId ? ' me' : ''), onclick: () => app.openScreen('kingdom', r.id) }, h('td', null, i + 1), h('td', null, kchip(app, r.id)), cols.map(([k]) => h('td', null, fmtNum(r[k]))))));
+    rows.forEach((r, i) => tbl.append(h('tr', { class: 'click' + (r.id === s.playerId ? ' me' : ''), onclick: () => app.openScreen('kingdom', r.id) }, h('td', null, i + 1), h('td', null, kchip(app, r.id)), cols.map(([k]) => h('td', null, fmtNum(k === 'income' ? r[k] * 30 : r[k]))))));
     const root = h('div', null, h('div', { class: 'small muted' }, 'Public rankings, as the chroniclers of the world estimate them. Score combines power, income, population, land, technology, prestige and vassals.' + (all.length > rows.length ? ` ${all.length - rows.length} realms you have not met are not listed.` : '')), tbl);
     const ys = s.stats.yearly;
     if (ys.length >= 2) root.append(h('div', { class: 'cols', style: { marginTop: '12px' } }, section('Surviving realms by year', lineChart(ys.map((y) => [y.year, y.alive]))), section('Active wars by year', lineChart(ys.map((y) => [y.year, y.activeWars]), { color: '#c0503c' }))));

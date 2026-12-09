@@ -92,7 +92,7 @@ export const kingdom = {
       // 1.4.5 AI 2: their aims, if we can know them (ally, spy network level 2+, or a royal marriage)
       if (!K.isPlayer) left.append(section('Intentions', h('div', { class: 'small' }, describeGoals(s, me.id, K).map((x) => h('div', null, x)))));
     } else if (observer || (me && kid === me.id)) {
-      left.append(section('Realm statistics', kv('Population', fmtNum(K.stats.pop), 'Gold', fmtNum(K.res.gold), 'Income/day', fmtNum(K.stats.prod?.gold || 0), 'Soldiers', fmtNum((K.stats.soldiers || 0) + (K.stats.garrison || 0)), 'Military power', fmtNum(militaryPower(s, kid)), 'Stability', Math.round(K.stability), 'Personality', PERSONALITIES[K.personality]?.name)));
+      left.append(section('Realm statistics', kv('Population', fmtNum(K.stats.pop), 'Gold', fmtNum(K.res.gold), 'Income/month', fmtNum((K.stats.prod?.gold || 0) * 30), 'Soldiers', fmtNum((K.stats.soldiers || 0) + (K.stats.garrison || 0)), 'Military power', fmtNum(militaryPower(s, kid)), 'Stability', Math.round(K.stability), 'Personality', PERSONALITIES[K.personality]?.name)));
     }
     // treaties
     const ts = treatiesOf(s, kid);
@@ -180,7 +180,7 @@ function intelBox(app, kid) {
     const d = c.rec?.data;
     if (d) {
       if (kind === 'scout_military') row.append(h('div', { class: 'small' }, `Field troops ~${fmtNum(d.soldiers ?? 0)}, garrisons ~${fmtNum((d.forts || []).reduce((a2, f2) => a2 + f2.garrison, 0))}, best fortress level ${Math.max(0, ...(d.forts || []).map((f2) => f2.level))}${d.armies ? `, ${d.armies} armies` : ''}${d.units ? ' · ' + unitsLine(d.units) : ''}`));
-      if (kind === 'scout_economy') row.append(h('div', { class: 'small' }, `Gold ~${fmtNum(d.gold)}, income ~${fmtNum(d.income)}/day, food ~${fmtNum(d.food)}, population ~${fmtNum(d.pop)}`));
+      if (kind === 'scout_economy') row.append(h('div', { class: 'small' }, `Gold ~${fmtNum(d.gold)}, income ~${fmtNum(d.income * 30)}/month, food ~${fmtNum(d.food)}, population ~${fmtNum(d.pop)}`));
       if (kind === 'scout_tech') row.append(h('div', { class: 'small' }, Object.entries(d.techs || {}).filter(([, l]) => l > 0).map(([t, l]) => `${TECHS[t]?.name} ${l}`).join(', ') || 'nothing learned'));
       if (kind === 'scout_court') row.append(h('div', { class: 'small' }, `Ruler ${d.ruler} (${(d.traits || []).join(', ')}), stability ~${Math.round(d.stability)}, legitimacy ~${Math.round(d.legitimacy)}, war exhaustion ~${Math.round(d.warExhaustion)}${d.personality ? `, temperament: ${PERSONALITIES[d.personality]?.name}` : ''}`));
       row.append(h('div', { class: 'small muted' }, `Report from ${fmtDate(c.rec.day)}`));

@@ -47,7 +47,7 @@ export const realm = {
       'Wars', warsOf(s, k.id).length ? warsOf(s, k.id).map((w) => h('span', { class: 'pill war', style: { cursor: 'pointer' }, onclick: () => app.openScreen('war', w.id) }, w.name)) : 'at peace')));
     // taxation
     const taxRow = h('div', { class: 'choice' }, TAX_LEVELS.map((t, i) => h('button', { class: 'btn small' + (k.taxLevel === i ? ' active' : ''), tip: `Tax rate ${(t.rate * 1000).toFixed(0)}‰ of workers' output per day · happiness ${t.happy >= 0 ? '+' : ''}${t.happy}`, onclick: () => { k.taxLevel = i; app.refreshAll(); } }, t.name)));
-    left.append(section('Taxation', taxRow, h('div', { class: 'small muted', style: { marginTop: '4px' } }, `Tax income: ${fmtNum(k.stats.tax)} gold per day. Higher taxes lower happiness; unhappy provinces riot and stop paying.`),
+    left.append(section('Taxation', taxRow, h('div', { class: 'small muted', style: { marginTop: '4px' } }, `Tax income: ${fmtNum(k.stats.tax * 30)} gold per month. Higher taxes lower happiness; unhappy provinces riot and stop paying.`),
       (() => { const c = canHoldFestival(s, k); return h('button', { class: 'btn small', style: { marginTop: '6px' }, disabled: !c.ok, tip: c.ok ? `+${FESTIVAL.happiness} happiness in every province for a year.` : c.reason, onclick: () => app.act(holdFestival(s, k), 'A year of festivals begins.') }, festivalActive(s, k) ? 'Festival under way' : `Hold a festival (${fmtNum(festivalCost(k))} gold)`); })()));
     // special resources
     const specials = [...new Set(k.provinces.map((pid) => s.provinces[pid].special).filter(Boolean))];
@@ -67,13 +67,13 @@ export const realm = {
     root.append(left);
     // provinces
     const right = h('div');
-    const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Province', 'Pop', 'Happy', 'Unrest', 'Food', 'Gold', 'Fort', 'Building'].map((t) => h('th', null, t))));
+    const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Province', 'Pop', 'Happy', 'Unrest', 'Food/mo', 'Gold/mo', 'Fort', 'Building'].map((t) => h('th', null, t))));
     for (const pid of k.provinces) {
       const p = s.provinces[pid]; const st = p.stats || { prod: {} };
       tbl.append(h('tr', { class: 'click', onclick: () => { app.closeScreen(); app.focusProvince(pid); } },
         h('td', null, p.name, isCapital(s, p) ? ' ♛' : '', p.controller !== k.id ? h('span', { class: 'pill war' }, 'occupied') : null, p.siege ? h('span', { class: 'pill war' }, 'siege') : null),
         h('td', null, fmtNum(p.pop)), h('td', { class: p.happiness < 25 ? 'bad' : '' }, Math.round(p.happiness)), h('td', { class: p.unrest > 50 ? 'bad' : '' }, Math.round(p.unrest)),
-        h('td', null, fmtNum(st.prod.food || 0)), h('td', null, fmtNum(st.prod.gold || 0)), h('td', null, lvl(p, 'fortress')),
+        h('td', null, fmtNum((st.prod.food || 0) * 30)), h('td', null, fmtNum((st.prod.gold || 0) * 30)), h('td', null, lvl(p, 'fortress')),
         h('td', { class: 'small' }, p.queue.length ? `${BUILDINGS[p.queue[0].b].name} ${p.queue[0].level} (${Math.ceil(p.queue[0].left)}d)` : h('span', { class: 'muted' }, 'idle'))));
     }
     right.append(h('h3', null, `Provinces (${k.provinces.length})`), tbl);

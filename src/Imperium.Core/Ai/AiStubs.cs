@@ -16,3 +16,4 @@ public static partial class AiAnswers
 public static partial class AiMemory { public static void rememberLoss(World state, int kid, int pid) => throw new NotImplementedException("AI port (P4)"); }
 public static partial class AiRival { public static void aiRivalMonthly(World state, Kingdom k) => throw new NotImplementedException("AI port (P4)"); }
 public static partial class AiAnswers { public static int eventChoice(World state, Kingdom k, Events.EventDef ev, QueuedEvent data) => throw new NotImplementedException("AI port (P4)"); }
+public static partial class AiBrain { public static void aiDay(World state, Rng rng) => throw new NotImplementedException("AI port (P4)"); }

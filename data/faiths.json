@@ -1,0 +1,148 @@
+{
+ "FAITH": {
+  "pietyPerTempleLevel": 60,
+  "pietyPer100Clergy": 1,
+  "theocracyPiety": 0.2,
+  "piousRulerPiety": 0.15,
+  "holyWarPiety": 0.5,
+  "tolerancePiety": -0.25,
+  "pietyCapMonths": 12,
+  "pietyCapMin": 3000,
+  "pietyDecay": 0.1,
+  "clergyShare": 0.01,
+  "clergyPerTempleLevel": 60,
+  "clergyHappyPer100": 1,
+  "clergyHappyMax": 4,
+  "convBase": 0.02,
+  "convPerTemple": 0.03,
+  "convClergy": 3,
+  "convBorderPerTemple": 0.01,
+  "missionaryProgress": 0.25,
+  "sitesPerFaith": 3,
+  "sitePiety": 25,
+  "sitePrestige": 0.1,
+  "siteForeignPrestige": 0.05,
+  "siteLossStability": 5,
+  "cost": {
+   "missionary": 600,
+   "holyWar": 5000,
+   "excommunicate": 6000,
+   "league": 3000
+  },
+  "excommunicationDays": 1800,
+  "excommunicationStability": 10,
+  "holyWarMorale": 10,
+  "holyWarAtt": 0.05,
+  "holyWarExhaustion": 0.5,
+  "holyWarWinPiety": 500,
+  "leagueOpinion": 5
+ },
+ "FAITH_IDENTITY": {
+  "radiant": {
+   "mods": {
+    "tax": 0.1,
+    "stability": 2
+   },
+   "holyWarCostMult": 1.5,
+   "desc": "+10% tax, +2 stability. Holy wars cost 50% more piety."
+  },
+  "covenant": {
+   "mods": {
+    "civilResearch": 0.1,
+    "acceptance": 3,
+    "morale": -5
+   },
+   "holyWarCostMult": 1,
+   "desc": "+10% research, +3 diplomatic acceptance, -5% morale."
+  },
+  "ancestors": {
+   "mods": {
+    "morale": 10,
+    "nobleGrowth": 0.1,
+    "trade": -0.05
+   },
+   "holyWarCostMult": 1,
+   "desc": "+10% morale, +10% noble growth, -5% trade."
+  }
+ },
+ "FOUNDING": {
+  "cost": 50000,
+  "templeLevel": 10,
+  "tenetCount": 2,
+  "winDays": 1800,
+  "win": {
+   "happiness": 10,
+   "faithSpread": 0.15
+  },
+  "winLegitimacy": 20,
+  "deterDays": 1800,
+  "lossPietyShare": 0.5
+ },
+ "TENETS": {
+  "warrior": {
+   "name": "Warrior Creed",
+   "mods": {
+    "infAtt": 0.1,
+    "rangedAtt": 0.1,
+    "cavAtt": 0.1,
+    "morale": 5
+   },
+   "desc": "+10% attack, +5 morale."
+  },
+  "prosperity": {
+   "name": "Prosperity",
+   "mods": {
+    "tax": 0.15,
+    "trade": 0.15
+   },
+   "desc": "+15% tax and trade."
+  },
+  "scholarly": {
+   "name": "Scholarly",
+   "mods": {
+    "civilResearch": 0.2
+   },
+   "desc": "+20% research."
+  },
+  "fertile": {
+   "name": "Fertile",
+   "mods": {
+    "popGrowth": 0.2
+   },
+   "desc": "+20% population growth."
+  },
+  "discipline": {
+   "name": "Iron Discipline",
+   "mods": {
+    "stability": 10,
+    "rebellion": -0.25
+   },
+   "desc": "+10 stability (about +15%), -25% rebellion risk."
+  },
+  "zealous": {
+   "name": "Zealous",
+   "mods": {
+    "faithSpread": 1
+   },
+   "desc": "Faith spreads twice as fast (conversion and missionaries)."
+  },
+  "monastic": {
+   "name": "Monastic",
+   "mods": {
+    "food": 0.1,
+    "wood": 0.1,
+    "stone": 0.1,
+    "iron": 0.1
+   },
+   "desc": "+10% production."
+  }
+ },
+ "ZEAL": {
+  "conqueror": 1.3,
+  "merchant": 0.5,
+  "diplomat": 0.9,
+  "defender": 1.1,
+  "manipulator": 0.8,
+  "expansionist": 1
+ }
+}

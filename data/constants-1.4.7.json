@@ -1,0 +1,8367 @@
+{
+ "ai/explain.js": {
+  "PLAN_NAMES": {
+   "develop": "Develop the realm",
+   "conquest": "Conquer",
+   "prepare": "Prepare a war on",
+   "war": "Win the war",
+   "coalition": "Contain",
+   "freedom": "Break free from",
+   "defend": "Defend the realm"
+  }
+ },
+ "ai/perception.js": {
+  "INTEL": {
+   "freshDays": 120,
+   "staleDays": 360,
+   "rumour": 0.45
+  }
+ },
+ "battle/field.js": {
+  "CELL": 20,
+  "FH": 800,
+  "FW": 1200,
+  "GH": 40,
+  "GW": 60,
+  "K": {
+   "open": 0,
+   "forest": 1,
+   "rock": 2,
+   "river": 3,
+   "ford": 4,
+   "water": 5,
+   "wall": 6,
+   "gate": 7,
+   "road": 8
+  },
+  "MOVE_COST": {
+   "0": 1,
+   "1": 1.7,
+   "2": 99,
+   "3": 99,
+   "4": 2.4,
+   "5": 99,
+   "6": 99,
+   "7": 99,
+   "8": 0.9
+  }
+ },
+ "battle/naval.js": {
+  "SH": 800,
+  "SW": 1200,
+  "WIND": {
+   "levels": {
+    "calm": {
+     "str": 0.25,
+     "name": "Calm"
+    },
+    "moderate": {
+     "str": 0.6,
+     "name": "Moderate wind"
+    },
+    "strong": {
+     "str": 1,
+     "name": "Strong wind"
+    }
+   },
+   "sens": {
+    "light": 0.35,
+    "medium": 0.8,
+    "heavy": 1
+   },
+   "downwindBonus": 0.45,
+   "irons": 0.18,
+   "noGo": 2.35,
+   "gauge": 0.1,
+   "strongAim": 0.25,
+   "drift": 0.02
+  }
+ },
+ "battle/tactical.js": {
+  "AMMO": {
+   "archer": 24,
+   "crossbowman": 20,
+   "handgunner": 14,
+   "pistoleer": 10,
+   "catapult": 30,
+   "trebuchet": 24,
+   "cannon": 30
+  },
+  "BLOCK": {
+   "infantry": 150,
+   "ranged": 150,
+   "cavalry": 80,
+   "siege": 3
+  },
+  "CAMP": {
+   "radius": 75,
+   "refill": 3,
+   "raidTime": 8
+  },
+  "RANGE": {
+   "archer": 170,
+   "crossbowman": 150,
+   "handgunner": 102,
+   "pistoleer": 46,
+   "catapult": 420,
+   "trebuchet": 520,
+   "cannon": 470
+  },
+  "RELOAD": {
+   "archer": 4,
+   "crossbowman": 5.5,
+   "handgunner": 12,
+   "pistoleer": 7,
+   "catapult": 7,
+   "trebuchet": 9,
+   "cannon": 6
+  },
+  "SURROUND": {
+   "two": {
+    "def": 0.9,
+    "morale": 0.6
+   },
+   "three": {
+    "def": 0.75,
+    "moraleMult": 2
+   }
+  },
+  "T": {
+   "speed": 14,
+   "melee": 0.06,
+   "volley": 0.55,
+   "timeLimit": 1200,
+   "rout": 15,
+   "rally": 38,
+   "auraR": 170,
+   "maxBlocks": 70
+  }
+ },
+ "core/util.js": {
+  "DAYS_PER_MONTH": 30,
+  "DAYS_PER_YEAR": 365,
+  "MONTHS_PER_YEAR": 12,
+  "MONTH_DAYS": [
+   31,
+   28,
+   31,
+   30,
+   31,
+   30,
+   31,
+   31,
+   30,
+   31,
+   30,
+   31
+  ],
+  "MONTH_NAMES": [
+   "Frostmoon",
+   "Thawmoon",
+   "Seedmoon",
+   "Bloommoon",
+   "Greenmoon",
+   "Sunmoon",
+   "Highsun",
+   "Harvestmoon",
+   "Reapmoon",
+   "Leafmoon",
+   "Mistmoon",
+   "Darkmoon"
+  ],
+  "MONTH_START": [
+   0,
+   31,
+   59,
+   90,
+   120,
+   151,
+   181,
+   212,
+   243,
+   273,
+   304,
+   334
+  ],
+  "RESOURCES": [
+   "food",
+   "wood",
+   "stone",
+   "iron",
+   "gold"
+  ],
+  "START_YEAR": 879,
+  "TRADE_GOODS": [
+   "food",
+   "wood",
+   "stone",
+   "iron"
+  ]
+ },
+ "culture/culture.js": {
+  "CULTURE_GROUPS": {
+   "imperial": {
+    "name": "Imperial",
+    "color": "#b8483c",
+    "where": "Central fertile plains and old cities",
+    "mods": {
+     "tax": 0.1,
+     "adminCap": 1,
+     "cavAtt": -0.1,
+     "trainTime": 0.1
+    },
+    "buildCost": {
+     "palace": -0.15,
+     "roads": -0.15
+    },
+    "desc": "+10% tax, +1 administrative capacity, Palace and Roads 15% cheaper. -10% cavalry attack, 10% slower recruiting."
+   },
+   "highland": {
+    "name": "Highland",
+    "color": "#7a6a9a",
+    "where": "Hills and mountains",
+    "mods": {
+     "hillDef": 0.15,
+     "iron": 0.1,
+     "trade": -0.1,
+     "popGrowth": -0.1
+    },
+    "buildCost": {
+     "fortress": -0.15
+    },
+    "desc": "+15% defence when defending in hills and mountains, Fortress 15% cheaper, +10% iron. -10% trade, 10% slower growth."
+   },
+   "maritime": {
+    "name": "Maritime",
+    "color": "#3f7fae",
+    "where": "Coasts and islands",
+    "mods": {
+     "trade": 0.2,
+     "fleetCost": -0.15,
+     "heavyInf": -0.1
+    },
+    "desc": "+20% trade, ships 15% cheaper. -10% attack for heavy infantry (Swordsmen, Pikemen, Men-at-Arms)."
+   },
+   "northern": {
+    "name": "Northern",
+    "color": "#5e8f8a",
+    "where": "The cold north",
+    "mods": {
+     "morale": 6,
+     "noWinterAttrition": 1,
+     "wood": 0.1,
+     "food": -0.1,
+     "civilResearch": -0.05
+    },
+    "desc": "+10% morale (+6), no winter attrition, +10% wood. -10% food, -5% civil research."
+   },
+   "southern": {
+    "name": "Southern",
+    "color": "#c99a3a",
+    "where": "Deserts and the hot south",
+    "mods": {
+     "trade": 0.15,
+     "noHeatAttrition": 1,
+     "heavyInf": -0.1
+    },
+    "desertFarm": 0.75,
+    "desc": "+15% trade (caravans), no summer heat attrition, desert farms x0.75 instead of x0.5. -10% attack for heavy infantry; armoured troops tire faster (from 1.5, when battle fatigue arrives)."
+   },
+   "drevan": {
+    "name": "Drevan",
+    "color": "#5f8a4a",
+    "where": "Forested river plains and hills between the heartland and the north",
+    "mods": {
+     "wood": 0.1,
+     "lightCavAtt": 0.1,
+     "spearAtt": 0.1,
+     "devastationRecovery": 0.25,
+     "houseLoyalty": 1,
+     "tax": -0.1,
+     "grudgeGrowth": 0.1
+    },
+    "desc": "+10% wood, +10% attack for Light Cavalry and Spearmen, devastated land recovers 25% faster, +1 noble house loyalty. -10% tax, noble feuds grow 10% faster."
+   },
+   "steppe": {
+    "name": "Steppe",
+    "color": "#a88a5a",
+    "where": "The steppe homeland of the tribes",
+    "mods": {},
+    "tribal": true,
+    "desc": "The culture of the steppe tribes. No group bonuses."
+   }
+  }
+ },
+ "data/ai.js": {
+  "AI_DIFFICULTY": {
+   "easy": {
+    "estErr": 0.25,
+    "plans": 2,
+    "strategyDays": 730,
+    "exchequerDays": 60,
+    "opportunism": 0.5,
+    "coordination": 0,
+    "horizon": 1,
+    "reviewDays": 60
+   },
+   "normal": {
+    "estErr": 0.12,
+    "plans": 4,
+    "strategyDays": 365,
+    "exchequerDays": 30,
+    "opportunism": 1,
+    "coordination": 0.5,
+    "horizon": 3,
+    "reviewDays": 30
+   },
+   "hard": {
+    "estErr": 0.05,
+    "plans": 8,
+    "strategyDays": 365,
+    "exchequerDays": 30,
+    "opportunism": 1,
+    "coordination": 1,
+    "horizon": 5,
+    "reviewDays": 30
+   },
+   "very_hard": {
+    "estErr": 0.02,
+    "plans": 12,
+    "strategyDays": 180,
+    "exchequerDays": 15,
+    "opportunism": 1,
+    "coordination": 1,
+    "horizon": 99,
+    "reviewDays": 15
+   }
+  },
+  "ARCHETYPE_SIGNATURE": {
+   "conqueror": {
+    "aggression": 1,
+    "risk": 0.6,
+    "honour": -0.3
+   },
+   "merchant": {
+    "greed": 1,
+    "aggression": -0.4
+   },
+   "diplomat": {
+    "honour": 1,
+    "aggression": -0.3,
+    "patience": 0.2
+   },
+   "defender": {
+    "patience": 0.8,
+    "risk": -0.8,
+    "aggression": -0.4
+   },
+   "manipulator": {
+    "honour": -1,
+    "risk": 0.3
+   },
+   "expansionist": {
+    "greed": 0.5,
+    "aggression": 0.5,
+    "patience": 0.3
+   }
+  },
+  "FRIENDS": {
+   "goodOpinion": 40,
+   "oldFriendYears": 10,
+   "collapseOpinion": -40,
+   "collapseMonths": 12,
+   "grievanceYears": 10,
+   "grievances": [
+    "broke_treaty",
+    "betrayed_ally",
+    "declared_war",
+    "took_land",
+    "refused_call",
+    "assassination",
+    "pillaged",
+    "executed_prisoners",
+    "excommunicated",
+    "independence"
+   ]
+  },
+  "HORIZON": {
+   "base": 60,
+   "min": 36,
+   "max": 84
+  },
+  "KNOBS": {
+   "discount": 0.015,
+   "revoltLimit": 0.05,
+   "minOdds": 0.55,
+   "glory": 0.15,
+   "prestige": 50,
+   "honour": 80,
+   "piety": 10,
+   "debtFear": 3,
+   "faminePremium": 2,
+   "keepHurdle": 1.05,
+   "peaceMargin": 0.5,
+   "opportunism": 0.2
+  },
+  "KNOB_IDS": [
+   "discount",
+   "revoltLimit",
+   "minOdds",
+   "glory",
+   "prestige",
+   "honour",
+   "piety",
+   "debtFear",
+   "faminePremium",
+   "keepHurdle",
+   "peaceMargin",
+   "opportunism"
+  ],
+  "KNOB_RANGES": {
+   "discount": [
+    0.005,
+    0.03
+   ],
+   "revoltLimit": [
+    0.02,
+    0.1
+   ],
+   "minOdds": [
+    0.4,
+    0.7
+   ],
+   "glory": [
+    0,
+    0.4
+   ],
+   "prestige": [
+    0,
+    200
+   ],
+   "honour": [
+    0,
+    300
+   ],
+   "piety": [
+    0,
+    50
+   ],
+   "debtFear": [
+    1,
+    6
+   ],
+   "faminePremium": [
+    1,
+    5
+   ],
+   "keepHurdle": [
+    0.9,
+    1.3
+   ],
+   "peaceMargin": [
+    0,
+    3
+   ],
+   "opportunism": [
+    0,
+    0.5
+   ]
+  },
+  "MIND": {
+   "logSize": 30,
+   "lostLandYears": 50,
+   "maxStepsPerMonth": 8
+  },
+  "PERCEPTION": {
+   "sourceErr": {
+    "own": 0.05,
+    "border": 0.15,
+    "spy": 0.1,
+    "envoy": 0.25,
+    "rumour": 0.45
+   },
+   "freshDays": 120,
+   "staleDays": 360,
+   "goalsNetLevel": 2
+  },
+  "PERSONALITY_EFFECT": {
+   "glory": {
+    "aggression": 0.5
+   },
+   "wealth": {
+    "greed": 0.2
+   },
+   "revolt": [
+    0.02,
+    0.1
+   ],
+   "odds": [
+    0.65,
+    0.4
+   ]
+  },
+  "PERSONALITY_KEYS": [
+   "aggression",
+   "greed",
+   "piety",
+   "honour",
+   "patience",
+   "risk"
+  ],
+  "TIME_BUDGET": {
+   "reviewsPerDayMin": 3,
+   "reviewsSpread": 1.6,
+   "msAvgTarget": 8
+  },
+  "TRADITION": {
+   "conqueror": {
+    "aggression": 0.2,
+    "risk": 0.1,
+    "honour": -0.1
+   },
+   "merchant": {
+    "greed": 0.2,
+    "aggression": -0.1
+   },
+   "diplomat": {
+    "honour": 0.2,
+    "aggression": -0.1
+   },
+   "defender": {
+    "patience": 0.2,
+    "risk": -0.1,
+    "aggression": -0.1
+   },
+   "manipulator": {
+    "honour": -0.2,
+    "risk": 0.1
+   },
+   "expansionist": {
+    "aggression": 0.1,
+    "greed": 0.1,
+    "patience": 0.1
+   }
+  },
+  "TRAIT_WEIGHTS": {
+   "ambitious": {
+    "aggression": 0.3,
+    "patience": -0.2,
+    "risk": 0.2
+   },
+   "cruel": {
+    "aggression": 0.2,
+    "honour": -0.2
+   },
+   "brave": {
+    "aggression": 0.2,
+    "risk": 0.3,
+    "patience": -0.1
+   },
+   "strategist": {
+    "aggression": 0.2,
+    "patience": 0.3
+   },
+   "siegemaster": {
+    "aggression": 0.1
+   },
+   "craven": {
+    "aggression": -0.3,
+    "risk": -0.4
+   },
+   "just": {
+    "aggression": -0.1,
+    "honour": 0.4
+   },
+   "pious": {
+    "aggression": -0.1,
+    "piety": 0.5
+   },
+   "greedy": {
+    "greed": 0.4
+   },
+   "builder": {
+    "greed": 0.2
+   },
+   "administrator": {
+    "greed": 0.2
+   },
+   "frugal": {
+    "greed": -0.1,
+    "patience": 0.2
+   },
+   "charismatic": {
+    "greed": -0.1,
+    "honour": 0.1
+   },
+   "schemer": {
+    "honour": -0.4,
+    "piety": -0.2
+   },
+   "scholar": {
+    "piety": -0.1,
+    "patience": 0.2
+   },
+   "loyal": {
+    "honour": 0.3
+   },
+   "sickly": {
+    "risk": -0.1
+   },
+   "robust": {}
+  },
+  "WEIGHT_RANGE": [
+   0.4,
+   2
+  ]
+ },
+ "data/balance.js": {
+  "COIN": {
+   "velocity": 0.25,
+   "startMonths": 6,
+   "royalty": 0.2,
+   "silverRate": 0.04,
+   "silverChance": {
+    "mountains": 0.4,
+    "hills": 0.25,
+    "tundra": 0.06,
+    "taiga": 0.05,
+    "desert": 0.04,
+    "forest": 0.03,
+    "steppe": 0.03,
+    "plains": 0.02,
+    "fertile": 0.02
+   },
+   "richness": [
+    0.5,
+    1.5
+   ],
+   "wear": 0.005,
+   "abroadStart": 0.1,
+   "abroadIncome": 0.06,
+   "poolLeak": 0.01,
+   "poolSpend": 0.02,
+   "poolStart": 0.05,
+   "priceMove": 0.011111111111111112,
+   "priceMax": 4,
+   "crownWeight": 0.5,
+   "waresShare": 0.03,
+   "importShare": 0.1,
+   "exportMin": 0.4
+  },
+  "ECO2": {
+   "workShare": 0.6,
+   "rate": {
+    "farm": 0.07,
+    "lumber_mill": 0.035,
+    "quarry": 0.028,
+    "iron_mine": 0.02,
+    "market": 0.05
+   },
+   "crowd": {
+    "farm": 2500,
+    "lumber_mill": 1200,
+    "quarry": 900,
+    "iron_mine": 600
+   },
+   "marketCrowd": 0.05,
+   "roadsCrowd": 0.05,
+   "farmCrowdPerLevel": 0.1,
+   "harborCrowdPerLevel": 0.1,
+   "workCrowdPerLevel": 0.1,
+   "foodTarget": {
+    "normal": 1.1,
+    "high": 1.2,
+    "full": 1
+   },
+   "levelBonus": 0.08,
+   "food": 0.02,
+   "armyFoodMult": 2,
+   "needs": {
+    "wood": 0.002,
+    "stone": 0.0005,
+    "iron": 0.0003
+   },
+   "growth": {
+    "foodWeight": 0.03,
+    "foodLo": -0.5,
+    "foodHi": 0.25,
+    "perHouse": 0.0008,
+    "crowdBirths": 0.7
+   },
+   "shelterPerHouse": 2500,
+   "worldDays": 60,
+   "worldDrain": 0.01,
+   "worldMove": 0.05,
+   "worldElastic": 0.8,
+   "worldMin": 0.1,
+   "worldMax": 4,
+   "localDays": 90,
+   "localElastic": 0.4,
+   "localMin": 0.6,
+   "localMax": 1.8,
+   "localMove": 0.1,
+   "sellAbove": 150,
+   "sellTo": 120,
+   "buyBelow": 30,
+   "buyTo": 60,
+   "storeShare": {
+    "local": 0.5,
+    "sellAbove": 0.8,
+    "sellTo": 0.6,
+    "buyBelow": 0.2,
+    "buyTo": 0.35
+   },
+   "fee": 0.08,
+   "feeHarbor": 0.005,
+   "feeRoads": 0.003,
+   "feeMin": 0.02,
+   "marketSale": 0.02,
+   "townHall": 0.03,
+   "matIndexMin": 0.5,
+   "matIndexMax": 2
+  },
+  "ECON": {
+   "treasuryMin": 6000,
+   "corruption": 0.01,
+   "foodSpoil": 0.02,
+   "maintenance": 0.02,
+   "output": {
+    "food": 0.042,
+    "wood": 0.025,
+    "stone": 0.02,
+    "iron": 0.015,
+    "gold": 0.035
+   },
+   "foodPerPop": 0.01,
+   "baseHousing": 2600,
+   "birthRate": 0.036,
+   "deathRate": 0.026,
+   "baseStorage": 3500,
+   "emigrationRate": 0.004,
+   "overextensionProd": 0.05,
+   "overextensionHappy": 3,
+   "garrisonUpkeepMult": 0.5,
+   "campaignUpkeepMult": 1.2,
+   "colonyBaseEff": 0.85
+  },
+  "HAPPY": {
+   "base": 47,
+   "temple": 3,
+   "fortress": 1.2,
+   "townHall": 2,
+   "capital": 10,
+   "stability": 0.2,
+   "stateFaith": 4,
+   "foreignFaith": -10,
+   "famine": 40,
+   "warExhaustion": 0.25,
+   "occupied": -25,
+   "foreignCulture": -6,
+   "integration": 8,
+   "integrationDays": 1800,
+   "devastation": 25,
+   "plague": -10,
+   "warExhaustionFree": 15
+  },
+  "PROD": {
+   "happyFull": 50,
+   "happyRiot": 25,
+   "rebellionHappy": 10,
+   "rebellionUnrest": 50,
+   "guildhall": 0,
+   "fortress": 0.02,
+   "capital": 0.1,
+   "roadsTrade": 0.03,
+   "harborTrade": 0.06,
+   "townHallTax": 0.05
+  },
+  "ROLES": {
+   "guilds": {
+    "smiths": {
+     "name": "Smiths",
+     "res": "iron",
+     "per": 0.1
+    },
+    "masons": {
+     "name": "Masons",
+     "res": "stone",
+     "per": 0.1
+    },
+    "carpenters": {
+     "name": "Carpenters",
+     "res": "wood",
+     "per": 0.1
+    },
+    "merchants": {
+     "name": "Merchants",
+     "res": "gold",
+     "per": 0.06
+    },
+    "bakers": {
+     "name": "Bakers",
+     "res": "food",
+     "per": 0.06
+    }
+   },
+   "warehouseSpoil": 0.02,
+   "warehouseSpoilMax": 0.5,
+   "warehouseLoot": 0.08,
+   "warehouseLootMax": 0.6,
+   "warehouseSupply": 0.1,
+   "warehouseSupplyMax": 0.5,
+   "townHallDecay": 0.1,
+   "townHallDamp": 0.05,
+   "townHallDampMax": 0.5
+  },
+  "SHORTAGE": {
+   "starvation": 0.0015,
+   "armySupply": 0.02,
+   "debtGraceDays": 5,
+   "debtDesertKeep": 0.995
+  },
+  "STAB": {
+   "base": 50,
+   "legitimacy": 0.3,
+   "happiness": 0.4,
+   "warExhaustion": 0.35,
+   "overextension": 3,
+   "sizeFree": 6,
+   "sizePerProvince": 0.6,
+   "foreignSubjects": 15,
+   "debt": -15,
+   "regency": -8,
+   "drift": 0.02,
+   "peaceExhaustionDecay": 0.05
+  },
+  "TRADE": {
+   "base": 0.06,
+   "diminish": 0.5
+  }
+ },
+ "data/buildings.js": {
+  "BUILDINGS": {
+   "farm": {
+    "name": "Farms",
+    "cat": "economy",
+    "max": 10,
+    "per": 2,
+    "cost": {
+     "wood": 192,
+     "iron": 24,
+     "gold": 264
+    },
+    "growth": 1.55,
+    "days": 16,
+    "jobs": 800,
+    "produces": "food",
+    "desc": "Better fields and tools: +8% food per level, and the land takes 10% more farmers before crowding.",
+    "timeGrowth": 1.15
+   },
+   "lumber_mill": {
+    "name": "Lumber Mill",
+    "cat": "economy",
+    "max": 10,
+    "per": 2,
+    "cost": {
+     "wood": 128,
+     "gold": 352
+    },
+    "growth": 1.55,
+    "days": 16,
+    "jobs": 500,
+    "produces": "wood",
+    "desc": "Saws and carts: +8% wood per level. Forests greatly boost output.",
+    "timeGrowth": 1.15
+   },
+   "quarry": {
+    "name": "Stone Quarry",
+    "cat": "economy",
+    "max": 10,
+    "per": 2,
+    "cost": {
+     "wood": 224,
+     "gold": 352
+    },
+    "growth": 1.55,
+    "days": 20,
+    "jobs": 500,
+    "produces": "stone",
+    "desc": "Cranes and cutting yards: +8% stone per level. Hills and mountains boost output.",
+    "timeGrowth": 1.15
+   },
+   "iron_mine": {
+    "name": "Iron Mine",
+    "cat": "economy",
+    "max": 10,
+    "per": 2,
+    "cost": {
+     "wood": 256,
+     "stone": 128,
+     "gold": 528
+    },
+    "growth": 1.55,
+    "days": 24,
+    "jobs": 400,
+    "produces": "iron",
+    "req": {
+     "quarry": 1
+    },
+    "desc": "Shafts and smelters: +8% iron per level, the base of all weapons.",
+    "timeGrowth": 1.15
+   },
+   "houses": {
+    "name": "Houses",
+    "cat": "economy",
+    "max": 10,
+    "per": 2.5,
+    "cost": {
+     "wood": 320,
+     "stone": 80,
+     "gold": 220
+    },
+    "growth": 1.55,
+    "days": 20,
+    "housing": 2500,
+    "desc": "Each level shelters 2,500 more people, speeds growth (+0.08% a year) and gives +0.5 happiness. Crowding above shelter costs happiness and births.",
+    "timeGrowth": 1.15
+   },
+   "warehouse": {
+    "name": "Warehouse",
+    "cat": "economy",
+    "max": 10,
+    "per": 1.5,
+    "cost": {
+     "wood": 240,
+     "stone": 144,
+     "gold": 264
+    },
+    "growth": 1.55,
+    "days": 15,
+    "storage": 3750,
+    "desc": "Adds 3,750 storage for food, wood, stone and iron to the kingdom. Each level also cuts realm food spoilage by 2% of its rate (max 50%), pillage losses here by 8% (max 60%), and supply loss of your armies in or next to this province by 10% (max 50%).",
+    "timeGrowth": 1.15
+   },
+   "market": {
+    "name": "Market",
+    "cat": "economy",
+    "max": 10,
+    "per": 1.5,
+    "cost": {
+     "wood": 288,
+     "stone": 144,
+     "gold": 792
+    },
+    "growth": 1.55,
+    "days": 21,
+    "jobs": 180,
+    "produces": "gold",
+    "desc": "Market square: +8% trade per level and +2% on the realm's sales abroad per level (best Market counts); raises transport capacity.",
+    "timeGrowth": 1.15
+   },
+   "guildhall": {
+    "name": "Guildhall",
+    "cat": "economy",
+    "max": 10,
+    "cost": {
+     "wood": 240,
+     "stone": 240,
+     "iron": 96,
+     "gold": 880
+    },
+    "growth": 1.55,
+    "days": 20,
+    "req": {
+     "market": 3
+    },
+    "desc": "Houses one guild (Smiths +10% iron, Masons +10% stone, Carpenters +10% wood per level; Merchants +6% gold, Bakers +6% food per level). The guild is chosen in the Work tab; on Auto it follows what the province makes most.",
+    "timeGrowth": 1.15
+   },
+   "town_hall": {
+    "name": "Town Hall",
+    "cat": "admin",
+    "max": 10,
+    "cost": {
+     "wood": 192,
+     "stone": 192,
+     "gold": 660
+    },
+    "growth": 1.55,
+    "days": 18,
+    "desc": "+2 happiness and +3% tax collection in this province per level; the local counter to unrest (unrest fades +0.1 a day faster and grows 5% slower per level, max 50%); +0.5 administrative capacity per level.",
+    "timeGrowth": 1.15
+   },
+   "roads": {
+    "name": "Roads",
+    "cat": "admin",
+    "max": 10,
+    "cost": {
+     "wood": 96,
+     "stone": 192,
+     "iron": 24,
+     "gold": 264
+    },
+    "growth": 1.55,
+    "days": 12,
+    "desc": "Armies move 8% faster through this province per level; +3% trade, +5% merchant room and -0.3% transport fees per level.",
+    "timeGrowth": 1.15
+   },
+   "harbor": {
+    "name": "Harbor",
+    "cat": "economy",
+    "max": 10,
+    "cost": {
+     "wood": 320,
+     "stone": 128,
+     "iron": 40,
+     "gold": 528
+    },
+    "growth": 1.55,
+    "days": 16,
+    "coastal": true,
+    "jobs": 150,
+    "produces": "food",
+    "desc": "Coastal only. Fishing grounds: the land takes 10% more food workers before crowding per level; +6% trade and -0.5% fees on sea trade per level.",
+    "timeGrowth": 1.15
+   },
+   "university": {
+    "name": "University",
+    "cat": "research",
+    "max": 10,
+    "per": 1.5,
+    "cost": {
+     "wood": 360,
+     "stone": 360,
+     "gold": 1650
+    },
+    "growth": 1.55,
+    "days": 30,
+    "desc": "+1.5 civil research points/day per level. Happiness about +1.4 at level 1, each further level adds less (about +5.9 at level 10). Each level: +0.3% nobility growth per month and room for 112 more nobles here.",
+    "timeGrowth": 1.15
+   },
+   "academy": {
+    "name": "War Academy",
+    "cat": "research",
+    "max": 10,
+    "per": 1.5,
+    "cost": {
+     "wood": 360,
+     "stone": 480,
+     "iron": 192,
+     "gold": 1650
+    },
+    "growth": 1.55,
+    "days": 30,
+    "capitalOnly": true,
+    "desc": "Capital only. +2.25 military research points/day per level; every 2 levels allow one more field army. Each level: +0.3% nobility growth per month here.",
+    "timeGrowth": 1.15
+   },
+   "barracks": {
+    "name": "Barracks",
+    "cat": "military",
+    "max": 10,
+    "per": 2,
+    "cost": {
+     "wood": 320,
+     "stone": 128,
+     "gold": 528
+    },
+    "growth": 1.55,
+    "days": 20,
+    "train": true,
+    "desc": "Trains infantry. Higher levels unlock better infantry and train faster. Each level keeps 300 free garrison troops.",
+    "timeGrowth": 1.15
+   },
+   "archery_range": {
+    "name": "Archery Range",
+    "cat": "military",
+    "max": 10,
+    "per": 2,
+    "cost": {
+     "wood": 384,
+     "gold": 528
+    },
+    "growth": 1.55,
+    "days": 20,
+    "req": {
+     "barracks": 1
+    },
+    "train": true,
+    "desc": "Trains archers and crossbowmen. Each level keeps 300 free garrison troops.",
+    "timeGrowth": 1.15
+   },
+   "stables": {
+    "name": "Stables",
+    "cat": "military",
+    "max": 10,
+    "per": 2,
+    "cost": {
+     "wood": 448,
+     "stone": 192,
+     "gold": 880
+    },
+    "growth": 1.55,
+    "days": 24,
+    "req": {
+     "barracks": 1
+    },
+    "train": true,
+    "desc": "Trains cavalry. Each level keeps 300 free garrison troops.",
+    "timeGrowth": 1.15
+   },
+   "siege_workshop": {
+    "name": "Siege Workshop",
+    "cat": "military",
+    "max": 10,
+    "per": 1.5,
+    "cost": {
+     "wood": 480,
+     "iron": 144,
+     "gold": 792
+    },
+    "growth": 1.55,
+    "days": 21,
+    "req": {
+     "barracks": 2
+    },
+    "train": true,
+    "desc": "Builds rams, catapults and trebuchets.",
+    "timeGrowth": 1.15
+   },
+   "training_grounds": {
+    "name": "Training Grounds",
+    "cat": "military",
+    "max": 10,
+    "cost": {
+     "wood": 160,
+     "stone": 160,
+     "gold": 660
+    },
+    "growth": 1.55,
+    "days": 14,
+    "req": {
+     "barracks": 2
+    },
+    "desc": "-5% training time and +2 starting morale for troops raised here per level.",
+    "timeGrowth": 1.15
+   },
+   "arsenal": {
+    "name": "Arsenal",
+    "cat": "military",
+    "max": 10,
+    "cost": {
+     "wood": 400,
+     "stone": 400,
+     "iron": 300,
+     "gold": 1650
+    },
+    "growth": 1.55,
+    "days": 30,
+    "timeGrowth": 1.15,
+    "train": true,
+    "req": {
+     "barracks": 5,
+     "siege_workshop": 4
+    },
+    "reqTech": {
+     "gunpowder": 1
+    },
+    "desc": "The only place gunpowder troops are made: Handgunners need level 1, Pistoleers level 3, Cannon level 5. Each level supports 300 gunpowder troops or 2 cannon in the realm, cuts their gold upkeep by 3% (max 30%) and keeps 150 free Handgunners. Powder stores are dangerous: about 0.5% a month per level of an explosion (halved by a Fortress)."
+   },
+   "fortress": {
+    "name": "Fortress",
+    "cat": "military",
+    "max": 10,
+    "cost": {
+     "stone": 480,
+     "wood": 160,
+     "iron": 80,
+     "gold": 880
+    },
+    "growth": 1.57,
+    "days": 25,
+    "timeGrowth": 1.25,
+    "desc": "Stone walls and a garrison. Required to resist sieges. +1.2 happiness and +2% production per level. Each level: +0.2% nobility growth per month here."
+   },
+   "temple": {
+    "name": "Temple",
+    "cat": "special",
+    "max": 10,
+    "cost": {
+     "wood": 160,
+     "stone": 240,
+     "gold": 528
+    },
+    "growth": 1.55,
+    "days": 15,
+    "desc": "+3 happiness at level 1, each further level gives 85% of the one before (about +20 at most), and converts the population to the state faith.",
+    "timeGrowth": 1.15
+   },
+   "palace": {
+    "name": "Palace",
+    "cat": "special",
+    "max": 10,
+    "cost": {
+     "wood": 320,
+     "stone": 480,
+     "gold": 1760
+    },
+    "growth": 1.55,
+    "days": 30,
+    "capitalOnly": true,
+    "desc": "Capital only. +1 court slot and +1 administrative capacity per level; +legitimacy. Each level: +0.2% nobility growth per month here.",
+    "timeGrowth": 1.15
+   },
+   "embassy": {
+    "name": "Embassy",
+    "cat": "special",
+    "max": 10,
+    "cost": {
+     "wood": 160,
+     "stone": 160,
+     "gold": 1100
+    },
+    "growth": 1.55,
+    "days": 18,
+    "capitalOnly": true,
+    "desc": "Capital only. Improves relations with all kingdoms over time and diplomatic acceptance.",
+    "timeGrowth": 1.15
+   },
+   "spy_guild": {
+    "name": "Spy Guild",
+    "cat": "special",
+    "max": 10,
+    "cost": {
+     "wood": 128,
+     "stone": 128,
+     "gold": 880
+    },
+    "growth": 1.55,
+    "days": 15,
+    "capitalOnly": true,
+    "desc": "Capital only. +4 spy capacity per level and +1 counter-espionage per level.",
+    "timeGrowth": 1.15
+   }
+  },
+  "BUILDING_GOLD_MULT": 1.1,
+  "BUILDING_IDS": [
+   "farm",
+   "lumber_mill",
+   "quarry",
+   "iron_mine",
+   "houses",
+   "warehouse",
+   "market",
+   "guildhall",
+   "town_hall",
+   "roads",
+   "harbor",
+   "university",
+   "academy",
+   "barracks",
+   "archery_range",
+   "stables",
+   "siege_workshop",
+   "training_grounds",
+   "arsenal",
+   "fortress",
+   "temple",
+   "palace",
+   "embassy",
+   "spy_guild"
+  ],
+  "CAPITAL_EXTRA": 1,
+  "CAP_PRESTIGE": 2,
+  "COST_GROWTH_MIN": 1.55,
+  "LEVEL_CAP": 10,
+  "TIME_GROWTH_MIN": 1.15
+ },
+ "data/characters.js": {
+  "ADULT_AGE": 16,
+  "TRAITS": {
+   "brave": {
+    "name": "Brave",
+    "opposite": "craven",
+    "general": {
+     "morale": 6,
+     "att": 0.04
+    },
+    "desc": "Leads from the front: +6 morale, +4% attack as general."
+   },
+   "craven": {
+    "name": "Craven",
+    "opposite": "brave",
+    "general": {
+     "morale": -6
+    },
+    "ruler": {
+     "stability": -1
+    },
+    "desc": "-6 morale as general."
+   },
+   "strategist": {
+    "name": "Strategist",
+    "general": {
+     "att": 0.08,
+     "flank": 0.05
+    },
+    "desc": "+8% attack and better flanking as general."
+   },
+   "siegemaster": {
+    "name": "Siege Master",
+    "general": {
+     "siegeDmg": 0.25
+    },
+    "desc": "+25% wall damage when besieging."
+   },
+   "administrator": {
+    "name": "Administrator",
+    "governor": {
+     "prod": 0.06,
+     "tax": 0.06
+    },
+    "ruler": {
+     "adminCap": 2
+    },
+    "desc": "+6% production/tax as governor; +2 admin capacity as ruler."
+   },
+   "just": {
+    "name": "Just",
+    "governor": {
+     "happiness": 4
+    },
+    "ruler": {
+     "stability": 4
+    },
+    "desc": "+4 happiness as governor; +4 stability as ruler."
+   },
+   "cruel": {
+    "name": "Cruel",
+    "governor": {
+     "happiness": -4,
+     "rebellion": -0.2
+    },
+    "ruler": {
+     "stability": -2,
+     "fear": 10
+    },
+    "general": {
+     "morale": 2
+    },
+    "desc": "Feared: suppresses revolts but lowers happiness."
+   },
+   "greedy": {
+    "name": "Greedy",
+    "governor": {
+     "tax": 0.08,
+     "happiness": -2
+    },
+    "ruler": {
+     "tax": 0.05
+    },
+    "loyalty": -10,
+    "desc": "Squeezes taxes, less loyal."
+   },
+   "charismatic": {
+    "name": "Charismatic",
+    "ruler": {
+     "relations": 8,
+     "legitimacy": 5
+    },
+    "governor": {
+     "happiness": 3
+    },
+    "desc": "Admired abroad: +8 opinion with all rulers."
+   },
+   "ambitious": {
+    "name": "Ambitious",
+    "loyalty": -15,
+    "governor": {
+     "prod": 0.03
+    },
+    "desc": "Capable but may plot against the crown."
+   },
+   "loyal": {
+    "name": "Loyal",
+    "loyalty": 25,
+    "desc": "Steadfastly loyal."
+   },
+   "pious": {
+    "name": "Pious",
+    "ruler": {
+     "stability": 2,
+     "templePower": 0.2
+    },
+    "governor": {
+     "happiness": 2
+    },
+    "desc": "Respected by the clergy."
+   },
+   "schemer": {
+    "name": "Schemer",
+    "ruler": {
+     "spyAtt": 2
+    },
+    "loyalty": -5,
+    "desc": "+2 espionage as ruler."
+   },
+   "scholar": {
+    "name": "Scholar",
+    "ruler": {
+     "civilResearch": 0.1
+    },
+    "governor": {
+     "research": 1
+    },
+    "desc": "+10% civil research as ruler."
+   },
+   "builder": {
+    "name": "Builder",
+    "governor": {
+     "buildTime": -0.15
+    },
+    "ruler": {
+     "buildTime": -0.05
+    },
+    "desc": "Faster construction."
+   },
+   "sickly": {
+    "name": "Sickly",
+    "health": -25,
+    "desc": "Poor health, likely to die young."
+   },
+   "robust": {
+    "name": "Robust",
+    "health": 20,
+    "desc": "Strong constitution."
+   },
+   "frugal": {
+    "name": "Frugal",
+    "ruler": {
+     "upkeep": -0.05,
+     "buildCost": -0.03
+    },
+    "desc": "Careful with money."
+   }
+  },
+  "TRAIT_IDS": [
+   "brave",
+   "craven",
+   "strategist",
+   "siegemaster",
+   "administrator",
+   "just",
+   "cruel",
+   "greedy",
+   "charismatic",
+   "ambitious",
+   "loyal",
+   "pious",
+   "schemer",
+   "scholar",
+   "builder",
+   "sickly",
+   "robust",
+   "frugal"
+  ]
+ },
+ "data/cultures.js": {
+  "CULTURES": {
+   "aurelian": {
+    "group": "imperial",
+    "name": "Aurelian",
+    "ranks": [
+     [
+      0,
+      "Dux",
+      "Ducatus"
+     ],
+     [
+      6,
+      "Rex",
+      "Regnum"
+     ],
+     [
+      14,
+      "Imperator",
+      "Imperium"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Aur",
+      "Val",
+      "Cor",
+      "Lucr",
+      "Tib",
+      "Fl",
+      "Mar",
+      "Sev",
+      "Oct",
+      "Cas",
+      "Ner",
+      "Ves",
+      "Pal",
+      "Clau"
+     ],
+     "mid": [
+      "",
+      "e",
+      "i",
+      "an",
+      "el",
+      "or",
+      "ur"
+     ],
+     "suf": [
+      "ium",
+      "ia",
+      "ona",
+      "entum",
+      "ica",
+      "ana",
+      "orum",
+      "inum",
+      "acum"
+     ],
+     "male": [
+      "Aurelan",
+      "Cassian",
+      "Decimar",
+      "Flavian",
+      "Lucan",
+      "Marcel",
+      "Octavan",
+      "Severin",
+      "Tiberan",
+      "Valens",
+      "Corvin",
+      "Quintar",
+      "Aemilan",
+      "Gaivus"
+     ],
+     "female": [
+      "Aurelia",
+      "Cassia",
+      "Flavina",
+      "Livila",
+      "Lucilla",
+      "Marcella",
+      "Octavina",
+      "Severa",
+      "Valeria",
+      "Corvina",
+      "Drusila",
+      "Emilia",
+      "Julana",
+      "Tertia"
+     ],
+     "dyn": [
+      "ian",
+      "ius",
+      "inus",
+      "anus",
+      "ex"
+     ],
+     "realm": [
+      "Dominion",
+      "Realm",
+      "Crown",
+      "Province"
+     ]
+    }
+   },
+   "vasilean": {
+    "group": "imperial",
+    "name": "Vasilean",
+    "ranks": [
+     [
+      0,
+      "Despot",
+      "Despotate"
+     ],
+     [
+      6,
+      "Basileus",
+      "Basileia"
+     ],
+     [
+      14,
+      "Basileus Autokrator",
+      "Autokratoria"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Theo",
+      "Nik",
+      "Kal",
+      "Mes",
+      "Chry",
+      "Pal",
+      "Thes",
+      "Ser",
+      "Dor",
+      "Lyk",
+      "Eph",
+      "Kyr",
+      "Sym",
+      "Phil"
+     ],
+     "mid": [
+      "",
+      "o",
+      "a",
+      "e",
+      "is",
+      "an",
+      "el"
+     ],
+     "suf": [
+      "polis",
+      "ikon",
+      "eia",
+      "ada",
+      "onia",
+      "opolis",
+      "ion",
+      "ene",
+      "ara"
+     ],
+     "male": [
+      "Andronikos",
+      "Basilios",
+      "Demetrios",
+      "Isaakios",
+      "Kallistos",
+      "Leontios",
+      "Manouel",
+      "Nikephoros",
+      "Theodoros",
+      "Ioannes",
+      "Alexios",
+      "Michael",
+      "Konstas",
+      "Stephanos"
+     ],
+     "female": [
+      "Anna",
+      "Eirene",
+      "Eudokia",
+      "Helena",
+      "Kassia",
+      "Maria",
+      "Theodora",
+      "Zoe",
+      "Euphrosyne",
+      "Thekla",
+      "Agathe",
+      "Sophia",
+      "Xenia",
+      "Melane"
+     ],
+     "dyn": [
+      "enos",
+      "ates",
+      "ikos",
+      "opoulos",
+      "ides"
+     ],
+     "realm": [
+      "Despotate",
+      "Realm",
+      "Crown",
+      "Dominion"
+     ]
+    }
+   },
+   "eadmark": {
+    "group": "highland",
+    "name": "Eadmark",
+    "ranks": [
+     [
+      0,
+      "Ealdorman",
+      "Ealdormanry"
+     ],
+     [
+      6,
+      "Cyning",
+      "Kingdom"
+     ],
+     [
+      14,
+      "High Cyning",
+      "High Kingdom"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Ead",
+      "Wulf",
+      "Ash",
+      "Oak",
+      "Hun",
+      "Ald",
+      "Bran",
+      "Ceol",
+      "Ethel",
+      "Wig",
+      "Sax",
+      "Lef",
+      "Os",
+      "Ham"
+     ],
+     "mid": [
+      "",
+      "ing",
+      "el",
+      "er",
+      "an",
+      "wy"
+     ],
+     "suf": [
+      "ham",
+      "ton",
+      "wick",
+      "ford",
+      "burh",
+      "stead",
+      "ley",
+      "mere",
+      "dun"
+     ],
+     "male": [
+      "Aelfric",
+      "Beorn",
+      "Cuthred",
+      "Eadwig",
+      "Godric",
+      "Leofwine",
+      "Oswy",
+      "Wulfstan",
+      "Aethelbald",
+      "Ceolric",
+      "Eadmund",
+      "Sigebert",
+      "Hereward",
+      "Wigmund"
+     ],
+     "female": [
+      "Aelfgifu",
+      "Eadgyth",
+      "Godgifu",
+      "Hild",
+      "Leofrun",
+      "Mildreth",
+      "Wulfrun",
+      "Aethelflaed",
+      "Cyneburh",
+      "Eadburh",
+      "Osthryth",
+      "Sigeburh",
+      "Werburh",
+      "Ealhswith"
+     ],
+     "dyn": [
+      "ing",
+      "ingas",
+      "wold",
+      "ric"
+     ],
+     "realm": [
+      "Kingdom",
+      "Realm",
+      "Shire",
+      "March"
+     ]
+    }
+   },
+   "dunvaric": {
+    "group": "highland",
+    "name": "Dunvaric",
+    "ranks": [
+     [
+      0,
+      "Toísech",
+      "Túath"
+     ],
+     [
+      6,
+      "Rí",
+      "Kingdom"
+     ],
+     [
+      14,
+      "Ard Rí",
+      "High Kingship"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Dun",
+      "Kil",
+      "Bal",
+      "Glen",
+      "Inver",
+      "Ard",
+      "Strath",
+      "Kin",
+      "Loch",
+      "Ben",
+      "Aber",
+      "Drum",
+      "Tor",
+      "Cul"
+     ],
+     "mid": [
+      "",
+      "a",
+      "na",
+      "ach",
+      "ar",
+      "more"
+     ],
+     "suf": [
+      "more",
+      "ach",
+      "dair",
+      "lin",
+      "rossa",
+      "garry",
+      "veen",
+      "darra",
+      "kill"
+     ],
+     "male": [
+      "Aedan",
+      "Brennach",
+      "Cormac",
+      "Domnall",
+      "Eochaid",
+      "Fergus",
+      "Lorcan",
+      "Niall",
+      "Ruairc",
+      "Tadhg",
+      "Cathal",
+      "Conall",
+      "Diarmaid",
+      "Fiachra"
+     ],
+     "female": [
+      "Aisling",
+      "Brigid",
+      "Caoimhe",
+      "Derbail",
+      "Eithne",
+      "Fionnuala",
+      "Gormlaith",
+      "Muirenn",
+      "Niamh",
+      "Orlaith",
+      "Sadb",
+      "Siobhan",
+      "Une",
+      "Clodagh"
+     ],
+     "dyn": [
+      "ach",
+      "agan",
+      "ain",
+      "aire"
+     ],
+     "realm": [
+      "Kingdom",
+      "Realm",
+      "Lordship",
+      "Glens"
+     ]
+    }
+   },
+   "serenese": {
+    "group": "maritime",
+    "name": "Serenese",
+    "ranks": [
+     [
+      0,
+      "Signore",
+      "Signoria"
+     ],
+     [
+      6,
+      "Doge",
+      "Serene Republic"
+     ],
+     [
+      14,
+      "Doge Serenissimo",
+      "Most Serene Republic"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Ser",
+      "Lag",
+      "Mur",
+      "Tor",
+      "Cam",
+      "Riv",
+      "Can",
+      "Pol",
+      "Bur",
+      "Lid",
+      "Chi",
+      "Mar",
+      "Vel",
+      "Gra"
+     ],
+     "mid": [
+      "",
+      "a",
+      "e",
+      "en",
+      "ol",
+      "an"
+     ],
+     "suf": [
+      "ezza",
+      "aro",
+      "ana",
+      "ina",
+      "etto",
+      "ugia",
+      "ago",
+      "ona",
+      "ello"
+     ],
+     "male": [
+      "Andrea",
+      "Bortolo",
+      "Domenego",
+      "Fantin",
+      "Giacomel",
+      "Lunardo",
+      "Marin",
+      "Nicolò",
+      "Piero",
+      "Tomà",
+      "Zuan",
+      "Alvise",
+      "Bernardin",
+      "Ziliol"
+     ],
+     "female": [
+      "Anzola",
+      "Bettina",
+      "Caterina",
+      "Elena",
+      "Franceschina",
+      "Isabetta",
+      "Lucrezia",
+      "Marieta",
+      "Orsola",
+      "Pellegrina",
+      "Zanetta",
+      "Chiara",
+      "Moresina",
+      "Lena"
+     ],
+     "dyn": [
+      "ier",
+      "an",
+      "ani",
+      "ardo",
+      "igo"
+     ],
+     "realm": [
+      "Most Serene Republic",
+      "Signory",
+      "Lagoon",
+      "Realm"
+     ]
+    }
+   },
+   "skerrish": {
+    "group": "maritime",
+    "name": "Skerrish",
+    "ranks": [
+     [
+      0,
+      "Hersir",
+      "Hersirdom"
+     ],
+     [
+      5,
+      "Jarl",
+      "Jarldom"
+     ],
+     [
+      12,
+      "Sea-King",
+      "Sea-Kingdom"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Sker",
+      "Hval",
+      "Sund",
+      "Ey",
+      "Holm",
+      "Nes",
+      "Vag",
+      "Rost",
+      "Fær",
+      "Hav",
+      "Strau",
+      "Kalv",
+      "Brei",
+      "Ut"
+     ],
+     "mid": [
+      "",
+      "a",
+      "e",
+      "ar",
+      "ey"
+     ],
+     "suf": [
+      "vik",
+      "ey",
+      "nes",
+      "sund",
+      "holm",
+      "vag",
+      "fjord",
+      "sker",
+      "hamn"
+     ],
+     "male": [
+      "Asbjorn",
+      "Brand",
+      "Eyvind",
+      "Hakon",
+      "Hallvard",
+      "Ketil",
+      "Olaf",
+      "Ragnvald",
+      "Skeggi",
+      "Thorfinn",
+      "Ulfkel",
+      "Vemund",
+      "Sveinn",
+      "Ottar"
+     ],
+     "female": [
+      "Aslaug",
+      "Bergljot",
+      "Eldrid",
+      "Gyda",
+      "Hallgerd",
+      "Jorunn",
+      "Ragnhild",
+      "Sigrun",
+      "Thorunn",
+      "Unn",
+      "Alfhild",
+      "Gunnhild",
+      "Ingibjorg",
+      "Svanhild"
+     ],
+     "dyn": [
+      "ung",
+      "ling",
+      "sen",
+      "ey"
+     ],
+     "realm": [
+      "Jarldom",
+      "Isles",
+      "Sea-Realm",
+      "Kingdom"
+     ]
+    }
+   },
+   "corsani": {
+    "group": "maritime",
+    "name": "Corsani",
+    "ranks": [
+     [
+      0,
+      "Señor",
+      "Señorío"
+     ],
+     [
+      6,
+      "Comte",
+      "County"
+     ],
+     [
+      14,
+      "Rey",
+      "Crown"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Cor",
+      "Alb",
+      "Bar",
+      "Cas",
+      "Mon",
+      "Tar",
+      "Val",
+      "Ler",
+      "Gir",
+      "Ama",
+      "Port",
+      "Sal",
+      "Bel",
+      "Our"
+     ],
+     "mid": [
+      "",
+      "a",
+      "el",
+      "en",
+      "ar",
+      "o"
+     ],
+     "suf": [
+      "ona",
+      "osa",
+      "eda",
+      "ella",
+      "iña",
+      "era",
+      "ales",
+      "ejo",
+      "ares"
+     ],
+     "male": [
+      "Alvar",
+      "Berenguer",
+      "Diego",
+      "Fernan",
+      "Guillem",
+      "Jaume",
+      "Martí",
+      "Nuño",
+      "Pere",
+      "Ramon",
+      "Sancho",
+      "Vidal",
+      "Gonzalo",
+      "Ermengol"
+     ],
+     "female": [
+      "Aldonça",
+      "Blanca",
+      "Elvira",
+      "Ermessenda",
+      "Guiomar",
+      "Leonor",
+      "Mafalda",
+      "Sancha",
+      "Teresa",
+      "Urraca",
+      "Violant",
+      "Constança",
+      "Estefania",
+      "Marquesa"
+     ],
+     "dyn": [
+      "ez",
+      "és",
+      "ell",
+      "ada"
+     ],
+     "realm": [
+      "County",
+      "Crown",
+      "Kingdom",
+      "Realm"
+     ]
+    }
+   },
+   "hrodmark": {
+    "group": "northern",
+    "name": "Hrodmark",
+    "ranks": [
+     [
+      0,
+      "Jarl",
+      "Jarldom"
+     ],
+     [
+      6,
+      "Konung",
+      "Kingdom"
+     ],
+     [
+      14,
+      "High Konung",
+      "High Kingdom"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Hrod",
+      "Grim",
+      "Thor",
+      "Ulf",
+      "Sig",
+      "Hal",
+      "Bjor",
+      "Vald",
+      "Jor",
+      "Kar",
+      "Hed",
+      "Rav",
+      "Ask",
+      "Fros"
+     ],
+     "mid": [
+      "",
+      "a",
+      "en",
+      "ar",
+      "el"
+     ],
+     "suf": [
+      "heim",
+      "mark",
+      "gard",
+      "stad",
+      "by",
+      "fjell",
+      "lund",
+      "vang",
+      "berg"
+     ],
+     "male": [
+      "Arnulf",
+      "Bjarni",
+      "Eirik",
+      "Gunnar",
+      "Halfdan",
+      "Ivar",
+      "Knut",
+      "Orm",
+      "Ragnar",
+      "Sigurd",
+      "Sten",
+      "Torvald",
+      "Ulf",
+      "Vali"
+     ],
+     "female": [
+      "Astrid",
+      "Bodil",
+      "Freydis",
+      "Gudrun",
+      "Helga",
+      "Ingrid",
+      "Ragna",
+      "Sigrid",
+      "Solveig",
+      "Thyra",
+      "Ylva",
+      "Asa",
+      "Dagny",
+      "Runa"
+     ],
+     "dyn": [
+      "ing",
+      "ung",
+      "sson",
+      "ling"
+     ],
+     "realm": [
+      "Kingdom",
+      "Realm",
+      "Mark",
+      "Hold"
+     ]
+    }
+   },
+   "kalevan": {
+    "group": "northern",
+    "name": "Kalevan",
+    "ranks": [
+     [
+      0,
+      "Päämies",
+      "Chieftaincy"
+     ],
+     [
+      6,
+      "Kuningas",
+      "Kingdom"
+     ],
+     [
+      14,
+      "Suurkuningas",
+      "Great Kingdom"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Kal",
+      "Väin",
+      "Tuo",
+      "Hä",
+      "Kar",
+      "Lap",
+      "Saa",
+      "Joki",
+      "Kuu",
+      "Pohj",
+      "Ilma",
+      "Sal",
+      "Tai",
+      "Var"
+     ],
+     "mid": [
+      "",
+      "a",
+      "i",
+      "o",
+      "ka",
+      "ne"
+     ],
+     "suf": [
+      "la",
+      "järvi",
+      "koski",
+      "saari",
+      "niemi",
+      "mäki",
+      "lahti",
+      "vaara",
+      "nen"
+     ],
+     "male": [
+      "Ahti",
+      "Ilmari",
+      "Joukahainen",
+      "Kauko",
+      "Lemmikki",
+      "Otso",
+      "Pellervo",
+      "Tapio",
+      "Unto",
+      "Väinö",
+      "Aslak",
+      "Kullervo",
+      "Sampo",
+      "Tuure"
+     ],
+     "female": [
+      "Aino",
+      "Annikki",
+      "Hellevi",
+      "Ilma",
+      "Kyllikki",
+      "Lemmitty",
+      "Marjatta",
+      "Sinikka",
+      "Tellervo",
+      "Vellamo",
+      "Aili",
+      "Kielo",
+      "Siiri",
+      "Tuuli"
+     ],
+     "dyn": [
+      "nen",
+      "la",
+      "inen",
+      "lainen"
+     ],
+     "realm": [
+      "Kingdom",
+      "Realm",
+      "Lakes",
+      "Land"
+     ]
+    }
+   },
+   "zahiri": {
+    "group": "southern",
+    "name": "Zahiri",
+    "ranks": [
+     [
+      0,
+      "Sheikh",
+      "Sheikhdom"
+     ],
+     [
+      5,
+      "Emir",
+      "Emirate"
+     ],
+     [
+      12,
+      "Sultan",
+      "Sultanate"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Zah",
+      "Qas",
+      "Ras",
+      "Dar",
+      "Mad",
+      "Bab",
+      "Sul",
+      "Jab",
+      "Wad",
+      "Har",
+      "Nur",
+      "Bad",
+      "Tal",
+      "Qal"
+     ],
+     "mid": [
+      "",
+      "a",
+      "i",
+      "an",
+      "ar",
+      "ib"
+     ],
+     "suf": [
+      "ara",
+      "iya",
+      "abad",
+      "adir",
+      "ein",
+      "ira",
+      "ah",
+      "un",
+      "ifa"
+     ],
+     "male": [
+      "Abbas",
+      "Faris",
+      "Hamid",
+      "Idris",
+      "Jamal",
+      "Khalid",
+      "Mansur",
+      "Nasir",
+      "Rashid",
+      "Salim",
+      "Tariq",
+      "Yusuf",
+      "Zaid",
+      "Harun"
+     ],
+     "female": [
+      "Amina",
+      "Fatin",
+      "Halima",
+      "Jamila",
+      "Layla",
+      "Maryam",
+      "Nur",
+      "Rabia",
+      "Safiya",
+      "Yasmin",
+      "Zahra",
+      "Lubna",
+      "Samira",
+      "Dunya"
+     ],
+     "dyn": [
+      "id",
+      "ani",
+      "iya",
+      "un"
+     ],
+     "realm": [
+      "Emirate",
+      "Sultanate",
+      "Realm",
+      "Dominion"
+     ]
+    }
+   },
+   "farsani": {
+    "group": "southern",
+    "name": "Farsani",
+    "ranks": [
+     [
+      0,
+      "Marzban",
+      "Marzbanate"
+     ],
+     [
+      6,
+      "Shah",
+      "Shahdom"
+     ],
+     [
+      14,
+      "Shahanshah",
+      "Shahanshahdom"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Far",
+      "Pas",
+      "Kar",
+      "Nish",
+      "Ist",
+      "Bam",
+      "Ard",
+      "Shir",
+      "Zar",
+      "Mar",
+      "Kum",
+      "Rey",
+      "Gur",
+      "Tus"
+     ],
+     "mid": [
+      "",
+      "a",
+      "e",
+      "an",
+      "ash",
+      "ar"
+     ],
+     "suf": [
+      "abad",
+      "shahr",
+      "gird",
+      "ristan",
+      "abar",
+      "van",
+      "kand",
+      "stan",
+      "esh"
+     ],
+     "male": [
+      "Ardashir",
+      "Bahram",
+      "Dariush",
+      "Farhad",
+      "Hormoz",
+      "Kavad",
+      "Khusrau",
+      "Mehran",
+      "Narseh",
+      "Peroz",
+      "Rostam",
+      "Shapur",
+      "Vahram",
+      "Zarir"
+     ],
+     "female": [
+      "Azarmidokht",
+      "Banu",
+      "Gordiya",
+      "Mahin",
+      "Nahid",
+      "Parisa",
+      "Roshan",
+      "Shirin",
+      "Tahmina",
+      "Yasaman",
+      "Arezu",
+      "Katayun",
+      "Mitra",
+      "Soudabeh"
+     ],
+     "dyn": [
+      "id",
+      "an",
+      "ak",
+      "ian"
+     ],
+     "realm": [
+      "Shahdom",
+      "Satrapy",
+      "Realm",
+      "Dominion"
+     ]
+    }
+   },
+   "rasan": {
+    "group": "drevan",
+    "name": "Rasan",
+    "ranks": [
+     [
+      0,
+      "Župan",
+      "Župa"
+     ],
+     [
+      5,
+      "Knez",
+      "Kneževina"
+     ],
+     [
+      12,
+      "Car",
+      "Carstvo"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Ras",
+      "Zvec",
+      "Brod",
+      "Bel",
+      "Drag",
+      "Zlat",
+      "Vran",
+      "Dub",
+      "Kos",
+      "Slav",
+      "Mor",
+      "Tor",
+      "Bor",
+      "Prizr"
+     ],
+     "mid": [
+      "",
+      "o",
+      "a",
+      "e",
+      "ov",
+      "an"
+     ],
+     "suf": [
+      "grad",
+      "ac",
+      "ica",
+      "ovo",
+      "evo",
+      "an",
+      "ište",
+      "ina",
+      "nik"
+     ],
+     "male": [
+      "Stefan",
+      "Uroš",
+      "Dragutin",
+      "Vukan",
+      "Nemanja",
+      "Radoslav",
+      "Vladislav",
+      "Miloš",
+      "Desimir",
+      "Branko",
+      "Dobroslav",
+      "Strahinja",
+      "Vojislav",
+      "Hranislav"
+     ],
+     "female": [
+      "Jelena",
+      "Milica",
+      "Anka",
+      "Dragana",
+      "Jefimija",
+      "Ljubica",
+      "Mara",
+      "Neda",
+      "Radmila",
+      "Stanislava",
+      "Vukosava",
+      "Desislava",
+      "Bojana",
+      "Zorka"
+     ],
+     "dyn": [
+      "anić",
+      "ović",
+      "ić",
+      "ević"
+     ],
+     "realm": [
+      "Župa",
+      "Principality",
+      "Tsardom",
+      "Lands"
+     ]
+    }
+   },
+   "volodan": {
+    "group": "drevan",
+    "name": "Volodan",
+    "ranks": [
+     [
+      0,
+      "Boyar",
+      "Boyardom"
+     ],
+     [
+      5,
+      "Knyaz",
+      "Knyazhestvo"
+     ],
+     [
+      12,
+      "Tsar",
+      "Tsardom"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Volod",
+      "Nov",
+      "Bel",
+      "Yar",
+      "Pere",
+      "Smol",
+      "Tver",
+      "Rost",
+      "Mur",
+      "Gal",
+      "Pol",
+      "Lad",
+      "Ost",
+      "Vyshe"
+     ],
+     "mid": [
+      "",
+      "o",
+      "a",
+      "e",
+      "go",
+      "ov"
+     ],
+     "suf": [
+      "grad",
+      "ozersk",
+      "slavl",
+      "gorod",
+      "sk",
+      "mir",
+      "ets",
+      "ov",
+      "ino"
+     ],
+     "male": [
+      "Yaroslav",
+      "Mstislav",
+      "Vsevolod",
+      "Izyaslav",
+      "Rurik",
+      "Svyatopolk",
+      "Vladimir",
+      "Gleb",
+      "Boris",
+      "Oleg",
+      "Igor",
+      "Rostislav",
+      "Vyacheslav",
+      "Dobrynya"
+     ],
+     "female": [
+      "Olga",
+      "Anastasia",
+      "Predslava",
+      "Rogneda",
+      "Yefrosinya",
+      "Malusha",
+      "Ingigerd",
+      "Zbyslava",
+      "Evpraksia",
+      "Vysheslava",
+      "Dobrodeya",
+      "Lyubava",
+      "Zlata",
+      "Verkhuslava"
+     ],
+     "dyn": [
+      "ovich",
+      "ich",
+      "sky",
+      "in"
+     ],
+     "realm": [
+      "Principality",
+      "Grand Principality",
+      "Tsardom",
+      "Lands"
+     ]
+    }
+   },
+   "lechan": {
+    "group": "drevan",
+    "name": "Lechan",
+    "ranks": [
+     [
+      0,
+      "Vladyka",
+      "Vladyctví"
+     ],
+     [
+      5,
+      "Kníže",
+      "Knížectví"
+     ],
+     [
+      10,
+      "Král",
+      "Království"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Lech",
+      "Krak",
+      "Gniez",
+      "Pozn",
+      "Brat",
+      "Ołom",
+      "Vysh",
+      "Pras",
+      "Brno",
+      "Plock",
+      "Kal",
+      "Sand",
+      "Wrat",
+      "Lub"
+     ],
+     "mid": [
+      "",
+      "o",
+      "a",
+      "e",
+      "ow",
+      "ny"
+     ],
+     "suf": [
+      "ov",
+      "ice",
+      "any",
+      "ín",
+      "no",
+      "slav",
+      "ec",
+      "owa",
+      "any"
+     ],
+     "male": [
+      "Bolesław",
+      "Přemysl",
+      "Mieszko",
+      "Spytihněv",
+      "Bořivoj",
+      "Władysław",
+      "Kazimír",
+      "Václav",
+      "Ziemomysł",
+      "Soběslav",
+      "Jaromír",
+      "Oldřich",
+      "Bretislav",
+      "Leszek"
+     ],
+     "female": [
+      "Dobrava",
+      "Ludmila",
+      "Svatava",
+      "Rycheza",
+      "Dubravka",
+      "Kunhuta",
+      "Bolesława",
+      "Emma",
+      "Judita",
+      "Swiętosława",
+      "Milada",
+      "Božena",
+      "Vratislava",
+      "Mlada"
+     ],
+     "dyn": [
+      "ovec",
+      "ski",
+      "ovic",
+      "ek"
+     ],
+     "realm": [
+      "Duchy",
+      "Kingdom",
+      "Crown",
+      "Lands"
+     ]
+    }
+   },
+   "tarkhai": {
+    "group": "steppe",
+    "name": "Tarkhai",
+    "ranks": [
+     [
+      0,
+      "Bey",
+      "Beylik"
+     ],
+     [
+      3,
+      "Khan",
+      "Khanate"
+     ],
+     [
+      10,
+      "Khagan",
+      "Khaganate"
+     ]
+    ],
+    "pool": {
+     "pre": [
+      "Tark",
+      "Kara",
+      "Ak",
+      "Kok",
+      "Ulu",
+      "Bor",
+      "Tol",
+      "Kip",
+      "Sar",
+      "Alt",
+      "Tem",
+      "Ork",
+      "Bash",
+      "Qar"
+     ],
+     "mid": [
+      "",
+      "a",
+      "u",
+      "ai",
+      "un",
+      "ar"
+     ],
+     "suf": [
+      "tai",
+      "kent",
+      "tash",
+      "ordu",
+      "gan",
+      "bulak",
+      "kul",
+      "tau",
+      "yurt"
+     ],
+     "male": [
+      "Arslan",
+      "Batu",
+      "Bilge",
+      "Kaidu",
+      "Kutlug",
+      "Mengu",
+      "Nogai",
+      "Temur",
+      "Toghrul",
+      "Tolui",
+      "Kul Tegin",
+      "Berke",
+      "Orda",
+      "Subutai"
+     ],
+     "female": [
+      "Aigerim",
+      "Altani",
+      "Borte",
+      "Chabi",
+      "Khutulun",
+      "Oghul",
+      "Sorgha",
+      "Toregene",
+      "Yesui",
+      "Ebegei",
+      "Alaqai",
+      "Mandukhai",
+      "Nomolun",
+      "Qulan"
+     ],
+     "dyn": [
+      "id",
+      "ai",
+      "un",
+      "ar"
+     ],
+     "realm": [
+      "Khanate",
+      "Horde",
+      "Ulus",
+      "Confederation"
+     ]
+    }
+   }
+  },
+  "CULTURE_GROUPS": {
+   "imperial": {
+    "name": "Imperial",
+    "color": "#b8483c",
+    "where": "Central fertile plains and old cities",
+    "mods": {
+     "tax": 0.1,
+     "adminCap": 1,
+     "cavAtt": -0.1,
+     "trainTime": 0.1
+    },
+    "buildCost": {
+     "palace": -0.15,
+     "roads": -0.15
+    },
+    "desc": "+10% tax, +1 administrative capacity, Palace and Roads 15% cheaper. -10% cavalry attack, 10% slower recruiting."
+   },
+   "highland": {
+    "name": "Highland",
+    "color": "#7a6a9a",
+    "where": "Hills and mountains",
+    "mods": {
+     "hillDef": 0.15,
+     "iron": 0.1,
+     "trade": -0.1,
+     "popGrowth": -0.1
+    },
+    "buildCost": {
+     "fortress": -0.15
+    },
+    "desc": "+15% defence when defending in hills and mountains, Fortress 15% cheaper, +10% iron. -10% trade, 10% slower growth."
+   },
+   "maritime": {
+    "name": "Maritime",
+    "color": "#3f7fae",
+    "where": "Coasts and islands",
+    "mods": {
+     "trade": 0.2,
+     "fleetCost": -0.15,
+     "heavyInf": -0.1
+    },
+    "desc": "+20% trade, ships 15% cheaper. -10% attack for heavy infantry (Swordsmen, Pikemen, Men-at-Arms)."
+   },
+   "northern": {
+    "name": "Northern",
+    "color": "#5e8f8a",
+    "where": "The cold north",
+    "mods": {
+     "morale": 6,
+     "noWinterAttrition": 1,
+     "wood": 0.1,
+     "food": -0.1,
+     "civilResearch": -0.05
+    },
+    "desc": "+10% morale (+6), no winter attrition, +10% wood. -10% food, -5% civil research."
+   },
+   "southern": {
+    "name": "Southern",
+    "color": "#c99a3a",
+    "where": "Deserts and the hot south",
+    "mods": {
+     "trade": 0.15,
+     "noHeatAttrition": 1,
+     "heavyInf": -0.1
+    },
+    "desertFarm": 0.75,
+    "desc": "+15% trade (caravans), no summer heat attrition, desert farms x0.75 instead of x0.5. -10% attack for heavy infantry; armoured troops tire faster (from 1.5, when battle fatigue arrives)."
+   },
+   "drevan": {
+    "name": "Drevan",
+    "color": "#5f8a4a",
+    "where": "Forested river plains and hills between the heartland and the north",
+    "mods": {
+     "wood": 0.1,
+     "lightCavAtt": 0.1,
+     "spearAtt": 0.1,
+     "devastationRecovery": 0.25,
+     "houseLoyalty": 1,
+     "tax": -0.1,
+     "grudgeGrowth": 0.1
+    },
+    "desc": "+10% wood, +10% attack for Light Cavalry and Spearmen, devastated land recovers 25% faster, +1 noble house loyalty. -10% tax, noble feuds grow 10% faster."
+   },
+   "steppe": {
+    "name": "Steppe",
+    "color": "#a88a5a",
+    "where": "The steppe homeland of the tribes",
+    "mods": {},
+    "tribal": true,
+    "desc": "The culture of the steppe tribes. No group bonuses."
+   }
+  },
+  "CULTURE_IDS": [
+   "aurelian",
+   "vasilean",
+   "eadmark",
+   "dunvaric",
+   "serenese",
+   "skerrish",
+   "corsani",
+   "hrodmark",
+   "kalevan",
+   "zahiri",
+   "farsani",
+   "rasan",
+   "volodan",
+   "lechan",
+   "tarkhai"
+  ],
+  "CULTURE_RULES": {
+   "foreignHappy": -5,
+   "foreignTax": -0.1,
+   "assimilationPerYear": 0.0025,
+   "minShare": 0.005,
+   "drevanTempMax": 0.45,
+   "sameGroupMult": 2,
+   "templeMult": 0.1,
+   "townHallMult": 0.1,
+   "nobleMult": 0.5,
+   "acceptedBase": 1,
+   "acceptedPerPalace": 0.3333333333333333,
+   "relationsSameGroup": 5,
+   "relationsOpposite": -5,
+   "opposite": {
+    "northern": "southern",
+    "southern": "northern",
+    "imperial": "highland",
+    "highland": "imperial"
+   }
+  },
+  "GENDER_LAW": {
+   "dunvaric": {
+    "women": "fallback"
+   },
+   "kalevan": {
+    "women": "fallback"
+   },
+   "skerrish": {
+    "women": "fallback"
+   },
+   "tarkhai": {
+    "women": "fallback",
+    "commandFallback": true
+   }
+  },
+  "GROUP_IDS": [
+   "imperial",
+   "highland",
+   "maritime",
+   "northern",
+   "southern",
+   "drevan"
+  ],
+  "LEGACY_CULTURE": {
+   "north": "hrodmark",
+   "west": "aurelian",
+   "east": "vasilean",
+   "south": "zahiri",
+   "steppe": "farsani",
+   "aldmeric": "aurelian",
+   "velikan": "vasilean",
+   "cairnish": "eadmark",
+   "gorvan": "dunvaric",
+   "tidewater": "serenese",
+   "nordmark": "hrodmark",
+   "taigan": "kalevan",
+   "solari": "zahiri",
+   "qaradi": "farsani"
+  },
+  "MAP_CULTURE_IDS": [
+   "aurelian",
+   "vasilean",
+   "eadmark",
+   "dunvaric",
+   "serenese",
+   "skerrish",
+   "corsani",
+   "hrodmark",
+   "kalevan",
+   "zahiri",
+   "farsani",
+   "rasan",
+   "volodan",
+   "lechan"
+  ],
+  "RANK_RULES": {
+   "stability": 40,
+   "legitimacy": 50,
+   "crownPrestige": [
+    0,
+    15,
+    30
+   ],
+   "crownGoldMonths": [
+    0,
+    1,
+    2
+   ],
+   "crownGoldMin": 500,
+   "coronationLegit": 10,
+   "fallShare": 0.6666666666666666,
+   "fallYears": 2,
+   "fallLegit": 10,
+   "capitalLostLegit": 10,
+   "usurperYears": 5
+  }
+ },
+ "data/diplo.js": {
+  "CB": {
+   "claim": {
+    "name": "Claim",
+    "threat": 3,
+    "honor": 0,
+    "rel": 0,
+    "terms": [
+     "cede"
+    ],
+    "desc": "A claim on provinces: former cores, dynastic marriage, or forged by a spy."
+   },
+   "reconquest": {
+    "name": "Reconquest",
+    "threat": 1,
+    "honor": 0,
+    "rel": 5,
+    "terms": [
+     "cede"
+    ],
+    "desc": "They took a province of yours in the last 25 years."
+   },
+   "holy": {
+    "name": "Holy war",
+    "threat": 4,
+    "honor": 0,
+    "rel": 0,
+    "terms": [
+     "cede",
+     "tribute"
+    ],
+    "desc": "A different faith holds your holy site."
+   },
+   "border": {
+    "name": "Border friction",
+    "threat": 2,
+    "honor": 0,
+    "rel": 0,
+    "terms": [
+     "cede",
+     "tribute"
+    ],
+    "maxProvinces": 1,
+    "desc": "3+ raids or incidents on your border in 2 years."
+   },
+   "retribution": {
+    "name": "Retribution",
+    "threat": 1,
+    "honor": 5,
+    "rel": 5,
+    "terms": [
+     "tribute",
+     "humiliate"
+    ],
+    "desc": "They broke a treaty with you, insulted you, or were caught plotting against you."
+   },
+   "liberation": {
+    "name": "Liberation",
+    "threat": 1,
+    "honor": 5,
+    "rel": 10,
+    "terms": [
+     "cede",
+     "release",
+     "independence"
+    ],
+    "desc": "They rule people of your faith or culture."
+   },
+   "coalition": {
+    "name": "Coalition",
+    "threat": 0,
+    "honor": 0,
+    "rel": 0,
+    "terms": [
+     "cede",
+     "tribute",
+     "release",
+     "leave",
+     "white"
+    ],
+    "desc": "You are in a coalition against them."
+   },
+   "fed_rivalry": {
+    "name": "Federation rivalry",
+    "threat": 2,
+    "honor": 0,
+    "rel": 0,
+    "terms": [
+     "cede",
+     "tribute",
+     "leave"
+    ],
+    "desc": "Your federation and theirs are rivals (1.4.7)."
+   },
+   "subjugation": {
+    "name": "Subjugation",
+    "threat": 5,
+    "honor": -5,
+    "rel": -5,
+    "terms": [
+     "vassalize"
+    ],
+    "desc": "They have under 30% of your power."
+   },
+   "none": {
+    "name": "No casus belli",
+    "threat": 10,
+    "honor": -15,
+    "rel": -20,
+    "terms": [],
+    "desc": "Everything costs double; -10 legitimacy; their allies always join."
+   }
+  },
+  "CB_RULES": {
+   "expiryDays": 1825,
+   "reconquestDays": 9125,
+   "borderIncidents": 3,
+   "borderWindow": 730,
+   "subjugationRatio": 0.3,
+   "cheapMult": 0.5,
+   "noneMult": 2,
+   "extraMult": 1.5,
+   "noneLegitimacy": -10,
+   "fabricateDays": [
+    180,
+    360
+   ],
+   "fabricateExposure": 0.2,
+   "exposureRelations": -30
+  },
+  "COALITION": {
+   "threat": 12,
+   "leaveBelow": 8,
+   "realPowerMin": 0.01,
+   "withThreat": {
+    "mult": 2,
+    "min": 0.04,
+    "max": 0.12
+   },
+   "alone": {
+    "mult": 3,
+    "min": 0.06,
+    "max": 0.18
+   }
+  },
+  "ENVOYS": {
+   "base": 2,
+   "perEmbassy": 1,
+   "proposalDays": 30,
+   "gpActionDays": 30,
+   "acceptPerLevel": 5,
+   "revealCbLevel": 5
+  },
+  "FED": {
+   "membersPerRealms": 6,
+   "membersMin": 3,
+   "membersMax": 10,
+   "foundOpinion": 50,
+   "leaveCohesion": 10,
+   "dues": 0.05,
+   "voluntaryMax": 0.25,
+   "arrearsCohesion": 1,
+   "levels": 11,
+   "cost": [
+    5000,
+    12000,
+    25000,
+    45000,
+    80000,
+    130000,
+    200000,
+    300000,
+    440000,
+    620000,
+    850000
+   ],
+   "capacity": [
+    20000,
+    50000,
+    100000,
+    180000,
+    300000,
+    450000,
+    650000,
+    900000,
+    1250000,
+    1700000,
+    2300000
+   ],
+   "capacity0": 5000,
+   "aiLevelAt": 0.8,
+   "at": {
+    "bailouts": 1,
+    "freeTrade": 2,
+    "warFund": 3,
+    "theft": 4,
+    "envoy": 5,
+    "loans": 6,
+    "exposed": 7,
+    "commonDefence": 8,
+    "trade": 9,
+    "cohesionFloor": 10,
+    "grand": 11
+   },
+   "milestones": [
+    "bail-outs for members in debt",
+    "no market fee for members",
+    "the vault pays 25% of army upkeep in federation wars",
+    "vault theft halved",
+    "+1 envoy for every member",
+    "loans to members at 2% a year",
+    "embezzlement always exposed",
+    "common defence",
+    "+5% trade income",
+    "cohesion never below 40",
+    "the Grand Treasury: counted as a Great Power"
+   ],
+   "warFund": 0.25,
+   "theftMult": 0.5,
+   "envoy": 1,
+   "trade": 0.05,
+   "cohesionFloor": 40,
+   "withdrawShare": 0.3,
+   "withdrawCooldown": 90,
+   "bigShare": 0.05,
+   "bigCohesion": -3,
+   "loanShare": 0.1,
+   "loanRate": 0.02,
+   "loanMonths": 24,
+   "embezzleCatch": 0.5,
+   "embezzleHonour": -10,
+   "rivalOpinion": -10
+  },
+  "FEDERATION": {
+   "marketFee": 0.5,
+   "cohesionStart": 70,
+   "rivalry": -1,
+   "dominant": -1,
+   "dominantShare": 0.5,
+   "perVault": 1,
+   "splitBelow": 30,
+   "baseGain": 0.5,
+   "deposit": 0.02,
+   "vaultLevels": 5,
+   "vaultCost": [
+    5000,
+    12000,
+    25000,
+    45000,
+    80000
+   ],
+   "vaultCapacity": [
+    20000,
+    50000,
+    100000,
+    180000,
+    300000
+   ],
+   "sackShare": 0.3,
+   "embezzle": [
+    0.05,
+    0.1
+   ],
+   "embezzleCohesion": -15,
+   "armyBase": 5000,
+   "armyPerVault": 1000,
+   "emptyDesertion": 0.1,
+   "recruitCostPerMan": 2,
+   "upkeepPerMan": 0.06
+  },
+  "GREAT_POWER": {
+   "weights": {
+    "military": 0.3,
+    "economy": 0.25,
+    "population": 0.15,
+    "land": 0.1,
+    "tech": 0.1,
+    "prestige": 0.1
+   },
+   "vassalMilitary": 0.7,
+   "nobleWeight": 3,
+   "nonCoreLand": 0.5,
+   "minProvinces": 8,
+   "minStability": 30,
+   "count": 5,
+   "countLarge": 8,
+   "needChecks": 2,
+   "graceYears": 1,
+   "prestigePerMonth": 1,
+   "suspicion": {
+    "opinion": -15,
+    "threatEase": 4,
+    "shareMult": 0.75,
+    "coalitionAccept": 15,
+    "hazardMult": 1.5
+   },
+   "actions": {
+    "enforce_peace": {
+     "name": "Enforce Peace",
+     "prestige": 25,
+     "threat": 2
+    },
+    "demand_tribute": {
+     "name": "Demand Tribute",
+     "prestige": 15,
+     "threat": 3,
+     "maxRatio": 0.5,
+     "rate": [
+      0.05,
+      0.1
+     ],
+     "years": 5
+    },
+    "sphere": {
+     "name": "Sphere of Influence",
+     "prestige": 10,
+     "threat": 1,
+     "max": 3,
+     "attackThreat": 2
+    },
+    "guarantee": {
+     "name": "Guarantee",
+     "prestige": 5,
+     "threat": 0
+    },
+    "congress": {
+     "name": "Call a Congress",
+     "prestige": 20,
+     "threat": 0
+    },
+    "arbitrate": {
+     "name": "Arbitrate",
+     "prestige": 5,
+     "threat": -1
+    }
+   }
+  },
+  "HONOR": {
+   "start": 50,
+   "min": 0,
+   "max": 100,
+   "refuseBelow": 30,
+   "accUp": 0.3,
+   "accDown": 0.5,
+   "goodYears": 2,
+   "breakTreaty": -5,
+   "breakSevere": -15,
+   "refuseCall": -5,
+   "pillage": -1,
+   "noCb": -15,
+   "exposedFabrication": -10,
+   "exposedPoison": -20,
+   "releasePrisoners": 1,
+   "executePrisoners": -4,
+   "executeGeneral": -6
+  },
+  "LIMITS": {
+   "allies": 3,
+   "federations": 1,
+   "coalitions": 3,
+   "naps": 3,
+   "defensivePacts": 3,
+   "marriages": 2
+  },
+  "PEACE": {
+   "sphereMult": 1.5,
+   "negotiationFloor": 0.5
+  },
+  "PEACE_CLAUSES": {
+   "cede": {
+    "base": 10,
+    "perValue": 3,
+    "capital": 30
+   },
+   "gold": {
+    "goldPerPoint": 150
+   },
+   "reparations": {
+    "base": 15,
+    "goldPerPoint": 200,
+    "tenYears": 1.5
+   },
+   "vassalize": {
+    "base": 60
+   },
+   "break_alliance": {
+    "base": 15,
+    "banYears": 10
+   },
+   "leave_federation": {
+    "base": 20
+   },
+   "leave_coalition": {
+    "base": 20
+   },
+   "release_vassal": {
+    "base": 25
+   },
+   "release_province": {
+    "base": 25
+   },
+   "humiliate": {
+    "base": 10,
+    "prestige": 15,
+    "legitimacy": -5
+   },
+   "prisoners": {
+    "base": 5
+   },
+   "claims": {
+    "base": 5
+   },
+   "independence": {
+    "base": 40
+   }
+  },
+  "PRESTIGE": {
+   "demandVassal": 20,
+   "coronation": 30,
+   "coronationLegit": 10,
+   "coronationYears": 10,
+   "marriageClaim": 15,
+   "hostElection": 10,
+   "electionYears": 5
+  },
+  "PRIVATE_WAR": {
+   "neighbourMonth": 1,
+   "rivalOffice": 10,
+   "killedJilted": 30,
+   "stirred": 20,
+   "fadeMonth": 1,
+   "threshold": 70,
+   "levyPop": 0.025,
+   "levyGarrison": 0.25,
+   "forbidLegit": 60,
+   "forbidFail": -5,
+   "kingsPeaceLoyalty": -5,
+   "kingsPeaceLegit": 50,
+   "usurperShare": 0.4,
+   "usurperPlot": 1.5,
+   "maxDays": 730,
+   "devastation": 0.15,
+   "arbitratePrestige": 5
+  },
+  "RETINUE": {
+   "base": 0.4,
+   "perPalace": 0.05
+  },
+  "RIVAL": {
+   "opinion": -30,
+   "warScore": 1.2,
+   "changeYears": 10,
+   "graceStartDays": 365,
+   "graceLostDays": 30,
+   "noRivalLegit": 0.5,
+   "noRivalPrestige": 1
+  },
+  "SPY_NET": {
+   "perSpyMonth": 2,
+   "spymasterPerSkill": 0.03,
+   "maxNet": 100,
+   "caughtLoss": [
+    20,
+    40
+   ],
+   "decayMonth": 0.5,
+   "missions": {
+    "fabricate_claim": {
+     "name": "Fabricate claim",
+     "net": 30,
+     "days": [
+      180,
+      360
+     ],
+     "spies": 2,
+     "base": 0.8,
+     "cost": 15,
+     "desc": "Forge documents for a claim on one of their provinces (a casus belli)."
+    },
+    "bribe_baron": {
+     "name": "Bribe a baron",
+     "net": 40,
+     "days": 30,
+     "spies": 1,
+     "base": 0.6,
+     "cost": 10,
+     "gold": 1500,
+     "desc": "-15 loyalty for one of their noble houses."
+    },
+    "stir_feud": {
+     "name": "Stir a feud",
+     "net": 40,
+     "days": 45,
+     "spies": 2,
+     "base": 0.55,
+     "cost": 10,
+     "desc": "Turn two of their houses against each other (+20 grudge)."
+    },
+    "steal_vault": {
+     "name": "Steal from vault",
+     "net": 60,
+     "days": 60,
+     "spies": 3,
+     "base": 0.4,
+     "cost": 20,
+     "desc": "Take 5% of their federation vault."
+    },
+    "sabotage_roads": {
+     "name": "Sabotage roads",
+     "net": 30,
+     "days": 30,
+     "spies": 2,
+     "base": 0.55,
+     "cost": 10,
+     "desc": "Their Roads in a province lose a level."
+    },
+    "expose_fabrication": {
+     "name": "Expose forgery",
+     "net": 20,
+     "days": 30,
+     "spies": 1,
+     "base": 0.7,
+     "cost": 5,
+     "desc": "Reveal a claim they forged against you; it is void and they lose honour."
+    },
+    "false_intel": {
+     "name": "Plant false intel",
+     "net": 50,
+     "days": 45,
+     "spies": 2,
+     "base": 0.5,
+     "cost": 10,
+     "desc": "For a year their AI misjudges your armies by up to 30%."
+    },
+    "poison_wells": {
+     "name": "Poison wells",
+     "net": 70,
+     "days": 60,
+     "spies": 3,
+     "base": 0.35,
+     "cost": 25,
+     "desc": "Famine and unrest in a province (plague comes in 1.7). Exposure is a grave crime."
+    }
+   }
+  },
+  "THREAT": {
+   "decayYear": 1,
+   "peaceDecayYear": 1,
+   "extraProvince": 2,
+   "max": 100
+  },
+  "TRIBES": {
+   "count": {
+    "small": 4,
+    "medium": 5,
+    "large": 6,
+    "extreme": 8
+   },
+   "perRealms": 5,
+   "min": 4,
+   "max": 12,
+   "goodwillStart": 20,
+   "raidThreatMult": 1.5,
+   "noRaidAbove": 50,
+   "giftGold": 1000,
+   "giftGoodwill": 10,
+   "ironGoodwill": 0.02,
+   "hireCost": 3000,
+   "hireYears": [
+    1,
+    2
+   ],
+   "hireMen": 600,
+   "horseTradeCost": 2500,
+   "horseDiscount": 0.2,
+   "raidCost": 4000,
+   "marryGoodwill": 20,
+   "marryClaimYears": 10,
+   "campGrowth": 0.01,
+   "campMax": 4000,
+   "raidChance": 0.04,
+   "rebuildDays": 180
+  },
+  "VASSALS": {
+   "powerTerm": 60,
+   "powerCap": 40,
+   "noTroopsAbove": 50,
+   "rebelAbove": 80,
+   "annexYears": 10,
+   "annexBelow": 30,
+   "annexDuration": 1825,
+   "differentFaith": -15
+  },
+  "VASSAL_TYPES": {
+   "tributary": {
+    "name": "Tributary",
+    "rate": 0.2,
+    "levy": 0,
+    "desc": "20% tribute, no troops."
+   },
+   "feudal": {
+    "name": "Feudal",
+    "rate": 0.15,
+    "levy": 0.2,
+    "desc": "15% tribute and a levy of 20% of its army in your wars."
+   },
+   "march": {
+    "name": "March",
+    "rate": 0,
+    "levy": 0,
+    "defense": 0.2,
+    "desc": "No tribute; guards a border with +20% defence."
+   }
+  }
+ },
+ "data/faiths.js": {
+  "FAITH": {
+   "pietyPerTempleLevel": 60,
+   "pietyPer100Clergy": 1,
+   "theocracyPiety": 0.2,
+   "piousRulerPiety": 0.15,
+   "holyWarPiety": 0.5,
+   "tolerancePiety": -0.25,
+   "pietyCapMonths": 12,
+   "pietyCapMin": 3000,
+   "pietyDecay": 0.1,
+   "clergyShare": 0.01,
+   "clergyPerTempleLevel": 60,
+   "clergyHappyPer100": 1,
+   "clergyHappyMax": 4,
+   "convBase": 0.02,
+   "convPerTemple": 0.03,
+   "convClergy": 3,
+   "convBorderPerTemple": 0.01,
+   "missionaryProgress": 0.25,
+   "sitesPerFaith": 3,
+   "sitePiety": 25,
+   "sitePrestige": 0.1,
+   "siteForeignPrestige": 0.05,
+   "siteLossStability": 5,
+   "cost": {
+    "missionary": 600,
+    "holyWar": 5000,
+    "excommunicate": 6000,
+    "league": 3000
+   },
+   "excommunicationDays": 1800,
+   "excommunicationStability": 10,
+   "holyWarMorale": 10,
+   "holyWarAtt": 0.05,
+   "holyWarExhaustion": 0.5,
+   "holyWarWinPiety": 500,
+   "leagueOpinion": 5
+  },
+  "FAITH_IDENTITY": {
+   "radiant": {
+    "mods": {
+     "tax": 0.1,
+     "stability": 2
+    },
+    "holyWarCostMult": 1.5,
+    "desc": "+10% tax, +2 stability. Holy wars cost 50% more piety."
+   },
+   "covenant": {
+    "mods": {
+     "civilResearch": 0.1,
+     "acceptance": 3,
+     "morale": -5
+    },
+    "holyWarCostMult": 1,
+    "desc": "+10% research, +3 diplomatic acceptance, -5% morale."
+   },
+   "ancestors": {
+    "mods": {
+     "morale": 10,
+     "nobleGrowth": 0.1,
+     "trade": -0.05
+    },
+    "holyWarCostMult": 1,
+    "desc": "+10% morale, +10% noble growth, -5% trade."
+   }
+  },
+  "FOUNDING": {
+   "cost": 50000,
+   "templeLevel": 10,
+   "tenetCount": 2,
+   "winDays": 1800,
+   "win": {
+    "happiness": 10,
+    "faithSpread": 0.15
+   },
+   "winLegitimacy": 20,
+   "deterDays": 1800,
+   "lossPietyShare": 0.5
+  },
+  "TENETS": {
+   "warrior": {
+    "name": "Warrior Creed",
+    "mods": {
+     "infAtt": 0.1,
+     "rangedAtt": 0.1,
+     "cavAtt": 0.1,
+     "morale": 5
+    },
+    "desc": "+10% attack, +5 morale."
+   },
+   "prosperity": {
+    "name": "Prosperity",
+    "mods": {
+     "tax": 0.15,
+     "trade": 0.15
+    },
+    "desc": "+15% tax and trade."
+   },
+   "scholarly": {
+    "name": "Scholarly",
+    "mods": {
+     "civilResearch": 0.2
+    },
+    "desc": "+20% research."
+   },
+   "fertile": {
+    "name": "Fertile",
+    "mods": {
+     "popGrowth": 0.2
+    },
+    "desc": "+20% population growth."
+   },
+   "discipline": {
+    "name": "Iron Discipline",
+    "mods": {
+     "stability": 10,
+     "rebellion": -0.25
+    },
+    "desc": "+10 stability (about +15%), -25% rebellion risk."
+   },
+   "zealous": {
+    "name": "Zealous",
+    "mods": {
+     "faithSpread": 1
+    },
+    "desc": "Faith spreads twice as fast (conversion and missionaries)."
+   },
+   "monastic": {
+    "name": "Monastic",
+    "mods": {
+     "food": 0.1,
+     "wood": 0.1,
+     "stone": 0.1,
+     "iron": 0.1
+    },
+    "desc": "+10% production."
+   }
+  },
+  "ZEAL": {
+   "conqueror": 1.3,
+   "merchant": 0.5,
+   "diplomat": 0.9,
+   "defender": 1.1,
+   "manipulator": 0.8,
+   "expansionist": 1
+  }
+ },
+ "data/flags.js": {
+  "DIVISIONS": [
+   {
+    "id": "plain",
+    "name": "Plain"
+   },
+   {
+    "id": "pale",
+    "name": "Halved vertically"
+   },
+   {
+    "id": "fess",
+    "name": "Halved horizontally"
+   },
+   {
+    "id": "quarterly",
+    "name": "Quartered"
+   },
+   {
+    "id": "cross",
+    "name": "Cross"
+   },
+   {
+    "id": "saltire",
+    "name": "Saltire"
+   },
+   {
+    "id": "chief",
+    "name": "Top band"
+   },
+   {
+    "id": "bend",
+    "name": "Diagonal"
+   },
+   {
+    "id": "border",
+    "name": "Border"
+   },
+   {
+    "id": "stripes",
+    "name": "Stripes"
+   }
+  ],
+  "FLAG_COLORS": [
+   {
+    "id": "red",
+    "name": "Crimson",
+    "hex": "#a3222a"
+   },
+   {
+    "id": "blue",
+    "name": "Azure",
+    "hex": "#1f4f9a"
+   },
+   {
+    "id": "green",
+    "name": "Forest",
+    "hex": "#2b6b34"
+   },
+   {
+    "id": "black",
+    "name": "Sable",
+    "hex": "#1d1a18"
+   },
+   {
+    "id": "purple",
+    "name": "Purple",
+    "hex": "#5e2c7a"
+   },
+   {
+    "id": "orange",
+    "name": "Ochre",
+    "hex": "#c06a1c"
+   },
+   {
+    "id": "teal",
+    "name": "Teal",
+    "hex": "#1e6f6c"
+   },
+   {
+    "id": "maroon",
+    "name": "Maroon",
+    "hex": "#5a1b20"
+   },
+   {
+    "id": "white",
+    "name": "Argent",
+    "hex": "#eeeae0"
+   },
+   {
+    "id": "gold",
+    "name": "Or",
+    "hex": "#e0b32e"
+   },
+   {
+    "id": "sky",
+    "name": "Sky",
+    "hex": "#7fb2dc"
+   },
+   {
+    "id": "grey",
+    "name": "Ash",
+    "hex": "#8a8780"
+   }
+  ],
+  "SYMBOLS": {
+   "none": {
+    "name": "None",
+    "d": ""
+   },
+   "crown": {
+    "name": "Crown",
+    "d": "M3 18 L3 8 L8 12 L12 5 L16 12 L21 8 L21 18 Z M3 19.5 H21 V21 H3 Z"
+   },
+   "star": {
+    "name": "Star",
+    "d": "M12 2.5 L14.6 9 L21.5 9.3 L16.1 13.6 L18 20.5 L12 16.6 L6 20.5 L7.9 13.6 L2.5 9.3 L9.4 9 Z"
+   },
+   "moon": {
+    "name": "Crescent",
+    "d": "M15 3 A9 9 0 1 0 15 21 A7 7 0 1 1 15 3 Z"
+   },
+   "tower": {
+    "name": "Tower",
+    "d": "M6 21 V9 H5 V4 H8 V6 H10.5 V4 H13.5 V6 H16 V4 H19 V9 H18 V21 H14 V16 A2 2 0 0 0 10 16 V21 Z"
+   },
+   "sword": {
+    "name": "Sword",
+    "d": "M11 2 H13 V15 H11 Z M7 15 H17 V17 H7 Z M11 17 H13 V21 H11 Z M10.5 21 H13.5 V22.5 H10.5 Z"
+   },
+   "sun": {
+    "name": "Sun",
+    "d": "M12 7 A5 5 0 1 1 12 17 A5 5 0 1 1 12 7 Z M11 1 H13 L12 5 Z M11 23 H13 L12 19 Z M1 11 V13 L5 12 Z M23 11 V13 L19 12 Z M3.5 5 L5 3.5 L7.5 7.5 Z M20.5 19 L19 20.5 L16.5 16.5 Z M19 3.5 L20.5 5 L16.5 7.5 Z M5 20.5 L3.5 19 L7.5 16.5 Z"
+   },
+   "key": {
+    "name": "Key",
+    "d": "M8 3 A5 5 0 1 1 8 13 A5 5 0 1 1 8 3 Z M8 6 A2 2 0 1 0 8 10 A2 2 0 1 0 8 6 Z M12 7 H22 V9.5 H20 V12 H18 V9.5 H16 V11 H14 V9.5 H12 Z"
+   },
+   "tree": {
+    "name": "Tree",
+    "d": "M12 2 L19 11 H15.5 L20 17 H13.2 V22 H10.8 V17 H4 L8.5 11 H5 Z"
+   },
+   "cross": {
+    "name": "Cross",
+    "d": "M10 2 H14 V8 H20 V12 H14 V22 H10 V12 H4 V8 H10 Z"
+   },
+   "lily": {
+    "name": "Lily",
+    "d": "M12 2 C15 6 15 10 12 14 C9 10 9 6 12 2 Z M11 13 C7 7 3 9 4 13 C5 12 7 12 9 15 Z M13 13 C17 7 21 9 20 13 C19 12 17 12 15 15 Z M7 15 H17 V17 H7 Z M11 17 H13 V22 H11 Z"
+   },
+   "horse": {
+    "name": "Horse head",
+    "d": "M7 22 C6 16 7 12 9 9 L6 9 L5 7 L9 4 L11 2 L12 4 C16 4 19 8 19 13 L19 22 Z"
+   },
+   "boar": {
+    "name": "Tusk",
+    "d": "M4 20 C4 10 10 4 20 4 C14 8 11 13 11 20 Z"
+   },
+   "anchor": {
+    "name": "Anchor",
+    "d": "M11 6 H13 V19 C15.5 18.6 17.5 17 18.5 14.5 L16.5 14 L20 10.5 L21 15.5 L20 15 C18.5 19 15.5 21.5 12 21.5 C8.5 21.5 5.5 19 4 15 L3 15.5 L4 10.5 L7.5 14 L5.5 14.5 C6.5 17 8.5 18.6 11 19 Z M12 1.5 A2.5 2.5 0 1 1 12 6.5 A2.5 2.5 0 1 1 12 1.5 Z M8 8 H16 V10 H8 Z"
+   },
+   "eagle": {
+    "name": "Wings",
+    "d": "M12 6 L14 9 L22 5 L19 11 L22 11 L16 15 L14 14 L13 21 H11 L10 14 L8 15 L2 11 L5 11 L2 5 L10 9 Z"
+   },
+   "wheel": {
+    "name": "Wheel",
+    "d": "M12 2 A10 10 0 1 1 12 22 A10 10 0 1 1 12 2 Z M12 5 A7 7 0 1 0 12 19 A7 7 0 1 0 12 5 Z M11 4 H13 V20 H11 Z M4 11 H20 V13 H4 Z"
+   }
+  },
+  "SYMBOL_IDS": [
+   "none",
+   "crown",
+   "star",
+   "moon",
+   "tower",
+   "sword",
+   "sun",
+   "key",
+   "tree",
+   "cross",
+   "lily",
+   "horse",
+   "boar",
+   "anchor",
+   "eagle",
+   "wheel"
+  ]
+ },
+ "data/journal-targets.js": {
+  "NOTABLE_EVENTS": [
+   "war",
+   "peace",
+   "conquest",
+   "fall",
+   "eliminated",
+   "rebellion",
+   "independence",
+   "coalition",
+   "treaty_broken",
+   "government",
+   "transfer",
+   "annexation",
+   "victory",
+   "assassination",
+   "capital",
+   "private_war",
+   "federation",
+   "colony",
+   "intervention",
+   "nobles",
+   "crown",
+   "regency",
+   "inheritance"
+  ],
+  "TARGETS": {
+   "invariants": {
+    "label": "Invariant violations",
+    "red": 1
+   },
+   "determinism": {
+    "label": "Save/load gives an identical game"
+   },
+   "charsFromNothing": {
+    "label": "Characters appearing from nothing",
+    "red": 1
+   },
+   "armyOverCap": {
+    "label": "Army over its size cap (monthly checks)",
+    "amber": 1,
+    "red": 11
+   },
+   "landless": {
+    "label": "Realm alive with no provinces, or fallen realm owning land",
+    "red": 1
+   },
+   "msPerDay": {
+    "label": "Average ms per game day (whole run)",
+    "amber": 25,
+    "red": 40
+   },
+   "slowestDay": {
+    "label": "Slowest single day (ms)",
+    "amber": 150,
+    "red": 400
+   },
+   "priceAtLimit": {
+    "label": "A good at its world price cap or floor (years in a row)",
+    "amber": 2,
+    "red": 5,
+    "nearCap": 0.98,
+    "nearFloor": 0.02
+   },
+   "debtShare": {
+    "label": "Realms in debt (%)",
+    "amber": 5,
+    "red": 10
+   },
+   "treasuryMonths": {
+    "label": "Median gold reserve (months of income)",
+    "green": [
+     2,
+     12
+    ],
+    "amber": [
+     0.5,
+     24
+    ]
+   },
+   "corruptionShare": {
+    "label": "Median corruption (% of gross income)",
+    "amber": 10,
+    "red": 25
+   },
+   "coinBooks": {
+    "label": "Coin books off (% of world coin)",
+    "amber": 0.1,
+    "red": 1
+   },
+   "foodMonths": {
+    "label": "Median food stock (months of use)",
+    "green": [
+     1,
+     12
+    ],
+    "redBelow": 0.25
+   },
+   "famineShare": {
+    "label": "Provinces in famine (%)",
+    "amber": 5,
+    "red": 15
+   },
+   "popGrowth": {
+    "label": "World population growth per year, 5-year average (%)",
+    "green": [
+     0,
+     3
+    ],
+    "amber": [
+     -2,
+     5
+    ]
+   },
+   "goalCompletion": {
+    "label": "AI wars ended with aim met (%)",
+    "green": [
+     50,
+     100
+    ],
+    "amberFrom": 30,
+    "minResolved": 20
+   },
+   "warGuard": {
+    "label": "AI wars declared with the Home Front guard breached",
+    "red": 1
+   },
+   "noGoalShare": {
+    "label": "AI realms with no goal for 5+ years (%)",
+    "amber": 10,
+    "red": 25,
+    "days": 1825
+   },
+   "warWithoutAim": {
+    "label": "AI war declared without an aim",
+    "red": 1
+   },
+   "largestShare": {
+    "label": "Largest realm's share of owned provinces (%)",
+    "amber": 25,
+    "red": 40
+   },
+   "realmsAlive": {
+    "label": "Realms alive (scaled to the starting count; bands are for 41 at start)",
+    "amberBelow": 15,
+    "redBelow": 8,
+    "ofStart": 41
+   },
+   "quietYears": {
+    "label": "Years with no war anywhere (flag only)",
+    "amber": 20
+   },
+   "firstGunpowder": {
+    "label": "First gunpowder realm (year)",
+    "greenFrom": 90,
+    "amberFrom": 70
+   }
+  },
+  "TARGETS_STATUS": "proposed"
+ },
+ "data/nobles.js": {
+  "BARONS": {
+   "withheld": 0.1,
+   "skimMax": 0.15,
+   "directSlotsBase": 1,
+   "directPerPalace": 0.3333333333333333,
+   "directPerTownHall": 0.2,
+   "directGrievance": -10,
+   "grantGift": 8,
+   "levyLoyal": 1,
+   "levyNeutral": 0.6,
+   "levyDisloyal": 0
+  },
+  "COMMONWEALTH": {
+   "civilLaw": 8,
+   "university": 11,
+   "loyalHouses": 3,
+   "loyalDays": 3600
+  },
+  "COUNCIL": {
+   "base": 3,
+   "perPalace": 0.5,
+   "max": 8,
+   "loyalty": 10,
+   "bonus": {
+    "martial": {
+     "infAtt": 0.03,
+     "cavAtt": 0.03
+    },
+    "mercantile": {
+     "tax": 0.04,
+     "trade": 0.04
+    },
+    "pious": {
+     "stability": 1
+    },
+    "scholarly": {
+     "civilResearch": 0.05
+    },
+    "intrigue": {
+     "spyAtt": 1
+    }
+   }
+  },
+  "COURT": {
+   "minPct": 3,
+   "maxPct": 10,
+   "loyaltyPerPct": 1
+  },
+  "CROWN": {
+   "base": 1,
+   "palace": [
+    4,
+    8,
+    11
+   ],
+   "rank": [
+    0,
+    1,
+    2
+   ],
+   "centralization": [
+    4,
+    8,
+    12
+   ],
+   "takeGrievance": 20,
+   "othersGrievance": 5,
+   "grantLoyalty": 15,
+   "incomeMonths": 12,
+   "adminPer": 1,
+   "govs": {
+    "feudal_monarchy": {
+     "name": "Royal Demesne",
+     "slots": -1,
+     "takeMult": 2,
+     "levyCost": -0.1
+    },
+    "absolute_monarchy": {
+     "name": "Crown Domain",
+     "slots": 2,
+     "takeMult": 0.5,
+     "yield": 0.1,
+     "resentShare": 0.4
+    },
+    "imperial_administration": {
+     "name": "Imperial Provinces",
+     "slots": 1,
+     "adminMult": 0.5,
+     "bureaucracy": [
+      4,
+      8
+     ]
+    },
+    "merchant_republic": {
+     "name": "Signoria Holdings",
+     "slots": 0,
+     "market": 0.15,
+     "levies": -0.1,
+     "tradeOnly": true
+    },
+    "theocracy": {
+     "name": "Temple Lands",
+     "slots": 0,
+     "piety": 30,
+     "conversion": 0.5,
+     "tax": -0.1,
+     "pietyCost": true
+    },
+    "commonwealth": {
+     "name": "Commonwealth Lands",
+     "slots": -1,
+     "councilVote": true
+    },
+    "tribal_confederation": {
+     "name": "Khan's Pastures",
+     "slots": 0,
+     "lightCavCost": -0.1,
+     "maxBuilding": 6
+    }
+   }
+  },
+  "DOWRIES": [
+   500,
+   2000,
+   5000
+  ],
+  "FOCUS": {
+   "economy": {
+    "name": "Economy",
+    "builds": [
+     "market",
+     "farm",
+     "lumber_mill",
+     "quarry",
+     "iron_mine",
+     "guildhall",
+     "roads",
+     "warehouse"
+    ],
+    "work": {
+     "weights": {
+      "market": 1.4
+     }
+    }
+   },
+   "military": {
+    "name": "Military",
+    "builds": [
+     "barracks",
+     "archery_range",
+     "stables",
+     "fortress",
+     "training_grounds",
+     "iron_mine"
+    ],
+    "work": {
+     "weights": {
+      "iron_mine": 1.5,
+      "lumber_mill": 1.2
+     }
+    }
+   },
+   "growth": {
+    "name": "Growth",
+    "builds": [
+     "houses",
+     "farm",
+     "town_hall",
+     "warehouse",
+     "roads"
+    ],
+    "work": {
+     "weights": {
+      "farm": 1.4
+     }
+    }
+   },
+   "faith": {
+    "name": "Faith",
+    "builds": [
+     "temple",
+     "town_hall",
+     "houses",
+     "farm"
+    ],
+    "work": {}
+   }
+  },
+  "GIFTS": [
+   500,
+   2000,
+   5000
+  ],
+  "HOUSES": {
+   "min": 4,
+   "max": 8,
+   "perProvinces": 4,
+   "loyal": 60,
+   "disloyal": 35,
+   "specialties": [
+    "martial",
+    "mercantile",
+    "pious",
+    "scholarly",
+    "intrigue"
+   ],
+   "goals": [
+    "land",
+    "office",
+    "wealth",
+    "faith"
+   ],
+   "maxMembers": 7,
+   "conspiracyAt": 30,
+   "conspiracyRate": 0.1,
+   "demandChance": 0.04,
+   "demandDays": 120,
+   "refuseGrievance": -15,
+   "grievanceDays": 1800
+  },
+  "LAW_CHANGE": {
+   "legitimacy": -10,
+   "stability": -10,
+   "cooldownDays": 3600
+  },
+  "LEGIT": {
+   "perPalace": 0.1,
+   "perLoyalHouse": 0.3,
+   "faithShare": 0.2,
+   "adultHeir": 0.2,
+   "perDisloyalHouse": -0.4,
+   "noHeir": -0.3,
+   "regency": -0.2,
+   "courtPerPct": 0.04,
+   "warWin": 5,
+   "holyWarWin": 10,
+   "warLoss": -5,
+   "capitalLost": -15,
+   "treatyBreak": -4,
+   "excommunicated": -10,
+   "high": 80,
+   "low": 50,
+   "crisis": 30,
+   "pretenderChance": 0.03,
+   "regression": 0.08
+  },
+  "SPECIALTY_NAMES": {
+   "martial": "Martial",
+   "mercantile": "Mercantile",
+   "pious": "Pious",
+   "scholarly": "Scholarly",
+   "intrigue": "Intrigue"
+  },
+  "SUCCESSION_LAWS": {
+   "primogeniture": {
+    "name": "Primogeniture",
+    "desc": "The eldest child inherits. Stable, but a weak heir is a risk."
+   },
+   "seniority": {
+    "name": "Seniority",
+    "desc": "The eldest member of the dynasty inherits. Experienced rulers, often old."
+   },
+   "elective": {
+    "name": "Elective",
+    "desc": "The noble houses vote, weighted by renown and loyalty. The best candidate, but a narrow win costs legitimacy."
+   },
+   "tanistry": {
+    "name": "Tanistry",
+    "desc": "Tribal only: the clan picks the strongest. Strife and splits on every death.",
+    "tribalOnly": true
+   }
+  }
+ },
+ "data/politics.js": {
+  "DIFFICULTY": {
+   "easy": {
+    "name": "Easy",
+    "diploReason": 0.6,
+    "resourceBonus": 0,
+    "desc": "The AI thinks one step ahead, reviews its aims every 3 months, misjudges strength by up to 20% and does not coordinate with allies."
+   },
+   "normal": {
+    "name": "Normal",
+    "diploReason": 0.8,
+    "resourceBonus": 0,
+    "desc": "The AI plans three steps ahead, reviews monthly, misjudges strength by up to 10%."
+   },
+   "hard": {
+    "name": "Hard",
+    "diploReason": 0.95,
+    "resourceBonus": 0,
+    "desc": "The AI plans whole campaigns, reviews monthly, misjudges strength by up to 4% and coordinates with allies."
+   },
+   "very_hard": {
+    "name": "Very Hard",
+    "diploReason": 1,
+    "resourceBonus": 0,
+    "desc": "Near-optimal thinking: full plans, reviews every 15 days, exact estimates of what it can see. Still no cheating."
+   }
+  },
+  "GOVERNMENTS": {
+   "feudal_monarchy": {
+    "name": "Feudal Monarchy",
+    "mods": {
+     "adminCap": 2,
+     "tax": -0.05,
+     "recruitCost": -0.1,
+     "stability": 3
+    },
+    "succession": "primogeniture",
+    "req": null,
+    "desc": "Vassal lords raise levies cheaply and govern distant lands, but keep part of the taxes."
+   },
+   "absolute_monarchy": {
+    "name": "Absolute Monarchy",
+    "mods": {
+     "tax": 0.1,
+     "adminCap": 1,
+     "stability": -2,
+     "buildCost": -0.03
+    },
+    "succession": "primogeniture",
+    "req": {
+     "techs": {
+      "centralization": 3
+     }
+    },
+    "desc": "Power rests with the crown: higher taxes and efficient projects, nobles resent it."
+   },
+   "imperial_administration": {
+    "name": "Imperial Administration",
+    "mods": {
+     "adminCap": 6,
+     "tax": 0.05,
+     "buildCost": -0.05,
+     "overextension": -0.15,
+     "stability": -3
+    },
+    "succession": "primogeniture",
+    "req": {
+     "techs": {
+      "centralization": 6,
+      "bureaucracy": 3
+     }
+    },
+    "desc": "A professional civil service governs a large empire efficiently."
+   },
+   "merchant_republic": {
+    "name": "Merchant Republic",
+    "mods": {
+     "trade": 0.3,
+     "marketFee": -0.02,
+     "tax": 0.05,
+     "recruitCost": 0.15,
+     "adminCap": -1
+    },
+    "succession": "election",
+    "req": {
+     "techs": {
+      "trade": 3
+     },
+     "buildings": {
+      "market": 4
+     }
+    },
+    "desc": "Guild councils elect a doge. Rich trade, expensive armies, no succession crises."
+   },
+   "theocracy": {
+    "name": "Theocracy",
+    "mods": {
+     "templePower": 0.5,
+     "stability": 8,
+     "civilResearch": -0.1,
+     "relationsSameFaith": 15
+    },
+    "succession": "election",
+    "req": {
+     "buildings": {
+      "temple": 4
+     }
+    },
+    "desc": "The clergy rules. Very stable and devout, slower civil research."
+   },
+   "tribal_confederation": {
+    "name": "Tribal Confederation",
+    "mods": {
+     "cavAtt": 0.1,
+     "trainTime": -0.15,
+     "tax": -0.15,
+     "adminCap": -1,
+     "morale": 5
+    },
+    "succession": "seniority",
+    "req": null,
+    "tribesOnly": true,
+    "desc": "Clans unite behind a warlord. Fierce cavalry, weak administration."
+   },
+   "commonwealth": {
+    "name": "Commonwealth",
+    "mods": {
+     "civilResearch": 0.2,
+     "tax": 0.1,
+     "food": 0.05,
+     "wood": 0.05,
+     "stone": 0.05,
+     "iron": 0.05,
+     "stability": 5,
+     "adminCap": 4,
+     "popGrowth": 0.1,
+     "upkeep": 0.1
+    },
+    "succession": "election",
+    "electionYears": 10,
+    "endgame": true,
+    "req": {
+     "techs": {
+      "civil_law": 8
+     },
+     "buildings": {
+      "university": 11
+     },
+     "loyalHouses": 3
+    },
+    "desc": "A Renaissance commonwealth of citizens and estates. Elected leaders every ten years, strong economy and research, but professional soldiers cost more and the nobility resents lost privileges."
+   }
+  },
+  "GOV_CHANGE": {
+   "cost": {
+    "gold": 1500
+   },
+   "stabilityHit": 25,
+   "cooldownDays": 3600
+  },
+  "PERSONALITIES": {
+   "conqueror": {
+    "name": "The Conqueror",
+    "aggression": 1.8,
+    "military": 1.7,
+    "economy": 0.8,
+    "research": 0.8,
+    "milResearch": 1.5,
+    "diplomacy": 0.6,
+    "defense": 0.8,
+    "expansion": 1.2,
+    "espionage": 0.6,
+    "trade": 0.5,
+    "honor": 0.6,
+    "riskTolerance": 1.5,
+    "colonize": 0.6,
+    "desc": "Seeks glory through conquest; invests in armies and attacks the weak."
+   },
+   "merchant": {
+    "name": "The Merchant",
+    "aggression": 0.5,
+    "military": 0.7,
+    "economy": 1.7,
+    "research": 1.2,
+    "milResearch": 0.6,
+    "diplomacy": 1.1,
+    "defense": 1,
+    "expansion": 0.8,
+    "espionage": 0.7,
+    "trade": 2,
+    "honor": 1.2,
+    "riskTolerance": 0.6,
+    "colonize": 1,
+    "desc": "Builds wealth, markets and trade networks; avoids costly wars."
+   },
+   "diplomat": {
+    "name": "The Diplomat",
+    "aggression": 0.6,
+    "military": 0.9,
+    "economy": 1.1,
+    "research": 1.1,
+    "milResearch": 0.8,
+    "diplomacy": 2,
+    "defense": 1,
+    "expansion": 0.9,
+    "espionage": 0.8,
+    "trade": 1.2,
+    "honor": 1.6,
+    "riskTolerance": 0.7,
+    "colonize": 0.8,
+    "desc": "Builds alliances, federations and vassal networks."
+   },
+   "defender": {
+    "name": "The Defender",
+    "aggression": 0.4,
+    "military": 1.2,
+    "economy": 1.1,
+    "research": 1,
+    "milResearch": 1,
+    "diplomacy": 1.1,
+    "defense": 2,
+    "expansion": 0.6,
+    "espionage": 0.7,
+    "trade": 0.9,
+    "honor": 1.4,
+    "riskTolerance": 0.5,
+    "colonize": 0.6,
+    "desc": "Fortifies borders and garrisons; joins defensive pacts."
+   },
+   "manipulator": {
+    "name": "The Manipulator",
+    "aggression": 1,
+    "military": 1,
+    "economy": 1,
+    "research": 1,
+    "milResearch": 0.9,
+    "diplomacy": 1.3,
+    "defense": 0.9,
+    "expansion": 1,
+    "espionage": 2,
+    "trade": 1,
+    "honor": 0.4,
+    "riskTolerance": 1.1,
+    "colonize": 0.8,
+    "desc": "Spies, sabotages and strikes at distracted rivals."
+   },
+   "expansionist": {
+    "name": "The Expansionist",
+    "aggression": 1.1,
+    "military": 1.1,
+    "economy": 1.1,
+    "research": 1,
+    "milResearch": 0.9,
+    "diplomacy": 0.9,
+    "defense": 0.9,
+    "expansion": 2,
+    "espionage": 0.7,
+    "trade": 0.8,
+    "honor": 1,
+    "riskTolerance": 1,
+    "colonize": 2,
+    "desc": "Colonises, annexes and consolidates land and resources."
+   }
+  },
+  "PERSONALITY_IDS": [
+   "conqueror",
+   "merchant",
+   "diplomat",
+   "defender",
+   "manipulator",
+   "expansionist"
+  ],
+  "PRESETS": {
+   "balanced": {
+    "name": "Balanced",
+    "landRatio": 0.55,
+    "continents": 1,
+    "resourceMult": 1,
+    "specialChance": 0.12,
+    "startArmyMult": 1,
+    "barbarianDensity": 1,
+    "independentShare": 0.35,
+    "mountainBias": 0,
+    "desc": "One continent, balanced resources."
+   },
+   "rich": {
+    "name": "Resource-Rich",
+    "landRatio": 0.58,
+    "continents": 1,
+    "resourceMult": 1.35,
+    "specialChance": 0.22,
+    "startArmyMult": 0.9,
+    "barbarianDensity": 0.8,
+    "independentShare": 0.4,
+    "mountainBias": 0.03,
+    "desc": "More fertile land and special resources. Faster economies."
+   },
+   "militarized": {
+    "name": "Militarized",
+    "landRatio": 0.55,
+    "continents": 1,
+    "resourceMult": 0.95,
+    "specialChance": 0.1,
+    "startArmyMult": 2.2,
+    "barbarianDensity": 1.6,
+    "independentShare": 0.25,
+    "mountainBias": 0,
+    "aggressionBonus": 0.3,
+    "desc": "Large starting armies, more barbarians, aggressive rulers."
+   },
+   "fragmented": {
+    "name": "Fragmented",
+    "landRatio": 0.45,
+    "continents": 4,
+    "resourceMult": 1,
+    "specialChance": 0.12,
+    "startArmyMult": 1,
+    "barbarianDensity": 1,
+    "independentShare": 0.35,
+    "mountainBias": 0.06,
+    "desc": "Several landmasses and mountain ranges split the world."
+   },
+   "random": {
+    "name": "Random",
+    "random": true,
+    "desc": "Parameters are rolled from the seed."
+   }
+  },
+  "RELIGIONS": {
+   "radiant": {
+    "name": "Radiant Faith",
+    "color": "#e8c15a"
+   },
+   "covenant": {
+    "name": "Old Covenant",
+    "color": "#6aa0d8"
+   },
+   "ancestors": {
+    "name": "Way of the Ancestors",
+    "color": "#c46a4a"
+   }
+  },
+  "RELIGION_IDS": [
+   "radiant",
+   "covenant",
+   "ancestors"
+  ],
+  "SPECIAL_IDS": [
+   "wine",
+   "silk",
+   "spices",
+   "gold_vein",
+   "horses",
+   "yew",
+   "coal",
+   "marble",
+   "salt",
+   "incense",
+   "timber",
+   "herbs"
+  ],
+  "SPECIAL_RESOURCES": {
+   "wine": {
+    "name": "Vineyards",
+    "mods": {
+     "happiness": 4
+    },
+    "icon": "🍷"
+   },
+   "silk": {
+    "name": "Silk",
+    "mods": {
+     "happiness": 3,
+     "trade": 0.05
+    },
+    "icon": "🧵"
+   },
+   "spices": {
+    "name": "Spices",
+    "mods": {
+     "marketFee": -0.01,
+     "trade": 0.05
+    },
+    "icon": "🌶"
+   },
+   "gold_vein": {
+    "name": "Gold Vein",
+    "mods": {
+     "tax": 0.06
+    },
+    "icon": "◈"
+   },
+   "horses": {
+    "name": "Horse Breeders",
+    "mods": {
+     "cavAtt": 0.08
+    },
+    "icon": "🐎"
+   },
+   "yew": {
+    "name": "Yew Groves",
+    "mods": {
+     "rangedAtt": 0.08
+    },
+    "icon": "🏹"
+   },
+   "coal": {
+    "name": "Coal Seams",
+    "mods": {
+     "infAtt": 0.06,
+     "iron": 0.06
+    },
+    "icon": "⬛"
+   },
+   "marble": {
+    "name": "Marble",
+    "mods": {
+     "buildCost": -0.06,
+     "stone": 0.05
+    },
+    "icon": "◻"
+   },
+   "salt": {
+    "name": "Salt Pans",
+    "mods": {
+     "food": 0.06,
+     "upkeep": -0.04
+    },
+    "icon": "◇"
+   },
+   "incense": {
+    "name": "Incense",
+    "mods": {
+     "stability": 3,
+     "templePower": 0.15
+    },
+    "icon": "✦"
+   },
+   "timber": {
+    "name": "Great Timber",
+    "mods": {
+     "wood": 0.08
+    },
+    "icon": "🌲"
+   },
+   "herbs": {
+    "name": "Healing Herbs",
+    "mods": {
+     "mortality": -0.05,
+     "recover": 0.04
+    },
+    "icon": "☘"
+   }
+  },
+  "STARTING_GOVS": [
+   "feudal_monarchy",
+   "absolute_monarchy",
+   "imperial_administration",
+   "theocracy"
+  ],
+  "TAX_LEVELS": [
+   {
+    "name": "Very Low",
+    "rate": 0.002,
+    "share": 0.08,
+    "happy": 12
+   },
+   {
+    "name": "Low",
+    "rate": 0.004,
+    "share": 0.12,
+    "happy": 6
+   },
+   {
+    "name": "Moderate",
+    "rate": 0.006,
+    "share": 0.16,
+    "happy": 0
+   },
+   {
+    "name": "High",
+    "rate": 0.008,
+    "share": 0.2,
+    "happy": -8
+   },
+   {
+    "name": "Very High",
+    "rate": 0.01,
+    "share": 0.25,
+    "happy": -18
+   },
+   {
+    "name": "Extortionate",
+    "rate": 0.013,
+    "share": 0.32,
+    "happy": -32
+   }
+  ]
+ },
+ "data/ships.js": {
+  "NAVAL": {
+   "homeWaterMult": 1.5,
+   "flagshipHull": 0.25,
+   "flagshipMorale": 10,
+   "retreatMorale": 25,
+   "rounds": 8,
+   "dmgPerRound": 0.45,
+   "cooldown": 10,
+   "repairPerDay": 0.04,
+   "windEdge": 0.08,
+   "admiralPerMartial": 0.012,
+   "oceanDepth": 7
+  },
+  "SHIPS": {
+   "light": {
+    "name": "Light Ship",
+    "short": "Light",
+    "att": 20,
+    "hull": 150,
+    "carry": 250,
+    "speed": 6.5,
+    "harbor": 1,
+    "days": 20,
+    "cost": {
+     "wood": 300,
+     "iron": 50,
+     "gold": 200
+    },
+    "upkeep": 60,
+    "home": "river",
+    "river": true,
+    "morale": 60,
+    "desc": "Fast oared galley. The only ship that can sail up rivers. Fights best on rivers."
+   },
+   "medium": {
+    "name": "Medium Ship",
+    "short": "Medium",
+    "att": 40,
+    "hull": 300,
+    "carry": 500,
+    "speed": 5.5,
+    "harbor": 4,
+    "days": 35,
+    "cost": {
+     "wood": 600,
+     "iron": 120,
+     "gold": 450
+    },
+    "upkeep": 130,
+    "home": "coast",
+    "river": false,
+    "morale": 70,
+    "desc": "Sailing cog for coastal waters. Fights best near the shore."
+   },
+   "heavy": {
+    "name": "Heavy Ship",
+    "short": "Heavy",
+    "att": 70,
+    "hull": 600,
+    "carry": 1000,
+    "speed": 4.5,
+    "harbor": 7,
+    "days": 50,
+    "cost": {
+     "wood": 1200,
+     "iron": 250,
+     "gold": 900
+    },
+    "upkeep": 280,
+    "home": "ocean",
+    "river": false,
+    "morale": 80,
+    "desc": "Great carrack for the open ocean. Fights best far from land."
+   }
+  },
+  "SHIP_TYPES": [
+   "light",
+   "medium",
+   "heavy"
+  ],
+  "WATER_NAMES": {
+   "river": "River",
+   "coast": "Coastal waters",
+   "ocean": "Open ocean"
+  }
+ },
+ "data/techs.js": {
+  "GUNPOWDER_MULT": 3,
+  "MOD_CAPS": {
+   "buildTime": [
+    -0.35,
+    1
+   ],
+   "buildCost": [
+    -0.15,
+    1
+   ],
+   "popGrowth": [
+    -0.3,
+    0.3
+   ],
+   "mortality": [
+    -0.3,
+    0.3
+   ],
+   "upkeep": [
+    -0.2,
+    1
+   ],
+   "tax": [
+    -1,
+    0.6
+   ]
+  },
+  "TECHS": {
+   "agriculture": {
+    "name": "Agriculture",
+    "cat": "economy",
+    "track": "civil",
+    "max": 10,
+    "cost": {
+     "gold": 160,
+     "wood": 40
+    },
+    "pts": 60,
+    "per": {
+     "food": 0.06
+    },
+    "desc": "+6% food production per level."
+   },
+   "forestry": {
+    "name": "Forestry",
+    "cat": "economy",
+    "track": "civil",
+    "max": 10,
+    "cost": {
+     "gold": 160
+    },
+    "pts": 60,
+    "per": {
+     "wood": 0.06
+    },
+    "desc": "+6% wood production per level."
+   },
+   "mining": {
+    "name": "Mining",
+    "cat": "economy",
+    "track": "civil",
+    "max": 10,
+    "cost": {
+     "gold": 200,
+     "wood": 50
+    },
+    "pts": 75,
+    "per": {
+     "iron": 0.06,
+     "stone": 0.06
+    },
+    "desc": "+6% iron and stone production per level."
+   },
+   "storage": {
+    "name": "Storage",
+    "cat": "economy",
+    "track": "civil",
+    "max": 8,
+    "cost": {
+     "gold": 160,
+     "wood": 60
+    },
+    "pts": 60,
+    "per": {
+     "storage": 0.12
+    },
+    "desc": "+12% storage capacity per level."
+   },
+   "trade": {
+    "name": "Trade",
+    "cat": "economy",
+    "track": "civil",
+    "max": 10,
+    "cost": {
+     "gold": 300
+    },
+    "pts": 90,
+    "per": {
+     "trade": 0.08,
+     "marketFee": -0.006
+    },
+    "desc": "+8% trade income and -0.6% market fee per level. Level 2 enables trade agreements."
+   },
+   "transportation": {
+    "name": "Transportation",
+    "cat": "economy",
+    "track": "civil",
+    "max": 8,
+    "cost": {
+     "gold": 240,
+     "wood": 80
+    },
+    "pts": 75,
+    "per": {
+     "speed": 0.04,
+     "trade": 0.04,
+     "transport": 0.15
+    },
+    "desc": "+4% movement, +4% trade, +15% market transport capacity per level."
+   },
+   "architecture": {
+    "name": "Architecture",
+    "cat": "economy",
+    "track": "civil",
+    "max": 10,
+    "cost": {
+     "gold": 240,
+     "stone": 60
+    },
+    "pts": 90,
+    "per": {
+     "buildTime": -0.05,
+     "buildCost": -0.02
+    },
+    "desc": "-5% construction time and -2% construction cost per level."
+   },
+   "medicine": {
+    "name": "Medicine",
+    "cat": "economy",
+    "track": "civil",
+    "max": 8,
+    "cost": {
+     "gold": 300
+    },
+    "pts": 105,
+    "req": {
+     "university": 1
+    },
+    "per": {
+     "popGrowth": 0.08,
+     "mortality": -0.06
+    },
+    "desc": "+8% births and -6% mortality (also for nobles) per level."
+   },
+   "smithing": {
+    "name": "Smithing",
+    "cat": "military",
+    "track": "military",
+    "max": 10,
+    "cost": {
+     "gold": 200,
+     "iron": 60
+    },
+    "pts": 75,
+    "per": {
+     "infAtt": 0.04
+    },
+    "desc": "+4% infantry attack at level 1, less for each further level. Level 1 unlocks Swordsmen."
+   },
+   "armor": {
+    "name": "Armour",
+    "cat": "military",
+    "track": "military",
+    "max": 10,
+    "cost": {
+     "gold": 200,
+     "iron": 80
+    },
+    "pts": 75,
+    "per": {
+     "unitHp": 0.03
+    },
+    "desc": "+3% hit points for all troops at level 1, less for each further level."
+   },
+   "archery": {
+    "name": "Archery",
+    "cat": "military",
+    "track": "military",
+    "max": 10,
+    "cost": {
+     "gold": 180,
+     "wood": 80
+    },
+    "pts": 75,
+    "per": {
+     "rangedAtt": 0.04
+    },
+    "desc": "+4% ranged attack at level 1, less for each further level."
+   },
+   "horsemanship": {
+    "name": "Horsemanship",
+    "cat": "military",
+    "track": "military",
+    "max": 10,
+    "cost": {
+     "gold": 240,
+     "food": 100
+    },
+    "pts": 75,
+    "per": {
+     "cavAtt": 0.04
+    },
+    "desc": "+4% cavalry attack at level 1, less for each further level."
+   },
+   "polearms": {
+    "name": "Polearms",
+    "cat": "military",
+    "track": "military",
+    "max": 5,
+    "cost": {
+     "gold": 300,
+     "wood": 120
+    },
+    "pts": 105,
+    "req": {
+     "smithing": 1
+    },
+    "per": {
+     "antiCav": 0.06
+    },
+    "desc": "Unlocks Pikemen. +6% damage against cavalry per level."
+   },
+   "crossbows": {
+    "name": "Crossbows",
+    "cat": "military",
+    "track": "military",
+    "max": 5,
+    "cost": {
+     "gold": 300,
+     "iron": 80
+    },
+    "pts": 105,
+    "req": {
+     "archery": 2
+    },
+    "per": {
+     "rangedAtt": 0.03
+    },
+    "desc": "Unlocks Crossbowmen. +3% ranged attack per level."
+   },
+   "heavy_cavalry": {
+    "name": "Heavy Cavalry",
+    "cat": "military",
+    "track": "military",
+    "max": 5,
+    "cost": {
+     "gold": 440,
+     "iron": 120
+    },
+    "pts": 135,
+    "req": {
+     "horsemanship": 3,
+     "armor": 2
+    },
+    "per": {
+     "cavAtt": 0.03
+    },
+    "desc": "Unlocks Knights."
+   },
+   "plate_armor": {
+    "name": "Plate Armour",
+    "cat": "military",
+    "track": "military",
+    "max": 5,
+    "cost": {
+     "gold": 440,
+     "iron": 160
+    },
+    "pts": 135,
+    "req": {
+     "armor": 3,
+     "smithing": 3
+    },
+    "per": {
+     "unitHp": 0.03
+    },
+    "desc": "Unlocks Men-at-Arms."
+   },
+   "siege_engineering": {
+    "name": "Siege Engineering",
+    "cat": "military",
+    "track": "military",
+    "max": 8,
+    "cost": {
+     "gold": 300,
+     "wood": 150
+    },
+    "pts": 105,
+    "per": {
+     "siegeDmg": 0.1
+    },
+    "desc": "+10% wall damage. Level 1 unlocks Catapults, level 4 Trebuchets."
+   },
+   "fortification": {
+    "name": "Fortification",
+    "cat": "military",
+    "track": "military",
+    "max": 10,
+    "cost": {
+     "gold": 240,
+     "stone": 120
+    },
+    "pts": 90,
+    "per": {
+     "fortHp": 0.08
+    },
+    "desc": "+8% wall integrity and strength of the defenders shooting from the walls per level."
+   },
+   "logistics": {
+    "name": "Logistics",
+    "cat": "military",
+    "track": "military",
+    "max": 8,
+    "cost": {
+     "gold": 240,
+     "food": 120
+    },
+    "pts": 90,
+    "per": {
+     "upkeep": -0.03,
+     "speed": 0.03,
+     "supply": 0.1
+    },
+    "desc": "-3% upkeep, +3% army speed, +10% supply range per level."
+   },
+   "military_medicine": {
+    "name": "Military Medicine",
+    "cat": "military",
+    "track": "military",
+    "max": 8,
+    "cost": {
+     "gold": 280
+    },
+    "pts": 90,
+    "per": {
+     "recover": 0.04
+    },
+    "desc": "Recovers 4% of the winners' casualties per level after battle."
+   },
+   "drills": {
+    "name": "Army Drills",
+    "cat": "military",
+    "track": "military",
+    "max": 10,
+    "cost": {
+     "gold": 200,
+     "food": 80
+    },
+    "pts": 75,
+    "per": {
+     "morale": 2,
+     "trainTime": -0.03
+    },
+    "desc": "+2 starting morale and -3% training time at level 1, less for each further level."
+   },
+   "tactics": {
+    "name": "Tactics",
+    "cat": "military",
+    "track": "military",
+    "max": 6,
+    "cost": {
+     "gold": 320
+    },
+    "pts": 120,
+    "req": {
+     "drills": 1
+    },
+    "per": {
+     "flank": 0.03
+    },
+    "desc": "Unlocks one formation per level; +3% flanking bonus."
+   },
+   "discipline": {
+    "name": "Military Discipline",
+    "cat": "military",
+    "track": "military",
+    "max": 5,
+    "cost": {
+     "gold": 320,
+     "food": 100
+    },
+    "pts": 120,
+    "req": {
+     "drills": 2
+    },
+    "per": {
+     "fleeThreshold": -3
+    },
+    "desc": "Troops hold their ground 3 morale points longer per level."
+   },
+   "centralization": {
+    "name": "Centralization",
+    "cat": "admin",
+    "track": "civil",
+    "max": 12,
+    "cost": {
+     "gold": 400,
+     "stone": 80
+    },
+    "pts": 105,
+    "per": {
+     "adminCap": 2
+    },
+    "desc": "+2 administrative capacity (provinces governed without penalty) per level."
+   },
+   "taxation": {
+    "name": "Taxation",
+    "cat": "admin",
+    "track": "civil",
+    "max": 10,
+    "cost": {
+     "gold": 240
+    },
+    "pts": 75,
+    "per": {
+     "tax": 0.05
+    },
+    "desc": "+5% tax income per level."
+   },
+   "gunpowder": {
+    "name": "Gunpowder",
+    "cat": "military",
+    "track": "military",
+    "max": 3,
+    "cost": {
+     "gold": 600000,
+     "iron": 20000,
+     "stone": 10000
+    },
+    "pts": 800000,
+    "req": {
+     "smithing": 6,
+     "siege_engineering": 6,
+     "architecture": 6,
+     "mining": 6,
+     "academy": 11
+    },
+    "gp": true,
+    "per": {
+     "siegeDmg": 0.1
+    },
+    "desc": "Black powder from saltpetre, charcoal and sulphur. Very costly. Opens Handgonnes, Bombards and Wheel-lock Pistols; +10% wall damage per level."
+   },
+   "handgonnes": {
+    "name": "Handgonnes",
+    "cat": "military",
+    "track": "military",
+    "max": 3,
+    "cost": {
+     "gold": 18000,
+     "iron": 3000
+    },
+    "pts": 6000,
+    "req": {
+     "gunpowder": 1,
+     "archery": 6,
+     "arsenal": 1
+    },
+    "gp": true,
+    "per": {
+     "rangedAtt": 0.04
+    },
+    "desc": "Unlocks Handgunners. +4% ranged attack per level."
+   },
+   "bombards": {
+    "name": "Bombards",
+    "cat": "military",
+    "track": "military",
+    "max": 3,
+    "cost": {
+     "gold": 24000,
+     "iron": 4500,
+     "stone": 1500
+    },
+    "pts": 7500,
+    "req": {
+     "gunpowder": 2,
+     "arsenal": 5
+    },
+    "gp": true,
+    "per": {
+     "siegeDmg": 0.12
+    },
+    "desc": "Unlocks Cannon. +12% wall damage per level."
+   },
+   "wheellock_pistols": {
+    "name": "Wheel-lock Pistols",
+    "cat": "military",
+    "track": "military",
+    "max": 3,
+    "cost": {
+     "gold": 22000,
+     "iron": 3500
+    },
+    "pts": 7000,
+    "req": {
+     "gunpowder": 2,
+     "horsemanship": 7,
+     "arsenal": 3
+    },
+    "gp": true,
+    "per": {
+     "cavAtt": 0.03
+    },
+    "desc": "Unlocks Pistoleer light cavalry. +3% cavalry attack per level."
+   },
+   "bureaucracy": {
+    "name": "Bureaucracy",
+    "cat": "admin",
+    "track": "civil",
+    "max": 8,
+    "cost": {
+     "gold": 360
+    },
+    "pts": 105,
+    "req": {
+     "centralization": 1
+    },
+    "per": {
+     "overextension": -0.08,
+     "colonyEff": 0.06
+    },
+    "desc": "-8% overextension penalties, +6% colony efficiency per level."
+   },
+   "civil_law": {
+    "name": "Civil Law",
+    "cat": "admin",
+    "track": "civil",
+    "max": 8,
+    "cost": {
+     "gold": 320
+    },
+    "pts": 90,
+    "per": {
+     "stability": 2,
+     "rebellion": -0.06
+    },
+    "desc": "+2 stability and -6% rebellion risk per level."
+   },
+   "census": {
+    "name": "Census",
+    "cat": "admin",
+    "track": "civil",
+    "max": 6,
+    "cost": {
+     "gold": 200
+    },
+    "pts": 60,
+    "per": {
+     "popGrowth": 0.05,
+     "housing": 0.04
+    },
+    "desc": "+5% births and +4% housing per level."
+   },
+   "colonization": {
+    "name": "Colonization",
+    "cat": "admin",
+    "track": "civil",
+    "max": 8,
+    "cost": {
+     "gold": 400,
+     "food": 150
+    },
+    "pts": 105,
+    "req": {
+     "centralization": 1
+    },
+    "per": {
+     "colonies": 1,
+     "colonyRange": 0.15
+    },
+    "desc": "Allows one colony per level and +15% colonisation range per level."
+   },
+   "vassalage": {
+    "name": "Vassal Administration",
+    "cat": "admin",
+    "track": "civil",
+    "max": 6,
+    "cost": {
+     "gold": 440
+    },
+    "pts": 120,
+    "req": {
+     "centralization": 2
+    },
+    "per": {
+     "vassals": 2,
+     "tribute": 0.05
+    },
+    "desc": "+2 vassal capacity and +5% tribute per level."
+   },
+   "diplomacy": {
+    "name": "Diplomacy",
+    "cat": "intel",
+    "track": "civil",
+    "max": 8,
+    "cost": {
+     "gold": 280
+    },
+    "pts": 75,
+    "per": {
+     "relations": 0.1,
+     "acceptance": 3
+    },
+    "desc": "Relations improve 10% faster; +3 acceptance for proposals per level."
+   },
+   "negotiation": {
+    "name": "Negotiation",
+    "cat": "intel",
+    "track": "civil",
+    "max": 6,
+    "cost": {
+     "gold": 320
+    },
+    "pts": 90,
+    "req": {
+     "diplomacy": 1
+    },
+    "per": {
+     "acceptance": 4,
+     "peaceTerms": 0.05
+    },
+    "desc": "+4 acceptance and better peace terms per level."
+   },
+   "espionage": {
+    "name": "Espionage",
+    "cat": "intel",
+    "track": "civil",
+    "max": 10,
+    "cost": {
+     "gold": 240
+    },
+    "pts": 75,
+    "per": {
+     "spyAtt": 1
+    },
+    "desc": "+1 espionage level per level."
+   },
+   "counter_espionage": {
+    "name": "Counter-Espionage",
+    "cat": "intel",
+    "track": "civil",
+    "max": 10,
+    "cost": {
+     "gold": 240
+    },
+    "pts": 75,
+    "per": {
+     "spyDef": 1
+    },
+    "desc": "+1 counter-espionage level per level."
+   },
+   "intelligence_networks": {
+    "name": "Intelligence Networks",
+    "cat": "intel",
+    "track": "civil",
+    "max": 5,
+    "cost": {
+     "gold": 400
+    },
+    "pts": 120,
+    "req": {
+     "espionage": 2
+    },
+    "per": {
+     "intelDecay": -0.15,
+     "intelAccuracy": 0.06
+    },
+    "desc": "Reports stay accurate longer and are more precise."
+   }
+  },
+  "TECH_DIMINISH": 0.85,
+  "TECH_IDS": [
+   "agriculture",
+   "forestry",
+   "mining",
+   "storage",
+   "trade",
+   "transportation",
+   "architecture",
+   "medicine",
+   "smithing",
+   "armor",
+   "archery",
+   "horsemanship",
+   "polearms",
+   "crossbows",
+   "heavy_cavalry",
+   "plate_armor",
+   "siege_engineering",
+   "fortification",
+   "logistics",
+   "military_medicine",
+   "drills",
+   "tactics",
+   "discipline",
+   "centralization",
+   "taxation",
+   "gunpowder",
+   "handgonnes",
+   "bombards",
+   "wheellock_pistols",
+   "bureaucracy",
+   "civil_law",
+   "census",
+   "colonization",
+   "vassalage",
+   "diplomacy",
+   "negotiation",
+   "espionage",
+   "counter_espionage",
+   "intelligence_networks"
+  ],
+  "TECH_PTS_GROWTH": 1.7,
+  "TECH_RES_GROWTH": 1.4,
+  "TECH_SLOW": {
+   "pts": 9,
+   "res": 1.5,
+   "gunpowderPtsGrowth": 1.5,
+   "gateFrom": 4,
+   "gateOffset": 1,
+   "gate": {
+    "civil": "university",
+    "military": "academy"
+   },
+   "outerShare": 0.5
+  }
+ },
+ "data/terrain.js": {
+  "COAST_MODS": {
+   "food": 1.05,
+   "trade": 1.1
+  },
+  "LAND_TERRAINS": [
+   "plains",
+   "fertile",
+   "forest",
+   "hills",
+   "mountains",
+   "steppe",
+   "tundra",
+   "taiga",
+   "desert"
+  ],
+  "RIVER_MODS": {
+   "food": 1.15,
+   "trade": 1.15,
+   "crossingCost": 1.6,
+   "defenseAcross": 1.15
+  },
+  "TERRAIN": {
+   "ocean": {
+    "name": "Ocean",
+    "water": true,
+    "color": "#2d5873"
+   },
+   "lake": {
+    "name": "Lake",
+    "water": true,
+    "color": "#3f7391"
+   },
+   "plains": {
+    "name": "Plains",
+    "color": "#b7b26b",
+    "food": 1,
+    "wood": 0.8,
+    "stone": 0.8,
+    "iron": 0.8,
+    "housing": 1,
+    "defense": 1,
+    "cavalry": 1.1,
+    "archer": 1,
+    "move": 1,
+    "fortress": 1,
+    "desc": "Open farmland. Balanced, good for cavalry, hard to defend."
+   },
+   "fertile": {
+    "name": "Fertile Lowland",
+    "color": "#8fb35a",
+    "food": 1.4,
+    "wood": 0.8,
+    "stone": 0.7,
+    "iron": 0.7,
+    "housing": 1.15,
+    "defense": 0.9,
+    "cavalry": 1.15,
+    "archer": 1,
+    "move": 1,
+    "fortress": 0.9,
+    "desc": "Rich soil: much more food and housing, weak defences."
+   },
+   "forest": {
+    "name": "Forest",
+    "color": "#4f7a3d",
+    "food": 0.8,
+    "wood": 1.6,
+    "stone": 0.9,
+    "iron": 0.9,
+    "housing": 0.85,
+    "defense": 1.15,
+    "cavalry": 0.8,
+    "archer": 0.85,
+    "move": 1.4,
+    "fortress": 0.95,
+    "desc": "Timber-rich, slows armies, hampers cavalry and attacking archers."
+   },
+   "hills": {
+    "name": "Hills",
+    "color": "#a38d5c",
+    "food": 0.85,
+    "wood": 0.9,
+    "stone": 1.35,
+    "iron": 1.25,
+    "housing": 0.9,
+    "defense": 1.2,
+    "cavalry": 0.9,
+    "archer": 1.1,
+    "move": 1.5,
+    "fortress": 1.15,
+    "desc": "Good stone and iron, defensive advantage."
+   },
+   "mountains": {
+    "name": "Mountains",
+    "color": "#8a8378",
+    "food": 0.55,
+    "wood": 0.8,
+    "stone": 1.6,
+    "iron": 1.6,
+    "housing": 0.7,
+    "defense": 1.4,
+    "cavalry": 0.65,
+    "archer": 1.2,
+    "move": 2.3,
+    "fortress": 1.3,
+    "desc": "Rich mines, poor farms, very hard to attack and cross."
+   },
+   "steppe": {
+    "name": "Steppe",
+    "color": "#c9b57d",
+    "food": 0.9,
+    "wood": 0.45,
+    "stone": 0.8,
+    "iron": 0.85,
+    "housing": 0.8,
+    "defense": 0.9,
+    "cavalry": 1.25,
+    "archer": 1,
+    "move": 0.9,
+    "fortress": 0.9,
+    "desc": "Dry grassland. Superb for cavalry, poor timber."
+   },
+   "tundra": {
+    "name": "Tundra",
+    "color": "#b4b9a6",
+    "food": 0.45,
+    "wood": 0.45,
+    "stone": 0.9,
+    "iron": 1.05,
+    "housing": 0.6,
+    "defense": 1.05,
+    "cavalry": 0.9,
+    "archer": 1,
+    "move": 1.4,
+    "fortress": 1,
+    "desc": "Frozen northern plain. Meagre harvests, brutal winters."
+   },
+   "taiga": {
+    "name": "Taiga",
+    "color": "#3f6150",
+    "food": 0.6,
+    "wood": 1.5,
+    "stone": 0.9,
+    "iron": 1,
+    "housing": 0.7,
+    "defense": 1.15,
+    "cavalry": 0.8,
+    "archer": 0.85,
+    "move": 1.5,
+    "fortress": 1,
+    "desc": "Cold northern pine forest. Endless timber, little food."
+   },
+   "desert": {
+    "name": "Desert",
+    "color": "#d9c28a",
+    "food": 0.35,
+    "wood": 0.2,
+    "stone": 1.15,
+    "iron": 0.9,
+    "housing": 0.6,
+    "defense": 0.95,
+    "cavalry": 1.1,
+    "archer": 1,
+    "move": 1.4,
+    "fortress": 0.9,
+    "desc": "Scorching southern sands. Barely farmable except along rivers."
+   }
+  }
+ },
+ "data/unitdesc.js": {
+  "UNIT_DESC": {
+   "militia": {
+    "role": "Cheap peasant levy that fills the line in an emergency.",
+    "pros": "Very cheap, needs no iron, trains in 4 days.",
+    "cons": "The lowest attack and morale of any soldier, with light armour; breaks easily.",
+    "notes": ""
+   },
+   "spearman": {
+    "role": "Affordable line infantry that holds against horsemen.",
+    "pros": "Strong against cavalry; cheap, little iron.",
+    "cons": "Modest attack and armour against other infantry.",
+    "notes": ""
+   },
+   "swordsman": {
+    "role": "Aggressive infantry for breaking enemy foot and archers.",
+    "pros": "Bonus against ranged troops and infantry.",
+    "cons": "Light armour; no bonus against cavalry.",
+    "notes": ""
+   },
+   "pikeman": {
+    "role": "Defensive noble pike block, the hard counter to cavalry.",
+    "pros": "Largest bonus against cavalry; high defence and health.",
+    "cons": "Slowest infantry on the battlefield; no bonus against foot.",
+    "notes": ""
+   },
+   "man_at_arms": {
+    "role": "Heavily armoured professional infantry for the front line.",
+    "pros": "Best infantry attack, defence and morale; bonus against infantry.",
+    "cons": "Costly in gold and iron, with high upkeep; slow on the battlefield.",
+    "notes": ""
+   },
+   "archer": {
+    "role": "Affordable ranged support that shoots before the melee.",
+    "pros": "Longest infantry range and the most volleys; very strong shooting from walls.",
+    "cons": "Very light armour; suffers badly in melee.",
+    "notes": ""
+   },
+   "crossbowman": {
+    "role": "Heavier ranged infantry with a stronger bolt.",
+    "pros": "Higher attack than archers; bonus against cavalry and infantry.",
+    "cons": "Shorter range, slower reload and fewer volleys than archers; weak in melee.",
+    "notes": ""
+   },
+   "light_cavalry": {
+    "role": "Fast horsemen for raiding, flanking and pursuit.",
+    "pros": "Fastest unit on the march; bonus against ranged troops and siege crews.",
+    "cons": "Light armour; spears and pikes beat them.",
+    "notes": ""
+   },
+   "knight": {
+    "role": "Elite noble heavy cavalry, the battle-winning charge.",
+    "pros": "Very high attack and health; in manual battles the first charge hits much harder.",
+    "cons": "Very expensive, with high upkeep; spears and pikes beat them.",
+    "notes": ""
+   },
+   "ram": {
+    "role": "Siege engine that batters gates and walls.",
+    "pros": "Damages walls; sturdy frame.",
+    "cons": "Cannot harm troops, so nearly useless in a field battle; very slow.",
+    "notes": ""
+   },
+   "catapult": {
+    "role": "Stone-throwing engine for walls and packed formations.",
+    "pros": "Damages walls; long range in manual battles.",
+    "cons": "Very slow; easily destroyed once enemy troops reach it.",
+    "notes": ""
+   },
+   "trebuchet": {
+    "role": "Heavy counterweight engine for reducing strong fortresses.",
+    "pros": "Heavy wall damage; the longest range of any engine.",
+    "cons": "Slowest unit; costly in wood and stone; helpless at close quarters.",
+    "notes": ""
+   },
+   "handgunner": {
+    "role": "Early gunpowder infantry with a heavy, slow volley.",
+    "pros": "High attack that pierces armour; volleys shake morale, cavalry most of all.",
+    "cons": "Long reload and shorter range than archers; cannot fire in rain, snow or fords; weak in melee.",
+    "notes": "Trains only at an Arsenal."
+   },
+   "pistoleer": {
+    "role": "Gunpowder light cavalry that fires at close range and wheels away to reload (caracole).",
+    "pros": "Partly armour-piercing; bonus against cavalry and siege crews.",
+    "cons": "Very short range; costly; its charge is weaker than a knight's.",
+    "notes": "Trains only at an Arsenal."
+   },
+   "cannon": {
+    "role": "Bronze siege gun, the strongest wall-breaker.",
+    "pros": "By far the most wall damage; in manual battles round shot ploughs through lines and grapeshot shreds anything close.",
+    "cons": "Very costly; cannot move while deployed (limbering takes time); cavalry that reaches the guns cuts down the crews.",
+    "notes": "Trains only at an Arsenal."
+   },
+   "holy_knight": {
+    "role": "Knights sworn to the faith, paid in piety instead of gold.",
+    "pros": "Knight stats; stronger the more realms share the faith, the more of the world it holds and the more holy sites you keep.",
+    "cons": "Piety to raise and keep; 10% desert each month without piety.",
+    "notes": "Trains at a Temple; at most 80 per Temple level in the realm."
+   },
+   "bodyguard": {
+    "role": "The general's own heavy horse.",
+    "pros": "Better armour, health and morale than knights; steadies nearby troops.",
+    "cons": "If the general falls, the whole army breaks: keep them out of harm's way.",
+    "notes": "Rides with every general; not recruited."
+   }
+  }
+ },
+ "data/units.js": {
+  "ARSENAL": {
+   "slotsPerLevel": 300,
+   "upkeepCut": 0.03,
+   "upkeepCutMax": 0.3,
+   "explodeChance": 0.005
+  },
+  "FORMATIONS": {
+   "balanced": {
+    "name": "Balanced",
+    "left": 0.17,
+    "centre": 0.56,
+    "right": 0.17,
+    "reserve": 0.1,
+    "tactics": 0,
+    "desc": "Standard deployment."
+   },
+   "wide": {
+    "name": "Wide Flanks",
+    "left": 0.27,
+    "centre": 0.36,
+    "right": 0.27,
+    "reserve": 0.1,
+    "tactics": 1,
+    "desc": "Strong flanks; good for cavalry-heavy armies."
+   },
+   "deep": {
+    "name": "Deep Reserve",
+    "left": 0.12,
+    "centre": 0.48,
+    "right": 0.12,
+    "reserve": 0.28,
+    "tactics": 2,
+    "desc": "Large reserve refills broken lines. Resilient."
+   },
+   "hammer": {
+    "name": "Hammer",
+    "left": 0.1,
+    "centre": 0.7,
+    "right": 0.1,
+    "reserve": 0.1,
+    "tactics": 3,
+    "desc": "Massive centre to punch through."
+   },
+   "skirmish": {
+    "name": "Skirmish",
+    "left": 0.2,
+    "centre": 0.4,
+    "right": 0.2,
+    "reserve": 0.2,
+    "tactics": 4,
+    "rangedBonus": 1.15,
+    "desc": "Screens the archers; +15% ranged attack."
+   }
+  },
+  "GUARD_SIZE": 80,
+  "IRON_UPKEEP": {
+   "spearman": 0.0005,
+   "swordsman": 0.002,
+   "pikeman": 0.0015,
+   "man_at_arms": 0.003,
+   "crossbowman": 0.0015,
+   "light_cavalry": 0.001,
+   "knight": 0.004,
+   "holy_knight": 0.004,
+   "catapult": 0.01,
+   "trebuchet": 0.02,
+   "handgunner": 0.002,
+   "pistoleer": 0.003,
+   "cannon": 0.05
+  },
+  "TRAIN_BUILDING": {
+   "infantry": "barracks",
+   "ranged": "archery_range",
+   "cavalry": "stables",
+   "siege": "siege_workshop"
+  },
+  "UNITS": {
+   "militia": {
+    "name": "Militia",
+    "morale": 45,
+    "bspeed": 1,
+    "cls": "infantry",
+    "tier": 1,
+    "att": 4,
+    "def": 2,
+    "hp": 30,
+    "speed": 3.2,
+    "carry": 10,
+    "cost": {
+     "food": 6,
+     "wood": 4,
+     "gold": 5
+    },
+    "pop": 1,
+    "upkeep": {
+     "gold": 0.0072,
+     "food": 0.008
+    },
+    "days": 4,
+    "req": {
+     "b": {
+      "barracks": 1
+     }
+    },
+    "desc": "Cheap levy. Weak, but fills the line."
+   },
+   "spearman": {
+    "name": "Spearmen",
+    "morale": 60,
+    "bspeed": 1,
+    "cls": "infantry",
+    "tier": 1,
+    "att": 7,
+    "def": 5,
+    "hp": 50,
+    "speed": 3,
+    "carry": 15,
+    "cost": {
+     "wood": 12,
+     "iron": 5,
+     "gold": 9
+    },
+    "pop": 1,
+    "upkeep": {
+     "gold": 0.0144,
+     "food": 0.01,
+     "iron": 0.0005
+    },
+    "days": 6,
+    "bonus": {
+     "cavalry": 1.6
+    },
+    "wallDmg": 0.02,
+    "req": {
+     "b": {
+      "barracks": 1
+     }
+    },
+    "desc": "Solid line infantry, strong against cavalry."
+   },
+   "swordsman": {
+    "name": "Swordsmen",
+    "morale": 70,
+    "bspeed": 1.05,
+    "cls": "infantry",
+    "tier": 2,
+    "att": 11,
+    "def": 6,
+    "hp": 60,
+    "speed": 3,
+    "carry": 15,
+    "cost": {
+     "wood": 4,
+     "iron": 15,
+     "gold": 15
+    },
+    "pop": 1,
+    "upkeep": {
+     "gold": 0.0216,
+     "food": 0.01,
+     "iron": 0.002
+    },
+    "days": 8,
+    "bonus": {
+     "ranged": 1.3,
+     "infantry": 1.1
+    },
+    "wallDmg": 0.04,
+    "req": {
+     "b": {
+      "barracks": 2
+     },
+     "t": {
+      "smithing": 1
+     }
+    },
+    "desc": "Aggressive infantry; cuts down archers and helps assault walls."
+   },
+   "pikeman": {
+    "name": "Pikemen",
+    "morale": 72,
+    "bspeed": 0.8,
+    "cls": "infantry",
+    "stratum": "noble",
+    "tier": 2,
+    "att": 9,
+    "def": 10,
+    "hp": 70,
+    "speed": 2.8,
+    "carry": 12,
+    "cost": {
+     "wood": 18,
+     "iron": 10,
+     "gold": 14
+    },
+    "pop": 1,
+    "upkeep": {
+     "gold": 0.0198,
+     "food": 0.01,
+     "iron": 0.0015
+    },
+    "days": 8,
+    "bonus": {
+     "cavalry": 2
+    },
+    "wallDmg": 0.02,
+    "req": {
+     "b": {
+      "barracks": 3
+     },
+     "t": {
+      "polearms": 1
+     }
+    },
+    "desc": "Heavy spear wall, deadly to cavalry."
+   },
+   "man_at_arms": {
+    "name": "Men-at-Arms",
+    "morale": 85,
+    "bspeed": 0.85,
+    "cls": "infantry",
+    "tier": 3,
+    "att": 16,
+    "def": 13,
+    "hp": 95,
+    "speed": 2.7,
+    "carry": 20,
+    "cost": {
+     "wood": 6,
+     "iron": 30,
+     "gold": 32
+    },
+    "pop": 1,
+    "upkeep": {
+     "gold": 0.0432,
+     "food": 0.012,
+     "iron": 0.003
+    },
+    "days": 12,
+    "bonus": {
+     "infantry": 1.15
+    },
+    "wallDmg": 0.05,
+    "req": {
+     "b": {
+      "barracks": 4
+     },
+     "t": {
+      "plate_armor": 1
+     }
+    },
+    "desc": "Elite armoured infantry."
+   },
+   "archer": {
+    "name": "Archers",
+    "morale": 55,
+    "bspeed": 1.05,
+    "cls": "ranged",
+    "tier": 1,
+    "att": 8,
+    "def": 2,
+    "hp": 35,
+    "speed": 3.2,
+    "carry": 10,
+    "cost": {
+     "wood": 16,
+     "gold": 9
+    },
+    "pop": 1,
+    "upkeep": {
+     "gold": 0.0144,
+     "food": 0.01
+    },
+    "days": 6,
+    "volleys": 3,
+    "req": {
+     "b": {
+      "archery_range": 1
+     }
+    },
+    "desc": "Ranged volleys before melee. Excellent on walls."
+   },
+   "crossbowman": {
+    "name": "Crossbowmen",
+    "morale": 62,
+    "bspeed": 0.95,
+    "cls": "ranged",
+    "tier": 2,
+    "att": 13,
+    "def": 4,
+    "hp": 45,
+    "speed": 2.9,
+    "carry": 10,
+    "cost": {
+     "wood": 14,
+     "iron": 10,
+     "gold": 15
+    },
+    "pop": 1,
+    "upkeep": {
+     "gold": 0.0234,
+     "food": 0.01,
+     "iron": 0.0015
+    },
+    "days": 9,
+    "volleys": 2,
+    "bonus": {
+     "cavalry": 1.2,
+     "infantry": 1.1
+    },
+    "req": {
+     "b": {
+      "archery_range": 3
+     },
+     "t": {
+      "crossbows": 1
+     }
+    },
+    "desc": "Heavier ranged infantry with a stronger bolt."
+   },
+   "light_cavalry": {
+    "name": "Light Cavalry",
+    "morale": 65,
+    "bspeed": 2.6,
+    "cls": "cavalry",
+    "tier": 1,
+    "att": 11,
+    "def": 4,
+    "hp": 75,
+    "speed": 6,
+    "carry": 40,
+    "cost": {
+     "wood": 10,
+     "iron": 8,
+     "food": 20,
+     "gold": 22
+    },
+    "pop": 1,
+    "upkeep": {
+     "gold": 0.036,
+     "food": 0.025,
+     "iron": 0.001
+    },
+    "days": 10,
+    "bonus": {
+     "ranged": 1.5,
+     "siege": 1.6
+    },
+    "req": {
+     "b": {
+      "stables": 1
+     }
+    },
+    "desc": "Fast raiders and flankers. Ride down archers and siege crews."
+   },
+   "knight": {
+    "name": "Knights",
+    "morale": 90,
+    "bspeed": 2,
+    "cls": "cavalry",
+    "stratum": "noble",
+    "tier": 3,
+    "att": 22,
+    "def": 14,
+    "hp": 130,
+    "speed": 4.5,
+    "carry": 30,
+    "cost": {
+     "wood": 10,
+     "iron": 35,
+     "food": 30,
+     "gold": 60
+    },
+    "pop": 1,
+    "upkeep": {
+     "gold": 0.072,
+     "food": 0.03,
+     "iron": 0.004
+    },
+    "days": 16,
+    "bonus": {
+     "infantry": 1.2,
+     "ranged": 1.4
+    },
+    "req": {
+     "b": {
+      "stables": 3
+     },
+     "t": {
+      "heavy_cavalry": 1
+     }
+    },
+    "desc": "Devastating shock cavalry."
+   },
+   "ram": {
+    "name": "Battering Ram",
+    "morale": 50,
+    "bspeed": 0.4,
+    "cls": "siege",
+    "tier": 1,
+    "att": 0,
+    "def": 6,
+    "hp": 200,
+    "speed": 2,
+    "carry": 0,
+    "cost": {
+     "wood": 120,
+     "iron": 10,
+     "gold": 40
+    },
+    "pop": 8,
+    "upkeep": {
+     "gold": 0.144,
+     "food": 0.08
+    },
+    "days": 10,
+    "wallDmg": 6,
+    "req": {
+     "b": {
+      "siege_workshop": 1
+     }
+    },
+    "desc": "Breaks gates and walls during sieges. Useless in the field."
+   },
+   "catapult": {
+    "name": "Catapult",
+    "morale": 50,
+    "bspeed": 0.3,
+    "cls": "siege",
+    "tier": 2,
+    "att": 30,
+    "def": 2,
+    "hp": 120,
+    "speed": 1.8,
+    "carry": 0,
+    "cost": {
+     "wood": 200,
+     "iron": 40,
+     "stone": 40,
+     "gold": 90
+    },
+    "pop": 10,
+    "upkeep": {
+     "gold": 0.27,
+     "food": 0.1,
+     "iron": 0.01
+    },
+    "days": 14,
+    "wallDmg": 15,
+    "volleys": 2,
+    "req": {
+     "b": {
+      "siege_workshop": 2
+     },
+     "t": {
+      "siege_engineering": 1
+     }
+    },
+    "desc": "Bombards walls and enemy lines."
+   },
+   "trebuchet": {
+    "name": "Trebuchet",
+    "morale": 55,
+    "bspeed": 0.2,
+    "cls": "siege",
+    "tier": 3,
+    "att": 45,
+    "def": 2,
+    "hp": 150,
+    "speed": 1.5,
+    "carry": 0,
+    "cost": {
+     "wood": 350,
+     "iron": 60,
+     "stone": 80,
+     "gold": 160
+    },
+    "pop": 12,
+    "upkeep": {
+     "gold": 0.45,
+     "food": 0.12,
+     "iron": 0.02
+    },
+    "days": 20,
+    "wallDmg": 40,
+    "volleys": 2,
+    "req": {
+     "b": {
+      "siege_workshop": 4
+     },
+     "t": {
+      "siege_engineering": 4
+     }
+    },
+    "desc": "Massive counterweight engine, crushes fortresses."
+   },
+   "handgunner": {
+    "name": "Handgunners",
+    "morale": 68,
+    "bspeed": 0.9,
+    "cls": "ranged",
+    "tier": 4,
+    "att": 26,
+    "def": 5,
+    "hp": 50,
+    "speed": 2.8,
+    "carry": 10,
+    "cost": {
+     "wood": 10,
+     "iron": 30,
+     "stone": 6,
+     "gold": 60
+    },
+    "pop": 1,
+    "upkeep": {
+     "gold": 0.06,
+     "food": 0.011,
+     "iron": 0.002
+    },
+    "days": 14,
+    "volleys": 2,
+    "pierce": 1,
+    "bonus": {
+     "cavalry": 1.35,
+     "infantry": 1.15
+    },
+    "trainAt": "arsenal",
+    "gunpowder": true,
+    "req": {
+     "b": {
+      "arsenal": 1
+     },
+     "t": {
+      "handgonnes": 1
+     }
+    },
+    "desc": "Gunpowder infantry. Slow, costly volleys that punch through plate armour."
+   },
+   "pistoleer": {
+    "name": "Pistoleers",
+    "morale": 75,
+    "bspeed": 2.4,
+    "cls": "cavalry",
+    "tier": 4,
+    "att": 25,
+    "def": 9,
+    "hp": 105,
+    "speed": 5.6,
+    "carry": 35,
+    "cost": {
+     "wood": 8,
+     "iron": 30,
+     "food": 30,
+     "gold": 95
+    },
+    "pop": 1,
+    "upkeep": {
+     "gold": 0.085,
+     "food": 0.028,
+     "iron": 0.003
+    },
+    "days": 16,
+    "pierce": 0.6,
+    "bonus": {
+     "cavalry": 1.35,
+     "infantry": 1.1,
+     "siege": 1.6
+    },
+    "trainAt": "arsenal",
+    "gunpowder": true,
+    "req": {
+     "b": {
+      "arsenal": 3
+     },
+     "t": {
+      "wheellock_pistols": 1
+     }
+    },
+    "desc": "Light cavalry with wheel-lock pistols: fire at close range, wheel away, reload."
+   },
+   "cannon": {
+    "name": "Cannon",
+    "morale": 60,
+    "bspeed": 0.3,
+    "cls": "siege",
+    "tier": 4,
+    "att": 85,
+    "def": 3,
+    "hp": 180,
+    "speed": 1.3,
+    "carry": 0,
+    "cost": {
+     "wood": 250,
+     "iron": 220,
+     "stone": 60,
+     "gold": 420
+    },
+    "pop": 14,
+    "upkeep": {
+     "gold": 0.75,
+     "food": 0.15,
+     "iron": 0.05
+    },
+    "days": 26,
+    "wallDmg": 110,
+    "volleys": 3,
+    "pierce": 0.5,
+    "trainAt": "arsenal",
+    "gunpowder": true,
+    "gpSlots": 150,
+    "req": {
+     "b": {
+      "arsenal": 5
+     },
+     "t": {
+      "bombards": 1
+     }
+    },
+    "desc": "Bronze siege gun. Shatters walls in days and tears through packed ranks."
+   },
+   "holy_knight": {
+    "name": "Holy Order Knights",
+    "morale": 90,
+    "bspeed": 2,
+    "cls": "cavalry",
+    "stratum": "noble",
+    "tier": 3,
+    "att": 22,
+    "def": 14,
+    "hp": 130,
+    "speed": 4.5,
+    "carry": 30,
+    "cost": {
+     "wood": 10,
+     "iron": 35,
+     "food": 30
+    },
+    "pietyCost": 30,
+    "pietyUpkeep": 2.2,
+    "pop": 1,
+    "upkeep": {
+     "gold": 0,
+     "food": 0.03,
+     "iron": 0.004
+    },
+    "days": 16,
+    "bonus": {
+     "infantry": 1.2,
+     "ranged": 1.4
+    },
+    "trainAt": "temple",
+    "holy": true,
+    "req": {
+     "b": {
+      "temple": 5
+     }
+    },
+    "desc": "Sworn knights of the faith. Knight stats, paid in piety instead of gold; stronger the more realms share the faith, the more of the world it holds, and the more holy sites you keep. 80 per Temple level in the realm. Without piety 10% desert each month."
+   },
+   "bodyguard": {
+    "name": "General's Bodyguard",
+    "morale": 95,
+    "bspeed": 2.1,
+    "cls": "cavalry",
+    "tier": 3,
+    "att": 24,
+    "def": 16,
+    "hp": 140,
+    "speed": 4.5,
+    "carry": 0,
+    "cost": {},
+    "pop": 0,
+    "upkeep": {
+     "gold": 0,
+     "food": 0
+    },
+    "days": 0,
+    "noRecruit": true,
+    "bonus": {
+     "infantry": 1.15,
+     "ranged": 1.3
+    },
+    "desc": "Hand-picked heavy horsemen sworn to the general. If the general falls, the whole army breaks — keep them out of harm's way. Their presence steadies nearby troops."
+   }
+  },
+  "UNIT_IDS": [
+   "militia",
+   "spearman",
+   "swordsman",
+   "pikeman",
+   "man_at_arms",
+   "archer",
+   "crossbowman",
+   "light_cavalry",
+   "knight",
+   "ram",
+   "catapult",
+   "trebuchet",
+   "handgunner",
+   "pistoleer",
+   "cannon",
+   "holy_knight",
+   "bodyguard"
+  ]
+ },
+ "dev/journal/health.js": {
+  "STATUS_RANK": {
+   "green": 0,
+   "amber": 1,
+   "red": 2,
+   "info": -1
+  }
+ },
+ "dev/journal/report.js": {
+  "KEY_NUMBERS": [
+   [
+    "Realms alive",
+    "politics.realmsAlive"
+   ],
+   [
+    "Largest realm, % of provinces",
+    "politics.largestShare"
+   ],
+   [
+    "Wars (total)",
+    "war.warsTotal"
+   ],
+   [
+    "Wars running",
+    "war.activeWars"
+   ],
+   [
+    "Battles (total)",
+    "war.battles"
+   ],
+   [
+    "Provinces changed owner (total)",
+    "war.landChanges"
+   ],
+   [
+    "Free cities conquered (total)",
+    "war.conquests"
+   ],
+   [
+    "Rebellions (total)",
+    "politics.rebellions"
+   ],
+   [
+    "Realms fallen (total)",
+    "politics.realmsFallen"
+   ],
+   [
+    "World population",
+    "population.worldPop"
+   ],
+   [
+    "Median province pop",
+    "population.provincePop"
+   ],
+   [
+    "Median happiness",
+    "population.happiness"
+   ],
+   [
+    "Median stability",
+    "politics.stability:med"
+   ],
+   [
+    "Median legitimacy",
+    "politics.legitimacy:med"
+   ],
+   [
+    "Median honour",
+    "politics.honour:med"
+   ],
+   [
+    "Median house loyalty",
+    "nobles.houseLoyalty:med"
+   ],
+   [
+    "Median gold",
+    "economy.gold:med"
+   ],
+   [
+    "Treasury, months of income (median)",
+    "economy.treasuryMonths:med"
+   ],
+   [
+    "Income per month (median)",
+    "economy.incomeMonth:med"
+   ],
+   [
+    "University 5, days of income (median)",
+    "economy.univ5Days:med"
+   ],
+   [
+    "Corruption, % of income (median)",
+    "economy.corruptionShare:med"
+   ],
+   [
+    "Coin factor (median)",
+    "economy.coinFactor:med"
+   ],
+   [
+    "World coin",
+    "economy.worldCoin"
+   ],
+   [
+    "Silver minted (total)",
+    "economy.coinFlows.minted"
+   ],
+   [
+    "Coin paid in from abroad (total)",
+    "economy.coinFlows.abroadIn"
+   ],
+   [
+    "Realms in debt %",
+    "economy.debtShare"
+   ],
+   [
+    "Food stock, months (median)",
+    "economy.foodMonths:med"
+   ],
+   [
+    "Food price",
+    "economy.worldPrice.food"
+   ],
+   [
+    "Wood price",
+    "economy.worldPrice.wood"
+   ],
+   [
+    "Stone price",
+    "economy.worldPrice.stone"
+   ],
+   [
+    "Iron price",
+    "economy.worldPrice.iron"
+   ],
+   [
+    "AI war aims met %",
+    "ai.goalCompletion"
+   ],
+   [
+    "Tech tree, leader %",
+    "research.treeShare:max"
+   ],
+   [
+    "Gunpowder realms",
+    "research.gunpowderRealms"
+   ],
+   [
+    "Largest faith, % of provinces",
+    "faith.largestFaithShare"
+   ],
+   [
+    "Living characters",
+    "nobles.livingChars"
+   ],
+   [
+    "ms per day (that year)",
+    "engine.msPerDay"
+   ]
+  ]
+ },
+ "dev/usage.js": {
+  "AI_USAGE_KEYS": {
+   "war": [
+    "war_plan",
+    "war_plan_claim_stage",
+    "war_plan_cancelled",
+    "war_declared",
+    "war_declared_with_cb",
+    "war_declared_no_cb",
+    "holy_war",
+    "federation_war",
+    "peace_made"
+   ],
+   "intrigue": [
+    "scout",
+    "fabricate_claim",
+    "false_intel",
+    "bribe_baron",
+    "stir_feud",
+    "steal_vault",
+    "sabotage_roads",
+    "expose_fabrication",
+    "poison_wells",
+    "incite",
+    "sabotage",
+    "steal_tech",
+    "assassinate",
+    "agents_assigned"
+   ],
+   "diplomacy": [
+    "proposal",
+    "gp_action",
+    "coronation",
+    "rank_coronation",
+    "crown_take",
+    "guarantee",
+    "coalition_join",
+    "vassal_tribute_set",
+    "vassal_ward",
+    "vassal_annex_start",
+    "vassal_release",
+    "tribe_action",
+    "rival_named",
+    "rival_changed"
+   ],
+   "realm": [
+    "house_demand_answered",
+    "title_granted",
+    "title_revoked",
+    "succession_law",
+    "kings_peace",
+    "feud_marriage",
+    "private_war_forbid",
+    "private_war_arbitrate",
+    "private_war_back",
+    "private_war_allow",
+    "festival",
+    "culture_accepted",
+    "government_change",
+    "hurry_build"
+   ],
+   "army": [
+    "army_split",
+    "army_merge",
+    "army_disband",
+    "recruit"
+   ]
+  }
+ },
+ "diplomacy/actions.js": {
+  "ACTIONS": {
+   "alliance": {
+    "name": "Propose Alliance",
+    "desc": "Mutual military support in all wars."
+   },
+   "defensive_pact": {
+    "name": "Propose Defensive Pact",
+    "desc": "Defend each other if attacked."
+   },
+   "nap": {
+    "name": "Propose Non-Aggression Pact",
+    "desc": "10 years without war between you."
+   },
+   "trade": {
+    "name": "Propose Trade Agreement",
+    "desc": "Both earn gold from commerce. Requires Trade 2 (proposer)."
+   },
+   "military_access": {
+    "name": "Request Military Access",
+    "desc": "Your armies may cross their land."
+   },
+   "marriage": {
+    "name": "Propose Royal Marriage",
+    "desc": "Wed an unmarried member of your family to theirs."
+   },
+   "vassalize": {
+    "name": "Demand Vassalage",
+    "desc": "Demand they submit as your vassal. Works on much weaker, fearful realms."
+   },
+   "tribute": {
+    "name": "Demand Tribute",
+    "desc": "Demand monthly gold payments for 5 years."
+   },
+   "federation": {
+    "name": "Invite to Federation",
+    "desc": "Found a federation (allies, or +50 opinion both ways) or invite them into yours (council vote, then they answer)."
+   },
+   "coalition": {
+    "name": "Invite to Coalition",
+    "desc": "Join a league against a dominant power."
+   },
+   "guarantee": {
+    "name": "Guarantee Independence",
+    "desc": "Promise to defend them (no acceptance needed)."
+   },
+   "gift": {
+    "name": "Send Gift",
+    "desc": "Send gold to improve relations."
+   },
+   "peace": {
+    "name": "Offer Peace",
+    "desc": "Propose terms to end a war."
+   },
+   "transfer": {
+    "name": "Request Province",
+    "desc": "Ask them to cede a border province for gold."
+   }
+  }
+ },
+ "diplomacy/relations.js": {
+  "MEMORY_TYPES": {
+   "broke_treaty": {
+    "name": "Broke a treaty with us",
+    "trust": -45,
+    "hostility": 25,
+    "decay": 6
+   },
+   "betrayed_ally": {
+    "name": "Betrayed an ally",
+    "trust": -30,
+    "decay": 6
+   },
+   "declared_war": {
+    "name": "Declared war on us",
+    "hostility": 40,
+    "trust": -20,
+    "decay": 8
+   },
+   "missionaries": {
+    "name": "Sent missionaries into our land",
+    "hostility": 8,
+    "trust": -4,
+    "decay": 10
+   },
+   "excommunicated": {
+    "name": "Excommunicated us",
+    "hostility": 35,
+    "trust": -25,
+    "respect": -5,
+    "decay": 6
+   },
+   "attacked_friend": {
+    "name": "Attacked our friend",
+    "hostility": 15,
+    "trust": -8,
+    "decay": 10
+   },
+   "helped_in_war": {
+    "name": "Fought by our side",
+    "trust": 30,
+    "alignment": 10,
+    "decay": 6
+   },
+   "refused_call": {
+    "name": "Ignored our call to arms",
+    "trust": -25,
+    "decay": 8
+   },
+   "vault_refused": {
+    "name": "Voted against our withdrawal from the vault",
+    "trust": -15,
+    "decay": 8
+   },
+   "separate_peace": {
+    "name": "Made a separate peace and left us at war",
+    "trust": -30,
+    "hostility": 10,
+    "decay": 8
+   },
+   "took_land": {
+    "name": "Took our land",
+    "hostility": 45,
+    "decay": 4
+   },
+   "lost_land_to": {
+    "name": "We seized their land",
+    "fear": 10,
+    "decay": 6
+   },
+   "peace_made": {
+    "name": "Made peace",
+    "hostility": -10,
+    "decay": 12
+   },
+   "gift": {
+    "name": "Sent us gifts",
+    "trust": 8,
+    "alignment": 6,
+    "decay": 15
+   },
+   "insult": {
+    "name": "Insulted us",
+    "hostility": 20,
+    "decay": 12
+   },
+   "royal_marriage": {
+    "name": "Royal marriage",
+    "trust": 20,
+    "alignment": 15,
+    "decay": 3
+   },
+   "spy_caught": {
+    "name": "Caught spying on us",
+    "trust": -20,
+    "hostility": 10,
+    "decay": 10
+   },
+   "assassination": {
+    "name": "Murdered our kin",
+    "hostility": 60,
+    "trust": -50,
+    "decay": 3
+   },
+   "trade_partner": {
+    "name": "Profitable trade",
+    "trust": 6,
+    "alignment": 5,
+    "decay": 15
+   },
+   "supported_succession": {
+    "name": "Supported our succession",
+    "trust": 25,
+    "decay": 6
+   },
+   "pillaged": {
+    "name": "Pillaged our lands",
+    "hostility": 25,
+    "decay": 8
+   },
+   "defended_us": {
+    "name": "Defended us",
+    "trust": 25,
+    "respect": 10,
+    "decay": 6
+   },
+   "tribute_paid": {
+    "name": "Paid us tribute",
+    "respect": 5,
+    "decay": 20
+   },
+   "rejected_proposal": {
+    "name": "Rejected our proposal",
+    "trust": -3,
+    "decay": 30
+   },
+   "independence": {
+    "name": "Broke free from us",
+    "hostility": 30,
+    "decay": 6
+   },
+   "executed_prisoners": {
+    "name": "Executed our captured soldiers",
+    "hostility": 35,
+    "trust": -25,
+    "decay": 10
+   }
+  }
+ },
+ "diplomacy/rivals.js": {
+  "LIMITS": {
+   "allies": 3,
+   "federations": 1,
+   "coalitions": 3,
+   "naps": 3,
+   "defensivePacts": 3,
+   "marriages": 2
+  }
+ },
+ "diplomacy/treaties.js": {
+  "TREATY_TYPES": {
+   "alliance": {
+    "name": "Alliance",
+    "desc": "Mutual military support. Allies are called into each other's wars."
+   },
+   "defensive_pact": {
+    "name": "Defensive Pact",
+    "desc": "Each side defends the other if attacked (10 years; at most 3 at once).",
+    "years": 10
+   },
+   "nap": {
+    "name": "Non-Aggression Pact",
+    "desc": "Neither side may attack the other for its duration.",
+    "years": 10
+   },
+   "trade": {
+    "name": "Trade Agreement",
+    "desc": "Both sides earn gold from commerce. Suspended in war."
+   },
+   "truce": {
+    "name": "Truce",
+    "desc": "Signed after a war. Breaking it is a grave dishonour.",
+    "years": 5
+   },
+   "marriage": {
+    "name": "Royal Marriage",
+    "desc": "Dynastic tie: improved relations, possible inheritance claims."
+   },
+   "vassal": {
+    "name": "Vassalage",
+    "desc": "The vassal pays tribute and follows its overlord to war."
+   },
+   "military_access": {
+    "name": "Military Access",
+    "desc": "Armies may cross each other's land.",
+    "years": 10
+   },
+   "tribute": {
+    "name": "Tribute",
+    "desc": "One side pays the other gold every month.",
+    "years": 5
+   },
+   "guarantee": {
+    "name": "Guarantee of Independence",
+    "desc": "The guarantor defends the protected kingdom."
+   },
+   "gp_tribute": {
+    "name": "Great Power Tribute",
+    "desc": "The weaker realm pays 5-10% of its income to a Great Power.",
+    "years": 5
+   },
+   "sphere": {
+    "name": "Sphere of Influence",
+    "desc": "Others need a casus belli to attack, and pay +50% war score for terms."
+   }
+  }
+ },
+ "diplomacy/wars.js": {
+  "TREATY_TYPES": {
+   "alliance": {
+    "name": "Alliance",
+    "desc": "Mutual military support. Allies are called into each other's wars."
+   },
+   "defensive_pact": {
+    "name": "Defensive Pact",
+    "desc": "Each side defends the other if attacked (10 years; at most 3 at once).",
+    "years": 10
+   },
+   "nap": {
+    "name": "Non-Aggression Pact",
+    "desc": "Neither side may attack the other for its duration.",
+    "years": 10
+   },
+   "trade": {
+    "name": "Trade Agreement",
+    "desc": "Both sides earn gold from commerce. Suspended in war."
+   },
+   "truce": {
+    "name": "Truce",
+    "desc": "Signed after a war. Breaking it is a grave dishonour.",
+    "years": 5
+   },
+   "marriage": {
+    "name": "Royal Marriage",
+    "desc": "Dynastic tie: improved relations, possible inheritance claims."
+   },
+   "vassal": {
+    "name": "Vassalage",
+    "desc": "The vassal pays tribute and follows its overlord to war."
+   },
+   "military_access": {
+    "name": "Military Access",
+    "desc": "Armies may cross each other's land.",
+    "years": 10
+   },
+   "tribute": {
+    "name": "Tribute",
+    "desc": "One side pays the other gold every month.",
+    "years": 5
+   },
+   "guarantee": {
+    "name": "Guarantee of Independence",
+    "desc": "The guarantor defends the protected kingdom."
+   },
+   "gp_tribute": {
+    "name": "Great Power Tribute",
+    "desc": "The weaker realm pays 5-10% of its income to a Great Power.",
+    "years": 5
+   },
+   "sphere": {
+    "name": "Sphere of Influence",
+    "desc": "Others need a casus belli to attack, and pay +50% war score for terms."
+   }
+  },
+  "WAR_GOALS": {
+   "conquest": {
+    "name": "Conquest",
+    "desc": "Seize the target's provinces."
+   },
+   "subjugation": {
+    "name": "Subjugation",
+    "desc": "Force the target to become a vassal."
+   },
+   "independence": {
+    "name": "Independence",
+    "desc": "Throw off an overlord's rule."
+   },
+   "coalition": {
+    "name": "Coalition War",
+    "desc": "Cut a dominant power down to size."
+   },
+   "civil_war": {
+    "name": "Civil War",
+    "desc": "Rebels fight for the throne or secession."
+   },
+   "humiliation": {
+    "name": "Humiliation",
+    "desc": "Extract tribute and prestige."
+   }
+  }
+ },
+ "economy/construction.js": {
+  "MAX_QUEUE": 4
+ },
+ "economy/economy.js": {
+  "ECON": {
+   "treasuryMin": 6000,
+   "corruption": 0.01,
+   "foodSpoil": 0.02,
+   "maintenance": 0.02,
+   "output": {
+    "food": 0.042,
+    "wood": 0.025,
+    "stone": 0.02,
+    "iron": 0.015,
+    "gold": 0.035
+   },
+   "foodPerPop": 0.01,
+   "baseHousing": 2600,
+   "birthRate": 0.036,
+   "deathRate": 0.026,
+   "baseStorage": 3500,
+   "emigrationRate": 0.004,
+   "overextensionProd": 0.05,
+   "overextensionHappy": 3,
+   "garrisonUpkeepMult": 0.5,
+   "campaignUpkeepMult": 1.2,
+   "colonyBaseEff": 0.85
+  },
+  "HAPPY": {
+   "base": 47,
+   "temple": 3,
+   "fortress": 1.2,
+   "townHall": 2,
+   "capital": 10,
+   "stability": 0.2,
+   "stateFaith": 4,
+   "foreignFaith": -10,
+   "famine": 40,
+   "warExhaustion": 0.25,
+   "occupied": -25,
+   "foreignCulture": -6,
+   "integration": 8,
+   "integrationDays": 1800,
+   "devastation": 25,
+   "plague": -10,
+   "warExhaustionFree": 15
+  },
+  "PROD": {
+   "happyFull": 50,
+   "happyRiot": 25,
+   "rebellionHappy": 10,
+   "rebellionUnrest": 50,
+   "guildhall": 0,
+   "fortress": 0.02,
+   "capital": 0.1,
+   "roadsTrade": 0.03,
+   "harborTrade": 0.06,
+   "townHallTax": 0.05
+  },
+  "SHORTAGE": {
+   "starvation": 0.0015,
+   "armySupply": 0.02,
+   "debtGraceDays": 5,
+   "debtDesertKeep": 0.995
+  },
+  "STAB": {
+   "base": 50,
+   "legitimacy": 0.3,
+   "happiness": 0.4,
+   "warExhaustion": 0.35,
+   "overextension": 3,
+   "sizeFree": 6,
+   "sizePerProvince": 0.6,
+   "foreignSubjects": 15,
+   "debt": -15,
+   "regency": -8,
+   "drift": 0.02,
+   "peaceExhaustionDecay": 0.05
+  }
+ },
+ "economy/festival.js": {
+  "FESTIVAL": {
+   "happiness": 10,
+   "days": 365,
+   "minCost": 500
+  }
+ },
+ "economy/market.js": {
+  "MARKET": {
+   "basePrice": {
+    "food": 0.5,
+    "wood": 0.7,
+    "stone": 0.9,
+    "iron": 1.4
+   },
+   "elasticity": 0.8,
+   "regen": 0.01,
+   "baseFee": 0.08,
+   "minPrice": 0.1,
+   "maxPrice": 4,
+   "transportBase": 3000,
+   "transportPerMarket": 1200,
+   "demand": {
+    "food": 0.015,
+    "wood": 0.004,
+    "stone": 0.003,
+    "iron": 0.004
+   }
+  }
+ },
+ "economy/monthly.js": {
+  "PEACE": {
+   "restlessAfterYears": 8,
+   "maxPenalty": 10
+  }
+ },
+ "economy/realmmarket.js": {
+  "GOODS": [
+   "food",
+   "wood",
+   "stone",
+   "iron"
+  ]
+ },
+ "economy/strata.js": {
+  "STRATA": {
+   "startShare": 0.03,
+   "taxMult": 2,
+   "birthMult": 0.75,
+   "deathMult": 0.9,
+   "keepNobles": 20,
+   "keepPeasants": 800,
+   "courtBuildings": [
+    "palace",
+    "fortress",
+    "university",
+    "academy"
+   ],
+   "courtGrowth": 0.002,
+   "landBuildings": [
+    "farm",
+    "houses"
+   ],
+   "landGrowth": 0,
+   "nobleBase": 150,
+   "nobleCapitalBase": 150,
+   "nobleCapPer": {
+    "palace": 150,
+    "fortress": 100,
+    "university": 75
+   }
+  }
+ },
+ "economy/workforce.js": {
+  "BASE_PRICE": {
+   "food": 0.5,
+   "wood": 0.7,
+   "stone": 0.9,
+   "iron": 1.4
+  },
+  "SECTORS": [
+   "farm",
+   "lumber_mill",
+   "quarry",
+   "iron_mine",
+   "market"
+  ],
+  "SECTOR_BUILDING": {
+   "farm": "farm",
+   "lumber_mill": "lumber_mill",
+   "quarry": "quarry",
+   "iron_mine": "iron_mine",
+   "market": "market"
+  },
+  "SECTOR_GOOD": {
+   "farm": "food",
+   "lumber_mill": "wood",
+   "quarry": "stone",
+   "iron_mine": "iron",
+   "market": "gold"
+  },
+  "SECTOR_NAME": {
+   "farm": "Food",
+   "lumber_mill": "Wood",
+   "quarry": "Stone",
+   "iron_mine": "Iron",
+   "market": "Trade"
+  },
+  "WORK": {
+   "share": 0.6,
+   "move": 0.15,
+   "quarryUnhappy": 1,
+   "ironUnhappy": 2,
+   "marketTradeCap": 10
+  }
+ },
+ "intel/espionage.js": {
+  "MISSIONS": {
+   "scout_military": {
+    "name": "Scout armies",
+    "days": 8,
+    "base": 0.8,
+    "spies": 1,
+    "desc": "Estimate the target's armies, garrisons and fortresses."
+   },
+   "scout_economy": {
+    "name": "Scout economy",
+    "days": 8,
+    "base": 0.85,
+    "spies": 1,
+    "desc": "Estimate treasury, production and population."
+   },
+   "scout_tech": {
+    "name": "Scout technology",
+    "days": 12,
+    "base": 0.7,
+    "spies": 1,
+    "desc": "Learn the target's technology levels."
+   },
+   "scout_court": {
+    "name": "Scout court",
+    "days": 10,
+    "base": 0.75,
+    "spies": 1,
+    "desc": "Learn about the ruler, heirs, loyalty and stability."
+   },
+   "sabotage": {
+    "name": "Sabotage",
+    "days": 15,
+    "base": 0.45,
+    "spies": 2,
+    "desc": "Destroy a construction in progress or damage a building."
+   },
+   "incite": {
+    "name": "Incite unrest",
+    "days": 20,
+    "base": 0.45,
+    "spies": 2,
+    "desc": "Stir up unrest in the target's least happy province."
+   },
+   "steal_tech": {
+    "name": "Steal technology",
+    "days": 25,
+    "base": 0.35,
+    "spies": 3,
+    "desc": "Copy research progress the target is ahead in."
+   },
+   "assassinate": {
+    "name": "Assassinate heir",
+    "days": 30,
+    "base": 0.2,
+    "spies": 4,
+    "desc": "Murder the target's heir. Discovery is a cause for war."
+   },
+   "fabricate_claim": {
+    "name": "Fabricate claim",
+    "net": 30,
+    "days": [
+     180,
+     360
+    ],
+    "spies": 2,
+    "base": 0.8,
+    "cost": 15,
+    "desc": "Forge documents for a claim on one of their provinces (a casus belli)."
+   },
+   "bribe_baron": {
+    "name": "Bribe a baron",
+    "net": 40,
+    "days": 30,
+    "spies": 1,
+    "base": 0.6,
+    "cost": 10,
+    "gold": 1500,
+    "desc": "-15 loyalty for one of their noble houses."
+   },
+   "stir_feud": {
+    "name": "Stir a feud",
+    "net": 40,
+    "days": 45,
+    "spies": 2,
+    "base": 0.55,
+    "cost": 10,
+    "desc": "Turn two of their houses against each other (+20 grudge)."
+   },
+   "steal_vault": {
+    "name": "Steal from vault",
+    "net": 60,
+    "days": 60,
+    "spies": 3,
+    "base": 0.4,
+    "cost": 20,
+    "desc": "Take 5% of their federation vault."
+   },
+   "sabotage_roads": {
+    "name": "Sabotage roads",
+    "net": 30,
+    "days": 30,
+    "spies": 2,
+    "base": 0.55,
+    "cost": 10,
+    "desc": "Their Roads in a province lose a level."
+   },
+   "expose_fabrication": {
+    "name": "Expose forgery",
+    "net": 20,
+    "days": 30,
+    "spies": 1,
+    "base": 0.7,
+    "cost": 5,
+    "desc": "Reveal a claim they forged against you; it is void and they lose honour."
+   },
+   "false_intel": {
+    "name": "Plant false intel",
+    "net": 50,
+    "days": 45,
+    "spies": 2,
+    "base": 0.5,
+    "cost": 10,
+    "desc": "For a year their AI misjudges your armies by up to 30%."
+   },
+   "poison_wells": {
+    "name": "Poison wells",
+    "net": 70,
+    "days": 60,
+    "spies": 3,
+    "base": 0.35,
+    "cost": 25,
+    "desc": "Famine and unrest in a province (plague comes in 1.7). Exposure is a grave crime."
+   }
+  },
+  "SPY_COST": {
+   "gold": 120
+  }
+ },
+ "intel/fog.js": {
+  "FOG": {
+   "radius": 2,
+   "armyRadius": 1,
+   "fleetRadius": 1,
+   "spyDays": 90
+  }
+ },
+ "intel/networks.js": {
+  "NET_MISSIONS": {
+   "fabricate_claim": {
+    "name": "Fabricate claim",
+    "net": 30,
+    "days": [
+     180,
+     360
+    ],
+    "spies": 2,
+    "base": 0.8,
+    "cost": 15,
+    "desc": "Forge documents for a claim on one of their provinces (a casus belli)."
+   },
+   "bribe_baron": {
+    "name": "Bribe a baron",
+    "net": 40,
+    "days": 30,
+    "spies": 1,
+    "base": 0.6,
+    "cost": 10,
+    "gold": 1500,
+    "desc": "-15 loyalty for one of their noble houses."
+   },
+   "stir_feud": {
+    "name": "Stir a feud",
+    "net": 40,
+    "days": 45,
+    "spies": 2,
+    "base": 0.55,
+    "cost": 10,
+    "desc": "Turn two of their houses against each other (+20 grudge)."
+   },
+   "steal_vault": {
+    "name": "Steal from vault",
+    "net": 60,
+    "days": 60,
+    "spies": 3,
+    "base": 0.4,
+    "cost": 20,
+    "desc": "Take 5% of their federation vault."
+   },
+   "sabotage_roads": {
+    "name": "Sabotage roads",
+    "net": 30,
+    "days": 30,
+    "spies": 2,
+    "base": 0.55,
+    "cost": 10,
+    "desc": "Their Roads in a province lose a level."
+   },
+   "expose_fabrication": {
+    "name": "Expose forgery",
+    "net": 20,
+    "days": 30,
+    "spies": 1,
+    "base": 0.7,
+    "cost": 5,
+    "desc": "Reveal a claim they forged against you; it is void and they lose honour."
+   },
+   "false_intel": {
+    "name": "Plant false intel",
+    "net": 50,
+    "days": 45,
+    "spies": 2,
+    "base": 0.5,
+    "cost": 10,
+    "desc": "For a year their AI misjudges your armies by up to 30%."
+   },
+   "poison_wells": {
+    "name": "Poison wells",
+    "net": 70,
+    "days": 60,
+    "spies": 3,
+    "base": 0.35,
+    "cost": 25,
+    "desc": "Famine and unrest in a province (plague comes in 1.7). Exposure is a grave crime."
+   }
+  }
+ },
+ "military/armies.js": {
+  "ARMY_CAPS": {
+   "baseSize": 5000,
+   "perPalace": 1000,
+   "baseCount": 2,
+   "academyPer": 2
+  },
+  "BARBARIAN": -1,
+  "MAX_REPORTS": 200
+ },
+ "military/combat.js": {
+  "COMBAT": {
+   "maxRounds": 9,
+   "rangedRounds": 2,
+   "fatigue": 4,
+   "fleeThreshold": 45,
+   "flankBonus": 0.2,
+   "pursuit": 0.12,
+   "defenseScale": 22,
+   "damageScale": 1,
+   "towerDamage": 1
+  }
+ },
+ "military/freegarrison.js": {
+  "FREE_PER_LEVEL": 150
+ },
+ "military/prisoners.js": {
+  "PRISONERS": {
+   "minShare": 0.1,
+   "maxShare": 0.25,
+   "pursuitBonus": 0.05,
+   "recruitShare": 0.2,
+   "returnDays": 90,
+   "executeMorale": 5,
+   "ransomBase": 400,
+   "ransomPerSkill": 120
+  }
+ },
+ "sim/engine.js": {
+  "PROFILE": {
+   "enabled": false,
+   "t": {}
+  }
+ },
+ "sim/newgame.js": {
+  "DEFAULT_SETTINGS": {
+   "continents": 0,
+   "fog": true,
+   "seed": "imperium",
+   "size": "medium",
+   "numAI": 40,
+   "difficulty": "normal",
+   "aggression": 1,
+   "startingResources": "normal",
+   "startingConditions": "balanced",
+   "preset": "balanced",
+   "speed": 1,
+   "victory": {
+    "military": true,
+    "economic": true,
+    "diplomatic": true,
+    "territorial": true,
+    "dynastic": true
+   },
+   "intervals": {
+    "aiEval": null,
+    "diplomacy": 30,
+    "market": 1,
+    "events": 1
+   },
+   "aiBonus": 0,
+   "playerName": null,
+   "observer": false
+  },
+  "FAIR_START": 0.8,
+  "SAVE_VERSION": 16
+ },
+ "sim/victory.js": {
+  "VICTORIES": {
+   "military": {
+    "name": "Military Supremacy",
+    "desc": "Hold at least 30% of the world's military power and be the strongest realm."
+   },
+   "economic": {
+    "name": "Economic Dominance",
+    "desc": "Earn at least 22% of the world's gold income and hold 20,000 gold."
+   },
+   "diplomatic": {
+    "name": "Diplomatic Hegemony",
+    "desc": "Lead a bloc (federation members, allies, vassals) of at least 8 realms."
+   },
+   "territorial": {
+    "name": "Territorial Empire",
+    "desc": "Own at least 33% of all provinces held by any realm."
+   },
+   "dynastic": {
+    "name": "Enduring Dynasty",
+    "desc": "Keep your dynasty on the throne for 60 years and seat its members on 3 other thrones."
+   }
+  }
+ },
+ "territory/autonomy.js": {
+  "INVEST_DEFAULT": 0.5,
+  "INVEST_MAX": 2,
+  "VALUE": {
+   "gold": 1,
+   "wood": 0.7,
+   "stone": 0.9,
+   "iron": 1.4,
+   "food": 0.5
+  }
+ },
+ "territory/rebellion.js": {
+  "MAX_KINGDOMS": 120,
+  "REVOLT": {
+   "unrest": 100,
+   "monthly": 0.35,
+   "garrisonShare": 0.03,
+   "suppressed": 0.5
+  }
+ },
+ "world/generator.js": {
+  "GEN_VERSION": 3,
+  "TERRAIN_BY_ID": [
+   "ocean",
+   "lake",
+   "plains",
+   "fertile",
+   "forest",
+   "hills",
+   "mountains",
+   "steppe",
+   "tundra",
+   "taiga",
+   "desert"
+  ],
+  "TID": {
+   "ocean": 0,
+   "lake": 1,
+   "plains": 2,
+   "fertile": 3,
+   "forest": 4,
+   "hills": 5,
+   "mountains": 6,
+   "steppe": 7,
+   "tundra": 8,
+   "taiga": 9,
+   "desert": 10
+  },
+  "WORLD_SIZES": {
+   "small": {
+    "w": 180,
+    "h": 120,
+    "provCells": 40
+   },
+   "medium": {
+    "w": 240,
+    "h": 160,
+    "provCells": 44
+   },
+   "large": {
+    "w": 300,
+    "h": 200,
+    "provCells": 50
+   },
+   "extreme": {
+    "w": 424,
+    "h": 283,
+    "provCells": 52
+   }
+  }
+ },
+ "world/names.js": {
+  "CULTURE_IDS": [
+   "aurelian",
+   "vasilean",
+   "eadmark",
+   "dunvaric",
+   "serenese",
+   "skerrish",
+   "corsani",
+   "hrodmark",
+   "kalevan",
+   "zahiri",
+   "farsani",
+   "rasan",
+   "volodan",
+   "lechan"
+  ]
+ },
+ "world/seasons.js": {
+  "RIVER_LOOK": {
+   "winter": {
+    "color": "rgba(228,240,248,.95)",
+    "climates": [
+     "arctic",
+     "cold"
+    ]
+   },
+   "spring": {
+    "color": "rgba(118,94,58,.5)",
+    "climates": [
+     "arctic",
+     "cold",
+     "temperate",
+     "warm"
+    ]
+   },
+   "autumn": {
+    "color": "rgba(118,94,58,.45)",
+    "climates": [
+     "cold",
+     "temperate",
+     "warm"
+    ]
+   }
+  },
+  "SEASONS": {
+   "winter": {
+    "name": "Winter",
+    "icon": "❄",
+    "desc": "Lean harvests in the north, slow marches through snow and mud, armies in hostile land suffer attrition, storms at sea. In the hot south winter is the growing season."
+   },
+   "spring": {
+    "name": "Spring",
+    "icon": "🌱",
+    "desc": "Sowing season. Thaw slows marches in the cold north; spring rains."
+   },
+   "summer": {
+    "name": "Summer",
+    "icon": "☀",
+    "desc": "Campaigning season. Good harvests in the north; the hot south suffers drought."
+   },
+   "autumn": {
+    "name": "Autumn",
+    "icon": "🍂",
+    "desc": "Harvest time: food production peaks. Autumn rains and mud."
+   }
+  },
+  "SEASON_FX": {
+   "food": {
+    "winter": {
+     "arctic": 0.4,
+     "cold": 0.6,
+     "temperate": 0.8,
+     "warm": 0.95,
+     "hot": 1.15
+    },
+    "spring": {
+     "arctic": 0.95,
+     "cold": 0.95,
+     "temperate": 0.95,
+     "warm": 1,
+     "hot": 1
+    },
+    "summer": {
+     "arctic": 1.35,
+     "cold": 1.2,
+     "temperate": 1.05,
+     "warm": 0.95,
+     "hot": 0.75
+    },
+    "autumn": {
+     "arctic": 1.3,
+     "cold": 1.25,
+     "temperate": 1.2,
+     "warm": 1.1,
+     "hot": 1.1
+    }
+   },
+   "move": {
+    "winter": {
+     "arctic": 0.6,
+     "cold": 0.7,
+     "temperate": 0.85,
+     "warm": 1,
+     "hot": 1
+    },
+    "spring": {
+     "arctic": 0.85,
+     "cold": 0.9,
+     "temperate": 1,
+     "warm": 1,
+     "hot": 1
+    },
+    "summer": {
+     "arctic": 1,
+     "cold": 1,
+     "temperate": 1,
+     "warm": 1,
+     "hot": 0.95
+    },
+    "autumn": {
+     "arctic": 0.9,
+     "cold": 0.95,
+     "temperate": 0.92,
+     "warm": 1,
+     "hot": 1
+    }
+   },
+   "attrition": {
+    "winter": {
+     "arctic": 0.02,
+     "cold": 0.012,
+     "temperate": 0.005,
+     "warm": 0,
+     "hot": 0
+    },
+    "summer": {
+     "hot": 0.006,
+     "warm": 0.002
+    }
+   },
+   "rain": {
+    "winter": 0.8,
+    "spring": 1.3,
+    "summer": 0.6,
+    "autumn": 1.5
+   },
+   "sea": {
+    "winterSpeed": 0.85,
+    "stormChance": 0.02,
+    "stormDamage": 0.04
+   }
+  },
+  "SEASON_IDS": [
+   "winter",
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "SEASON_TINT": {
+   "winter": {
+    "arctic": [
+     246,
+     248,
+     252,
+     0.55
+    ],
+    "cold": [
+     246,
+     248,
+     252,
+     0.38
+    ],
+    "temperate": [
+     246,
+     248,
+     252,
+     0.12
+    ],
+    "hot": [
+     110,
+     160,
+     80,
+     0.08
+    ]
+   },
+   "spring": {
+    "arctic": [
+     236,
+     240,
+     242,
+     0.2
+    ],
+    "cold": [
+     120,
+     170,
+     80,
+     0.1
+    ],
+    "temperate": [
+     104,
+     176,
+     70,
+     0.15
+    ],
+    "warm": [
+     118,
+     170,
+     70,
+     0.11
+    ],
+    "hot": [
+     186,
+     170,
+     110,
+     0.06
+    ]
+   },
+   "summer": {
+    "arctic": [
+     120,
+     160,
+     80,
+     0.08
+    ],
+    "cold": [
+     150,
+     172,
+     80,
+     0.08
+    ],
+    "temperate": [
+     214,
+     190,
+     92,
+     0.12
+    ],
+    "warm": [
+     214,
+     180,
+     80,
+     0.16
+    ],
+    "hot": [
+     168,
+     118,
+     62,
+     0.24
+    ]
+   },
+   "autumn": {
+    "arctic": [
+     205,
+     205,
+     195,
+     0.16
+    ],
+    "cold": [
+     196,
+     118,
+     48,
+     0.14
+    ],
+    "temperate": [
+     206,
+     128,
+     48,
+     0.16
+    ],
+    "warm": [
+     192,
+     140,
+     72,
+     0.1
+    ]
+   }
+  }
+ }
+}

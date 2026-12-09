@@ -1,0 +1,6 @@
+bin/
+obj/
+.godot/
+build/
+test-output/
+*.cpuprofile

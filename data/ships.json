@@ -1,0 +1,87 @@
+{
+ "NAVAL": {
+  "homeWaterMult": 1.5,
+  "flagshipHull": 0.25,
+  "flagshipMorale": 10,
+  "retreatMorale": 25,
+  "rounds": 8,
+  "dmgPerRound": 0.45,
+  "cooldown": 10,
+  "repairPerDay": 0.04,
+  "windEdge": 0.08,
+  "admiralPerMartial": 0.012,
+  "oceanDepth": 7
+ },
+ "SHIPS": {
+  "light": {
+   "name": "Light Ship",
+   "short": "Light",
+   "att": 20,
+   "hull": 150,
+   "carry": 250,
+   "speed": 6.5,
+   "harbor": 1,
+   "days": 20,
+   "cost": {
+    "wood": 300,
+    "iron": 50,
+    "gold": 200
+   },
+   "upkeep": 60,
+   "home": "river",
+   "river": true,
+   "morale": 60,
+   "desc": "Fast oared galley. The only ship that can sail up rivers. Fights best on rivers."
+  },
+  "medium": {
+   "name": "Medium Ship",
+   "short": "Medium",
+   "att": 40,
+   "hull": 300,
+   "carry": 500,
+   "speed": 5.5,
+   "harbor": 4,
+   "days": 35,
+   "cost": {
+    "wood": 600,
+    "iron": 120,
+    "gold": 450
+   },
+   "upkeep": 130,
+   "home": "coast",
+   "river": false,
+   "morale": 70,
+   "desc": "Sailing cog for coastal waters. Fights best near the shore."
+  },
+  "heavy": {
+   "name": "Heavy Ship",
+   "short": "Heavy",
+   "att": 70,
+   "hull": 600,
+   "carry": 1000,
+   "speed": 4.5,
+   "harbor": 7,
+   "days": 50,
+   "cost": {
+    "wood": 1200,
+    "iron": 250,
+    "gold": 900
+   },
+   "upkeep": 280,
+   "home": "ocean",
+   "river": false,
+   "morale": 80,
+   "desc": "Great carrack for the open ocean. Fights best far from land."
+  }
+ },
+ "SHIP_TYPES": [
+  "light",
+  "medium",
+  "heavy"
+ ],
+ "WATER_NAMES": {
+  "river": "River",
+  "coast": "Coastal waters",
+  "ocean": "Open ocean"
+ }
+}

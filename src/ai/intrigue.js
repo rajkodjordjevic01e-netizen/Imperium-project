@@ -27,7 +27,7 @@ export function intrigueOptions(state, k, mind, L) {
   const busy = k.spies + agentsAssigned(k) + k.spyMissions.reduce((s, m) => s + m.spies, 0);
   // spies: as many as the rivals' missions and networks need
   const want = Math.min(spyCapacity(state, k), R.length ? 2 + R.length * 3 : 1);
-  if (busy < want && k.res.gold >= SPY_COST.gold) out.push({ id: 'recruit_spy', label: 'Recruit a spy', worth: R.length ? L.inc * 0.15 : SPY_COST.gold * 1.2, cost: SPY_COST.gold, gold: SPY_COST.gold, area: 'intrigue', act: () => recruitSpy(state, k) });
+  if (busy < want && k.res.gold >= SPY_COST.gold) out.push({ id: 'recruit_spy', label: 'Recruit a spy', worth: mind.plan?.forge && k.spies < 3 ? L.inc * 2 : R.length ? L.inc * 0.15 : SPY_COST.gold * 1.2, cost: SPY_COST.gold, gold: SPY_COST.gold, area: 'intrigue', act: () => recruitSpy(state, k) });
   const honourP = (n) => n * L.honour;
   for (const t of R) {
     const T = state.kingdoms[t];
@@ -37,7 +37,7 @@ export function intrigueOptions(state, k, mind, L) {
     if (!hasFreshIntel(state, k.id, t) && !k.spyMissions.some((m) => m.target === t && m.type === 'scout_military') && k.spies >= 1)
       out.push({ id: 'scout', label: `Scout the armies of ${T.name}`, worth: L.inc * 0.5 * stake, cost: 0, gold: 0, lever: true, area: 'intrigue', act: () => sendMission(state, k, t, 'scout_military', 1) });
     // a network on the plan's target (agents grow it monthly)
-    if (agentsOn(k, t) < 2 && k.spies > 1 && stake >= 1) out.push({ id: 'agents', label: `Set agents on ${T.name}`, worth: L.inc * 0.3, cost: 0, gold: 0, lever: true, area: 'intrigue', act: () => { const r = assignAgents(state, k, t, Math.min(2, agentsOn(k, t) + k.spies - 1)); if (r.ok) aiUse(state, k, 'agents_assigned'); return r; } });
+    if (agentsOn(k, t) < 2 && k.spies > 1 && stake >= 1 && !(mind.plan?.forge && netOf(k, t) >= (NET_MISSIONS.fabricate_claim?.net || 30))) out.push({ id: 'agents', label: `Set agents on ${T.name}`, worth: L.inc * (mind.plan?.forge && mind.plan.target === t ? 3 : 0.3), cost: 0, gold: 0, lever: true, area: 'intrigue', act: () => { const r = assignAgents(state, k, t, Math.min(2, agentsOn(k, t) + k.spies - 1)); if (r.ok) aiUse(state, k, 'agents_assigned'); return r; } });
     const mission = (type, effect, honour = 0, vile = false) => {
       const m = MISSIONS[type]; if (!m || k.spies < m.spies) return;
       if (vile && (mind.pers?.honour ?? 1) >= 1) return;
@@ -50,6 +50,10 @@ export function intrigueOptions(state, k, mind, L) {
     };
     const Y = yieldOf(T);
     // a casus belli for the planned war: a forged claim saves the no-cause costs (honour 15, threat 10, legitimacy 10)
+    // the network is deep enough to forge: recall agents so two spies can do it (the network fades only slowly)
+    const fab = NET_MISSIONS.fabricate_claim;
+    if (mind.plan?.type === 'prepare' && mind.plan.target === t && mind.plan.cb === 'none' && fab && netOf(k, t) >= fab.net + 2 && k.spies < 2 && agentsOn(k, t) > 0 && !k.spyMissions.some((m) => m.type === 'fabricate_claim'))
+      out.push({ id: 'recall_agents', label: `Recall agents from ${T.name} to forge a claim`, worth: L.inc * 3, cost: 0, gold: 0, lever: true, area: 'intrigue', act: () => assignAgents(state, k, t, Math.max(0, agentsOn(k, t) - (2 - k.spies))) });
     if (mind.plan?.type === 'prepare' && mind.plan.target === t && mind.plan.cb === 'none') mission('fabricate_claim', Math.abs(HONOR.noCb) * L.honour + L.inc * 4, 3);
     mission('sabotage', Y * 0.6 * stake, 2);
     mission('steal_tech', L.inc * 2, 2);

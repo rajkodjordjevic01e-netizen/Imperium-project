@@ -306,8 +306,16 @@ export function transferProvince(state, p, newOwner, how = 'conquest') {
   if (newOwner !== null) {
     const N = state.kingdoms[newOwner];
     if (!N.provinces.includes(p.id)) N.provinces.push(p.id);
-    p.type = p.colony ? 'core' : 'core'; p.conqueredDay = p.coreOf.includes(newOwner) ? -9999 : state.day;
-    if (how === 'conquest' || how === 'treaty' || how === 'reconquest') { p.happiness = Math.min(p.happiness, 45); }
+    // 1.4.6 fix: land taken back from the realm's own rebels is not newly conquered (its old integration clock and
+    // the spent rising's calm return with it); before, each crushed rising reset 'Recently conquered' (-30 happiness)
+    // and the province rose again within weeks, over and over
+    const back = old !== null && p.rebelHeld && p.rebelHeld.kid === newOwner && state.kingdoms[old]?.rebelOf === newOwner;
+    const prevConq = back ? p.rebelHeld.conq : null;
+    if (how === 'rebellion' && old !== null) p.rebelHeld = { kid: old, conq: p.conqueredDay ?? -9999 };
+    else if (!back) p.rebelHeld = null;
+    p.type = p.colony ? 'core' : 'core'; p.conqueredDay = back ? prevConq : p.coreOf.includes(newOwner) ? -9999 : state.day;
+    if (back) { p.unrest = Math.min(p.unrest || 0, 40); p.rebelHeld = null; }
+    if ((how === 'conquest' || how === 'treaty' || how === 'reconquest') && !back) { p.happiness = Math.min(p.happiness, 45); }
     if (!N.knownKingdoms) N.knownKingdoms = {};
   }
   // 1.1: conquest loot from the province's towns and a share of the loser's treasury (conquerors take more)

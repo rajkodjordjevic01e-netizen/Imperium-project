@@ -9,7 +9,8 @@ import { casusBelli } from '../diplomacy/casusbelli.js';
 import { neighborsOf } from '../sim/newgame.js';
 import { COALITION, GREAT_POWER } from '../data/diplo.js';
 import { powerShare, coalitionThresholds } from '../diplomacy/standing.js';
-import { perceivedBloc, perceivedPower } from './perception.js';
+import { perceivedBloc, perceivedPower, perceivedFieldBloc } from './perception.js';
+import { strength } from '../military/combat.js';
 import { provinceYield } from './model.js';
 import { mayTurnOn } from './memory.js';
 
@@ -47,8 +48,12 @@ export function hazardOf(state, k, t) {
 }
 /** What k loses if t wins a war on it: its two richest provinces on t's border (or the richest two), and the war. */
 export function exposure(state, k, t, L) {
-  const border = k.provinces.map((pid) => state.provinces[pid]).filter((p) => p.stats && p.neighbors.some((n) => state.provinces[n.id].owner === t));
-  const list = (border.length ? border : k.provinces.map((pid) => state.provinces[pid]).filter((p) => p.stats)).map((p) => provinceYield(state, k, p)).sort((a, b) => b - a);
+  // what they could take: border provinces (coastal ones over the sea) whose walls their field armies could storm
+  // (the same rule the realm uses for its own war aims: a garrison above half the army brought holds)
+  const tf = perceivedFieldBloc(state, k.id, t, 0.6);
+  const open = (p) => p.stats && strength(p.garrison || {}, k.mods || {}) < tf * 0.5;
+  const border = k.provinces.map((pid) => state.provinces[pid]).filter((p) => open(p) && p.neighbors.some((n) => state.provinces[n.id].owner === t));
+  const list = (border.length ? border : k.provinces.map((pid) => state.provinces[pid]).filter((p) => open(p) && p.coastal)).map((p) => provinceYield(state, k, p)).sort((a, b) => b - a);
   return (list[0] || 0) * L.A * 0.6 + (list[1] || 0) * L.A * 0.6 + L.inc * 2;
 }
 /**

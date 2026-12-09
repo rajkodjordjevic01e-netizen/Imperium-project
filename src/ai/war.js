@@ -186,7 +186,7 @@ function monthCost(state, k, mind) {
     const u = p.unrest || 0;
     occ += (revoltChance(p, -0.4, 24, Math.min(150, u + 36)) - revoltChance(p, -0.4, 24, u)) * L.revoltLoss(p);
   }
-  return upkeepMonth(k) * 0.5 + H.lostYield + occ + (mind.guardBreached ? L.inc * 2 : 0);
+  return (k.stats?.armyUpkeep?.gold || 0) * 30 * 0.5 + H.lostYield + occ + (mind.guardBreached ? L.inc * 2 : 0);
 }
 /** Peace (every 15 days at war): the war leader settles when the terms on offer beat fighting on. */
 export function peace(state, k, mind, ad, rng) {

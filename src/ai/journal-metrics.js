@@ -17,5 +17,8 @@ registerMetrics('ai', [
   { id: 'warsDeclared', kind: 'world', label: 'AI wars declared (cumulative)', value: (s) => sum(s, 'warsDeclared') },
   { id: 'guardBreachDeclared', kind: 'world', label: 'Wars declared with the Home Front guard breached (cumulative)', value: (s) => sum(s, 'guardBreachDeclared') },
   { id: 'guardHeld', kind: 'world', label: 'Wars held back by the Home Front guard (cumulative)', value: (s) => sum(s, 'guardHeld') },
+  { id: 'warbandsHired', kind: 'world', label: 'Tribe warbands hired by the AI (cumulative)', value: (s) => sum(s, 'warbandsHired') },
+  { id: 'warbandGold', kind: 'world', label: 'Gold spent on warbands by the AI (cumulative)', value: (s) => sum(s, 'warbandGold') },
+  { id: 'warbandMen', kind: 'world', label: 'Men under warband contract now', value: (s) => Object.values(s.armies || {}).reduce((n, a) => n + (a.warband != null && a.warbandUntil > s.day ? Object.values(a.units || {}).reduce((x, y) => x + y, 0) : 0), 0) },
   { id: 'plansCancelled', kind: 'world', label: 'War plans given up (cumulative)', value: (s) => sum(s, 'plansDropped') },
 ]);

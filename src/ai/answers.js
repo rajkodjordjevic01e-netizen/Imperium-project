@@ -56,8 +56,8 @@ export function judgeProposal(state, T, F, type, data = {}) {
   const D = dangerOf(state, T, L), d0 = D(0);
   const fp = militaryPower(state, F.id);
   let w = 0;
-  if (type === 'alliance') w = d0 - D(fp * 0.6, F.id) - (warsOf(state, F.id).length ? L.inc * 3 : 0) - conquestOption(state, T, F.id, L) * 0.5;
-  else if (type === 'defensive_pact') w = d0 - D(fp * 0.4, F.id) - conquestOption(state, T, F.id, L) * 0.5;
+  if (type === 'alliance') w = d0 - D(fp * 0.6, F.id) - (warsOf(state, F.id).length ? L.inc * 3 : 0) - conquestOption(state, T, F.id, L);
+  else if (type === 'defensive_pact') w = d0 - D(fp * 0.4, F.id) - conquestOption(state, T, F.id, L); // off-limits afterwards, as an ally
   else if (type === 'nap') w = (d0 - D(0, F.id)) - conquestOption(state, T, F.id, L);
   else if (type === 'trade') w = L.inc * 0.5;
   else if (type === 'marriage') w = L.inc * 0.3 + (d0 - D(fp * 0.1, F.id)) - conquestOption(state, T, F.id, L); // a marriage swears off war on them

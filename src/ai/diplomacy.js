@@ -1,3 +1,4 @@
+import { UNITS } from '../data/units.js';
 import { areRivals } from '../diplomacy/rivals.js';
 import { LIMITS } from '../data/diplo.js';
 // 1.4.6 Reckoner: diplomacy options for the Exchequer (design section 6.2). Each treaty, demand and Great Power action
@@ -89,6 +90,7 @@ export function diplomacyOptions(state, k, mind, L, rng) {
       prop('alliance', t, w, `Alliance with ${T.name}`);
     }
     if (!vassal && !allies.includes(t) && !hasTreaty(state, 'defensive_pact', k.id, t)) {
+      // a pact partner is off-limits under the friendship rule: it gives up the war on them as an alliance does
       const w = (d0 - D(pw * 0.4, t)) - drag(state, k, t, L) * 0.3 - forgone(mind, t);
       prop('defensive_pact', t, w, `Defensive pact with ${T.name}`);
     }
@@ -233,7 +235,14 @@ function tribes(state, k, mind, L, out) {
     if (canMarryTribe(state, k, t).ok) out.push({ id: 'tribe_marry', label: `Marry into the ${t.name}`, worth: raidLoss + L.inc, cost: 0, gold: 0, lever: true, area: 'diplomacy', act: () => { const r = marryTribe(state, k, t); if (r.ok) aiUse(state, k, 'tribe_marry'); return r; } });
     if (canAnnexTribe(state, k, t).ok) out.push({ id: 'tribe_annex', label: `Take the ${t.name} into the realm`, worth: L.inc * 2, cost: 0, gold: 0, lever: true, area: 'diplomacy', quiet: false, act: () => { const r = annexTribe(state, k, t); if (r.ok) aiUse(state, k, 'tribe_annex'); return r; } });
     if (g >= 30 && !(k.horseTrade > state.day) && (mind.atWar || mind.plan?.type === 'prepare')) out.push({ id: 'tribe_horses', label: `Trade for the ${t.name}'s horses`, worth: L.inc * 0.4 * 0.2 * 60 * 0.3, cost: TB.horseTradeCost, gold: TB.horseTradeCost, area: 'diplomacy', act: () => { const r = horseTrade(state, k, t); if (r.ok) aiUse(state, k, 'tribe_horse'); return r; } });
-    if (mind.atWar && canHireWarband(state, k, t).ok) out.push({ id: 'tribe_hire', label: `Hire a warband of the ${t.name}`, worth: TB.hireMen * (mind.soldierMonth || 0.3) * 12 * 1.3, cost: TB.hireCost, gold: TB.hireCost, priority: (mind.armyGap || 0) > TB.hireMen, area: 'war', act: () => { const r = hireWarband(state, k, t, 1); if (r.ok) aiUse(state, k, 'tribe_hire'); return r; } });
+    // a warband: 600 men for a year, priced at what raising and keeping the same men would cost (no muster, no
+    // lasting upkeep), wanted while a war is fought or prepared and the army is short of its target
+    const warNeed = mind.atWar || mind.plan?.type === 'prepare';
+    const raise = TB.hireMen * ((UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1) + (mind.soldierMonth || 0.3) * 12);
+    const gapShare = Math.min(1, (mind.armyGap || 0) / TB.hireMen);
+    if (warNeed && gapShare > 0 && canHireWarband(state, k, t).ok) out.push({ id: 'tribe_hire', label: `Hire a warband of the ${t.name}`, worth: raise * gapShare * (mind.atWar ? 1.3 : 1), cost: TB.hireCost, gold: TB.hireCost, priority: mind.atWar && gapShare >= 1, area: 'war', act: () => { const r = hireWarband(state, k, t, 1); if (r.ok) { aiUse(state, k, 'tribe_hire'); mind.stats.warbandsHired = (mind.stats.warbandsHired || 0) + 1; mind.stats.warbandGold = (mind.stats.warbandGold || 0) + TB.hireCost; } return r; } });
+    // goodwill toward a hire: gifts are worth part of the saving when a war wants men and the tribe is not yet willing
+    if (warNeed && gapShare > 0 && g < 40 && g + TB.giftGoodwill * 3 >= 40) out.push({ id: 'tribe_gift', label: `Send gifts to the ${t.name} (to hire them)`, worth: Math.max(0, raise * gapShare - TB.hireCost) * TB.giftGoodwill / Math.max(1, 40 - g), cost: TB.giftGold, gold: TB.giftGold, area: 'diplomacy', act: () => { const r = giftTribe(state, k, t); if (r.ok) aiUse(state, k, 'tribe_gift'); return r; } });
     // a paid raid on the realm we are about to attack (a 30% chance it is traced back: retribution)
     const tgt = mind.plan?.type === 'prepare' ? mind.plan.target : null;
     if (tgt != null && state.kingdoms[tgt]?.alive && g >= 20) {

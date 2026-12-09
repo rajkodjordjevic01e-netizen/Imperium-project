@@ -15,6 +15,7 @@ import { canResearch, startResearch, researchRates } from '../economy/research.j
 import { canHoldFestival, holdFestival, festivalActive } from '../economy/festival.js';
 import { canChangeGovernment, changeGovernment } from '../economy/government.js';
 import { realmPrice } from '../economy/realmmarket.js';
+import { quote, trade } from '../economy/market.js';
 import { gloryOf } from './personality.js';
 import { recruitPool, isNobleUnit } from '../economy/strata.js';
 import { isAutonomous, investOf, setInvest, provinceGoldMonth, INVEST_MAX } from '../territory/autonomy.js';
@@ -266,7 +267,7 @@ function bestUnit(state, k, p, cls) {
 /** Raise up to `men` soldiers across the training provinces within `goldCap`. Returns { made, gold }. */
 const CLASS_OF = { man_at_arms: 'infantry', swordsman: 'infantry', pikeman: 'infantry', spearman: 'infantry', militia: 'infantry', handgunner: 'ranged', crossbowman: 'ranged', archer: 'ranged', knight: 'cavalry', pistoleer: 'cavalry', light_cavalry: 'cavalry', cannon: 'siege', trebuchet: 'siege', catapult: 'siege', ram: 'siege' };
 const unitClass = (t) => CLASS_OF[t] || 'other';
-function recruitToward(state, k, mind, men, goldCap) {
+function recruitToward(state, k, mind, men, goldCap, rng) {
   const provs = k.provinces.map((pid) => state.provinces[pid]).filter((p) => p.controller === k.id && lvl(p, 'barracks') > 0).sort((a, b) => lvl(b, 'barracks') - lvl(a, 'barracks') || a.id - b.id);
   const war = mind.plan?.type === 'prepare' || mind.plan?.type === 'conquest' || mind.atWar;
   const target = { infantry: 0.5, ranged: 0.28, cavalry: 0.17, siege: war ? 0.05 : 0 };
@@ -286,6 +287,15 @@ function recruitToward(state, k, mind, men, goldCap) {
       const from = [p.id, ...k.provinces.filter((id) => id !== p.id && state.provinces[id].controller === k.id).sort((a, b) => recruitPool(state.provinces[b], u) - recruitPool(state.provinces[a], u) || a - b).slice(0, 3)];
       const unitGold = (UNITS[u].cost.gold || 0) * (1 + (k.mods.recruitCost || 0)) * (k.priceLevel || 1);
       let n = Math.floor(Math.min(cap - inQ, men * mix[cls] / Math.max(1, UNITS[u].pop), drawPool(state, k, p, u, from) / Math.max(1, UNITS[u].pop), (goldCap - gold) / Math.max(0.01, unitGold)));
+      // short of wood or iron for them: buy the rest on the world market, as a player would (raiders and all)
+      if (n > 5 && rng) {
+        const c = UNITS[u].cost || {};
+        for (const g of ['wood', 'iron', 'stone', 'food']) {
+          const miss = Math.ceil((c[g] || 0) * n - (k.res[g] || 0)); if (miss <= 0) continue;
+          const q = quote(state, k, g, miss);
+          if (q.gold <= goldCap - gold - n * unitGold) { const r = trade(state, k, g, miss, rng); if (r.ok) { gold += r.gold; aiUse(state, k, 'market_buy'); } }
+        }
+      }
       while (n > 5 && !canRecruit(state, k, p, u, n, from).ok) n = Math.floor(n / 2);
       if (n > 5 && recruit(state, k, p, u, n, 'army', from).ok) { made += n; gold += n * unitGold; aiUse(state, k, 'recruit'); }
     }
@@ -293,12 +303,25 @@ function recruitToward(state, k, mind, men, goldCap) {
   }
   return { made, gold };
 }
+/** Men the realm can really raise in `months`: army caps, the recruit pools of its provinces, and the gold (the
+ *  treasury plus the income left over after buildings and the army it keeps). */
+export function raisableMen(state, k, L, months = 12) {
+  const caps = armyCaps(state, k);
+  const capRoom = Math.max(0, caps.size * caps.count - (k.stats?.soldiers || 0));
+  let pool = 0; for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.controller === k.id) pool += recruitPool(p, 'spearman'); }
+  const spm = Math.max(0.001, perSoldierMonth(state, k));
+  const armyUpM = (k.stats?.armyUpkeep?.gold || 0) * 30;
+  const left = Math.max(0, L.inc * 0.95 - (k.stats?.maintenance || 0) * 30 - armyUpM);
+  const unitGold = (UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1);
+  const goldMen = (Math.max(0, k.res.gold) + left * months) / (unitGold + spm * months * 0.5);
+  return Math.max(0, Math.min(capRoom, pool * 0.8, goldMen));
+}
 /** Soldiers the realm can keep without sliding into debt: upkeep within income less building upkeep (debt rule). */
 export function affordableSoldiers(state, k, L) {
   const free = L.inc * 0.95 - (k.stats?.maintenance || 0) * 30 - (k.mind?.committed || 0);
   return Math.max(0, free / Math.max(0.001, perSoldierMonth(state, k)));
 }
-function armyOptions(state, k, mind, L) {
+function armyOptions(state, k, mind, L, rng) {
   const out = [];
   // the army target is field strength (Strategy): garrisons defend walls but do not march
   const pw = fieldPower(state, k.id), pps = fieldPerSoldier(state, k);
@@ -313,7 +336,7 @@ function armyOptions(state, k, mind, L) {
     // a month's recruiting: what the treasury can pay now (the rest follows next month)
     const gold = Math.max(100, Math.min(men * 9 * (k.priceLevel || 1), k.res.gold * 0.6));
     out.push({ id: 'recruit', label: `Raise ${men} soldiers`, worth: mind.armyWorth || gold * 1.2, cost: gold, gold, quiet: true, priority: mind.atWar || mind.plan?.type === 'prepare',
-      act: (cap) => { const r = recruitToward(state, k, mind, men, Math.max(200, cap)); return { ok: r.made > 0, spent: r.gold }; } });
+      act: (cap) => { const r = recruitToward(state, k, mind, men, Math.max(200, cap), rng); return { ok: r.made > 0, spent: r.gold }; } });
   }
   // in debt with upkeep above income: troops desert anyway and the debt costs stability; send men home (garrisons
   // beyond what a hot province needs too) until the upkeep fits 80% of income
@@ -478,7 +501,7 @@ export function exchequer(state, k, mind, knobs, rng) {
   mind.goldPrice = Math.round(L.gp * 100) / 100; mind.horizon = L.H; mind._base = {}; mind._hf = null;
   setTaxes(state, k, mind, L);
   const opts = [
-    ...armyOptions(state, k, mind, L), ...buildingOptions(state, k, mind, L), ...researchOptions(state, k, mind, L),
+    ...armyOptions(state, k, mind, L, rng), ...buildingOptions(state, k, mind, L), ...researchOptions(state, k, mind, L),
     ...landOptions(state, k, mind, L), ...crownAndFundOptions(state, k, mind, L), ...realmLevers(state, k, mind, L),
     ...diplomacyOptions(state, k, mind, L, rng), ...courtOptions(state, k, mind, L, rng),
   ];
@@ -502,6 +525,7 @@ export function exchequer(state, k, mind, knobs, rng) {
   }
   // rho: the worth per crown of the best thing the treasury could not pay for (1 when gold is not what holds it back)
   mind.rho = Math.round(clamp(blocked ? blocked.ratio / Math.max(0.5, L.gp) : 1, 1, 3) * 100) / 100;
+  mind.rhoGold = blocked ? Math.round(blocked.gold) : 0; // how many crowns that worth applies to (past it, a crown buys about a crown)
   mind.lastSpend = Math.round(spent);
   mind._base = null; mind._hf = null;
   // the worker plan: recruits need idle hands; the famine premium raises the realm's food target

@@ -7,7 +7,7 @@ import { opinion } from '../diplomacy/relations.js';
 import { threatsOf } from '../diplomacy/actions.js';
 import { casusBelli } from '../diplomacy/casusbelli.js';
 import { neighborsOf } from '../sim/newgame.js';
-import { COALITION } from '../data/diplo.js';
+import { COALITION, GREAT_POWER } from '../data/diplo.js';
 import { powerShare, coalitionThresholds } from '../diplomacy/standing.js';
 import { perceivedBloc, perceivedPower } from './perception.js';
 import { provinceYield } from './model.js';
@@ -41,7 +41,8 @@ export function hazardOf(state, k, t) {
   if (tk && !mayTurnOn(state, T, k.id)) return 0.005;
   const op = opinion(state, t, k.id);
   const cb = casusBelli(state, t, k.id).some((c) => c.type !== 'none' && c.type !== 'subjugation');
-  const base = worldHazard(state);
+  let base = worldHazard(state);
+  if (state.gpSuspect?.[k.id + ':' + t]) base *= GREAT_POWER.suspicion.hazardMult; // 1.4.6: a Great Power next door
   return clamp(base * (1 + 0.075 * Math.max(0, -op)) + (cb ? base * 2 : 0), 0, 0.5);
 }
 /** What k loses if t wins a war on it: its two richest provinces on t's border (or the richest two), and the war. */
@@ -84,9 +85,11 @@ export function dangerAtPower(state, k, L, D, power) {
 export function threatCost(k, add, L, state = null) {
   if (add <= 0) return 0;
   const t0 = k.threat || 0, t1 = t0 + add;
-  const near = Math.max(0, t1 - (COALITION.threat - 6)) - Math.max(0, t0 - (COALITION.threat - 6));
+  // threat decays 2 a year at peace, so a point near the coalition line is risk for about half a year; a coalition
+  // needs threat 12 and a large share of world power, so a small realm's threat costs only its relations
+  const near = Math.max(0, t1 - (COALITION.threat - 3)) - Math.max(0, t0 - (COALITION.threat - 3));
   const share = state ? clamp(powerShare(state, k.id) / Math.max(0.01, coalitionThresholds(state).withThreat), 0, 1) : 1;
-  return near * L.inc * 1.5 * share * share + add * L.inc * 0.1;
+  return near * L.inc * 0.6 * share * share + add * L.inc * 0.1;
 }
 export const yearsSince = (state, day) => (state.day - day) / DAYS_PER_YEAR;
 /**

@@ -6,6 +6,7 @@ import { militaryPower } from './actions.js';
 import { vassalsOf, overlordOf } from './treaties.js';
 import { warsOf } from './wars.js';
 import { chronicle } from '../events/history.js';
+import { neighborsOf } from '../sim/newgame.js';
 
 export function addHonor(state, k, delta, why) {
   if (!k || k.id < 0) return;
@@ -59,7 +60,10 @@ export function coalitionThresholds(state) {
 /** Coalition trigger: threat >= 12 with the scaled share, or the larger scaled share alone. */
 export function coalitionWorthy(state, D) {
   const sh = powerShare(state, D.id), T = coalitionThresholds(state);
-  return ((D.threat || 0) >= COALITION.threat && sh >= T.withThreat) || sh >= T.alone;
+  // 1.4.6: a Great Power is watched more closely
+  const gp = isGreatPower(state, D.id), S = GREAT_POWER.suspicion;
+  const th = COALITION.threat - (gp ? S.threatEase : 0), m = gp ? S.shareMult : 1;
+  return ((D.threat || 0) >= th && sh >= T.withThreat * m) || sh >= T.alone * m;
 }
 export const coalitionCanEnd = (state, D) => (D.threat || 0) < COALITION.leaveBelow && powerShare(state, D.id) < coalitionThresholds(state).alone;
 
@@ -104,4 +108,14 @@ export function standingMonthly(state) {
     addThreat(state, k, -(THREAT.decayYear + (peace ? THREAT.peaceDecayYear : 0)) / 12);
     if (isGreatPower(state, k.id)) k.prestige = (k.prestige || 0) + GREAT_POWER.prestigePerMonth;
   }
+}
+
+/** 1.4.6: which realms border a Great Power (they distrust it). Kept in the state, rebuilt monthly, so a reloaded game agrees. */
+export function gpSuspectMonthly(state) {
+  const out = {};
+  for (const g of state.greatPowers || []) {
+    const G = state.kingdoms[g]; if (!G?.alive) continue;
+    for (const n of neighborsOf(state, G)) if (state.kingdoms[n]?.alive && n !== g) out[n + ':' + g] = 1;
+  }
+  state.gpSuspect = out;
 }

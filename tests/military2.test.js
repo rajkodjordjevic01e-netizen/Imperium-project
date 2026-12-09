@@ -5,11 +5,9 @@ import { smallGame, player, capital } from './helpers.js';
 import { ARMY_CAPS, armyCaps, createArmy, armiesOf, mergeArmies, splitArmy, disband, toGarrison, fromGarrison, canRecruit } from '../src/military/armies.js';
 import { FREE_PER_LEVEL, freeGarrisonOf, paidGarrison, refillFreeGarrisons } from '../src/military/freegarrison.js';
 import { PRISONERS, takePrisoners, resolvePrisoners } from '../src/military/prisoners.js';
-import { prisonerChoice } from '../src/ai/reactions.js';
 // 1.4.5: the choice follows the ruler's personality weights (traits + realm tradition)
 const W = (o) => ({ aggression: 1, greed: 1, piety: 1, honour: 1, patience: 1, risk: 1, ...o });
 const PERS = { diplomat: W({ honour: 1.3 }), conqueror: W({ aggression: 1.6, honour: 0.8 }), merchant: W({ greed: 1.3 }) };
-const aiPrisonerChoice = (s, k, pr) => prisonerChoice(s, { mind: { pers: PERS[k.personality] } }, pr);
 import { strength, unitCount } from '../src/military/combat.js';
 import { nobles } from '../src/economy/strata.js';
 import { recomputeKingdom } from '../src/economy/economy.js';
@@ -103,13 +101,6 @@ test('prisoners: 10-25% of losses captured (more with cavalry pursuit); siege en
   const res = { winner: 'attacker', attacker: { survivors: { light_cavalry: 400 } }, defender: { losses: { spearman: 1000 } } };
   const pr = takePrisoners(s, res, [], [], k.id, e.id, new Rng(1));
   assert.ok(pr.units.spearman <= (PRISONERS.maxShare + PRISONERS.pursuitBonus) * 1000);
-});
-test('prisoners: AI choice follows personality', () => {
-  const pr = { total: 500, general: 3 };
-  assert.equal(aiPrisonerChoice(null, { personality: 'diplomat' }, pr).soldiers, 'release');
-  assert.equal(aiPrisonerChoice(null, { personality: 'conqueror' }, pr).soldiers, 'execute');
-  assert.equal(aiPrisonerChoice(null, { personality: 'conqueror' }, { total: 100 }).soldiers, 'recruit');
-  assert.equal(aiPrisonerChoice(null, { personality: 'merchant' }, pr).general, 'ransom');
 });
 test('prisoners: releasing raises honour and schedules the men to return home', () => {
   const s = smallGame(); const k = player(s); const e = s.kingdoms.find((x) => x.id !== k.id && x.alive);

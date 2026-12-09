@@ -1,3 +1,4 @@
+import { rivalOf, canChooseRival, setRival } from '../diplomacy/rivals.js';
 import { isCrownLand, crownName, canTakeCrown, takeCrown, releaseCrown, crownPrice } from '../territory/crown.js';
 // 1.1 UI overhaul: right-click context menu on the map. With an army or fleet selected, right-click still
 // orders it straight away (fast play); with nothing selected it opens this menu of province actions.
@@ -71,6 +72,8 @@ export function mapContextMenu(app, hit, x, y) {
   if (me && ownerK && ownerK.id !== me.id && knowsKingdom(s, ownerK.id)) {
     sep();
     add(`Realm: ${ownerK.name}`, () => app.openScreen('kingdom', ownerK.id));
+    // 1.4.6 rivals: every realm keeps one; the rivalry sours relations and war score against it counts 20% more
+    if (rivalOf(s, me.id) !== ownerK.id) btn(`Name ${ownerK.short} our rival`, canChooseRival(s, me, ownerK.id), 'Relations -30 both ways; no alliance, pact or marriage with them; war score against them counts 20% more. A rival can be changed once in 10 years.', () => { setRival(s, me, ownerK.id); app.act({ ok: true }, `${ownerK.name} is now your rival.`); });
     add('Send spies…', () => app.openScreen('espionage', ownerK.id));
   }
   if (me) {

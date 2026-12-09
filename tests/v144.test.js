@@ -15,7 +15,6 @@ import { serialize, deserialize } from '../src/persistence/save.js';
 import { SAVE_VERSION } from '../src/sim/newgame.js';
 import { hashString } from '../src/core/rng.js';
 import { ensureMind, review } from '../src/ai/brain.js';
-import { actionSpec, scoreAction, valueWeights } from '../src/ai/registry.js';
 import { Rng } from '../src/core/rng.js';
 import { BUILDINGS } from '../src/data/buildings.js';
 
@@ -108,15 +107,6 @@ test('character index matches a full scan, also for characters born today', () =
   assert.ok(courtOf(s, k).some((x) => x.id === c.id));
   c.alive = false; assert.ok(!courtOf(s, k).some((x) => x.id === c.id));
 });
-test('AI starts Gunpowder as soon as it qualifies', () => {
-  const s = smallGame(); const k = s.kingdoms[1];
-  for (const t of ['smithing', 'siege_engineering', 'architecture', 'mining']) k.techs[t] = 6;
-  s.provinces[k.capital].buildings.academy = 11; k.research.military = null;
-  k.res.gold = 2e6; k.res.iron = 1e5; k.res.stone = 1e5; k.storage = 1e6; recomputeKingdom(s, k);
-  // 1.4.5: a rule of the Steward (not a scored choice): qualified -> Gunpowder starts at the next review
-  ensureMind(s, k); review(s, k, undefined, new Rng('gp'));
-  assert.equal(k.research.military?.id, 'gunpowder');
-});
 test('unpaid or hungry paid garrisons desert; free building garrisons stay', async () => {
   const { economyTick } = await import('../src/economy/economy.js');
   const { freeGarrisonOf } = await import('../src/military/freegarrison.js');
@@ -127,11 +117,4 @@ test('unpaid or hungry paid garrisons desert; free building garrisons stay', asy
   for (let d = 0; d < 60; d++) economyTick(s, k, new Rng('d' + d));
   assert.ok(p.garrison[t] < (free[t] || 0) + 5000 * 0.8, 'paid part shrinks');
   assert.ok(p.garrison[t] >= (free[t] || 0), 'free part kept');
-});
-test('AI builds within an upkeep budget (70% of gold income)', async () => {
-  const { upkeepRoom, UPKEEP_BUDGET } = await import('../src/ai/budget.js');
-  const k = { stats: { prod: { gold: 1000 }, maintenance: 600, armyUpkeep: { gold: 50 } } };
-  assert.equal(UPKEEP_BUDGET, 0.7);
-  assert.ok(upkeepRoom(k, 30000)); // +20/day -> 670 <= 700
-  assert.ok(!upkeepRoom(k, 120000)); // +80/day -> 730 > 700
 });

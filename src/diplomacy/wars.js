@@ -1,3 +1,5 @@
+import { rivalOf } from './rivals.js';
+import { RIVAL } from '../data/diplo.js';
 import { vaultDissolved, crownTransfer, book, toPeople, moveProvinceCoin, dissolveCoin, coinWorld } from '../economy/coin.js';
 import { answerCall, judgePeace, warEnded } from '../ai/answers.js';
 import { rememberLoss } from '../ai/memory.js';
@@ -124,6 +126,28 @@ export function leaveWar(state, w, kid) {
   if (!w.att.length || !w.def.length) endWar(state, w);
 }
 
+/**
+ * 1.4.6 separate peace (Rajko): the war leaders negotiate for their whole side; any other member may make its own
+ * white peace with the enemy and leave. The enemy is glad to see one foe fewer (a 3-year truce with the enemy side);
+ * the allies left fighting remember it (trust -30, hostility +10).
+ */
+export function canSeparatePeace(state, w, kid) {
+  if (!w.active) return { ok: false, reason: 'The war is over.' };
+  const side = w.att.includes(kid) ? 'att' : w.def.includes(kid) ? 'def' : null;
+  if (!side) return { ok: false, reason: 'Not in this war.' };
+  if (w[side + 'Leader'] === kid) return { ok: false, reason: 'The war leader makes peace for the whole side.' };
+  return { ok: true, side };
+}
+export function separatePeace(state, w, kid) {
+  const c = canSeparatePeace(state, w, kid); if (!c.ok) return c;
+  const allies = w[c.side].filter((x) => x !== kid), enemies = w[c.side === 'att' ? 'def' : 'att'].slice();
+  leaveWar(state, w, kid);
+  for (const a of allies) if (state.kingdoms[a]?.alive) remember(state, a, kid, 'separate_peace');
+  for (const e of enemies) if (state.kingdoms[e]?.alive) addTreaty(state, 'truce', kid, e, { years: 3 });
+  chronicle(state, 'peace', `${state.kingdoms[kid].name} made a separate peace and left the ${w.name}.`, [kid, ...allies.slice(0, 2)], 2);
+  return { ok: true };
+}
+
 /** War score from the attacking side's perspective, -100..100 */
 export function computeWarScore(state, w) {
   const val = (side) => {
@@ -143,7 +167,11 @@ export function computeWarScore(state, w) {
   // defender slowly gains if the attacker achieves nothing (ticking war score)
   const years = (state.day - w.start) / DAYS_PER_YEAR;
   const tick = occScore + battleScore < 10 ? -Math.min(20, years * 6) : 0;
-  w.score = Math.round(clamp(occScore + battleScore + tick, -100, 100));
+  let sc = occScore + battleScore + tick;
+  // 1.4.6: war score taken from your rival counts more
+  if (sc > 0 && rivalOf(state, w.attLeader) === w.defLeader) sc *= RIVAL.warScore;
+  else if (sc < 0 && rivalOf(state, w.defLeader) === w.attLeader) sc *= RIVAL.warScore;
+  w.score = Math.round(clamp(sc, -100, 100));
   return w.score;
 }
 /** Daily: war exhaustion grows with war duration, casualties, occupation, and supply problems */

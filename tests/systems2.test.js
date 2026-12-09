@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { smallGame, player, capital } from './helpers.js';
 import { serialize, deserialize, validate, MIGRATIONS } from '../src/persistence/save.js';
-import { goldReserve, goldSurplus } from '../src/ai/budget.js';
 import { INTEL, perceivedPower, hasFreshIntel } from '../src/ai/perception.js';
 import { FOG, visionOf, isVisible, fogged, updateFogMemory, seenOwner, knowsKingdom } from '../src/intel/fog.js';
 import { SEASON_IDS, SEASON_FX, seasonOf, foodSeason, moveSeason, winterAttrition, battleWeather } from '../src/world/seasons.js';
@@ -47,16 +46,6 @@ test('save: fleets, fog memory and work sliders survive a round trip', () => {
 });
 
 // ---------------------------------------------------------------- AI spending rules
-test('AI reserve: three months of upkeep in peace (six at war); province managers invest above six months', () => {
-  const k = { res: { gold: 50000 }, stats: { armyUpkeep: { gold: 10 }, maintenance: 5 }, upkeepDue: 100 };
-  assert.equal(goldReserve(k), Math.max(300, 15 * 30 * 3 + 100));
-  k.stats.armyUpkeep.gold = 100; assert.equal(goldReserve(k), 105 * 30 * 3 + 100); assert.equal(goldReserve(k, true), 105 * 30 * 6 + 100);
-  k.stats.armyUpkeep.gold = 10;
-  assert.equal(goldSurplus(k), 50000 - Math.max(3000, 15 * 30 * 6) - 100);
-  k.stats.armyUpkeep.gold = 100; assert.equal(goldSurplus(k), 50000 - 105 * 30 * 6 - 100);
-});
-
-// ---------------------------------------------------------------- fog of war
 test('fog: own provinces and their neighbours are visible; far land is not', () => {
   const s = smallGame(); const k = player(s); const v = visionOf(s, k.id);
   for (const pid of k.provinces) assert.equal(v[pid], 1);

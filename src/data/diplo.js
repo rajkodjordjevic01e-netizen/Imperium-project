@@ -38,6 +38,9 @@ export const GREAT_POWER = {
   weights: { military: 0.30, economy: 0.25, population: 0.15, land: 0.10, tech: 0.10, prestige: 0.10 },
   vassalMilitary: 0.7, nobleWeight: 3, nonCoreLand: 0.5,
   minProvinces: 8, minStability: 30, count: 5, countLarge: 8, needChecks: 2, graceYears: 1, prestigePerMonth: 1,
+  // 1.4.6 (Rajko): neighbours grow suspicious of a Great Power: relations -15, a coalition against it needs 4 threat less
+  // and 3/4 of the usual power share, its neighbours join coalitions more readily (+15), and they expect it to attack
+  suspicion: { opinion: -15, threatEase: 4, shareMult: 0.75, coalitionAccept: 15, hazardMult: 1.5 },
   actions: {
     enforce_peace: { name: 'Enforce Peace', prestige: 25, threat: 2 },
     demand_tribute: { name: 'Demand Tribute', prestige: 15, threat: 3, maxRatio: 0.5, rate: [0.05, 0.10], years: 5 },
@@ -99,3 +102,10 @@ export const TRIBES = {
 };
 /** Retinue cap (pulled forward from 1.5): Holy Order Knights and hired warbands share it. */
 export const RETINUE = { base: 0.40, perPalace: 0.05 };
+/** 1.4.6 (Rajko 2026-12-09): limits on ties per realm, and the one rival every realm keeps. */
+export const LIMITS = { allies: 3, federations: 1, coalitions: 3, naps: 3, marriages: 2 };
+export const RIVAL = {
+  opinion: -30,        // both ways: a rival is disliked and dislikes back
+  warScore: 1.2,       // war score gained against your rival counts 20% more
+  changeYears: 10,     // a rival may be replaced by choice once in ten years (at once when it falls or becomes a friend we must keep)
+};

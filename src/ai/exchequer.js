@@ -185,12 +185,13 @@ function researchOptions(state, k, mind, L) {
       const w = t === 'gunpowder' ? L.inc * 50 : techWorth(state, k, mind, t, L);
       const months = c.pts / Math.max(0.3, rates[track]) / 30;
       const perMonth = w / Math.max(1, months);
+      if (t === 'gunpowder') { best = { t, c, w, perMonth: Infinity, months, rule: true }; break; } // the rule: qualified -> start it
       if (!best || perMonth > best.perMonth) best = { t, c, w, perMonth, months };
     }
     if (!best || best.w <= 0) continue;
     mind.ptValue[track] = best.w / Math.max(1, best.c.pts);
     const cost = matWorth(k, best.c.cost);
-    out.push({ id: 'research', label: `Research ${TECHS[best.t].name} ${best.c.level}`, worth: best.w, cost, gold: best.c.cost.gold || 0, quiet: true, act: () => startResearch(state, k, best.t) });
+    out.push({ id: 'research', label: `Research ${TECHS[best.t].name} ${best.c.level}`, worth: best.w, cost, gold: best.c.cost.gold || 0, quiet: true, priority: !!best.rule, act: () => startResearch(state, k, best.t) });
   }
   return out;
 }

@@ -1,3 +1,5 @@
+import { GREAT_POWER } from '../data/diplo.js';
+import { rivalOpinion } from './rivals.js';
 // Directional, multi-dimensional relations: rel(a,b) is how kingdom a regards kingdom b.
 // Dimensions: trust, hostility, fear, respect, alignment (each roughly -100..100), plus structured memories that
 // decay over time. opinion() condenses them into one number for quick decisions; AI also reads dimensions directly.
@@ -14,6 +16,7 @@ export const MEMORY_TYPES = {
   attacked_friend:   { name: 'Attacked our friend', hostility: 15, trust: -8, decay: 10 },
   helped_in_war:     { name: 'Fought by our side', trust: 30, alignment: 10, decay: 6 },
   refused_call:      { name: 'Ignored our call to arms', trust: -25, decay: 8 },
+  separate_peace:    { name: 'Made a separate peace and left us at war', trust: -30, hostility: 10, decay: 8 }, // 1.4.6
   took_land:         { name: 'Took our land', hostility: 45, decay: 4 },
   lost_land_to:      { name: 'We seized their land', fear: 10, decay: 6 },
   peace_made:        { name: 'Made peace', hostility: -10, decay: 12 },
@@ -69,6 +72,8 @@ export function opinion(state, a, b) {
   if (ka && kb && ka.religion === kb.religion && !exc(ka) && !exc(kb)) { o += 10 + (ka.mods?.relationsSameFaith || 0); const L = state.leagues?.[ka.religion]; if (L && L.members.includes(a) && L.members.includes(b)) o += FAITH.leagueOpinion; } else o -= 8;
   o += cultureOpinion(ka, kb); // 1.2: same culture group +5, opposite groups -5 (flavour)
   if (kb && (kb.honor ?? 50) < 25) o -= 10; // 1.4: honour 0-100
+  o += rivalOpinion(state, a, b); // 1.4.6: rivals
+  if (state.gpSuspect?.[a + ':' + b]) o += GREAT_POWER.suspicion.opinion; // 1.4.6: a Great Power next door is suspect
   return Math.round(clamp(o, -100, 100));
 }
 export function memories(state, a, b) {

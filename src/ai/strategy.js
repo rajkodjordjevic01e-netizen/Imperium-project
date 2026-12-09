@@ -15,7 +15,9 @@ import { canDeclareWar, declareWar, warsOf, isAtWar, callToArms } from '../diplo
 import { isGreatPower } from '../diplomacy/standing.js';
 import { opinion } from '../diplomacy/relations.js';
 import { bestCasusBelli, casusBelli } from '../diplomacy/casusbelli.js';
-import { alliesOf, coalitionAgainst, overlordOf, findTreaty } from '../diplomacy/treaties.js';
+import { alliesOf, coalitionAgainst, overlordOf, findTreaty, coalitionsOf } from '../diplomacy/treaties.js';
+import { areRivals } from '../diplomacy/rivals.js';
+import { LIMITS, RIVAL } from '../data/diplo.js';
 import { coalitionWorthy } from '../diplomacy/standing.js';
 import { militaryPower, evaluateProposal, propose } from '../diplomacy/actions.js';
 import { canHolyWar, declareHolyWar, holyWarCost } from '../faith/faith.js';
@@ -86,6 +88,7 @@ export function warValue(state, k, mind, L, t, ad, { power = null, coalition = n
   const glory = gloryOf(mind.pers, L.knobs);
   const termsMult = cb.type === 'none' ? 1 / CB_RULES.noneMult : 1; // everything costs double without a cause: fewer provinces
   let gains = cands.reduce((s, x) => s + x.v, 0) * L.A * (1 + glory) * (cb.type === 'none' ? 0.6 + 0.4 * termsMult : 1);
+  if (areRivals(state, k.id, t)) gains *= RIVAL.warScore; // 1.4.6: war score against a rival counts more, so the same war buys more
   if (coalition) gains = gains * 0.5 + (dangerOf(state, k, L)(0) - dangerOf(state, k, L)(0, t)) * 0.8; // containment is worth the danger it lifts
   // the campaign: months, upkeep, casualties, exhaustion on the home front
   const M = 10 + 8 / Math.max(0.5, R);
@@ -155,21 +158,26 @@ export function strategy(state, k, mind, knobs, ad, rng) {
   // conquests: every neighbour we may turn on, now and after raising the army we can afford in two years
   if (vassalOf === null) {
     const pw = fieldPower(state, k.id), pps = Math.max(0.1, fieldPerSoldier(state, k));
-    const affordable = Math.min(affordableSoldiers(state, k, L) * pps, Math.max(pw * 2.5, pps * 3000));
+    // the army the realm could keep: upkeep within income, plus a treasury above six months spread over two years
+    const spm = Math.max(0.001, perSoldierMonth(state, k));
+    const hoard = Math.max(0, k.res.gold - 6 * L.inc) / 24;
+    const affordable = (affordableSoldiers(state, k, L) + hoard / spm) * pps;
+    const sizes = [0.35, 0.65, 1].map((f) => affordable * f).filter((P) => P > pw * 1.1);
+    const unitGold = (UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1);
     const ids = neighborsOf(state, k).filter((t) => state.kingdoms[t]?.alive).slice(0, 12);
     const rows = [];
     for (const t of ids) {
       const now = warValue(state, k, mind, L, t, ad);
       if (!now) continue;
       let v = now, build = 0;
-      if (affordable > pw * 1.1) {
-        const later = warValue(state, k, mind, L, t, ad, { power: affordable });
-        if (later) {
-          const extra = (affordable - pw) / pps;
-          const buildCost = extra * ((UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1) + perSoldierMonth(state, k) * 18) * (mind.rho || 1) * Math.min(1, L.gp);
-          const lv = later.value / Math.pow(1 + L.r, 18) - buildCost; // worth 18 months later, less the army raised for it
-          if (lv > v.value) { v = { ...later, value: lv }; build = affordable; }
-        }
+      for (const P of sizes) {
+        const later = warValue(state, k, mind, L, t, ad, { power: P });
+        if (!later) continue;
+        const extra = (P - pw) / pps;
+        // the men cost their muster and a year's upkeep before the war (the war's own months are in its costs)
+        const buildCost = extra * (unitGold + spm * 12) * (mind.rho || 1) * Math.min(1, L.gp);
+        const lv = later.value / Math.pow(1 + L.r, 12) - buildCost; // worth a year later, less the army raised for it
+        if (lv > v.value) { v = { ...later, value: lv }; build = P; }
       }
       prospects[t] = Math.round(v.value);
       rows.push({ v, build });
@@ -299,6 +307,7 @@ function containStep(state, k, mind, knobs, ad, rng) {
     }
     return;
   }
+  if (!co.members.includes(k.id) && coalitionsOf(state, k.id).length >= LIMITS.coalitions) return; // 1.4.6: three at most
   if (!co.members.includes(k.id)) {
     co.members.push(k.id); aiUse(state, k, 'coalition_join');
     chronicle(state, 'coalition', `${k.name} joined the coalition against ${X.name}.`, [k.id, X.id], 2);

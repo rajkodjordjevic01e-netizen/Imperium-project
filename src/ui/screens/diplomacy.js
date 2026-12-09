@@ -1,3 +1,4 @@
+import { rivalOf } from '../../diplomacy/rivals.js';
 // Diplomacy: realm list, kingdom detail (relations, intel, proposals, war), war detail with peace offers,
 // vassals/federations/coalitions, espionage.
 import { faithName } from '../../faith/faith.js';
@@ -12,7 +13,7 @@ import { GOVERNMENTS, RELIGIONS, PERSONALITIES } from '../../data/politics.js';
 import { TREATY_TYPES, treatiesOf, vassalsOf, overlordOf, federationOf, leaveFederation, coalitionsOf, alliesOf } from '../../diplomacy/treaties.js';
 import { ACTIONS, canPropose, propose, evaluateProposal, militaryPower, cancelTreaty, marriageCandidates } from '../../diplomacy/actions.js';
 import { opinion, dims, memories } from '../../diplomacy/relations.js';
-import { WAR_GOALS, isAtWar, warsOf, canDeclareWar, declareWar, sideOf, leaveWar } from '../../diplomacy/wars.js';
+import { WAR_GOALS, isAtWar, warsOf, canDeclareWar, declareWar, sideOf, leaveWar, separatePeace } from '../../diplomacy/wars.js';
 import { describeTerms } from '../../diplomacy/terms.js';
 import { describeGoals } from '../../ai/explain.js';
 import { age, isAdult } from '../../dynasty/characters.js';
@@ -30,6 +31,8 @@ function statusPills(app, kid) {
   const s = app.state, me = s.playerId; if (me == null) return [];
   const out = [];
   if (isAtWar(s, me, kid)) out.push(h('span', { class: 'pill war' }, 'war'));
+  if (rivalOf(s, me) === kid) out.push(h('span', { class: 'pill war', tip: 'Your rival: relations -30, no treaties, war score against them +20%.' }, 'our rival'));
+  if (rivalOf(s, kid) === me) out.push(h('span', { class: 'pill war', tip: 'They named you their rival.' }, 'their rival'));
   for (const t of treatiesOf(s, me)) if (t.a === kid || t.b === kid) out.push(h('span', { class: 'pill ' + (['alliance', 'defensive_pact'].includes(t.type) ? 'ally' : t.type === 'vassal' ? 'vassal' : ''), tip: TREATY_TYPES[t.type].desc }, t.type === 'vassal' ? (t.a === me ? 'our vassal' : 'our overlord') : TREATY_TYPES[t.type].name));
   return out;
 }
@@ -238,7 +241,7 @@ export const war = {
         root.append(box);
       } else {
         root.append(section('Your part in this war', h('div', { class: 'small' }, `The war leader ${s.kingdoms[w[mySide + 'Leader']].name} negotiates the peace.`),
-          h('button', { class: 'btn danger', style: { marginTop: '6px' }, onclick: async () => { if (await confirmDialog('Leave the war?', 'Your allies will remember that you abandoned them.', 'Leave war', true)) { leaveWar(s, w, me.id); app.refreshAll(); } } }, 'Leave the war')));
+          h('button', { class: 'btn danger', style: { marginTop: '6px' }, onclick: async () => { if (await confirmDialog('Make a separate peace?', 'You make a white peace with the enemy (a 3-year truce) and leave the war. The allies still fighting will remember it: trust -30, hostility +10.', 'Separate peace', true)) { app.act(separatePeace(s, w, me.id), 'You made a separate peace.'); } } }, 'Make a separate peace')));
       }
     }
     const reps = (w.battles || []).map((id) => s.reports.find((r) => r.id === id)).filter(Boolean).reverse();

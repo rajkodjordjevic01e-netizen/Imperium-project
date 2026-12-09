@@ -1,3 +1,5 @@
+import { areRivals } from '../diplomacy/rivals.js';
+import { LIMITS } from '../data/diplo.js';
 // 1.4.6 Reckoner: diplomacy options for the Exchequer (design section 6.2). Each treaty, demand and Great Power action
 // is priced in crowns: security by the danger it removes (ai/security.js), trade by the game's trade formula, vassals
 // by their tribute, prestige and honour at the ruler's prices. A sworn treaty also costs the conquest it rules out,
@@ -81,7 +83,8 @@ export function diplomacyOptions(state, k, mind, L, rng) {
     const T = state.kingdoms[t];
     const pw = perceivedPower(state, k.id, t);
     // alliance: the danger an ally's power removes, less its wars we would be drawn into and the conquest it rules out
-    if (!vassal && !allies.includes(t) && allies.length < 4 && overlordOf(state, t) === null) {
+    if (areRivals(state, k.id, t)) continue; // 1.4.6: no treaty with a rival
+    if (!vassal && !allies.includes(t) && allies.length < LIMITS.allies && overlordOf(state, t) === null) {
       const w = d0 - D(pw * 0.6, t) - drag(state, k, t, L) - forgone(mind, t) + (mind.plan?.target != null && hasCommonFoe(state, t, mind.plan.target) ? L.inc * 2 : 0);
       prop('alliance', t, w, `Alliance with ${T.name}`);
     }

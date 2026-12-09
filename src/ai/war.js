@@ -8,7 +8,7 @@ import { armiesOf, mergeArmies, splitArmy, orderMove, pathHops, assignGeneral, t
 import { strength, unitCount } from '../military/combat.js';
 import { fortressStats } from '../data/units.js';
 import { REVOLT } from '../territory/rebellion.js';
-import { isAtWar, computeWarScore, sideOf, makePeace, evaluatePeace, leaveWar, peaceCost, warsOf } from '../diplomacy/wars.js';
+import { isAtWar, computeWarScore, sideOf, makePeace, evaluatePeace, leaveWar, separatePeace, peaceCost, warsOf } from '../diplomacy/wars.js';
 import { vassalsOf } from '../diplomacy/treaties.js';
 import { describeTerms } from '../diplomacy/terms.js';
 import { availableForPost } from '../dynasty/characters.js';
@@ -201,7 +201,13 @@ export function peace(state, k, mind, ad, rng) {
     const years = (state.day - w.start) / DAYS_PER_YEAR;
     if (k.id !== leader) {
       // a junior partner leaves a lost war when the home front breaks (an ally's war: it fought, it does not betray)
-      if (mind.guardBreached && myScore < -20 && years > 1) { leaveWar(state, w, k.id); decide(state, k, mind, 'strategy', `Left the ${w.name}.`, 'The home front cannot bear more.'); }
+      // a junior partner makes a separate peace only when its home front breaks in a war going badly: the allies it
+      // leaves remember it (relations), which it weighs against another season of a lost war
+      if (mind.guardBreached && myScore < -20 && years > 1) {
+        const L2 = ledger(state, k, mind, mind.knobs);
+        const allies = w[side].filter((x) => x !== k.id).length;
+        if (monthCost(state, k, mind) * 6 > allies * L2.inc * 1.5) { separatePeace(state, w, k.id); aiUse(state, k, 'separate_peace'); decide(state, k, mind, 'strategy', `Made a separate peace and left the ${w.name}.`, 'The home front cannot bear more; our allies will remember it.'); }
+      }
       continue;
     }
     if (years < 0.25) continue;

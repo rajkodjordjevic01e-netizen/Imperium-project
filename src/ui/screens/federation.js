@@ -75,9 +75,10 @@ export const federation = {
         'Kept at', h('span', null, s.provinces[pres.capital]?.name || '?', h('span', { class: 'small muted' }, ` (the president's capital)`)),
         v.looted ? 'Last sacked' : null, v.looted ? fmtDate(v.looted) : null),
       h('div', { class: 'small muted', style: { margin: '6px 0' } },
-        `The vault is not a building: every federation has one from its founding (level 0 holds ${fmtNum(5000)}). Each month every member pays ${pct(F.deposit)} of its gold income into it (merchant-minded AI realms pay double); anyone may add more. `
-        + `When the vault holds at least ${next ? fmtNum(Math.max(next, cap * 0.8)) : '—'} gold (the next level's cost or 80% of capacity, whichever is more), the council raises it a level and pays for it from the vault. `
-        + `It pays for the Federation Army, bails out a member in debt (up to 25%), and adds cohesion. If the president's capital falls, the conqueror loots ${pct(F.sackShare)}. If the federation breaks up, the gold is shared out by what each paid in.`),
+        // three sentences in their own spans so each is translated on its own (1.4.6.4)
+        h('span', null, `The vault is not a building: every federation has one from its founding (level 0 holds ${fmtNum(5000)}). Each month every member pays ${pct(F.deposit)} of its gold income into it (merchant-minded AI realms pay double); anyone may add more.`), ' ',
+        h('span', null, `When the vault holds at least ${next ? fmtNum(Math.max(next, cap * 0.8)) : '—'} gold (the next level's cost or 80% of capacity, whichever is more), the council raises it a level and pays for it from the vault.`), ' ',
+        h('span', null, `It pays for the Federation Army, bails out a member in debt (up to 25%), and adds cohesion. If the president's capital falls, the conqueror loots ${pct(F.sackShare)}. If the federation breaks up, the gold is shared out by what each paid in.`)),
       depTbl, depBtns));
 
     // ---- cohesion

@@ -34,20 +34,37 @@ export function toLatin(s) {
 // only ("Needs 30 gold." -> "Needs {0} gold."); then any text in the placeholders ("Baron: Vuk of House X"), longest
 // template first. A captured part that is itself in the dictionary (a building or unit name) is translated too.
 const NUM = /-?\d[\d,.]*\d|-?\d/g;
-const exact = new Map(), templ = new Map(), rx = [];
+const latinLetters = (x) => (x.match(/[A-Za-z]/g) || []).length; // what is still English (or a name) after translation
+const exact = new Map(), templ = new Map(), rx = [], lowerExact = new Map();
 const esc = (s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 for (const [en, sr] of Object.entries(SR)) {
-  if (!/\{\d\}/.test(en)) { exact.set(en, sr); continue; }
+  if (!/\{\d\}/.test(en)) { exact.set(en, sr); if (!lowerExact.has(en.toLowerCase())) lowerExact.set(en.toLowerCase(), sr); continue; }
   templ.set(en, sr);
   const generic = !/[A-Za-z]{2}/.test(en.replace(/\{\d\}/g, '')); // pure separators like "{0} · {1}"
   if (!generic || /\{\d\}[^{}\w]+\{\d\}/.test(en)) {
-    const order = []; const src = '^' + en.split(/(\{\d\})/).map((part) => { const m = /^\{(\d)\}$/.exec(part); if (m) { order.push(+m[1]); return '(.+?)'; } return esc(part); }).join('') + '$';
-    rx.push({ re: new RegExp(src, 's'), sr, order, len: generic ? 0 : en.length, generic });
+    // A placeholder glued to a word or to another placeholder ("Build{0}", "{0}{1}", "{0}prestige"), or closing the
+    // template right after a full stop ("...years.{3}"), is usually an optional piece (`${n ? ` (${n})` : ''}`), so it may be empty; after a word it must not continue the word. (1.4.6.4)
+    const pieces = en.split(/(\{\d\})/), order = [], opt = [], lits = [];
+    let src = '^';
+    pieces.forEach((part, i) => {
+      const m = /^\{(\d)\}$/.exec(part);
+      if (!m) { lits.push(part); src += esc(part); return; }
+      const prev = pieces[i - 1], next = pieces[i + 1] || '';
+      const afterWord = /[A-Za-z]$/.test(prev), o = afterWord || (prev === '' && i > 1) || (i === 1 && prev === '' && /^[A-Za-z]/.test(next)) || (i === pieces.length - 2 && next === '' && /[^\s]$/.test(prev));
+      order.push(+m[1]); opt.push(o ? (afterWord ? 'w' : 'e') : '');
+      src += o ? (afterWord ? '((?:\\s*[^\\sA-Za-z].*?)?)' : '(.*?)') : '(.+?)';
+    });
+    if (pieces.length % 2 === 0 || /^\{\d\}$/.test(pieces[pieces.length - 1])) lits.push('');
+    // with two or more placeholders a regex picks the shortest first piece ("Build Stone Quarry 3 in X" would give
+    // "Stone" + "Quarry 3"); instead the cut is chosen whose pieces cover the most text found in the dictionary
+    const adj = order.length > 1 ? { lits, opt } : null;
+    rx.push({ re: new RegExp(src + '$', 's'), sr, order, len: generic ? 0 : en.length, lit: latinLetters(en.replace(/\{\d\}/g, '')),  key: lits.reduce((a, b) => (b.length > a.length ? b : a), ''), generic, adj });
   }
 }
 rx.sort((a, b) => b.len - a.len);
 const latinCache = new Map(), memo = new Map();
 const out = (sr) => { if (lang !== 'sr-Latn') return sr; let l = latinCache.get(sr); if (l === undefined) { l = toLatin(sr); latinCache.set(sr, l); } return l; };
+const lowerFirst = (x) => x.replace(/\p{Lu}/u, (c) => c.toLowerCase());
 function lookup(core, depth = 0) {
   let r = exact.get(core);
   if (r !== undefined) return r;
@@ -56,17 +73,81 @@ function lookup(core, depth = 0) {
     const tr = templ.get(key);
     if (tr !== undefined) return tr.replace(/\{(\d)\}/g, (_, i) => nums[+i] ?? '');
   }
+  // the chronicle lower-cases names it puts mid-sentence ("signed a non-aggression pact", "— fill the granaries")
+  if (/^\p{Ll}/u.test(core)) { r = lowerExact.get(core.toLowerCase()); if (r !== undefined) return lowerFirst(r); }
+  // an AI decision written as a sentence: the label plus a full stop (1.4.6.4)
+  if (core.endsWith('.') && !core.endsWith('..')) { const r2 = exact.get(core.slice(0, -1)); if (r2 !== undefined) return r2 + '.'; }
+  // a label with its colon ("Base:", "War exhaustion:") or a cut-off line ending in "…" (1.4.6.4)
+  const tail = /^(.*\p{L}\)?)(:|…|\s+[^\p{L}\p{N}\s.,;:!?()]+)$/u.exec(core);
+  if (tail) { const r2 = exact.get(tail[1]) ?? lookup(tail[1], depth + 1); if (r2 !== undefined) return r2 + tail[2]; }
+  // "Barracks 2", "Tactics 1": a known name followed by a level or count (1.4.6.4)
+  const lv = /^(\p{L}[^\d]*?) (\d+)$/u.exec(core);
+  if (lv) { let n = exact.get(lv[1]); if (n === undefined && /^\p{Ll}/u.test(lv[1])) { n = lowerExact.get(lv[1].toLowerCase()); if (n !== undefined) n = lowerFirst(n); } if (n !== undefined) return n + ' ' + lv[2]; }
   // a leading symbol or icon ("✦ Incense", "⚜ Name") is kept and the rest looked up
   const sym = /^([^\p{L}\p{N}"'(«]+)(\p{L}.*)$/u.exec(core);
   if (sym) { const rest = lookup(sym[2], depth + 1); if (rest !== undefined) return sym[1] + rest; }
   if (depth > 1) return undefined;
-  for (const x of rx) {
-    const m = x.re.exec(core); if (!m) continue;
-    const parts = []; let hits = 0; x.order.forEach((idx, j) => { const v = m[j + 1]; const sub = lookup(v.trim(), depth + 1); if (sub !== undefined) hits++; parts[idx] = sub !== undefined ? v.replace(v.trim(), sub) : v; });
-    if (x.generic && !hits) continue;
-    return x.sr.replace(/\{(\d)\}/g, (_, i) => parts[+i] ?? '');
+  // Every template that matches is tried and the best one wins: most of the sentence covered by the template's own
+  // words plus the pieces that translate. A sentence with a closing full stop the template lacks is tried too. (1.4.6.4)
+  let best = null, bestScore = -1;
+  const tryText = (text, tail) => {
+    for (const x of rx) {
+      if (x.len + text.length <= bestScore) break; // sorted by length: nothing shorter can win
+      if (x.key && !text.includes(x.key)) continue;
+      let m = x.re.exec(text); if (!m) continue;
+      if (x.adj) m = bestSplit(x, text, depth) || m;
+      const parts = []; let hits = 0, cover = 0, sq = 0;
+      x.order.forEach((idx, j) => { const v = m[j + 1]; const tv = v.trim(); const sub = tv && /\p{L}/u.test(tv) ? lookup(tv, depth + 1) : undefined; if (sub !== undefined) { hits++; const c = Math.max(0, latinLetters(tv) - latinLetters(sub)); cover += c; sq += c * c; } parts[idx] = sub !== undefined ? v.replace(tv, sub) : v; });
+      if (x.generic && !hits) continue;
+      // ties go to the reading with bigger translated pieces ("Stone Quarry" over "Stone" + "Quarry")
+      const score = x.lit + cover + sq / 1e6;
+      if (score > bestScore) { bestScore = score; best = x.sr.replace(/\{(\d)\}/g, (_, i) => parts[+i] ?? '') + tail; }
+    }
+  };
+  tryText(core, '');
+  if (core.endsWith('.') && !core.endsWith('..')) tryText(core.slice(0, -1), '.');
+  if (best !== null && !latinLetters(best)) return best;
+  // a list ("43.2 gold, 30 food, 1.5 iron", "Name · loyalty 55 · admin 4"): each item on its own; used when the
+  // templates left more English (1.4.6.4)
+  for (const sep of ['\n', ' · ', '; ', ', ']) {
+    if (!core.includes(sep)) continue;
+    let any = false;
+    const items = core.split(sep).map((x) => { const tx = x.trim(); const r2 = tx && /\p{L}/u.test(tx) ? lookup(tx, depth) : undefined; if (r2 !== undefined) { any = true; return x.replace(tx, r2); } return x; });
+    if (any) { const list = items.join(sep); if (best === null || latinLetters(list) < latinLetters(best)) best = list; break; }
   }
-  return undefined;
+  // a closing note in brackets ("Violant, 32 (head)"): the note on its own, the rest if it can be (1.4.6.4)
+  if (best === null) {
+    const par = /^(.*\S) (\([^()]+\))$/.exec(core);
+    if (par) { const note = exact.get(par[2]) ?? lookup(par[2].slice(1, -1), depth + 1); if (note !== undefined) { const head = lookup(par[1], depth + 1); return (head ?? par[1]) + ' ' + (note.startsWith('(') ? note : `(${note})`); } }
+  }
+  return best ?? undefined;
+}
+
+/** All ways to cut `core` into the template's literal pieces and placeholders (at most 200); returns the cut whose
+ *  translated pieces cover the most characters, shaped like a regex match ([whole, part0, part1...]). Two pieces side
+ *  by side may not split a word. */
+function bestSplit(x, core, depth) {
+  const { lits, opt } = x.adj, cuts = []; let best = null, bestHits = -1;
+  const L = /\p{L}/u;
+  const walk = (pos, k, parts) => {
+    if (cuts.length >= 200) return;
+    if (k === opt.length) { if (pos === core.length) cuts.push(parts.slice()); return; }
+    const lit = lits[k + 1], last = k + 1 === opt.length;
+    for (let end = opt[k] ? pos : pos + 1; end <= core.length; end++) {
+      if (lit && core.slice(end, end + lit.length) !== lit) continue;
+      if (last && end + lit.length !== core.length) continue;
+      if (!lit && end > pos && end < core.length && L.test(core[end - 1]) && L.test(core[end])) continue;
+      parts.push(core.slice(pos, end)); walk(end + lit.length, k + 1, parts); parts.pop();
+    }
+  };
+  if (!core.startsWith(lits[0])) return null;
+  walk(lits[0].length, 0, []);
+  for (const c of cuts) {
+    if (c.some((v, k) => opt[k] === 'w' && v && !/^\s*[^\sA-Za-z]/.test(v))) continue;
+    const hits = c.reduce((n, v) => { const tv = v.trim(), sub = L.test(tv) ? lookup(tv, depth + 1) : undefined; const g = sub !== undefined ? Math.max(0, latinLetters(tv) - latinLetters(sub)) : 0; return n + g + g * g / 1e6; }, 0);
+    if (hits > bestHits) { best = c; bestHits = hits; }
+  }
+  return best && bestHits > 0 ? [core, ...best] : null;
 }
 
 /** Translate one English string (exact, or through a {0} template). Returns the input when unknown. */

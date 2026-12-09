@@ -15,6 +15,7 @@ import { changeGovernment, govRequirementsMet } from '../../economy/government.j
 import { age, findHeir } from '../../dynasty/characters.js';
 import { warsOf } from '../../diplomacy/wars.js';
 import { TECHS } from '../../data/techs.js';
+import { modText } from './build.js';
 import { BUILDINGS } from '../../data/buildings.js';
 import { lineChart } from './charts.js';
 import { CULTURE_GROUPS, groupOf } from '../../data/cultures.js';
@@ -51,9 +52,9 @@ export const realm = {
       (() => { const c = canHoldFestival(s, k); return h('button', { class: 'btn small', style: { marginTop: '6px' }, disabled: !c.ok, tip: c.ok ? `+${FESTIVAL.happiness} happiness in every province for a year.` : c.reason, onclick: () => app.act(holdFestival(s, k), 'A year of festivals begins.') }, festivalActive(s, k) ? 'Festival under way' : `Hold a festival (${fmtNum(festivalCost(k))} gold)`); })()));
     // special resources
     const specials = [...new Set(k.provinces.map((pid) => s.provinces[pid].special).filter(Boolean))];
-    left.append(section('Special resources', specials.length ? specials.map((id) => h('div', { tip: Object.entries(SPECIAL_RESOURCES[id].mods).map(([m, v]) => `${m} ${v > 0 ? '+' : ''}${v}`).join(', ') }, SPECIAL_RESOURCES[id].icon + ' ' + SPECIAL_RESOURCES[id].name)) : h('div', { class: 'muted small' }, 'None. Conquer or colonise provinces with special resources for realm-wide bonuses (identical ones do not stack).')));
+    left.append(section('Special resources', specials.length ? specials.map((id) => h('div', { tip: Object.entries(SPECIAL_RESOURCES[id].mods).map(([m, v]) => modText(m, v)).join(', ') }, SPECIAL_RESOURCES[id].icon + ' ' + SPECIAL_RESOURCES[id].name)) : h('div', { class: 'muted small' }, 'None. Conquer or colonise provinces with special resources for realm-wide bonuses (identical ones do not stack).')));
     // modifiers
-    if (k.modifiers.length) left.append(section('Active effects', k.modifiers.map((m) => h('div', { class: 'small' }, h('b', null, m.name), ' — ', Object.entries(m.mods || {}).map(([a, v]) => `${a} ${v > 0 ? '+' : ''}${v}`).join(', '), m.until ? h('span', { class: 'muted' }, ` until ${fmtDate(m.until)}`) : null))));
+    if (k.modifiers.length) left.append(section('Active effects', k.modifiers.map((m) => h('div', { class: 'small' }, h('b', null, m.name), ' — ', Object.entries(m.mods || {}).map(([a, v]) => modText(a, v)).join(', '), m.until ? h('span', { class: 'muted' }, ` until ${fmtDate(m.until)}`) : null))));
     // victory
     const vp = victoryProgress(s, k.id);
     const vbox = h('div');
@@ -132,15 +133,15 @@ export const government = {
     const root = h('div', { class: 'cols' });
     const left = h('div');
     const cur = GOVERNMENTS[k.government];
-    left.append(section('Current government', h('h3', null, cur.name), h('p', null, cur.desc), h('div', { class: 'small' }, 'Effects: ', Object.entries(cur.mods).map(([m, v]) => h('span', { class: 'pill' }, `${m} ${v > 0 ? '+' : ''}${v}`))), h('div', { class: 'small muted' }, `Succession: ${cur.succession}`)));
+    left.append(section('Current government', h('h3', null, cur.name), h('p', null, cur.desc), h('div', { class: 'small' }, 'Effects: ', Object.entries(cur.mods).map(([m, v]) => h('span', { class: 'pill' }, modText(m, v)))), h('div', { class: 'small muted' }, `Succession: ${cur.succession}`)));
     const cool = GOV_CHANGE.cooldownDays - (s.day - k.govChanged);
-    left.append(h('h3', null, 'Reforms'), h('div', { class: 'small muted' }, `Changing government costs ${GOV_CHANGE.cost.gold} gold and ${GOV_CHANGE.stabilityHit} stability, and is possible once every ${GOV_CHANGE.cooldownDays / DAYS_PER_YEAR} years.${cool > 0 ? ` Next reform possible in ${Math.ceil(cool / DAYS_PER_YEAR * 10) / 10} years.` : ''}`));
+    left.append(h('h3', null, 'Reforms'), h('div', { class: 'small muted' }, `Changing government costs ${GOV_CHANGE.cost.gold} gold and ${GOV_CHANGE.stabilityHit} stability, and is possible once every ${Math.round(GOV_CHANGE.cooldownDays / DAYS_PER_YEAR)} years.${cool > 0 ? ` Next reform possible in ${Math.ceil(cool / DAYS_PER_YEAR * 10) / 10} years.` : ''}`));
     for (const [id, g] of Object.entries(GOVERNMENTS)) {
       if (id === k.government) continue;
       const met = govRequirementsMet(s, k, id);
-      const req = g.req ? [...Object.entries(g.req.techs || {}).map(([t, l]) => `${TECHS[t].name} ${l}`), ...Object.entries(g.req.buildings || {}).map(([b, l]) => `${BUILDINGS[b].name} ${l} in capital`), ...(g.req.loyalHouses ? [`${g.req.loyalHouses} noble houses loyal for 10 years`] : [])].join(', ') : 'none';
+      const req = g.req ? [...Object.entries(g.req.techs || {}).map(([t, l]) => `${TECHS[t].name} ${l}`), ...Object.entries(g.req.buildings || {}).map(([b, l]) => `${BUILDINGS[b].name} ${l} in capital`), ...(g.req.loyalHouses ? [`at least ${g.req.loyalHouses} noble houses loyal for 10 years`] : [])].join(', ') : 'none';
       left.append(h('div', { class: 'card' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, g.name), h('button', { class: 'btn small' + (met ? ' primary' : ''), disabled: !met || cool > 0, onclick: () => app.act(changeGovernment(s, k, id), `Your realm is now a ${g.name}.`) }, 'Reform')),
-        h('div', { class: 'small' }, g.desc), h('div', { class: 'small' }, Object.entries(g.mods).map(([m, v]) => h('span', { class: 'pill' }, `${m} ${v > 0 ? '+' : ''}${v}`))), h('div', { class: 'small ' + (met ? 'good' : 'bad') }, 'Requires: ' + req)));
+        h('div', { class: 'small' }, g.desc), h('div', { class: 'small' }, Object.entries(g.mods).map(([m, v]) => h('span', { class: 'pill' }, modText(m, v)))), h('div', { class: 'small ' + (met ? 'good' : 'bad') }, 'Requires: ' + req)));
     }
     root.append(left);
     const right = h('div');

@@ -79,7 +79,7 @@ export function unitCard(id, opts = {}) {
     txt.cons ? h('div', { class: 'small ucon' }, h('b', null, 'Weak: '), txt.cons) : null,
     d.noRecruit ? h('div', { class: 'small muted' }, txt.notes || 'Not recruited.') : h('div', { class: 'small ucost' }, 'Cost each: ', costList(d.cost, opts.have), d.pietyCost ? ` + ${d.pietyCost} piety` : ''),
     d.noRecruit ? null : h('div', { class: 'small muted' }, upkeepText(d)),
-    d.noRecruit ? null : h('div', { class: 'small muted' }, [reqText(d) ? 'Needs ' + reqText(d) + '.' : null, txt.notes || null].filter(Boolean).join(' ')),
+    d.noRecruit ? null : h('div', { class: 'small muted' }, ...[reqText(d) ? h('span', null, 'Needs ' + reqText(d) + '.') : null, txt.notes ? h('span', null, ' ', txt.notes) : null].filter(Boolean)),
     logistics ? h('div', { class: 'small muted' }, logistics) : null,
     opts.locked ? h('div', { class: 'small bad' }, opts.locked) : null,
     opts.extra || null);

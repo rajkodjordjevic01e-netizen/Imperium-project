@@ -46,7 +46,7 @@ export function intrigueOptions(state, k, mind, L) {
       const p = successChance(state, k, t, type, m.spies);
       const caught = (p * 0.08 + (1 - p) * 0.5);
       const w = p * effect - caught * (honourP(honour) + (atWar ? 0 : L.inc * 0.5)) - (NET_MISSIONS[type]?.gold || 0);
-      if (w > 0) out.push({ id: 'spy_' + type, label: `${m.name} in ${T.name}`, worth: w, cost: NET_MISSIONS[type]?.gold || 0, gold: NET_MISSIONS[type]?.gold || 0, area: 'intrigue', act: () => sendMission(state, k, t, type, m.spies) });
+      if (w > 0) out.push({ id: 'spy_' + type, label: `Spy mission: ${m.name} in ${T.name}`, worth: w, cost: NET_MISSIONS[type]?.gold || 0, gold: NET_MISSIONS[type]?.gold || 0, area: 'intrigue', act: () => sendMission(state, k, t, type, m.spies) });
     };
     const Y = yieldOf(T);
     // a casus belli for the planned war: a forged claim saves the no-cause costs (honour 15, threat 10, legitimacy 10)

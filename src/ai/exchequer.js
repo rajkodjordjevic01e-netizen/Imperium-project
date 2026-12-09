@@ -22,6 +22,7 @@ import { isAutonomous, investOf, setInvest, provinceGoldMonth, INVEST_MAX } from
 import { canTakeCrown, takeCrown, crownPrice } from '../territory/crown.js';
 import { canAnnex, annex, canColonize, colonize } from '../territory/expansion.js';
 import { acceptedSlots, isAccepted, acceptCulture, canAcceptCulture } from '../culture/culture.js';
+import { CULTURES } from '../data/cultures.js';
 import { canRecruit, recruit, armiesOf, dismissUnits, trainingCapacity, drawPool, armyCaps, fromGarrison } from '../military/armies.js';
 import { REVOLT } from '../territory/rebellion.js';
 import { strength, unitCount } from '../military/combat.js';
@@ -473,7 +474,7 @@ function realmLevers(state, k, mind, L) {
       let w = 0;
       for (const pid of k.provinces) { const p = state.provinces[pid]; if (p.culture !== top[0] || !p.stats) continue; const a = whatIf(state, k, p); const b = whatIf(state, k, p, () => { const l = k.acceptedCultures || (k.acceptedCultures = []); l.push(top[0]); return () => { l.pop(); }; }); w += stateWorth(state, k, p, a, b, L); }
       w -= L.inc * 1; // one more admin point
-      if (w > 0) out.push({ id: 'culture', label: `Accept the ${top[0]} culture`, worth: w, cost: 0, gold: 0, lever: true, act: () => { const r = acceptCulture(state, k, top[0]); if (r.ok) aiUse(state, k, 'culture_accepted'); return r; } });
+      if (w > 0) out.push({ id: 'culture', label: `Accept the ${CULTURES[top[0]]?.name || top[0]} culture`, worth: w, cost: 0, gold: 0, lever: true, act: () => { const r = acceptCulture(state, k, top[0]); if (r.ok) aiUse(state, k, 'culture_accepted'); return r; } });
     }
   }
   // government: compare the yield and power of the new form's modifiers (what if), minus the year of reform

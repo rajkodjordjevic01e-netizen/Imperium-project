@@ -16,7 +16,7 @@ export function govRequirementsMet(state, k, g) {
 export function canChangeGovernment(state, k, g) {
   if (!GOVERNMENTS[g] || g === k.government) return { ok: false, reason: 'Already in place.' };
   if (!govRequirementsMet(state, k, g)) return { ok: false, reason: 'Requirements not met.' };
-  if (state.day - k.govChanged < GOV_CHANGE.cooldownDays) return { ok: false, reason: `Reforms are possible once every ${GOV_CHANGE.cooldownDays / DAYS_PER_YEAR} years.` };
+  if (state.day - k.govChanged < GOV_CHANGE.cooldownDays) return { ok: false, reason: `Reforms are possible once every ${Math.round(GOV_CHANGE.cooldownDays / DAYS_PER_YEAR)} years.` };
   if (k.res.gold < GOV_CHANGE.cost.gold) return { ok: false, reason: `Requires ${GOV_CHANGE.cost.gold} gold.` };
   return { ok: true, cost: { gold: GOV_CHANGE.cost.gold } };
 }

@@ -1,6 +1,6 @@
 {
   "name": "imperium",
-  "version": "1.4.6.2",
+  "version": "1.4.6.4",
   "description": "Imperium - single-player medieval grand strategy (browser). Synthesized sound effects and ambience, no music.",
   "type": "module",
   "private": true,

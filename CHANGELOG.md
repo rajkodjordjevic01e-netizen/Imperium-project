@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.6 (2026-12-09): AI 3 "The Reckoner"
+
+- **The whole AI is rebuilt from scratch.** Every option a realm has (build, recruit, research, treaties, spies, war, peace, taxes) is priced in crowns against what the realm is worth, using the game's own formulas; a yearly strategy, a monthly exchequer and daily execution. Allies, pact partners and old friends are never attacked out of the blue. Design: docs/DESIGN_AI_3.md (D-142 to D-153). Save version 15 (old AI state is dropped on load).
+- **New diplomacy rules for every realm:** one rival; at most 3 allies, 1 federation, 3 coalitions, 3 non-aggression pacts and 3 defensive pacts (10 years each), 2 royal marriages (which no longer forbid war); the war leader makes peace for its side, a junior partner may make a separate peace at a cost in trust; Great Powers make their neighbours suspicious.
+- **Fixes:** price level capped at 4x; a crushed rising no longer resets "Recently conquered" (endless re-risings); warbands no longer trip the army-cap check.
+- Report: docs/RELEASE_REPORT_1_4_6.md.
+
 ## 1.4.5.3 (2026-12-08): money from silver
 
 - **Gold is no longer printed.** Coin comes only from silver mines and distant buyers and circulates between crowns, province funds, the people, vaults and the world merchants. Taxes take a share of the people's real coin; spending at home pays them back; debt never creates coin; a slow price level per realm scales gold costs and upkeep. Design: docs/DESIGN_COIN.md (D-126 to D-141). Save version 14. 150-year run: reserves 5 months and University 5 at 33 days of income at y150 (1.4.5.2: 79 months, 1.4 days), corruption 0, but many more rebellions, more famine late and about 2x slower. Report: docs/RELEASE_REPORT_1_4_5_3.md.

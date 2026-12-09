@@ -7,6 +7,7 @@ import { TAX_LEVELS } from '../data/politics.js';
 import { stabilityBreakdown } from '../economy/economy.js';
 import { pietyBreakdown } from '../faith/faith.js';
 import { nobles } from '../economy/strata.js';
+import { armyCaps } from '../military/armies.js';
 
 const M = 30; // days per month
 const popMarks = new WeakMap();
@@ -27,11 +28,14 @@ function trend(stock, perMonth, critDays) {
   return '';
 }
 
+// 1.4.6.1: label on top, value, monthly change under it (the tooltip says "per month"); no "/mo" on the bar itself.
 function chip(ic, label, value, perMonth, cls, tip, onclick) {
   return h('div', { class: 'res ' + cls, tip, onclick, style: onclick ? { cursor: 'pointer' } : null }, icon(ic),
-    h('div', { class: 'rl' }, h('span', { class: 'lbl' }, label), h('span', { class: 'v' }, value)),
-    perMonth !== undefined ? h('span', { class: 'd ' + (perMonth >= 0 ? 'good' : 'bad') }, sign(perMonth) + '/mo') : null);
+    h('div', { class: 'rl' }, h('span', { class: 'lbl' }, label), h('span', { class: 'v' }, value),
+      perMonth !== undefined ? h('span', { class: 'd ' + (perMonth >= 0 ? 'good' : 'bad') }, sign(perMonth)) : h('span', { class: 'd' }, '\u00a0')));
 }
+const group = (...chips) => h('div', { class: 'resgrp' }, chips);
+const CRIT = 90; // a stock that runs out within 3 months turns dark red
 
 export function goldRows(k) {
   const st = k.stats;
@@ -55,32 +59,42 @@ export function topResources(s, k, app) {
   const st = k.stats; if (!st) return [];
   const out = [];
   const gRows = goldRows(k), gNet = gRows.reduce((a, [, v]) => a + v, 0);
-  out.push(chip('gold', 'Gold', fmtNum(k.res.gold), gNet, trend(k.res.gold, gNet, 90),
+  out.push(chip('gold', 'Gold', fmtNum(k.res.gold), gNet, trend(k.res.gold, gNet, CRIT),
     () => breakdown('Gold', gRows, { note: `Treasury ${fmtNum(k.res.gold)}. Upkeep is paid at the end of each month (${fmtNum(k.upkeepDue || 0)} owed so far).` + (k.res.gold < 0 ? '<br><span class="bad">In debt: construction, research and recruitment are suspended; troops desert.</span>' : '') }),
     app && (() => app.openScreen('economy'))));
   const fRows = foodRows(k), fNet = fRows.reduce((a, [, v]) => a + v, 0);
   const daysLeft = fNet < 0 ? Math.floor(k.res.food / (-fNet / M)) : null;
-  out.push(chip('food', 'Food', fmtNum(k.res.food), fNet, trend(k.res.food, fNet, 60),
+  out.push(chip('food', 'Food', fmtNum(k.res.food), fNet, trend(k.res.food, fNet, CRIT),
     () => breakdown('Food', fRows, { note: `Stored ${fmtNum(k.res.food)} / ${fmtNum(k.storage)}. Food is eaten daily.` + (daysLeft != null ? ` <span class="bad">Runs out in ~${daysLeft} days.</span>` : '') + (k.foodShortageDays ? `<br><span class="bad">Famine for ${k.foodShortageDays} days!</span>` : '') })));
   for (const [r, name, extra] of [['wood', 'Wood', []], ['stone', 'Stone', []], ['iron', 'Iron', [['Armour & shot upkeep', -(st.armyUpkeep.iron || 0) * M]]]]) {
     const rows = [[r === 'wood' ? 'Lumber mills' : r === 'stone' ? 'Quarries' : 'Iron mines', st.prod[r] * M], ...extra];
     const net = rows.reduce((a, [, v]) => a + v, 0);
-    out.push(chip(r, name, fmtNum(k.res[r]), net, trend(k.res[r], net, 60), () => breakdown(name, rows, { note: `Stored ${fmtNum(k.res[r])} / ${fmtNum(k.storage)}. Build Warehouses to store more.` + (r === 'iron' ? ' Any iron shortfall is bought by the smiths at 1.5× market price.' : '') })));
+    out.push(chip(r, name, fmtNum(k.res[r]), net, trend(k.res[r], net, CRIT), () => breakdown(name, rows, { note: `Stored ${fmtNum(k.res[r])} / ${fmtNum(k.storage)}. Build Warehouses to store more.` + (r === 'iron' ? ' Any iron shortfall is bought by the smiths at 1.5× market price.' : '') })));
   }
   let nob = 0; for (const pid of k.provinces) nob += nobles(s.provinces[pid]);
-  // population trend: compared with the figure about a month ago (kept on the UI side, not in the save)
-  let mk = popMarks.get(k); if (!mk || s.day < mk.day) { mk = { day: s.day, pop: st.pop, prev: st.pop }; popMarks.set(k, mk); }
-  if (s.day - mk.day >= M) { mk.prev = mk.pop; mk.pop = st.pop; mk.day = s.day; }
-  const popDelta = st.pop - mk.prev;
-  out.push(chip('pop', 'People', fmtNum(st.pop), mk.prev !== st.pop ? popDelta : undefined, popDelta > 0 ? 'trend-up' : popDelta < 0 ? 'trend-down' : '',
-    () => breakdown('Population', [['Peasants', st.pop - nob], ['Nobles', nob], ['Working', st.employed], ['Idle', st.unemployed]], { total: false, note: `Average happiness ${Math.round(st.happiness)}.` })));
-  out.push(chip('military', 'Troops', fmtNum(st.soldiers + st.garrison), undefined, '',
-    () => breakdown('Military', [['Field armies', st.soldiers], ['Garrisons', st.garrison]], { total: false, note: `Gold upkeep ${fmtNum(st.armyUpkeep.gold * M)}/month including fleets; food ${fmtNum(st.armyUpkeep.food * M)}/month.` })));
+  const peas = st.pop - nob;
+  // 1.4.6.1: People split into Nobles and Peasants. Trend = change against the figure about a month ago (UI side only, not saved)
+  let mk = popMarks.get(k); if (!mk || s.day < mk.day) { mk = { day: s.day, nob, peas, pNob: nob, pPeas: peas }; popMarks.set(k, mk); }
+  if (s.day - mk.day >= M) { mk.pNob = mk.nob; mk.pPeas = mk.peas; mk.nob = nob; mk.peas = peas; mk.day = s.day; }
+  const dN = nob - mk.pNob, dP = peas - mk.pPeas;
+  const tr = (d) => (d > 0 ? 'trend-up' : d < 0 ? 'trend-down' : '');
+  const people = [
+    chip('crown', 'Nobles', fmtNum(nob), mk.pNob !== nob ? dN : undefined, tr(dN),
+      () => breakdown('Nobles', [], { total: false, note: `${fmtNum(nob)} nobles, ${(nob / Math.max(1, st.pop) * 100).toFixed(1)}% of your ${fmtNum(st.pop)} people. Noble troops such as Pikemen and Knights are recruited from them. Change over the last month: ${sign(dN)}.` })),
+    chip('pop', 'Peasants', fmtNum(peas), mk.pPeas !== peas ? dP : undefined, tr(dP),
+      () => breakdown('Peasants', [['Working', st.employed], ['Idle', st.unemployed]], { total: false, note: `${fmtNum(peas)} peasants. Average happiness ${Math.round(st.happiness)}. Change over the last month: ${sign(dP)}.` })),
+  ];
+  const cap = armyCaps(s, k);
+  people.push(chip('military', 'Troops', fmtNum(st.soldiers + st.garrison), undefined, '',
+    () => breakdown('Military', [['Field armies', st.soldiers], ['Garrisons', st.garrison]], { total: false, note: `Up to ${cap.count} field armies of ${fmtNum(cap.size)} men each. Gold upkeep ${fmtNum(st.armyUpkeep.gold * M)} per month including fleets; food ${fmtNum(st.armyUpkeep.food * M)} per month.` }),
+    app && (() => app.openScreen('military'))));
   const sb = stabilityBreakdown(s, k); const target = k.stabilityTarget ?? sb.reduce((a, [, v]) => a + v, 0);
-  out.push(chip('realm', 'Stability', Math.round(k.stability), undefined, target > k.stability + 1 ? 'trend-up' : target < k.stability - 1 ? (k.stability < 30 ? 'trend-crit' : 'trend-down') : '',
+  const realm = [];
+  realm.push(chip('realm', 'Stability', Math.round(k.stability), undefined, target > k.stability + 1 ? 'trend-up' : target < k.stability - 1 ? (k.stability < 30 ? 'trend-crit' : 'trend-down') : '',
     () => breakdown('Stability', sb, { total: false, unit: '', note: `Current ${Math.round(k.stability)}, drifting toward ${Math.round(Math.max(0, Math.min(100, target)))}.` }),
     app && (() => app.openScreen('realm'))));
   const pb = pietyBreakdown(s, k), pn = pb.reduce((a, [, v]) => a + v, 0); // 1.2 faith
-  out.push(chip('piety', 'Piety', fmtNum(Math.floor(k.piety || 0)), pn, '', () => breakdown('Piety per month', pb, { unit: '' }), app && (() => app.openScreen('government'))));
-  return out;
+  realm.push(chip('piety', 'Piety', fmtNum(Math.floor(k.piety || 0)), pn, '', () => breakdown('Piety per month', pb, { unit: '' }), app && (() => app.openScreen('government'))));
+  // 1.4.6.1: four groups - Treasury · Goods · People · Realm
+  return [group(out[0]), group(...out.slice(1, 5)), group(...people), group(...realm)];
 }

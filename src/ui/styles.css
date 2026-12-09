@@ -34,7 +34,7 @@ input[type=number] { width: 80px; }
 label { color: var(--muted); }
 
 /* Main layout */
-.game { position: absolute; inset: 0; display: grid; grid-template-rows: 46px 1fr; grid-template-columns: 64px 1fr 360px; grid-template-areas: "top top top" "nav map side"; }
+.game { position: absolute; inset: 0; display: grid; grid-template-rows: 50px 1fr; grid-template-columns: 64px 1fr 360px; grid-template-areas: "top top top" "nav map side"; }
 .topbar { grid-area: top; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: linear-gradient(#3b2f22, #241d15); border-bottom: 2px solid var(--edge); box-shadow: 0 2px 8px #0009; z-index: 5; }
 .realm-badge { display: flex; align-items: center; gap: 8px; padding-right: 10px; border-right: 1px solid var(--edge); cursor: pointer; }
 .realm-badge .name { font-family: var(--serif); color: var(--gold2); font-size: 15px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -266,3 +266,21 @@ table.tbl tr.me td { background: #d4a94a18; }
 .cnum { min-width: 110px; text-align: right; font-size: 12px; }
 .cbtn { min-width: 58px; }
 .nav button.lang-btn { font-weight: 700; font-size: 13px; height: 32px; color: var(--gold); }
+
+/* 1.4.6.1 top bar: four groups, bigger type, fits 1366 px; icons drop below 1500 px, labels below 1280 px */
+.topbar { gap: 4px; padding: 0 8px; white-space: nowrap; }
+.resgrp { display: flex; gap: 2px; padding: 0 5px; border-right: 1px solid #6b563688; }
+.resgrp:last-of-type { border-right: none; }
+.res { min-width: 0; padding: 2px 6px; background: transparent; border: 1px solid transparent; gap: 5px; }
+.res:hover { background: #ffffff0d; border-color: #6b563688; }
+.res .rl { align-items: center; line-height: 1.1; }
+.res .lbl { font-size: 10.5px; text-transform: none; letter-spacing: .02em; opacity: .75; }
+.res .v { font-size: 15px; font-variant-numeric: tabular-nums; }
+.res .d { font-size: 11px; font-variant-numeric: tabular-nums; }
+.res.trend-crit { background: #5a1f16; border-color: #b5442e; }
+.res.trend-crit .v { color: #ffb09c; }
+.realm-badge { flex: 0 1 auto; min-width: 0; }
+.clock { flex: none; gap: 5px; }
+.date { min-width: 0; font-size: 14px; }
+@media (max-width: 1500px) { .res > svg { display: none; } .realm-badge .name { max-width: 170px; } .realm-badge .small { display: none; } }
+@media (max-width: 1280px) { .res > svg { display: block; } .res .lbl { display: none; } .realm-badge .name { max-width: 120px; } .speed .btn { padding: 3px 5px; } }

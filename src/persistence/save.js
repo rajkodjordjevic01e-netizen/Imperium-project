@@ -1,3 +1,4 @@
+import { clausesOf } from '../diplomacy/peacetable.js';
 import { initTribes } from '../territory/tribes.js';
 // Save/load: versioned JSON snapshots with integrity checksums and migrations. The browser layer (ui/storage.js)
 // stores them in IndexedDB (gzip-compressed when CompressionStream exists) with slot rotation and atomic writes.
@@ -60,6 +61,16 @@ export const MIGRATIONS = {
   // 14 -> 15 (1.4.6 AI 3 "The Reckoner"): the old AI's mind is dropped; each AI realm rebuilds its mind (plan, knobs,
   // friendship memory) on its first day and prices its plans at once. Running wars keep their aims (w.aiGoal).
   14: (s) => { for (const k of s.kingdoms || []) delete k.mind; s.version = 15; return s; },
+  // 1.4.7 peace table, federation rework, chosen rivals: pending peace offers become clause lists (tribute treaties run
+  // on as 5-year reparations unchanged); federations keep level, gold, cohesion and members (even above the new cap) and
+  // get empty dues/arrears/loans/votes; realms keep their rivals, and a realm without one gets a 12-month grace
+  15: (s) => {
+    for (const p of s.pending || []) if (p.type === 'proposal' && p.kind === 'peace' && p.data?.terms && !Array.isArray(p.data.terms.clauses)) p.data.terms = { winner: p.data.terms.winner, clauses: clausesOf(p.data.terms) };
+    for (const f of s.federations || []) { f.contrib = f.contrib || {}; f.arrears = f.arrears || {}; f.withdrawn = f.withdrawn || {}; f.lastAsk = f.lastAsk || {}; f.loans = f.loans || []; f.votes = f.votes || []; }
+    for (const k of s.kingdoms || []) if (k.id >= 0 && k.rivalGraceUntil == null) k.rivalGraceUntil = (s.day || 0) + 365;
+    s.allianceBans = s.allianceBans || [];
+    s.version = 16; return s;
+  },
 };
 function migrate11to12(s) {
   const LW = { wood: 300, stone: 150, gold: 250 }, G = 1.6;

@@ -95,7 +95,7 @@ test('save v13 -> v14: coin starts on the first day after loading, and saves kee
   body.version = 13; delete body.coin; for (const k of body.kingdoms) { delete k.coin; delete k.cx; delete k.coinFactor; delete k.coinBase; delete k.priceLevel; }
   w.body = JSON.stringify(body); w.checksum = hashString(w.body);
   const m = deserialize(JSON.stringify(w));
-  assert.equal(m.version, SAVE_VERSION); assert.equal(SAVE_VERSION, 15); // 1.4.6: v15 (Reckoner mind)
+  assert.equal(m.version, SAVE_VERSION); assert.equal(SAVE_VERSION, 16); // 1.4.7: v16 (peace table, federations, chosen rivals)
   run(m, 2);
   for (const k of m.kingdoms.filter((x) => x.alive)) { assert.ok(k.coin > 0, 'the people hold coin'); assert.ok(Math.abs(coinFactor(k) - 1.5) < 0.3, 'taxes continue at 1.5x their old level'); }
   run(m, 300);

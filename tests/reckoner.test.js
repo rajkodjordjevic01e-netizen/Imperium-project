@@ -120,7 +120,7 @@ test('the Home Front guard: no AI war is declared while the guard is breached (2
   for (const k of s.kingdoms) assert.equal(k.mind?.stats?.guardBreachDeclared || 0, 0, k.name);
 });
 
-test('determinism and save v15: same seed, same world; a reloaded game continues identically', () => {
+test('determinism and save v16: same seed, same world; a reloaded game continues identically', () => {
   const a = createGame({ seed: 'det', size: 'small', numAI: 12, observer: true });
   const b = createGame({ seed: 'det', size: 'small', numAI: 12, observer: true });
   for (let d = 0; d < 400; d++) { tick(a); tick(b); }
@@ -128,22 +128,23 @@ test('determinism and save v15: same seed, same world; a reloaded game continues
   const c = deserialize(serialize(a));
   for (let d = 0; d < 200; d++) { tick(a); tick(c); }
   assert.equal(hash(a), hash(c));
-  assert.equal(SAVE_VERSION, 15);
+  assert.equal(SAVE_VERSION, 16);
 });
 
-test('rivals: every realm has exactly one, never a realm it is tied to; relations -30; war score +20%', () => {
-  const s = smallGame(); for (let d = 0; d < 31; d++) tick(s);
-  rivalsMonthly(s);
+test('rivals (1.4.7): chosen within the grace, never a realm it is tied to; relations -30', () => {
+  const s = smallGame();
+  for (const k of s.kingdoms) if (k.alive && k.id >= 0) assert.equal(k.rival ?? null, null, 'nobody is given a rival at the start');
+  for (let d = 0; d < 372; d++) tick(s);
   for (const k of s.kingdoms) {
-    if (!k.alive || k.id < 0) continue;
-    const r = rivalOf(s, k.id); assert.ok(r != null, `${k.name} has a rival`);
+    if (!k.alive || k.id < 0 || k.isPlayer) continue; // the player chooses for itself
+    const r = rivalOf(s, k.id); assert.ok(r != null, `${k.name} named a rival within its grace`);
     assert.ok(!tiedTo(s, k.id, r));
   }
   const k = s.kingdoms[1], r = rivalOf(s, k.id);
   assert.ok(canPropose(s, k.id, r, 'alliance').ok === false);
-  const o = opinion(s, k.id, r); k.rival = null; const r2 = s.kingdoms[r].rival; s.kingdoms[r].rival = null;
+  const o = opinion(s, k.id, r); const r1 = k.rival; k.rival = null; const r2 = s.kingdoms[r].rival; s.kingdoms[r].rival = null;
   assert.equal(opinion(s, k.id, r) + RIVAL.opinion, o);
-  k.rival = r; s.kingdoms[r].rival = r2;
+  k.rival = r1; s.kingdoms[r].rival = r2;
 });
 
 test('limits: 3 allies, 3 non-aggression pacts, 3 defensive pacts, 2 royal marriages, 1 federation, 3 coalitions', () => {

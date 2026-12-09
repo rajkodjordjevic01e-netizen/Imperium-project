@@ -60,7 +60,7 @@ export function applyClauses(state, w, clauses, ctx) {
         const p = state.provinces[c.province]; if (!p || !losers.includes(p.owner) || state.kingdoms[p.owner]?.capital === p.id) break;
         const ruler = releaseRuler(state, p); if (!ruler) break;
         const from = p.owner, h = state.houses?.[p.baron];
-        const K = newKingdom(state, new Rng(`${state.seed}:release:${state.day}:${p.id}`), { culture: p.culture || state.kingdoms[from].culture, religion: p.religion || state.kingdoms[from].religion, provinces: [p.id], ruler, leaderFrom: from });
+        const K = newKingdom(state, new Rng(`${state.seed}:release:${state.day}:${p.id}`) /* i18n-ignore */, { culture: p.culture || state.kingdoms[from].culture, religion: p.religion || state.kingdoms[from].religion, provinces: [p.id], ruler, leaderFrom: from });
         if (h) { h.gone = true; for (const q of state.provinces) if (q.baron === h.id) q.baron = null; } // the house is now the royal line of the new realm
         rel(state, K.id, wl).trust = (rel(state, K.id, wl).trust || 0) + 30;
         chronicle(state, 'peace', `By the peace, ${p.name} was released from ${state.kingdoms[from].name} as ${K.name}, under ${ruler.name}.`, [K.id, from, wl], 3);

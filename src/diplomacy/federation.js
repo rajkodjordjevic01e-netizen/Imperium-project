@@ -128,7 +128,7 @@ export function proposeVaultLevel(state, k) {
 // ---------------------------------------------------------------- withdrawals
 /** The most a member may ask for: 30% of the vault for the strongest, scaled by power for the others. */
 export function withdrawLimit(state, f, kid) {
-  const strongest = Math.max(...f.members.map((m) => powerScore(state, m)), 1);
+  const strongest = Math.max(...f.members.map((m) => powerScore(state, m)), 1e-9);
   return Math.floor(f.vault.gold * FED.withdrawShare * Math.min(1, powerScore(state, kid) / strongest));
 }
 export function canWithdraw(state, k, amount) {

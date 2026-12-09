@@ -125,6 +125,18 @@ await step('1.4 diplomatic map mode and right-click actions', async () => {
   await page.evaluate(() => { const s = window.imperium.state; s.settings.fog = true; s.greatPowers = []; });
   await page.keyboard.press('Shift+Digit1');
 });
+// 1.4.6.1: typing into the side panel while the game runs must survive the periodic refresh
+await step('typing survives refresh', async () => {
+  await page.evaluate(() => { const a = window.imperium; document.querySelectorAll('.modal-back').forEach((x) => x.remove()); a.closeScreen(); a.selectedArmy = null; a.selectedFleet = null; a.sideTab.prov = 'recruit'; a.focusProvince(a.me.capital); a.prefs.pauseOnEvents = false; a.prefs.pauseOnWar = false; a.prefs.pauseOnResearch = false; a.state.manualBattles = false; a._pb = a.state.pendingBattle; a.state.pendingBattle = null; a.dialogOpen = false; a.setSpeed(3); });
+  await page.evaluate(() => { const i = document.querySelector('.side input[type=number]'); i.value = ''; i.focus(); });
+  const d0 = await page.evaluate(() => window.imperium.state.day); await page.keyboard.type('250', { delay: 250 }); await page.waitForTimeout(700);
+  const dbg = await page.evaluate(() => { const a = window.imperium, s = a.state; return { speed: a.speed, dlg: a.dialogOpen, pb: !!s.pendingBattle, pn: !!s.pendingNaval, pp: !!s.pendingPrisoners, pend: s.pending.length, run: a.running }; });
+  const r = await page.evaluate(() => ({ v: document.activeElement?.value, tag: document.activeElement?.tagName, day: window.imperium.state.day }));
+  await page.evaluate(() => { const a = window.imperium; a.setSpeed(0); Object.assign(a.prefs, { pauseOnEvents: true, pauseOnWar: true, pauseOnResearch: true }); a.state.manualBattles = true; a.state.pendingBattle = a._pb; document.activeElement?.blur(); });
+  if (r.day <= d0) throw new Error('the game did not run during the typing test: ' + JSON.stringify(dbg));
+  if (r.v !== '250' || r.tag !== 'INPUT') throw new Error('typing lost while running: ' + JSON.stringify(r));
+  console.log('typing survived refresh at day', r.day);
+});
 await step('developer mode panel', async () => {
   await page.evaluate(() => document.querySelectorAll('.modal-back').forEach((x) => x.remove()));
   await page.keyboard.press('Control+Shift+KeyD'); await page.waitForSelector('.devpre', { timeout: 2000 });

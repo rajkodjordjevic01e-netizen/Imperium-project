@@ -207,7 +207,12 @@ await step('save', async () => {
 // confirm/prompt dialogs through real clicks (regression: OK used to resolve as Cancel)
 await step('rename army via prompt', async () => {
   await page.evaluate(() => { const a = window.imperium; a.prefs.pauseOnEvents = false; a.state.pending.length = 0; document.querySelectorAll('.modal-back').forEach((m) => m.remove()); a.dialogOpen = false; });
-  await page.evaluate(() => { const a = window.imperium; const ar = Object.values(a.state.armies).find((x) => x.owner === 0); a.closeScreen(); a.selectedArmy = ar.id; a.refreshSide(); });
+  await page.evaluate(async () => {
+    const a = window.imperium; let ar = Object.values(a.state.armies).find((x) => x.owner === 0);
+    // the war earlier in this script can cost the player every army (1.4.6 AI fights harder): raise a small one for the test
+    if (!ar) { const { createArmy } = await import('/src/military/armies.js'); ar = createArmy(a.state, a.me, a.me.capital, { spearman: 150 }); console.log('raised a test army'); }
+    a.closeScreen(); a.selectedArmy = ar.id; a.refreshSide();
+  });
   await page.click('.side button:has-text("Rename")'); await page.fill('.modal input', 'Test Host'); await page.click('.modal button:has-text("OK")');
   const nm = await page.evaluate(() => window.imperium.state.armies[window.imperium.selectedArmy]?.name);
   if (nm !== 'Test Host') throw new Error('rename did not apply: ' + nm);

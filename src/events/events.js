@@ -1,3 +1,4 @@
+import { HAPPY } from '../data/balance.js';
 import { book, coinWorld } from '../economy/coin.js';
 import { kinAvenge } from '../dynasty/kin.js';
 // Dynamic event engine. Events fire from real simulation conditions; each has options with real effects.
@@ -99,7 +100,7 @@ export const EVENTS = {
       { label: 'Ignore them (devastation)', ai: { economy: 1 }, effect: (s, k) => { const p = provs(s, k).find((x) => Object.values(x.garrison).reduce((a, b) => a + b, 0) < 50); if (p) { p.devastation = Math.min(1, p.devastation + 0.2); p.happiness -= 6; } } },
     ] },
   war_weariness: {
-    title: 'Anti-War Protests', cond: (s, k) => k.warExhaustion > 45 && warsOf(s, k.id).length > 0, weight: 4, cooldown: 360,
+    title: 'Anti-War Protests', cond: (s, k) => k.warExhaustion > 45 + HAPPY.warExhaustionFree && warsOf(s, k.id).length > 0, weight: 4, cooldown: 360,
     text: () => 'Crowds demand an end to the war.',
     options: [
       { label: 'Promise peace soon (+happiness)', ai: { diplomacy: 1 }, effect: (s, k) => { for (const p of provs(s, k)) p.happiness += 5; k.aiMemory.wantsPeace = s.day; } },

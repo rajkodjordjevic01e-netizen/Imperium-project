@@ -165,6 +165,14 @@ export function warEnded(state, w, terms, winnerSide) {
     const st = k.mind.stats; if (met) st.aimsMet = (st.aimsMet || 0) + 1; else st.aimsFailed = (st.aimsFailed || 0) + 1;
     // calibration: the odds it went to war on against what came of it (journal: ai.oddsCalibration)
     const o = w.aiAim?.[kid]?.odds; if (o != null && w.aiGoal[kid] === 'conquest') { const b = String(Math.min(9, Math.floor(o * 10))); st.calib = st.calib || {}; const c = st.calib[b] || (st.calib[b] = [0, 0]); c[0]++; if (met) c[1]++; }
+    // 1.4.6.6: the war weariness this war really added against what its plan expected (security.js exhaustionCalibration)
+    const A = w.aiAim?.[kid];
+    if (A?.ex != null && A.ex0 != null) { const real = Math.max(0, Math.max(k.mind.exWar || 0, k.warExhaustion || 0) - A.ex0); st.exCal = st.exCal || [0, 0]; st.exCal[0] += A.ex; st.exCal[1] += real; }
+    // and the land it took, watched for five years for a rising (security.js conquestRiseRate)
+    if (side === winnerSide && terms.type === 'cede') {
+      const L = state.aiConquests || (state.aiConquests = { open: [], rose: 0, held: 0 });
+      for (const pid of terms.provinces || []) if (state.provinces[pid]?.owner === +kid) L.open.push({ pid, kid: +kid, day: state.day });
+    }
     if (k.mind.plan?.type === 'war' && k.mind.plan.war === w.id) k.mind.plan = { type: 'develop', target: null, worth: 0, why: 'Recover and grow.', since: state.day };
   }
 }

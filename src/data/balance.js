@@ -60,6 +60,7 @@ export const HAPPY = {
   base: 47, temple: 3, fortress: 1.2, townHall: 2, capital: 10, stability: 0.2,
   stateFaith: 4, foreignFaith: -10, famine: 40, warExhaustion: 0.25, occupied: -25, foreignCulture: -6,
   integration: 8, integrationDays: 1800, devastation: 25, plague: -10,
+  warExhaustionFree: 15, // 1.4.6.6 (Rajko): the first 15 points of war weariness cost no happiness or stability (was 0)
 };
 
 /** Kingdom stability target (stabilityBreakdown) and drift rates */

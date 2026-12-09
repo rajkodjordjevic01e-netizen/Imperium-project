@@ -98,7 +98,8 @@ function learnExhaustion(k, mind) {
 export function setTaxes(state, k, mind, L) {
   learnExhaustion(k, mind);
   const limit = mind.revoltLimit;
-  const E = expectedExhaustion(state, k, mind), dE = Math.max(0, E - (k.warExhaustion || 0));
+  const E = expectedExhaustion(state, k, mind), free = HAPPY.warExhaustionFree || 0;
+  const dE = Math.max(0, Math.max(0, E - free) - Math.max(0, (k.warExhaustion || 0) - free)); // only weariness above the free line hurts
   const dHapE = dE * HAPPY.warExhaustion;
   // stressed stability target at the current bands: the game's own stability rule with exhaustion E and the stressed
   // average happiness; stability drifts toward it (a realm already below it climbs only half way over the horizon)

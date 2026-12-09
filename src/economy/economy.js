@@ -25,6 +25,8 @@ import { clamp, DAYS_PER_YEAR, isMonthStart } from '../core/util.js';
 import { ECON, PROD, HAPPY, STAB, SHORTAGE, ROLES, ECO2 } from '../data/balance.js';
 import { realmMarketDaily, realmTradeMonthly, realmPrice } from './realmmarket.js';
 
+/** 1.4.6.6: war weariness above the free threshold (HAPPY.warExhaustionFree) is what hurts happiness and stability. */
+export const weariness = (k) => Math.max(0, (k.warExhaustion || 0) - HAPPY.warExhaustionFree);
 export { ECON, PROD, HAPPY, STAB, SHORTAGE } from '../data/balance.js';
 
 export function lvl(p, b) { return p.buildings[b] || 0; }
@@ -356,7 +358,7 @@ export function happinessBreakdown(state, p, k) {
   const sh = e.shelter ?? e.housing; add('Overcrowding', -clamp((p.pop / Math.max(1, sh) - 0.95) / 0.05, 0, 1) * 6 - clamp((p.pop / Math.max(1, sh) - 1) / 0.5, 0, 1) * 14); // 1.4.4: -6 at shelter, up to -20 at 150%
   if (lvl(p, 'houses')) add('Houses', lvl(p, 'houses') * 0.5);
   if (k?.lack?.wood) add('No firewood', -5);
-  add('War exhaustion', -k.warExhaustion * HAPPY.warExhaustion);
+  add('War exhaustion', -weariness(k) * HAPPY.warExhaustion);
   add('Overextension', -overextension(state, k) * ECON.overextensionHappy * (1 + (m.overextension || 0)));
   add('Occupied', p.controller !== p.owner ? HAPPY.occupied : 0);
   add('Other cultures', (1 - ownShare(p, k)) * HAPPY.foreignCulture); // 1.4.2 scaled by the share of other cultures
@@ -388,7 +390,7 @@ export function stabilityBreakdown(state, k) {
   add('Legitimacy', (k.legitimacy - 50) * STAB.legitimacy);
   { const le = legitimacyEffects(k); add(le.label || 'Legitimacy band', le.stability); } // 1.3: 80+ / below 50 / below 30
   add('Average happiness', ((k.stats?.happiness || 50) - 50) * STAB.happiness);
-  add('War exhaustion', -k.warExhaustion * STAB.warExhaustion);
+  add('War exhaustion', -weariness(k) * STAB.warExhaustion);
   add('Overextension', -overextension(state, k) * STAB.overextension);
   // balance pass 2: large, diverse realms are harder to hold together (DECISION_LOG D-022)
   add('Size of the realm', -Math.max(0, k.provinces.length - STAB.sizeFree) * STAB.sizePerProvince);

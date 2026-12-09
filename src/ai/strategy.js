@@ -30,7 +30,7 @@ import { provinceYield, upkeepMonth, homeFront, income } from './model.js';
 import { estimateBloc, estimatePower, perceivedBloc, fieldPower, perceivedField, perceivedFieldBloc, noise } from './perception.js';
 import { strength } from '../military/combat.js';
 import { mayTurnOn, oldFriend, lostLand } from './memory.js';
-import { odds, dangerOf, threatCost, exposure, oddsCalibration } from './security.js';
+import { odds, dangerOf, threatCost, exposure, oddsCalibration, exhaustionCalibration, conquestRiseRate } from './security.js';
 import { gloryOf, minOddsOf, revoltLimitOf } from './personality.js';
 import { ledger, perSoldierMonth, powerPerSoldier, affordableSoldiers, raisableMen } from './exchequer.js';
 import { decide, planLabel } from './explain.js';
@@ -104,6 +104,10 @@ export function warValue(state, k, mind, L, t, ad, { power = null, coalition = n
   const glory = gloryOf(mind.pers, L.knobs);
   const termsMult = cb.type === 'none' ? 1 / CB_RULES.noneMult : 1; // everything costs double without a cause: fewer provinces
   let gains = cands.reduce((s, x) => s + x.v, 0) * L.A * (1 + glory) * (cb.type === 'none' ? 0.6 + 0.4 * termsMult : 1);
+  // conquered land rises against its new lord as often as it has so far (learned, 1.4.6.6): each such rising loses the
+  // province again and starts a civil war
+  const rise = conquestRiseRate(state);
+  gains -= rise * cands.reduce((s, x) => s + provinceYield(state, k, state.provinces[x.pid]) * L.A * 0.6 + L.inc * 2, 0);
   if (areRivals(state, k.id, t)) gains *= RIVAL.warScore; // 1.4.6: war score against a rival counts more, so the same war buys more
   if (coalition) gains = gains * 0.5 + (dangerOf(state, k, L)(0) - dangerOf(state, k, L)(0, t)) * 0.8; // containment is worth the danger it lifts
   // the campaign: months, upkeep, casualties, exhaustion on the home front
@@ -118,7 +122,11 @@ export function warValue(state, k, mind, L, t, ad, { power = null, coalition = n
   const soldiers = (k.stats?.soldiers || 0) * (power != null && ownField > 1 ? Math.max(1, power / ownField) : 1);
   const casualties = soldiers * (0.12 + 0.18 * (1 - p)) * (UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1) * 1.5;
   const holyMult = canHoly ? 0.5 : 1;
-  const ex = clamp((0.012 * 30 * M + (1 - p) * 0.06 * 0.3 * 30 * M) * holyMult + 3, 0, 60);
+  // war weariness: the game's monthly rule (0.012 a day, more for occupied land) plus the men lost (lost / people x 250,
+  // wars.js), times what wars have really added against such plans so far (learned, 1.4.6.6)
+  const lostMen = soldiers * (0.12 + 0.18 * (1 - p));
+  const exPlan = (0.012 * 30 * M + (1 - p) * 0.06 * 0.3 * 30 * M + lostMen / Math.max(1, k.stats?.pop || 1) * 250) * holyMult + 3;
+  const ex = clamp(exPlan * exhaustionCalibration(state), 0, 80);
   const H = hf(state, k, mind, ex);
   const home = H.lostYield * M + H.provinces.reduce((s, x) => s + x.P * L.revoltLoss(state.provinces[x.pid]), 0) * 0.5;
   // the cause: honour, threat (coalitions), legitimacy; treaties broken by declaring
@@ -349,7 +357,7 @@ export function declare(state, k, mind, T, v, aim, opts = {}) {
   if (!r?.ok) return null;
   const w = r.war;
   w.aiGoal = { [k.id]: aim };
-  w.aiAim = { [k.id]: { provinces: v.provinces, value: Math.round(v.value), odds: Math.round(v.p * 100) / 100, months: Math.round(v.months) } };
+  w.aiAim = { [k.id]: { provinces: v.provinces, value: Math.round(v.value), odds: Math.round(v.p * 100) / 100, months: Math.round(v.months), ex: Math.round(v.ex * 10) / 10, ex0: Math.round(k.warExhaustion || 0) } };
   mind.plan = { type: 'war', target: T.id, worth: Math.round(v.value), why: `${Math.round(v.p * 100)}% odds; ${v.provinces.length} provinces in view.`, since: state.day, war: w.id, aim: v.provinces, ex: v.ex };
   mind.stats.warsDeclared = (mind.stats.warsDeclared || 0) + 1;
   if (mind.guardBreached) mind.stats.guardBreachDeclared = (mind.stats.guardBreachDeclared || 0) + 1;

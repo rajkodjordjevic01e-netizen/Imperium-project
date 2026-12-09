@@ -58,3 +58,11 @@ test('famine: a realm whose granary runs dry buys the shortfall before anything 
   exchequer(s, k, m, m.knobs, new Rng('famine'));
   assert.ok(k.res.food > before + 100, `food ${before} -> ${k.res.food}`);
 });
+
+test('1.4.6.6: war weariness up to 15 costs no happiness or stability; above it, the old rates', async () => {
+  const { happinessBreakdown, stabilityBreakdown } = await import('../src/economy/economy.js');
+  const s = smallGame(); const k = s.kingdoms[1]; const p = s.provinces[k.capital];
+  const part = (rows) => rows.find(([l]) => l === 'War exhaustion')?.[1] ?? 0;
+  k.warExhaustion = 15; assert.equal(part(happinessBreakdown(s, p, k)), 0); assert.equal(part(stabilityBreakdown(s, k)), 0);
+  k.warExhaustion = 35; assert.equal(part(happinessBreakdown(s, p, k)), -5); assert.equal(part(stabilityBreakdown(s, k)), -7);
+});

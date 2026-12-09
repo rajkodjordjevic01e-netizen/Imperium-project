@@ -49,6 +49,39 @@ export function oddsCalibration(state) {
   state._aiCal = { day, v };
   return v;
 }
+/**
+ * 1.4.6.6: what wars really cost at home, learned from every AI war that has ended (all realms pool their record, as
+ * with the odds): the war weariness each war actually added against what its plan expected. Prior: 4 wars as planned.
+ */
+export function exhaustionCalibration(state) {
+  const day = Math.floor(state.day / 30) * 30;
+  const c = state._aiExCal; if (c && c.day === day) return c.v;
+  let plan = 0, real = 0;
+  for (const k of state.kingdoms) { const e = k.mind?.stats?.exCal; if (e) { plan += e[0]; real += e[1]; } }
+  const v = clamp((real + 40) / (plan + 40), 1, 8);
+  state._aiExCal = { day, v };
+  return v;
+}
+/**
+ * 1.4.6.6: the share of provinces taken in AI wars that rose against their new lord within 5 years (learned, all realms;
+ * prior 1 in 4). Entries are watched monthly: a province now held by a rising of the taker's own counts as risen.
+ */
+export function conquestRiseRate(state) {
+  const day = Math.floor(state.day / 30) * 30;
+  const c = state._aiConqRate; if (c && c.day === day) return c.v;
+  const L = state.aiConquests || (state.aiConquests = { open: [], rose: 0, held: 0 });
+  const still = [];
+  for (const e of L.open) {
+    const p = state.provinces[e.pid], O = state.kingdoms[p?.owner];
+    if (O && O.rebelOf === e.kid) L.rose++;
+    else if (state.day - e.day > 5 * DAYS_PER_YEAR || p?.owner !== e.kid) { if (p?.owner === e.kid) L.held++; }
+    else still.push(e);
+  }
+  L.open = still;
+  const v = clamp((L.rose + 1) / (L.rose + L.held + 4), 0.02, 0.9);
+  state._aiConqRate = { day, v };
+  return v;
+}
 /** Yearly chance that t attacks k: the world's base rate, hostility, a casus belli in hand; friends almost never. */
 export function hazardOf(state, k, t) {
   const T = state.kingdoms[t]; if (!T?.alive) return 0;

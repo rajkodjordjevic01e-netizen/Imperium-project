@@ -82,3 +82,9 @@ public sealed partial class World
 {
     [System.Text.Json.Serialization.JsonIgnore] public NeighborCache _ncache;
 }
+/// <summary>Per-day fog vision cache (fog.js WeakMap; not saved).</summary>
+public sealed class VisionCache { public int day; public Dictionary<int, byte[]> m = new(); }
+public sealed partial class World
+{
+    [System.Text.Json.Serialization.JsonIgnore] public VisionCache _vision;
+}

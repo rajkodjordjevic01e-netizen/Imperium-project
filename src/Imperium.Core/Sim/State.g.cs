@@ -34,9 +34,9 @@ public sealed partial class World
     public List<HistoryEntry> history;
     public List<Note> notes;
     public List<BattleReport> reports;
-    public IdMap<IdMap<Intel>> intel;
+    public IdMap<IdMap<OMap<IntelRec>>> intel;
     public List<object> spyMissions;
-    public List<object> colonyMissions;
+    public List<ColonyMission> colonyMissions;
     public WorldStats stats;
     public EventsState events;
     public Victory victory;
@@ -50,6 +50,7 @@ public sealed partial class World
     public double campTarget;
     public bool manualBattles;
     public PendingBattle pendingBattle;
+    public PendingNaval pendingNaval;
     public double barbarianDefeats;
     public double nobleRevolts;
     public ReportsPrisoners pendingPrisoners;
@@ -89,7 +90,7 @@ public sealed partial class Claim
 public sealed partial class Settings
 {
     public double continents;
-    public bool fog;
+    public bool? fog;
     public string seed;
     public string size;
     public double numAI;
@@ -472,6 +473,8 @@ public sealed partial class Kingdom
     public List<List<object>> libertyParts;
     public double fleetCounter;
     public double rivalLessMonths;
+    public Founding founding;
+    public double deterUntil;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -510,7 +513,7 @@ public sealed partial class KingdomsModifiers
     public string id;
     public string name;
     public NumMap mods;
-    public double until;
+    public double? until;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -820,18 +823,20 @@ public sealed partial class Fleet
     public NumMap ships;
     public NumMap dmg;
     public int loc;
-    public List<object> path;
+    public List<int> path;
     public double progress;
     public int? admiral;
     public double morale;
-    public List<object> cargo;
+    public List<int> cargo;
     public bool flagshipAfloat;
     public int home;
     public double created;
-    public object task;
-    public double lastBattle;
+    public FleetTask task;
+    public double? lastBattle;
+    public bool battleLock;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
+public sealed class FleetTask { public string type; public int? target; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
 
 public sealed partial class War
 {
@@ -861,6 +866,7 @@ public sealed partial class War
     public bool holy;
     public string faith;
     public string targetFaith;
+    public int? founding;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -1683,7 +1689,8 @@ public sealed partial class EventsState
 
 public sealed partial class Victory
 {
-    public List<object> achieved;
+    public List<VictoryAchieved> achieved;
+    public double? defeated;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 

@@ -33,7 +33,7 @@ public sealed class Clause
 public sealed class PendingItem
 {
     public int id; public string type; public int? war; public string side; public int? from; public double day;
-    public string kind; public object data; public string house; public string text;
+    public string kind; public object data; public string house; public string text; public string victory; public string @event; public string title;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -57,3 +57,27 @@ public sealed class HouseMarriage { public int a; public int b; public double bo
 
 /// <summary>A private war between two noble houses of one realm (1.4).</summary>
 public sealed class PrivateWar { public int id; public int kid; public string a; public string b; public double start; public double score; public string crown; public string backed; public double menA; public double menB; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+
+/// <summary>A realm's founding of its own faith and the wars it must survive (1.2).</summary>
+public sealed class Founding { public string faith; public string old; public double day; public List<int> wars; public bool done; public double piety0; public string outcome; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+
+/// <summary>One intelligence report (state.intel[observer][target][kind]).</summary>
+public sealed class IntelRec { public double day; public IntelData data; public double accuracy; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+/// <summary>Union of the four report shapes (scout_military, scout_economy, scout_tech, scout_court); unused fields stay unset.</summary>
+public sealed class IntelData
+{
+    public double? soldiers; public NumMap units; public List<FortIntel> forts; public double? armies;
+    public double? gold, food, income, pop, foodNet;
+    public NumMap techs; public string researching;
+    public string ruler; public List<string> traits; public double? stability, legitimacy, warExhaustion; public string personality;
+    [JsonExtensionData] public Dictionary<string, JsonElement> extra;
+}
+public sealed class FortIntel { public int pid; public double level; public double garrison; }
+
+/// <summary>Settlers on their way to found a colony (state.colonyMissions).</summary>
+public sealed class ColonyMission { public int id; public int owner; public int target; public double arrive; public double settlers; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+
+public sealed class VictoryAchieved { public string type; public double day; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+
+/// <summary>A player sea battle waiting for the Auto/Manual choice.</summary>
+public sealed class PendingNaval { public int pid; public List<int> att; public List<int> def; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }

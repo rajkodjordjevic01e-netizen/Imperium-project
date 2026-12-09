@@ -507,7 +507,6 @@ export function exchequer(state, k, mind, knobs, rng) {
   ];
   for (const o of opts) o.ratio = o.cost > 0 ? o.worth / o.cost : (o.worth > 0 ? Infinity : -Infinity);
   opts.sort((a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || b.ratio - a.ratio || b.worth - a.worth || (a.label < b.label ? -1 : 1));
-  if (process.env.DBGX) mind._opts = { n: opts.length, hurdle: Math.round(L.gp * knobs.keepHurdle * 100) / 100, top: opts.slice(0, 6).map((o) => [o.id, Math.round(o.ratio * 100) / 100, Math.round(o.cost)]), byId: opts.reduce((m, o) => { m[o.id] = (m[o.id] || 0) + 1; return m; }, {}) };
   const floor = (k.upkeepDue || 0) + L.up * 0.25; // this month's bills come first (the debt rule)
   const hurdle = L.gp * knobs.keepHurdle;
   let spent = 0, taken = 0, blocked = null;

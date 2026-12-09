@@ -146,7 +146,7 @@ test('rivals: every realm has exactly one, never a realm it is tied to; relation
   k.rival = r; s.kingdoms[r].rival = r2;
 });
 
-test('limits: 3 allies, 3 non-aggression pacts, 2 royal marriages, 1 federation, 3 coalitions', () => {
+test('limits: 3 allies, 3 non-aggression pacts, 3 defensive pacts, 2 royal marriages, 1 federation, 3 coalitions', () => {
   const s = smallGame(); const k = s.kingdoms[1];
   for (const x of s.kingdoms) x.rival = null;
   const others = s.kingdoms.filter((x) => x.alive && x.id !== k.id && x.id >= 0).map((x) => x.id);
@@ -154,6 +154,10 @@ test('limits: 3 allies, 3 non-aggression pacts, 2 royal marriages, 1 federation,
   const c = canPropose(s, k.id, others[5], 'alliance'); assert.equal(c.ok, false); assert.match(c.reason, /At most 3/);
   for (const t of others.slice(0, LIMITS.naps)) addTreaty(s, 'nap', k.id, t);
   assert.equal(canPropose(s, k.id, others[6], 'nap').ok, false);
+  // defensive pacts (Rajko 2026-12-09): 3 at once, 10 years each
+  for (const t of others.slice(0, LIMITS.defensivePacts)) addTreaty(s, 'defensive_pact', k.id, t);
+  assert.equal(canPropose(s, k.id, others[6], 'defensive_pact').ok, false);
+  const dp = s.treaties.find((x) => x.type === 'defensive_pact'); assert.equal(dp.until - dp.start, 10 * 365);
   s.coalitions = [0, 1, 2].map((i) => ({ id: 900 + i, target: others[7 + i] ?? others[i], members: [k.id], leader: k.id, formed: 0 }));
   assert.equal(canPropose(s, others[4], k.id, 'coalition', { target: others[3] }).ok, false);
 });

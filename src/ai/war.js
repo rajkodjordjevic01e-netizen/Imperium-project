@@ -61,6 +61,8 @@ export function organiseArmies(state, k, mind, ad, rng) {
     const big = landArmies(state, k.id).filter((a) => !a.path.length && a.siegeOf == null && !a.warband && unitCount(a.units) > 8000).sort((a, b) => unitCount(b.units) - unitCount(a.units) || a.id - b.id)[0];
     if (big && rng.chance(ad.coordination)) { const part = {}; for (const t in big.units) if (t !== 'bodyguard') part[t] = Math.floor(big.units[t] / 3); if (splitArmy(state, big, part).ok) aiUse(state, k, 'army_split'); }
   }
+  // at peace, orders left from a war that has ended (attack, siege) no longer bind an army: it is free for garrisons
+  if (!mind.atWar) for (const a of landArmies(state, k.id)) if (a.task && ['attack', 'siege', 'raid', 'intercept'].includes(a.task.type) && !a.path.length) a.task = null;
   garrisons(state, k, mind);
   appointCommanders(state, k);
 }
@@ -244,7 +246,6 @@ export function peace(state, k, mind, ad, rng) {
       if (terms && !covered && more > cost * 6 * margin + rot && !mind.guardBreached) terms = null;
       // nothing worth taking and nothing left in reach: end it
       if (!terms && more <= cost * 6 * margin && years * 12 >= M) { terms = { type: 'white' }; termsWorth = 0; }
-      if (process.env.DBGWP && terms?.type === 'white') console.log('WHITE-WIN', state.day, k.short, 'score', Math.round(myScore), 'yrs', years.toFixed(1), 'M', M, 'occ', occ.length, 'pick', pick.length, 'left', left.length, 'more', Math.round(more), 'cost6', Math.round(cost * 6 * margin), 'offers', JSON.stringify(offers.map((o) => [o.terms.type, Math.round(o.worth)])));
     } else {
       // losing or stuck: weigh white peace (or giving up what they hold) against more months of a war going badly
       const contValue = pNow * provWorth(state, k, L, [...aim].slice(0, 2)) * 0.5 - (1 - pNow) * provWorth(state, k, L, k.provinces.filter((pid) => w[other].includes(state.provinces[pid].controller)).slice(0, 2)) - cost * 6;
@@ -253,10 +254,8 @@ export function peace(state, k, mind, ad, rng) {
         if (w.goal === 'independence' && side === 'def' && myScore <= -40) terms = { type: 'independence', winner: other };
         else if (myScore <= -30 && held.length && held.length < k.provinces.length) terms = { type: 'cede', provinces: held.slice(0, Math.max(1, Math.floor(-myScore / 25))), winner: other };
         else terms = { type: 'white' };
-        if (process.env.DBGWP) console.log('WHITE-LOSE', state.day, k.short, side, 'score', Math.round(myScore), 'yrs', years.toFixed(1), 'cont', Math.round(contValue), 'guard', mind.guardBreached, 'held', held.length, 'pNow', pNow.toFixed(2));
       }
     }
-    if (process.env.DBGW && +process.env.DBGW === w.id) console.log('PEACE', state.day, k.short, 'score', Math.round(myScore), 'terms', JSON.stringify(terms), 'tw', Math.round(termsWorth), 'cost', Math.round(cost), 'guard', mind.guardBreached, 'eval', terms ? evaluatePeace(state, w, enemyLeader, terms) : '-');
     if (!terms) continue;
     if (E.isPlayer && !E.autoManage) {
       if (!state.pending.some((p) => p.type === 'proposal' && p.kind === 'peace' && p.data.war === w.id)) {

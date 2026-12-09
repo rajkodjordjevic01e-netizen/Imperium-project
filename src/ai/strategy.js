@@ -83,14 +83,13 @@ export function warValue(state, k, mind, L, t, ad, { power = null, coalition = n
   const walls = wallsNear + Math.max(0, wallsAll - wallsNear) / 3;
   let theirs = (perceivedFieldBloc(state, k.id, t, cb.type === 'none' ? 0.8 : 0.5) + walls) * (1 + noise(state, 'estb', k.id, t, 30) * err);
   const co = coalitionAgainst(state, k.id); if (co) for (const m of co.members) if (m !== t) theirs += perceivedField(state, k.id, m) * 0.5;
-  if (process.env.DBGS && state.day > +process.env.DBGS) console.log('THEIRS', k.short, t, 'mine', Math.round(mine), 'fieldBloc', Math.round(perceivedFieldBloc(state, k.id, t, cb.type === 'none' ? 1 : 0.6)), 'tField', Math.round(fieldPower(state, t)), 'wallsNear', Math.round(wallsNear), 'wallsAll', Math.round(wallsAll), 'allies', alliesOf(state, t).length);
   // opportunism: a foe already at war has its armies elsewhere
   const busy = warsOf(state, t).filter((w) => !(w.att.includes(k.id) || w.def.includes(k.id))).length;
   theirs /= 1 + L.knobs.opportunism * (ad.opportunism ?? 1) * busy;
   const myWars = warsOf(state, k.id).length;
   if (myWars) mine *= 0.6 / myWars; // our armies are busy too
   const R = mine / Math.max(1, theirs);
-  const p = odds(R) * oddsCalibration(state); // what such odds have really won so far
+  const p = odds(R) * Math.sqrt(oddsCalibration(state)); // what such odds have really won so far (half-weight: a bold AI)
   // gains: the richest provinces the odds can take, nearest first (claims and lost land count in full)
   const n = clamp(Math.round((R - 0.8) * 3), 1, 4);
   const lost = new Set(lostLand(state, k).map((q) => q.id));
@@ -186,6 +185,11 @@ function armyTarget(state, k, mind, L, D, warNeed = 0) {
     if (c < bc) { bc = c; best = P; }
   }
   mind.armyWorth = Math.max(0, D(0) - D(best - pw));
+  // gold above a year's income buys a standing army (Rajko: idle gold is spent, not hoarded): the soldiers that surplus
+  // raises and keeps for two years, within what the realm can raise
+  const surplus = Math.max(0, k.res.gold - 12 * L.inc);
+  const standing = pw + (surplus / (unitGold + spm * 24)) * pps;
+  if (standing > best) { best = Math.min(standing, cap); mind.armyWorth = Math.max(mind.armyWorth, surplus * 0.6); }
   return Math.max(best, Math.min(warNeed, cap));
 }
 
@@ -230,7 +234,6 @@ export function strategy(state, k, mind, knobs, ad, rng) {
         if (lv > v.value) { v = { ...later, value: lv }; build = P; }
       }
       prospects[t] = Math.round(v.value);
-      if (process.env.DBGS && state.day > +process.env.DBGS) console.log('PROS', state.day, k.short, t, 'val', Math.round(v.value), 'p', v.p.toFixed(2), 'R', v.R.toFixed(2), 'gains', Math.round(v.gains), 'lose', Math.round(v.lose), JSON.stringify(v.parts), 'build', Math.round(build), 'pw', Math.round(pw), 'aff', Math.round(affordable), 'reach', Math.round(reach), 'cb', v.cb, 'forge', v.forge, 'gp', L.gp.toFixed(2), 'inc', Math.round(L.inc));
       rows.push({ v, build });
     }
     rows.sort((a, b) => b.v.value - a.v.value || a.v.t - b.v.t);
@@ -299,7 +302,6 @@ export function strategyMonthly(state, k, mind, knobs, ad, rng) {
   else if (plan.type === 'freedom') freedomStep(state, k, mind, knobs, ad);
 }
 function prepareStep(state, k, mind, knobs, ad, rng) {
-  const C = (globalThis.__PREP ||= {}); const cnt = (x) => { C[x] = (C[x] || 0) + 1; };
   const plan = mind.plan, T = state.kingdoms[plan.target];
   const drop = (why) => { mind.stats.plansDropped = (mind.stats.plansDropped || 0) + 1; decide(state, k, mind, 'strategy', `Gave up the plan: ${planLabel(state, plan)}.`, why, { quiet: true }); aiUse(state, k, 'war_plan_cancelled'); mind.plan = { type: 'develop', target: null, worth: 0, why: 'Grow the realm in peace.', since: state.day }; mind.warChest = 0; mind.nextStrategy = state.day + 30; };
   if (!T?.alive) return drop('The target is gone.');
@@ -314,10 +316,9 @@ function prepareStep(state, k, mind, knobs, ad, rng) {
   let v = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false, power: premise });
   mind._hfc = null;
   if (!v) return drop('The war can no longer be declared.');
-  if (process.env.DBGP && +process.env.DBGP === k.id) console.log('PREP', state.day, 'since', state.day - plan.since, 'T', plan.target, 'val', Math.round(v.value), 'p', v.p.toFixed(2), 'prem', Math.round(premise || 0), 'pw', Math.round(pw), 'tgt', mind.armyTarget, 'forge', v.forge, 'cb', v.cb, 'gold', Math.round(k.res.gold), 'chest', mind.warChest, 'parts', JSON.stringify(v.parts), 'gp', mind.goldPrice, 'rho', mind.rho);
   plan.odds = v.p; plan.worth = Math.round(v.value);
   plan.ema = plan.ema == null ? v.value : plan.ema * 0.7 + v.value * 0.3; // a month's swing in the estimates does not end a plan
-  if (plan.ema <= 0) { cnt('premval<=0'); if (process.env.DBGV) console.log('BAD', state.day, k.short, 'T', plan.target, 'cb', v.cb, 'val', Math.round(v.value), 'p', v.p.toFixed(2), 'R', v.R.toFixed(2), 'gains', Math.round(v.gains), 'lose', Math.round(v.lose), JSON.stringify(v.parts), 'prem', Math.round(premise||0), 'pw', Math.round(pw), 'planWorth', plan.worth, 'rho', mind.rho, 'gp', mind.goldPrice); plan.bad = (plan.bad || 0) + 1; if (plan.bad >= 3) return drop('The war is no longer worth it.'); return; }
+  if (plan.ema <= 0) { plan.bad = (plan.bad || 0) + 1; if (plan.bad >= 3) return drop('The war is no longer worth it.'); return; }
   plan.bad = 0;
   // wait for a cause if spies are forging one, for the army, and for the war chest
   if (v.forge) {
@@ -326,19 +327,19 @@ function prepareStep(state, k, mind, knobs, ad, rng) {
     const forging = k.spyMissions.some((m) => m.target === plan.target && m.type === 'fabricate_claim');
     const since = state.day - plan.since;
     const building = agentsOn(k, plan.target) > 0 && netOf(k, plan.target) < (NET_MISSIONS.fabricate_claim?.net || 30) && since < 540;
-    if ((forging && since < 900) || building || (k.spies >= 1 && since < 150)) return cnt('forging'); // spies are forging the claim (intrigue.js)
+    if ((forging && since < 900) || building || (k.spies >= 1 && since < 150)) return; // spies are forging the claim (intrigue.js)
     const bare = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false, noForge: true });
     mind._hfc = null;
-    if (!bare || bare.value <= 0) { cnt('bare<=0'); if (!forging && !building) { plan.noClaim = (plan.noClaim || 0) + 1; if (plan.noClaim >= 6) return drop('No claim could be forged, and the war is not worth it without one.'); } return; } // still worth it only with a cause: keep forging until the plan expires
+    if (!bare || bare.value <= 0) { if (!forging && !building) { plan.noClaim = (plan.noClaim || 0) + 1; if (plan.noClaim >= 6) return drop('No claim could be forged, and the war is not worth it without one.'); } return; } // still worth it only with a cause: keep forging until the plan expires
     v = bare;
   }
   const ready = pw >= (mind.armyTarget || 0) * 0.9 || state.day - plan.since > 540;
-  if (!ready) return cnt('notready');
-  if (premise) { v = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false, noForge: !v.forge }); mind._hfc = null; if (!v || v.value <= 0) return cnt('nowval<=0'); }
-  if (v.p < mind.minOdds) return cnt('odds');
+  if (!ready) return;
+  if (premise) { v = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false, noForge: !v.forge }); mind._hfc = null; if (!v || v.value <= 0) return }
+  if (v.p < mind.minOdds) return;
   // the war must not run the crown into debt within six months (the sums above already price the gold)
   const netWar = income(k) - upkeepMonth(k) - (k.stats?.armyUpkeep?.gold || 0) * 30 * (ECON.campaignUpkeepMult - 1);
-  if (netWar < 0 && k.res.gold < -netWar * 6) return cnt('chest');
+  if (netWar < 0 && k.res.gold < -netWar * 6) return;
   if (!v.guard || mind.guardBreached) { decide(state, k, mind, 'strategy', `Held back the war on ${T.name}.`, `The home front would not bear it (worst province ${Math.round(v.worst * 100)}% revolt risk).`, { quiet: true }); mind.stats.guardHeld = (mind.stats.guardHeld || 0) + 1; return; }
   declare(state, k, mind, T, v, 'conquest');
 }

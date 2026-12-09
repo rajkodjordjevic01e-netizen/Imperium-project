@@ -52,7 +52,7 @@ export const diplomacy = {
     if (filter === 'known' && me) list = list.filter((k) => me.knownKingdoms?.[k.id]);
     if (filter !== 'fallen') list = list.filter((k) => knowsKingdom(s, k.id)); // fog of war
     if (filter === 'neighbours' && me) { const ns = new Set(); for (const pid of me.provinces) for (const n of s.provinces[pid].neighbors) { const o = s.provinces[n.id].owner; if (o != null && o !== me.id) ns.add(o); } list = list.filter((k) => ns.has(k.id)); }
-    const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Realm', 'Ruler', 'Provinces', 'Est. army', me ? 'Their opinion' : 'Personality', me ? 'Your opinion' : 'Government', 'Relations'].map((t) => h('th', null, t))));
+    const tbl = h('table', { class: 'tbl' }, h('tr', null, ['Realm', 'Ruler', 'Provinces', 'Est. army', me ? 'Their opinion' : 'Personality', me ? 'Your opinion' : 'Government', 'Treaties'].map((t) => h('th', null, t))));
     for (const k of list) {
       const r = s.chars[k.rulerId];
       const pub = me ? publicInfo(s, me.id, k.id) : null;
@@ -60,7 +60,7 @@ export const diplomacy = {
         h('td', null, me ? (pub.roughArmy != null ? '~' + fmtNum(pub.roughArmy) : '?') : fmtNum(k.stats.soldiers + k.stats.garrison)),
         me ? h('td', { class: relClass(opinion(s, k.id, me.id)) }, opinion(s, k.id, me.id)) : h('td', null, PERSONALITIES[k.personality]?.name),
         me ? h('td', { class: relClass(opinion(s, me.id, k.id)) }, opinion(s, me.id, k.id)) : h('td', null, GOVERNMENTS[k.government].name),
-        h('td', null, statusPills(app, k.id))));
+        h('td', null, (() => { const pl = statusPills(app, k.id); return pl.length ? pl : h('span', { class: 'muted small' }, 'none'); })())));
     }
     root.append(list.length ? tbl : h('div', { class: 'muted' }, 'No realms in this list.'));
     root.append(h('div', { class: 'small muted', style: { marginTop: '8px' } }, 'Army sizes of foreign realms are rough public estimates. Send spies for better intelligence. Opinion combines trust, hostility, fear, respect, shared culture and faith, and remembered deeds.'));

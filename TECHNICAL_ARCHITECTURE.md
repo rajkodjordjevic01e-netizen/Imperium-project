@@ -5,7 +5,7 @@
 - Plain JavaScript ES modules (ES2020+). No framework, no bundler, no transpiler, **no runtime dependencies**.
 - Rendering: Canvas 2D for the map; DOM, CSS and inline SVG for the interface. Icons and character portraits are
   generated in code. No image, font or audio files.
-- Sound: Web Audio. `src/audio/` synthesizes every sound in code (dsp.js toolkit, sounds.js recipes,
+- Sound (1.4.6.2): Web Audio. `src/audio/` synthesizes every sound in code (dsp.js toolkit, sounds.js recipes,
   rendered in a Web Worker), plays them through master / effects / ambience buses (engine.js), and listens to the UI
   and watches the game state from outside (game.js, battle.js). The simulation never imports it, so headless runs are
   silent and deterministic. Optional recordings can replace any sound via assets/audio/manifest.json.

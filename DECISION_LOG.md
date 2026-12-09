@@ -170,7 +170,7 @@ Decisions taken autonomously during development, with the reason for each. The n
 | D-152 | AI fixes: garrisons left by armies that arrived on a garrison order; war orders cleared at peace; a winner no longer accepts a white peace inside its war's planned campaign months; spies are recruited and agents recalled so a claim can be forged; warbands priced like raising the same men (journal: hired, gold, men). | Found by tracing why plans were not carried out and why provinces rose. |
 | D-153 | Dev invariant: hired warbands and the Federation Army no longer count toward the army-count cap check. | They are outside the caps by rule; the check flagged false violations. |
 
-## Sound effects and ambience (2026-12-09)
+## 1.4.6.2 Sound effects and ambience (2026-12-09)
 
 | ID | Decision | Why |
 |---|---|---|

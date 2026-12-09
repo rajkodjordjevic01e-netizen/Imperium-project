@@ -1,6 +1,6 @@
 # Changelog
 
-## Sound effects and ambience (next release after 1.4.6.1; version number to be confirmed)
+## 1.4.6.2 (2026-12-09): sound effects and ambience
 
 - **The game has sound.** No music and no voices. Every sound is synthesized by the game (54 sounds, rendered in the background when the game starts, nothing downloaded): interface clicks and parchment for menus and dialogs; building, research, coins at the monthly income, recruits trained, chimes for news (sharper for warnings), war drums and horn for a declaration of war, a seal stamp for treaties, bells for a captured city, peace, weddings and coronations, a knell for deaths; on the map, marching feet or hooves when your army moves, sails, a battle horn and clash, siege rams.
 - **Battles:** arrow volleys, crossbows, handguns, cannon and catapults where they are fired, sword clashes and shield knocks panned to where the fighting is, a melee and crowd roar that grow with the size of the fight, hooves when cavalry charges, impact on a charge, routs, a fallen general, wall breaches, rain in rainy battles, and a victory or defeat horn. Naval battles: waves, volleys, boarding, sinking ships.

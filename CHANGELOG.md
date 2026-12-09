@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.6.1 (2026-12-09): UI pass (from docs UX_REVIEW.md)
+
+- **Typing no longer gets wiped while the game runs.** The side panel and open screens were rebuilt 4 times a second; they are now patched in place, so typed numbers, open drop-downs, scroll and focus survive. A browser test checks it.
+- **Top bar in four groups** (Treasury · Goods · People · Realm), bigger numbers (15 px, labels 10.5 px), monthly change under each value without "/mo". **People is replaced by Nobles and Peasants.** A stock that runs out within 3 months turns dark red. Fits a 1366 px screen (icons hide under 1500 px, labels under 1280 px).
+- **Every resource figure is per month:** province output, the realm province table, army upkeep, tax income, rankings, realm statistics and spy reports.
+- **Right-click menu v2:** the most likely action first (attack with an army when at war), long groups folded into side menus (Diplomacy with every proposal and its likely/unlikely read, Declare war per casus belli, Great Power / Prestige, Spies, Faith, Vassal, Federation, tribe, Crown & court, Province policy, each army standing there). Greyed-out items say why right under them.
+- **Province panel:** status chips (people/shelter, happiness, unrest, fort and garrison, armies), the construction queue on every tab, build list with level pips, a one-line effect, gold and days on the button and a "Can build now" filter; recruit cards show Atk / Def / HP / days.
+- **Battles:** your troops are always blue and the enemy red (standards keep the flag colours; Options can switch back to flag colours). Repeated log lines fold ("Spearmen break and run! ×9").
+- Smaller fixes: governor and general drop-downs stay inside the side panel; toasts sit bottom-left above the legend (max 3); the map-mode bar has a solid strip and shows its Shift+number key; legend entries no longer wrap mid-item; the diplomacy table column is "Treaties" and says "none" when empty.
 ## 1.4.6 (2026-12-09): AI 3 "The Reckoner"
 
 - **The whole AI is rebuilt from scratch.** Every option a realm has (build, recruit, research, treaties, spies, war, peace, taxes) is priced in crowns against what the realm is worth, using the game's own formulas; a yearly strategy, a monthly exchequer and daily execution. Allies, pact partners and old friends are never attacked out of the blue. Design: docs/DESIGN_AI_3.md (D-142 to D-153). Save version 15 (old AI state is dropped on load).

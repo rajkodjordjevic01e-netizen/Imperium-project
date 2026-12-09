@@ -125,6 +125,26 @@ await step('1.4 diplomatic map mode and right-click actions', async () => {
   await page.evaluate(() => { const s = window.imperium.state; s.settings.fog = true; s.greatPowers = []; });
   await page.keyboard.press('Shift+Digit1');
 });
+// 1.4.6.1: Federation screen, top-bar chip and right-click entry
+await step('federation screen', async () => {
+  const fid = await page.evaluate(async () => {
+    const a = window.imperium, s = a.state, me = a.me; const T = await import('/src/diplomacy/treaties.js');
+    const other = s.kingdoms.find((k) => k.alive && k.id !== me.id && k.id >= 0 && !T.federationOf(s, k.id));
+    const f = T.federationOf(s, me.id) || T.createFederation(s, me.id, other.id);
+    const third = s.kingdoms.find((k) => k.alive && k.id >= 0 && !f.members.includes(k.id) && !T.federationOf(s, k.id)); if (third) f.members.push(third.id);
+    f.vault = { level: 1, gold: 14200, deposits: { [me.id]: 6000, [other.id]: 5200 }, voluntary: { [me.id]: 2000 } }; f.cohesion = 64;
+    s.history.push({ day: s.day, type: 'federation', text: `The ${f.name} raised its vault to level 1.`, k: f.members, imp: 1 });
+    a.refreshAll(); return f.id;
+  });
+  if (!(await page.locator('.topbar .res:has-text("Federation")').count())) throw new Error('no Federation chip in the top bar');
+  await page.click('.topbar .res:has-text("Federation")'); await page.waitForTimeout(300);
+  const txt = await page.evaluate(() => document.querySelector('.screen')?.innerText || '');
+  for (const w of ['Vault', 'Cohesion', 'Council', 'Members', 'Federation Army', 'Recent decisions']) if (!txt.includes(w)) throw new Error('Federation screen lacks ' + w);
+  await shot('39m-federation');
+  await page.evaluate(() => document.querySelector('.screen .body').scrollTop = 600); await shot('39m2-federation-lower');
+  await page.evaluate(() => window.imperium.closeScreen());
+  console.log('federation screen ok', fid);
+});
 // 1.4.6.1: typing into the side panel while the game runs must survive the periodic refresh
 await step('typing survives refresh', async () => {
   await page.evaluate(() => { const a = window.imperium; document.querySelectorAll('.modal-back').forEach((x) => x.remove()); a.closeScreen(); a.selectedArmy = null; a.selectedFleet = null; a.sideTab.prov = 'recruit'; a.focusProvince(a.me.capital); a.prefs.pauseOnEvents = false; a.prefs.pauseOnWar = false; a.prefs.pauseOnResearch = false; a.state.manualBattles = false; a._pb = a.state.pendingBattle; a.state.pendingBattle = null; a.dialogOpen = false; a.setSpeed(3); });

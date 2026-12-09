@@ -8,6 +8,8 @@ import { stabilityBreakdown } from '../economy/economy.js';
 import { pietyBreakdown } from '../faith/faith.js';
 import { nobles } from '../economy/strata.js';
 import { armyCaps } from '../military/armies.js';
+import { federationOf } from '../diplomacy/treaties.js';
+import { vaultCap } from '../diplomacy/subjects.js';
 
 const M = 30; // days per month
 const popMarks = new WeakMap();
@@ -95,6 +97,11 @@ export function topResources(s, k, app) {
     app && (() => app.openScreen('realm'))));
   const pb = pietyBreakdown(s, k), pn = pb.reduce((a, [, v]) => a + v, 0); // 1.2 faith
   realm.push(chip('piety', 'Piety', fmtNum(Math.floor(k.piety || 0)), pn, '', () => breakdown('Piety per month', pb, { unit: '' }), app && (() => app.openScreen('government'))));
+  // 1.4.6.1: the federation (only for members) - cohesion, with the vault in the tooltip; opens the Federation screen
+  const fed = federationOf(s, k.id);
+  if (fed && fed.vault) realm.push(chip('diplomacy', 'Federation', Math.round(fed.cohesion ?? 70), undefined, (fed.cohesion ?? 70) < 40 ? 'trend-crit' : '',
+    () => `<h4>${fed.name}</h4>Cohesion ${Math.round(fed.cohesion ?? 70)} (breaks apart below 30).<br>Vault ${fmtNum(fed.vault.gold)} / ${fmtNum(vaultCap(fed))}, level ${fed.vault.level}.<br>${fed.members.length} members; president ${s.kingdoms[fed.leader]?.name}.<br><span class="muted">Click for the Federation screen.</span>`,
+    app && (() => app.openScreen('federation'))));
   // 1.4.6.1: four groups - Treasury · Goods · People · Realm
   return [group(out[0]), group(...out.slice(1, 5)), group(...people), group(...realm)];
 }

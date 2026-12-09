@@ -67,7 +67,7 @@ export function ctx14(app, p, ownerK, hidden, kit, part) {
   });
   // ---- federation
   const f = federationOf(s, me.id);
-  if (f && f.members.includes(kid)) submenu('Federation', () => btn('Deposit 1000 gold in the federation vault', { ok: me.res.gold >= 1000, reason: 'Needs 1000 gold.' }, 'Raises cohesion and your weight in the council.', () => app.act(deposit(s, me, 1000))));
+  if (f && f.members.includes(kid)) submenu('Federation', () => { kit.add('Federation screen…', () => app.openScreen('federation', f.id)); btn('Deposit 1000 gold in the federation vault', { ok: me.res.gold >= 1000, reason: 'Needs 1000 gold.' }, 'Adds to the vault (which raises its level and cohesion over time) and to your weight in the council.', () => app.act(deposit(s, me, 1000))); });
   if (f && f.leader === me.id && !f.members.includes(kid)) submenu('Federation', () => btn(`Federation war on ${ownerK.short}`, OK, 'The council votes; members join if it passes and the Federation Army marches.', () => app.act(federationWar(s, me, kid))));
   // ---- Great Power actions and prestige uses
   submenu(isGreatPower(s, me.id) ? 'Great Power' : 'Prestige', () => {

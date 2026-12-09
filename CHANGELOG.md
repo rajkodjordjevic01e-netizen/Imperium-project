@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.6.6 (2026-12-09): wars planned with their real costs; war weariness starts later
+
+- **War weariness costs nothing up to 15 points** (was from 0): happiness -0.25 and stability -0.35 per point above 15; Anti-War Protests from 60 (was 45).
+- **The AI plans wars with their real costs:** the men a war will cost count toward expected weariness, calibrated on what wars really added, and conquered land is priced with the chance it rises again (learned).
+- 150 years: rebellions 468 -> 209, civil wars 435 -> 190, 31 ms per day (was 70); but AI wars 470 -> 179 and battles 11,642 -> 8,076. Report: docs/RELEASE_REPORT_1_4_6_6.md.
+
 ## 1.4.6.5 (2026-12-09): 1.4.6.3 and 1.4.6.4 in one build
 
 - Merges the AI happiness fix and tribe rule (1.4.6.3) with the Serbian translation pass (1.4.6.4); Serbian added for the two new AI log lines. No game changes beyond the two releases. Report: docs/RELEASE_REPORT_1_4_6_5.md.

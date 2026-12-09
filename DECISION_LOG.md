@@ -189,3 +189,11 @@ Decisions taken autonomously during development, with the reason for each. The n
 | D-160 | AI buys food on the world market when its granary would run dry within 45 days (60 days of shortfall, before any other spending). | Replay of the risings: famine was present in 46% of them (-17 happiness, -20 stability), mostly in young rebel realms that then rose again. |
 | D-161 | AI peace: each month of war is also charged the extra chance of risings that its exhaustion brings over the next quarter (learned exhaustion rate per month at war). | Replay: war exhaustion was present in 97% of risings; median realm stability 15. |
 | D-162 | Tribes = starting realms / 5, rounded, between 4 and 12, fixed at world generation (as many as the barbarian camps allow). Old saves keep their tribes. | Rajko. |
+
+## 1.4.6.6 War costs and war weariness (2026-12-09)
+
+| ID | Decision | Why |
+|---|---|---|
+| D-163 | Rule: war weariness costs no happiness or stability up to 15 points (HAPPY.warExhaustionFree; was 0); Anti-War Protests above 60 (was 45). | Rajko: a higher ceiling before war weariness causes rebellion. |
+| D-164 | AI war plans add the men a war will cost (lost / people x 250) to expected weariness, times a learned calibration of real against planned weariness (all realms, at least 1). | Rajko: plan wars with their real costs. |
+| D-165 | AI war plans charge each aimed province the learned share of conquests that rose within 5 years (prior 1 in 4) times a lost province and a civil war. | Same. |

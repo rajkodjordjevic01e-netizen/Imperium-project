@@ -28,3 +28,12 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
 - [ ] P2 economy ... (see checklist below)
 
 ## Module checklist (JS file -> C# file, status)
+
+## Porting conventions (P2/P3, keep to these)
+- One `static partial class` per JS module, PascalCase of the file name (wars.js -> `Wars`). Name clashes with state
+  types: federation.js -> `FedRules`, characters.js -> `Chars`. Functions keep their JS names and argument order.
+- A module may be ported in parts (Part 1 = what earlier modules needed); later parts go in the same file.
+- `state.kingdoms[x]` where x may be null/-1 (barbarians) -> `state.K(x)`. Generic `{ok, reason, msg}` -> `Res`.
+- Port whole JS files at a time; compile errors then list what is still missing.
+- Parity: `node tools/js-bridge/step.mjs <1.4.7 root> <save> <out> econ|day N` vs `Imperium.Headless step <save> <out> econ|day N`,
+  then `Imperium.Headless diff a b`. Economy phase: 0 differences over 400 days (2026-12-09).

@@ -40,3 +40,29 @@ public sealed partial class Kingdom
     /// <summary>k.matIndex ?? 1 (older saves lack it; the C# field reads 0 when absent).</summary>
     public double matIndexOr1() => matIndex == 0 ? 1 : matIndex;
 }
+public sealed partial class World
+{
+    /// <summary>state.kingdoms[id] with JS semantics: undefined (null) for null, -1 (barbarians) or out of range.</summary>
+    public Kingdom K(int? id) => id is int i && i >= 0 && i < kingdoms.Count ? kingdoms[i] : null;
+}
+/// <summary>The { ok, reason, msg } result most JS actions return.</summary>
+public class Res
+{
+    public bool ok; public string reason; public string msg;
+    public static Res Ok(string msg = null) => new() { ok = true, msg = msg };
+    public static Res No(string reason) => new() { ok = false, reason = reason };
+}
+public sealed partial class Province
+{
+    /// <summary>p.conqueredDay ?? d (the field is always set in 1.4.7 saves).</summary>
+    public double conqueredDayOr(double d) => double.IsNaN(conqueredDay) ? d : conqueredDay;
+}
+
+/// <summary>actions.js state._cache: per-day military power and threats (not saved).</summary>
+public sealed class PowerCache { public double day; public Dictionary<int, double> power = new(); public Dictionary<int, List<int>> threats = new(); }
+public sealed partial class World
+{
+    [System.Text.Json.Serialization.JsonIgnore] public PowerCache _cache;
+    /// <summary>engine.js: state.diffParams (DIFFICULTY + AI_DIFFICULTY of the chosen level; not saved).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public NumMap diffParams;
+}

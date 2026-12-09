@@ -56,4 +56,6 @@ public static class Js
         return x.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
     }
     public static double Hypot(double a, double b) => Math.Sqrt(a * a + b * b);
+    /// <summary>JS for-of over an array: by index with the live length (sees pushes and splices made in the loop).</summary>
+    public static IEnumerable<T> Live<T>(List<T> l) { for (int i = 0; i < l.Count; i++) yield return l[i]; }
 }

@@ -354,7 +354,7 @@ public static class Economy
         add("Devastation", -p.devastation * HAPPY["devastation"]);
         add("Plague", p.plague is double pg && pg != 0 ? HAPPY["plague"] : 0);
         add("Garrison", Math.Min(5, garrisonSize(p) / 300));
-        add("Honour", Clamp((k.honor - 50) / 8, -5, 3));
+        add("Honour", Clamp(((k.honor ?? 50) - 50) / 8, -5, 3));
         add("Restless nobles (long peace)", -Monthly.restlessness(state, k));
         if (p.modifiers != null) foreach (var ev in p.modifiers) add(ev.name, Or(ev.happiness, 0));
         return o;

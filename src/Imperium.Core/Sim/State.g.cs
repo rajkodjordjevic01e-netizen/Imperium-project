@@ -11,7 +11,7 @@ public sealed partial class World
     public double version;
     public string calendar;
     public List<Claim> claims;
-    public JsObj incidents;
+    public OMap<List<double>> incidents;
     public double genVersion;
     public string seed;
     public Settings settings;
@@ -41,9 +41,9 @@ public sealed partial class World
     public EventsState events;
     public Victory victory;
     public int? playerId;
-    public List<object> pending;
+    public List<PendingItem> pending;
     public List<HolySites> holySites;
-    public Leagues leagues;
+    public OMap<League> leagues;
     public OMap<CustomFaith> customFaiths;
     public OMap<House> houses;
     public List<Tribe> tribes;
@@ -367,7 +367,7 @@ public sealed partial class Kingdom
     public double legitimacy;
     public double warExhaustion;
     public double prestige;
-    public double honor;
+    public double? honor;
     public double threat;
     public double spies;
     public List<SpyMission> spyMissions;
@@ -430,7 +430,7 @@ public sealed partial class Kingdom
     public KingdomsLastTrade lastTrade;
     public IdMap<double> farmPlan;
     public double? lastWarDay;
-    public double rivalGraceUntil;
+    public double? rivalGraceUntil;
     public double gpChecks;
     public IdMap<double> spyNet;
     public int? spymaster;
@@ -443,10 +443,10 @@ public sealed partial class Kingdom
     public NumMap lastYear;
     public NumMap ledgerYear;
     public int? rival;
-    public double rivalSince;
+    public double? rivalSince;
     public bool rivalWarned;
     public bool rivalPenaltyWarned;
-    public List<int> envoyJobs;
+    public List<double> envoyJobs;
     public IdMap<double> spyAssign;
     public bool fairStart;
     public double horseTrade;
@@ -454,14 +454,14 @@ public sealed partial class Kingdom
     public double lastSuccession;
     public bool kingsPeace;
     public bool _holyWar;
-    public double lastCoronation;
+    public double? lastCoronation;
     public bool capitalLost;
     public double fallen;
     public List<KingdomsThreatLog> threatLog;
     public List<KingdomsHonorLog> honorLog;
     public NumMap lastLoot;
     public double gpGrace;
-    public double lastTreatyBreak;
+    public double? lastTreatyBreak;
     public double govChanged;
     public NumMap falseIntel;
     public List<List<object>> libertyParts;
@@ -799,6 +799,8 @@ public sealed partial class ArmiesTask
 {
     public string type;
     public int target;
+    public int? war;
+    public int? army;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -835,19 +837,19 @@ public sealed partial class War
     public double start;
     public bool active;
     public double score;
-    public List<double> battles;
+    public List<int> battles;
     public NumMap points;
     public NumMap casualties;
-    public object coalition;
-    public List<object> targetProvinces;
+    public int? coalition;
+    public List<int> targetProvinces;
     public WarsCb cb;
     public IdMap<string> aiGoal;
     public IdMap<WarsAiAim> aiAim;
     public WarsResult result;
-    public double end;
+    public double? end;
     public IdMap<bool> _aimDone;
     public int? fed;
-    public double sphere;
+    public int? sphere;
     public bool holy;
     public string faith;
     public string targetFaith;
@@ -876,28 +878,12 @@ public sealed partial class WarsAiAim
 public sealed partial class WarsResult
 {
     public string winner;
-    public WarsResultTerms terms;
+    public PeaceTerms terms;
     public string desc;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
-public sealed partial class WarsResultTerms
-{
-    public string winner;
-    public List<WarsResultTermsClauses> clauses;
-    [JsonExtensionData] public Dictionary<string, JsonElement> extra;
-}
 
-public sealed partial class WarsResultTermsClauses
-{
-    public string type;
-    public double province;
-    public double gold;
-    public double years;
-    public double with;
-    public int vassal;
-    [JsonExtensionData] public Dictionary<string, JsonElement> extra;
-}
 
 public sealed partial class Treaty
 {
@@ -920,12 +906,14 @@ public sealed partial class TreatiesData
     public string vtype;
     public bool aiTyped;
     public double? loyalSince;
-    public double ward;
+    public double? ward;
+    public double gifts;
     public double rateAdj;
     public double tribSet;
     public double missed;
     public double years;
-    public double annexStart;
+    public double? gold;
+    public double? annexStart;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -936,15 +924,18 @@ public sealed partial class Federation
     public int leader;
     public List<int> members;
     public double founded;
-    public double cohesion;
+    public double? cohesion;
     public Vault vault;
     public IdMap<double> contrib;
     public IdMap<double> arrears;
     public IdMap<double> withdrawn;
     public IdMap<double> lastAsk;
-    public List<object> loans;
+    public List<FedLoan> loans;
     public List<FedVote> votes;
     public int? armyId;
+    public FedTerm elected;
+    public FedTerm disgraced;
+    public IdMap<double> lastEmbezzle;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -954,6 +945,7 @@ public sealed partial class Vault
     public double gold;
     public IdMap<double> deposits;
     public IdMap<double> voluntary;
+    public double? looted;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -1130,7 +1122,7 @@ public sealed partial class WorldStats
     public NumMap counts;
     public double aiReviews;
     public double aiDeferred;
-    public StatsAiUse aiUse;
+    public OMap<AiUseRec> aiUse;
     public NumMap honorWhy;
     public IdMap<double> milPts;
     public NumMap fed;
@@ -1708,31 +1700,10 @@ public sealed partial class HolySites
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
-public sealed partial class Leagues
-{
-    public LeaguesAncestors ancestors;
-    public LeaguesCovenant covenant;
-    public LeaguesRadiant radiant;
-    [JsonExtensionData] public Dictionary<string, JsonElement> extra;
-}
 
-public sealed partial class LeaguesAncestors
-{
-    public int leader;
-    public List<int> members;
-    public double since;
-    [JsonExtensionData] public Dictionary<string, JsonElement> extra;
-}
 
-public sealed partial class LeaguesCovenant
-{
-    public int leader;
-    public List<int> members;
-    public double since;
-    [JsonExtensionData] public Dictionary<string, JsonElement> extra;
-}
 
-public sealed partial class LeaguesRadiant
+public sealed partial class League
 {
     public int leader;
     public List<int> members;

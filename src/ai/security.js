@@ -99,6 +99,10 @@ export function conquestOption(state, k, t, L, glory = 0.15) {
   const T = state.kingdoms[t]; if (!T?.alive) return 0;
   const near = new Set(); for (const pid of k.provinces) for (const n of state.provinces[pid].neighbors) near.add(n.id);
   const ys = T.provinces.filter((pid) => near.has(pid) && pid !== T.capital).map((pid) => state.provinces[pid]).filter((p) => p.stats).map((p) => provinceYield(state, k, p)).sort((a, b) => b - a);
-  const option = ((ys[0] || 0) + (ys[1] || 0)) * L.A * 0.6 * (0.25 + glory);
+  // the fewer neighbours are still open to us, the dearer the last road to growth: a realm sworn to every neighbour
+  // can only grow by colonies (2 open = 1x, 1 open = 2x)
+  const open = ys.length ? neighborsOf(state, k).filter((x) => x !== t && state.kingdoms[x]?.alive && mayTurnOn(state, k, x)).length : 0;
+  const scarcity = 2 / (1 + Math.min(open, 3) * 0.5);
+  const option = ((ys[0] || 0) + (ys[1] || 0)) * L.A * 0.6 * (0.25 + glory) * scarcity;
   return Math.max(0, seen || 0) * 0.5 + option;
 }

@@ -103,7 +103,7 @@ export function warValue(state, k, mind, L, t, ad, { power = null, coalition = n
   if (canHoly) standing = Math.max(0, standing - L.inc) + holyWarCost(state, k) * L.piety;
   // losing: they take ours
   const lose = exposure(state, k, t, L) + L.inc * 2;
-  const rho = mind.rho || 1; // gold spent on the war could have bought rho crowns of worth a crown in the Exchequer
+  const rho = (mind.rho || 1) * Math.min(1, L.gp); // a crown spent on the war: what it could buy in the Exchequer (rho), at the price of gold (idle gold above the corruption line is cheap)
   const costs = (campaign + casualties) * rho + home + standing;
   let value = p * gains - (1 - p) * lose - costs;
   // without a cause, spies can forge a claim first: the war then costs no legitimacy and takes full terms, but comes
@@ -166,7 +166,7 @@ export function strategy(state, k, mind, knobs, ad, rng) {
         const later = warValue(state, k, mind, L, t, ad, { power: affordable });
         if (later) {
           const extra = (affordable - pw) / pps;
-          const buildCost = extra * ((UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1) + perSoldierMonth(state, k) * 18) * (mind.rho || 1);
+          const buildCost = extra * ((UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1) + perSoldierMonth(state, k) * 18) * (mind.rho || 1) * Math.min(1, L.gp);
           const lv = later.value / Math.pow(1 + L.r, 18) - buildCost; // worth 18 months later, less the army raised for it
           if (lv > v.value) { v = { ...later, value: lv }; build = affordable; }
         }

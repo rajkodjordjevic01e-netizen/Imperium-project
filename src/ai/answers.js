@@ -59,7 +59,8 @@ export function judgeProposal(state, T, F, type, data = {}) {
   if (type === 'alliance') w = d0 - D(fp * 0.6, F.id) - (warsOf(state, F.id).length ? L.inc * 3 : 0) - conquestOption(state, T, F.id, L) * 0.5;
   else if (type === 'defensive_pact') w = d0 - D(fp * 0.4, F.id) - conquestOption(state, T, F.id, L) * 0.5;
   else if (type === 'nap') w = (d0 - D(0, F.id)) - conquestOption(state, T, F.id, L);
-  else if (type === 'marriage' || type === 'trade') w = L.inc * 0.5;
+  else if (type === 'trade') w = L.inc * 0.5;
+  else if (type === 'marriage') w = L.inc * 0.3 + (d0 - D(fp * 0.1, F.id)) - conquestOption(state, T, F.id, L); // a marriage swears off war on them
   else if (type === 'federation') w = d0 - D(fp * 0.3, F.id);
   else if (type === 'coalition') { const X = data.target; w = X != null ? d0 - D(0, X) - L.inc : 0; }
   else if (type === 'vassalize' || type === 'tribute') {

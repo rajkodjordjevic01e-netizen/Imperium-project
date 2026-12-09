@@ -102,7 +102,7 @@ export function coinDaily(state, k, s) {
   if (s.valueBase > 0) {
     const target = money * COIN.velocity / (30 * s.valueBase) / k.coinBase;
     const cur = Number.isFinite(k.priceLevel) ? k.priceLevel : 1;
-    k.priceLevel = Math.max(0.05, cur + (target - cur) * COIN.priceMove);
+    k.priceLevel = Math.min(COIN.priceMax, Math.max(0.05, cur + (target - cur) * COIN.priceMove));
   }
 }
 /** The realm's price level (1 = the start): what soldiers, builders and repairs cost in coin. */

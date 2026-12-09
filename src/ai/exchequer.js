@@ -21,7 +21,8 @@ import { isAutonomous, investOf, setInvest, provinceGoldMonth, INVEST_MAX } from
 import { canTakeCrown, takeCrown, crownPrice } from '../territory/crown.js';
 import { canAnnex, annex, canColonize, colonize } from '../territory/expansion.js';
 import { acceptedSlots, isAccepted, acceptCulture, canAcceptCulture } from '../culture/culture.js';
-import { canRecruit, recruit, armiesOf, dismissUnits, trainingCapacity, drawPool, armyCaps } from '../military/armies.js';
+import { canRecruit, recruit, armiesOf, dismissUnits, trainingCapacity, drawPool, armyCaps, fromGarrison } from '../military/armies.js';
+import { REVOLT } from '../territory/rebellion.js';
 import { strength, unitCount } from '../military/combat.js';
 import { militaryPower } from '../diplomacy/actions.js';
 import { fleetsOf, capacity, fleetPower, canBuildShips, buildShips } from '../naval/fleets.js';
@@ -251,6 +252,32 @@ function armyOptions(state, k, mind, L) {
     const gold = Math.max(100, Math.min(men * 9 * (k.priceLevel || 1), k.res.gold * 0.6));
     out.push({ id: 'recruit', label: `Raise ${men} soldiers`, worth: mind.armyWorth || gold * 1.2, cost: gold, gold, quiet: true, priority: mind.atWar || mind.plan?.type === 'prepare',
       act: (cap) => { const r = recruitToward(state, k, mind, men, Math.max(200, cap)); return { ok: r.made > 0, spent: r.gold }; } });
+  }
+  // in debt with upkeep above income: troops desert anyway and the debt costs stability; send men home (garrisons
+  // beyond what a hot province needs too) until the upkeep fits 80% of income
+  const armyUpM = (k.stats?.armyUpkeep?.gold || 0) * 30;
+  if (k.res.gold < 0 && L.inc < L.up && armyUpM > 0) {
+    out.push({ id: 'cut_army', label: 'Send soldiers home to pay the debts', worth: 1e9, cost: 0, gold: 0, quiet: false, lever: true, priority: true, act: () => {
+      const share = clamp(1 - Math.max(0, L.inc * 0.8 - (L.up - armyUpM)) / armyUpM, 0, 1);
+      if (share <= 0.05) return { ok: false };
+      const hot = new Set(mind.hot || []);
+      for (const pid of k.provinces) {
+        const p = state.provinces[pid]; if (p.siege || p.controller !== k.id) continue;
+        const keep = hot.has(pid) ? p.pop * REVOLT.garrisonShare * 1.1 : 0;
+        const tot = unitCount(p.garrison); if (tot <= keep + 10) continue;
+        const take = {}; let left = Math.min(tot - keep, tot * share);
+        for (const t in p.garrison) { const n = Math.min(p.garrison[t] || 0, Math.floor(left)); if (n > 0) { take[t] = n; left -= n; } }
+        if (!Object.keys(take).length) continue;
+        const r = fromGarrison(state, k, p, take); if (r.ok) dismissUnits(state, r.army, take);
+      }
+      for (const a of armiesOf(state, k.id)) {
+        if (a.path.length || a.siegeOf != null || a.embarked != null || state.provinces[a.loc].owner !== k.id) continue;
+        const cut = {}; for (const t in a.units) if (t !== 'bodyguard' && a.units[t]) cut[t] = Math.ceil(a.units[t] * share);
+        if (unitCount(cut) > 0) dismissUnits(state, a, cut);
+      }
+      aiUse(state, k, 'army_disband');
+      return { ok: true };
+    } });
   }
   // disband when the army is far above what the realm needs and gold is dear
   if (!mind.atWar && pw > target * 1.35 && L.gp > 1.15) {

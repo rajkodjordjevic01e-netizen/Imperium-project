@@ -107,6 +107,7 @@ export const COIN = {
   poolSpend: 0.02,      // share of the merchants' purse spent among the realms each month (D-139)
   poolStart: 0.05,      // foreign merchants start with this share of the people's coin
   priceMove: 1 / 90,   // wages and prices close this share of the gap to the coin's level each day (sticky prices, about a season)
+  priceMax: 4,         // 1.4.6 bug fix (Rajko OK 2026-12-09): a realm whose real output collapses (land occupied or in revolt) saw prices run to x300 and sank into endless debt; wages cannot climb past 4x the start
   crownWeight: 0.5,     // half the crown's treasury counts toward the realm's price level (D-131)
   waresShare: 0.03,     // share of the people's coin spent each month on wares from the world merchants (times the coin factor, at most 1)
   importShare: 0.1,     // share of the coin above a month of output that the people spend on foreign wares each month

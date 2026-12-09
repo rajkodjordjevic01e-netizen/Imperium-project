@@ -97,7 +97,7 @@ export function diplomacyOptions(state, k, mind, L, rng) {
     if ((k.techs.trade || 0) >= 2 && !hasTreaty(state, 'trade', k.id, t)) prop('trade', t, tradeGain(state, k, t) * L.A * 0.8, `Trade agreement with ${T.name}`);
     if (!hasTreaty(state, 'marriage', k.id, t)) {
       // a royal marriage: +3 happiness everywhere once, a bond that eases future treaties, and no war on them after
-      const w = L.inc * 0.6 + (opinion(state, k.id, t) > 0 ? L.inc * 0.4 : 0) + (d0 - D(pw * 0.1, t)) - forgone(mind, t);
+      const w = L.inc * 0.3 + (opinion(state, k.id, t) > 0 ? L.inc * 0.2 : 0) + (d0 - D(pw * 0.1, t)) - forgone(mind, t);
       prop('marriage', t, w, `Royal marriage with ${T.name}`);
     }
     if (allies.includes(t) && !federationOf(state, t) && (!federationOf(state, k.id) || federationOf(state, k.id).leader === k.id) && opinion(state, k.id, t) >= 40) {

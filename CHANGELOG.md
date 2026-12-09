@@ -4,7 +4,7 @@
 
 - **The AI looks after its people.** Taxes are set for the war weariness the realm should expect (learned from its own past wars, higher when it prepares a war), so it lowers taxes ahead of a war and never raises them into discontent or a shaky crown; lost population growth now counts past the five-year horizon. It buys food on the world market before its granary runs dry, and when it weighs peace it counts the risings another month of war would bring. No game rules changed.
 - **Tribes scale with the world:** starting realms / 5, between 4 and 12 (20 realms 4, 40 realms 8, 60 realms 12), fixed at world generation. Existing saves keep their tribes.
-- Report: docs/RELEASE_REPORT_1_4_6_3.md (decisions D-157 to D-160).
+- Report: docs/RELEASE_REPORT_1_4_6_3.md (decisions D-159 to D-162).
 
 ## 1.4.6.2 (2026-12-09): sound effects and ambience
 

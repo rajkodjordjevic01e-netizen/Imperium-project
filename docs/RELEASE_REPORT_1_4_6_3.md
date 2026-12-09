@@ -1,7 +1,13 @@
 # IMPERIUM 1.4.6.3: the AI manages happiness, and more tribes
 
 Built on 1.4.6.2 (UI and audio included). AI changes only, plus the tribe count rule. No other game rule changed.
-Tag v1.4.6.3, branch patch-1.4.6.3. Decisions D-157 to D-160. 221 tests pass. Save version unchanged (15).
+Tag v1.4.6.3, branch patch-1.4.6.3. Decisions D-159 to D-162. 221 tests pass. Save version unchanged (15).
+
+**Note on versions:** 1.4.6.4 (the Serbian translation pass) was built in parallel, also on 1.4.6.2, so it does not contain these AI changes, and this build does not contain the Serbian pass. Merging them is a small job:
+- two changelog/decision-log conflicts
+- Serbian for the 3 new AI log lines: tax relief, food purchase, peace reasoning
+
+The decision numbers here (D-159 to D-162) already follow 1.4.6.4's.
 
 ## Verdict in one paragraph
 
@@ -16,7 +22,7 @@ The share of wars that are civil wars fell from 53% to 41%. War aims met got wor
 
 ## What changed
 
-1. **Taxes under stress (D-157).** Every tax band is judged for the war weariness the realm should expect:
+1. **Taxes under stress (D-159).** Every tax band is judged for the war weariness the realm should expect:
    - the average peak of its own last wars (25 before its first war)
    - at least that much when at war or preparing one
    - scaled by threat in peace
@@ -25,9 +31,9 @@ The share of wars that are civil wars fell from 53% to 41%. War aims met got wor
    - A raise must keep the province's stressed happiness at 33 or more, and the realm's stressed stability at 37 or more. Unrest grows below happiness 30 and below stability 35.
    - A realm under the stability line relieves first the provinces that buy stability cheapest.
    - Lost growth is now priced past the 5-year horizon.
-2. **Food against famine (D-158).** When the granary would run dry within 45 days, the AI buys 60 days of shortfall on the world market, before any other spending.
-3. **Peace prices the risings (D-159).** Each month of war is charged the extra chance of risings that its exhaustion brings over the next quarter. The rate is learned per realm.
-4. **Tribes = starting realms / 5 (D-160).** Rounded, between 4 and 12, fixed at world generation, as many as the barbarian camps allow:
+2. **Food against famine (D-160).** When the granary would run dry within 45 days, the AI buys 60 days of shortfall on the world market, before any other spending.
+3. **Peace prices the risings (D-161).** Each month of war is charged the extra chance of risings that its exhaustion brings over the next quarter. The rate is learned per realm.
+4. **Tribes = starting realms / 5 (D-162).** Rounded, between 4 and 12, fixed at world generation, as many as the barbarian camps allow:
    - 20 realms: 4 tribes
    - 30 realms: 6
    - 41 realms: 8

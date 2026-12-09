@@ -89,7 +89,7 @@ export const report = {
       svg.append(path('a', '#e2a35a'), path('d', '#6aa0d8'));
       root.append(section(r.manual ? 'Average morale every 15 seconds (orange: attacker, blue: defender)' : 'Morale by round (orange: attacker, blue: defender)', svg));
     }
-    if (r.manual) root.append(section(`Fought by your command · ${Math.floor((r.duration || 0) / 60)} min ${(r.duration || 0) % 60} s${r.generalSlain ? ` · the ${r.generalSlain} general fell` : ''}`, h('div', { class: 'small' }, (r.events || []).map((e) => h('div', null, e)))));
+    if (r.manual) root.append(section(`Fought by your command · ${Math.floor((r.duration || 0) / 60)} min ${(r.duration || 0) % 60} s${r.generalSlain ? ` · the ${r.generalSlain} general fell` : ''}`, h('div', { class: 'small' }, foldEvents(r.events || []).map((e) => h('div', null, e)))));
     if (r.recovered && Object.keys(r.recovered).length) root.append(h('div', { class: 'small good' }, 'Field surgeons saved: ' + unitsLine(r.recovered)));
     root.append(h('button', { class: 'btn', onclick: () => app.openScreen('battles') }, '← All reports'), ' ', h('button', { class: 'btn', onclick: () => { app.closeScreen(); app.focusProvince(r.pid); } }, 'Show on map'));
     return root;
@@ -109,4 +109,14 @@ function navalReport(app, r) {
   };
   root.append(h('div', { class: 'cols' }, side('Attacker', r.attacker, r.attK >= 0 ? kchip(app, r.attK) : r.attName), side('Defender', r.defender, r.defK >= 0 ? kchip(app, r.defK) : r.defName)));
   return root;
+}
+/** 1.4.6.1: "0:18 X: Spearmen break and run!" repeated -> "0:18–0:24 X: Spearmen break and run! ×9" */
+function foldEvents(ev) {
+  const out = [];
+  for (const e of ev) {
+    const m = /^(\d+:\d+) (.*)$/.exec(e); const t = m ? m[1] : '', text = m ? m[2] : e;
+    const last = out[out.length - 1];
+    if (last && last.text === text) { last.n++; last.t2 = t; } else out.push({ t, t2: t, text, n: 1 });
+  }
+  return out.map((x) => `${x.t}${x.n > 1 && x.t2 !== x.t ? '–' + x.t2 : ''} ${x.text}${x.n > 1 ? ` ×${x.n}` : ''}`.trim());
 }

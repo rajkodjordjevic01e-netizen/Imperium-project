@@ -118,8 +118,9 @@ export class App {
   }
   buildModes() {
     this.el.modes.innerHTML = '';
-    for (const [m, name] of Object.entries(MAP_MODES)) this.el.modes.append(h('button', { class: 'btn small' + (this.map.mode === m ? ' active' : ''), onclick: () => this.setMapMode(m) }, name));
-    this.el.legend.innerHTML = this.map.legend();
+    Object.entries(MAP_MODES).forEach(([m, name], i) => this.el.modes.append(h('button', { class: 'btn small' + (this.map.mode === m ? ' active' : ''), tip: `${name} map (Shift+${(i + 1) % 10})`, onclick: () => this.setMapMode(m) }, name)));
+    // 1.4.6.1: each swatch stays on one line with its label
+    this.el.legend.innerHTML = this.map.legend().split('<span class="sw"').map((seg, i) => (i ? `<span class="lgi"><span class="sw"${seg.trimEnd()}</span> ` : seg)).join('');
   }
   setMapMode(m) { this.map.mode = m; this.map.dirty = true; this.buildModes(); }
   searchMap(input, out) {

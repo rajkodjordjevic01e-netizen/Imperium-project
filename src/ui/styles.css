@@ -269,21 +269,21 @@ table.tbl tr.me td { background: #d4a94a18; }
 
 /* 1.4.6.1 top bar: four groups, bigger type, fits 1366 px; icons drop below 1500 px, labels below 1280 px */
 .topbar { gap: 4px; padding: 0 8px; white-space: nowrap; }
-.resgrp { display: flex; gap: 2px; padding: 0 5px; border-right: 1px solid #6b563688; }
-.resgrp:last-of-type { border-right: none; }
-.res { min-width: 0; padding: 2px 6px; background: transparent; border: 1px solid transparent; gap: 5px; }
-.res:hover { background: #ffffff0d; border-color: #6b563688; }
-.res .rl { align-items: center; line-height: 1.1; }
-.res .lbl { font-size: 10.5px; text-transform: none; letter-spacing: .02em; opacity: .75; }
-.res .v { font-size: 15px; font-variant-numeric: tabular-nums; }
-.res .d { font-size: 11px; font-variant-numeric: tabular-nums; }
-.res.trend-crit { background: #5a1f16; border-color: #b5442e; }
-.res.trend-crit .v { color: #ffb09c; }
+.topbar .resgrp { display: flex; gap: 2px; padding: 0 5px; border-right: 1px solid #6b563688; }
+.topbar .resgrp:last-of-type { border-right: none; }
+.topbar .res { min-width: 0; padding: 2px 6px; background: transparent; border: 1px solid transparent; gap: 5px; }
+.topbar .res:hover { background: #ffffff0d; border-color: #6b563688; }
+.topbar .res .rl { align-items: center; line-height: 1.1; }
+.topbar .res .lbl { font-size: 10.5px; text-transform: none; letter-spacing: .02em; opacity: .75; }
+.topbar .res .v { font-size: 15px; font-variant-numeric: tabular-nums; }
+.topbar .res .d { font-size: 11px; font-variant-numeric: tabular-nums; }
+.topbar .res.trend-crit { background: #5a1f16; border-color: #b5442e; }
+.topbar .res.trend-crit .v { color: #ffb09c; }
 .realm-badge { flex: 0 1 auto; min-width: 0; }
 .clock { flex: none; gap: 5px; }
 .date { min-width: 0; font-size: 14px; }
-@media (max-width: 1500px) { .res > svg { display: none; } .realm-badge .name { max-width: 170px; } .realm-badge .small { display: none; } }
-@media (max-width: 1280px) { .res > svg { display: block; } .res .lbl { display: none; } .realm-badge .name { max-width: 120px; } .speed .btn { padding: 3px 5px; } }
+@media (max-width: 1500px) { .topbar .res > svg { display: none; } .realm-badge .name { max-width: 170px; } .realm-badge .small { display: none; } }
+@media (max-width: 1280px) { .topbar .res > svg { display: block; } .res .lbl { display: none; } .realm-badge .name { max-width: 120px; } .speed .btn { padding: 3px 5px; } }
 /* 1.4.6.1: drop-downs never run past the side panel */
 .side select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .side .row > select { flex: 1 1 0; width: 0; }
@@ -303,3 +303,9 @@ table.tbl tr.me td { background: #d4a94a18; }
 .ctxmenu.ctx-side { z-index: 41; max-height: calc(100vh - 12px); overflow-y: auto; }
 .ctxmenu .ctx-sub { white-space: normal; }
 .ctxmenu .ctx-l { width: 100%; }
+/* 1.4.6.1: toasts sit bottom-left above the map legend, never over screen content in the middle; at most 3 */
+.toasts { right: auto; left: 8px; bottom: 64px; flex-direction: column-reverse; width: 340px; z-index: 30; }
+@media (max-width: 1100px) { .toasts { right: auto; } }
+/* map-mode bar on a solid strip so it doesn't sit on province names */
+.mapmodes { background: #241d15d9; border: 1px solid #6b563688; border-radius: 5px; padding: 3px; }
+.maplegend .lgi { white-space: nowrap; display: inline-block; }

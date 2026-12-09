@@ -107,7 +107,7 @@ export function toast(text, kind = 'info', onClick) {
   if (!toastBox || !toastBox.isConnected) return;
   const t = h('div', { class: 'toast ' + kind, onclick: () => { onClick && onClick(); t.remove(); } }, text);
   toastBox.append(t);
-  while (toastBox.children.length > 6) toastBox.firstChild.remove();
+  while (toastBox.children.length > 3) toastBox.firstChild.remove();
   setTimeout(() => t.remove(), kind === 'major' ? 9000 : 6000);
 }
 export function setToastBox(el) { toastBox = el; }

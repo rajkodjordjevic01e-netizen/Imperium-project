@@ -93,6 +93,12 @@ function afterBattle(app, res) {
   if (res.reportId) app.openScreen('report', res.reportId);
 }
 
+/** 1.4.6.1: fold repeated log lines ("Spearmen break and run! ×9"). items: [{ t, text }] -> [{ t, t2, text, n }] */
+export function foldLog(items) {
+  const out = [];
+  for (const it of items) { const last = out[out.length - 1]; if (last && last.text === it.text) { last.n++; last.t2 = it.t; } else out.push({ t: it.t, t2: it.t, text: it.text, n: 1 }); }
+  return out;
+}
 // ------------------------------------------------------------------ the battlefield view
 export function openBattleView(app, info, onFinish) {
   const s = app.state;
@@ -191,7 +197,7 @@ export function openBattleView(app, info, onFinish) {
       if (x.path && x.path.length) { g.strokeStyle = 'rgba(255,240,170,.7)'; g.lineWidth = 1.5; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(x.x, x.y); for (const [px, py] of x.path) g.lineTo(px, py); g.stroke(); g.setLineDash([]); }
       if (x.target != null) { const t = b.blocks.find((y) => y.id === x.target); if (t && t.men > 0) { g.strokeStyle = 'rgba(255,90,70,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x.x, x.y); g.lineTo(t.x, t.y); g.stroke(); } }
     }
-    for (const x of b.blocks) if (x.men > 0 && x.state !== 'fled') drawBlock(g, x, flagFor(x.side), sel.has(x.id), x.side === me, b.t);
+    for (const x of b.blocks) if (x.men > 0 && x.state !== 'fled') drawBlock(g, x, flagFor(x.side), sel.has(x.id), x.side === me, b.t, app.prefs.battleColors !== 'flag');
     for (const sh of b.shots) {
       const k = 1 - sh.life / 0.6, kk = Math.min(1, k * 1.4), x = sh.x0 + (sh.x1 - sh.x0) * kk, y = sh.y0 + (sh.y1 - sh.y0) * kk;
       const arcH = (sh.kind === 'arrow' ? 26 : sh.kind === 'stone' ? 50 : 0) * Math.sin(kk * Math.PI); // arrows and stones fly in an arc
@@ -254,7 +260,7 @@ export function openBattleView(app, info, onFinish) {
     const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
     if (!paused && b.phase === 'battle' && !b.over) { const n = Math.ceil(speed * dt / 0.05); for (let i = 0; i < n && !b.over; i++) step(b, speed * dt / n); }
     draw();
-    if (t - lastLog > 400) { lastLog = t; updateTop(); if (b.log.length) { logBox.innerHTML = ''; for (const l of b.log.slice(-5)) logBox.append(h('div', null, l.text)); } updateBottom(); }
+    if (t - lastLog > 400) { lastLog = t; updateTop(); if (b.log.length) { logBox.innerHTML = ''; for (const l of foldLog(b.log.slice(-40)).slice(-5)) logBox.append(h('div', null, l.text + (l.n > 1 ? ` ×${l.n}` : ''))); } updateBottom(); }
     banner.textContent = b.phase === 'deploy' ? 'Deploy your army' : paused ? 'Paused' : '';
     banner.style.display = banner.textContent ? 'block' : 'none';
     if (b.over) { end(); return; }
@@ -309,8 +315,11 @@ function drawEngine(g, type, fx, fy, c1) {
   else { g.strokeStyle = '#3a2614'; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + 3, fy - 8); g.stroke(); }
   g.fillStyle = c1; g.fillRect(fx - 4, fy + 3, 8, 1.4);
 }
-function drawBlock(g, x, flag, selected, mine, t) {
-  const u = UNITS[x.type]; const c1 = colorHex(flag.colors[0]), c2 = colorHex(flag.colors[1]);
+// 1.4.6.1: friend/foe colours - your troops always blue, the enemy always red (standards keep the flag); Options can switch back to flag colours
+const SIDE_COL = { mine: ['#3d6fb8', '#a9c9f0'], foe: ['#b8473a', '#f0b0a4'] };
+function drawBlock(g, x, flag, selected, mine, t, sideMode = true) {
+  const u = UNITS[x.type]; const s1 = colorHex(flag.colors[0]), s2 = colorHex(flag.colors[1]);
+  const [c1, c2] = sideMode ? SIDE_COL[mine ? 'mine' : 'foe'] : [s1, s2];
   const routing = x.state === 'routing';
   if (routing) x.routT = (x.routT || 0) + 1 / 60; else x.routT = 0;
   const frac = Math.max(0, x.men / Math.max(1, x.max));
@@ -325,6 +334,7 @@ function drawBlock(g, x, flag, selected, mine, t) {
     if (x.charge > 0) { g.strokeStyle = 'rgba(255,245,210,.55)'; g.lineWidth = 1; for (let i = -1; i <= 1; i++) { const ox2 = Math.cos(x.face + Math.PI / 2) * i * x.r * 0.6, oy2 = Math.sin(x.face + Math.PI / 2) * i * x.r * 0.6; g.beginPath(); g.moveTo(x.x + ox2 + Math.cos(back) * x.r, x.y + oy2 + Math.sin(back) * x.r); g.lineTo(x.x + ox2 + Math.cos(back) * (x.r + 22), x.y + oy2 + Math.sin(back) * (x.r + 22)); g.stroke(); } }
   }
   g.save(); g.translate(x.x, x.y); g.rotate(x.face + Math.PI / 2);
+  if (sideMode && !routing) { g.fillStyle = mine ? 'rgba(70,130,220,.22)' : 'rgba(220,70,55,.22)'; g.strokeStyle = mine ? 'rgba(150,195,250,.85)' : 'rgba(250,150,135,.85)'; g.lineWidth = 1.1; g.fillRect(-cols * sx / 2 - 2, -rows * sy / 2 - 3, cols * sx + 4, rows * sy + 6); g.strokeRect(-cols * sx / 2 - 2, -rows * sy / 2 - 3, cols * sx + 4, rows * sy + 6); }
   if (selected || x.surround >= 2) { g.strokeStyle = x.surround >= 2 ? (x.surround === 3 ? 'rgba(255,60,40,.9)' : 'rgba(255,150,60,.8)') : '#ffe36a'; g.lineWidth = 1.6; g.setLineDash(selected ? [] : [3, 3]); g.strokeRect(-cols * sx / 2 - 3, -rows * sy / 2 - 4, cols * sx + 6, rows * sy + 8); g.setLineDash([]); }
   let n = 0;
   for (let r = 0; r < rows && n < shown; r++) for (let c = 0; c < cols && n < shown; c++, n++) {
@@ -335,7 +345,7 @@ function drawBlock(g, x, flag, selected, mine, t) {
   }
   if (x.general) { g.fillStyle = '#ffd860'; g.strokeStyle = '#3a2a10'; g.lineWidth = 0.8; g.font = 'bold 13px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText('★', 0, -rows * sy / 2 - 7); g.fillText('★', 0, -rows * sy / 2 - 7); }
   // standard bearer: a little flag behind the block
-  if (!routing && !x.general) { g.strokeStyle = '#2a1c10'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(0, rows * sy / 2 + 2); g.lineTo(0, rows * sy / 2 - 7); g.stroke(); g.fillStyle = c1; g.fillRect(0, rows * sy / 2 - 7, 5, 3.2); g.fillStyle = c2; g.fillRect(0, rows * sy / 2 - 4.6, 5, 0.9); }
+  if (!routing && !x.general) { g.strokeStyle = '#2a1c10'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(0, rows * sy / 2 + 2); g.lineTo(0, rows * sy / 2 - 7); g.stroke(); g.fillStyle = s1; g.fillRect(0, rows * sy / 2 - 7, 5, 3.2); g.fillStyle = s2; g.fillRect(0, rows * sy / 2 - 4.6, 5, 0.9); }
   g.restore();
   // label, morale and ammunition (screen-aligned)
   g.font = '9px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';

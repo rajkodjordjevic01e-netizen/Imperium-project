@@ -86,10 +86,13 @@ node tools/serve.js 8123 & node tools/browser-test.mjs http://localhost:8123   #
 | `patch-1.1` ... `patch-1.4.6.6` | The working branch of each release; most also carry the matching `vX.Y.Z` tag |
 | `patch-1.4.6.1-ui`, `patch-1.4.6.2` | UI pass and sound releases, built in parallel and merged later |
 | `master` | The original v1.0 line (v1.0 and v1.0.1) |
-| `v1.0` ... `v1.4.7` | One tag per shipped release |
 | `port-2.0` | The Godot 4 C# rebuild (2.0), pushed separately when ready |
 
 Release zips and long simulation journals are kept outside the repository.
+
+Every release commit is on GitHub. The release tags exist in the local repository; until they are pushed, these are the commits each release was built from:
+
+`v1.0` `d13e0a9` · `v1.0.1` `245cd0a` · `v1.1` `aadf4e4` · `v1.2` `64dbef1` · `v1.2.1` `7aec50a` · `v1.3` `1850233` · `v1.3.1` `f63be00` · `v1.4` `780ae93` · `v1.4.1` `a0e56e2` · `v1.4.2` `5b8facc` · `v1.4.3` `a410ee0` · `v1.4.4` `4ecbad4` · `v1.4.5` `22bb3d0` · `v1.4.5.1` `dafd27f` · `v1.4.5.2` `c0b0558` · `v1.4.5.3` `56c9ad9` · `v1.4.6` `9c9e876` · `v1.4.6.1` `542d270` · `v1.4.6.2` `b4683c3` · `v1.4.6.4` `5ea15d7` · `v1.4.6.3` `6861f2e` · `v1.4.6.5` `8531acd` · `v1.4.6.6` `d4615ff` · `v1.4.7` `f1c802f`
 
 ## Project history
 

@@ -12,6 +12,8 @@ public static class Cli
         switch (args[0])
         {
             case "roundtrip": return RoundTrip(args[1]);
+            case "step": return Step(args[1], args[2], args[3], args.Length > 4 ? int.Parse(args[4]) : 1);
+            case "diff": return Diff(args[1], args[2], args.Length > 3 ? int.Parse(args[3]) : 40);
             default: Console.WriteLine("unknown command " + args[0]); return 1;
         }
     }
@@ -28,6 +30,40 @@ public static class Cli
         var d = JsonDiff.Compare(orig, body);
         Console.WriteLine($"differences: {d.Count}");
         foreach (var x in d.Diffs.Take(40)) Console.WriteLine("  " + x);
+        return d.Count == 0 ? 0 : 2;
+    }
+    /// <summary>Advance a save (mode econ = economy phase only, as tools/js-bridge/step.mjs) and write it.</summary>
+    static int Step(string inp, string outp, string mode, int days)
+    {
+        var w = JsSave.Import(File.ReadAllText(inp));
+        var sw = Stopwatch.StartNew();
+        for (int i = 0; i < days; i++)
+        {
+            if (mode != "econ") throw new NotSupportedException("mode " + mode);
+            var rng = Imperium.Core.Rng.FromState(w.rngState);
+            w.day++;
+            foreach (var k in w.kingdoms)
+            {
+                if (!k.alive) continue;
+                Economy.economyTick(w, k, rng);
+                Construction.constructionTick(w, k);
+                Research.researchTick(w, k);
+                Economy.stabilityTick(w, k);
+                foreach (var pid in k.provinces) Economy.populationTick(w, w.provinces[pid], k, rng);
+            }
+            Coin.coinTickEnd(w); if (w.day % 365 == 0) Coin.coinYearly(w);
+            Market.marketTick(w);
+            w.rngState = rng.s;
+        }
+        Console.WriteLine($"stepped {days} day(s) to {w.day} in {sw.ElapsedMilliseconds} ms");
+        File.WriteAllText(outp, JsSave.ExportFile(w));
+        return 0;
+    }
+    static int Diff(string a, string b, int show)
+    {
+        var d = JsonDiff.Compare(ExtractBody(File.ReadAllText(a)), ExtractBody(File.ReadAllText(b)));
+        Console.WriteLine($"differences: {d.Count}");
+        foreach (var x in d.Diffs.Take(show)) Console.WriteLine("  " + x);
         return d.Count == 0 ? 0 : 2;
     }
     public static string ExtractBody(string text)

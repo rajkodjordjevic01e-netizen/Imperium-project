@@ -23,7 +23,8 @@ export const CB = {
   border:      { name: 'Border friction', threat: 2, honor: 0, rel: 0, terms: ['cede', 'tribute'], maxProvinces: 1, desc: '3+ raids or incidents on your border in 2 years.' },
   retribution: { name: 'Retribution', threat: 1, honor: 5, rel: 5, terms: ['tribute', 'humiliate'], desc: 'They broke a treaty with you, insulted you, or were caught plotting against you.' },
   liberation:  { name: 'Liberation', threat: 1, honor: 5, rel: 10, terms: ['cede', 'release', 'independence'], desc: 'They rule people of your faith or culture.' },
-  coalition:   { name: 'Coalition', threat: 0, honor: 0, rel: 0, terms: ['cede', 'tribute', 'release', 'white'], desc: 'You are in a coalition against them.' },
+  coalition:   { name: 'Coalition', threat: 0, honor: 0, rel: 0, terms: ['cede', 'tribute', 'release', 'leave', 'white'], desc: 'You are in a coalition against them.' },
+  fed_rivalry: { name: 'Federation rivalry', threat: 2, honor: 0, rel: 0, terms: ['cede', 'tribute', 'leave'], desc: 'Your federation and theirs are rivals (1.4.7).' },
   subjugation: { name: 'Subjugation', threat: 5, honor: -5, rel: -5, terms: ['vassalize'], desc: 'They have under 30% of your power.' },
   none:        { name: 'No casus belli', threat: 10, honor: -15, rel: -20, terms: [], desc: 'Everything costs double; -10 legitimacy; their allies always join.' },
 };
@@ -88,6 +89,23 @@ export const FEDERATION = {
   deposit: 0.02, vaultLevels: 5, vaultCost: [5000, 12000, 25000, 45000, 80000], vaultCapacity: [20000, 50000, 100000, 180000, 300000],
   sackShare: 0.3, embezzle: [0.05, 0.10], embezzleCohesion: -15,
   armyBase: 5000, armyPerVault: 1000, emptyDesertion: 0.10, recruitCostPerMan: 2, upkeepPerMan: 0.06,
+};
+
+/** 1.4.7 federation rework (Rajko 2026-12-09). Levels 1-5 keep the 1.4 numbers. */
+export const FED = {
+  membersPerRealms: 6, membersMin: 3, membersMax: 10, foundOpinion: 50, leaveCohesion: 10,
+  dues: 0.05, voluntaryMax: 0.25, arrearsCohesion: 1,
+  levels: 11,
+  cost:     [5000, 12000, 25000, 45000, 80000, 130000, 200000, 300000, 440000, 620000, 850000],
+  capacity: [20000, 50000, 100000, 180000, 300000, 450000, 650000, 900000, 1250000, 1700000, 2300000], capacity0: 5000,
+  aiLevelAt: 0.8,
+  at: { bailouts: 1, freeTrade: 2, warFund: 3, theft: 4, envoy: 5, loans: 6, exposed: 7, commonDefence: 8, trade: 9, cohesionFloor: 10, grand: 11 },
+  milestones: ['bail-outs for members in debt', 'no market fee for members', 'the vault pays 25% of army upkeep in federation wars', 'vault theft halved', '+1 envoy for every member', 'loans to members at 2% a year', 'embezzlement always exposed', 'common defence', '+5% trade income', 'cohesion never below 40', 'the Grand Treasury: counted as a Great Power'],
+  warFund: 0.25, theftMult: 0.5, envoy: 1, trade: 0.05, cohesionFloor: 40,
+  withdrawShare: 0.30, withdrawCooldown: 90, bigShare: 0.05, bigCohesion: -3,
+  loanShare: 0.10, loanRate: 0.02, loanMonths: 24,
+  embezzleCatch: 0.5, embezzleHonour: -10,
+  rivalOpinion: -10,
 };
 
 /** Espionage depth. */

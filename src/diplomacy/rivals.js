@@ -30,7 +30,7 @@ export function canChooseRival(state, k, t) {
   return { ok: true };
 }
 export function setRival(state, k, t, why = '') {
-  k.rival = t; k.rivalSince = state.day; k.rivalWarned = false;
+  k.rival = t; k.rivalSince = state.day; k.rivalWarned = false; k.rivalPenaltyWarned = false;
   chronicle(state, 'rivalry', `${k.name} named ${state.kingdoms[t].name} its rival${why ? ' ' + why : ''}.`, [k.id, t], 2);
 }
 /** The default choice: a neighbour (else the nearest realm) not tied to us, closest to our power, disliked first. */
@@ -71,6 +71,7 @@ export function rivalsMonthly(state) {
       continue;
     }
     k.rivalLessMonths = (k.rivalLessMonths || 0) + 1;
+    if (k.isPlayer && !k.autoManage && !k.rivalPenaltyWarned) { k.rivalPenaltyWarned = true; notify(state, `We have named no rival: the crown loses ${RIVAL.noRivalLegit} legitimacy and ${RIVAL.noRivalPrestige} prestige every month until we do (right-click a realm).`, 'bad', 'realm'); }
     legitimacyEvent(state, k, -RIVAL.noRivalLegit, 'no rival named');
     k.prestige = (k.prestige || 0) - RIVAL.noRivalPrestige;
   }

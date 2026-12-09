@@ -1,6 +1,7 @@
 // 1.4 casus belli (approved table in data/diplo.js): the reasons a realm has for war against another, what each costs
 // in threat, honour and others' opinion, which peace terms it makes cheap, and the penalties of a war without one.
 import { clausesOf } from './peacetable.js';
+import { inRivalFeds } from './federation.js';
 import { CB, CB_RULES } from '../data/diplo.js';
 import { addHonor, addThreat, powerScore } from './standing.js';
 import { adjust } from './relations.js';
@@ -48,6 +49,8 @@ export function casusBelli(state, a, b) {
   if (kin.length) out.push({ type: 'liberation', provinces: kin, why: 'They rule our people' });
   // Coalition
   const co = coalitionAgainst(state, b); if (co && co.members.includes(a)) out.push({ type: 'coalition', provinces: [], why: 'Coalition member' });
+  // 1.4.7 Federation rivalry: our federation and theirs (every federation is the rival of every other)
+  if (inRivalFeds(state, a, b)) out.push({ type: 'fed_rivalry', provinces: [], why: 'Our federations are rivals' });
   // Subjugation
   if (powerScore(state, b) < powerScore(state, a) * CB_RULES.subjugationRatio) out.push({ type: 'subjugation', provinces: [], why: 'Far weaker than us' });
   out.push({ type: 'none', provinces: [], why: 'No just cause' });
@@ -58,7 +61,7 @@ export function bestCasusBelli(state, a, b, goal = 'conquest') {
   const list = casusBelli(state, a, b);
   const pref = goal === 'subjugation' ? ['subjugation', 'coalition', 'claim', 'reconquest', 'retribution', 'border', 'liberation', 'holy']
     : goal === 'coalition' ? ['coalition'] : goal === 'humiliation' ? ['retribution', 'coalition', 'border', 'claim', 'reconquest', 'holy', 'liberation', 'subjugation']
-    : ['claim', 'reconquest', 'coalition', 'holy', 'border', 'liberation', 'retribution', 'subjugation'];
+    : ['claim', 'reconquest', 'coalition', 'holy', 'border', 'liberation', 'retribution', 'fed_rivalry', 'subjugation'];
   for (const t of pref) { const c = list.find((x) => x.type === t); if (c) return c; }
   return list[list.length - 1];
 }

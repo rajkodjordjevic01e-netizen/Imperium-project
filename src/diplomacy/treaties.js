@@ -95,9 +95,11 @@ export function createFederation(state, founder, partner, name) {
   chronicle(state, 'federation', `${state.kingdoms[founder].name} and ${state.kingdoms[partner].name} founded the ${f.name}.`, [founder, partner], 3);
   return f;
 }
-export function leaveFederation(state, kid) {
+export function leaveFederation(state, kid, why = '') {
   const f = federationOf(state, kid); if (!f) return;
   f.members = f.members.filter((m) => m !== kid);
+  f.cohesion = Math.max(0, (f.cohesion ?? 70) - 10); if (f.contrib) delete f.contrib[kid]; // 1.4.7: a member leaving costs 10 cohesion
+  if (f.members.length >= 2) chronicle(state, 'federation', `${state.kingdoms[kid].name} left the ${f.name}${why ? ' ' + why : ''}.`, [kid, ...f.members.slice(0, 2)], 2);
   if (f.members.length < 2) { vaultDissolved(state, f); state.federations = state.federations.filter((x) => x !== f); chronicle(state, 'federation', `The ${f.name} dissolved.`, [kid], 2); }
   else if (f.leader === kid) f.leader = f.members[0];
 }

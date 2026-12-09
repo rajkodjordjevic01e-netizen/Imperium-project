@@ -6,6 +6,8 @@ import { rivalOpinion } from './rivals.js';
 import { cultureOpinion } from '../culture/culture.js';
 import { FAITH } from '../data/faiths.js';
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
+import { inRivalFeds } from './federation.js';
+import { FED } from '../data/diplo.js';
 
 export const MEMORY_TYPES = {
   broke_treaty:      { name: 'Broke a treaty with us', trust: -45, hostility: 25, decay: 6 },
@@ -16,6 +18,7 @@ export const MEMORY_TYPES = {
   attacked_friend:   { name: 'Attacked our friend', hostility: 15, trust: -8, decay: 10 },
   helped_in_war:     { name: 'Fought by our side', trust: 30, alignment: 10, decay: 6 },
   refused_call:      { name: 'Ignored our call to arms', trust: -25, decay: 8 },
+  vault_refused:     { name: 'Voted against our withdrawal from the vault', trust: -15, decay: 8 }, // 1.4.7: about -10 opinion
   separate_peace:    { name: 'Made a separate peace and left us at war', trust: -30, hostility: 10, decay: 8 }, // 1.4.6
   took_land:         { name: 'Took our land', hostility: 45, decay: 4 },
   lost_land_to:      { name: 'We seized their land', fear: 10, decay: 6 },
@@ -73,6 +76,7 @@ export function opinion(state, a, b) {
   o += cultureOpinion(ka, kb); // 1.2: same culture group +5, opposite groups -5 (flavour)
   if (kb && (kb.honor ?? 50) < 25) o -= 10; // 1.4: honour 0-100
   o += rivalOpinion(state, a, b); // 1.4.6: rivals
+  if (state.federations?.length > 1 && inRivalFeds(state, a, b)) o += FED.rivalOpinion; // 1.4.7: rival federations
   if (state.gpSuspect?.[a + ':' + b]) o += GREAT_POWER.suspicion.opinion; // 1.4.6: a Great Power next door is suspect
   return Math.round(clamp(o, -100, 100));
 }

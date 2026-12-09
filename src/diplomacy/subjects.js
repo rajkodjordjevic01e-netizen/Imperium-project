@@ -4,7 +4,8 @@ import { aiUse } from '../dev/usage.js';
 // 1.4 subjects and blocs: vassal types and liberty (the shared 1.3 loyalty formula), peaceful annexation,
 // federation council, cohesion, common market, Federation Vault and Federation Army.
 import { clamp, DAYS_PER_YEAR, aiControlled } from '../core/util.js';
-import { VASSAL_TYPES, VASSALS, FEDERATION } from '../data/diplo.js';
+import { VASSAL_TYPES, VASSALS, FEDERATION, FED } from '../data/diplo.js';
+import { ensureFed, fedMonthly, fedAiMonthly, hasMilestone, vaultCapOf, fedArmyCapOf, proposeFedWar } from './federation.js';
 import { loyaltyFormula } from '../nobles/houses.js';
 import { rel, opinion } from './relations.js';
 import { removeTreaty, federationOf, alliesOf } from './treaties.js';
@@ -101,6 +102,7 @@ export function vassalsMonthly(state, rng) {
 
 // ---------------------------------------------------------------- federations
 export function initFederation(f) {
+  ensureFed(f);
   if (f.cohesion == null) f.cohesion = FEDERATION.cohesionStart;
   if (!f.vault) f.vault = { level: 0, gold: 0, deposits: {} };
   return f;
@@ -113,8 +115,8 @@ export function councilVote(state, f, want) {
   for (const m of f.members) { const w = powerScore(state, m) + 0.5 * ((f.vault?.voluntary?.[m] || 0) / depTot) * f.members.length; tot += w; if (want(m)) yes += w; }
   return tot ? yes / tot : 0;
 }
-export const vaultCap = (f) => (f.vault.level ? FEDERATION.vaultCapacity[f.vault.level - 1] : 5000);
-export const fedArmyCap = (f) => FEDERATION.armyBase + FEDERATION.armyPerVault * (f.vault?.level || 0);
+export const vaultCap = (f) => vaultCapOf(f); // 1.4.7: 11 levels (FED in data/diplo.js)
+export const fedArmyCap = (f) => fedArmyCapOf(f);
 export const fedArmy = (state, f) => (f.armyId != null ? state.armies[f.armyId] : null);
 
 export function deposit(state, k, gold) {
@@ -147,24 +149,18 @@ export function federationsMonthly(state, rng) {
     // the largest member presides
     // (1.4: a member that hosted an election with prestige presides for 5 years)
     const elected = f.elected && f.elected.until > state.day && f.members.includes(f.elected.kid) ? f.elected.kid : null;
-    const pres = elected ?? f.members.slice().sort((a, b) => powerScore(state, b) - powerScore(state, a))[0];
+    const disgraced = f.disgraced && f.disgraced.until > state.day ? f.disgraced.kid : null; // 1.4.7: a caught embezzler may not preside
+    const pres = elected ?? f.members.filter((m) => m !== disgraced || f.members.length === 1).sort((a, b) => powerScore(state, b) - powerScore(state, a))[0];
     if (pres !== f.leader) { f.leader = pres; const a = fedArmy(state, f); if (a) a.owner = pres; }
-    // mandatory deposits 2% of income; merchants add more
-    for (const m of f.members) {
-      const K = state.kingdoms[m]; const inc = Math.max(0, (K.stats?.prod?.gold || 0) * 30);
-      let g = inc * FEDERATION.deposit; // 1.4.6: no personality top-ups (the Reckoner pays only what the rule asks)
-      g = Math.min(g, Math.max(0, K.res.gold), Math.max(0, vaultCap(f) - f.vault.gold));
-      if (g > 0) { book(state, K, -g); f.vault.gold += g; f.vault.deposits[m] = (f.vault.deposits[m] || 0) + g; if (g > inc * FEDERATION.deposit) (f.vault.voluntary = f.vault.voluntary || {})[m] = (f.vault.voluntary[m] || 0) + g - inc * FEDERATION.deposit; }
-    }
-    // vault level up from the vault itself (council agrees when the vault is near full)
-    const L = f.vault.level; if (L < FEDERATION.vaultLevels && f.vault.gold >= Math.max(FEDERATION.vaultCost[L], vaultCap(f) * 0.8)) { f.vault.gold -= FEDERATION.vaultCost[L]; toPeople(state, state.kingdoms[f.leader], FEDERATION.vaultCost[L]); f.vault.level++; chronicle(state, 'federation', `The ${f.name} raised its vault to level ${f.vault.level}.`, f.members, 1); }
+    // 1.4.7: dues 5% + voluntary 0-25%, arrears, loans, war fund, cohesion floor (federation.js); AI members' choices
+    fedMonthly(state, f); fedAiMonthly(state, f);
     // cohesion
     let d = FEDERATION.baseGain + FEDERATION.perVault * f.vault.level / 5;
     for (let i = 0; i < f.members.length; i++) for (let j = i + 1; j < f.members.length; j++) if (opinion(state, f.members[i], f.members[j]) < -20) d += FEDERATION.rivalry;
     const tp = fedPower(state, f) || 1; if (f.members.some((m) => powerScore(state, m) / tp > FEDERATION.dominantShare)) d += FEDERATION.dominant;
-    f.cohesion = clamp(f.cohesion + d, 0, 100);
+    f.cohesion = clamp(f.cohesion + d, hasMilestone(f, FED.at.cohesionFloor) ? FED.cohesionFloor : 0, 100);
     // council spending: bail out a member deep in debt or starving
-    for (const m of f.members) { const K = state.kingdoms[m]; if (K.res.gold < -500 && f.vault.gold > 2000 && councilVote(state, f, (x) => x === m || opinion(state, x, m) > 0) > 0.5) { const g = Math.min(f.vault.gold * 0.25, -K.res.gold); f.vault.gold -= g; book(state, K, g); chronicle(state, 'federation', `The ${f.name} bailed out ${K.name} (${Math.round(g)} gold).`, f.members, 1); } }
+    if (hasMilestone(f, FED.at.bailouts)) for (const m of f.members) { const K = state.kingdoms[m]; if (K.res.gold < -500 && f.vault.gold > 2000 && councilVote(state, f, (x) => x === m || opinion(state, x, m) > 0) > 0.5) { const g = Math.min(f.vault.gold * 0.25, -K.res.gold); f.vault.gold -= g; book(state, K, g); chronicle(state, 'federation', `The ${f.name} bailed out ${K.name} (${Math.round(g)} gold).`, f.members, 1); } }
     // 1.4.6: an AI president no longer embezzles from the vault (Rajko's rule: never betray allies)
     fedArmyMonthly(state, f);
     if (f.cohesion < FEDERATION.splitBelow) splitFederation(state, f, 'cohesion collapsed');
@@ -198,17 +194,8 @@ function fedArmyMonthly(state, f) {
   if (!a) { a = { id: state.nextId++, owner: f.leader, name: `${f.name} Army`, units: {}, loc: P.capital, path: [], progress: 0, general: null, morale: 100, formation: 'balanced', stance: 'attack', task: null, supply: 1, home: P.capital, created: state.day, fed: f.id }; state.armies[a.id] = a; f.armyId = a.id; }
   a.units.spearman = (a.units.spearman || 0) + Math.round(raised * 0.5); a.units.archer = (a.units.archer || 0) + Math.round(raised * 0.3); a.units.light_cavalry = (a.units.light_cavalry || 0) + Math.round(raised * 0.2);
 }
-/** Federation war: the president asks the council; members join when the vote passes. */
-export function federationWar(state, k, target) {
-  const f = federationOf(state, k.id); if (!f || f.leader !== k.id) return { ok: false, reason: 'Only the president can call a federation war.' };
-  if (f.members.includes(target)) return { ok: false, reason: 'A federation never fights its own members.' };
-  const yes = councilVote(state, f, (m) => m === k.id || opinion(state, m, target) < 0);
-  if (yes < 0.5) return { ok: false, reason: `The council voted it down (${Math.round(yes * 100)}% in favour).` };
-  const r = declareWar(state, k.id, target, 'conquest'); if (!r.ok) return r;
-  r.war.fed = f.id;
-  for (const m of f.members) if (m !== k.id && !r.war.att.includes(m) && !r.war.def.includes(m)) r.war.att.push(m);
-  return r;
-}
+/** Federation war (1.4.7): any member proposes, the council votes, the whole federation marches (federation.js). */
+export function federationWar(state, k, target, kind = 'realm') { return proposeFedWar(state, k, kind, target); }
 /** Admission vote (used by the federation proposal). */
 export const admissionPasses = (state, f, kid) => councilVote(state, f, (m) => opinion(state, m, kid) > 0) > 0.5;
 
@@ -216,6 +203,8 @@ export const admissionPasses = (state, f, kid) => councilVote(state, f, (m) => o
 export function subjectMods(state, k, put) {
   const t = state.treaties.find((x) => x.type === 'vassal' && x.b === k.id);
   if (t && vtypeOf(t) === 'march') put('March vassal', 'unitHp', VASSAL_TYPES.march.defense);
-  if (federationOf(state, k.id)) put('Federation common market', 'marketFee', -MARKET.baseFee * FEDERATION.marketFee);
+  const f = federationOf(state, k.id);
+  if (f) put(hasMilestone(f, FED.at.freeTrade) ? 'Federation: no market fee (vault 2)' : 'Federation common market', 'marketFee', -MARKET.baseFee * (hasMilestone(f, FED.at.freeTrade) ? 1 : FEDERATION.marketFee));
+  if (f && hasMilestone(f, FED.at.trade)) put('Federation trade (vault 9)', 'trade', FED.trade);
 }
 export { alliesOf, removeTreaty };

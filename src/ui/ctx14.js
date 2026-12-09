@@ -1,3 +1,4 @@
+import { canRaiseVault, proposeVaultLevel, withdrawLimit, canWithdraw, canBorrow, canFedWar, proposeFedWar } from '../diplomacy/federation.js';
 // 1.4 right-click actions (standing UX rule: the context menu is the main way to act; greyed with reasons, costs inline).
 // Adds Great Power actions, prestige spending, vassal and federation orders, tribe dealings, the crown's answers to
 // private wars, and spy networks to the province menu built in contextmenu.js.
@@ -67,8 +68,19 @@ export function ctx14(app, p, ownerK, hidden, kit, part) {
   });
   // ---- federation
   const f = federationOf(s, me.id);
-  if (f && f.members.includes(kid)) submenu('Federation', () => { kit.add('Federation screen…', () => app.openScreen('federation', f.id)); btn('Deposit 1000 gold in the federation vault', { ok: me.res.gold >= 1000, reason: 'Needs 1000 gold.' }, 'Adds to the vault (which raises its level and cohesion over time) and to your weight in the council.', () => app.act(deposit(s, me, 1000))); });
-  if (f && f.leader === me.id && !f.members.includes(kid)) submenu('Federation', () => btn(`Federation war on ${ownerK.short}`, OK, 'The council votes; members join if it passes and the Federation Army marches.', () => app.act(federationWar(s, me, kid))));
+  // 1.4.7: any member may propose; vault levels, withdrawals and loans are on the Federation screen
+  if (f && f.members.includes(kid)) submenu('Federation', () => {
+    kit.add('Federation screen…', () => app.openScreen('federation', f.id));
+    btn('Deposit 1000 gold in the federation vault', { ok: me.res.gold >= 1000, reason: 'Needs 1000 gold.' }, 'Adds to the vault and to your weight in the council.', () => app.act(deposit(s, me, 1000)));
+    const rv = canRaiseVault(s, me); btn(rv.ok ? `Propose vault level ${rv.level}` : 'Propose the next vault level', rv, 'The council votes; the cost comes from the vault.', () => app.act(proposeVaultLevel(s, me)));
+    const lim = withdrawLimit(s, f, me.id); btn(`Request a withdrawal (up to ${lim} gold)…`, lim > 0 ? canWithdraw(s, me, lim) : { ok: false, reason: 'The vault is empty.' }, 'Asked on the Federation screen; the council votes.', () => app.openScreen('federation', f.id));
+    const lo = Math.floor((f.vault?.gold || 0) * 0.1); btn(`Take a federation loan (up to ${lo} gold)…`, lo > 0 ? canBorrow(s, me, lo) : { ok: false, reason: 'The vault is empty.' }, '2% a year, repaid monthly over 2 years.', () => app.openScreen('federation', f.id));
+  });
+  if (f && !f.members.includes(kid)) submenu('Federation', () => {
+    btn(`Propose a federation war on ${ownerK.short}`, canFedWar(s, me, 'realm', kid), 'The council votes; if it passes every member marches with you and the Federation Army is raised.', () => app.act(proposeFedWar(s, me, 'realm', kid)));
+    if (s.coalitions.some((c) => c.target === kid)) btn(`Propose a federation war on ${ownerK.short}'s coalition`, canFedWar(s, me, 'coalition', kid), 'Against every member of the coalition against them.', () => app.act(proposeFedWar(s, me, 'coalition', kid)));
+    if (federationOf(s, kid) && federationOf(s, kid) !== f) btn(`Propose a federation war on the ${federationOf(s, kid).name}`, canFedWar(s, me, 'federation', kid), 'Against their whole federation (a rival federation: you hold a casus belli).', () => app.act(proposeFedWar(s, me, 'federation', kid)));
+  });
   // ---- Great Power actions and prestige uses
   submenu(isGreatPower(s, me.id) ? 'Great Power' : 'Prestige', () => {
   note(`${isGreatPower(s, me.id) ? 'Great Power · ' : ''}prestige ${Math.floor(me.prestige || 0)}`);

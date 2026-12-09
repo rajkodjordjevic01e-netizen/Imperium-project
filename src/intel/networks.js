@@ -8,6 +8,7 @@ import { addClaim } from '../diplomacy/casusbelli.js';
 import { addHonor } from '../diplomacy/standing.js';
 import { remember, adjust } from '../diplomacy/relations.js';
 import { federationOf } from '../diplomacy/treaties.js';
+import { FED } from '../data/diplo.js';
 import { chronicle, notify } from '../events/history.js';
 import { housesOf, addGrievance } from '../nobles/houses.js';
 import { addGrudge } from '../nobles/privatewars.js';
@@ -129,7 +130,7 @@ export function applyNetMission(state, k, T, m, rng) {
       return `Our agents turned ${a.name} and ${b.name} of ${T.name} against each other.`;
     }
     case 'steal_vault': {
-      const f = federationOf(state, T.id); if (!f?.vault?.gold) return none('no vault to rob'); const g = Math.round((f.vault.gold || 0) * 0.05);
+      const f = federationOf(state, T.id); if (!f?.vault?.gold) return none('no vault to rob'); const g = Math.round((f.vault.gold || 0) * 0.05 * ((f.vault.level || 0) >= FED.at.theft ? FED.theftMult : 1)); // 1.4.7: vault level 4 halves theft
       f.vault.gold -= g; book(state, k, g);
       return `Our thieves took ${g} gold from the vault of the ${f.name}.`;
     }

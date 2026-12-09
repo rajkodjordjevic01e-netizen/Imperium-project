@@ -1,3 +1,4 @@
+import { FED } from '../data/diplo.js';
 import { judgeDemand } from '../ai/answers.js';
 import { crownTransfer } from '../economy/coin.js';
 import { aiUse } from '../dev/usage.js';
@@ -5,7 +6,7 @@ import { aiUse } from '../dev/usage.js';
 // Every action is available to the player and the AI through the same functions; the AI picks by personality.
 import { DAYS_PER_YEAR, clamp } from '../core/util.js';
 import { GREAT_POWER, PRESTIGE, ENVOYS } from '../data/diplo.js';
-import { isGreatPower, powerScore, addThreat } from './standing.js';
+import { isGreatPower, powerScore, addThreat , grandFederationOf } from './standing.js';
 import { addClaim } from './casusbelli.js';
 import { addTreaty, hasTreaty, overlordOf, federationOf, alliesOf } from './treaties.js';
 import { sideOf, computeWarScore, makePeace, peaceCost, warsOf } from './wars.js';
@@ -19,7 +20,7 @@ const GA = GREAT_POWER.actions;
 
 // ---------- envoys ----------
 export const embassyLevel = (state, k) => (k?.capital != null && state.provinces[k.capital] ? lvl(state.provinces[k.capital], 'embassy') : 0);
-export const envoyCap = (state, k) => ENVOYS.base + ENVOYS.perEmbassy * embassyLevel(state, k);
+export const envoyCap = (state, k) => ENVOYS.base + ENVOYS.perEmbassy * embassyLevel(state, k) + ((federationOf(state, k.id)?.vault?.level || 0) >= FED.at.envoy ? FED.envoy : 0); // 1.4.7: vault level 5
 const busy = (state, k) => (k.envoyJobs || []).filter((d) => d > state.day).length;
 export const envoysFree = (state, k) => envoyCap(state, k) - busy(state, k);
 /** Ties up one envoy for `days`. */
@@ -44,7 +45,7 @@ export function canGpAction(state, kid, act, target, data = {}) {
   const k = state.kingdoms[kid], a = GA[act];
   if (!a) return { ok: false, reason: 'Unknown action.' };
   if (!k?.alive) return { ok: false, reason: 'Invalid realm.' };
-  if (!isGreatPower(state, kid)) return { ok: false, reason: 'Only a Great Power can do this.' };
+  if (!isGreatPower(state, kid) && !(act === 'congress' && grandFederationOf(state, kid))) return { ok: false, reason: 'Only a Great Power can do this.' }; // 1.4.7: a Grand Treasury president may call a congress
   if ((k.prestige || 0) < a.prestige) return { ok: false, reason: `Needs ${a.prestige} prestige (you have ${Math.floor(k.prestige || 0)}).` };
   if (act !== 'guarantee' && envoysFree(state, k) <= 0) return { ok: false, reason: 'No free envoys (build an Embassy).' };
   if (act === 'enforce_peace' || act === 'congress') {

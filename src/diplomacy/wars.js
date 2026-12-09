@@ -1,6 +1,7 @@
 import { rivalOf } from './rivals.js';
 import { clausesOf, describeClauses, termsCost, isWhite } from './peacetable.js';
 import { applyClauses } from './peaceapply.js';
+import { commonDefence } from './federation.js';
 import { RIVAL } from '../data/diplo.js';
 import { vaultDissolved, crownTransfer, book, toPeople, moveProvinceCoin, dissolveCoin, coinWorld } from '../economy/coin.js';
 import { answerCall, judgePeace, warEnded } from '../ai/answers.js';
@@ -70,6 +71,7 @@ export function declareWar(state, a, b, goal = 'conquest', opts = {}) {
   chronicle(state, 'war', `${A.name} declared war on ${B.name} (${WAR_GOALS[goal]?.name || goal}).`, [a, b], 3, { war: w.id });
   if (goal !== 'civil_war' && goal !== 'independence') {
     // defenders' obligations: allies, pacts, guarantors, overlord, coalition partners when the coalition target attacks
+    commonDefence(state, w, b); // 1.4.7: vault level 8, every member joins at once
     for (const d of defendersOf(state, b)) if (d !== a) callToArms(state, w, d, 'def', b);
     for (const co of state.coalitions) if (co.target === a && co.members.includes(b)) for (const m of co.members) if (m !== b) callToArms(state, w, m, 'def', b);
     // vassals of both sides join automatically

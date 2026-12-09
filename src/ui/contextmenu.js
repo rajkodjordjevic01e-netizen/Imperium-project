@@ -1,3 +1,4 @@
+import { federationOf } from '../diplomacy/treaties.js';
 import { rivalOf, canChooseRival, setRival } from '../diplomacy/rivals.js';
 import { isCrownLand, crownName, canTakeCrown, takeCrown, releaseCrown, crownPrice } from '../territory/crown.js';
 // 1.1 UI overhaul: right-click context menu on the map. With an army or fleet selected, right-click still
@@ -9,7 +10,7 @@ import { canHoldFestival, holdFestival, festivalCost, FESTIVAL } from '../econom
 import { isAccepted, canAcceptCulture, acceptCulture, cultureName } from '../culture/culture.js';
 import { canSendMissionaries, sendMissionaries, canHolyWar, declareHolyWar, holyWarCost, canExcommunicate, excommunicate, faithName } from '../faith/faith.js';
 import { FAITH } from '../data/faiths.js';
-import { h, hideTip, confirmDialog } from './dom.js';
+import { h, hideTip, confirmDialog , promptDialog } from './dom.js';
 import { fmtNum } from '../core/util.js';
 import { withRng } from './common.js';
 import { ACTIONS, canPropose, propose, evaluateProposal, marriageCandidates } from '../diplomacy/actions.js';
@@ -96,10 +97,14 @@ function diplomacyItems(app, K, kit) {
     const c = canPropose(s, me.id, kid, type, data);
     let ev = null; if (c.ok && !['gift', 'guarantee'].includes(type)) { try { ev = evaluateProposal(s, me.id, kid, type, data); } catch { ev = null; } }
     const chance = ev ? (ev.score > 15 ? ['likely', 'good'] : ev.score > 0 ? ['possible', 'warn'] : ['unlikely', 'bad']) : null;
-    kit.btn(label, c, a.desc, () => { const res = withRng(s, (rng) => propose(s, me.id, kid, type, data, rng)); app.act(res, res.msg || (res.accepted ? 'Accepted.' : 'Rejected.')); }, chance);
+    if (type === 'federation') label = federationOf(s, me.id) ? `Invite ${K.short} to the ${federationOf(s, me.id).name}` : `Found a federation with ${K.short}`; // 1.4.7
+    kit.btn(label, c, a.desc, async () => {
+      if (type === 'federation' && !federationOf(s, me.id)) { const nm = await promptDialog('Name the federation', 'Name', `League of ${me.short}`); if (!nm) return; data = { ...data, name: nm.trim().slice(0, 40) }; }
+      const res = withRng(s, (rng) => propose(s, me.id, kid, type, data, rng)); app.act(res, res.msg || (res.accepted ? 'Accepted.' : 'Rejected.'));
+    }, chance);
   }
   // 1.4.6 rivals: every realm keeps one; the rivalry sours relations and war score against it counts 20% more
-  if (rivalOf(s, me.id) !== kid) { kit.sep(); kit.btn(`Name ${K.short} our rival`, canChooseRival(s, me, kid), 'Relations -30 both ways; no alliance, pact or marriage with them; war score against them counts 20% more. A rival can be changed once in 10 years.', () => { setRival(s, me, kid); app.act({ ok: true }, `${K.name} is now your rival.`); }); }
+  if (rivalOf(s, me.id) !== kid) { kit.sep(); kit.btn(`Name ${K.short} our rival`, canChooseRival(s, me, kid), 'Relations -30 both ways; no alliance, pact or marriage with them; war score against them counts 20% more. A rival can be changed once in 10 years. Without a rival the crown loses 0.5 legitimacy and 1 prestige a month.', () => { setRival(s, me, kid); app.act({ ok: true }, `${K.name} is now your rival.`); }); }
   else kit.note(`${K.short || K.name} is your rival.`);
   kit.sep(); kit.add('Realm screen…', () => app.openScreen('kingdom', kid));
 }

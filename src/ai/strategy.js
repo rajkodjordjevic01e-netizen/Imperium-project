@@ -7,6 +7,7 @@
 // marginal return on gold (rho). A plan is declared only when it is worth more than zero, the odds clear the ruler's
 // minimum, and the Home Front guard holds. Rajko's rule sits above the sums: sworn friends and old friends without a
 // grievance are never targets (memory.js mayTurnOn).
+import { canFedWar, proposeFedWar } from '../diplomacy/federation.js';
 import { ECON } from '../data/balance.js';
 import { CB, CB_RULES, HONOR, COALITION, VASSAL_TYPES, VASSALS } from '../data/diplo.js';
 import { UNITS } from '../data/units.js';
@@ -15,7 +16,7 @@ import { canDeclareWar, declareWar, warsOf, isAtWar, callToArms } from '../diplo
 import { isGreatPower } from '../diplomacy/standing.js';
 import { opinion } from '../diplomacy/relations.js';
 import { bestCasusBelli, casusBelli } from '../diplomacy/casusbelli.js';
-import { alliesOf, coalitionAgainst, overlordOf, findTreaty, coalitionsOf } from '../diplomacy/treaties.js';
+import { alliesOf, coalitionAgainst, overlordOf, findTreaty, coalitionsOf, federationOf } from '../diplomacy/treaties.js';
 import { areRivals, rivalOf } from '../diplomacy/rivals.js';
 import { LIMITS, RIVAL } from '../data/diplo.js';
 import { coalitionWorthy } from '../diplomacy/standing.js';
@@ -353,7 +354,10 @@ function prepareStep(state, k, mind, knobs, ad, rng) {
 }
 /** Declare the war (a holy war when that is the cheaper cause) and record its aim. */
 export function declare(state, k, mind, T, v, aim, opts = {}) {
-  const r = v.holy && !opts.coalition ? declareHolyWar(state, k, T.id) : declareWar(state, k.id, T.id, opts.goal || 'conquest', opts);
+  // 1.4.7: a federation member puts the war to its council first; if the vote passes the whole federation marches
+  let r = null;
+  if (!v.holy && !opts.coalition && !opts.goal && federationOf(state, k.id) && canFedWar(state, k, 'realm', T.id).ok) { r = proposeFedWar(state, k, 'realm', T.id, opts); if (r?.ok) aiUse(state, k, 'federation_war'); }
+  if (!r?.ok) r = v.holy && !opts.coalition ? declareHolyWar(state, k, T.id) : declareWar(state, k.id, T.id, opts.goal || 'conquest', opts);
   if (!r?.ok) return null;
   const w = r.war;
   w.aiGoal = { [k.id]: aim };

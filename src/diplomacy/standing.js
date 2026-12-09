@@ -1,7 +1,7 @@
 // 1.4: a realm's standing in the world. Honour (0-100), threat (0-100), the Great Power score and status.
 // Prestige, threat, honour and loyalty are the only "currencies" of diplomacy (no new resources).
 import { clamp, DAYS_PER_YEAR } from '../core/util.js';
-import { HONOR, THREAT, COALITION, GREAT_POWER } from '../data/diplo.js';
+import { HONOR, THREAT, COALITION, GREAT_POWER, FED } from '../data/diplo.js';
 import { militaryPower } from './actions.js';
 import { vassalsOf, overlordOf } from './treaties.js';
 import { warsOf } from './wars.js';
@@ -58,10 +58,13 @@ export function coalitionThresholds(state) {
   return { n, withThreat: at(COALITION.withThreat), alone: at(COALITION.alone) };
 }
 /** Coalition trigger: threat >= 12 with the scaled share, or the larger scaled share alone. */
+/** 1.4.7 vault level 11 (Grand Treasury): the federation whose president D is counts as one Great Power. */
+export const grandFederationOf = (state, kid) => (state.federations || []).find((f) => f.leader === kid && (f.vault?.level || 0) >= FED.at.grand) || null;
 export function coalitionWorthy(state, D) {
-  const sh = powerShare(state, D.id), T = coalitionThresholds(state);
+  const G = grandFederationOf(state, D.id);
+  const sh = G ? G.members.reduce((a, m) => a + powerShare(state, m), 0) : powerShare(state, D.id), T = coalitionThresholds(state);
   // 1.4.6: a Great Power is watched more closely
-  const gp = isGreatPower(state, D.id), S = GREAT_POWER.suspicion;
+  const gp = isGreatPower(state, D.id) || !!G, S = GREAT_POWER.suspicion;
   const th = COALITION.threat - (gp ? S.threatEase : 0), m = gp ? S.shareMult : 1;
   return ((D.threat || 0) >= th && sh >= T.withThreat * m) || sh >= T.alone * m;
 }

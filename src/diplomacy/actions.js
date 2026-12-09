@@ -30,7 +30,7 @@ export const ACTIONS = {
   marriage: { name: 'Propose Royal Marriage', desc: 'Wed an unmarried member of your family to theirs.' },
   vassalize: { name: 'Demand Vassalage', desc: 'Demand they submit as your vassal. Works on much weaker, fearful realms.' },
   tribute: { name: 'Demand Tribute', desc: 'Demand monthly gold payments for 5 years.' },
-  federation: { name: 'Invite to Federation', desc: 'Form or expand a federation of allied realms.' },
+  federation: { name: 'Invite to Federation', desc: 'Found a federation (allies, or +50 opinion both ways) or invite them into yours (council vote, then they answer).' },
   coalition: { name: 'Invite to Coalition', desc: 'Join a league against a dominant power.' },
   guarantee: { name: 'Guarantee Independence', desc: 'Promise to defend them (no acceptance needed).' },
   gift: { name: 'Send Gift', desc: 'Send gold to improve relations.' },
@@ -121,7 +121,7 @@ export function evaluateProposal(state, from, to, type, data = {}) {
     case 'tribute': add('Base reluctance', -45); add('Your strength', clamp((ratio - 1.5) * 20, -30, 45)); add('Fear', dims(state, to, from).fear * 0.4); break;
     case 'federation': add('Base', -20);
     if (hasTreaty(state, 'alliance', from, to)) add('Existing alliance', 25);
-    else add('Not allied', -30);
+    else add('Not allied', opinion(state, to, from) >= 50 ? -10 : -30); // 1.4.7: close friends may found one without an alliance
     if (sharedThreat) add('Common threat', 15);
     if (federationOf(state, to)) add('Already in a federation', -100);
     { const f = federationOf(state, from); if (f && !admissionPasses(state, f, to)) add('The federation council votes against', -100); } // 1.4
@@ -184,7 +184,7 @@ export function canPropose(state, from, to, type, data = {}) {
   if (type === 'alliance' && overlordOf(state, to) !== null && overlordOf(state, to) !== from) return { ok: false, reason: 'They are a vassal and cannot ally.' };
   if (type === 'marriage') { const pair = marriageCandidates(state, from, to, data.rel); if (!pair) return { ok: false, reason: 'No unmarried adults available on both sides.' }; }
   if (type === 'trade' && (F.techs.trade || 0) < 2) return { ok: false, reason: 'Requires Trade technology level 2.' };
-  if (type === 'federation' && !hasTreaty(state, 'alliance', from, to)) return { ok: false, reason: 'You must be allied first.' };
+  if (type === 'federation') { const c = federationOf(state, from) ? canInvite(state, from, to) : canFound(state, from, to); if (!c.ok) return c; } // 1.4.7
   if (type === 'vassalize' && overlordOf(state, from) !== null) return { ok: false, reason: 'A vassal cannot take vassals.' };
   if (type === 'vassalize' && vassalsOf(state, from).length >= 2 + (F.mods.vassals || 0)) return { ok: false, reason: 'Vassal capacity reached (research Vassal Administration).' };
   if (type === 'gift' && F.res.gold < (data.gold || 0)) return { ok: false, reason: 'Not enough gold.' };
@@ -196,7 +196,6 @@ export function canPropose(state, from, to, type, data = {}) {
   const count = (kid, tt) => state.treaties.filter((x) => x.type === tt && (x.a === kid || x.b === kid)).length;
   const lim = { alliance: LIMITS.allies, nap: LIMITS.naps, defensive_pact: LIMITS.defensivePacts, marriage: LIMITS.marriages }[type];
   if (lim != null) { if (count(from, type) >= lim) return { ok: false, reason: `At most ${lim} at a time.` }; if (count(to, type) >= lim) return { ok: false, reason: `They already have ${lim}.` }; }
-  if (type === 'federation' && federationOf(state, to)) return { ok: false, reason: 'They already belong to a federation.' };
   if (type === 'coalition' && (coalitionsOf(state, to).length >= LIMITS.coalitions && !coalitionsOf(state, to).some((c) => c.target === data.target))) return { ok: false, reason: `They are already in ${LIMITS.coalitions} coalitions.` };
   if (type === 'coalition' && (coalitionsOf(state, from).length >= LIMITS.coalitions && !coalitionsOf(state, from).some((c) => c.target === data.target))) return { ok: false, reason: `You are already in ${LIMITS.coalitions} coalitions.` };
   // 1.4: demanding vassalage and guaranteeing cost prestige; every proposal ties up an envoy for 30 days
@@ -263,7 +262,7 @@ export function applyProposal(state, from, to, type, data = {}) {
     case 'tribute': addTreaty(state, 'tribute', to, from, { gold: data.gold || Math.round(Math.max(20, (T.stats.prod?.gold || 50) * 4)), years: 5 });
     chronicle(state, 'tribute', `${T.name} agreed to pay tribute to ${F.name}.`, [from, to], 2);
     break;
-    case 'federation': { const f = federationOf(state, from); if (f) { f.members.push(to); chronicle(state, 'federation', `${T.name} joined the ${f.name}.`, [to, from], 2); } else createFederation(state, from, to); break; }
+    case 'federation': { const f = federationOf(state, from); if (f) { if (canInvite(state, from, to).ok && inviteVote(state, f, from, to).passed) { f.members.push(to); chronicle(state, 'federation', `${T.name} joined the ${f.name}.`, [to, from], 2); } } else if (canFound(state, from, to).ok) createFederation(state, from, to, data.name); break; }
     case 'coalition': {
       let co = coalitionAgainst(state, data.target);
       if (!co) {
@@ -280,6 +279,7 @@ export function applyProposal(state, from, to, type, data = {}) {
 }
 import { transferProvince } from './wars.js';
 import { allianceBanned } from './peaceapply.js';
+import { canFound, canInvite, inviteVote } from './federation.js';
 import { termsValid } from './peacetable.js';
 function transferForGold(state, p, to) { transferProvince(state, p, to, 'treaty'); p.conqueredDay = state.day - 400; }
 

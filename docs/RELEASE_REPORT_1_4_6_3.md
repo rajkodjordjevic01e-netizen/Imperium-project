@@ -1,7 +1,7 @@
 # IMPERIUM 1.4.6.3: the AI manages happiness, and more tribes
 
 Built on 1.4.6.2 (UI and audio included). AI changes only, plus the tribe count rule. No other game rule changed.
-Tag v1.4.6.3, branch patch-1.4.6.3. Decisions D-157 to D-160. 225 tests pass. Save version unchanged (15).
+Tag v1.4.6.3, branch patch-1.4.6.3. Decisions D-157 to D-160. 221 tests pass. Save version unchanged (15).
 
 ## Verdict in one paragraph
 

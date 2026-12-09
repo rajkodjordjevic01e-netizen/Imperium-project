@@ -34,6 +34,7 @@ import { ledger, perSoldierMonth, powerPerSoldier, affordableSoldiers } from './
 import { decide, planLabel } from './explain.js';
 
 const MAX_TARGETS = 6;
+const planType = (t) => (t === 'conquest' ? 'prepare' : t);
 /** Odds needed for a war: the ruler's minimum. R that gives odds p: R = (1/p - 1)^(-1/3). */
 export const ratioFor = (p) => Math.pow(1 / clamp(p, 0.05, 0.98) - 1, -1 / 3);
 
@@ -231,11 +232,11 @@ export function strategy(state, k, mind, knobs, ad, rng) {
   const cur = mind.plan;
   let pick = cands[0];
   if (cur && cur.type !== 'develop' && !mind.atWar) {
-    const same = cands.find((c) => c.type === cur.type && c.target === cur.target);
+    const same = cands.find((c) => planType(c.type) === cur.type && c.target === cur.target);
     if (same && same.worth >= pick.worth * 0.8) pick = same;
   }
   if (mind.atWar) pick = mind.plan?.type === 'war' ? mind.plan : { type: 'defend', worth: 0, why: 'We are at war.' };
-  const changed = !cur || cur.type !== pick.type || cur.target !== pick.target;
+  const changed = !cur || cur.type !== planType(pick.type) || cur.target !== pick.target; // a conquest candidate is a 'prepare' plan
   mind.plan = { type: pick.type === 'conquest' ? 'prepare' : pick.type, target: pick.target ?? null, worth: Math.round(pick.worth), why: pick.why, since: changed ? state.day : (cur?.since ?? state.day), power: pick.power || null, cb: pick.cb || null, holy: !!pick.holy, odds: pick.odds ?? null };
   if (mind.plan.type === 'prepare' && mind.plan.target != null) { mind.plan.type = 'prepare'; }
   if (changed) decide(state, k, mind, 'strategy', `New plan: ${planLabel(state, mind.plan)}.`, `${pick.why} Worth ${Math.round(pick.worth)} crowns.`, { worth: pick.worth, quiet: pick.type === 'develop' });
@@ -282,6 +283,7 @@ function prepareStep(state, k, mind, knobs, ad, rng) {
   let v = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false, power: premise });
   mind._hfc = null;
   if (!v) return drop('The war can no longer be declared.');
+  if (process.env.DBGP && +process.env.DBGP === k.id) console.log('PREP', state.day, 'since', state.day - plan.since, 'T', plan.target, 'val', Math.round(v.value), 'p', v.p.toFixed(2), 'prem', Math.round(premise || 0), 'pw', Math.round(pw), 'tgt', mind.armyTarget, 'forge', v.forge, 'cb', v.cb, 'gold', Math.round(k.res.gold), 'chest', mind.warChest, 'parts', JSON.stringify(v.parts), 'gp', mind.goldPrice, 'rho', mind.rho);
   plan.odds = v.p; plan.worth = Math.round(v.value);
   if (v.value <= 0) { plan.bad = (plan.bad || 0) + 1; if (plan.bad >= 3) return drop('The war is no longer worth it.'); return; }
   plan.bad = 0;

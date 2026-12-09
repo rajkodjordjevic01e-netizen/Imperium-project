@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.7 (2026-12-09): The Peace Table
+
+- **Peace table:** a peace now combines several terms up to the war score: cede provinces (10 + 3x value, +30 for a capital), lump-sum gold (1 point per 150 gold, capped at their treasury), reparations for 5 or 10 years, vassalize, break an alliance (no re-alliance for 10 years), leave a federation or coalition, release a vassal, release a province (its noble house takes the throne), humiliate, free prisoners, renounce claims. Casus belli, sphere and Negotiation modifiers apply per term. The diplomacy screen has a peace table to build offers term by term, with costs, the war-score budget and the other side's likely answer. The AI prices every term and builds its own baskets.
+- **Federations reworked:** founded by two allies or two realms at +50 opinion, which name it; new members by council vote; at most living realms / 6 members (3 to 10); one federation per realm. Vault of 11 levels (5k to 850k gold, capacity 20k to 2.3M) raised by council vote, each level with a milestone (bail-outs, tax-free trade, war fund, theft guard, envoy, 2% loans, embezzlement exposed, common defence, +5% trade, cohesion floor 40, Grand Treasury as a Great Power). Dues 5% of income a month plus up to 25% voluntary (more vote weight); arrears cost cohesion and block withdrawals. Withdrawals by power-weighted vote, up to 30% of the vault scaled by power, one request per realm every 3 months. Federation wars against a realm, a coalition or a rival federation; every federation is rival to every other (-10 opinion, standing casus belli). President-only Embezzle for the player. Federation screen and right-click menu updated.
+- **Rivals are chosen:** nobody gets a rival assigned. 12 months of grace at the start (old saves: 12 months from loading) and 1 month after your rival dies or becomes tied to you; after that, -0.5 legitimacy and -1 prestige every month without a rival. The AI picks its own.
+- **Fix:** the AI valued occupied enemy land at nothing and so never demanded provinces in peace.
+- Save version 16 (old saves load). Serbian for every new string. Decisions D-166 to D-179. Report: docs/RELEASE_REPORT_1_4_7.md.
+
 ## 1.4.6.6 (2026-12-09): wars planned with their real costs; war weariness starts later
 
 - **War weariness costs nothing up to 15 points** (was from 0): happiness -0.25 and stability -0.35 per point above 15; Anti-War Protests from 60 (was 45).

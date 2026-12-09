@@ -125,7 +125,7 @@ function armyItems(app, a, kit) {
   kit.add('Select (then right-click a destination)', () => { app.selectedArmy = a.id; app.selectedFleet = null; app.refreshSide(); app.map.dirty = true; });
   if (a.path.length) kit.add('Halt', () => { a.path = []; a.progress = 0; a.task = null; app.refreshAll(); });
   const others = armiesAt(s, a.loc).filter((b) => b !== a && b.owner === a.owner && !b.path.length);
-  if (others.length) kit.add(`Merge ${others.length} other army${others.length > 1 ? 'ies' : ''} into it`, () => { for (const b of others) mergeArmies(s, a, b); app.refreshAll(); });
+  if (others.length) kit.add(others.length > 1 ? `Merge ${others.length} other armies into it` : 'Merge 1 other army into it', () => { for (const b of others) mergeArmies(s, a, b); app.refreshAll(); });
   if (unitCount(a.units) > 1) kit.add('Split in half', () => { const u = {}; for (const t in a.units) u[t] = Math.floor(a.units[t] / 2); const r = app.act(splitArmy(s, a, u)); if (r.ok) { app.selectedArmy = r.army.id; app.refreshSide(); } });
   if (loc.owner === a.owner) kit.add('Put into the garrison', () => { app.act(toGarrison(s, a, { ...a.units })); if (!s.armies[a.id]) app.selectedArmy = null; app.refreshAll(); });
   kit.add('Set general, formation, stance…', () => { app.selectedArmy = a.id; app.selectedFleet = null; app.refreshSide(); });

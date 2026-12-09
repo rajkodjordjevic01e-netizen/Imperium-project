@@ -6,7 +6,7 @@
 //   Yearly:  Strategy (price every plan; army target; war chest), or at a shock      ai/strategy.js
 // Difficulty changes only the quality of thinking (estimate error, review rhythm, coordination). Never resources.
 // Twelve knobs (data/ai.js KNOBS) are the only tuned numbers; duel runs may give half the realms a candidate set.
-import { DIFFICULTY } from '../data/politics.js';
+import { DIFFICULTY, PERSONALITIES } from '../data/politics.js';
 import { AI_DIFFICULTY, KNOBS, KNOB_IDS, KNOB_RANGES, TIME_BUDGET } from '../data/ai.js';
 import { DAYS_PER_YEAR, aiControlled, clamp } from '../core/util.js';
 import { warsOf } from '../diplomacy/wars.js';
@@ -101,7 +101,7 @@ export function review(state, k, ad = diffParams(state), rng = null) {
   const mind = ensureMind(state, k);
   const knobs = mind.knobs || (mind.knobs = knobsFor(state, k));
   const shock = mind.shock; mind.shock = null;
-  if (refreshPersonality(state, k, mind) && mind.log.length) decide(state, k, mind, 'strategy', 'A new ruler weighs the realm\'s aims.', `${k.personality} temperament.`, { quiet: true });
+  if (refreshPersonality(state, k, mind) && mind.log.length) decide(state, k, mind, 'strategy', 'A new ruler weighs the realm\'s aims.', `Temperament: ${PERSONALITIES[k.personality]?.name || k.personality}.`, { quiet: true });
   mind.revoltLimit = revoltLimitOf(mind.pers, knobs);
   mind.minOdds = minOddsOf(mind.pers, knobs);
   bondsMonthly(state, k);

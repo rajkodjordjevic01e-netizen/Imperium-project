@@ -1,4 +1,5 @@
 // Right-hand context panel: selected army, or selected province (with build/recruit/garrison tabs for own provinces).
+import { t as i18nT } from '../i18n/i18n.js';
 import { faithName, faithColor, conversionRate } from '../faith/faith.js';
 import { CULTURE_GROUPS, groupOf } from '../data/cultures.js';
 import { cultureName, isAccepted, assimilationRate } from '../culture/culture.js';
@@ -242,7 +243,8 @@ function queueCard(app, p, compact) {
     h('span', { class: 'small' }, `${Math.ceil(q.left)}d`), i === 0 && !(isAutonomous(me, p) && !me.autoManage) ? h('button', { class: 'btn small', tip: `Hurry: pay ${fmtNum(hurryCost(s, me, p))} gold to finish now (1.5× the value of the remaining work).`, onclick: () => app.act(hurryConstruction(s, me, p), 'Construction hurried.') }, '⚡') : null, h('button', { class: 'btn small', tip: i === 0 ? 'Cancel (60% refund)' : 'Cancel (full refund)', onclick: () => app.act(cancelBuilding(s, me, p, i)) }, '✕'))));
   return el;
 }
-const shortEffect = (d) => { const ds = d.desc || ''; const m = /:\s*(.+?)(?:\.\s|\.$|$)/.exec(ds); const t = (m && ds.indexOf(':') < 40 ? m[1] : ds.split(/\.\s/)[0]).trim(); return t.length > 70 ? t.slice(0, 68) + '…' : t; };
+const shortEffect = (d) => { const ds = i18nT(d.desc || ''); // translated first, so the cut-down line is Serbian too (1.4.6.4)
+  const m = /:\s*(.+?)(?:\.\s|\.$|$)/.exec(ds); const t = (m && ds.indexOf(':') < 40 ? m[1] : ds.split(/\.\s/)[0]).trim(); return t.length > 70 ? t.slice(0, 68) + '…' : t; };
 function buildTab(app, p) {
   const s = app.state, me = app.me; const el = h('div');
   el.append(queueCard(app, p, false));

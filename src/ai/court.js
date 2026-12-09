@@ -2,7 +2,7 @@
 // loyalty is worth the civil war it would start (its baronies and a war at home) and the yield its barons skim while
 // disloyal. Gifts, dowries and the Royal Court are bought by the Exchequer when that worth beats their gold; the free
 // levers (council seats, titles, prison, private wars, the King's Peace, the succession law) are set here monthly.
-import { HOUSES as H, COUNCIL, LEGIT, COURT, DOWRIES, giftLoyalty } from '../data/nobles.js';
+import { HOUSES as H, COUNCIL, LEGIT, COURT, DOWRIES, giftLoyalty, SUCCESSION_LAWS } from '../data/nobles.js';
 import { PRIVATE_WAR as PW } from '../data/diplo.js';
 import { clamp } from '../core/util.js';
 import {
@@ -170,7 +170,7 @@ function successionLaw(state, k, mind) {
   if (law === 'primogeniture' && weak && loyal >= 0.6) want = 'elective';
   else if (law === 'primogeniture' && heir && !isAdult(state, heir) && ruler && age(state, ruler) >= 55) want = 'seniority';
   else if (law !== 'primogeniture' && heir && isAdult(state, heir) && !weak && loyal < 0.4) want = 'primogeniture';
-  if (want && canChangeLaw(state, k, want).ok && changeLaw(state, k, want).ok) { aiUse(state, k, 'succession_law'); decide(state, k, mind, 'court', `Changed the succession law to ${want}.`, weak ? 'The heir is weak.' : 'Secure the line.'); }
+  if (want && canChangeLaw(state, k, want).ok && changeLaw(state, k, want).ok) { aiUse(state, k, 'succession_law'); decide(state, k, mind, 'court', `Changed the succession law to ${SUCCESSION_LAWS[want]?.name || want}.`, weak ? 'The heir is weak.' : 'Secure the line.'); }
 }
 /** Barons' focus: faith where the people hold another creed, military on the front of a planned war, else economy. */
 function baronFocus(state, k, mind) {

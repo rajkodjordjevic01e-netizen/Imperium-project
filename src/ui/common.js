@@ -6,6 +6,7 @@ import { rngFromState } from '../core/rng.js';
 import { BARBARIAN } from '../military/armies.js';
 import { flagSVG } from '../data/flags.js';
 import { lineOf, kinLabel, isRivalOf } from '../dynasty/kin.js';
+import { TRAITS } from '../data/characters.js';
 /** small flag element for a kingdom (falls back to its colour dot) */
 export function flagEl(k, w = 15, hgt = 10) {
   if (!k?.flag) return h('span', { class: 'dot', style: { background: k?.color || '#777' } });
@@ -61,5 +62,5 @@ export function charLabel(s, k, c, skill = null) {
   const kin = kinLabel(s, k, c);
   const rival = k && (isRivalOf(s, c, s.chars[k.rulerId])) ? 'RIVAL of the ruler' : '';
   const sk = skill ? `${skill} ${c.skills[skill]}` : '';
-  return [c.name, `— ${loyal}`, kin && `· ${kin}`, sk && `· ${sk}`, c.traits?.length ? `· ${c.traits.join(', ')}` : '', rival && `· ${rival}`].filter(Boolean).join(' ');
+  return [c.name, `— ${loyal}`, kin && `· ${kin}`, sk && `· ${sk}`, c.traits?.length ? `· ${c.traits.map((t) => TRAITS[t]?.name.toLowerCase() || t).join(', ')}` : '', rival && `· ${rival}`].filter(Boolean).join(' ');
 }

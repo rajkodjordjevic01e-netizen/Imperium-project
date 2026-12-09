@@ -86,7 +86,7 @@ export const nobles = {
     const cur = lawOf(k);
     const laws = h('div', { class: 'choice' }, Object.entries(SUCCESSION_LAWS).filter(([, d]) => !d.tribalOnly || k.tribal).map(([id, d]) => {
       const c = canChangeLaw(s, k, id);
-      return h('button', { class: 'btn small' + (cur === id ? ' active' : ''), disabled: cur !== id && !c.ok, tip: `<h4>${d.name}</h4>${d.desc}${cur === id ? '' : c.ok ? `<br>Changing costs ${-LAW_CHANGE.legitimacy} legitimacy and ${-LAW_CHANGE.stability} stability; once every ${LAW_CHANGE.cooldownDays / DAYS_PER_YEAR} years.` : '<br>' + c.reason}`, onclick: () => { if (cur !== id) { changeLaw(s, k, id); app.refreshAll(); } } }, d.name);
+      return h('button', { class: 'btn small' + (cur === id ? ' active' : ''), disabled: cur !== id && !c.ok, tip: `<h4>${d.name}</h4>${d.desc}${cur === id ? '' : c.ok ? `<br>Changing costs ${-LAW_CHANGE.legitimacy} legitimacy and ${-LAW_CHANGE.stability} stability; once every ${Math.round(LAW_CHANGE.cooldownDays / DAYS_PER_YEAR)} years.` : '<br>' + c.reason}`, onclick: () => { if (cur !== id) { changeLaw(s, k, id); app.refreshAll(); } } }, d.name);
     }));
     right.append(section('Succession law', laws));
     if (k.government !== 'commonwealth') {

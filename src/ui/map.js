@@ -535,11 +535,11 @@ export class MapView {
   legend() {
     const m = this.mode; const sw = (c) => `<span class="sw" style="background:${c}"></span>`;
     switch (m) {
-      case 'political': return `${sw('#e9c96a')}Capital ${sw('#efe6d0')}Free city ${sw('#5a1a14')}Barbarian camp &nbsp;Striped = occupied`;
+      case 'political': return `${sw('#e9c96a')}Capital ${sw('#efe6d0')}Free city ${sw('#5a1a14')}Barbarian camp &nbsp;Striped = occupied`; // i18n-ignore: shown split at each swatch, the pieces are in the dictionary
       case 'terrain': return Object.entries(TCOL).map(([k, c]) => sw(`rgb(${c})`) + (TERRAIN[k]?.name || k)).join(' ');
-      case 'economic': return `Gold income per month: ${sw('rgb(170,50,40)')}low ${sw('rgb(220,200,90)')} ${sw('rgb(70,160,70)')}high &nbsp; dashed lines = trade agreements`;
-      case 'resource': return `Main output: ${sw('rgb(226,196,80)')}Food ${sw('rgb(70,130,60)')}Wood ${sw('rgb(160,156,150)')}Stone ${sw('rgb(90,120,160)')}Iron &nbsp; icons = special resources`;
-      case 'military': return `Fortification & garrison: ${sw('rgb(220,210,180)')}weak ${sw('rgb(150,30,30)')}strong &nbsp; F# = fortress level`;
+      case 'economic': return `Gold income per month: ${sw('rgb(170,50,40)')}low ${sw('rgb(220,200,90)')} ${sw('rgb(70,160,70)')}high &nbsp; dashed lines = trade agreements`; // i18n-ignore: shown split at each swatch, the pieces are in the dictionary
+      case 'resource': return `Main output: ${sw('rgb(226,196,80)')}Food ${sw('rgb(70,130,60)')}Wood ${sw('rgb(160,156,150)')}Stone ${sw('rgb(90,120,160)')}Iron &nbsp; icons = special resources`; // i18n-ignore: shown split at each swatch, the pieces are in the dictionary
+      case 'military': return `Fortification & garrison: ${sw('rgb(220,210,180)')}weak ${sw('rgb(150,30,30)')}strong &nbsp; F# = fortress level`; // i18n-ignore: shown split at each swatch, the pieces are in the dictionary
       case 'diplomatic': return `${sw('rgb(230,190,70)')}Selected realm ${sw('rgb(70,170,70)')}Ally ${sw('rgb(80,140,210)')}Vassal ${sw('rgb(200,40,30)')}At war ${sw('rgb(200,150,90)')}Truce/NAP; others by opinion`;
       case 'religion': return Object.values(RELIGIONS).map((r) => sw(r.color) + r.name).join(' ') + Object.values(this.state?.customFaiths || {}).map((r) => ' ' + sw(r.color) + r.name).join('') + ' · ✦ holy site';
       case 'culture': return Object.values(CULTURE_GROUPS).map((g) => sw(g.color) + g.name).join(' ') + ' (shades: named cultures)';

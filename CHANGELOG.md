@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.6.5 (2026-12-09): 1.4.6.3 and 1.4.6.4 in one build
+
+- Merges the AI happiness fix and tribe rule (1.4.6.3) with the Serbian translation pass (1.4.6.4); Serbian added for the two new AI log lines. No game changes beyond the two releases. Report: docs/RELEASE_REPORT_1_4_6_5.md.
+
+## 1.4.6.4 (2026-12-09): Serbian for everything since 1.4.5.3
+
+- **Every string added since 1.4.5.3 now has Serbian (Cyrillic, and Latin through the Options switch):** money from silver, the Reckoner AI (rivals, treaty limits, separate peace, war leader peace, plans and reasons in each realm's activity feed), the 1.4.6.1 interface (right-click menu v2 with all side menus, province panel chips and build list, top bar Nobles/Peasants/Federation, Federation screen, Cultures tab, battle colours option) and 1.4.6.2 sound (Options > Sound, sound board, mute button). About 450 new phrases (src/i18n/sr/v146.js, v1464.js).
+- **Older English that still showed in Serbian is gone too**, found by playing the game in Serbian in a browser: building one-line effects, unit card requirements and upkeep, government modifiers, map legends, character pickers (kinship, traits), chronicle lines for battles, prisoners, spies, events and treaties, the AI's decisions and reasons.
+- **Smarter matching for sentences the game puts together** (battle lines, lists, "Barracks 2", optional pieces, lower-cased names in the chronicle), so whole sentences come out in Serbian instead of half-translated.
+- **New test** tests/i18n.test.js fails on any player-facing string in the code without a Serbian version, on placeholders that differ between English and Serbian, and on English words left in a Serbian line. tools/i18n-browser-sweep.mjs plays the game in Serbian and lists anything still shown in English.
+- Names stay as generated (D-157). A few English lines were reworded so they translate whole (D-158). No save change; the simulation is untouched. Report: docs/RELEASE_REPORT_1_4_6_4.md.
+
 ## 1.4.6.3 (2026-12-09): the AI manages happiness, and more tribes
 
 - **The AI looks after its people.** Taxes are set for the war weariness the realm should expect (learned from its own past wars, higher when it prepares a war), so it lowers taxes ahead of a war and never raises them into discontent or a shaky crown; lost population growth now counts past the five-year horizon. It buys food on the world market before its granary runs dry, and when it weighs peace it counts the risings another month of war would bring. No game rules changed.

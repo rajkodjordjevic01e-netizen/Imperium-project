@@ -49,6 +49,10 @@ public sealed partial class World
     public List<Tribe> tribes;
     public double campTarget;
     public bool manualBattles;
+    public PendingBattle pendingBattle;
+    public double barbarianDefeats;
+    public double nobleRevolts;
+    public ReportsPrisoners pendingPrisoners;
     public FogSeen fogSeen;
     public CoinBook coin;
     public Fcache _fcache;
@@ -57,11 +61,11 @@ public sealed partial class World
     public NumMap _aiHz;
     public OMap<double> gpSuspect;
     public List<int> greatPowers;
-    public List<object> privateWars;
+    public List<PrivateWar> privateWars;
     public AiConquests aiConquests;
     public NumMap _aiConqRate;
     public NumMap _aiExCal;
-    public List<object> deathQueue;
+    public List<int> deathQueue;
     public List<PrisonerReturns> prisonerReturns;
     public List<NumMap> allianceBans;
     public List<NumMap> hostages;
@@ -261,7 +265,7 @@ public sealed partial class Camp
     public double raidCooldown;
     public NumMap loot;
     public NumMap units;
-    public int tribe;
+    public int? tribe;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -281,7 +285,7 @@ public sealed partial class ProvincesRecruitQueue
 public sealed partial class ProvincesSiege
 {
     public int by;
-    public List<double> armies;
+    public List<int> armies;
     public double start;
     public double supplies;
     public double wallMax;
@@ -400,8 +404,8 @@ public sealed partial class Kingdom
     public double arsenalCut;
     public double? rank;
     public string rankDynasty;
-    public object crownDue;
-    public object rankLowSince;
+    public double? crownDue;
+    public double? rankLowSince;
     public NumMap cx;
     public double? coin;
     public double? coinFactor;
@@ -419,7 +423,7 @@ public sealed partial class Kingdom
     public double stabilityTarget;
     public Mind mind;
     public string succession;
-    public double lawChanged;
+    public double? lawChanged;
     public double spentHome;
     public double lastUpkeepPaid;
     public double lastIronUpkeep;
@@ -452,6 +456,7 @@ public sealed partial class Kingdom
     public double horseTrade;
     public double lastPeace;
     public double lastSuccession;
+    public double? lastElectionShare;
     public bool kingsPeace;
     public bool _holyWar;
     public double? lastCoronation;
@@ -496,6 +501,7 @@ public sealed partial class SpyMission
     public double spies;
     public double done;
     public double chance;
+    public string dir;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -758,6 +764,7 @@ public sealed partial class Character
 public sealed partial class Post
 {
     public string type;
+    public int? pid;
     public int? army;
     public int? fleet;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
@@ -787,10 +794,11 @@ public sealed partial class Army
     public int? siegeOf;
     public bool bloodied;
     public int? fed;
+    public bool raid;
     public int? warband;
     public double warbandUntil;
     public object transport;
-    public object embarked;
+    public int? embarked;
     public double landedDay;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
@@ -1033,17 +1041,18 @@ public sealed partial class BattleReport
     public string terrain;
     public bool assault;
     public NumMap fort;
-    public ReportsAttacker attacker;
-    public ReportsDefender defender;
+    public SideReport attacker;
+    public SideReport defender;
     public NumMap recovered;
     public string generalSlain;
-    public double attK;
-    public double? defK;
+    public int attK;
+    public int? defK;
     public string attName;
     public string defName;
     public List<NumMap> roundLog;
     public ReportsPrisoners prisoners;
-    public double generalCaptured;
+    public int? generalCaptured;
+    [JsonIgnore] public int? reportId;
     public string water;
     public string gauge;
     public List<NumMap> log;
@@ -1052,21 +1061,7 @@ public sealed partial class BattleReport
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
-public sealed partial class ReportsAttacker
-{
-    public NumMap start;
-    public NumMap losses;
-    public NumMap survivors;
-    public double morale;
-    public double strength;
-    public int owner;
-    public NumMap lost;
-    public bool flagshipSunk;
-    public double drowned;
-    [JsonExtensionData] public Dictionary<string, JsonElement> extra;
-}
-
-public sealed partial class ReportsDefender
+public sealed partial class SideReport
 {
     public NumMap start;
     public NumMap losses;
@@ -1089,7 +1084,7 @@ public sealed partial class ReportsPrisoners
     public int? army;
     public string place;
     public double day;
-    public int general;
+    public int? general;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -1682,7 +1677,7 @@ public sealed partial class EventsState
 {
     public List<object> active;
     public OMap<double> cooldown;
-    public List<object> queued;
+    public List<QueuedEvent> queued;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -1727,12 +1722,12 @@ public sealed partial class House
     public string title;
     public bool imprisoned;
     public double conspiracy;
-    public object demand;
+    public HouseDemand demand;
     public double wealth;
     public double? loyalSince;
     public double founded;
     public bool feud;
-    public NumMap marriage;
+    public HouseMarriage marriage;
     public OMap<double> grudges;
     public bool gone;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
@@ -1741,7 +1736,7 @@ public sealed partial class House
 public sealed partial class HousesGifts
 {
     public double v;
-    public int from;
+    public double from;
     public double until;
     public string why;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
@@ -1750,7 +1745,7 @@ public sealed partial class HousesGifts
 public sealed partial class HousesGrievances
 {
     public double v;
-    public int from;
+    public double from;
     public double until;
     public string why;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
@@ -1761,15 +1756,19 @@ public sealed partial class Tribe
     public int id;
     public string name;
     public string kind;
-    public double? camp;
+    public int? camp;
     public IdMap<double> goodwill;
     public IdMap<double> rel;
-    public NumMap hired;
-    public NumMap married;
-    public object rebuildAt;
-    public double settled;
+    public TribeHire hired;
+    public TribeMarriage married;
+    public double? rebuildAt;
+    public int? settled;
+    public TribePaidRaid paidRaid;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
+public sealed class TribeHire { public int by; public double until; public int army; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+public sealed class TribeMarriage { public int kid; public double day; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+public sealed class TribePaidRaid { public int by; public int target; public double until; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
 
 public sealed partial class FogSeen
 {

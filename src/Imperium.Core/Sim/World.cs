@@ -66,3 +66,19 @@ public sealed partial class World
     /// <summary>engine.js: state.diffParams (DIFFICULTY + AI_DIFFICULTY of the chosen level; not saved).</summary>
     [System.Text.Json.Serialization.JsonIgnore] public NumMap diffParams;
 }
+
+/// <summary>characters.js state._chx: per-day index of living characters (not saved).</summary>
+public sealed class CharIndex { public int day; public IdMap<Character> chars; public List<Character> all = new(); public Dictionary<int, List<Character>> byK = new(); public Dictionary<string, List<Character>> byH = new(); }
+public sealed partial class World
+{
+    [System.Text.Json.Serialization.JsonIgnore] public CharIndex _chx;
+    /// <summary>newgame.js: true while the world is being generated (characters may appear from nothing).</summary>
+    public bool genesisOpen;
+}
+
+/// <summary>newgame.js state._ncache: per-day realm neighbours (not saved).</summary>
+public sealed class NeighborCache { public double day; public Dictionary<int, List<int>> n = new(); }
+public sealed partial class World
+{
+    [System.Text.Json.Serialization.JsonIgnore] public NeighborCache _ncache;
+}

@@ -33,7 +33,7 @@ public sealed class Clause
 public sealed class PendingItem
 {
     public int id; public string type; public int? war; public string side; public int? from; public double day;
-    public string kind; public object data;
+    public string kind; public object data; public string house; public string text;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -44,3 +44,16 @@ public sealed class FedTerm { public int kid; public double until; }
 public sealed class ProposalData { public int? war; public double? rate; public PeaceTerms terms; public int? target; public int? pid; public double? gold; public int? rel; public string name; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
 
 public sealed class AiUseRec { public double n; public NumMap by; }
+
+public sealed class QueuedEvent { public int kid; public string type; public int? @char; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+
+/// <summary>A player battle waiting for the Auto/Manual choice.</summary>
+public sealed class PendingBattle { public int pid; public List<int> att; public List<int> def; public string kind; public int? defOwner; public double day; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+
+public sealed partial class BattleReport { public BattleReport Shallow() => (BattleReport)MemberwiseClone(); }
+
+public sealed class HouseDemand { public string kind; public double until; public double? gold; public int? pid; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+public sealed class HouseMarriage { public int a; public int b; public double bonus; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+
+/// <summary>A private war between two noble houses of one realm (1.4).</summary>
+public sealed class PrivateWar { public int id; public int kid; public string a; public string b; public double start; public double score; public string crown; public string backed; public double menA; public double menB; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }

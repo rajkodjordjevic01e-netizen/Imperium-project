@@ -44,7 +44,7 @@ public sealed class Rng
     {
         double total = 0;
         foreach (var it in items) total += Math.Max(0, w(it));
-        if (!(total > 0)) return items.Count > 0 ? items[0] : default;
+        if (total <= 0) return items.Count > 0 ? items[0] : default;
         double r = Next() * total;
         foreach (var it in items) { r -= Math.Max(0, w(it)); if (r <= 0) return it; }
         return items[items.Count - 1];

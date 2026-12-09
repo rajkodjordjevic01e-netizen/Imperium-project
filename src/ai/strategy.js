@@ -92,10 +92,12 @@ export function warValue(state, k, mind, L, t, ad, { power = null, coalition = n
   if (coalition) gains = gains * 0.5 + (dangerOf(state, k, L)(0) - dangerOf(state, k, L)(0, t)) * 0.8; // containment is worth the danger it lifts
   // the campaign: months, upkeep, casualties, exhaustion on the home front
   const M = 10 + 8 / Math.max(0.5, R);
-  const up = upkeepMonth(k);
+  // a bigger army (a war prepared by raising one) costs its own upkeep in the field
+  const armyUpM = (k.stats?.armyUpkeep?.gold || 0) * 30;
+  const up = upkeepMonth(k) + (power != null && ownField > 1 ? armyUpM * Math.max(0, power / ownField - 1) : 0);
   const overseas = !neighborsOf(state, k).includes(t);
   const campaign = up * (ECON.campaignUpkeepMult - 1 + 0.3) * M * (overseas ? 1.3 : 1); // ships and a longer road
-  const soldiers = (k.stats?.soldiers || 0);
+  const soldiers = (k.stats?.soldiers || 0) * (power != null && ownField > 1 ? Math.max(1, power / ownField) : 1);
   const casualties = soldiers * (0.12 + 0.18 * (1 - p)) * (UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1) * 1.5;
   const holyMult = canHoly ? 0.5 : 1;
   const ex = clamp((0.012 * 30 * M + (1 - p) * 0.06 * 0.3 * 30 * M) * holyMult + 3, 0, 60);
@@ -191,9 +193,10 @@ export function strategy(state, k, mind, knobs, ad, rng) {
         const later = warValue(state, k, mind, L, t, ad, { power: P });
         if (!later) continue;
         const extra = (P - pw) / pps;
-        // the men cost their muster and a year's upkeep before the war (the war's own months are in its costs)
-        const buildCost = extra * (unitGold + spm * 12) * (mind.rho || 1) * Math.min(1, L.gp);
-        const lv = later.value / Math.pow(1 + L.r, 12) - buildCost; // worth a year later, less the army raised for it
+        // the men cost their muster and half a year's upkeep while they train and march (the war's own months are in
+        // its costs; afterwards they go home or stay as the realm's guard)
+        const buildCost = extra * (unitGold + spm * 6) * (mind.rho || 1) * Math.min(1, L.gp);
+        const lv = later.value / Math.pow(1 + L.r, 6) - buildCost; // worth half a year later, less the army raised for it
         if (lv > v.value) { v = { ...later, value: lv }; build = P; }
       }
       prospects[t] = Math.round(v.value);

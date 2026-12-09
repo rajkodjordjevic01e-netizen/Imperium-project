@@ -493,7 +493,7 @@ export function exchequer(state, k, mind, knobs, rng) {
     if (!o.priority && o.ratio < hurdle) break;
     if ((counts[o.id] || 0) >= (o.id === 'build' ? 3 : 2)) continue;
     const free = k.res.gold - floor;
-    if (o.gold > 0 && o.gold > free) { if (!blocked && Number.isFinite(o.ratio)) blocked = o; continue; }
+    if (o.gold > 0 && o.gold > free) { if (!blocked && Number.isFinite(o.ratio) && o.id !== 'recruit') blocked = o; continue; } // the war's own recruits do not make its gold dear
     const r = o.act(Math.max(0, free));
     if (!r?.ok) continue;
     counts[o.id] = (counts[o.id] || 0) + 1; taken++;

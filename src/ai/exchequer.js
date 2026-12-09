@@ -70,7 +70,10 @@ export function setTaxes(state, k, mind, L) {
     const cur = p.taxOverride ?? k.taxLevel;
     const base = whatIf(state, k, p);
     let best = cur, bw = 0;
-    for (const L2 of [cur - 1, cur + 1]) {
+    // a province near revolt may drop several bands at once (one step a month is too slow to calm it)
+    const hot = revoltChance(p, base.unrestRate) > limit;
+    const steps = hot ? [...Array(cur).keys()].reverse() : [cur - 1, cur + 1];
+    for (const L2 of steps) {
       if (L2 < 0 || L2 >= TAX_LEVELS.length) continue;
       const alt = whatIf(state, k, p, () => { const o = p.taxOverride; p.taxOverride = L2; return () => { p.taxOverride = o; }; });
       // gold above the corruption line is worth less: the income side of a tax change is priced at the price of gold
@@ -280,6 +283,11 @@ function armyOptions(state, k, mind, L) {
 }
 
 // ---------------------------------------------------------------- the rest of the steward's levers
+/** Median yield of the realm's provinces other than the capital (the capital's when it has no other). */
+function typicalYield(state, k) {
+  const ys = k.provinces.filter((pid) => pid !== k.capital).map((pid) => provinceYield(state, k, state.provinces[pid])).sort((a, b) => a - b);
+  return ys.length ? ys[ys.length >> 1] : provinceYield(state, k, state.provinces[k.capital]) * 0.3;
+}
 function landOptions(state, k, mind, L) {
   const out = [];
   if (mind.atWar) return out;
@@ -292,7 +300,8 @@ function landOptions(state, k, mind, L) {
       out.push({ id: 'annex', label: `Annex the free city of ${p.name}`, worth: w, cost: matWorth(k, c.cost), gold: c.cost?.gold || 0, act: () => annex(state, k, p) });
     } else if (p.type === 'wild') {
       const c = canColonize(state, k, p); if (!c.ok) continue;
-      const w = (p.pop || 600) * 0.03 * L.A * 0.4 * (1 + gloryOf(mind.pers, L.knobs)) - (ox > 0 ? L.inc * 2 : 0);
+      // a colony grows into a province like ours: half of our typical province's yield over the horizon
+      const w = typicalYield(state, k) * L.A * 0.5 * (1 + gloryOf(mind.pers, L.knobs)) - (ox > 0 ? L.inc * 2 : 0);
       out.push({ id: 'colonize', label: `Colonise ${p.name}`, worth: w, cost: matWorth(k, c.cost), gold: c.cost?.gold || 0, act: () => colonize(state, k, p) });
     }
   }

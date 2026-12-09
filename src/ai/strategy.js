@@ -275,7 +275,7 @@ export function declare(state, k, mind, T, v, aim, opts = {}) {
   if (!r?.ok) return null;
   const w = r.war;
   w.aiGoal = { [k.id]: aim };
-  w.aiAim = { [k.id]: { provinces: v.provinces, value: Math.round(v.value), odds: Math.round(v.p * 100) / 100 } };
+  w.aiAim = { [k.id]: { provinces: v.provinces, value: Math.round(v.value), odds: Math.round(v.p * 100) / 100, months: Math.round(v.months) } };
   mind.plan = { type: 'war', target: T.id, worth: Math.round(v.value), why: `${Math.round(v.p * 100)}% odds; ${v.provinces.length} provinces in view.`, since: state.day, war: w.id, aim: v.provinces };
   mind.stats.warsDeclared = (mind.stats.warsDeclared || 0) + 1;
   if (mind.guardBreached) mind.stats.guardBreachDeclared = (mind.stats.guardBreachDeclared || 0) + 1;

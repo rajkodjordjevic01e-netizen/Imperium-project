@@ -130,3 +130,13 @@ export function goldPrice(k, mind, knobs) {
 }
 export const capitalOf = (state, k) => state.provinces[k.capital];
 export { isCapital };
+/**
+ * Worth of provinces to k. Land taken from others keeps the unrest it gathered under occupation (the game does not
+ * reset it), so a province near the revolt line is worth less: the chance it rises in two years, and the civil war.
+ */
+export const landWorth = (state, k, L, pids, extraUnrest = 0) => pids.reduce((s, pid) => {
+  const p = state.provinces[pid]; const v = (p?.stats ? provinceYield(state, k, p) : 30) * L.A * 0.6;
+  if (!p || (p.owner === k.id && p.controller === k.id)) return s + v; // our own occupied land comes back restless too
+  const P = revoltChance(p, -0.4, 24, Math.min(150, (p.unrest || 0) + extraUnrest));
+  return s + v * (1 - P) - P * L.inc * 2;
+}, 0);

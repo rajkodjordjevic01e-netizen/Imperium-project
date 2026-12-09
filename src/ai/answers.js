@@ -8,7 +8,7 @@ import { alliesOf, findTreaty, overlordOf } from '../diplomacy/treaties.js';
 import { warsOf, sideOf, peaceCost } from '../diplomacy/wars.js';
 import { opinion } from '../diplomacy/relations.js';
 import { militaryPower, blocPower } from '../diplomacy/actions.js';
-import { provinceYield } from './model.js';
+import { provinceYield, landWorth } from './model.js';
 import { odds, dangerOf, conquestOption } from './security.js';
 import { mayTurnOn } from './memory.js';
 import { answerHouseDemand } from './court.js';
@@ -84,14 +84,14 @@ export function judgePeace(state, w, judge, terms) {
   for (const kid of w[side]) mine += militaryPower(state, kid);
   for (const kid of w[other]) theirs += militaryPower(state, kid);
   const p = clamp(odds(mine / Math.max(1, theirs)) * 0.6 + (0.5 + myScore / 200) * 0.4, 0.02, 0.98);
-  const pv = (pids) => pids.reduce((s, pid) => { const q = state.provinces[pid]; return s + (q?.stats ? provinceYield(state, K, q) : 30) * L.A * 0.6; }, 0);
+  const pv = (pids) => landWorth(state, K, L, pids);
   const enemyLeader = state.kingdoms[other === 'att' ? w.attLeader : w.defLeader];
   const mineHeld = K.provinces.filter((pid) => w[other].includes(state.provinces[pid].controller));
   const theirsHeld = (enemyLeader?.provinces || []).filter((pid) => w[side].includes(state.provinces[pid].controller));
   const month = (K.stats?.armyUpkeep?.gold || 0) * 30 * 0.5 + (K.mind.guardBreached ? L.inc * 2 : 0) + (K.warExhaustion || 0) * L.inc * 0.01;
   // the war's own aim still in reach counts too (a war is not given up before its armies have marched)
   const aimLeft = (w.aiAim?.[judge]?.provinces || []).filter((pid) => state.provinces[pid]?.owner != null && state.provinces[pid].owner !== judge && !theirsHeld.includes(pid));
-  const young = state.day - w.start < 365 ? 1 : 0.5;
+  const young = state.day - w.start < 365 ? 1 : state.day - w.start < 730 ? 0.5 : 0;
   const fightOn = p * (pv(theirsHeld.slice(0, 2)) + pv(aimLeft.slice(0, 2)) * young) - (1 - p) * pv(mineHeld.slice(0, 2)) - month * 6;
   let accept = 0;
   const iWin = terms.winner === side, iLose = terms.winner && terms.winner !== side;

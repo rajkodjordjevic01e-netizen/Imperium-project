@@ -309,3 +309,12 @@ table.tbl tr.me td { background: #d4a94a18; }
 /* map-mode bar on a solid strip so it doesn't sit on province names */
 .mapmodes { background: #241d15d9; border: 1px solid #6b563688; border-radius: 5px; padding: 3px; }
 .maplegend .lgi { white-space: nowrap; display: inline-block; }
+/* 1.4.6.1 province panel: status chips, compact build rows with level pips */
+.pchips { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 6px; }
+.pchip { display: inline-flex; align-items: center; gap: 2px; background: #00000033; border: 1px solid #6b563688; border-radius: 11px; padding: 1px 8px; font-size: 12px; }
+.pchip.good { color: #9fd17f; } .pchip.bad { color: #ef8a70; border-color: #b5442e; }
+.brow { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #ffffff0d; }
+.brow.off { opacity: .6; }
+.brow .btn { white-space: nowrap; }
+.pips { color: var(--gold); font-size: 9px; letter-spacing: 1px; } .pips i { color: #5a4a36; font-style: normal; }
+.qcard { margin-bottom: 6px; }

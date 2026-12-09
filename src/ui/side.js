@@ -62,8 +62,19 @@ function provincePanel(app, p) {
     const sg = p.siege;
     root.append(h('div', { class: 'card', style: { borderColor: '#c0503c' } }, h('b', { class: 'bad' }, 'Under siege'), ' by ', kchip(app, sg.by), h('div', { class: 'small' }, `Since ${fmtDate(sg.start)} · walls ${fmtNum(p.wallHp)} / ${fmtNum(sg.wallMax)} · supplies ${Math.round(sg.supplies)} days`), bar(p.wallHp, Math.max(1, sg.wallMax), 'red')));
   }
+  // 1.4.6.1: status chips (the full table stays on Overview)
+  if (ownerK && p.owner != null) {
+    const housing = housingOf(s, p, ownerK); const here0 = armiesAt(s, p.id).filter((a) => a.owner === p.owner);
+    root.append(h('div', { class: 'pchips' },
+      h('span', { class: 'pchip', tip: 'Population / shelter' }, icon('pop', 'ic'), ` ${fmtNum(p.pop)}`, housing ? h('span', { class: p.pop > housing ? 'warn' : 'muted' }, ` / ${fmtNum(housing)}`) : null),
+      h('span', { class: 'pchip ' + (p.happiness < 25 ? 'bad' : p.happiness > 60 ? 'good' : ''), tip: () => happyTip(s, p, ownerK) }, `☺ ${Math.round(p.happiness)}`),
+      h('span', { class: 'pchip ' + (p.unrest > 50 ? 'bad' : ''), tip: 'Unrest: above 50 risks riots and revolt.' }, `⚑ unrest ${Math.round(p.unrest)}`),
+      h('span', { class: 'pchip', tip: 'Fortress level · garrison' }, icon('military', 'ic'), ` fort ${lvl(p, 'fortress')} · ${fmtNum(garrisonSize(p))}`),
+      here0.length ? h('span', { class: 'pchip', tip: here0.map((a) => a.name).join(', ') }, `⚔ ${here0.length > 1 ? here0.length + ' armies' : here0[0].name}`) : null));
+  }
   let tab = 'overview';
   if (mine) { const t = tabs(app, 'prov', [['overview', 'Overview'], ['build', `Build${p.queue.length ? ` (${p.queue.length})` : ''}`], ['work', 'Work'], ['recruit', `Recruit${p.recruitQueue.length ? ` (${p.recruitQueue.length})` : ''}`], ['garrison', 'Garrison'], ...(p.coastal ? [['ships', `Ships${p.shipQueue?.length ? ` (${p.shipQueue.length})` : ''}`]] : [])]); root.append(t.el); tab = t.cur; }
+  if (mine && tab !== 'build' && p.queue.length) root.append(queueCard(app, p, true)); // 1.4.6.1: the queue shows on every tab
   if (tab === 'overview') root.append(provinceOverview(app, p));
   if (tab === 'build') root.append(buildTab(app, p));
   if (tab === 'work') root.append(workTab(app, p));
@@ -222,30 +233,52 @@ function happyTip(s, p, k) {
   const rows = (Array.isArray(b) ? b : Object.entries(b)).map((x) => Array.isArray(x) ? x : [x.name, x.value]);
   return '<h4>Happiness target</h4>' + rows.map(([n, v]) => `${n}: <b>${typeof v === 'number' ? (v > 0 ? '+' : '') + v.toFixed(1) : v}</b>`).join('<br>');
 }
-function buildTab(app, p) {
-  const s = app.state, me = app.me; const el = h('div');
-  el.append(h('h4', null, `Construction queue (${p.queue.length}/${MAX_QUEUE})`));
+/** 1.4.6.1: construction queue card (full on the Build tab, compact on the others). */
+function queueCard(app, p, compact) {
+  const s = app.state, me = app.me; const el = h('div', { class: compact ? 'card tight qcard' : '' });
+  el.append(h(compact ? 'div' : 'h4', compact ? { class: 'small', style: { color: 'var(--gold2)' } } : null, `Construction queue (${p.queue.length}/${MAX_QUEUE})`));
   if (!p.queue.length) el.append(h('div', { class: 'muted small' }, 'Nothing under construction.'));
   p.queue.forEach((q, i) => el.append(h('div', { class: 'card tight row' }, h('span', { class: 'grow' }, `${BUILDINGS[q.b].name} → ${q.level}`, i === 0 ? bar(q.days - q.left, q.days, 'green') : h('div', { class: 'small muted' }, 'waiting')),
     h('span', { class: 'small' }, `${Math.ceil(q.left)}d`), i === 0 && !(isAutonomous(me, p) && !me.autoManage) ? h('button', { class: 'btn small', tip: `Hurry: pay ${fmtNum(hurryCost(s, me, p))} gold to finish now (1.5× the value of the remaining work).`, onclick: () => app.act(hurryConstruction(s, me, p), 'Construction hurried.') }, '⚡') : null, h('button', { class: 'btn small', tip: i === 0 ? 'Cancel (60% refund)' : 'Cancel (full refund)', onclick: () => app.act(cancelBuilding(s, me, p, i)) }, '✕'))));
+  return el;
+}
+const shortEffect = (d) => { const ds = d.desc || ''; const m = /:\s*(.+?)(?:\.\s|\.$|$)/.exec(ds); const t = (m && ds.indexOf(':') < 40 ? m[1] : ds.split(/\.\s/)[0]).trim(); return t.length > 70 ? t.slice(0, 68) + '…' : t; };
+function buildTab(app, p) {
+  const s = app.state, me = app.me; const el = h('div');
+  el.append(queueCard(app, p, false));
   el.append(h('div', { class: 'sep' }));
   if (!me.autoManage && isAutonomous(me, p)) { // 1.4.2: the manager builds by the province's policy
     el.append(h('div', { class: 'small muted' }, managedReason(s, p)), baronCard(app, p));
     return el;
   }
+  const flt = app.sideTab.buildFilter || 'now';
+  el.append(h('div', { class: 'row wrap', style: { marginBottom: '6px', gap: '4px' } }, [['now', 'Can build now'], ['all', 'All'], ['economy', 'Economy'], ['admin', 'Admin'], ['research', 'Research'], ['military', 'Military'], ['special', 'Special']].map(([id, l]) => h('button', { class: 'btn small' + (flt === id ? ' active' : ''), onclick: () => { app.sideTab.buildFilter = id; app.refreshSide(); } }, l))));
+  let shown = 0;
   for (const cat of ['economy', 'admin', 'research', 'military', 'special']) {
+    if (!['now', 'all', cat].includes(flt)) continue;
     const ids = BUILDING_IDS.filter((b) => BUILDINGS[b].cat === cat);
     const box = h('div', { class: 'card' }, h('h4', null, nice(cat)));
+    let n = 0;
     for (const b of ids) {
-      const d = BUILDINGS[b]; const L = lvl(p, b);
+      const d = BUILDINGS[b]; const L = lvl(p, b), M = maxLevel(s, p, b);
       const c = canBuild(s, me, p, b);
       if (!c.ok && L === 0 && /capital|coastal/i.test(c.reason)) continue;
-      box.append(h('div', { class: 'row', style: { padding: '3px 0', borderBottom: '1px solid #ffffff0d' } },
-        h('div', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}<br>Highest level ${d.max}; ${d.max + 1} in the capital (level ${d.max + 1} also gives +2 prestige).` }, h('div', null, d.name, ' ', h('span', { class: 'muted' }, `lv ${L}/${maxLevel(s, p, b)}`)), h('div', { class: 'small' }, costList(c.cost, me.res), h('span', { class: 'muted' }, ` ${c.days}d`))),
-        h('button', { class: 'btn small' + (c.ok ? ' primary' : ''), disabled: !c.ok, tip: c.ok ? `Build level ${c.level}` : c.reason, onclick: () => app.act(queueBuilding(s, me, p, b), `${d.name} level ${c.level} queued.`) }, L ? '▲' : 'Build')));
+      if (flt === 'now' && !c.ok) continue;
+      const other = { ...(c.cost || {}) }; delete other.gold;
+      const pips = h('span', { class: 'pips', tip: `Level ${L} of ${M}` }, '●'.repeat(Math.min(L, M)), h('i', null, '●'.repeat(Math.max(0, M - L))));
+      box.append(h('div', { class: 'brow' + (c.ok ? '' : ' off') },
+        h('div', { class: 'grow', tip: `<h4>${d.name}</h4>${d.desc}<br>Highest level ${d.max}; ${d.max + 1} in the capital (level ${d.max + 1} also gives +2 prestige).` },
+          h('div', { class: 'row', style: { gap: '6px' } }, h('span', null, d.name), pips),
+          h('div', { class: 'small muted' }, shortEffect(d)),
+          h('div', { class: 'small' }, costList(Object.keys(other).length ? other : null, me.res)),
+          !c.ok && c.reason ? h('div', { class: 'small bad' }, c.reason) : null),
+        h('button', { class: 'btn small' + (c.ok ? ' primary' : ''), disabled: !c.ok, tip: c.ok ? `Build level ${c.level}` : c.reason, onclick: () => app.act(queueBuilding(s, me, p, b), `${d.name} level ${c.level} queued.`) },
+          `${L ? '▲' : 'Build'} ${fmtNum(c.cost?.gold || 0)}g · ${c.days}d`)));
+      n++;
     }
-    el.append(box);
+    if (n) { el.append(box); shown += n; }
   }
+  if (!shown) el.append(h('div', { class: 'small muted' }, flt === 'now' ? 'Nothing can be built here right now (see All for the reasons).' : 'Nothing here.'));
   return el;
 }
 const recruitAmount = {};
@@ -282,7 +315,7 @@ function recruitTab(app, p) {
     const go = (dest) => { recruitAmount[u] = Math.max(1, +inp.value | 0); app.act(recruit(s, me, p, u, recruitAmount[u], dest, from), `${recruitAmount[u]} ${d.name} in training.`); };
     el.append(h('div', { class: 'card tight', style: { opacity: locked ? 0.55 : 1 } },
       h('div', { class: 'row', style: { alignItems: 'flex-start' } }, unitThumb(u, me.flag),
-        h('div', { class: 'grow' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, d.name), h('span', { class: 'small muted' }, `${d.att}/${d.def}/${d.hp} · ${c.days || '?'}d`)),
+        h('div', { class: 'grow' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, d.name), h('span', { class: 'small muted', tip: 'Attack · defence · hit points per man · training time' }, `Atk ${d.att} · Def ${d.def} · HP ${d.hp} · ${c.days || '?'} days`)),
           h('div', { class: 'small' }, 'per unit: ', costList(d.cost, null), d.pietyCost ? ` + ${d.pietyCost} piety` : ''),
           h('div', { class: 'small muted' }, isNobleUnit(u) ? `From the nobility: ${fmtNum(drawPool(s, me, p, u, from))} available` : `From the peasantry: ${fmtNum(drawPool(s, me, p, u, from))} available`))),
       locked ? h('div', { class: 'small bad' }, c.reason) : h('div', { class: 'row', style: { marginTop: '3px' } }, inp,

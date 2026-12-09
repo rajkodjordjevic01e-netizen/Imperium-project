@@ -1,5 +1,6 @@
 // 1.4 casus belli (approved table in data/diplo.js): the reasons a realm has for war against another, what each costs
 // in threat, honour and others' opinion, which peace terms it makes cheap, and the penalties of a war without one.
+import { clausesOf } from './peacetable.js';
 import { CB, CB_RULES } from '../data/diplo.js';
 import { addHonor, addThreat, powerScore } from './standing.js';
 import { adjust } from './relations.js';
@@ -96,13 +97,14 @@ export function applyPeaceStanding(state, w, terms, winnerSide) {
   const cb = w.cb; if (!cb) return;
   const wl = state.kingdoms[winnerSide === 'att' ? w.attLeader : w.defLeader];
   if (winnerSide !== 'att') return; // only the attacker's casus belli matters
-  if (terms.type === 'cede') {
-    const extra = cb.type === 'none' || cb.type === 'coalition' ? (cb.type === 'none' ? (terms.provinces || []).length : 0) : (terms.provinces || []).filter((pid) => !(cb.provinces || []).includes(pid)).length;
+  const cl = clausesOf(terms), ceded = cl.filter((c) => c.type === 'cede').map((c) => c.province);
+  if (ceded.length) {
+    const extra = cb.type === 'none' || cb.type === 'coalition' ? (cb.type === 'none' ? ceded.length : 0) : ceded.filter((pid) => !(cb.provinces || []).includes(pid)).length;
     if (extra) addThreat(state, wl, extra * 2, 'took land beyond the casus belli');
   }
   if (cb.type === 'retribution' || cb.type === 'liberation') addHonor(state, wl, 5);
   // used-up claims
-  if (state.claims) state.claims = state.claims.filter((c) => !(c.holder === w.attLeader && c.target === w.defLeader && (c.type === 'claim' || c.type === 'retribution') && (terms.type !== 'white')));
+  if (state.claims) state.claims = state.claims.filter((c) => !(c.holder === w.attLeader && c.target === w.defLeader && (c.type === 'claim' || c.type === 'retribution') && cl.length > 0));
 }
 /** Monthly: expired claims are dropped. */
 export function claimsMonthly(state) { if (state.claims) state.claims = state.claims.filter((c) => c.until > state.day && state.kingdoms[c.holder]?.alive && state.kingdoms[c.target]?.alive); }

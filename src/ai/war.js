@@ -9,8 +9,11 @@ import { strength, unitCount } from '../military/combat.js';
 import { fortressStats } from '../data/units.js';
 import { REVOLT } from '../territory/rebellion.js';
 import { isAtWar, computeWarScore, sideOf, makePeace, evaluatePeace, leaveWar, separatePeace, peaceCost, warsOf } from '../diplomacy/wars.js';
-import { vassalsOf } from '../diplomacy/treaties.js';
+import { vassalsOf, alliesOf } from '../diplomacy/treaties.js';
 import { describeTerms } from '../diplomacy/terms.js';
+import { clauseValid, clauseCost } from '../diplomacy/peacetable.js';
+import { clauseWorth } from './peaceprice.js';
+import { PEACE_CLAUSES } from '../data/diplo.js';
 import { availableForPost } from '../dynasty/characters.js';
 import { fleetsOf, capacity, carried, orderSail, embark, land, canLand, fleetPower, seaPath, navalHostile, shipCount, retreatFleet, assignAdmiral } from '../naval/fleets.js';
 import { notify } from '../events/history.js';
@@ -197,6 +200,51 @@ function monthCost(state, k, mind) {
   for (let i = 0; i < H3.provinces.length; i++) { const a = H0.provinces[i], b = H3.provinces[i]; if (a && b && a.pid === b.pid && b.P > a.P) rise += (b.P - a.P) * L.revoltLoss(state.provinces[b.pid]); }
   return (k.stats?.armyUpkeep?.gold || 0) * 30 * 0.5 + H.lostYield + occ + rise / 3 + (mind.guardBreached ? L.inc * 2 : 0);
 }
+/** 1.4.7: the best clauses the war score buys, greedy by crowns per point (each clause priced by ai/peaceprice.js). */
+export function basket(state, w, k, L, side, budget, aim = new Set(), lostIds = new Set()) {
+  const other = side === 'att' ? 'def' : 'att';
+  const losers = w[other], E = state.kingdoms[side === 'att' ? w.defLeader : w.attLeader];
+  const cands = [];
+  const add = (c, bonus = 1) => {
+    if (!clauseValid(state, w, c, side).ok) return;
+    const worth = clauseWorth(state, k, L, w, c, true) * bonus; if (!(worth > 0)) return;
+    const cost = Math.max(0.5, clauseCost(state, w, c, side).cost);
+    cands.push({ c, worth, cost, raw: worth / bonus });
+  };
+  for (const kid of losers) for (const pid of state.kingdoms[kid]?.provinces || []) {
+    if (!w[side].includes(state.provinces[pid].controller)) continue;
+    add({ type: 'cede', province: pid }, (aim.has(pid) ? 1.5 : 1) * (lostIds.has(pid) ? 2 : 1));
+    add({ type: 'release_province', province: pid });
+  }
+  const g = Math.floor(Math.min(Math.max(0, E.res.gold), budget * PEACE_CLAUSES.gold.goldPerPoint) / 100) * 100;
+  if (g >= 500) add({ type: 'gold', gold: g }); // (the remainder is filled with coin below)
+  if (budget >= 25) { const rg = Math.round(Math.max(30, (E.stats?.prod?.gold || 50) * 5)); add({ type: 'reparations', gold: rg, years: 5 }); add({ type: 'reparations', gold: rg, years: 10 }); }
+  if (w.goal === 'independence' && side === 'att' && budget >= 30) cands.push({ c: { type: 'independence' }, worth: L.inc * 12, cost: clauseCost(state, w, { type: 'independence' }, side).cost, raw: L.inc * 12 });
+  if (budget >= 60 && E.provinces.length <= 4 && vassalsOf(state, k.id).length < 2 + (k.mods.vassals || 0)) add({ type: 'vassalize' });
+  add({ type: 'humiliate' }); add({ type: 'prisoners' }); add({ type: 'claims' });
+  for (const x of alliesOf(state, E.id)) if (!w[side].includes(x)) add({ type: 'break_alliance', with: x });
+  add({ type: 'leave_federation' });
+  for (const co of state.coalitions) if (co.members.includes(E.id)) add({ type: 'leave_coalition', target: co.target });
+  for (const v of vassalsOf(state, E.id)) add({ type: 'release_vassal', vassal: v });
+  cands.sort((a, b) => b.worth / b.cost - a.worth / a.cost || b.worth - a.worth);
+  const out = []; let spent = 0, worth = 0; const used = new Set(); const kept = {};
+  for (const x of cands) {
+    const c = x.c;
+    const key = ['gold', 'reparations', 'vassalize', 'humiliate', 'prisoners', 'claims', 'leave_federation', 'independence'].includes(c.type) ? c.type : c.province != null ? 'p' + c.province : c.type + ':' + (c.with ?? c.target ?? c.vassal);
+    if (used.has(key) || spent + x.cost > budget) continue;
+    if (c.province != null) { const o = state.provinces[c.province].owner; const n = state.kingdoms[o].provinces.length; if ((kept[o] || 0) + 1 >= n) continue; kept[o] = (kept[o] || 0) + 1; }
+    if (c.type === 'vassalize' && out.some((y) => y.type === 'cede' || y.type === 'release_province')) continue;
+    used.add(key); out.push(c); spent += x.cost; worth += x.raw;
+  }
+  // what is left of the score is taken in coin: a lump sum up to their treasury (gold is always worth having)
+  const left = budget - spent;
+  if (!used.has('gold') && left >= 2) {
+    const gm = clauseCost(state, w, { type: 'gold', gold: PEACE_CLAUSES.gold.goldPerPoint }, side).cost; // cost of 150 gold
+    const gg = Math.floor(Math.min(Math.max(0, E.res.gold), PEACE_CLAUSES.gold.goldPerPoint * left / Math.max(0.01, gm)) / 50) * 50;
+    if (gg >= 200) { const c = { type: 'gold', gold: gg }; const cc = clauseCost(state, w, c, side).cost; if (spent + cc <= budget) { out.push(c); spent += cc; worth += gg; } }
+  }
+  return { clauses: out, worth, cost: spent };
+}
 /** Peace (every 15 days at war): the war leader settles when the terms on offer beat fighting on. */
 export function peace(state, k, mind, ad, rng) {
   const L = ledger(state, k, mind, mind.knobs);
@@ -228,38 +276,35 @@ export function peace(state, k, mind, ad, rng) {
     // what the score buys now: occupied provinces, the aim and lost land first, then by worth
     let terms = null, termsWorth = 0;
     if (myScore >= 10) {
-      const occ = E.provinces.filter((pid) => w[side].includes(state.provinces[pid].controller))
-        .sort((a, b) => ((aim.has(b) ? 2 : 0) + (lostIds.has(b) ? 3 : 0)) - ((aim.has(a) ? 2 : 0) + (lostIds.has(a) ? 3 : 0)) || provWorth(state, k, L, [b]) - provWorth(state, k, L, [a]) || a - b);
-      const pick = []; let c = 0;
-      for (const pid of occ) { if (provWorth(state, k, L, [pid]) <= 0 && !lostIds.has(pid)) continue; const pc = peaceCost(state, w, { type: 'cede', provinces: [pid], winner: side }); if (c + pc <= myScore + 10 && pick.length < E.provinces.length - 1) { pick.push(pid); c += pc; } }
-      // the best terms the score buys: land worth having (a province about to rise is not), a vassal, or tribute
-      const offers = [];
-      if (pick.length) offers.push({ terms: { type: 'cede', provinces: pick, winner: side }, worth: provWorth(state, k, L, pick) });
-      if (w.goal === 'independence' && side === 'att' && myScore >= 30) offers.push({ terms: { type: 'independence', winner: side }, worth: L.inc * 12 });
-      if (myScore >= 60 && E.provinces.length <= 4 && vassalsOf(state, k.id).length < 2 + (k.mods.vassals || 0)) offers.push({ terms: { type: 'vassalize', winner: side }, worth: (E.stats?.prod?.gold || 0) * 30 * 0.15 * L.A });
-      if (myScore >= 25) { const g = Math.round(Math.max(30, (E.stats?.prod?.gold || 50) * 5)); offers.push({ terms: { type: 'tribute', gold: g, winner: side }, worth: g * 60 * 0.6 }); }
-      offers.sort((a, b) => b.worth - a.worth);
-      if (offers.length && offers[0].worth > 0) { terms = offers[0].terms; termsWorth = offers[0].worth; }
+      // 1.4.7 peace table: fill the basket with the clauses worth the most crowns per point of war score
+      const pk = basket(state, w, k, L, side, myScore, aim, lostIds);
+      if (pk.clauses.length && pk.worth > 0) { terms = { winner: side, clauses: pk.clauses }; termsWorth = pk.worth; }
+      const ceded = (terms?.clauses || []).filter((c) => c.type === 'cede').map((c) => c.province);
       // fight on while the provinces still in reach are worth more than the months they cost; an aim the armies
       // have not reached in a year is less likely, after two years it is given up
-      const left = [...aim].filter((pid) => state.provinces[pid].owner === E.id && !(terms?.provinces || []).includes(pid));
+      const left = [...aim].filter((pid) => state.provinces[pid].owner === E.id && !ceded.includes(pid));
       const M = w.aiAim?.[k.id]?.months || 14, gone = years * 12; // the campaign's planned months, then a half more at most
       const reach = clamp(1 - (gone - M) / (0.5 * M), 0, 1);
       const more = Math.max(0, provWorth(state, k, L, left.slice(0, 2))) * pNow * reach;
       const covered = left.length === 0;
       // six more months of occupation sour what we already hold (36 unrest a month without happiness)
-      const rot = terms?.provinces ? Math.max(0, termsWorth - provWorth(state, k, L, terms.provinces, 36 * 6)) : 0;
+      const rot = ceded.length ? Math.max(0, provWorth(state, k, L, ceded) - provWorth(state, k, L, ceded, 36 * 6)) : 0;
       if (terms && !covered && more > cost * 6 * margin + rot && !mind.guardBreached) terms = null;
       // nothing worth taking and nothing left in reach: end it
-      if (!terms && more <= cost * 6 * margin && years * 12 >= M) { terms = { type: 'white' }; termsWorth = 0; }
+      if (!terms && more <= cost * 6 * margin && years * 12 >= M) { terms = { clauses: [] }; termsWorth = 0; }
     } else {
       // losing or stuck: weigh white peace (or giving up what they hold) against more months of a war going badly
       const contValue = pNow * provWorth(state, k, L, [...aim].slice(0, 2)) * 0.5 - (1 - pNow) * provWorth(state, k, L, k.provinces.filter((pid) => w[other].includes(state.provinces[pid].controller)).slice(0, 2)) - cost * 6;
       if (contValue < 0 || mind.guardBreached || years > 3) {
         const held = k.provinces.filter((pid) => w[other].includes(state.provinces[pid].controller));
-        if (w.goal === 'independence' && side === 'def' && myScore <= -40) terms = { type: 'independence', winner: other };
-        else if (myScore <= -30 && held.length && held.length < k.provinces.length) terms = { type: 'cede', provinces: held.slice(0, Math.max(1, Math.floor(-myScore / 25))), winner: other };
-        else terms = { type: 'white' };
+        if (w.goal === 'independence' && side === 'def' && myScore <= -40) terms = { winner: other, clauses: [{ type: 'independence' }] };
+        else if (myScore <= -30 && held.length && held.length < k.provinces.length) {
+          // 1.4.7: concede what the winner would ask for (its own reckoning of the clauses), for four fifths of its score
+          const WL = state.kingdoms[enemyLeader];
+          const pk = WL?.mind?.knobs ? basket(state, w, WL, ledger(state, WL, WL.mind, WL.mind.knobs), other, -myScore * 0.8, new Set(w.aiAim?.[WL.id]?.provinces || [])) : null;
+          terms = pk?.clauses.length ? { winner: other, clauses: pk.clauses } : { winner: other, clauses: held.slice(0, Math.max(1, Math.floor(-myScore / 25))).map((pid) => ({ type: 'cede', province: pid })) };
+        }
+        else terms = { clauses: [] };
       }
     }
     if (!terms) continue;

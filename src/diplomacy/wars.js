@@ -1,4 +1,6 @@
 import { rivalOf } from './rivals.js';
+import { clausesOf, describeClauses, termsCost, isWhite } from './peacetable.js';
+import { applyClauses } from './peaceapply.js';
 import { RIVAL } from '../data/diplo.js';
 import { vaultDissolved, crownTransfer, book, toPeople, moveProvinceCoin, dissolveCoin, coinWorld } from '../economy/coin.js';
 import { answerCall, judgePeace, warEnded } from '../ai/answers.js';
@@ -198,22 +200,10 @@ export function addCasualtyExhaustion(state, kid, lost) {
 function holyMult(state, kid) { return state.wars.some((w) => w.active && w.holy && (w.att.includes(kid) || w.def.includes(kid))) ? FAITH.holyWarExhaustion : 1; }
 
 /**
- * Peace terms: { type: 'white' | 'cede' | 'vassalize' | 'tribute' | 'independence' | 'release', provinces: [], gold, winner: 'att'|'def' }
- * Returns AI acceptance score (>0 accepts) for the kingdom `judge` (the side receiving the offer).
+ * Peace terms (1.4.7 peace table): { winner, clauses: [...] } (diplomacy/peacetable.js); old single-term objects still read.
+ * peaceCost = the war score the terms cost, all clauses with their own casus-belli, sphere and Negotiation modifiers.
  */
-export function peaceCost(state, w, terms) {
-  // how much war score these terms "cost" (from the perspective of the side giving things up)
-  let cost = 0;
-  if (terms.type === 'cede') for (const pid of terms.provinces || []) { const p = state.provinces[pid]; cost += 8 + provinceValue(p) * 2.5 + (state.kingdoms[p.owner]?.capital === pid ? 25 : 0); }
-  if (terms.type === 'vassalize') cost += 60;
-  if (terms.type === 'tribute') cost += 15 + (terms.gold || 0) / 200;
-  if (terms.type === 'independence') cost += 40;
-  if (terms.gold && terms.type !== 'tribute') cost += terms.gold / 150;
-  // 1.4: Negotiation tech (peaceTerms 0.05 per level) makes the winner's demands cheaper
-  const wl = terms.winner ? state.kingdoms[terms.winner === 'att' ? w.attLeader : w.defLeader] : null;
-  const neg = Math.max(0.5, 1 - (wl?.mods?.peaceTerms || 0));
-  return cost * neg * termsMultiplier(state, w, terms) * (w.sphere != null && terms.type !== 'white' ? 1.5 : 1); // 1.4: cheap under the casus belli, double without one; +50% in a sphere
-}
+export function peaceCost(state, w, terms) { return termsCost(state, w, terms); }
 export function evaluatePeace(state, w, judge, terms) {
   const side = sideOf(w, judge); if (!side) return -999;
   const K = state.kingdoms[judge];
@@ -223,7 +213,7 @@ export function evaluatePeace(state, w, judge, terms) {
   const cost = peaceCost(state, w, terms);
   const ex = K.warExhaustion;
   const years = (state.day - w.start) / DAYS_PER_YEAR;
-  if (terms.type === 'white') return -myScore * 1.2 + ex * 0.8 + years * 4 - 10 + (K.stability < 30 ? 15 : 0);
+  if (isWhite(terms)) return -myScore * 1.2 + ex * 0.8 + years * 4 - 10 + (K.stability < 30 ? 15 : 0);
   if (loserIsMe) return -myScore - cost + ex * 0.9 + years * 3 + (K.stability < 30 ? 15 : 0) + 5;
   return myScore + cost * 0.5 - 10 + ex * 0.3; // I'm receiving
 }
@@ -232,29 +222,11 @@ export function makePeace(state, w, terms) {
   const winners = w[winnerSide], losers = w[winnerSide === 'att' ? 'def' : 'att'];
   const wl = winnerSide === 'att' ? w.attLeader : w.defLeader, ll = winnerSide === 'att' ? w.defLeader : w.attLeader;
   const WL = state.kingdoms[wl], LL = state.kingdoms[ll];
-  let desc = 'white peace';
-  if (terms.type === 'cede' && terms.provinces?.length) {
-    const names = [];
-    for (const pid of terms.provinces) {
-      const p = state.provinces[pid]; const from = p.owner; const to = losers.includes(p.controller) || p.controller === from ? wl : p.controller;
-      transferProvince(state, p, winners.includes(p.controller) ? p.controller : to, 'treaty');
-      names.push(p.name); remember(state, from, p.owner, 'took_land');
-    }
-    desc = `cession of ${names.join(', ')}`;
-  } else if (terms.type === 'vassalize') {
-    addTreaty(state, 'vassal', wl, ll, { rate: 0.15, since: state.day });
-    for (const t of state.treaties.filter((x) => x.type === 'alliance' && (x.a === ll || x.b === ll))) removeTreaty(state, t);
-    LL.overlord = wl; desc = `${LL.name} becomes a vassal of ${WL.name}`;
-  } else if (terms.type === 'tribute') {
-    addTreaty(state, 'tribute', ll, wl, { gold: terms.gold || 100, years: 5 });
-    desc = `tribute of ${terms.gold} gold per month`;
-  } else if (terms.type === 'independence') {
-    const t = state.treaties.find((x) => x.type === 'vassal' && ((x.a === ll && x.b === wl) || (x.a === wl && x.b === ll)));
-    if (t) { removeTreaty(state, t); state.kingdoms[t.b].overlord = null; remember(state, t.a, t.b, 'independence'); }
-    desc = `${WL.name} wins its independence`;
-  }
-  if (terms.gold && terms.type !== 'tribute') { const g = Math.max(0, Math.min(LL.res.gold, terms.gold)); crownTransfer(state, LL, WL, g); desc += ` and ${Math.round(g)} gold`; }
-  if (w.goal === 'civil_war' && winnerSide === 'def' && (terms.type === 'white' || terms.type === 'cede')) {
+  const clauses = clausesOf(terms);
+  terms = { ...terms, winner: winnerSide, clauses };
+  const desc = clauses.length ? describeClauses(state, terms) : 'white peace';
+  applyClauses(state, w, clauses, { winnerSide, winners, losers, wl, ll, WL, LL });
+  if (w.goal === 'civil_war' && winnerSide === 'def' && clauses.every((c) => c.type === 'cede')) {
     // loyalists won: rebel provinces return
     const rebel = state.kingdoms[w.attLeader];
     if (rebel && rebel.rebelOf === w.defLeader && state.kingdoms[w.defLeader]?.alive) for (const pid of rebel.provinces.slice()) transferProvince(state, state.provinces[pid], w.defLeader, 'reconquest');
@@ -266,7 +238,8 @@ export function makePeace(state, w, terms) {
   addTreaty(state, 'truce', wl, ll, { years: 5 });
   for (const a of winners) for (const b of losers) if (!(a === wl && b === ll)) addTreaty(state, 'truce', a, b, { years: 3 });
   applyPeaceStanding(state, w, terms, winnerSide); // 1.4
-  w.result = { winner: winnerSide, terms: { ...terms }, desc };
+  w.result = { winner: winnerSide, terms: { ...terms, clauses: clauses.map((c) => ({ ...c })) }, desc };
+  if (state.stats) { const st = state.stats.peace || (state.stats.peace = { n: 0, multi: 0, clauses: {} }); st.n++; if (clauses.length >= 2) st.multi++; for (const c of clauses) st.clauses[c.type] = (st.clauses[c.type] || 0) + 1; }
   chronicle(state, 'peace', `The ${w.name} ended: ${desc}.`, [...winners, ...losers], 3, { war: w.id });
   endWar(state, w);
   return { ok: true, desc };

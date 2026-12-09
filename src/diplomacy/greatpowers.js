@@ -197,15 +197,15 @@ function congress(state, kid, w) {
     if (leans > 0) yes += ps; else no += ps;
   }
   const lw = winner === 'att' ? w.attLeader : w.defLeader, ll = winner === 'att' ? w.defLeader : w.attLeader;
-  let terms = { type: 'white' };
+  let terms = { winner, clauses: [] };
   if (yes > no) {
     const occ = state.kingdoms[ll].provinces.filter((pid) => w[winner].includes(state.provinces[pid].controller));
     const pick = []; let cost = 0;
-    for (const pid of occ) { const c = peaceCost(state, w, { type: 'cede', provinces: [pid] }) * 0.5; if (cost + c <= Math.abs(w.score) + 10 && pick.length < state.kingdoms[ll].provinces.length - 1) { pick.push(pid); cost += c; } }
-    if (pick.length) terms = { type: 'cede', provinces: pick, winner };
+    for (const pid of occ) { const c = peaceCost(state, w, { winner, clauses: [{ type: 'cede', province: pid }] }) * 0.5; if (cost + c <= Math.abs(w.score) + 10 && pick.length < state.kingdoms[ll].provinces.length - 1) { pick.push(pid); cost += c; } }
+    if (pick.length) terms = { winner, clauses: pick.map((pid) => ({ type: 'cede', province: pid })) };
   }
   makePeace(state, w, terms);
-  chronicle(state, 'great_power', `A congress called by ${state.kingdoms[kid].name} ended the ${w.name}: ${terms.type === 'white' ? 'status quo' : state.kingdoms[lw].name + ' keeps ' + terms.provinces.length + ' province(s)'}.`, [kid, lw, ll], 3);
+  chronicle(state, 'great_power', `A congress called by ${state.kingdoms[kid].name} ended the ${w.name}: ${!terms.clauses.length ? 'status quo' : state.kingdoms[lw].name + ' keeps ' + terms.clauses.length + ' province(s)'}.`, [kid, lw, ll], 3);
   return { ok: true, msg: 'The congress has ruled.' };
 }
 

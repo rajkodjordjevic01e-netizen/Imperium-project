@@ -179,6 +179,8 @@ export function canPropose(state, from, to, type, data = {}) {
   if (!F?.alive || !T?.alive || from === to) return { ok: false, reason: 'Invalid target.' };
   if (state.pending.some((p) => p.type === 'proposal' && p.from === from && p.kind === type) && T.isPlayer) return { ok: false, reason: 'Proposal already pending.' };
   if (['alliance', 'defensive_pact', 'nap', 'trade', 'military_access'].includes(type) && hasTreaty(state, type, from, to)) return { ok: false, reason: `You already have a ${TREATY_TYPES[type].name}.` };
+  if (type === 'peace') { const w = state.wars.find((x) => x.id === data.war); if (!w?.active) return { ok: false, reason: 'The war is over.' }; const v = termsValid(state, w, data.terms || { clauses: [] }, { offeredByLoser: !!data.terms?.winner && data.terms.winner !== sideOf(w, from) }); if (!v.ok) return v; } // 1.4.7
+  if (type === 'alliance' && allianceBanned(state, from, to)) return { ok: false, reason: 'A peace treaty forbids this alliance for 10 years.' }; // 1.4.7
   if (type === 'alliance' && overlordOf(state, to) !== null && overlordOf(state, to) !== from) return { ok: false, reason: 'They are a vassal and cannot ally.' };
   if (type === 'marriage') { const pair = marriageCandidates(state, from, to, data.rel); if (!pair) return { ok: false, reason: 'No unmarried adults available on both sides.' }; }
   if (type === 'trade' && (F.techs.trade || 0) < 2) return { ok: false, reason: 'Requires Trade technology level 2.' };
@@ -277,6 +279,8 @@ export function applyProposal(state, from, to, type, data = {}) {
   }
 }
 import { transferProvince } from './wars.js';
+import { allianceBanned } from './peaceapply.js';
+import { termsValid } from './peacetable.js';
 function transferForGold(state, p, to) { transferProvince(state, p, to, 'treaty'); p.conqueredDay = state.day - 400; }
 
 /** Player answer to a pending proposal */

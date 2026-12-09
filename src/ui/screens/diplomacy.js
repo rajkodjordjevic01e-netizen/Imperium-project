@@ -15,6 +15,7 @@ import { ACTIONS, canPropose, propose, evaluateProposal, militaryPower, cancelTr
 import { opinion, dims, memories } from '../../diplomacy/relations.js';
 import { WAR_GOALS, isAtWar, warsOf, canDeclareWar, declareWar, sideOf, leaveWar, separatePeace } from '../../diplomacy/wars.js';
 import { describeTerms } from '../../diplomacy/terms.js';
+import { clauseValid, clauseCost, termsCost, termsValid, scoreFor, describeClauses } from '../../diplomacy/peacetable.js';
 import { describeGoals } from '../../ai/explain.js';
 import { age, isAdult } from '../../dynasty/characters.js';
 import { MISSIONS, SPY_COST, spyCapacity, recruitSpy, successChance, sendMission, classifyIntel, publicInfo } from '../../intel/espionage.js';
@@ -192,6 +193,61 @@ function intelBox(app, kid) {
 }
 
 const peaceForm = {};
+/** 1.4.7 peace table: build a treaty clause by clause within the war score; see what each clause costs and why. */
+const CLAUSE_LABEL = { cede: 'Cede province', gold: 'Lump-sum gold', reparations: 'Reparations', vassalize: 'Vassalize', break_alliance: 'Break alliance', leave_federation: 'Leave federation', leave_coalition: 'Leave coalition', release_vassal: 'Release vassal', release_province: 'Release province', humiliate: 'Humiliate', prisoners: 'Return prisoners', claims: 'Renounce claims', independence: 'Independence' };
+function peaceTable(app, w, mySide, enemyLeader) {
+  const s = app.state, me = app.me;
+  const enemySide = mySide === 'att' ? 'def' : 'att';
+  const pf = peaceForm[w.id] || (peaceForm[w.id] = { mode: 'demand', clauses: [], add: 'cede', arg: null, gold: 1000, rep: 60, years: 5 });
+  const winner = pf.mode === 'demand' ? mySide : enemySide;
+  const losers = w[winner === 'att' ? 'def' : 'att'], winners = w[winner];
+  const LL = s.kingdoms[winner === 'att' ? w.defLeader : w.attLeader];
+  pf.clauses = pf.clauses.filter((c) => clauseValid(s, w, c, winner).ok);
+  const terms = { winner, clauses: pf.clauses.slice() };
+  const box = section(`Peace table: ${s.kingdoms[enemyLeader].name}`);
+  box.append(h('div', { class: 'choice' }, [['demand', 'We demand'], ['concede', 'We concede']].map(([id, l]) => h('button', { class: 'btn small' + (pf.mode === id ? ' active' : ''), onclick: () => { pf.mode = id; pf.clauses = []; app.renderScreen(); } }, l))));
+  // what can be added: parameters per clause type
+  const opts = (type) => {
+    switch (type) {
+      case 'cede': case 'release_province': return losers.flatMap((k2) => s.kingdoms[k2].provinces).map((pid) => s.provinces[pid]).sort((a, b) => (winners.includes(b.controller) ? 1 : 0) - (winners.includes(a.controller) ? 1 : 0) || a.id - b.id).map((p) => [p.id, `${p.name} (${s.kingdoms[p.owner].short}${winners.includes(p.controller) ? ', occupied' : ''})`]);
+      case 'break_alliance': return alliesOf(s, LL.id).filter((x) => !winners.includes(x)).map((x) => [x, s.kingdoms[x].name]);
+      case 'leave_coalition': return coalitionsOf(s, LL.id).map((c) => [c.target, `against ${s.kingdoms[c.target].name}`]);
+      case 'release_vassal': return vassalsOf(s, LL.id).map((x) => [x, s.kingdoms[x].name]);
+      default: return null;
+    }
+  };
+  const mk = () => {
+    const t = pf.add;
+    if (t === 'gold') return { type: 'gold', gold: pf.gold };
+    if (t === 'reparations') return { type: 'reparations', gold: pf.rep, years: pf.years };
+    const o = opts(t); if (o) { const v = pf.arg != null && o.some(([id]) => id === pf.arg) ? pf.arg : o[0]?.[0]; if (v == null) return null; return t === 'cede' || t === 'release_province' ? { type: t, province: v } : t === 'break_alliance' ? { type: t, with: v } : t === 'leave_coalition' ? { type: t, target: v } : { type: t, vassal: v }; }
+    return { type: t };
+  };
+  const types = Object.keys(CLAUSE_LABEL).filter((t) => t !== 'independence' || w.goal === 'independence');
+  const addRow = h('div', { class: 'row small', style: { marginTop: '6px', gap: '6px', flexWrap: 'wrap' } },
+    h('select', { onchange: (e) => { pf.add = e.target.value; pf.arg = null; app.renderScreen(); } }, types.map((t) => h('option', { value: t, selected: pf.add === t }, CLAUSE_LABEL[t]))));
+  const o = opts(pf.add);
+  if (o) addRow.append(o.length ? h('select', { onchange: (e) => { pf.arg = +e.target.value; app.renderScreen(); } }, o.map(([id, l]) => h('option', { value: id, selected: pf.arg === id }, l))) : h('span', { class: 'muted' }, 'nothing to choose'));
+  if (pf.add === 'gold') addRow.append(h('input', { type: 'number', value: pf.gold, min: 100, step: 100, style: { width: '90px' }, onchange: (e) => { pf.gold = Math.max(100, +e.target.value | 0); app.renderScreen(); } }), h('span', { class: 'muted' }, ` (their treasury ${fmtNum(Math.max(0, LL.res.gold))})`));
+  if (pf.add === 'reparations') addRow.append(h('input', { type: 'number', value: pf.rep, min: 10, step: 10, style: { width: '70px' }, onchange: (e) => { pf.rep = Math.max(10, +e.target.value | 0); app.renderScreen(); } }), ' gold/month for ', h('select', { onchange: (e) => { pf.years = +e.target.value; app.renderScreen(); } }, [5, 10].map((y) => h('option', { value: y, selected: pf.years === y }, `${y} years`))));
+  const cand = mk(); const cv = cand ? termsValid(s, w, { winner, clauses: [...pf.clauses, cand] }, { offeredByLoser: pf.mode === 'concede' }) : { ok: false, reason: 'Nothing to add.' };
+  const cOne = cand && clauseValid(s, w, cand, winner).ok ? clauseCost(s, w, cand, winner) : null;
+  addRow.append(h('button', { class: 'btn small', disabled: !cv.ok, tip: cv.ok ? (cOne ? `Costs ${Math.round(cOne.cost)} war score${cOne.why.length ? ' (' + cOne.why.join(', ') + ')' : ''}.` : '') : cv.reason, onclick: () => { pf.clauses.push(cand); app.renderScreen(); } }, `Add${cOne ? ` (${Math.round(cOne.cost)})` : ''}`));
+  if (!cv.ok && cand) addRow.append(h('span', { class: 'bad' }, cv.reason));
+  box.append(addRow);
+  // the clauses so far, each with its cost and why
+  const tbl = h('table', { class: 'tbl', style: { marginTop: '6px' } }, h('tr', null, ['Clause', 'Cost', 'Why', ''].map((t) => h('th', null, t))));
+  pf.clauses.forEach((c, i) => { const cc = clauseCost(s, w, c, winner); tbl.append(h('tr', null, h('td', null, describeClauses(s, { clauses: [c] })), h('td', null, String(Math.round(cc.cost))), h('td', { class: 'small muted' }, cc.why.join(', ')), h('td', null, h('button', { class: 'btn small', onclick: () => { pf.clauses.splice(i, 1); app.renderScreen(); } }, '✕')))); });
+  if (pf.clauses.length) box.append(tbl); else box.append(h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'No clauses: a white peace (status quo).'));
+  const cost = termsCost(s, w, terms), budget = scoreFor(w, winner);
+  if (pf.mode === 'demand') box.append(h('div', { class: 'small', style: { marginTop: '6px' } }, `Cost ${Math.round(cost)} / war score ${Math.round(budget)}`), bar(Math.min(cost, 100), Math.max(1, budget), cost > budget ? 'red' : 'green'));
+  const valid = termsValid(s, w, terms, { offeredByLoser: pf.mode === 'concede' });
+  let ev = null; if (valid.ok) { try { ev = evaluateProposal(s, me.id, enemyLeader, 'peace', { war: w.id, terms }); } catch { ev = null; } }
+  const top = ev?.reasons?.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+  box.append(h('div', { class: 'row', style: { marginTop: '8px' } }, h('span', { class: 'grow small' }, valid.ok ? `Terms: ${describeTerms(s, terms)}` : valid.reason, ev ? h('span', { class: ev.score > 0 ? 'good' : 'bad' }, ev.score > 0 ? ' — they are inclined to accept' : ' — they will likely refuse') : null, top ? h('span', { class: 'muted' }, ` (${top[0]})`) : null),
+    h('button', { class: 'btn primary', disabled: !valid.ok, onclick: () => { const res = withRng(s, (rng) => propose(s, me.id, enemyLeader, 'peace', { war: w.id, terms }, rng)); if (res.accepted) peaceForm[w.id] = null; app.act(res, res.accepted ? 'Peace signed.' : `${s.kingdoms[enemyLeader].name} refused your terms.`); } }, 'Send offer')));
+  return box;
+}
 export const war = {
   title: 'War',
   render(app, wid) {
@@ -211,34 +267,7 @@ export const war = {
       const iLead = w[mySide + 'Leader'] === me.id;
       const enemySide = mySide === 'att' ? 'def' : 'att';
       if (iLead) {
-        const pf = peaceForm[wid] || (peaceForm[wid] = { type: 'white', provinces: [], gold: 0, tribute: 60, concede: false });
-        const occupied = [];
-        for (const k2 of w[enemySide]) for (const pid of s.kingdoms[k2].provinces) { const p = s.provinces[pid]; if (w[mySide].includes(p.controller)) occupied.push(p); }
-        const types = [['white', 'White peace'], ['cede', 'Demand provinces'], ['vassalize', 'Demand vassalage'], ['tribute', 'Demand tribute'], ['concede', 'Concede defeat']];
-        if (w.goal === 'independence' && mySide === 'att') types.splice(1, 0, ['independence', 'Demand independence']);
-        const box = section(`Negotiate peace with ${s.kingdoms[enemyLeader].name}`, h('div', { class: 'choice' }, types.map(([id, l]) => h('button', { class: 'btn small' + (pf.type === id ? ' active' : ''), onclick: () => { pf.type = id; app.renderScreen(); } }, l))));
-        let terms;
-        if (pf.type === 'white') terms = { type: 'white' };
-        if (pf.type === 'cede') {
-          pf.provinces = pf.provinces.filter((pid) => occupied.some((p) => p.id === pid));
-          box.append(h('div', { class: 'small', style: { marginTop: '6px' } }, occupied.length ? 'Provinces you occupy (tick the ones to demand):' : 'You occupy none of their provinces yet. You can still demand border provinces, but they will rarely agree.'));
-          const cands = occupied.length ? occupied : w[enemySide].flatMap((k2) => s.kingdoms[k2].provinces.map((pid) => s.provinces[pid])).filter((p) => p.neighbors.some((n) => s.provinces[n.id].owner === me.id)).slice(0, 10);
-          box.append(h('div', { class: 'col' }, cands.map((p) => h('label', { class: 'row', style: { color: 'var(--text)' } }, h('input', { type: 'checkbox', checked: pf.provinces.includes(p.id), onchange: (e) => { if (e.target.checked) pf.provinces.push(p.id); else pf.provinces = pf.provinces.filter((x) => x !== p.id); app.renderScreen(); } }), `${p.name} (${s.kingdoms[p.owner].short}, pop ${fmtNum(p.pop)})`))));
-          terms = { type: 'cede', provinces: pf.provinces.slice(), winner: mySide };
-        }
-        if (pf.type === 'vassalize') terms = { type: 'vassalize', winner: mySide };
-        if (pf.type === 'independence') terms = { type: 'independence', winner: mySide };
-        if (pf.type === 'tribute') { box.append(h('div', { class: 'row small', style: { marginTop: '6px' } }, 'Gold per month: ', h('input', { type: 'number', value: pf.tribute, min: 10, step: 10, onchange: (e) => { pf.tribute = Math.max(10, +e.target.value | 0); app.renderScreen(); } }))); terms = { type: 'tribute', gold: pf.tribute, winner: mySide }; }
-        if (pf.type === 'concede') {
-          const mine = w[mySide].flatMap((k2) => s.kingdoms[k2].provinces).filter((pid) => w[enemySide].includes(s.provinces[pid].controller));
-          terms = mine.length ? { type: 'cede', provinces: mine.slice(0, 3), winner: enemySide } : { type: 'tribute', gold: 50, winner: enemySide };
-          box.append(h('div', { class: 'small', style: { marginTop: '6px' } }, `You would accept: ${describeTerms(s, terms)}.`));
-        }
-        const valid = !(terms.type === 'cede' && !terms.provinces.length);
-        let ev = null; if (valid) { try { ev = evaluateProposal(s, me.id, enemyLeader, 'peace', { war: w.id, terms }); } catch { ev = null; } }
-        box.append(h('div', { class: 'row', style: { marginTop: '8px' } }, h('span', { class: 'grow small' }, valid ? `Terms: ${describeTerms(s, terms)}` : 'Choose provinces.', ev ? h('span', { class: ev.score > 0 ? 'good' : 'bad' }, ev.score > 0 ? ' — they are inclined to accept' : ' — they will likely refuse') : null),
-          h('button', { class: 'btn primary', disabled: !valid, onclick: () => { const res = withRng(s, (rng) => propose(s, me.id, enemyLeader, 'peace', { war: w.id, terms }, rng)); app.act(res, res.accepted ? 'Peace signed.' : `${s.kingdoms[enemyLeader].name} refused your terms.`); } }, 'Send offer')));
-        root.append(box);
+        root.append(peaceTable(app, w, mySide, enemyLeader));
       } else {
         root.append(section('Your part in this war', h('div', { class: 'small' }, `The war leader ${s.kingdoms[w[mySide + 'Leader']].name} negotiates the peace.`),
           h('button', { class: 'btn danger', style: { marginTop: '6px' }, onclick: async () => { if (await confirmDialog('Make a separate peace?', 'You make a white peace with the enemy (a 3-year truce) and leave the war. The allies still fighting will remember it: trust -30, hostility +10.', 'Separate peace', true)) { app.act(separatePeace(s, w, me.id), 'You made a separate peace.'); } } }, 'Make a separate peace')));

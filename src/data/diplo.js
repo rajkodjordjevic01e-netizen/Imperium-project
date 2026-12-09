@@ -33,6 +33,24 @@ export const CB_RULES = {
   fabricateDays: [180, 360], fabricateExposure: 0.2, exposureRelations: -30,
 };
 
+/** 1.4.7 peace table (Rajko 2026-12-09): clause costs in war score, before casus-belli / sphere / Negotiation modifiers. */
+export const PEACE_CLAUSES = {
+  cede:             { base: 10, perValue: 3, capital: 30 },     // 10 + 3 x province value, +30 for a capital (was 8 + 2.5x, +25)
+  gold:             { goldPerPoint: 150 },                      // lump sum, capped at the loser's treasury
+  reparations:      { base: 15, goldPerPoint: 200, tenYears: 1.5 }, // monthly gold for 5 years; x1.5 for 10 years
+  vassalize:        { base: 60 },
+  break_alliance:   { base: 15, banYears: 10 },
+  leave_federation: { base: 20 },
+  leave_coalition:  { base: 20 },
+  release_vassal:   { base: 25 },
+  release_province: { base: 25 },
+  humiliate:        { base: 10, prestige: 15, legitimacy: -5 },
+  prisoners:        { base: 5 },
+  claims:           { base: 5 },
+  independence:     { base: 40 },
+};
+export const PEACE = { sphereMult: 1.5, negotiationFloor: 0.5 };
+
 /** Great Power score: six markers relative to the world average. */
 export const GREAT_POWER = {
   weights: { military: 0.30, economy: 0.25, population: 0.15, land: 0.10, tech: 0.10, prestige: 0.10 },
@@ -109,4 +127,7 @@ export const RIVAL = {
   opinion: -30,        // both ways: a rival is disliked and dislikes back
   warScore: 1.2,       // war score gained against your rival counts 20% more
   changeYears: 10,     // a rival may be replaced by choice once in ten years (at once when it falls or becomes a friend we must keep)
+  // 1.4.7 (Rajko): chosen, not assigned. Grace 12 months at the start, 1 month after the rival falls or becomes tied to us;
+  // then -0.5 legitimacy and -1 prestige a month until one is named
+  graceStartDays: 365, graceLostDays: 30, noRivalLegit: 0.5, noRivalPrestige: 1,
 };

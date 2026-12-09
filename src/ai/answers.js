@@ -13,6 +13,8 @@ import { odds, dangerOf, conquestOption } from './security.js';
 import { mayTurnOn } from './memory.js';
 import { answerHouseDemand } from './court.js';
 import { ledger } from './exchequer.js';
+import { clausesOf } from '../diplomacy/peacetable.js';
+import { clauseWorth } from './peaceprice.js';
 
 const mindOf = (k) => k?.mind || null;
 const L0 = (state, k) => ledger(state, k, k.mind, k.mind.knobs);
@@ -96,15 +98,11 @@ export function judgePeace(state, w, judge, terms) {
   const M = w.aiAim?.[judge]?.months || 14, gone = (state.day - w.start) / 30;
   const young = clamp(1 - (gone - M) / (0.5 * M), 0, 1);
   const fightOn = p * (pv(theirsHeld.slice(0, 2)) + pv(aimLeft.slice(0, 2)) * young) - (1 - p) * pv(mineHeld.slice(0, 2)) - month * 6;
+  // 1.4.7 peace table: the whole basket, each clause priced in crowns
+  const iWin = terms.winner === side;
   let accept = 0;
-  const iWin = terms.winner === side, iLose = terms.winner && terms.winner !== side;
-  if (terms.type === 'cede') accept = (iWin ? 1 : -1) * pv(terms.provinces || []);
-  else if (terms.type === 'tribute') accept = (iWin ? 1 : -1) * (terms.gold || 0) * 60 * 0.6;
-  else if (terms.type === 'vassalize') accept = iLose ? -(L.inc * VASSAL_TYPES.feudal.rate * L.A + L.inc * 6) : L.inc * 6;
-  else if (terms.type === 'independence') accept = iLose ? -L.inc * 8 : L.inc * 8;
-  if (terms.gold && terms.type !== 'tribute') accept += (iWin ? 1 : -1) * terms.gold;
+  for (const c of clausesOf(terms)) accept += clauseWorth(state, K, L, w, c, iWin);
   const margin = (K.mind.knobs?.peaceMargin ?? 0.5) * L.inc * 0.5;
-  void peaceCost;
   return (accept - fightOn + margin) / Math.max(1, L.inc) * 10;
 }
 
@@ -160,8 +158,9 @@ export function warEnded(state, w, terms, winnerSide) {
     const side = sideOf(w, +kid);
     const aim = w.aiAim?.[kid]?.provinces || [];
     const owns = aim.some((pid) => state.provinces[pid]?.owner === +kid);
+    const cl = clausesOf(terms), ceded = cl.filter((c) => c.type === 'cede').map((c) => c.province);
     const met = terms.type === 'end' ? owns || !state.kingdoms[side === 'att' ? w.defLeader : w.attLeader]?.alive
-      : side === winnerSide && terms.type !== 'white' && (terms.type !== 'cede' || !aim.length || (terms.provinces || []).some((pid) => aim.includes(pid)) || owns);
+      : side === winnerSide && cl.length > 0 && (!ceded.length || !aim.length || ceded.some((pid) => aim.includes(pid)) || owns);
     const st = k.mind.stats; if (met) st.aimsMet = (st.aimsMet || 0) + 1; else st.aimsFailed = (st.aimsFailed || 0) + 1;
     // calibration: the odds it went to war on against what came of it (journal: ai.oddsCalibration)
     const o = w.aiAim?.[kid]?.odds; if (o != null && w.aiGoal[kid] === 'conquest') { const b = String(Math.min(9, Math.floor(o * 10))); st.calib = st.calib || {}; const c = st.calib[b] || (st.calib[b] = [0, 0]); c[0]++; if (met) c[1]++; }
@@ -169,9 +168,9 @@ export function warEnded(state, w, terms, winnerSide) {
     const A = w.aiAim?.[kid];
     if (A?.ex != null && A.ex0 != null) { const real = Math.max(0, Math.max(k.mind.exWar || 0, k.warExhaustion || 0) - A.ex0); st.exCal = st.exCal || [0, 0]; st.exCal[0] += A.ex; st.exCal[1] += real; }
     // and the land it took, watched for five years for a rising (security.js conquestRiseRate)
-    if (side === winnerSide && terms.type === 'cede') {
+    if (side === winnerSide && ceded.length) {
       const L = state.aiConquests || (state.aiConquests = { open: [], rose: 0, held: 0 });
-      for (const pid of terms.provinces || []) if (state.provinces[pid]?.owner === +kid) L.open.push({ pid, kid: +kid, day: state.day });
+      for (const pid of ceded) if (state.provinces[pid]?.owner === +kid) L.open.push({ pid, kid: +kid, day: state.day });
     }
     if (k.mind.plan?.type === 'war' && k.mind.plan.war === w.id) k.mind.plan = { type: 'develop', target: null, worth: 0, why: 'Recover and grow.', since: state.day };
   }

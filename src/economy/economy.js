@@ -61,6 +61,8 @@ export function adminBreakdown(state, k) {
   return [['Provinces', k.provinces.length], ['Crown lands', direct], ['Recent annexations', annexed * 2], ['Accepted cultures', (k.acceptedCultures || []).length]].filter(([, v]) => v);
 }
 
+/** 1.4.7: each province's last economy while not occupied (not saved; the AI's land worth reads it, ai/model.js). */
+export const PEACE_STATS = new WeakMap();
 /** Compute a province's economy for the day. Pure (no state change), result cached on p.stats. */
 export function provinceEconomy(state, p, k) {
   const t = TERRAIN[p.terrain];
@@ -136,7 +138,7 @@ export function recomputeKingdom(state, k) {
   const s = { pop: 0, value: 0, valueBase: 0, prod: { food: 0, wood: 0, stone: 0, iron: 0, gold: 0 }, tax: 0, foodUse: 0, armyUpkeep: { gold: 0, food: 0, iron: 0 }, maintenance: 0, employed: 0, unemployed: 0, labor: 0, happiness: 0, soldiers: 0, garrison: 0, provinces: k.provinces.length };
   for (const pid of k.provinces) {
     const p = state.provinces[pid];
-    const e = provinceEconomy(state, p, k); p.stats = e;
+    const e = provinceEconomy(state, p, k); p.stats = e; if (p.controller === p.owner) PEACE_STATS.set(p, e); // 1.4.7: the AI values occupied land by its peacetime yield
     s.pop += p.pop; s.value += e.value; s.valueBase += e.valueBase; s.employed += e.employed; s.unemployed += e.unemployed; s.labor += e.labor; s.tax += e.tax; s.foodUse += e.consumption.food;
     for (const r in e.prod) s.prod[r] += e.prod[r];
     s.happiness += p.happiness * p.pop;

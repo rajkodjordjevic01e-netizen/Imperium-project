@@ -15,6 +15,7 @@ import { resolvePrisoners } from '../military/prisoners.js';
 import { strength, unitCount } from '../military/combat.js';
 import { AMMO, CAMP, createBattle, startBattle, step, order, withdraw, toResult, runToEnd, deployZone } from '../battle/tactical.js';
 import { FW, FH, CELL, GW, GH, K, cellAt } from '../battle/field.js';
+import { battleAudio } from '../audio/battle.js';
 
 const BARB_FLAG = { colors: ['maroon', 'black'], div: 'saltire', sym: 'none', symColor: 'black' };
 function sideName(s, kid) { return kid == null ? 'Free city' : kid < 0 ? 'Barbarians' : s.kingdoms[kid].name; }
@@ -108,6 +109,7 @@ export function openBattleView(app, info, onFinish) {
     { ...info.defender, name: sideName(s, info.dK), flag: fd },
     { province: info.p, season: seasonOf(s.day), seed: s.seed + ':' + s.day, siege: info.siege ? { level: Math.max(1, info.fortLevel), wallRatio: info.wallRatio } : null, playerSide: info.playerSide });
   const me = info.playerSide;
+  const snd = battleAudio(me); // sound (read-only)
   const root = h('div', { class: 'battle-overlay' });
   const cv = h('canvas', { class: 'battle-canvas' });
   const top = h('div', { class: 'battle-top' });
@@ -259,6 +261,7 @@ export function openBattleView(app, info, onFinish) {
     if (done) return;
     const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
     if (!paused && b.phase === 'battle' && !b.over) { const n = Math.ceil(speed * dt / 0.05); for (let i = 0; i < n && !b.over; i++) step(b, speed * dt / n); }
+    snd.frame(b, paused, dt);
     draw();
     if (t - lastLog > 400) { lastLog = t; updateTop(); if (b.log.length) { logBox.innerHTML = ''; for (const l of foldLog(b.log.slice(-40)).slice(-5)) logBox.append(h('div', null, l.text + (l.n > 1 ? ` ×${l.n}` : ''))); } updateBottom(); }
     banner.textContent = b.phase === 'deploy' ? 'Deploy your army' : paused ? 'Paused' : '';
@@ -268,6 +271,7 @@ export function openBattleView(app, info, onFinish) {
   };
   function end() {
     if (done) return; done = true;
+    snd.end(b);
     draw(); updateTop();
     const result = toResult(b);
     const won = b.winner === me;
@@ -279,7 +283,7 @@ export function openBattleView(app, info, onFinish) {
     root.append(panel);
     function close() { cleanup(); onFinish(result); }
   }
-  function cleanup() { window.removeEventListener('resize', resize); window.removeEventListener('mouseup', onUp); window.removeEventListener('keydown', onKey, true); root.remove(); }
+  function cleanup() { snd.stop(); window.removeEventListener('resize', resize); window.removeEventListener('mouseup', onUp); window.removeEventListener('keydown', onKey, true); root.remove(); }
   requestAnimationFrame(() => { resize(); sel = new Set(b.blocks.filter((x) => x.side === me && !x.general).map((x) => x.id)); renderTop(); renderBottom(); lastT = performance.now(); requestAnimationFrame(loop); });
   return b;
 }

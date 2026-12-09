@@ -1,5 +1,13 @@
 # Changelog
 
+## Sound effects and ambience (next release after 1.4.6.1; version number to be confirmed)
+
+- **The game has sound.** No music and no voices. Every sound is synthesized by the game (54 sounds, rendered in the background when the game starts, nothing downloaded): interface clicks and parchment for menus and dialogs; building, research, coins at the monthly income, recruits trained, chimes for news (sharper for warnings), war drums and horn for a declaration of war, a seal stamp for treaties, bells for a captured city, peace, weddings and coronations, a knell for deaths; on the map, marching feet or hooves when your army moves, sails, a battle horn and clash, siege rams.
+- **Battles:** arrow volleys, crossbows, handguns, cannon and catapults where they are fired, sword clashes and shield knocks panned to where the fighting is, a melee and crowd roar that grow with the size of the fight, hooves when cavalry charges, impact on a charge, routs, a fallen general, wall breaches, rain in rainy battles, and a victory or defeat horn. Naval battles: waves, volleys, boarding, sinking ships.
+- **Ambience** follows what the camera looks at: season, climate, terrain, sea, a local rain that comes and goes, snow hush in northern winters, birds in spring and summer, wind in hills and mountains, a town murmur when zoomed in on a town.
+- **Options > Sound:** master, effects and ambience volumes, mute (also a speaker button in the left bar), and a sound board to listen to every sound. Sound pauses with the game and when the window is hidden.
+- Recordings can replace any synthesized sound later through assets/audio/manifest.json (see assets/audio/README.md). No save change; the simulation is untouched.
+
 ## 1.4.6.1 (2026-12-09): UI pass (from docs UX_REVIEW.md)
 
 - **Typing no longer gets wiped while the game runs.** The side panel and open screens were rebuilt 4 times a second; they are now patched in place, so typed numbers, open drop-downs, scroll and focus survive. A browser test checks it.

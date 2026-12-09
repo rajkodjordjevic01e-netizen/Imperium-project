@@ -46,7 +46,7 @@ See `docs/SIM_REPORT_1_1.md` for the evidence behind each line.
 ## Features moved to later versions (see `docs/FEATURES_PLANNED.md`)
 
 - **1.2 Faith & Culture** (with developer mode first), **1.3 Nobles & Realm**, **1.4 Diplomacy & Intrigue**, **1.5 Warfare**, **1.6 Seas & Trade**, **1.7 World & Endgame**, **2.0 3D** (and the Codex).
-- No multiplayer, by design. No sound, by design.
+- No multiplayer, by design. No music or voices, by design (sound effects and ambience were added after 1.4.6.1). The sounds are synthesized, not recorded: some (crowds, battle roar) are stylised.
 
 ## Technical
 

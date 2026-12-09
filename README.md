@@ -2,8 +2,8 @@
 
 An original, single-player, browser-based medieval grand strategy game. You rule one realm on a procedurally generated
 continent shared with 30–50 independently simulated AI kingdoms, each with its own personality, economy, armies,
-dynasty and memory. The game runs entirely offline in the browser. It has no server, no accounts, no network calls
-and no audio.
+dynasty and memory. The game runs entirely offline in the browser. It has no server, no accounts and no network calls.
+Sound effects and ambience (no music, no voices) are synthesized by the game itself; volumes are in Options > Sound.
 
 IMPERIUM is inspired by the systems of browser strategy games such as Imperia Online. It copies no names, art, text,
 branding or assets from them. See `ORIGINAL_GAME_RESEARCH.md` for the mechanics studied and `FEATURE_PARITY_MATRIX.md`

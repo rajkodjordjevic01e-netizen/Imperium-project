@@ -1,5 +1,6 @@
 import { LANGS, setLang, currentLang } from '../../i18n/i18n.js';
 // Rankings, world chronicle, notifications log, save/load, settings and the in-game guide.
+import { audioSection } from '../../audio/settings.js';
 import { knowsKingdom } from '../../intel/fog.js';
 import { h, confirmDialog, promptDialog, toast } from '../dom.js';
 import { kchip, section, kv, nice } from '../common.js';
@@ -106,10 +107,11 @@ export const settings = {
     return h('div', { class: 'cols' },
       h('div', null, section('Game', h('div', { class: 'field' }, h('label', null, 'Language'), h('select', { 'data-no-i18n': '', onchange: (e) => { setLang(e.target.value); app.refreshAll(); } }, Object.entries(LANGS).map(([id, n]) => h('option', { value: id, selected: currentLang() === id }, n)))), h('div', { class: 'field' }, h('label', null, 'Autosave'), auto), chk('pauseOnEvents', 'Pause and show decisions when they arrive'), chk('pauseOnWar', 'Pause when war is declared'), chk('pauseOnResearch', 'Pause when research is complete'), chk('askBattles', 'Ask "Auto-resolve or Manual" before my battles'), chk('edgeLabels', 'Show province names when zoomed in'),
           h('div', { class: 'field' }, h('label', null, 'Battle colours'), h('select', { onchange: (e) => { p.battleColors = e.target.value; app.savePrefs(); } }, h('option', { value: 'side', selected: p.battleColors !== 'flag' }, 'Friend / foe: you blue, enemy red'), h('option', { value: 'flag', selected: p.battleColors === 'flag' }, 'Flag colours of each realm')))),
+        audioSection(),
         me ? section('Delegation', h('label', { class: 'row', style: { color: 'var(--text)' } }, h('input', { type: 'checkbox', checked: !!me.autoManage, onchange: (e) => { me.autoManage = e.target.checked; app.refreshAll(); } }), 'Let advisors run the realm (the AI plays your kingdom; diplomatic proposals are answered automatically)')) : null,
         section('Controls', h('div', { class: 'small' }, 'Space: pause/resume · 1–4: speed · Shift+1…0: map modes · Esc: close panel · K/E/B/R/M/D/T/Y/L/H: screens · drag to pan · wheel to zoom · left-click to select · right-click to move the selected army or fleet, or open the province menu when nothing is selected · double-click a province to view its settlement.'))),
       h('div', null, section('This campaign', kv('Seed', s.seed, 'World', `${nice(s.settings.size)}, ${PRESETS[s.settings.preset]?.name || s.settings.preset}`, 'Realms at start', s.settings.numAI + 1, 'Difficulty', DIFFICULTY[s.settings.difficulty].name, 'AI aggression', '×' + s.settings.aggression, 'Save format version', s.version)),
-        section('About', h('div', { class: 'small' }, 'Imperium is an original single-player grand strategy game. It runs entirely in your browser with no network connection, no accounts and no sound.'))));
+        section('About', h('div', { class: 'small' }, 'Imperium is an original single-player grand strategy game. It runs entirely in your browser with no network connection and no accounts. Its sound effects and ambience are synthesized by the game itself.'))));
   },
 };
 

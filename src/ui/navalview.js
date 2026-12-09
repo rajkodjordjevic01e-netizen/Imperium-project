@@ -7,6 +7,7 @@ import { colorHex } from '../data/flags.js';
 import { pendingNavalInfo, resolvePendingNaval } from '../naval/fleets.js';
 import { createNavalBattle, stepNaval, orderShips, boardOrder, retreatSide, autoSide, navalResult, runNavalToEnd, SW, SH, WIND, compass, shipRadius, windFactor } from '../battle/naval.js';
 import { shipGlyph } from './fleetui.js';
+import { navalAudio } from '../audio/battle.js';
 
 export function navalPrompt(app, onDone) {
   const s = app.state; const info = pendingNavalInfo(s);
@@ -36,6 +37,7 @@ export function openNavalView(app, info, onFinish) {
   const s = app.state;
   const b = createNavalBattle({ ...info.attacker }, { ...info.defender }, { water: info.water, seed: s.seed + ':sea:' + s.day + ':' + info.p.id, playerSide: info.playerSide });
   const me = info.playerSide;
+  const snd = navalAudio(me); // sound (read-only)
   const root = h('div', { class: 'battle-overlay' });
   const cv = h('canvas', { class: 'battle-canvas' }); const top = h('div', { class: 'battle-top' }), bottom = h('div', { class: 'battle-bottom' });
   root.append(top, h('div', { class: 'battle-mid' }, cv), bottom); document.body.append(root);
@@ -124,11 +126,12 @@ export function openNavalView(app, info, onFinish) {
   });
   const key = (e) => { if (e.key === ' ') { paused = !paused; renderTop(); e.preventDefault(); } };
   window.addEventListener('keydown', key);
-  const finish = () => { if (done) return; done = true; window.removeEventListener('resize', resize); window.removeEventListener('keydown', key); root.remove(); onFinish(navalResult(b)); };
+  const finish = () => { if (done) return; done = true; snd.end(b.winner === me); window.removeEventListener('resize', resize); window.removeEventListener('keydown', key); root.remove(); onFinish(navalResult(b)); };
   const loop = (t) => {
     if (done) return;
     const dt = Math.min(0.1, (t - last) / 1000); last = t;
     if (!paused && !b.over) for (let i = 0; i < speed; i++) stepNaval(b, dt);
+    snd.frame(b, paused);
     updateTop();
     const ns = b.ships.filter((x) => x.side === me && alive(x)).map((x) => x.id + ':' + x.n + ':' + Math.round(10 * x.hp / x.hpMax) + (sel.has(x.id) ? 's' : '')).join(',');
     if (ns !== sig) { sig = ns; renderBottom(); }

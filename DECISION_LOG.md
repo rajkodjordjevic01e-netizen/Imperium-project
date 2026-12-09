@@ -169,3 +169,11 @@ Decisions taken autonomously during development, with the reason for each. The n
 | D-151 | AI keeps a standing army from gold above a year's income (raised and kept for two years, within army caps and recruit pools); recruits buy missing wood and iron on the world market. | Rajko: idle gold is spent. Treasury median fell from 19 to about 8 months in 20-year checks. |
 | D-152 | AI fixes: garrisons left by armies that arrived on a garrison order; war orders cleared at peace; a winner no longer accepts a white peace inside its war's planned campaign months; spies are recruited and agents recalled so a claim can be forged; warbands priced like raising the same men (journal: hired, gold, men). | Found by tracing why plans were not carried out and why provinces rose. |
 | D-153 | Dev invariant: hired warbands and the Federation Army no longer count toward the army-count cap check. | They are outside the caps by rule; the check flagged false violations. |
+
+## Sound effects and ambience (2026-12-09)
+
+| ID | Decision | Why |
+|---|---|---|
+| D-154 | Sound is synthesized in code instead of using CC0 recordings. | The cloud build machine cannot reach sound libraries (freesound, OpenGameArt, Kenney are blocked). Synthesis needs no licences or downloads; any sound can still be replaced by a recording through assets/audio/manifest.json. |
+| D-155 | Ambience weather is a separate, UI-only rain roll per map region (about 3-day spells, season and climate chance); it never feeds the simulation. | The game has weather only inside battles; the map ambience needs its own, and must not touch the sim RNG. |
+| D-156 | Paused game = ambience fades out; interface clicks still sound. Hidden window = all sound suspended. | Approved behaviour: sound pauses with the game. |

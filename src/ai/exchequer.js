@@ -15,6 +15,7 @@ import { canResearch, startResearch, researchRates } from '../economy/research.j
 import { canHoldFestival, holdFestival, festivalActive } from '../economy/festival.js';
 import { canChangeGovernment, changeGovernment } from '../economy/government.js';
 import { realmPrice } from '../economy/realmmarket.js';
+import { gloryOf } from './personality.js';
 import { recruitPool, isNobleUnit } from '../economy/strata.js';
 import { isAutonomous, investOf, setInvest, provinceGoldMonth, INVEST_MAX } from '../territory/autonomy.js';
 import { canTakeCrown, takeCrown, crownPrice } from '../territory/crown.js';
@@ -287,11 +288,11 @@ function landOptions(state, k, mind, L) {
     if (p.owner !== null || !p.neighbors.some((n) => state.provinces[n.id].owner === k.id)) continue;
     if (p.type === 'independent') {
       const c = canAnnex(state, k, p); if (!c.ok) continue;
-      const w = (p.stats ? provinceYield(state, k, p) : (p.pop || 1000) * 0.02) * L.A * 0.7 * (1 + mind.glory) - (ox > 0 ? L.inc * 2 : 0);
+      const w = (p.stats ? provinceYield(state, k, p) : (p.pop || 1000) * 0.02) * L.A * 0.7 * (1 + gloryOf(mind.pers, L.knobs)) - (ox > 0 ? L.inc * 2 : 0);
       out.push({ id: 'annex', label: `Annex the free city of ${p.name}`, worth: w, cost: matWorth(k, c.cost), gold: c.cost?.gold || 0, act: () => annex(state, k, p) });
     } else if (p.type === 'wild') {
       const c = canColonize(state, k, p); if (!c.ok) continue;
-      const w = (p.pop || 600) * 0.03 * L.A * 0.4 * (1 + mind.glory) - (ox > 0 ? L.inc * 2 : 0);
+      const w = (p.pop || 600) * 0.03 * L.A * 0.4 * (1 + gloryOf(mind.pers, L.knobs)) - (ox > 0 ? L.inc * 2 : 0);
       out.push({ id: 'colonize', label: `Colonise ${p.name}`, worth: w, cost: matWorth(k, c.cost), gold: c.cost?.gold || 0, act: () => colonize(state, k, p) });
     }
   }

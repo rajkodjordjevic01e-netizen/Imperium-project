@@ -46,7 +46,7 @@ function hf(state, k, mind, extra) {
  * The worth of a war on t (crowns), with the realm's army at `power` (default: as it is). Returns null when the rules
  * or Rajko's friendship rule forbid it.
  */
-export function warValue(state, k, mind, L, t, ad, { power = null, coalition = null, holy = null } = {}) {
+export function warValue(state, k, mind, L, t, ad, { power = null, coalition = null, holy = null, noForge = false } = {}) {
   const T = state.kingdoms[t];
   if (!T?.alive || t === k.id || t < 0) return null;
   if (!coalition && !mayTurnOn(state, k, t)) return null;
@@ -105,9 +105,19 @@ export function warValue(state, k, mind, L, t, ad, { power = null, coalition = n
   const lose = exposure(state, k, t, L) + L.inc * 2;
   const rho = mind.rho || 1; // gold spent on the war could have bought rho crowns of worth a crown in the Exchequer
   const costs = (campaign + casualties) * rho + home + standing;
-  const value = p * gains - (1 - p) * lose - costs;
+  let value = p * gains - (1 - p) * lose - costs;
+  // without a cause, spies can forge a claim first: the war then costs no legitimacy and takes full terms, but comes
+  // nine months later and the forgery may be exposed (honour)
+  let forge = false;
+  if (cb.type === 'none' && !coalition && !canHoly && !noForge) {
+    const gainsF = gains / (0.6 + 0.4 * termsMult);
+    const standingF = standing - (-Math.min(0, cbd.honor) * L.honour + threatCost(k, cbd.threat, L, state) + Math.abs(CB_RULES.noneLegitimacy) * L.legit) + threatCost(k, CB.claim.threat, L, state);
+    const forgeCost = L.inc * 1.5 + CB_RULES.fabricateExposure * Math.abs(HONOR.exposedFabrication) * L.honour;
+    const vf = (p * gainsF - (1 - p) * lose - (costs - standing + standingF)) / Math.pow(1 + L.r, 9) - forgeCost;
+    if (vf > value) { value = vf; forge = true; }
+  }
   const limit = mind.revoltLimit ?? revoltLimitOf(mind.pers, L.knobs);
-  return { t, value, p, R, gains, costs, lose, parts: { campaign: Math.round(campaign), casualties: Math.round(casualties), home: Math.round(home), standing: Math.round(standing) }, months: M, cb: cb.type, holy: canHoly, provinces: cands.map((x) => x.pid), guard: H.worst <= limit, worst: H.worst, ex };
+  return { t, value, forge, p, R, gains, costs, lose, parts: { campaign: Math.round(campaign), casualties: Math.round(casualties), home: Math.round(home), standing: Math.round(standing) }, months: M, cb: cb.type, holy: canHoly, provinces: cands.map((x) => x.pid), guard: H.worst <= limit, worst: H.worst, ex };
 }
 
 // ---------------------------------------------------------------- the army the realm wants
@@ -238,14 +248,21 @@ function prepareStep(state, k, mind, knobs, ad, rng) {
   if (state.day - plan.since > 3 * DAYS_PER_YEAR) return drop('Three years of preparation came to nothing.');
   const L = ledger(state, k, mind, knobs);
   mind._hfc = null;
-  const v = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false });
+  let v = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false });
   mind._hfc = null;
   if (!v) return drop('The war can no longer be declared.');
   plan.odds = v.p; plan.worth = Math.round(v.value);
   if (v.value <= 0) { plan.bad = (plan.bad || 0) + 1; if (plan.bad >= 3) return drop('The war is no longer worth it.'); return; }
   plan.bad = 0;
   // wait for a cause if spies are forging one, for the army, and for the war chest
-  if (v.cb === 'none' && state.day - plan.since < 300 && (k.spies || 0) + Object.keys(k.spyAssign || {}).length > 0) { plan.cb = 'none'; return; }
+  if (v.forge) {
+    plan.cb = 'none'; plan.forge = true;
+    if (state.day - plan.since < 480) return; // spies are forging the claim (intrigue.js)
+    const bare = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false, noForge: true });
+    mind._hfc = null;
+    if (!bare || bare.value <= 0) return; // still worth it only with a cause: keep forging until the plan expires
+    v = bare;
+  }
   const ready = fieldPower(state, k.id) >= (mind.armyTarget || 0) * 0.9 || state.day - plan.since > 540;
   if (!ready || v.p < mind.minOdds) return;
   if (k.res.gold < (mind.warChest || 0) * 0.5) return;

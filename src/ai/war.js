@@ -15,7 +15,7 @@ import { availableForPost } from '../dynasty/characters.js';
 import { fleetsOf, capacity, carried, orderSail, embark, land, canLand, fleetPower, seaPath, navalHostile, shipCount, retreatFleet, assignAdmiral } from '../naval/fleets.js';
 import { notify } from '../events/history.js';
 import { aiUse } from '../dev/usage.js';
-import { provinceYield, upkeepMonth, homeFront } from './model.js';
+import { provinceYield, upkeepMonth, homeFront, revoltChance } from './model.js';
 import { odds } from './security.js';
 import { decide } from './explain.js';
 import { lostLand } from './memory.js';
@@ -174,7 +174,16 @@ function oddsNow(state, w, k, side) {
 /** The month's cost of fighting on: campaign upkeep and the home front's lost yield. */
 function monthCost(state, k, mind) {
   const H = homeFront(state, k, { exhaustion: 1 });
-  return upkeepMonth(k) * 0.5 + H.lostYield + (mind.guardBreached ? ledger(state, k, mind, mind.knobs).inc * 2 : 0);
+  const L = ledger(state, k, mind, mind.knobs);
+  // our provinces under enemy occupation gather unrest (no happiness) and rise when they come back: a month more of
+  // occupation costs the extra chance of that rising
+  let occ = 0;
+  for (const pid of k.provinces) {
+    const p = state.provinces[pid]; if (p.controller === k.id || !p.stats) continue;
+    const u = p.unrest || 0;
+    occ += (revoltChance(p, -0.4, 24, Math.min(150, u + 36)) - revoltChance(p, -0.4, 24, u)) * L.revoltLoss(p);
+  }
+  return upkeepMonth(k) * 0.5 + H.lostYield + occ + (mind.guardBreached ? L.inc * 2 : 0);
 }
 /** Peace (every 15 days at war): the war leader settles when the terms on offer beat fighting on. */
 export function peace(state, k, mind, ad, rng) {

@@ -16,14 +16,33 @@ import { mayTurnOn } from './memory.js';
 /** Chance the stronger side wins, from the ratio of blocs (design section 6.3: odds = 1 / (1 + R^-3)). */
 export const odds = (R) => 1 / (1 + Math.pow(Math.max(1e-3, R), -3));
 
-/** Yearly chance that t attacks k: base, hostility, a casus belli in hand; friends almost never. */
+/**
+ * The world's learned base rate of attack: wars of choice declared over the last 5 years per neighbour pair per year,
+ * starting from a prior of 4% a year (one year's weight). A quiet world makes alliances worth less, a warlike one more.
+ */
+export function worldHazard(state) {
+  const day = Math.floor(state.day / 30) * 30; // a pure function of the month, so a reloaded game agrees
+  const c = state._aiHz; if (c && c.day === day) return c.v;
+  const Y = 5, since = day - Y * DAYS_PER_YEAR;
+  let wars = 0;
+  for (const w of state.wars) if (w.start >= since && w.start < day && w.goal !== 'civil_war' && w.goal !== 'rebellion' && !w.civil && state.kingdoms[w.attLeader] && w.attLeader >= 0) wars++;
+  let pairs = 0;
+  for (const k of state.kingdoms) if (k.alive && k.id >= 0) pairs += neighborsOf(state, k).length;
+  pairs = Math.max(1, pairs / 2);
+  const yrs = Math.min(Y, day / DAYS_PER_YEAR);
+  const v = clamp((wars + 0.04 * pairs) / (pairs * (yrs + 1)), 0.01, 0.12);
+  state._aiHz = { day, v };
+  return v;
+}
+/** Yearly chance that t attacks k: the world's base rate, hostility, a casus belli in hand; friends almost never. */
 export function hazardOf(state, k, t) {
   const T = state.kingdoms[t]; if (!T?.alive) return 0;
   const tk = T.mind ? T : null;
   if (tk && !mayTurnOn(state, T, k.id)) return 0.005;
   const op = opinion(state, t, k.id);
   const cb = casusBelli(state, t, k.id).some((c) => c.type !== 'none' && c.type !== 'subjugation');
-  return clamp(0.04 + 0.003 * Math.max(0, -op) + (cb ? 0.08 : 0), 0, 0.5);
+  const base = worldHazard(state);
+  return clamp(base * (1 + 0.075 * Math.max(0, -op)) + (cb ? base * 2 : 0), 0, 0.5);
 }
 /** What k loses if t wins a war on it: its two richest provinces on t's border (or the richest two), and the war. */
 export function exposure(state, k, t, L) {

@@ -64,9 +64,10 @@ export function whatIf(state, k, p, mutate = null) {
 }
 /** Chance the province revolts within `months`, from the game's unrest rule (at `rate` a day) and revolt odds. */
 export function revoltChance(p, rate, months = 24, unrest = p.unrest || 0) {
-  let days = 0;
-  if (unrest < REVOLT.unrest) { if (rate <= 0) return 0; days = (REVOLT.unrest - unrest) / rate; }
-  const m = months - days / 30; if (m <= 0) return 0;
+  let days = 0, m = months;
+  if (unrest < REVOLT.unrest) { if (rate <= 0) return 0; days = (REVOLT.unrest - unrest) / rate; m = months - days / 30; }
+  else if (rate < 0) m = Math.min(months, (unrest - REVOLT.unrest) / -rate / 30 + 0.5); // calming: only the months still above the line
+  if (m <= 0) return 0;
   return 1 - Math.pow(1 - revoltOdds(p), m);
 }
 /** Realm stability target now, or with some realm fields changed for a moment (e.g. warExhaustion). */
@@ -88,7 +89,15 @@ export function homeFront(state, k, { exhaustion = 0, months = 24, provinces = n
   k.warExhaustion = we; k.stability = Math.min(st0, stab);
   try {
     for (const pid of provinces || k.provinces) {
-      const p = state.provinces[pid]; if (!p?.stats || p.controller !== k.id) continue;
+      const p = state.provinces[pid]; if (!p?.stats) continue;
+      if (p.controller !== k.id) {
+        // occupied by an enemy: it cannot rise yet, but it comes back with the unrest it gathered (calming at 0.4 a day)
+        if ((p.unrest || 0) < REVOLT.unrest) continue;
+        const P = revoltChance(p, -0.4, months);
+        out.push({ pid, happy: 0, P, occupied: true });
+        if (P > worst) { worst = P; worstP = p; }
+        continue;
+      }
       const h = happinessTarget(state, p, k);
       const rate = unrestStep(state, p, k, p.unrest || 0, h, k.stability) - (p.unrest || 0);
       const P = revoltChance(p, rate, months);
@@ -115,7 +124,8 @@ export function goldPrice(k, mind, knobs) {
   const chest = mind?.warChest || 0;
   if (chest > 0 && k.res.gold < chest) price += 0.5 * (chest - Math.max(0, k.res.gold)) / chest;
   const line = corruptionLine(k);
-  if (k.res.gold > line && price <= 1) price = Math.max(0.6, 1 - ECON.corruption * 12 * Math.min(1, (k.res.gold - line) / Math.max(1, k.res.gold)) * 2);
+  // a crown held above the line leaks 1% a month: over five years unspent it keeps (0.99)^60 = 0.55 of its worth
+  if (k.res.gold > line && price <= 1) price = Math.max(0.55, 1 - (1 - Math.pow(1 - ECON.corruption, 60)) * Math.min(1, (k.res.gold - line) / Math.max(1, line)));
   return price;
 }
 export const capitalOf = (state, k) => state.provinces[k.capital];

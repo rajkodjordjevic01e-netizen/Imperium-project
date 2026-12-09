@@ -232,12 +232,12 @@ function peaceTable(app, w, mySide, enemyLeader) {
   if (pf.add === 'reparations') addRow.append(h('input', { type: 'number', value: pf.rep, min: 10, step: 10, style: { width: '70px' }, onchange: (e) => { pf.rep = Math.max(10, +e.target.value | 0); app.renderScreen(); } }), ' gold/month for ', h('select', { onchange: (e) => { pf.years = +e.target.value; app.renderScreen(); } }, [5, 10].map((y) => h('option', { value: y, selected: pf.years === y }, `${y} years`))));
   const cand = mk(); const cv = cand ? termsValid(s, w, { winner, clauses: [...pf.clauses, cand] }, { offeredByLoser: pf.mode === 'concede' }) : { ok: false, reason: 'Nothing to add.' };
   const cOne = cand && clauseValid(s, w, cand, winner).ok ? clauseCost(s, w, cand, winner) : null;
-  addRow.append(h('button', { class: 'btn small', disabled: !cv.ok, tip: cv.ok ? (cOne ? `Costs ${Math.round(cOne.cost)} war score${cOne.why.length ? ' (' + cOne.why.join(', ') + ')' : ''}.` : '') : cv.reason, onclick: () => { pf.clauses.push(cand); app.renderScreen(); } }, `Add${cOne ? ` (${Math.round(cOne.cost)})` : ''}`));
+  addRow.append(h('button', { class: 'btn small', disabled: !cv.ok, tip: cv.ok ? (cOne ? `Costs ${Math.round(cOne.cost)} war score${cOne.why.length ? ' (' + cOne.why.join(', ') + ')' : ''}.` : '') : cv.reason, onclick: (e) => { e.currentTarget.blur(); const c = mk(); if (c && termsValid(s, w, { winner: pf.mode === 'demand' ? mySide : enemySide, clauses: [...pf.clauses, c] }, { offeredByLoser: pf.mode === 'concede' }).ok) pf.clauses.push(c); app.renderScreen(); } }, `Add${cOne ? ` (${Math.round(cOne.cost)})` : ''}`));
   if (!cv.ok && cand) addRow.append(h('span', { class: 'bad' }, cv.reason));
   box.append(addRow);
   // the clauses so far, each with its cost and why
   const tbl = h('table', { class: 'tbl', style: { marginTop: '6px' } }, h('tr', null, ['Clause', 'Cost', 'Why', ''].map((t) => h('th', null, t))));
-  pf.clauses.forEach((c, i) => { const cc = clauseCost(s, w, c, winner); tbl.append(h('tr', null, h('td', null, describeClauses(s, { clauses: [c] })), h('td', null, String(Math.round(cc.cost))), h('td', { class: 'small muted' }, cc.why.join(', ')), h('td', null, h('button', { class: 'btn small', onclick: () => { pf.clauses.splice(i, 1); app.renderScreen(); } }, '✕')))); });
+  pf.clauses.forEach((c, i) => { const cc = clauseCost(s, w, c, winner); tbl.append(h('tr', null, h('td', null, describeClauses(s, { clauses: [c] })), h('td', null, String(Math.round(cc.cost))), h('td', { class: 'small muted' }, cc.why.join(', ')), h('td', null, h('button', { class: 'btn small', onclick: (e) => { e.currentTarget.blur(); pf.clauses.splice(i, 1); app.renderScreen(); } }, '✕')))); });
   if (pf.clauses.length) box.append(tbl); else box.append(h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'No clauses: a white peace (status quo).'));
   const cost = termsCost(s, w, terms), budget = scoreFor(w, winner);
   if (pf.mode === 'demand') box.append(h('div', { class: 'small', style: { marginTop: '6px' } }, `Cost ${Math.round(cost)} / war score ${Math.round(budget)}`), bar(Math.min(cost, 100), Math.max(1, budget), cost > budget ? 'red' : 'green'));
@@ -245,7 +245,7 @@ function peaceTable(app, w, mySide, enemyLeader) {
   let ev = null; if (valid.ok) { try { ev = evaluateProposal(s, me.id, enemyLeader, 'peace', { war: w.id, terms }); } catch { ev = null; } }
   const top = ev?.reasons?.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
   box.append(h('div', { class: 'row', style: { marginTop: '8px' } }, h('span', { class: 'grow small' }, valid.ok ? `Terms: ${describeTerms(s, terms)}` : valid.reason, ev ? h('span', { class: ev.score > 0 ? 'good' : 'bad' }, ev.score > 0 ? ' — they are inclined to accept' : ' — they will likely refuse') : null, top ? h('span', { class: 'muted' }, ` (${top[0]})`) : null),
-    h('button', { class: 'btn primary', disabled: !valid.ok, onclick: () => { const res = withRng(s, (rng) => propose(s, me.id, enemyLeader, 'peace', { war: w.id, terms }, rng)); if (res.accepted) peaceForm[w.id] = null; app.act(res, res.accepted ? 'Peace signed.' : `${s.kingdoms[enemyLeader].name} refused your terms.`); } }, 'Send offer')));
+    h('button', { class: 'btn primary', disabled: !valid.ok, onclick: (e) => { e.currentTarget.blur(); const t2 = { winner: pf.mode === 'demand' ? mySide : enemySide, clauses: pf.clauses.slice() }; const res = withRng(s, (rng) => propose(s, me.id, enemyLeader, 'peace', { war: w.id, terms: t2 }, rng)); if (res.accepted) peaceForm[w.id] = null; app.act(res, res.accepted ? 'Peace signed.' : `${s.kingdoms[enemyLeader].name} refused your terms.`); } }, 'Send offer')));
   return box;
 }
 export const war = {

@@ -6,16 +6,18 @@ import { TECHS, TECH_IDS } from '../data/techs.js';
 import { TAX_LEVELS, GOVERNMENTS } from '../data/politics.js';
 import { UNITS, trainBuildingOf } from '../data/units.js';
 import { SHIPS } from '../data/ships.js';
-import { ECON } from '../data/balance.js';
+import { ECON, HAPPY, STAB } from '../data/balance.js';
 import { clamp, hasRes } from '../core/util.js';
 import { computeMods } from '../core/modifiers.js';
-import { lvl, isCapital, overextension } from '../economy/economy.js';
+import { lvl, isCapital, overextension, unrestStep } from '../economy/economy.js';
 import { canBuild, queueBuilding, hurryCost, hurryConstruction } from '../economy/construction.js';
 import { canResearch, startResearch, researchRates } from '../economy/research.js';
 import { canHoldFestival, holdFestival, festivalActive } from '../economy/festival.js';
 import { canChangeGovernment, changeGovernment } from '../economy/government.js';
 import { realmPrice } from '../economy/realmmarket.js';
-import { quote, trade } from '../economy/market.js';
+import { quote, trade, transportCap } from '../economy/market.js';
+import { Rng } from '../core/rng.js';
+const rngOf = (state, k) => new Rng(`food:${state.seed}:${k.id}:${state.day}`);
 import { gloryOf } from './personality.js';
 import { recruitPool, isNobleUnit } from '../economy/strata.js';
 import { isAutonomous, investOf, setInvest, provinceGoldMonth, INVEST_MAX } from '../territory/autonomy.js';
@@ -29,7 +31,7 @@ import { militaryPower } from '../diplomacy/actions.js';
 import { fleetsOf, capacity, fleetPower, canBuildShips, buildShips } from '../naval/fleets.js';
 import { isAtWar } from '../diplomacy/wars.js';
 import { aiUse } from '../dev/usage.js';
-import { income, upkeepMonth, annuity, growthAnnuity, provinceYield, elasticity, whatIf, revoltChance, homeFront, goldPrice } from './model.js';
+import { income, upkeepMonth, annuity, growthAnnuity, provinceYield, elasticity, whatIf, revoltChance, homeFront, goldPrice, stabilityTarget } from './model.js';
 import { horizonOf, greedOf, tasteOf } from './personality.js';
 import { decide } from './explain.js';
 import { fieldPower } from './perception.js';
@@ -63,34 +65,105 @@ export function stateWorth(state, k, p, a, b, L) {
 }
 
 // ---------------------------------------------------------------- taxes (a lever, not a purchase)
-/** Hill-climb each province's tax band one step a month toward the best steady state. */
+// 1.4.6.3: the realm manages happiness, not only the tax take. Every band is judged under STRESS: the war exhaustion the
+// realm should expect (what its last wars cost it, or what the planned war will cost, never less than now) lowers
+// happiness by the game's own HAPPY.warExhaustion per point and pulls realm stability down through STAB.warExhaustion
+// and the average happiness. A raise must leave the province content (unrest does not grow below happiness 30) and the
+// realm stable (unrest grows everywhere below stability 35) under that stress; when the stressed realm would fall below
+// the stability line, the provinces whose relief costs the fewest crowns per point of stability pay less. Lost growth
+// is priced past the planning horizon too: the people a tax drives away are missing from every later year's yield.
+const CONTENT = 30, STABLE = 35;        // the game's lines (unrestStep): unrest grows below them
+const MARGIN_H = 3, MARGIN_S = 2;       // a small cushion above each line
+const EX_PRIOR = 25;                    // expected peak exhaustion of a realm that has not fought a war yet
+/** War exhaustion the realm should plan its taxes for (a level 0-100). */
+export function expectedExhaustion(state, k, mind) {
+  const cur = k.warExhaustion || 0, peak = mind.exPeak ?? EX_PRIOR, plan = mind.plan;
+  if (mind.atWar) return clamp(Math.max(cur + 5, peak), 0, 100);
+  if (plan && (plan.type === 'prepare' || plan.type === 'war')) return clamp(Math.max(cur + (plan.ex || 0), peak), 0, 100); // lower taxes ahead of the war
+  return clamp(Math.max(cur, peak * clamp(mind.threat || 0, 0.25, 1)), 0, 100); // a war may come to us
+}
+/** Learn what wars cost: the peak exhaustion of each war, averaged over the last few. */
+function learnExhaustion(k, mind) {
+  const cur = k.warExhaustion || 0;
+  if (mind.atWar) { // the peak, and how fast it climbs a month (war.js prices a month more of war with it)
+    mind.exWar = Math.max(mind.exWar || 0, cur);
+    if (mind.exLast != null) mind.exRate = (mind.exRate ?? 1) * 0.7 + Math.max(0, cur - mind.exLast) * 0.3;
+    mind.exLast = cur; return;
+  }
+  mind.exLast = null;
+  if (mind.exWar > 0) { mind.exPeak = mind.exPeak == null ? mind.exWar : mind.exPeak * 0.6 + mind.exWar * 0.4; mind.exWar = 0; }
+}
+/** Each province's tax band, judged monthly toward the best steady state under the stress test above. */
 export function setTaxes(state, k, mind, L) {
-  const levels = {}; let changed = 0;
+  learnExhaustion(k, mind);
   const limit = mind.revoltLimit;
+  const E = expectedExhaustion(state, k, mind), dE = Math.max(0, E - (k.warExhaustion || 0));
+  const dHapE = dE * HAPPY.warExhaustion;
+  // stressed stability target at the current bands: the game's own stability rule with exhaustion E and the stressed
+  // average happiness; stability drifts toward it (a realm already below it climbs only half way over the horizon)
+  const stab0 = stabilityTarget(state, k, { warExhaustion: E }) - dHapE * STAB.happiness;
+  let S = k.stability > stab0 ? stab0 : (k.stability + stab0) / 2;
+  const GT = L.GA + (L.H / 12) * L.A / Math.pow(1 + L.r, L.H); // growth: inside the horizon, plus the people still missing after it
+  const rows = []; let popAll = 0;
   for (const pid of k.provinces) {
     const p = state.provinces[pid]; if (p.controller !== k.id || !p.stats) continue;
     const cur = p.taxOverride ?? k.taxLevel;
-    const base = whatIf(state, k, p);
-    let best = cur, bw = 0;
-    // a province near revolt may drop several bands at once (one step a month is too slow to calm it)
-    const hot = revoltChance(p, base.unrestRate) > limit;
-    const steps = hot ? [...Array(cur).keys()].reverse() : [cur - 1, cur + 1];
-    for (const L2 of steps) {
-      if (L2 < 0 || L2 >= TAX_LEVELS.length) continue;
-      const alt = whatIf(state, k, p, () => { const o = p.taxOverride; p.taxOverride = L2; return () => { p.taxOverride = o; }; });
-      // gold above the corruption line is worth less: the income side of a tax change is priced at the price of gold
-      const w = (alt.yield - base.yield) * L.A * L.greed * Math.min(1, L.gp) + stateWorth(state, k, p, { ...base, yield: 0 }, { ...alt, yield: 0 }, L);
-      const Pnew = revoltChance(p, alt.unrestRate);
-      if (L2 > cur && Pnew > limit * 0.5) continue; // never squeeze a province toward revolt
-      if (w > bw + L.inc * 0.02) { bw = w; best = L2; } // a change must be worth something (no monthly flip-flops)
-    }
-    levels[pid] = best; if (best !== cur) changed++;
+    rows.push({ p, cur, best: cur }); popAll += p.pop || 0;
   }
+  if (!rows.length) return 0;
+  const hapOf = (r, b) => (r.base?.happy ?? r.p.happiness) + TAX_LEVELS[b].happy - TAX_LEVELS[r.cur].happy;
+  const sShare = (r) => STAB.happiness * (r.p.pop || 0) / Math.max(1, popAll); // stability points per point of this province's happiness
+  const stressP = (r, b, Sx) => { // chance of a rising within 24 months under stress at band b
+    const h = hapOf(r, b) - dHapE;
+    return revoltChance(r.p, unrestStep(state, r.p, k, r.p.unrest || 0, h, Sx) - (r.p.unrest || 0));
+  };
+  const eps = new Map(); const epsOf = (p) => (eps.has(p.id) ? eps.get(p.id) : (eps.set(p.id, elasticity(k, p)), eps.get(p.id)));
+  const worthOf = (r, alt) => // crowns: tax take (at the price of gold) + growth (past the horizon) + stressed revolt risk
+    (alt.yield - r.base.yield) * L.A * L.greed * Math.min(1, L.gp) + (alt.growth - r.base.growth) * r.base.yield * epsOf(r.p) * GT
+    + (stressP(r, r.cur, S) - stressP(r, alt.band, S)) * L.revoltLoss(r.p);
+  const at = (r, b) => (r.alt[b] || (r.alt[b] = { ...whatIf(state, k, r.p, () => { const o = r.p.taxOverride; r.p.taxOverride = b; return () => { r.p.taxOverride = o; }; }), band: b }));
+  // 1) each province: the best band one step either way (several steps down when it is near revolt, now or under stress)
+  for (const r of rows) {
+    const { p, cur } = r;
+    r.base = { ...whatIf(state, k, p), band: cur }; r.alt = { [cur]: r.base };
+    const hot = revoltChance(p, r.base.unrestRate) > limit || stressP(r, cur, S) > limit;
+    const steps = hot ? [...Array(cur).keys()].reverse() : [cur - 1, cur + 1];
+    let bw = 0;
+    for (const b of steps) {
+      if (b < 0 || b >= TAX_LEVELS.length) continue;
+      if (b > cur) { // a raise must leave the province content and the realm stable under stress
+        if (hapOf(r, b) - dHapE < CONTENT + MARGIN_H) continue;
+        if (S - (TAX_LEVELS[cur].happy - TAX_LEVELS[b].happy) * sShare(r) < STABLE + MARGIN_S) continue;
+        if (revoltChance(p, at(r, b).unrestRate) > limit * 0.5) continue; // never squeeze a province toward revolt
+      }
+      const w = worthOf(r, at(r, b));
+      if (w > bw + L.inc * 0.02) { bw = w; r.best = b; } // a change must be worth something (no monthly flip-flops)
+    }
+    S += (TAX_LEVELS[r.best].happy - TAX_LEVELS[cur].happy) * sShare(r);
+  }
+  // 2) the realm: below the stability line under stress, relieve the provinces that buy stability cheapest, as long as
+  // relief can reach the line at all (if it cannot, only the end of the war helps; the bands stay as judged)
+  const reach = S + rows.reduce((s, r) => s + (TAX_LEVELS[0].happy - TAX_LEVELS[r.best].happy) * sShare(r), 0);
+  let guard = rows.length * TAX_LEVELS.length;
+  while (S < STABLE + MARGIN_S && reach >= STABLE && guard-- > 0) {
+    let pick = null, pc = Infinity;
+    for (const r of rows) {
+      if (r.best <= 0) continue;
+      const gain = (TAX_LEVELS[r.best - 1].happy - TAX_LEVELS[r.best].happy) * sShare(r); if (gain <= 0) continue;
+      const cost = Math.max(0, at(r, r.best).yield - at(r, r.best - 1).yield) / gain;
+      if (cost < pc) { pc = cost; pick = r; }
+    }
+    if (!pick) break;
+    S += (TAX_LEVELS[pick.best - 1].happy - TAX_LEVELS[pick.best].happy) * sShare(pick); pick.best--;
+  }
+  mind.taxStress = { E: Math.round(E), S: Math.round(S) };
+  const levels = {}; let changed = 0;
+  for (const r of rows) { levels[r.p.id] = r.best; if (r.best !== r.cur) changed++; }
   // realm default = the most common band; provinces that differ keep an override
   const count = {}; for (const pid in levels) count[levels[pid]] = (count[levels[pid]] || 0) + 1;
   const mode = +Object.entries(count).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
   if (Number.isFinite(mode)) {
-    if (k.taxLevel !== mode) decide(state, k, mind, 'treasury', `Set taxes to ${TAX_LEVELS[mode].name}.`, 'The best yield the people will bear.', { quiet: true });
+    if (k.taxLevel !== mode) decide(state, k, mind, 'treasury', `Set taxes to ${TAX_LEVELS[mode].name}.`, mode < k.taxLevel && dE > 0 ? `Easing the burden: we must expect war weariness of ${Math.round(E)}.` : 'The best yield the people will bear.', { quiet: true });
     k.taxLevel = mode;
     for (const pid in levels) { const p = state.provinces[pid]; p.taxOverride = levels[pid] === mode ? null : levels[pid]; }
   }
@@ -456,6 +529,21 @@ function realmLevers(state, k, mind, L) {
       for (const pid of sample) { const p = state.provinces[pid]; if (!p.stats) continue; const a = whatIf(state, k, p); const b = whatIf(state, k, p, () => { const o = k.mods.happiness || 0; k.mods.happiness = o + 10; return () => { k.mods.happiness = o; }; }); w += stateWorth(state, k, p, a, b, L); }
       w = w * (k.provinces.length / Math.max(1, sample.length)) * (12 / L.H) * 1.5; // a year of it, not the whole horizon
       out.push({ id: 'festival', label: 'Proclaim a year of festivals', worth: w, cost: c.cost, gold: c.cost, act: () => { const r = holdFestival(state, k); if (r.ok) aiUse(state, k, 'festival'); return r; } });
+    }
+  }
+  // 1.4.6.3: famine is the worst blow to happiness (up to -20 stability and the Famine malus in every province): when
+  // the granary will run dry within 45 days, buy the shortfall for the next 60 days on the world market before anything
+  // else (the realm's workers also shift to the fields: foodTarget below)
+  {
+    const need = (k.stats?.foodUse || 0) + (k.stats?.armyUpkeep?.food || 0), prod = k.stats?.prod?.food || 0;
+    const deficit = need - prod, stock = k.res.food || 0;
+    if (deficit > 0 && (k.foodShortageDays > 0 || stock < deficit * 45)) {
+      const qty = Math.round(Math.min(deficit * 60 - stock, Math.max(0, transportCap(state, k) - (k.marketTrades?.buy || 0) - (k.marketTrades?.sell || 0)), (k.storage || 0) - stock, (state.market?.goods?.food?.stock || 0) * 0.5));
+      if (qty > 0) {
+        const q = quote(state, k, 'food', qty);
+        out.push({ id: 'food', label: `Buy ${qty} food against famine`, worth: L.inc * 6 + q.gold, cost: q.gold, gold: q.gold, priority: true, quiet: true,
+          act: () => { const r = trade(state, k, 'food', qty, rngOf(state, k)); if (r.ok) aiUse(state, k, 'market_buy'); return { ...r, spent: r.gold }; } });
+      }
     }
   }
   // hurry the capital's works when gold is cheap

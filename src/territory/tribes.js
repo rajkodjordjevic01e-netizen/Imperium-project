@@ -29,8 +29,10 @@ const campOf = (state, t) => (t.camp != null ? state.provinces[t.camp] : null);
  * World generation and old saves: the strongest-placed camps (steppe first) become the tribes; every other barbarian
  * camp turns back into wilderness, and its raiding bands join the nearest tribe camp.
  */
-export function initTribes(state, size) {
-  const n = T.count[size] ?? T.count.medium;
+/** 1.4.6.3: how many tribes a world gets: starting realms / 5, rounded, between 4 and 12 (fixed at world generation). */
+export const tribeCountFor = (realms) => clamp(Math.round(realms / T.perRealms), T.min, T.max);
+export function initTribes(state, size, realms = null) {
+  const n = realms != null ? tribeCountFor(realms) : (T.count[size] ?? T.count.medium);
   const camps = state.provinces.filter((p) => p.type === 'barbarian' && p.camp);
   camps.sort((a, b) => STEPPE.indexOf(a.terrain) - STEPPE.indexOf(b.terrain) || b.camp.level - a.camp.level || a.id - b.id);
   state.tribes = [];

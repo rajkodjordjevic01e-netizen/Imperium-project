@@ -189,7 +189,13 @@ function monthCost(state, k, mind) {
     const u = p.unrest || 0;
     occ += (revoltChance(p, -0.4, 24, Math.min(150, u + 36)) - revoltChance(p, -0.4, 24, u)) * L.revoltLoss(p);
   }
-  return (k.stats?.armyUpkeep?.gold || 0) * 30 * 0.5 + H.lostYield + occ + (mind.guardBreached ? L.inc * 2 : 0);
+  // 1.4.6.3: each month at war adds exhaustion (learned: mind.exRate), which lowers happiness and stability at home:
+  // price the extra chance of a rising it brings over the next quarter, a third of it per month
+  const rate = Math.max(1, mind.exRate || 1);
+  const H0 = homeFront(state, k), H3 = homeFront(state, k, { exhaustion: rate * 3 });
+  let rise = 0;
+  for (let i = 0; i < H3.provinces.length; i++) { const a = H0.provinces[i], b = H3.provinces[i]; if (a && b && a.pid === b.pid && b.P > a.P) rise += (b.P - a.P) * L.revoltLoss(state.provinces[b.pid]); }
+  return (k.stats?.armyUpkeep?.gold || 0) * 30 * 0.5 + H.lostYield + occ + rise / 3 + (mind.guardBreached ? L.inc * 2 : 0);
 }
 /** Peace (every 15 days at war): the war leader settles when the terms on offer beat fighting on. */
 export function peace(state, k, mind, ad, rng) {

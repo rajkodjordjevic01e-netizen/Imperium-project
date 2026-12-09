@@ -221,7 +221,7 @@ export function createGame(userSettings = {}) {
   }
   for (const k of state.kingdoms) k.knownKingdoms = Object.fromEntries(neighborsOf(state, k).map((n) => [n, true]));
   state.market = initMarket(state);
-  initTribes(state, settings.size); // 1.4: fixed named tribes; other camps return to the wilds
+  initTribes(state, settings.size, state.kingdoms.length); // 1.4.6.3: starting realms / 5 (min 4, max 12); 1.4: fixed named tribes; other camps return to the wilds
   refillFreeGarrisons(state, true);
   for (const k of state.kingdoms) recomputeKingdom(state, k);
   refreshHolySites(state);

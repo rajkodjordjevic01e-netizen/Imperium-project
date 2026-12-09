@@ -239,7 +239,7 @@ export function strategy(state, k, mind, knobs, ad, rng) {
     rows.sort((a, b) => b.v.value - a.v.value || a.v.t - b.v.t);
     for (const { v, build } of rows.slice(0, MAX_TARGETS)) {
       if (v.value <= 0 || v.p < mind.minOdds * 0.85) continue;
-      cands.push({ type: 'conquest', target: v.t, worth: v.value, why: `${Math.round(v.p * 100)}% odds; ${v.provinces.length} provinces worth ${Math.round(v.gains)} crowns.`, power: build || null, cb: v.cb, holy: v.holy, odds: v.p });
+      cands.push({ type: 'conquest', target: v.t, worth: v.value, why: `${Math.round(v.p * 100)}% odds; ${v.provinces.length} provinces worth ${Math.round(v.gains)} crowns.`, power: build || null, cb: v.cb, holy: v.holy, odds: v.p, ex: v.ex });
     }
   }
   // containment: a dominant power on our list of dangers, with a coalition forming against it
@@ -270,7 +270,7 @@ export function strategy(state, k, mind, knobs, ad, rng) {
   }
   if (mind.atWar) pick = mind.plan?.type === 'war' ? mind.plan : { type: 'defend', worth: 0, why: 'We are at war.' };
   const changed = !cur || cur.type !== planType(pick.type) || cur.target !== pick.target; // a conquest candidate is a 'prepare' plan
-  mind.plan = { type: pick.type === 'conquest' ? 'prepare' : pick.type, target: pick.target ?? null, worth: Math.round(pick.worth), why: pick.why, since: changed ? state.day : (cur?.since ?? state.day), power: pick.power || null, cb: pick.cb || null, holy: !!pick.holy, odds: pick.odds ?? null, ...(changed || !cur ? {} : { ema: cur.ema, noClaim: cur.noClaim, forge: cur.forge }) };
+  mind.plan = { type: pick.type === 'conquest' ? 'prepare' : pick.type, target: pick.target ?? null, worth: Math.round(pick.worth), why: pick.why, since: changed ? state.day : (cur?.since ?? state.day), power: pick.power || null, cb: pick.cb || null, holy: !!pick.holy, odds: pick.odds ?? null, ex: pick.ex ?? null, ...(changed || !cur ? {} : { ema: cur.ema, noClaim: cur.noClaim, forge: cur.forge }) };
   if (mind.plan.type === 'prepare' && mind.plan.target != null) { mind.plan.type = 'prepare'; }
   if (changed) decide(state, k, mind, 'strategy', `New plan: ${planLabel(state, mind.plan)}.`, `${pick.why} Worth ${Math.round(pick.worth)} crowns.`, { worth: pick.worth, quiet: pick.type === 'develop' });
   // the army: what the dangers call for, and what the planned war needs
@@ -350,7 +350,7 @@ export function declare(state, k, mind, T, v, aim, opts = {}) {
   const w = r.war;
   w.aiGoal = { [k.id]: aim };
   w.aiAim = { [k.id]: { provinces: v.provinces, value: Math.round(v.value), odds: Math.round(v.p * 100) / 100, months: Math.round(v.months) } };
-  mind.plan = { type: 'war', target: T.id, worth: Math.round(v.value), why: `${Math.round(v.p * 100)}% odds; ${v.provinces.length} provinces in view.`, since: state.day, war: w.id, aim: v.provinces };
+  mind.plan = { type: 'war', target: T.id, worth: Math.round(v.value), why: `${Math.round(v.p * 100)}% odds; ${v.provinces.length} provinces in view.`, since: state.day, war: w.id, aim: v.provinces, ex: v.ex };
   mind.stats.warsDeclared = (mind.stats.warsDeclared || 0) + 1;
   if (mind.guardBreached) mind.stats.guardBreachDeclared = (mind.stats.guardBreachDeclared || 0) + 1;
   aiUse(state, k, 'war_declared'); aiUse(state, k, v.cb === 'none' ? 'war_declared_no_cb' : 'war_declared_with_cb');

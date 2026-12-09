@@ -96,7 +96,8 @@ export const PRIVATE_WAR = {
 
 /** Tribes (landless, persistent) and frontier diplomacy. */
 export const TRIBES = {
-  count: { small: 4, medium: 5, large: 6, extreme: 8 }, goodwillStart: 20, raidThreatMult: 1.5, noRaidAbove: 50, giftGold: 1000, giftGoodwill: 10, ironGoodwill: 0.02,
+  // 1.4.6.3: tribes = starting realms / perRealms (min 4, max 12, as many as the steppe camps allow); count{} only for old saves
+  count: { small: 4, medium: 5, large: 6, extreme: 8 }, perRealms: 5, min: 4, max: 12, goodwillStart: 20, raidThreatMult: 1.5, noRaidAbove: 50, giftGold: 1000, giftGoodwill: 10, ironGoodwill: 0.02,
   hireCost: 3000, hireYears: [1, 2], hireMen: 600, horseTradeCost: 2500, horseDiscount: 0.2, raidCost: 4000, marryGoodwill: 20, marryClaimYears: 10,
   campGrowth: 0.01, campMax: 4000, raidChance: 0.04, rebuildDays: 180,
 };

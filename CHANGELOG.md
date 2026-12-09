@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.6.3 (2026-12-09): the AI manages happiness, and more tribes
+
+- **The AI looks after its people.** Taxes are set for the war weariness the realm should expect (learned from its own past wars, higher when it prepares a war), so it lowers taxes ahead of a war and never raises them into discontent or a shaky crown; lost population growth now counts past the five-year horizon. It buys food on the world market before its granary runs dry, and when it weighs peace it counts the risings another month of war would bring. No game rules changed.
+- **Tribes scale with the world:** starting realms / 5, between 4 and 12 (20 realms 4, 40 realms 8, 60 realms 12), fixed at world generation. Existing saves keep their tribes.
+- Report: docs/RELEASE_REPORT_1_4_6_3.md (decisions D-157 to D-160).
+
 ## 1.4.6.2 (2026-12-09): sound effects and ambience
 
 - **The game has sound.** No music and no voices. Every sound is synthesized by the game (54 sounds, rendered in the background when the game starts, nothing downloaded): interface clicks and parchment for menus and dialogs; building, research, coins at the monthly income, recruits trained, chimes for news (sharper for warnings), war drums and horn for a declaration of war, a seal stamp for treaties, bells for a captured city, peace, weddings and coronations, a knell for deaths; on the map, marching feet or hooves when your army moves, sails, a battle horn and clash, siege rams.

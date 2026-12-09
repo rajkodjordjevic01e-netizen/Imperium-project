@@ -177,3 +177,12 @@ Decisions taken autonomously during development, with the reason for each. The n
 | D-154 | Sound is synthesized in code instead of using CC0 recordings. | The cloud build machine cannot reach sound libraries (freesound, OpenGameArt, Kenney are blocked). Synthesis needs no licences or downloads; any sound can still be replaced by a recording through assets/audio/manifest.json. |
 | D-155 | Ambience weather is a separate, UI-only rain roll per map region (about 3-day spells, season and climate chance); it never feeds the simulation. | The game has weather only inside battles; the map ambience needs its own, and must not touch the sim RNG. |
 | D-156 | Paused game = ambience fades out; interface clicks still sound. Hidden window = all sound suspended. | Approved behaviour: sound pauses with the game. |
+
+## 1.4.6.3 AI manages happiness, and more tribes (2026-12-09)
+
+| ID | Decision | Why |
+|---|---|---|
+| D-157 | AI taxes are judged under stress: the war exhaustion the realm should expect (the average peak of its last wars, prior 25; at war or preparing one never less than that; at peace scaled by threat, at least a quarter) lowers happiness and stability by the game's own rules. A raise must keep the province's stressed happiness at 33+ and the realm's stressed stability at 37+; a realm below the stability line relieves the provinces that buy stability cheapest. Lost growth is priced past the 5-year horizon. | Rajko: the AI mismanaged happiness. In 1.4.6, 75 of 109 realms ended on Extortionate taxes. |
+| D-158 | AI buys food on the world market when its granary would run dry within 45 days (60 days of shortfall, before any other spending). | Replay of the risings: famine was present in 46% of them (-17 happiness, -20 stability), mostly in young rebel realms that then rose again. |
+| D-159 | AI peace: each month of war is also charged the extra chance of risings that its exhaustion brings over the next quarter (learned exhaustion rate per month at war). | Replay: war exhaustion was present in 97% of risings; median realm stability 15. |
+| D-160 | Tribes = starting realms / 5, rounded, between 4 and 12, fixed at world generation (as many as the barbarian camps allow). Old saves keep their tribes. | Rajko. |

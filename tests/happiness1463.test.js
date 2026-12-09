@@ -46,3 +46,15 @@ test('taxes: a realm bracing for heavy war weariness taxes less than one at peac
   assert.ok(braced < calm, `braced ${braced} < calm ${calm}`);
   assert.ok(m.taxStress.E >= 70);
 });
+
+test('famine: a realm whose granary runs dry buys the shortfall before anything else', async () => {
+  const { exchequer } = await import('../src/ai/exchequer.js');
+  const { Rng } = await import('../src/core/rng.js');
+  const s = smallGame(); for (let d = 0; d < 31; d++) tick(s);
+  const k = s.kingdoms.find((x) => x.alive && !x.isPlayer);
+  const m = ensureMind(s, k);
+  k.stats.prod.food = (k.stats.foodUse || 0) * 0.5; k.res.food = 10; k.res.gold = 1e6; k.marketTrades = { buy: 0, sell: 0 };
+  const before = k.res.food;
+  exchequer(s, k, m, m.knobs, new Rng('famine'));
+  assert.ok(k.res.food > before + 100, `food ${before} -> ${k.res.food}`);
+});

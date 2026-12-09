@@ -58,4 +58,22 @@ public static class Js
     public static double Hypot(double a, double b) => Math.Sqrt(a * a + b * b);
     /// <summary>JS for-of over an array: by index with the live length (sees pushes and splices made in the loop).</summary>
     public static IEnumerable<T> Live<T>(List<T> l) { for (int i = 0; i < l.Count; i++) yield return l[i]; }
+    /// <summary>Array.prototype.sort with a comparator: stable; an element of the right run goes first only when cmp(right, left) &lt; 0 (as V8's TimSort).</summary>
+    public static void JsSort<T>(List<T> l, Comparison<T> cmp)
+    {
+        if (l.Count < 2) return;
+        var a = l.ToArray(); var tmp = new T[a.Length];
+        for (int w = 1; w < a.Length; w *= 2)
+        {
+            for (int lo = 0; lo < a.Length; lo += 2 * w)
+            {
+                int mid = Math.Min(lo + w, a.Length), hi = Math.Min(lo + 2 * w, a.Length), i = lo, j = mid, k = lo;
+                while (i < mid && j < hi) tmp[k++] = cmp(a[j], a[i]) < 0 ? a[j++] : a[i++];
+                while (i < mid) tmp[k++] = a[i++];
+                while (j < hi) tmp[k++] = a[j++];
+            }
+            (a, tmp) = (tmp, a);
+        }
+        for (int i = 0; i < a.Length; i++) l[i] = a[i];
+    }
 }

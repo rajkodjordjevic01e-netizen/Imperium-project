@@ -582,7 +582,7 @@ public sealed partial class Mind
 {
     public double v;
     public NumMap pers;
-    public int rulerId;
+    public int? rulerId;
     public NumMap knobs;
     public bool duel;
     public Plan plan;
@@ -595,7 +595,7 @@ public sealed partial class Mind
     public double nextStrategy;
     public bool atWar;
     public string sig;
-    public object shock;
+    public string shock;
     public double rho;
     public double armyTarget;
     public double warChest;
@@ -604,12 +604,12 @@ public sealed partial class Mind
     public KingdomsMindHome home;
     public bool guardBreached;
     public List<int> hot;
-    public object _hfc;
+    [JsonIgnore] public Dictionary<double, HomeFrontRes> _hfc;
     public double armyWorth;
     public double goldPrice;
     public double horizon;
-    public object _base;
-    public object _hf;
+    [JsonIgnore] public Dictionary<int, WhatIfRes> _base;
+    [JsonIgnore] public HomeFrontRes _hf;
     public double? exLast;
     public NumMap taxStress;
     public double soldierMonth;
@@ -624,8 +624,8 @@ public sealed partial class Mind
     public double? foodTarget;
     public double lastReview;
     public double exWar;
-    public double exRate;
-    public double exPeak;
+    public double? exRate;
+    public double? exPeak;
     public bool overseas;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
@@ -642,9 +642,12 @@ public sealed partial class Plan
     public bool holy;
     public double? odds;
     public double? ex;
-    public double ema;
+    public double? ema;
     public double bad;
     public bool forge;
+    public double? noClaim;
+    public int? war;
+    public List<int> aim;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -668,7 +671,7 @@ public sealed partial class KingdomsMindMemoryBonds
     public double? good;
     public double? bad;
     public double? swornSince;
-    public double sworn;
+    public double? sworn;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 
@@ -800,7 +803,7 @@ public sealed partial class Army
     public bool raid;
     public int? warband;
     public double warbandUntil;
-    public object transport;
+    public ArmyTransport transport;
     public int? embarked;
     public double landedDay;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
@@ -836,7 +839,7 @@ public sealed partial class Fleet
     public bool battleLock;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
-public sealed class FleetTask { public string type; public int? target; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+public sealed class FleetTask { public string type; public int? target; public int? army; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
 
 public sealed partial class War
 {
@@ -1820,7 +1823,7 @@ public sealed partial class Power
 
 public sealed partial class AiConquests
 {
-    public List<object> open;
+    public List<AiConquest> open;
     public double rose;
     public double held;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;

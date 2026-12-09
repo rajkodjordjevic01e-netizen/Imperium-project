@@ -81,3 +81,13 @@ public sealed class VictoryAchieved { public string type; public double day; [Js
 
 /// <summary>A player sea battle waiting for the Auto/Manual choice.</summary>
 public sealed class PendingNaval { public int pid; public List<int> att; public List<int> def; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+
+/// <summary>1.4.6.6 AI conquest watch entry (security.js conquestRiseRate).</summary>
+public sealed class AiConquest { public int pid; public int kid; public double day; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+/// <summary>settings.aiDuel (tuning duel runs): odd/even realms think with a candidate knob set.</summary>
+public sealed class AiDuel { public int? side; public NumMap candidate; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+public sealed partial class Settings { public NumMap aiKnobs; public AiDuel aiDuel; }
+public sealed partial class Province { public bool investSetByPlayer; public bool focusSetByPlayer; }
+/// <summary>ai/war.js: an army being ferried over the sea (gather -> sail -> return).</summary>
+public sealed class ArmyTransport { public int fleet; public int port; public int target; public string stage; public double since; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
+public sealed partial class War { public List<int> Side(string s) => s == "att" ? att : def; }

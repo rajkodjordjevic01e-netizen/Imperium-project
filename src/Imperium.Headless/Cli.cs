@@ -39,6 +39,7 @@ public static class Cli
         var sw = Stopwatch.StartNew();
         for (int i = 0; i < days; i++)
         {
+            if (mode == "day") { Engine.tick(w); continue; }
             if (mode != "econ") throw new NotSupportedException("mode " + mode);
             var rng = Imperium.Core.Rng.FromState(w.rngState);
             w.day++;

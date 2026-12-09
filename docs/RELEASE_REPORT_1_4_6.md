@@ -57,4 +57,4 @@ Seed r12, Large, 40 AI, observer. Took 56 min. Verdict FAIL (5 red, 5 amber) und
 
 ## Recommended next step (needs Rajko's go)
 
-1.4.6.2 (after the 1.4.6.1 UI pass): price taxes against growth over the realm's horizon and keep a wider revolt margin; then one more 150-year run. Expected: fewer rebellions and much more population. Until then, 1.4.5.2 remains the calmest version to play; 1.4.6 is the most warlike.
+A small AI fix release (number to be set; 1.4.6.1 is the UI pass, 1.4.6.2 audio): price taxes against growth over the realm's horizon and keep a wider revolt margin; then one more 150-year run. Expected: fewer rebellions and much more population. Until then, 1.4.5.2 remains the calmest version to play; 1.4.6 is the most warlike.

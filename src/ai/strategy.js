@@ -30,7 +30,7 @@ import { provinceYield, upkeepMonth, homeFront, income } from './model.js';
 import { estimateBloc, estimatePower, perceivedBloc, fieldPower, perceivedField, perceivedFieldBloc, noise } from './perception.js';
 import { strength } from '../military/combat.js';
 import { mayTurnOn, oldFriend, lostLand } from './memory.js';
-import { odds, dangerOf, threatCost, exposure } from './security.js';
+import { odds, dangerOf, threatCost, exposure, oddsCalibration } from './security.js';
 import { gloryOf, minOddsOf, revoltLimitOf } from './personality.js';
 import { ledger, perSoldierMonth, powerPerSoldier, affordableSoldiers, raisableMen } from './exchequer.js';
 import { decide, planLabel } from './explain.js';
@@ -81,7 +81,7 @@ export function warValue(state, k, mind, L, t, ad, { power = null, coalition = n
   const wallsAll = Math.max(0, militaryPower(state, t) - fieldPower(state, t)) * 2; // militaryPower counts garrisons at half
   const wallsNear = wanted.reduce((sum, q) => sum + strength(q.garrison || {}, T.mods || {}), 0);
   const walls = wallsNear + Math.max(0, wallsAll - wallsNear) / 3;
-  let theirs = (perceivedFieldBloc(state, k.id, t, cb.type === 'none' ? 1 : 0.6) + walls) * (1 + noise(state, 'estb', k.id, t, 30) * err);
+  let theirs = (perceivedFieldBloc(state, k.id, t, cb.type === 'none' ? 0.8 : 0.5) + walls) * (1 + noise(state, 'estb', k.id, t, 30) * err);
   const co = coalitionAgainst(state, k.id); if (co) for (const m of co.members) if (m !== t) theirs += perceivedField(state, k.id, m) * 0.5;
   if (process.env.DBGS && state.day > +process.env.DBGS) console.log('THEIRS', k.short, t, 'mine', Math.round(mine), 'fieldBloc', Math.round(perceivedFieldBloc(state, k.id, t, cb.type === 'none' ? 1 : 0.6)), 'tField', Math.round(fieldPower(state, t)), 'wallsNear', Math.round(wallsNear), 'wallsAll', Math.round(wallsAll), 'allies', alliesOf(state, t).length);
   // opportunism: a foe already at war has its armies elsewhere
@@ -90,7 +90,7 @@ export function warValue(state, k, mind, L, t, ad, { power = null, coalition = n
   const myWars = warsOf(state, k.id).length;
   if (myWars) mine *= 0.6 / myWars; // our armies are busy too
   const R = mine / Math.max(1, theirs);
-  const p = odds(R);
+  const p = odds(R) * oddsCalibration(state); // what such odds have really won so far
   // gains: the richest provinces the odds can take, nearest first (claims and lost land count in full)
   const n = clamp(Math.round((R - 0.8) * 3), 1, 4);
   const lost = new Set(lostLand(state, k).map((q) => q.id));
@@ -174,12 +174,15 @@ export function fieldPerSoldier(state, k) {
 function armyTarget(state, k, mind, L, D, warNeed = 0) {
   const pw = fieldPower(state, k.id), pps = Math.max(0.1, fieldPerSoldier(state, k)), spm = perSoldierMonth(state, k);
   const unitGold = (UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1);
-  const cap = affordableSoldiers(state, k, L) * pps;
+  // the army the realm can keep: upkeep within income, plus a treasury above six months spread over two years (gold
+  // that would only leak to corruption keeps soldiers instead), and no more than it can raise in a year
+  const hoard = Math.max(0, k.res.gold - 6 * L.inc) / 24;
+  const cap = Math.min(affordableSoldiers(state, k, L) + hoard / Math.max(0.001, spm), (k.stats?.soldiers || 0) + raisableMen(state, k, L, 12)) * pps;
   let best = pw, bc = Infinity;
   const base = Math.max(pw, pps * 1500);
-  for (const f of [0.4, 0.6, 0.8, 1, 1.15, 1.3, 1.6, 2, 3]) {
+  for (const f of [0.4, 0.6, 0.8, 1, 1.15, 1.3, 1.6, 2, 3, 4, 6]) {
     const P = Math.min(base * f, cap);
-    const c = D(P - pw) + (P / pps) * spm * L.A * L.gp * 0.5 + Math.max(0, P - pw) / pps * unitGold;
+    const c = D(P - pw) + (P / pps) * spm * L.A * L.gp * 0.5 + Math.max(0, P - pw) / pps * unitGold * L.gp;
     if (c < bc) { bc = c; best = P; }
   }
   mind.armyWorth = Math.max(0, D(0) - D(best - pw));

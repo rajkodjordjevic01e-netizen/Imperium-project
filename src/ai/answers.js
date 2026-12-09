@@ -92,7 +92,9 @@ export function judgePeace(state, w, judge, terms) {
   const month = (K.stats?.armyUpkeep?.gold || 0) * 30 * 0.5 + (K.mind.guardBreached ? L.inc * 2 : 0) + (K.warExhaustion || 0) * L.inc * 0.01;
   // the war's own aim still in reach counts too (a war is not given up before its armies have marched)
   const aimLeft = (w.aiAim?.[judge]?.provinces || []).filter((pid) => state.provinces[pid]?.owner != null && state.provinces[pid].owner !== judge && !theirsHeld.includes(pid));
-  const young = state.day - w.start < 365 ? 1 : state.day - w.start < 730 ? 0.5 : 0;
+  // the aim stays in reach for the campaign's planned months and fades over half as many again (as in war.js)
+  const M = w.aiAim?.[judge]?.months || 14, gone = (state.day - w.start) / 30;
+  const young = clamp(1 - (gone - M) / (0.5 * M), 0, 1);
   const fightOn = p * (pv(theirsHeld.slice(0, 2)) + pv(aimLeft.slice(0, 2)) * young) - (1 - p) * pv(mineHeld.slice(0, 2)) - month * 6;
   let accept = 0;
   const iWin = terms.winner === side, iLose = terms.winner && terms.winner !== side;
@@ -161,6 +163,8 @@ export function warEnded(state, w, terms, winnerSide) {
     const met = terms.type === 'end' ? owns || !state.kingdoms[side === 'att' ? w.defLeader : w.attLeader]?.alive
       : side === winnerSide && terms.type !== 'white' && (terms.type !== 'cede' || !aim.length || (terms.provinces || []).some((pid) => aim.includes(pid)) || owns);
     const st = k.mind.stats; if (met) st.aimsMet = (st.aimsMet || 0) + 1; else st.aimsFailed = (st.aimsFailed || 0) + 1;
+    // calibration: the odds it went to war on against what came of it (journal: ai.oddsCalibration)
+    const o = w.aiAim?.[kid]?.odds; if (o != null && w.aiGoal[kid] === 'conquest') { const b = String(Math.min(9, Math.floor(o * 10))); st.calib = st.calib || {}; const c = st.calib[b] || (st.calib[b] = [0, 0]); c[0]++; if (met) c[1]++; }
     if (k.mind.plan?.type === 'war' && k.mind.plan.war === w.id) k.mind.plan = { type: 'develop', target: null, worth: 0, why: 'Recover and grow.', since: state.day };
   }
 }

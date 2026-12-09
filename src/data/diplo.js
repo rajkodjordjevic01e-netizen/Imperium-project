@@ -103,7 +103,7 @@ export const TRIBES = {
 /** Retinue cap (pulled forward from 1.5): Holy Order Knights and hired warbands share it. */
 export const RETINUE = { base: 0.40, perPalace: 0.05 };
 /** 1.4.6 (Rajko 2026-12-09): limits on ties per realm, and the one rival every realm keeps. */
-export const LIMITS = { allies: 3, federations: 1, coalitions: 3, naps: 3, marriages: 2 };
+export const LIMITS = { allies: 3, federations: 1, coalitions: 3, naps: 3, defensivePacts: 3, marriages: 2 };
 export const RIVAL = {
   opinion: -30,        // both ways: a rival is disliked and dislikes back
   warScore: 1.2,       // war score gained against your rival counts 20% more

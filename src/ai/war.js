@@ -68,14 +68,15 @@ export function organiseArmies(state, k, mind, ad, rng) {
 function garrisons(state, k, mind) {
   const hot = new Set(mind.hot || []);
   for (const a of landArmies(state, k.id)) {
-    if (a.path.length || a.task || a.warband) continue;
-    const p = state.provinces[a.loc]; if (p.owner !== k.id || p.controller !== k.id) continue;
+    if (a.path.length || (a.task && a.task.type !== 'garrison') || a.warband) continue; // an army sent to garrison has arrived: leave the men
+    const p = state.provinces[a.loc]; if (p.owner !== k.id || p.controller !== k.id) { if (a.task?.type === 'garrison') a.task = null; continue; }
+    if (a.task?.type === 'garrison') a.task = null;
     const cap = fortressStats(lvl(p, 'fortress')).garrisonCap;
     const want = hot.has(p.id) ? Math.min(cap, p.pop * REVOLT.garrisonShare * 1.1) : lvl(p, 'fortress') ? Math.min(cap * (isCapital(state, p) ? 0.6 : 0.35), cap) : 0;
     const need = want - garrisonSize(p);
     if (need > 50 && unitCount(a.units) > need * (hot.has(p.id) ? 1.5 : 3)) {
       const units = {}; let left = need;
-      for (const t of ['militia', 'spearman', 'archer', 'crossbowman', 'pikeman']) { const n = Math.min(a.units[t] || 0, Math.floor(left)); if (n > 0) { units[t] = n; left -= n; } if (left <= 0) break; }
+      for (const t of ['militia', 'spearman', 'archer', 'crossbowman', 'pikeman', 'swordsman', 'light_cavalry', 'man_at_arms']) { const n = Math.min(a.units[t] || 0, Math.floor(left)); if (n > 0) { units[t] = n; left -= n; } if (left <= 0) break; }
       if (Object.keys(units).length && toGarrison(state, a, units).ok && hot.has(p.id)) aiUse(state, k, 'garrison_hot');
     }
   }
@@ -243,6 +244,7 @@ export function peace(state, k, mind, ad, rng) {
       if (terms && !covered && more > cost * 6 * margin + rot && !mind.guardBreached) terms = null;
       // nothing worth taking and nothing left in reach: end it
       if (!terms && more <= cost * 6 * margin && years * 12 >= M) { terms = { type: 'white' }; termsWorth = 0; }
+      if (process.env.DBGWP && terms?.type === 'white') console.log('WHITE-WIN', state.day, k.short, 'score', Math.round(myScore), 'yrs', years.toFixed(1), 'M', M, 'occ', occ.length, 'pick', pick.length, 'left', left.length, 'more', Math.round(more), 'cost6', Math.round(cost * 6 * margin), 'offers', JSON.stringify(offers.map((o) => [o.terms.type, Math.round(o.worth)])));
     } else {
       // losing or stuck: weigh white peace (or giving up what they hold) against more months of a war going badly
       const contValue = pNow * provWorth(state, k, L, [...aim].slice(0, 2)) * 0.5 - (1 - pNow) * provWorth(state, k, L, k.provinces.filter((pid) => w[other].includes(state.provinces[pid].controller)).slice(0, 2)) - cost * 6;
@@ -251,6 +253,7 @@ export function peace(state, k, mind, ad, rng) {
         if (w.goal === 'independence' && side === 'def' && myScore <= -40) terms = { type: 'independence', winner: other };
         else if (myScore <= -30 && held.length && held.length < k.provinces.length) terms = { type: 'cede', provinces: held.slice(0, Math.max(1, Math.floor(-myScore / 25))), winner: other };
         else terms = { type: 'white' };
+        if (process.env.DBGWP) console.log('WHITE-LOSE', state.day, k.short, side, 'score', Math.round(myScore), 'yrs', years.toFixed(1), 'cont', Math.round(contValue), 'guard', mind.guardBreached, 'held', held.length, 'pNow', pNow.toFixed(2));
       }
     }
     if (process.env.DBGW && +process.env.DBGW === w.id) console.log('PEACE', state.day, k.short, 'score', Math.round(myScore), 'terms', JSON.stringify(terms), 'tw', Math.round(termsWorth), 'cost', Math.round(cost), 'guard', mind.guardBreached, 'eval', terms ? evaluatePeace(state, w, enemyLeader, terms) : '-');

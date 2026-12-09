@@ -35,6 +35,20 @@ export function worldHazard(state) {
   state._aiHz = { day, v };
   return v;
 }
+/**
+ * Learned calibration of the odds: across all realms, conquest aims met against the odds they were declared on
+ * (prior: 4 wars met as foreseen). The war sums multiply their odds by it, so a world where sieges and allies make
+ * wars harder than the power sums say teaches every realm to ask for better odds. Cached per month like worldHazard.
+ */
+export function oddsCalibration(state) {
+  const day = Math.floor(state.day / 30) * 30;
+  const c = state._aiCal; if (c && c.day === day) return c.v;
+  let met = 0, expected = 0;
+  for (const k of state.kingdoms) for (const [b, [n, y]] of Object.entries(k.mind?.stats?.calib || {})) { met += y; expected += n * (+b + 0.5) / 10; }
+  const v = clamp((met + 4) / (expected + 4), 0.4, 1.1);
+  state._aiCal = { day, v };
+  return v;
+}
 /** Yearly chance that t attacks k: the world's base rate, hostility, a casus belli in hand; friends almost never. */
 export function hazardOf(state, k, t) {
   const T = state.kingdoms[t]; if (!T?.alive) return 0;

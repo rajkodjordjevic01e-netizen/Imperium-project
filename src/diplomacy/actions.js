@@ -189,10 +189,10 @@ export function canPropose(state, from, to, type, data = {}) {
   if (type === 'transfer' && (state.provinces[data.pid]?.owner !== to)) return { ok: false, reason: 'They do not own that province.' };
   if (type === 'transfer' && F.res.gold < (data.gold || 0)) return { ok: false, reason: 'Not enough gold.' };
   if (type === 'coalition' && (data.target === to || data.target === from)) return { ok: false, reason: 'Invalid coalition target.' };
-  // 1.4.6 limits (Rajko): 3 allies, 3 non-aggression pacts, 2 royal marriages, 1 federation, 3 coalitions; nothing with a rival
+  // 1.4.6 limits (Rajko): 3 allies, 3 non-aggression pacts, 3 defensive pacts, 2 royal marriages, 1 federation, 3 coalitions; nothing with a rival
   if (['alliance', 'defensive_pact', 'nap', 'marriage', 'federation'].includes(type) && areRivals(state, from, to)) return { ok: false, reason: 'You cannot sign a treaty with a rival.' };
   const count = (kid, tt) => state.treaties.filter((x) => x.type === tt && (x.a === kid || x.b === kid)).length;
-  const lim = { alliance: LIMITS.allies, nap: LIMITS.naps, marriage: LIMITS.marriages }[type];
+  const lim = { alliance: LIMITS.allies, nap: LIMITS.naps, defensive_pact: LIMITS.defensivePacts, marriage: LIMITS.marriages }[type];
   if (lim != null) { if (count(from, type) >= lim) return { ok: false, reason: `At most ${lim} at a time.` }; if (count(to, type) >= lim) return { ok: false, reason: `They already have ${lim}.` }; }
   if (type === 'federation' && federationOf(state, to)) return { ok: false, reason: 'They already belong to a federation.' };
   if (type === 'coalition' && (coalitionsOf(state, to).length >= LIMITS.coalitions && !coalitionsOf(state, to).some((c) => c.target === data.target))) return { ok: false, reason: `They are already in ${LIMITS.coalitions} coalitions.` };

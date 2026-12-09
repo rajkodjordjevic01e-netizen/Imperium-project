@@ -134,7 +134,7 @@ export function invariants(s) {
     for (const pid of k.provinces) if (s.provinces[pid].owner !== k.id) v('ownership-sync', `${k.name} lists province ${pid} owned by ${s.provinces[pid].owner}`, { k: k.id, pid });
     for (const r of ['food', 'wood', 'stone', 'iron']) if (k.res[r] < -1) v('non-negative-goods', `${k.name} negative ${r} ${k.res[r]}`, { k: k.id });
     if (!(k.stability >= 0 && k.stability <= 100)) v('stability-range', `${k.name} stability ${k.stability}`, { k: k.id });
-    const caps = armyCaps(s, k); const n = Object.values(s.armies).filter((a) => a.owner === k.id).length;
+    const caps = armyCaps(s, k); const n = Object.values(s.armies).filter((a) => a.owner === k.id && !a.fed && a.warband == null).length; // 1.4.6: hired warbands and the Federation Army are outside the caps
     if (n > caps.count + 1) v('army-count-cap', `${k.name} has ${n} armies, cap ${caps.count}`, { k: k.id });
   }
   for (const p of s.provinces) {

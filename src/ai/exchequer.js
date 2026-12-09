@@ -335,7 +335,7 @@ function armyOptions(state, k, mind, L, rng) {
     const men = Math.ceil(gap / Math.max(0.1, pps));
     // a month's recruiting: what the treasury can pay now (the rest follows next month)
     const gold = Math.max(100, Math.min(men * 9 * (k.priceLevel || 1), k.res.gold * 0.6));
-    out.push({ id: 'recruit', label: `Raise ${men} soldiers`, worth: mind.armyWorth || gold * 1.2, cost: gold, gold, quiet: true, priority: mind.atWar || mind.plan?.type === 'prepare',
+    out.push({ id: 'recruit', label: `Raise ${men} soldiers`, worth: gold * Math.max(1.2, (mind.armyWorth || 0) / Math.max(1, men * 9 * (k.priceLevel || 1))), cost: gold, gold, quiet: true, // the target was chosen as worth its price: each crown toward it is priority: mind.atWar || mind.plan?.type === 'prepare',
       act: (cap) => { const r = recruitToward(state, k, mind, men, Math.max(200, cap), rng); return { ok: r.made > 0, spent: r.gold }; } });
   }
   // in debt with upkeep above income: troops desert anyway and the debt costs stability; send men home (garrisons
@@ -507,6 +507,7 @@ export function exchequer(state, k, mind, knobs, rng) {
   ];
   for (const o of opts) o.ratio = o.cost > 0 ? o.worth / o.cost : (o.worth > 0 ? Infinity : -Infinity);
   opts.sort((a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || b.ratio - a.ratio || b.worth - a.worth || (a.label < b.label ? -1 : 1));
+  if (process.env.DBGX) mind._opts = { n: opts.length, hurdle: Math.round(L.gp * knobs.keepHurdle * 100) / 100, top: opts.slice(0, 6).map((o) => [o.id, Math.round(o.ratio * 100) / 100, Math.round(o.cost)]), byId: opts.reduce((m, o) => { m[o.id] = (m[o.id] || 0) + 1; return m; }, {}) };
   const floor = (k.upkeepDue || 0) + L.up * 0.25; // this month's bills come first (the debt rule)
   const hurdle = L.gp * knobs.keepHurdle;
   let spent = 0, taken = 0, blocked = null;

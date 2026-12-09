@@ -13,7 +13,7 @@ import { chronicle } from '../events/history.js';
 
 export const TREATY_TYPES = {
   alliance:        { name: 'Alliance', desc: 'Mutual military support. Allies are called into each other\'s wars.' },
-  defensive_pact:  { name: 'Defensive Pact', desc: 'Each side defends the other if attacked.' },
+  defensive_pact:  { name: 'Defensive Pact', desc: 'Each side defends the other if attacked (10 years; at most 3 at once).', years: 10 }, // 1.4.6 (Rajko)
   nap:             { name: 'Non-Aggression Pact', desc: 'Neither side may attack the other for its duration.', years: 10 },
   trade:           { name: 'Trade Agreement', desc: 'Both sides earn gold from commerce. Suspended in war.' },
   truce:           { name: 'Truce', desc: 'Signed after a war. Breaking it is a grave dishonour.', years: 5 },
@@ -113,6 +113,7 @@ export function treatyTick(state, monthly) {
   for (const t of state.treaties.slice()) {
     const A = state.kingdoms[t.a], B = state.kingdoms[t.b];
     if (!A?.alive || !B?.alive) { removeTreaty(state, t); continue; }
+    if (t.type === 'defensive_pact' && t.until == null) t.until = Math.max(state.day + 365, (t.start ?? state.day) + 10 * DAYS_PER_YEAR); // 1.4.6: older saves' pacts get their ten years
     if (t.until !== null && state.day >= t.until) { removeTreaty(state, t); continue; }
     if (t.type === 'trade') {
       const war = atWarAny(state, t.a) || atWarAny(state, t.b);

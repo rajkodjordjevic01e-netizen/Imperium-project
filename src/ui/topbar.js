@@ -6,7 +6,8 @@ import { fmtNum } from '../core/util.js';
 import { TAX_LEVELS } from '../data/politics.js';
 import { stabilityBreakdown } from '../economy/economy.js';
 import { pietyBreakdown } from '../faith/faith.js';
-import { nobles } from '../economy/strata.js';
+import { nobles, recruitPool } from '../economy/strata.js';
+const strataMarks = new WeakMap(); // UI-only monthly marks for the nobles/peasants trend
 
 const M = 30; // days per month
 const popMarks = new WeakMap();
@@ -74,6 +75,23 @@ export function topResources(s, k, app) {
   const popDelta = st.pop - mk.prev;
   out.push(chip('pop', 'People', fmtNum(st.pop), mk.prev !== st.pop ? popDelta : undefined, popDelta > 0 ? 'trend-up' : popDelta < 0 ? 'trend-down' : '',
     () => breakdown('Population', [['Peasants', st.pop - nob], ['Nobles', nob], ['Working', st.employed], ['Idle', st.unemployed]], { total: false, note: `Average happiness ${Math.round(st.happiness)}.` })));
+  // 1.4.6 (Rajko): nobles and peasants as their own counters, with what each can still give to the army
+  {
+    let nobAvail = 0, peaAvail = 0; const rowsN = [], rowsP = [];
+    for (const pid of k.provinces) {
+      const p = s.provinces[pid]; const n = nobles(p), pe = Math.max(0, p.pop - n);
+      const an = recruitPool(p, 'knight'), ap = recruitPool(p, 'spearman'); nobAvail += an; peaAvail += ap;
+      rowsN.push([p.name, n, an]); rowsP.push([p.name, pe, ap]);
+    }
+    const sm = strataMarks.get(k) || { day: s.day, nob, pea: st.pop - nob, prevN: nob, prevP: st.pop - nob };
+    if (s.day - sm.day >= M || s.day < sm.day) { sm.prevN = sm.nob; sm.prevP = sm.pea; sm.nob = nob; sm.pea = st.pop - nob; sm.day = s.day; }
+    strataMarks.set(k, sm);
+    const top = (rows) => rows.sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, v, a]) => [`${name} (${fmtNum(a)} free to recruit)`, v]);
+    out.push(chip('crown', 'Nobles', fmtNum(nob), sm.prevN !== nob ? nob - sm.prevN : undefined, '',
+      () => breakdown('Nobles', top(rowsN), { total: false, unit: '', note: `${fmtNum(nobAvail)} nobles can still be raised as noble troops (pikemen, men-at-arms, knights). Nobles pay more tax. Each Palace level makes room for 150 more nobles in its province, each Fortress level 100, each University level 75.` })));
+    out.push(chip('pop', 'Peasants', fmtNum(st.pop - nob), sm.prevP !== st.pop - nob ? (st.pop - nob) - sm.prevP : undefined, '',
+      () => breakdown('Peasants', top(rowsP), { total: false, unit: '', note: `${fmtNum(peaAvail)} peasants can still be recruited (idle hands first, then a quarter of the working crews, who leave their jobs).` })));
+  }
   out.push(chip('military', 'Troops', fmtNum(st.soldiers + st.garrison), undefined, '',
     () => breakdown('Military', [['Field armies', st.soldiers], ['Garrisons', st.garrison]], { total: false, note: `Gold upkeep ${fmtNum(st.armyUpkeep.gold * M)}/month including fleets; food ${fmtNum(st.armyUpkeep.food * M)}/month.` })));
   const sb = stabilityBreakdown(s, k); const target = k.stabilityTarget ?? sb.reduce((a, [, v]) => a + v, 0);

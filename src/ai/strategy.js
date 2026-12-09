@@ -16,7 +16,7 @@ import { isGreatPower } from '../diplomacy/standing.js';
 import { opinion } from '../diplomacy/relations.js';
 import { bestCasusBelli, casusBelli } from '../diplomacy/casusbelli.js';
 import { alliesOf, coalitionAgainst, overlordOf, findTreaty, coalitionsOf } from '../diplomacy/treaties.js';
-import { areRivals } from '../diplomacy/rivals.js';
+import { areRivals, rivalOf } from '../diplomacy/rivals.js';
 import { LIMITS, RIVAL } from '../data/diplo.js';
 import { coalitionWorthy } from '../diplomacy/standing.js';
 import { militaryPower, evaluateProposal, propose } from '../diplomacy/actions.js';
@@ -93,7 +93,8 @@ export function warValue(state, k, mind, L, t, ad, { power = null, coalition = n
   // the campaign: months, upkeep, casualties, exhaustion on the home front
   const M = 10 + 8 / Math.max(0.5, R);
   const up = upkeepMonth(k);
-  const campaign = up * (ECON.campaignUpkeepMult - 1 + 0.3) * M;
+  const overseas = !neighborsOf(state, k).includes(t);
+  const campaign = up * (ECON.campaignUpkeepMult - 1 + 0.3) * M * (overseas ? 1.3 : 1); // ships and a longer road
   const soldiers = (k.stats?.soldiers || 0);
   const casualties = soldiers * (0.12 + 0.18 * (1 - p)) * (UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1) * 1.5;
   const holyMult = canHoly ? 0.5 : 1;
@@ -121,6 +122,21 @@ export function warValue(state, k, mind, L, t, ad, { power = null, coalition = n
   }
   const limit = mind.revoltLimit ?? revoltLimitOf(mind.pers, L.knobs);
   return { t, value, forge, p, R, gains, costs, lose, parts: { campaign: Math.round(campaign), casualties: Math.round(casualties), home: Math.round(home), standing: Math.round(standing) }, months: M, cb: cb.type, holy: canHoly, provinces: cands.map((x) => x.pid), guard: H.worst <= limit, worst: H.worst, ex };
+}
+
+// ---------------------------------------------------------------- whom the realm can reach
+/** Land neighbours first, then the rival and the four nearest realms by capital (a sea invasion reaches the coast). */
+export function reachable(state, k) {
+  const out = neighborsOf(state, k).filter((t) => state.kingdoms[t]?.alive && t >= 0);
+  const r = rivalOf(state, k.id); if (r != null && !out.includes(r)) out.push(r);
+  const c = state.provinces[k.capital];
+  if (c && k.provinces.some((pid) => state.provinces[pid].coastal)) {
+    const far = state.kingdoms.filter((x) => x.alive && x.id >= 0 && x.id !== k.id && !out.includes(x.id) && state.provinces[x.capital] && x.provinces.some((pid) => state.provinces[pid].coastal))
+      .map((x) => ({ id: x.id, d: Math.hypot(state.provinces[x.capital].cx - c.cx, state.provinces[x.capital].cy - c.cy) }))
+      .sort((a, b) => a.d - b.d || a.id - b.id).slice(0, 4).map((x) => x.id);
+    out.push(...far);
+  }
+  return out.slice(0, 12);
 }
 
 // ---------------------------------------------------------------- the army the realm wants
@@ -164,7 +180,8 @@ export function strategy(state, k, mind, knobs, ad, rng) {
     const affordable = (affordableSoldiers(state, k, L) + hoard / spm) * pps;
     const sizes = [0.35, 0.65, 1].map((f) => affordable * f).filter((P) => P > pw * 1.1);
     const unitGold = (UNITS.spearman?.cost?.gold || 9) * (k.priceLevel || 1);
-    const ids = neighborsOf(state, k).filter((t) => state.kingdoms[t]?.alive).slice(0, 12);
+    // targets: land neighbours, our rival, and the nearest realms over the sea (coastal provinces in reach)
+    const ids = reachable(state, k);
     const rows = [];
     for (const t of ids) {
       const now = warValue(state, k, mind, L, t, ad);
@@ -256,7 +273,10 @@ function prepareStep(state, k, mind, knobs, ad, rng) {
   if (state.day - plan.since > 3 * DAYS_PER_YEAR) return drop('Three years of preparation came to nothing.');
   const L = ledger(state, k, mind, knobs);
   mind._hfc = null;
-  let v = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false });
+  // the plan is judged with the army it is raising (the premise of the plan), the declaration with the army in hand
+  const pw = fieldPower(state, k.id);
+  const premise = plan.power && plan.power > pw ? plan.power : null;
+  let v = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false, power: premise });
   mind._hfc = null;
   if (!v) return drop('The war can no longer be declared.');
   plan.odds = v.p; plan.worth = Math.round(v.value);
@@ -271,8 +291,10 @@ function prepareStep(state, k, mind, knobs, ad, rng) {
     if (!bare || bare.value <= 0) return; // still worth it only with a cause: keep forging until the plan expires
     v = bare;
   }
-  const ready = fieldPower(state, k.id) >= (mind.armyTarget || 0) * 0.9 || state.day - plan.since > 540;
-  if (!ready || v.p < mind.minOdds) return;
+  const ready = pw >= (mind.armyTarget || 0) * 0.9 || state.day - plan.since > 540;
+  if (!ready) return;
+  if (premise) { v = warValue(state, k, mind, L, plan.target, ad, { holy: plan.holy ? null : false, noForge: !v.forge }); mind._hfc = null; if (!v || v.value <= 0) return; }
+  if (v.p < mind.minOdds) return;
   if (k.res.gold < (mind.warChest || 0) * 0.5) return;
   if (!v.guard || mind.guardBreached) { decide(state, k, mind, 'strategy', `Held back the war on ${T.name}.`, `The home front would not bear it (worst province ${Math.round(v.worst * 100)}% revolt risk).`, { quiet: true }); mind.stats.guardHeld = (mind.stats.guardHeld || 0) + 1; return; }
   declare(state, k, mind, T, v, 'conquest');

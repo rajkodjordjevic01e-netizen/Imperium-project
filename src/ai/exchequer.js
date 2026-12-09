@@ -97,6 +97,55 @@ export function setTaxes(state, k, mind, L) {
 }
 
 // ---------------------------------------------------------------- buildings
+const CLASS_SHARE = { infantry: 0.5, ranged: 0.28, cavalry: 0.17 };
+const unitPower = (u, k) => strength({ [u]: 1 }, k.mods);
+const perUpkeep = (u, k) => unitPower(u, k) / Math.max(0.001, UNITS[u].upkeep?.gold || 0.01);
+/** How much better u is than cur: half power per upkeep (gold), half power per soldier (manpower and army caps). */
+const upgradeGain = (k, u, cur) => (cur ? 0.5 * (perUpkeep(u, k) / perUpkeep(cur, k) - 1) + 0.5 * (unitPower(u, k) / unitPower(cur, k) - 1) : 1);
+/** Worth of a technology level that unlocks better units where the buildings already stand. */
+function techUnlockWorth(state, k, L, t) {
+  const lv = (k.techs[t] || 0) + 1, armyUp = Math.max((k.stats?.armyUpkeep?.gold || 0) * 30, L.inc * 0.15);
+  let w = 0;
+  for (const u in UNITS) {
+    const d = UNITS[u]; if (d.req?.t?.[t] !== lv || !CLASS_SHARE[d.cls]) continue;
+    const gain = upgradeGain(k, u, bestTrained(state, k, d.cls)); if (gain <= 0) continue;
+    const built = k.provinces.some((pid) => Object.entries(d.req.b || {}).every(([bb, l]) => (state.provinces[pid].buildings[bb] || 0) >= l));
+    w += armyUp * CLASS_SHARE[d.cls] * Math.min(gain, 1) * L.A * 0.5 * (built ? 1 : 0.5);
+  }
+  return w;
+}
+/** Best unit of a class the realm can train anywhere now (by power per upkeep). */
+function bestTrained(state, k, cls) {
+  let best = null;
+  for (const u in UNITS) {
+    const d = UNITS[u]; if (d.cls !== cls || !d.req?.b) continue;
+    if (Object.entries(d.req.t || {}).some(([t, l]) => (k.techs[t] || 0) < l)) continue;
+    if (!k.provinces.some((pid) => Object.entries(d.req.b).every(([bb, l]) => (state.provinces[pid].buildings[bb] || 0) >= l))) continue;
+    if (!best || perUpkeep(u, k) > perUpkeep(best, k)) best = u;
+  }
+  return best;
+}
+/**
+ * A training building's next level may unlock a better unit (pikemen, men-at-arms, crossbowmen, knights): the same army
+ * upkeep then buys more power. Worth: the class's share of army upkeep x the gain in power per upkeep, over the horizon.
+ * Only the realm's best-equipped seat of that building counts (one place to train them is enough); a missing technology
+ * halves it (the research follows).
+ */
+function unlockWorth(state, k, mind, L, p, b) {
+  const next = (p.buildings[b] || 0) + 1;
+  if (k.provinces.some((pid) => pid !== p.id && (state.provinces[pid].buildings[b] || 0) >= next)) return 0;
+  const armyUp = Math.max((k.stats?.armyUpkeep?.gold || 0) * 30, L.inc * 0.15);
+  let w = 0;
+  for (const u in UNITS) {
+    const d = UNITS[u]; if (d.req?.b?.[b] !== next || !CLASS_SHARE[d.cls]) continue;
+    const cur = bestTrained(state, k, d.cls);
+    const gain = upgradeGain(k, u, cur);
+    if (gain <= 0) continue;
+    const techOk = Object.entries(d.req.t || {}).every(([t, l]) => (k.techs[t] || 0) >= l);
+    w += armyUp * CLASS_SHARE[d.cls] * Math.min(gain, 1) * L.A * 0.5 * (techOk ? 1 : 0.5);
+  }
+  return w;
+}
 const RESEARCH_B = { university: 'civil', academy: 'military' };
 const FREE_GARRISON = 300; // "Each level keeps 300 free garrison troops" (buildings.js text, freegarrison.js)
 function buildingWorth(state, k, mind, p, b, L) {
@@ -109,6 +158,7 @@ function buildingWorth(state, k, mind, p, b, L) {
     const solM = (UNITS.spearman?.upkeep?.gold || 0.01) * 30 * ECON.garrisonUpkeepMult;
     if (d.train && (p.buildings[b] || 0) < 10) w += FREE_GARRISON * solM * L.A * (mind.threat > 0.3 ? 1 : 0.4);
     if (d.train && mind.armyGap > 0 && p.id === k.capital) w += Math.min(mind.armyGap, 100) * 8 * 0.5;
+    if (d.train) w += unlockWorth(state, k, mind, L, p, b);
   }
   if (b === 'fortress') w += provinceYield(state, k, p) * L.A * 0.03 * Math.min(2, mind.threat || 0) * (isCapital(state, p) ? 2 : 1);
   if (b === 'warehouse') {
@@ -167,6 +217,7 @@ function techWorth(state, k, mind, t, L) {
   if (before.pw > 1) w += (after.pw - before.pw) / before.pw * Math.max(armyUp, L.inc * 0.15) * L.A; // power is worth what it would cost to raise
   w += (hf0.lostYield - hf1.lostYield) * L.A;
   if (TECHS[t].gp || t === 'gunpowder') w += L.inc * 6; // a new arm: cannon and handguns
+  w += techUnlockWorth(state, k, L, t); // better units (pikemen, men-at-arms, crossbowmen, knights)
   if (TECHS[t].per?.storage) for (const g of ['food', 'wood', 'stone', 'iron']) if ((k.res[g] || 0) >= k.storage * 0.85) w += L.inc * 0.5;
   if (TECHS[t].per?.colonies || TECHS[t].per?.vassals) w += L.inc * (mind.pers.aggression > 1 ? 1 : 0.5);
   if (TECHS[t].per?.tribute || TECHS[t].per?.peaceTerms) w += L.inc * (mind.plan?.type === 'conquest' ? 1 : 0.3);
@@ -201,7 +252,9 @@ const perSoldierMonth = (state, k) => { const s = (k.stats?.soldiers || 0) + (k.
 const powerPerSoldier = (state, k) => { const s = (k.stats?.soldiers || 0) + (k.stats?.garrison || 0) * 0.5; return s > 50 ? militaryPower(state, k.id) / s : 1; };
 const recruiting = (state, k) => { let n = 0; for (const pid of k.provinces) for (const q of state.provinces[pid].recruitQueue) n += q.count; return n; };
 function bestUnit(state, k, p, cls) {
-  const order = { infantry: ['man_at_arms', 'swordsman', 'pikeman', 'spearman', 'militia'], ranged: ['handgunner', 'crossbowman', 'archer'], cavalry: ['knight', 'pistoleer', 'light_cavalry'], siege: ['cannon', 'trebuchet', 'catapult', 'ram'] }[cls];
+  const order0 = { infantry: ['man_at_arms', 'swordsman', 'pikeman', 'spearman', 'militia'], ranged: ['handgunner', 'crossbowman', 'archer'], cavalry: ['knight', 'pistoleer', 'light_cavalry'], siege: ['cannon', 'trebuchet', 'catapult', 'ram'] }[cls];
+  // the best value first: half power per upkeep, half power per soldier (siege keeps its order)
+  const order = cls === 'siege' ? order0 : order0.filter((u) => UNITS[u]).map((u) => ({ u, v: 0.5 * perUpkeep(u, k) / perUpkeep(order0[order0.length - 1], k) + 0.5 * unitPower(u, k) / unitPower(order0[order0.length - 1], k) })).sort((a, b) => b.v - a.v).map((x) => x.u);
   for (const u of order) {
     if (!UNITS[u]) continue;
     if (isNobleUnit(u) && recruitPool(p, u) < 40) continue;
@@ -211,10 +264,18 @@ function bestUnit(state, k, p, cls) {
   return null;
 }
 /** Raise up to `men` soldiers across the training provinces within `goldCap`. Returns { made, gold }. */
+const CLASS_OF = { man_at_arms: 'infantry', swordsman: 'infantry', pikeman: 'infantry', spearman: 'infantry', militia: 'infantry', handgunner: 'ranged', crossbowman: 'ranged', archer: 'ranged', knight: 'cavalry', pistoleer: 'cavalry', light_cavalry: 'cavalry', cannon: 'siege', trebuchet: 'siege', catapult: 'siege', ram: 'siege' };
+const unitClass = (t) => CLASS_OF[t] || 'other';
 function recruitToward(state, k, mind, men, goldCap) {
   const provs = k.provinces.map((pid) => state.provinces[pid]).filter((p) => p.controller === k.id && lvl(p, 'barracks') > 0).sort((a, b) => lvl(b, 'barracks') - lvl(a, 'barracks') || a.id - b.id);
   const war = mind.plan?.type === 'prepare' || mind.plan?.type === 'conquest' || mind.atWar;
-  const mix = { infantry: 0.5, ranged: 0.28, cavalry: 0.17, siege: war ? 0.05 : 0 };
+  const target = { infantry: 0.5, ranged: 0.28, cavalry: 0.17, siege: war ? 0.05 : 0 };
+  // recruit toward the gap between the army as it stands and the target mix (not the mix itself each month)
+  const have = { infantry: 0, ranged: 0, cavalry: 0, siege: 0 }; let tot = 0;
+  for (const a of armiesOf(state, k.id)) for (const t in a.units) { const c = unitClass(t); if (c in have) { have[c] += a.units[t]; tot += a.units[t]; } }
+  const after = tot + men, mix = {}; let gapSum = 0;
+  for (const c in target) { mix[c] = Math.max(0, target[c] * after - have[c]); gapSum += mix[c]; }
+  for (const c in mix) mix[c] = gapSum > 0 ? mix[c] / gapSum : target[c];
   let made = 0, gold = 0;
   for (const p of provs) {
     for (const cls in mix) {

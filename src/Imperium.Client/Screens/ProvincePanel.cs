@@ -204,7 +204,7 @@ public static class ProvincePanel
         foreach (var x in C.SECTORS)
         {
             string g = C.SECTOR_GOOD[x], sx = x; double n = workers.Get(x, 0);
-            string tip = $"{C.SECTOR_NAME[x]}: the first worker makes {Workforce.marginalOf(p, x, 0, k):0.000} {g} a day; the next one now adds {Workforce.marginalOf(p, x, n, k):0.000}. The land here takes about {Num(Math.Round(Workforce.crowdOf(p, x)))} workers before each new one adds less than 40%."
+            string tip = $"{C.SECTOR_NAME[x]}: the first worker makes {Workforce.marginalOf(p, x, 0, k):0.000} {g} a day; the next one now adds {Workforce.marginalOf(p, x, n, k):0.000}. The land here takes about {Num(Math.Round(Workforce.crowdOf(p, x, k)))} workers before each new one adds less than 40%."
                 + (x == "quarry" ? " −1 happiness per 1,000 workers." : x == "iron_mine" ? " −2 happiness per 1,000 workers." : "");
             tbl.Kids.Add(RowC("nowrap", T(C.SECTOR_NAME[x], null, tip).W(52),
                 Range(0, 100, 1, Math.Round(work.Get(x, 0) * 100), v => c.Act("workShare", w => { var r = Workforce.setShare(w.provinces[pid], sx, v / 100); return (r.ok, r.reason); }, null), v => $"{Js.Str(v)}%").W(130),

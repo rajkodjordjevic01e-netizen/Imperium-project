@@ -43,6 +43,7 @@ public static partial class Armies
         double crownCut = Or(cg?.levyCost ?? 0, 0) + (cg?.lightCavCost is double lc && lc != 0 && (type == "light_cavalry" || type == "light_cav") ? lc : 0);
         var cost = scaleRes(d.cost, count * Math.Max(0.5, 1 + Or(k.mods.Get("recruitCost", 0), 0) + crownCut) * Tribes.horseDiscount(state, k, type));
         if (cost["gold"] != 0 && !double.IsNaN(cost["gold"])) cost["gold"] *= Coin.priceLevel(k);
+        Milestones.adjustCost(k, cost, false);
         RecruitCheck r(string reason) => new() { ok = false, reason = reason, cost = cost };
         if (count <= 0) return r("Choose how many to recruit.");
         if (p.owner != k.id || p.controller != k.id) return r("You must control this province.");

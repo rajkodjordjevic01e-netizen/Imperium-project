@@ -17,6 +17,7 @@ public static class Modifiers
             if (lvl == 0 || double.IsNaN(lvl) || !TECHS.ContainsKey(t)) continue;
             foreach (var pk in TECHS[t].per) put($"tech {t} {lvl}", pk.Key, pk.Value * (LINEAR_KEYS.Contains(pk.Key) ? lvl : Techs.techTotal(lvl)));
         }
+        Milestones.apply(k, (src, key, v) => put(src, key, v));
         var gov = GOVERNMENTS[k.government]; if (gov != null) add(gov.mods, 1, "government " + k.government);
         var specials = new List<string>();
         foreach (var pid in k.provinces) { var p = state.provinces[pid]; if (p.special != null && p.controller == k.id && !specials.Contains(p.special)) specials.Add(p.special); }

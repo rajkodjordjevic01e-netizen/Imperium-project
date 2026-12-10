@@ -82,10 +82,10 @@ public static class Economy
     {
         var a = p._secMemo ??= new Province.SecMemo[8];
         ref var m = ref a[si];
-        var b = p.buildings; double pop = si == 4 ? p.pop : 0;
-        if (m.set && BitConverter.DoubleToInt64Bits(m.n) == BitConverter.DoubleToInt64Bits(n) && m.b == b && m.bv == b.Version && BitConverter.DoubleToInt64Bits(m.pop) == BitConverter.DoubleToInt64Bits(pop) && m.k == k && (object)m.culture == k?.culture && (object)m.terrain == p.terrain && m.river == p.river && m.coastal == p.coastal && m.cells.Equals(p.cells)) return m.r;
+        var b = p.buildings; double pop = si == 4 ? p.pop : 0, ms = Milestones.crowdMult(k, s) * 7 + Milestones.yieldMult(k, p, s);
+        if (m.set && BitConverter.DoubleToInt64Bits(m.n) == BitConverter.DoubleToInt64Bits(n) && m.b == b && m.bv == b.Version && BitConverter.DoubleToInt64Bits(m.pop) == BitConverter.DoubleToInt64Bits(pop) && m.k == k && (object)m.culture == k?.culture && (object)m.terrain == p.terrain && m.river == p.river && m.coastal == p.coastal && m.cells.Equals(p.cells) && BitConverter.DoubleToInt64Bits(m.ms) == BitConverter.DoubleToInt64Bits(ms)) return m.r;
         double r = Workforce.sectorOutput(p, s, n, k);
-        m = new Province.SecMemo { set = true, n = n, b = b, bv = b.Version, pop = pop, k = k, culture = k?.culture, terrain = p.terrain, river = p.river, coastal = p.coastal, cells = p.cells, r = r };
+        m = new Province.SecMemo { set = true, n = n, b = b, bv = b.Version, pop = pop, k = k, culture = k?.culture, terrain = p.terrain, river = p.river, coastal = p.coastal, cells = p.cells, r = r, ms = ms };
         return r;
     }
     public static double maintenanceOf(Province p)
@@ -173,6 +173,13 @@ public static class Economy
         var s = recomputeKingdom(state, k);
         Coin.coinDaily(state, k, s);
         double cap = k.storage;
+        double fuel = Milestones.charcoal(k) * s.prod["iron"];   // 2.0.1 Blast furnaces burn wood; without it the bonus iron is lost
+        if (fuel > 0)
+        {
+            double used = Math.Min(fuel, Math.Max(0, k.res["wood"] + s.prod["wood"]));
+            s.prod["wood"] -= used;
+            if (used < fuel) s.prod["iron"] -= s.prod["iron"] * Milestones.charcoal(k) / (1 + Or(k.mods["iron"], 0)) * (1 - used / fuel);
+        }
         foreach (var r in WSI) k.res[r] = Math.Min(cap, k.res[r] + s.prod[r]);
         k.lack ??= new OMap<bool>();
         foreach (var kv in ECO2.needs) { var r = kv.Key; double want = s.pop * kv.Value; k.lack[r] = k.res[r] < want; k.res[r] = Math.Max(0, k.res[r] - want); }

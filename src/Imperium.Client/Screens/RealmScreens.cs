@@ -300,6 +300,7 @@ public static class RealmScreens
                 string tt = t; bool queued = k.researchQueue?.Contains(t) ?? false;
                 av.Kids.Add(Card(RowC("nowrap", T(d.name, "gold", d.desc).Cl("grow"), T($"{CAT_NAME.GetValueOrDefault(d.cat, d.cat)} · level {Js.Str(L)} / {Js.Str(d.max)}", "small muted")),
                     T(TechEffectLine(k, t, L), "small muted"),
+                    MilestoneRows(k, t),
                     Row(CostList(ch.cost, k.res), T($"{Num(ch.pts)} points · about {Js.Str(Eta(ch.pts))} days", "small muted"),
                         busy ? Btn(queued ? "Queued" : "Queue", () => c.Act("queueResearch", w => { var K = Me(w); K.researchQueue ??= new(); if (!K.researchQueue.Contains(tt)) K.researchQueue.Add(tt); return (true, null); }, null), "small", null, queued)
                              : Btn($"Research {Js.Str(Imperium.Sim.Research.nextLevel(k, t))}", () => c.Act("research", w => { var x = Imperium.Sim.Research.startResearch(w, Me(w), tt); return (x.ok, x.reason); }, $"Research started: {d.name} {Js.Str(ch.level)}."), "small" + (ch.ok ? " primary" : ""), ch.ok ? null : ch.reason, !ch.ok)),
@@ -335,6 +336,12 @@ public static class RealmScreens
     static string Per(string k, double x) => $"{(x > 0 ? "+" : "")}{(FLAT.Contains(k) ? R1(x) : Js.Str(Math.Round(x * 1000) / 10) + "%")} {Lab(k)}";
     static string FmtPer(TECHS_T d, double L) => string.Join(", ", d.per.Select(kv => Per(kv.Key, kv.Value * (LINEAR.Contains(kv.Key) ? L : Techs.techTotal(L)))));
     static List<double> Cap(string k) => typeof(MOD_CAPS_T).GetField(k)?.GetValue(C.MOD_CAPS) as List<double>;
+    /// <summary>2.0.1 wood/iron milestones of this technology (gold once reached).</summary>
+    public static UNode MilestoneRows(Kingdom k, string t)
+    {
+        var ms = Milestones.of(t).ToList(); if (ms.Count == 0) return null;
+        return Col(ms.Select(m => RowC("nowrap", T($"Level {Js.Str(m.level)}", "small " + (k.techs.Get(t, 0) >= m.level ? "gold" : "muted")), T(m.name, "small " + (k.techs.Get(t, 0) >= m.level ? "gold" : "muted"), m.desc), T(m.desc, "small muted").Cl("grow"))).ToArray<object>());
+    }
     public static string TechEffectLine(Kingdom k, string t, double L)
     {
         var d = C.TECHS[t]; if (L >= d.max) return $"Total now: {FmtPer(d, L)}.";

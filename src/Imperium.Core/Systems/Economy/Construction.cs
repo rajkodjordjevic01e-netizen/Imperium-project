@@ -14,6 +14,7 @@ public static class Construction
         var d = BUILDINGS[b]; double cg = Or(CULTURE_GROUPS[Cultures.groupOf(k.culture)]?.buildCost?[b] ?? 0, 0);
         var c = scaleRes(d.cost, JsMath.pow(d.growth, level - 1) * Math.Max(0.5, 1 + Or(k.mods["buildCost"], 0) + cg));
         if (c["gold"] != 0 && !double.IsNaN(c["gold"])) c["gold"] = Round(c["gold"] * k.matIndexOr1() * Coin.priceLevel(k));
+        Milestones.adjustCost(k, c, true);
         return c;
     }
     public static Plan purchasePlan(Kingdom k, NumMap cost)

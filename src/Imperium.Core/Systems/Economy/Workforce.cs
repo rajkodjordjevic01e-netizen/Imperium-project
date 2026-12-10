@@ -27,18 +27,18 @@ public static class Workforce
     }
     public static double workforceOf(Province p) => Math.Floor(Strata.peasants(p) * WORK["share"]);
     static double size(Province p) => Math.Sqrt(Or(p.cells, 44) / 44);
-    public static double crowdOf(Province p, string s)
+    public static double crowdOf(Province p, string s, Kingdom k = null)
     {
         var b = p.buildings;
         if (s == "market") return Math.Max(50, p.pop * ECO2.marketCrowd * (1 + b["roads"] * ECO2.roadsCrowd));
         double c = ECO2.crowd[s] * size(p);
         if (s == "farm") c *= 1 + b["farm"] * ECO2.farmCrowdPerLevel + (p.coastal ? b["harbor"] * ECO2.harborCrowdPerLevel : 0);
         else c *= 1 + b[SECTOR_BUILDING[s]] * ECO2.workCrowdPerLevel;
-        return c;
+        return k != null ? c * Milestones.crowdMult(k, s) : c;
     }
-    public static double rateOf(Province p, string s, Kingdom k = null) => ECO2.rate[s] * sectorMult(p, s, k) * (1 + p.buildings[SECTOR_BUILDING[s]] * ECO2.levelBonus);
-    public static double sectorOutput(Province p, string s, double n, Kingdom k = null) { double C = crowdOf(p, s); return rateOf(p, s, k) * C * (1 - JsMath.exp(-Math.Max(0, n) / C)); }
-    public static double marginalOf(Province p, string s, double n, Kingdom k = null) => rateOf(p, s, k) * JsMath.exp(-Math.Max(0, n) / crowdOf(p, s));
+    public static double rateOf(Province p, string s, Kingdom k = null) => ECO2.rate[s] * sectorMult(p, s, k) * (1 + p.buildings[SECTOR_BUILDING[s]] * ECO2.levelBonus) * Milestones.yieldMult(k, p, s);
+    public static double sectorOutput(Province p, string s, double n, Kingdom k = null) { double C = crowdOf(p, s, k); return rateOf(p, s, k) * C * (1 - JsMath.exp(-Math.Max(0, n) / C)); }
+    public static double marginalOf(Province p, string s, double n, Kingdom k = null) => rateOf(p, s, k) * JsMath.exp(-Math.Max(0, n) / crowdOf(p, s, k));
 
     const double MAX_FOOD = 0.75;
     public static double foodTarget(Kingdom k)

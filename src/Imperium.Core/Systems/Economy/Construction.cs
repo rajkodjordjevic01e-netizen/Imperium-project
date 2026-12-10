@@ -12,7 +12,7 @@ public static class Construction
     public static NumMap buildCost(Kingdom k, string b, double level)
     {
         var d = BUILDINGS[b]; double cg = Or(CULTURE_GROUPS[Cultures.groupOf(k.culture)]?.buildCost?[b] ?? 0, 0);
-        var c = scaleRes(d.cost, Math.Pow(d.growth, level - 1) * Math.Max(0.5, 1 + Or(k.mods["buildCost"], 0) + cg));
+        var c = scaleRes(d.cost, JsMath.pow(d.growth, level - 1) * Math.Max(0.5, 1 + Or(k.mods["buildCost"], 0) + cg));
         if (c["gold"] != 0 && !double.IsNaN(c["gold"])) c["gold"] = Round(c["gold"] * k.matIndexOr1() * Coin.priceLevel(k));
         return c;
     }
@@ -32,7 +32,7 @@ public static class Construction
     {
         var d = BUILDINGS[b]; var gov = Economy.governorOf(state, p);
         double gm = 0; if (gov != null) foreach (var t in gov.traits) gm += Or(TRAITS[t]?.governor?["buildTime"] ?? 0, 0);
-        return Math.Max(2, Round(d.days * Math.Pow(Or(d.timeGrowth, 1.12), level - 1) * Math.Max(0.3, 1 + Or(k.mods["buildTime"], 0) + gm)));
+        return Math.Max(2, Round(d.days * JsMath.pow(Or(d.timeGrowth, 1.12), level - 1) * Math.Max(0.3, 1 + Or(k.mods["buildTime"], 0) + gm)));
     }
     public static Check canBuild(World state, Kingdom k, Province p, string b)
     {

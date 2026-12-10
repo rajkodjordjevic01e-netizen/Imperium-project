@@ -3,8 +3,8 @@ namespace Imperium.Data;
 /// <summary>Functions exported by 1.4.7 data/*.js.</summary>
 public static class Techs
 {
-    public static double techTotal(double L) => L <= 0 ? 0 : (1 - Math.Pow(C.TECH_DIMINISH, L)) / (1 - C.TECH_DIMINISH);
-    public static double techLevelFactor(double L) => Math.Pow(C.TECH_DIMINISH, L - 1);
+    public static double techTotal(double L) => L <= 0 ? 0 : (1 - JsMath.pow(C.TECH_DIMINISH, L)) / (1 - C.TECH_DIMINISH);
+    public static double techLevelFactor(double L) => JsMath.pow(C.TECH_DIMINISH, L - 1);
 }
 
 public static class Cultures
@@ -54,9 +54,9 @@ public static class Units
         if (level == 0) return new FortStats { wallHp = 0, towers = 0, garrisonCap = 300, defBonus = 1 };
         return new FortStats
         {
-            wallHp = Js.Round(400 * Math.Pow(1.75, level - 1) * (1 + 0.08 * fortTech) * terrainMod),
+            wallHp = Js.Round(400 * JsMath.pow(1.75, level - 1) * (1 + 0.08 * fortTech) * terrainMod),
             towers = Js.Round(4 * level * level * (1 + 0.06 * fortTech)),
-            garrisonCap = Js.Round(300 + 400 * level * Math.Pow(1.3, level - 1)),
+            garrisonCap = Js.Round(300 + 400 * level * JsMath.pow(1.3, level - 1)),
             defBonus = 1 + 0.2 * level,
         };
     }

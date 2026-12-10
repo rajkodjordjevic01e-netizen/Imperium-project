@@ -3,5 +3,6 @@ namespace Imperium.Sim;
 static class AiDbg
 {
     public static readonly string K = Environment.GetEnvironmentVariable("DBGK");
+    public static readonly bool C = Environment.GetEnvironmentVariable("DBGC") != null;
     public static readonly string W = Environment.GetEnvironmentVariable("DBGW");
 }

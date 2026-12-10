@@ -57,7 +57,7 @@ public sealed class Rng
     public double Gauss(double mean = 0, double sd = 1)
     {
         double u = Math.Max(1e-9, Next()), v = Next();
-        return mean + sd * Math.Sqrt(-2 * Math.Log(u)) * Math.Cos(2 * Math.PI * v);
+        return mean + sd * Math.Sqrt(-2 * JsMath.log(u)) * JsMath.cos(2 * Math.PI * v);
     }
     public Rng Fork(string label) => new Rng(HashString(label + ":" + s));
 }

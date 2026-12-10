@@ -18,7 +18,7 @@ public sealed class JsonDiff
     {
         using var da = JsonDocument.Parse(a, new JsonDocumentOptions { MaxDepth = 512 });
         using var db = JsonDocument.Parse(b, new JsonDocumentOptions { MaxDepth = 512 });
-        var d = new JsonDiff { RelTol = relTol }; if (ignore != null) d.Ignore = ignore;
+        var d = new JsonDiff { RelTol = relTol, AbsTol = relTol == 0 ? 0 : 1e-9 }; if (ignore != null) d.Ignore = ignore;
         d.Walk(da.RootElement, db.RootElement, "$");
         return d;
     }

@@ -40,12 +40,12 @@ public static class Coin
     {
         double r = silverOf(state, p); if (r == 0) return 0;
         double C = Workforce.crowdOf(p, "iron_mine");
-        return COIN.silverRate * r * C * (1 - Math.Exp(-Math.Max(0, miners) / C)) * (1 + (p.buildings?["iron_mine"] ?? 0) * 0.08);
+        return COIN.silverRate * r * C * (1 - JsMath.exp(-Math.Max(0, miners) / C)) * (1 + (p.buildings?["iron_mine"] ?? 0) * 0.08);
     }
     public static double silverMarginal(Province p, double miners)
     {
         double r = p.silver ?? 0; if (r == 0 || double.IsNaN(r)) return 0;
-        return COIN.silverRate * r * Math.Exp(-Math.Max(0, miners) / Workforce.crowdOf(p, "iron_mine")) * (1 + (p.buildings?["iron_mine"] ?? 0) * 0.08);
+        return COIN.silverRate * r * JsMath.exp(-Math.Max(0, miners) / Workforce.crowdOf(p, "iron_mine")) * (1 + (p.buildings?["iron_mine"] ?? 0) * 0.08);
     }
     public static double coinFactor(Kingdom k) => k.coinFactor is double f && Finite(f) ? f : 1;
     static double coinOr0(Kingdom k) => k.coin is double c && !double.IsNaN(c) ? c : 0;
@@ -105,12 +105,12 @@ public static class Coin
         w.minted += crown + people; s.silver = crown + people;
         book(state, k, crown); toPeople(state, k, people);
     }
-    public static void toPool(World state, double amt) { var w = coinWorld(state); w.pool += amt; }
+    public static void toPool(World state, double amt) { var w = coinWorld(state); if (AiDbg.C) Console.Error.WriteLine($"toPool {state.day} {Js.Str(amt)} {new System.Diagnostics.StackTrace().GetFrame(1).GetMethod().Name}"); w.pool += amt; }
     public static double merchantsCanPay(World state) { var w = coinWorld(state); return Math.Max(0, w.pool) + Math.Max(0, w.abroad ?? 0); }
     public static double fromPool(World state, double amt, bool force = false)
     {
         var w = coinWorld(state); if (!(amt > 0)) return 0;
-        double own = Math.Min(amt, Math.Max(0, w.pool)); w.pool -= own;
+        double own = Math.Min(amt, Math.Max(0, w.pool)); if (AiDbg.C) Console.Error.WriteLine($"fromPool {state.day} {Js.Str(amt)} {Js.Str(own)} {new System.Diagnostics.StackTrace().GetFrame(1).GetMethod().Name}"); w.pool -= own;
         double foreign = Math.Min(amt - own, Math.Max(0, w.abroad ?? 0)); if (foreign > 0) { w.abroad -= foreign; w.abroadIn += foreign; }
         w.lastForeign = own + foreign > 0 ? foreign / (own + foreign) : 0;
         double paid = own + foreign;
@@ -125,6 +125,7 @@ public static class Coin
         w.abroad += w.start * COIN.abroadIncome / 365;
         double pay = Math.Min(drainValue, Math.Max(0, w.abroad.Value));
         w.abroad -= pay; w.pool += pay; w.abroadIn += pay;
+        if (AiDbg.C) Console.Error.WriteLine($"poolDaily {state.day} drain={Js.Str(drainValue)} pay={Js.Str(pay)} pool={Js.Str(w.pool)} abroad={Js.Str(w.abroad.Value)}");
         if (monthly)
         {
             double @out = Math.Max(0, w.pool) * COIN.poolLeak; w.pool -= @out; w.abroadOut += @out; w.abroad += @out;

@@ -80,7 +80,7 @@ public static class Economy
     public static double maintenanceOf(Province p)
     {
         double g = 0;
-        foreach (var kv in p.buildings) { double L = kv.Value; var d = BUILDINGS[kv.Key]; if (L == 0 || double.IsNaN(L) || d == null || d.cost["gold"] == 0) continue; g += d.cost["gold"] * Math.Pow(d.growth, L - 1) * ECON.maintenance / 30; }
+        foreach (var kv in p.buildings) { double L = kv.Value; var d = BUILDINGS[kv.Key]; if (L == 0 || double.IsNaN(L) || d == null || d.cost["gold"] == 0) continue; g += d.cost["gold"] * JsMath.pow(d.growth, L - 1) * ECON.maintenance / 30; }
         return g;
     }
     public static double storageCap(World state, Kingdom k)
@@ -178,7 +178,7 @@ public static class Economy
                 foreach (var pid in k.provinces)
                 {
                     var p = state.provinces[pid];
-                    foreach (var kv in p.buildings) { double L = kv.Value; var d = BUILDINGS[kv.Key]; if (L == 0 || double.IsNaN(L) || d == null || d.cost["gold"] == 0) continue; double v = d.cost["gold"] * Math.Pow(d.growth, L - 1); if (v > wv) { wv = v; wp = p; wb = kv.Key; } }
+                    foreach (var kv in p.buildings) { double L = kv.Value; var d = BUILDINGS[kv.Key]; if (L == 0 || double.IsNaN(L) || d == null || d.cost["gold"] == 0) continue; double v = d.cost["gold"] * JsMath.pow(d.growth, L - 1); if (v > wv) { wv = v; wp = p; wb = kv.Key; } }
                 }
                 if (wp != null) { wp.buildings[wb] = wp.buildings[wb] - 1; k.modsDirty = true; History.chronicle(state, "economy", $"Unpaid builders let the {BUILDINGS[wb].name} of {wp.name} fall into disrepair.", new[] { k.id }, 1); }
             }
@@ -315,7 +315,7 @@ public static class Economy
         return ECON.foodSpoil * (1 - Math.Min(ROLES.warehouseSpoilMax, w * ROLES.warehouseSpoil));
     }
 
-    static double dimin(double L) => L <= 0 ? 0 : (1 - Math.Pow(0.85, L)) / 0.15;
+    static double dimin(double L) => L <= 0 ? 0 : (1 - JsMath.pow(0.85, L)) / 0.15;
     public static List<(string label, double v)> happinessBreakdown(World state, Province p, Kingdom k)
     {
         var e = p.stats ?? provinceEconomy(state, p, k);

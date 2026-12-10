@@ -3,8 +3,8 @@ namespace Imperium.Sim;
 /// <summary>economy/research.js: civil and military tracks, one technology each, shared queue.</summary>
 public static class Research
 {
-    public static NumMap techCost(string t, double level) { var d = TECHS[t]; return scaleRes(d.cost, (d.gp ? 1 : TECH_SLOW.res) * Math.Pow(TECH_RES_GROWTH, level - 1) * (d.gp && level > 1 ? GUNPOWDER_MULT : 1)); }
-    public static double techPoints(string t, double level) { var d = TECHS[t]; return Round(d.pts * (d.gp ? 1 : TECH_SLOW.pts) * Math.Pow(d.gp ? TECH_SLOW.gunpowderPtsGrowth : TECH_PTS_GROWTH, level - 1) * (d.gp && level > 1 ? GUNPOWDER_MULT : 1)); }
+    public static NumMap techCost(string t, double level) { var d = TECHS[t]; return scaleRes(d.cost, (d.gp ? 1 : TECH_SLOW.res) * JsMath.pow(TECH_RES_GROWTH, level - 1) * (d.gp && level > 1 ? GUNPOWDER_MULT : 1)); }
+    public static double techPoints(string t, double level) { var d = TECHS[t]; return Round(d.pts * (d.gp ? 1 : TECH_SLOW.pts) * JsMath.pow(d.gp ? TECH_SLOW.gunpowderPtsGrowth : TECH_PTS_GROWTH, level - 1) * (d.gp && level > 1 ? GUNPOWDER_MULT : 1)); }
     public readonly record struct Gate(string b, double level);
     public static Gate? techGate(string t, double level) { var d = TECHS[t]; if (d == null || d.gp || level < TECH_SLOW.gateFrom) return null; return new Gate(TECH_SLOW.gate[d.track], level - TECH_SLOW.gateOffset); }
     public readonly record struct Rates(double civil, double military) { public double this[string tr] => tr == "civil" ? civil : military; }

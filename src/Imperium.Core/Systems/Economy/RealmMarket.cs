@@ -18,7 +18,7 @@ public static class RealmMarket
             double u = own + spent;
             use[g] = !use.Has(g) || !Finite(use[g]) ? u : use[g] + (u - use[g]) / 60;
             double w = state.market?.goods?[g] is MarketGood mg ? mg.price : BASE_PRICE[g];
-            double local = Clamp(Math.Pow(level(k, g, "localDays", "local") / Math.Max(1, k.res[g]), ECO2.localElastic), ECO2.localMin, ECO2.localMax);
+            double local = Clamp(JsMath.pow(level(k, g, "localDays", "local") / Math.Max(1, k.res[g]), ECO2.localElastic), ECO2.localMin, ECO2.localMax);
             double cur = rp.Has(g) && Finite(rp[g]) ? rp[g] : w;
             rp[g] = cur + (w * local - cur) * ECO2.localMove;
         }

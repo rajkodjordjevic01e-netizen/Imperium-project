@@ -10,7 +10,7 @@ public static partial class Expansion
         foreach (var kv in p.buildings)
         {
             var d = BUILDINGS[kv.Key]; if (d == null) continue;
-            for (int i = 1; i <= kv.Value; i++) foreach (var r in d.cost) v += r.Value * Math.Pow(d.growth, i - 1);
+            for (int i = 1; i <= kv.Value; i++) foreach (var r in d.cost) v += r.Value * JsMath.pow(d.growth, i - 1);
         }
         return v;
     }

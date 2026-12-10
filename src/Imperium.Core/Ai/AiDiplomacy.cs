@@ -30,7 +30,7 @@ public static partial class Ai
         var pa = state.provinces[A.capital]; var pb = state.provinces[B.capital]; if (pa == null || pb == null) return 0;
         double df = Math.Max(0.3, 1 - Hypot(pa.cx - pb.cx, pa.cy - pb.cy) / 300);
         double n = state.treaties.Count(x => x.type == "trade" && (x.a == k.id || x.b == k.id));
-        double tot(double m) => m <= 0 ? 0 : m * Math.Pow(m, -TRADE["diminish"]);
+        double tot(double m) => m <= 0 ? 0 : m * JsMath.pow(m, -TRADE["diminish"]);
         double share = tot(n + 1) - tot(n);
         return @base * df * (1 + k.mods["trade"]) * share * 30;
     }

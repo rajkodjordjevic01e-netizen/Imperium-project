@@ -7,7 +7,7 @@ public static partial class Ai
 {
     const int MAX_TARGETS = 6;
     static string planType(string t) => t == "conquest" ? "prepare" : t;
-    public static double ratioFor(double p) => Math.Pow(1 / Clamp(p, 0.05, 0.98) - 1, -1.0 / 3);
+    public static double ratioFor(double p) => JsMath.pow(1 / Clamp(p, 0.05, 0.98) - 1, -1.0 / 3);
 
     static HomeFrontRes hf(World state, Kingdom k, Mind mind, double extra)
     {
@@ -100,7 +100,7 @@ public static partial class Ai
             double gainsF = gains / (0.6 + 0.4 * termsMult);
             double standingF = standing - (-Math.Min(0, cbd.honor) * L.honour + threatCost(k, cbd.threat, L, state) + Math.Abs(CB_RULES.noneLegitimacy) * L.legit) + threatCost(k, CB["claim"].threat, L, state);
             double forgeCost = L.inc * 1.5 + CB_RULES.fabricateExposure * Math.Abs(HONOR["exposedFabrication"]) * L.honour;
-            double vf = (p * gainsF - (1 - p) * lose - (costs - standing + standingF)) / Math.Pow(1 + L.r, 9) - forgeCost;
+            double vf = (p * gainsF - (1 - p) * lose - (costs - standing + standingF)) / JsMath.pow(1 + L.r, 9) - forgeCost;
             if (vf > value) { value = vf; forge = true; }
         }
         if (AiDbg.W != null && AiDbg.W == k.id + ":" + t) Console.Error.WriteLine($"WV {state.day} mine={Js.Str(mine)} theirs={Js.Str(theirs)} R={Js.Str(R)} p={Js.Str(p)} gains={Js.Str(gains)} M={Js.Str(M)} campaign={Js.Str(campaignCost)} rise={Js.Str(conquestRiseRate(state))} glory={Js.Str(gloryOf(mind.pers, L.knobs))} riv={Rivals.areRivals(state, k.id, t)} cands={string.Join("/", cands.Select(c => c.pid + "=" + Js.Str(c.v)))} casualties={Js.Str(casualties)} ex={Js.Str(ex)} home={Js.Str(home)} standing={Js.Str(standing)} lose={Js.Str(lose)} rho={Js.Str(rho)} value={Js.Str(value)} lost={Js.Str(H.lostYield)}");
@@ -189,7 +189,7 @@ public static partial class Ai
                     double extra = (P0 - pw) / pps;
                     double bsum = extra * (unitGold + spm * 6);
                     double buildCost = bsum * (1 + (Or(mind.rho, 1) - 1) * Math.Min(1, mind.rhoGold / Math.Max(1, bsum))) * Math.Min(1, L.gp);
-                    double lv = later.value / Math.Pow(1 + L.r, 6) - buildCost;
+                    double lv = later.value / JsMath.pow(1 + L.r, 6) - buildCost;
                     if (lv > v.value) { v = later.Copy(); v.value = lv; build = P0; }
                 }
                 prospects[t] = Round(v.value);

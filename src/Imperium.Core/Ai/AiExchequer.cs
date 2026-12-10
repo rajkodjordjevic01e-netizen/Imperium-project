@@ -64,7 +64,7 @@ public static partial class Ai
         double dHapE = dE * HAPPY["warExhaustion"];
         double stab0 = stabilityTarget(state, k, E) - dHapE * STAB["happiness"];
         double S = k.stability > stab0 ? stab0 : (k.stability + stab0) / 2;
-        double GT = L.GA + (L.H / 12) * L.A / Math.Pow(1 + L.r, L.H);
+        double GT = L.GA + (L.H / 12) * L.A / JsMath.pow(1 + L.r, L.H);
         var rows = new List<TaxRow>(); double popAll = 0;
         foreach (var pid in k.provinces)
         {

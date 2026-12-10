@@ -39,7 +39,7 @@ public static partial class Fleets
             int l = label[i];
             if (l < 0 || depth[i] > 3) continue;
             int x = i % w, y = i / w;
-            double d = Math.Pow(x - P[l].cx, 2) + Math.Pow(y - P[l].cy, 2);
+            double d = JsMath.pow(x - P[l].cx, 2) + JsMath.pow(y - P[l].cy, 2);
             if (!anchor.TryGetValue(l, out var b) || d < b.d) anchor[l] = (x, y, d);
         }
         foreach (var p in P) p.anchor = anchor.TryGetValue(p.id, out var a) ? new List<double> { a.x, a.y } : null;

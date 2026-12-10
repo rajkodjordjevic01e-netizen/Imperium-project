@@ -37,8 +37,8 @@ public static class Workforce
         return c;
     }
     public static double rateOf(Province p, string s, Kingdom k = null) => ECO2.rate[s] * sectorMult(p, s, k) * (1 + p.buildings[SECTOR_BUILDING[s]] * ECO2.levelBonus);
-    public static double sectorOutput(Province p, string s, double n, Kingdom k = null) { double C = crowdOf(p, s); return rateOf(p, s, k) * C * (1 - Math.Exp(-Math.Max(0, n) / C)); }
-    public static double marginalOf(Province p, string s, double n, Kingdom k = null) => rateOf(p, s, k) * Math.Exp(-Math.Max(0, n) / crowdOf(p, s));
+    public static double sectorOutput(Province p, string s, double n, Kingdom k = null) { double C = crowdOf(p, s); return rateOf(p, s, k) * C * (1 - JsMath.exp(-Math.Max(0, n) / C)); }
+    public static double marginalOf(Province p, string s, double n, Kingdom k = null) => rateOf(p, s, k) * JsMath.exp(-Math.Max(0, n) / crowdOf(p, s));
 
     const double MAX_FOOD = 0.75;
     public static double foodTarget(Kingdom k)
@@ -86,7 +86,7 @@ public static class Workforce
             double armyPerHead = k?.stats != null && k.stats.pop > 0 ? (k.stats.armyUpkeep?["food"] ?? 0) / k.stats.pop : 0;
             double need = p.pop * (ECO2.food + armyPerHead) * foodTarget(k);
             double A = rateOf(p, "farm", k) * crowdOf(p, "farm") * (1 + (k?.mods?["food"] ?? 0)), Cc = crowdOf(p, "farm");
-            farm = need >= A * 0.98 ? MAX_FOOD : -Cc * Math.Log(1 - need / A) / W;
+            farm = need >= A * 0.98 ? MAX_FOOD : -Cc * JsMath.log(1 - need / A) / W;
         }
         shares["farm"] = Js.Min(left, Js.Min(MAX_FOOD, Js.Max(0, farm))); left -= shares["farm"];
         double price(string g) => g == "gold" ? 1 : (k?.rp != null && k.rp.Has(g) ? k.rp[g] : BASE_PRICE[g]);

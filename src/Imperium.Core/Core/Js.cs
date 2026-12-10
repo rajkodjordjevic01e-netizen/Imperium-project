@@ -17,7 +17,7 @@ public static class Js
         return x - f >= 0.5 ? f + 1 : f;
     }
     /// <summary>round(v, d) from core/util.js</summary>
-    public static double Round(double v, int d) { double m = Math.Pow(10, d); return Round(v * m) / m; }
+    public static double Round(double v, int d) { double m = JsMath.pow(10, d); return Round(v * m) / m; }
     public static int RoundI(double x) => (int)Round(x);
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int Imul(int a, int b) => unchecked(a * b);
@@ -55,7 +55,7 @@ public static class Js
         if (x == Math.Floor(x) && Math.Abs(x) < 1e21) return ((long)x).ToString(System.Globalization.CultureInfo.InvariantCulture);
         return x.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
     }
-    public static double Hypot(double a, double b) => Math.Sqrt(a * a + b * b);
+    public static double Hypot(double a, double b) => JsMath.hypot(a, b);
     /// <summary>JS for-of over an array: by index with the live length (sees pushes and splices made in the loop).</summary>
     public static IEnumerable<T> Live<T>(List<T> l) { for (int i = 0; i < l.Count; i++) yield return l[i]; }
     /// <summary>Array.prototype.sort with a comparator: stable; an element of the right run goes first only when cmp(right, left) &lt; 0 (as V8's TimSort).</summary>

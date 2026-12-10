@@ -112,7 +112,7 @@ public static partial class Treaties
                 double df = Math.Max(0.3, 1 - dist / 300);
                 foreach (var K in new[] { A, B })
                 {
-                    double g = bse * df * (1 + Or(K.mods["trade"], 0)) * (war ? 0.5 : 1) * Math.Pow(Or(nTrade.GetValueOrDefault(K.id), 1), -TRADE["diminish"]);
+                    double g = bse * df * (1 + Or(K.mods["trade"], 0)) * (war ? 0.5 : 1) * JsMath.pow(Or(nTrade.GetValueOrDefault(K.id), 1), -TRADE["diminish"]);
                     K.res["gold"] += g; K.tradeIncome = Or(K.tradeIncome, 0) + g;
                 }
                 if (monthly && state.day % DPY == 0) { Relations.remember(state, t.a, t.b, "trade_partner", 0.5); Relations.remember(state, t.b, t.a, "trade_partner", 0.5); }

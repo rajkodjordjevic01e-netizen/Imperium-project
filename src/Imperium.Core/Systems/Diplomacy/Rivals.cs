@@ -38,7 +38,7 @@ public static class Rivals
         }
         if (pool.Count == 0) return null;
         double mine = Math.Max(1, Actions.militaryPower(state, k.id));
-        var f = score ?? ((Func<int, double>)(t => -Math.Abs(Math.Log(Math.Max(1, Actions.militaryPower(state, t)) / mine))));
+        var f = score ?? ((Func<int, double>)(t => -Math.Abs(JsMath.log(Math.Max(1, Actions.militaryPower(state, t)) / mine))));
         return pool.Select(t => (t, s: f(t))).OrderByDescending(x => x.s).ThenBy(x => x.t).First().t;
     }
     public static double rivalGraceLeft(World state, Kingdom k) => Math.Max(0, (k.rivalGraceUntil ?? 0) - state.day);

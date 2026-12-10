@@ -266,8 +266,8 @@ public static partial class Ai
     // ================================================================ model.js
     public static double income(Kingdom k) => Math.Max(30, (k.stats?.prod?[ "gold"] ?? 0) * 30 + k.lastTradeIncome);
     public static double upkeepMonth(Kingdom k) => ((k.stats?.armyUpkeep?["gold"] ?? 0) + (k.stats?.maintenance ?? 0)) * 30;
-    public static double annuity(double H, double r) => (1 - Math.Pow(1 + r, -H)) / r;
-    public static double growthAnnuity(double H, double r) { double s = 0; for (int t = 1; t <= H; t++) s += (t / 12.0) / Math.Pow(1 + r, t); return s; }
+    public static double annuity(double H, double r) => (1 - JsMath.pow(1 + r, -H)) / r;
+    public static double growthAnnuity(double H, double r) { double s = 0; for (int t = 1; t <= H; t++) s += (t / 12.0) / JsMath.pow(1 + r, t); return s; }
     public static double provinceYield(World state, Kingdom k, Province p, ProvinceStats e = null)
     {
         e ??= p.stats; if (e == null) return 0;
@@ -314,7 +314,7 @@ public static partial class Ai
         if (unrest < Rebellion.REVOLT.unrest) { if (rate <= 0) return 0; days = (Rebellion.REVOLT.unrest - unrest) / rate; m = months - days / 30; }
         else if (rate < 0) m = Math.Min(months, (unrest - Rebellion.REVOLT.unrest) / -rate / 30 + 0.5);
         if (m <= 0) return 0;
-        return 1 - Math.Pow(1 - Rebellion.revoltOdds(p), m);
+        return 1 - JsMath.pow(1 - Rebellion.revoltOdds(p), m);
     }
     public static double stabilityTarget(World state, Kingdom k, double? warExhaustion = null)
     {
@@ -364,7 +364,7 @@ public static partial class Ai
         double chest = mind?.warChest ?? 0;
         if (chest > 0 && k.res["gold"] < chest) price += 0.5 * (chest - Math.Max(0, k.res["gold"])) / chest;
         double line = corruptionLine(k);
-        if (k.res["gold"] > line && price <= 1) price = Math.Max(0.55, 1 - (1 - Math.Pow(1 - ECON.corruption, 60)) * Math.Min(1, (k.res["gold"] - line) / Math.Max(1, line)));
+        if (k.res["gold"] > line && price <= 1) price = Math.Max(0.55, 1 - (1 - JsMath.pow(1 - ECON.corruption, 60)) * Math.Min(1, (k.res["gold"] - line) / Math.Max(1, line)));
         return price;
     }
     public static double landWorth(World state, Kingdom k, Ledger L, IEnumerable<int> pids, double extraUnrest = 0)
@@ -383,7 +383,7 @@ public static partial class Ai
     }
 
     // ================================================================ security.js
-    public static double odds(double R) => 1 / (1 + Math.Pow(Math.Max(1e-3, R), -3));
+    public static double odds(double R) => 1 / (1 + JsMath.pow(Math.Max(1e-3, R), -3));
     static double monthDay(World state) => Math.Floor(state.day / 30.0) * 30;
     static bool cached(NumMap c, double day, out double v) { if (c != null && c.Has("day") && c["day"] == day) { v = c["v"]; return true; } v = 0; return false; }
     public static double worldHazard(World state)
@@ -476,7 +476,7 @@ public static partial class Ai
         {
             var T = state.K(t); if (T?.alive != true || t < 0) continue;
             double h = hazardOf(state, k, t); if (h <= 0.006) continue;
-            D.rows.Add(new Danger.Row { t = t, bloc = perceivedBloc(state, k.id, t), hz = 1 - Math.Pow(1 - h, years), loss = exposure(state, k, t, L) });
+            D.rows.Add(new Danger.Row { t = t, bloc = perceivedBloc(state, k.id, t), hz = 1 - JsMath.pow(1 - h, years), loss = exposure(state, k, t, L) });
         }
         return D;
     }
@@ -514,7 +514,7 @@ public static partial class Ai
             case "reparations":
             {
                 double n = clause.years == 10 ? 120 : 60, r = Math.Max(0.001, Or(L.r, 0.015));
-                return sign * (clause.gold ?? 0) * (1 - Math.Pow(1 + r, -n)) / r * (kWins ? 0.7 : 1);
+                return sign * (clause.gold ?? 0) * (1 - JsMath.pow(1 + r, -n)) / r * (kWins ? 0.7 : 1);
             }
             case "vassalize": return kWins ? L.inc * 6 : -(L.inc * VASSAL_TYPES["feudal"].rate * L.A + L.inc * 6);
             case "independence": return sign * L.inc * 8;
@@ -562,7 +562,7 @@ public static partial class Ai
         double inc = Math.Max(1, L.inc);
         bool neighbour = NewGame.neighborsOf(state, k).Contains(t);
         double ratio = Math.Max(1, militaryPower(state, t)) / Math.Max(1, militaryPower(state, k.id));
-        double likeness = Math.Exp(-Math.Abs(Math.Log(ratio)));
+        double likeness = JsMath.exp(-Math.Abs(JsMath.log(ratio)));
         double planned = plan != null && plan.target == t && (plan.type == "prepare" || plan.type == "war") ? Math.Max(0, plan.worth) * (RIVAL["warScore"] - 1) : 0;
         double expected = inc * 3 * likeness * (neighbour ? 1 : 0.35);
         double o = opinion(state, k.id, t);

@@ -17,7 +17,7 @@ public static class Market
     public static double priceFor(MarketState mk, string g, double? stockOpt = null)
     {
         var d = mk.goods[g]; double stock = stockOpt ?? d.stock;
-        return Clamp(basePrice[g] * Math.Pow(d.eq / Math.Max(1, stock), elasticity), basePrice[g] * minPrice, basePrice[g] * maxPrice);
+        return Clamp(basePrice[g] * JsMath.pow(d.eq / Math.Max(1, stock), elasticity), basePrice[g] * minPrice, basePrice[g] * maxPrice);
     }
     public static double fee(World state, Kingdom k)
     {

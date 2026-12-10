@@ -242,7 +242,7 @@ public static partial class Ai
     static (double y, double pw) realmTotals(World state, Kingdom k)
     {
         double y = 0; foreach (var pid in k.provinces) { var p = state.provinces[pid]; if (p.stats != null) y += provinceYield(state, k, p); }
-        double pw = 0; foreach (var a in state.armies.ValuesFast()) if (a.owner == k.id) pw += strength(a.units, k.mods);
+        double pw = 0; foreach (var a in Armies.byOwner(state, k.id)) pw += strength(a.units, k.mods);
         foreach (var pid in k.provinces) pw += strength(state.provinces[pid].garrison, k.mods) * 0.5;
         return (y, pw);
     }

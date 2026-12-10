@@ -144,9 +144,8 @@ public static class Economy
             s.armyUpkeep["iron"] += gu["iron"];
             if (p.garrison != null) foreach (var kv in p.garrison) s.garrison += Or(kv.Value, 0);
         }
-        foreach (var a in state.armies.ValuesFast())
+        foreach (var a in Armies.byOwner(state, k.id))
         {
-            if (a.owner != k.id) continue;
             if (a.warband != null) { foreach (var kv in a.units) s.soldiers += kv.Value; continue; }
             bool away = state.provinces[a.loc].owner != k.id;
             var au = unitUpkeep(state, k, a.units, away ? ECON.campaignUpkeepMult : 1);

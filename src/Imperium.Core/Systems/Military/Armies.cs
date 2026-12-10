@@ -78,7 +78,7 @@ public static partial class Armies
     public static double holyKnightsOf(World state, Kingdom k)
     {
         double n = 0;
-        foreach (var a in state.armies.ValuesFast()) if (a.owner == k.id) n += Or(a.units["holy_knight"], 0);
+        foreach (var a in byOwner(state, k.id)) n += Or(a.units["holy_knight"], 0);
         foreach (var pid in k.provinces) { var p = state.provinces[pid]; n += Or(p.garrison["holy_knight"], 0); foreach (var q in p.recruitQueue) if (q.type == "holy_knight") n += q.count; }
         return n;
     }
@@ -86,7 +86,7 @@ public static partial class Armies
     public static double gunpowderUsed(World state, Kingdom k)
     {
         double n = 0;
-        foreach (var a in state.armies.ValuesFast()) if (a.owner == k.id) foreach (var kv in a.units) n += Units.gunpowderSlots(kv.Key, kv.Value);
+        foreach (var a in byOwner(state, k.id)) foreach (var kv in a.units) n += Units.gunpowderSlots(kv.Key, kv.Value);
         foreach (var pid in k.provinces)
         {
             var p = state.provinces[pid];
@@ -180,8 +180,23 @@ public static partial class Armies
         state.armies[a.id] = a; return a;
     }
     static string ordinal(double n) => Str(n) + (n % 10 == 1 && n % 100 != 11 ? "st" : n % 10 == 2 && n % 100 != 12 ? "nd" : n % 10 == 3 && n % 100 != 13 ? "rd" : "th");
-    public static List<Army> fieldArmiesOf(World state, int kid) { var o = new List<Army>(); foreach (var a in state.armies.ValuesFast()) if (a.owner == kid && !(a.fed is int f && f != 0) && a.warband == null) o.Add(a); return o; }
-    public static List<Army> armiesOf(World state, int kid) { var o = new List<Army>(); foreach (var a in state.armies.ValuesFast()) if (a.owner == kid) o.Add(a); return o; }
+    public static List<Army> fieldArmiesOf(World state, int kid) { var o = new List<Army>(); foreach (var a in byOwner(state, kid)) if (!(a.fed is int f && f != 0) && a.warband == null) o.Add(a); return o; }
+    // ---------------------------------------------------------------- armies by owner (2.0 index)
+    public static int OwnerVersion;
+    public sealed class OwnerIndex { public IdMap<Army> src; public int ver, ownerVer; public Dictionary<int, List<Army>> by = new(); }
+    static readonly List<Army> NONE = new();
+    /// <summary>The armies of one owner in state.armies order. Rebuilt when an army is added, removed or changes owner. Read only.</summary>
+    public static List<Army> byOwner(World state, int kid)
+    {
+        var x = state._armyIdx;
+        if (x == null || !ReferenceEquals(x.src, state.armies) || x.ver != state.armies.Version || x.ownerVer != OwnerVersion)
+        {
+            x = state._armyIdx = new OwnerIndex { src = state.armies, ver = state.armies.Version, ownerVer = OwnerVersion };
+            foreach (var a in state.armies.ValuesFast()) { if (!x.by.TryGetValue(a.owner, out var l)) x.by[a.owner] = l = new List<Army>(); l.Add(a); }
+        }
+        return x.by.TryGetValue(kid, out var r) ? r : NONE;
+    }
+    public static List<Army> armiesOf(World state, int kid) => new List<Army>(byOwner(state, kid));
     public static List<Army> armiesAt(World state, int pid) { var o = new List<Army>(); foreach (var a in state.armies.ValuesFast()) if (a.loc == pid && a.embarked == null) o.Add(a); return o; }
     public static Res mergeArmies(World state, Army into, Army from)
     {

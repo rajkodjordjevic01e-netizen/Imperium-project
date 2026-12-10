@@ -197,7 +197,7 @@ public static partial class Ai
         c.f ??= new();
         if (c.f.TryGetValue(kid, out var v)) return v;
         var K = state.K(kid); double s = 0;
-        foreach (var a in state.armies.ValuesFast()) if (a.owner == kid) s += strength(a.units, K?.mods ?? new NumMap());
+        foreach (var a in Armies.byOwner(state, kid)) s += strength(a.units, K?.mods ?? new NumMap());
         c.f[kid] = s; return s;
     }
     public static double perceivedPower(World state, int? obsN, int target)
@@ -221,7 +221,7 @@ public static partial class Ai
         else
         {
             var vis = Fog.visionOf(state, obs); double a1 = 0, a2 = 0;
-            foreach (var a in state.armies.ValuesFast()) { if (a.owner != target) continue; double s = strength(a.units, mods); if (a.embarked == null && vis[a.loc] != 0) a1 += s; else a2 += s; }
+            foreach (var a in Armies.byOwner(state, target)) { double s = strength(a.units, mods); if (a.embarked == null && vis[a.loc] != 0) a1 += s; else a2 += s; }
             seen = a1 + a2 * rumour;
         }
         return (seen + garrisonPart) * Networks.falseIntelMult(state, obs, target);

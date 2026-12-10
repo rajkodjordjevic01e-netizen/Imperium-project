@@ -781,7 +781,7 @@ public sealed partial class Post
 public sealed partial class Army
 {
     public int id;
-    public int owner;
+    int _owner; public int owner { get => _owner; set { if (_owner != value) { _owner = value; Imperium.Sim.Armies.OwnerVersion++; } } } // owner changes invalidate Armies.byOwner
     public string name;
     public NumMap units;
     public int loc;

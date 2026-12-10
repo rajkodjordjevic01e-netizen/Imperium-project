@@ -38,7 +38,7 @@ public static partial class Actions
     static double rawPower(World state, int kid)
     {
         double s = 0; var K = state.kingdoms[kid];
-        foreach (var a in state.armies.ValuesFast()) if (a.owner == kid) s += Combat.strength(a.units, K.mods);
+        foreach (var a in Armies.byOwner(state, kid)) s += Combat.strength(a.units, K.mods);
         foreach (var pid in K.provinces) s += Combat.strength(state.provinces[pid].garrison, K.mods) * 0.5;
         return s + 1;
     }

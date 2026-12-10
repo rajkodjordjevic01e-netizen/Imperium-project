@@ -129,7 +129,7 @@ public static partial class Ai
     }
     public static double fieldPerSoldier(World state, Kingdom k)
     {
-        double n = 0; foreach (var a in state.armies.ValuesFast()) if (a.owner == k.id) foreach (var kv in a.units) n += kv.Value;
+        double n = 0; foreach (var a in Armies.byOwner(state, k.id)) foreach (var kv in a.units) n += kv.Value;
         return n > 200 ? fieldPower(state, k.id) / n : Math.Max(0.1, powerPerSoldier(state, k));
     }
     static readonly double[] ARMY_F = { 0.4, 0.6, 0.8, 1, 1.15, 1.3, 1.6, 2, 3, 4, 6 };

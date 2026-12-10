@@ -17,7 +17,7 @@ public static partial class Fog
         var friends = new List<int>(); foreach (var a in Treaties.alliesOf(state, kid)) if (!friends.Contains(a)) friends.Add(a);
         foreach (var o in state.kingdoms) if (o.alive && Treaties.overlordOf(state, o.id) == kid && !friends.Contains(o.id)) friends.Add(o.id);
         foreach (var f in friends) foreach (var pid in state.K(f)?.provinces ?? new List<int>()) seed(pid, 0);
-        foreach (var a in state.armies.ValuesFast()) if (a.owner == kid && a.embarked == null) seed(a.loc, FOG.armyRadius);
+        foreach (var a in Armies.byOwner(state, kid)) if (a.embarked == null) seed(a.loc, FOG.armyRadius);
         if (state.fleets != null) foreach (var f in state.fleets.ValuesFast()) if (f.owner == kid) { seed(f.loc, FOG.fleetRadius); foreach (var e in P[f.loc].seaNb ?? new()) seed(e.id, 0); }
         var intel = state.intel?[kid];
         if (intel != null) foreach (var kv in intel)

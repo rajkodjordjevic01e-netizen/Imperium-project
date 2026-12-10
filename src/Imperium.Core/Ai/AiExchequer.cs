@@ -128,6 +128,7 @@ public static partial class Ai
             if (pick == null) break;
             S += (TAX_LEVELS[pick.best - 1].happy - TAX_LEVELS[pick.best].happy) * sShare(pick); pick.best--;
         }
+        if (AiDbg.K != null && AiDbg.K == k.id.ToString()) { Console.Error.WriteLine($"TAX {state.day} E={Str(E)} S={Str(S)} lim={Str(limit)} dHapE={Str(dHapE)}"); foreach (var r in rows) Console.Error.WriteLine($"  {r.p.id} cur={r.cur} best={r.best} y={Str(r.@base.yield)} g={Str(r.@base.growth)} u={Str(r.@base.unrestRate)} h={Str(r.@base.happy)} alts={string.Join(",", r.alt.Select(kv => kv.Key + ":" + Str(kv.Value.yield) + "/" + Str(kv.Value.unrestRate)))}"); }
         mind.taxStress = NumMap.Of(("E", Round(E)), ("S", Round(S)));
         var levels = new SortedDictionary<int, int>(); int changed = 0;
         foreach (var r in rows) { levels[r.p.id] = r.best; if (r.best != r.cur) changed++; }
@@ -631,6 +632,7 @@ public static partial class Ai
             double free = k.res["gold"] - floor;
             if (o.gold > 0 && o.gold > free) { if (blocked == null && Finite(o.ratio) && o.id != "recruit") blocked = o; continue; }
             var r = o.act(Math.Max(0, free));
+            if (AiDbg.K != null && AiDbg.K == k.id.ToString()) Console.Error.WriteLine($"ACT {o.label} ok={r.ok} free={Str(free)}");
             if (!r.ok) continue;
             counts[o.id] = (counts.TryGetValue(o.id, out var c2) ? c2 : 0) + 1; taken++;
             spent += r.spent ?? o.gold;

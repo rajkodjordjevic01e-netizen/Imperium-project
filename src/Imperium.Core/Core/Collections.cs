@@ -11,6 +11,7 @@ public sealed class IdMap<T> : IEnumerable<KeyValuePair<int, T>>
 {
     readonly Dictionary<int, T> d = new();
     readonly List<int> keys = new();
+    readonly HashSet<int> stale = new(); // removed keys still listed in `keys` (lazy compaction)
     bool sorted = true; int removed;
     public int Count => d.Count;
     public bool ContainsKey(int k) => d.ContainsKey(k);
@@ -22,14 +23,14 @@ public sealed class IdMap<T> : IEnumerable<KeyValuePair<int, T>>
         get => d.TryGetValue(k, out var v) ? v : default;
         set
         {
-            if (!d.ContainsKey(k)) { if (keys.Count > 0 && k < keys[^1]) sorted = false; keys.Add(k); }
+            if (!d.ContainsKey(k) && !(stale.Count > 0 && stale.Remove(k))) { if (keys.Count > 0 && k < keys[^1]) sorted = false; keys.Add(k); }
             d[k] = value;
         }
     }
     public T Get(int k) => d.TryGetValue(k, out var v) ? v : default;
-    public bool Remove(int k) { if (!d.Remove(k)) return false; removed++; if (removed > 32 && removed > keys.Count / 2) Compact(); return true; }
-    public void Clear() { d.Clear(); keys.Clear(); removed = 0; sorted = true; }
-    void Compact() { keys.RemoveAll(k => !d.ContainsKey(k)); removed = 0; }
+    public bool Remove(int k) { if (!d.Remove(k)) return false; stale.Add(k); removed++; if (removed > 32 && removed > keys.Count / 2) Compact(); return true; }
+    public void Clear() { d.Clear(); keys.Clear(); stale.Clear(); removed = 0; sorted = true; }
+    void Compact() { keys.RemoveAll(k => !d.ContainsKey(k)); stale.Clear(); removed = 0; }
     void EnsureSorted() { if (!sorted) { Compact(); keys.Sort(); sorted = true; } }
     /// <summary>Keys ascending (snapshot).</summary>
     public List<int> Keys() { EnsureSorted(); var r = new List<int>(d.Count); foreach (var k in keys) if (d.ContainsKey(k)) r.Add(k); return r; }

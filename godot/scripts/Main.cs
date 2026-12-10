@@ -26,16 +26,24 @@ public partial class Main : Node
     public override void _Ready()
     {
         var args = OS.GetCmdlineUserArgs();
-        string savePath = null;
+        string savePath = null, seed = null, size = "large";
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--save" && i + 1 < args.Length) savePath = args[++i];
             else if (args[i] == "--shot" && i + 1 < args.Length) autoShot = args[++i];
             else if (args[i] == "--days" && i + 1 < args.Length) shotDays = int.Parse(args[++i]);
             else if (args[i] == "--speed" && i + 1 < args.Length) speed = int.Parse(args[++i]);
+            else if (args[i] == "--seed" && i + 1 < args.Length) seed = args[++i];
+            else if (args[i] == "--size" && i + 1 < args.Length) size = args[++i];
         }
-        byte[] bytes = savePath != null ? System.IO.File.ReadAllBytes(savePath) : Godot.FileAccess.GetFileAsBytes("res://saves/demo_day0.imp");
-        var world = BinSave.IsBinary(bytes) ? BinSave.Load(bytes) : JsSave.Import(System.Text.Encoding.UTF8.GetString(bytes));
+        World world;
+        if (savePath != null)
+        {
+            var bytes = System.IO.File.ReadAllBytes(savePath);
+            world = BinSave.IsBinary(bytes) ? BinSave.Load(bytes) : JsSave.Import(System.Text.Encoding.UTF8.GetString(bytes));
+        }
+        else // no setup screen yet: a fresh observer world (C# world generation, identical to 1.4.7 for the same seed)
+            world = NewGame.createGame(new NewGameOptions { seed = seed ?? System.DateTime.Now.Ticks.ToString("x"), size = size, numAI = 40, observer = true });
         world.simMode ??= "normal";
         // The map needs geometry and realm colours: copied once here before the sim thread owns the world.
         world0 = BinSave.Load(BinSave.Save(world));

@@ -81,7 +81,13 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
       -- --shot /tmp/x.png --days 60` (also `--save PATH`, `--speed N`).
       Export: `godot --headless --path godot --export-release "Windows Desktop" ../build/windows/Imperium.exe`
       (also "Linux"). Preview zip: /mnt/project-files/imperium2/preview/.
-- [ ] World generation in C# (parity with 1.4.7 day 0)
+- [x] World generation in C# (Systems/WorldGen/Generator.cs = noise.js + generator.js; CreateGame.cs = newgame.js
+      createGame; JsMath.log2 added, checked bit-exact vs Node on 200k values). Float32Array buffers = float[] with a
+      float store on every write. Day-0 state IDENTICAL to 1.4.7 (DIFFTOL=0) for p1 large, r7 medium fragmented hard,
+      zz small random 3 continents, ex extreme 60 AI rich, mm medium militarized, and a player game with every setup
+      choice (name, culture group, faith, government, ruler, dynasty, flag). Tools: `Headless geo`, `newgame`,
+      `newgamep` vs tools/js-bridge/geo.mjs, mkday0.mjs, mkday0p.mjs. createGame ends with a save-format round trip
+      (= loading a 1.4.7 day-0 save). Godot starts a fresh world (`--seed`, `--size`) when no `--save` is given.
 - [ ] Player realm + new-game setup, then screens per FEATURE_PARITY_MATRIX
 
 ## Parity harness (how to check a change)

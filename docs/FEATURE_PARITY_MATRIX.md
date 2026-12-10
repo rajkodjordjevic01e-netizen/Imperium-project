@@ -13,9 +13,9 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [ ] Tooltips with rich content (happiness breakdown etc. as formatted text)
 - [x] Confirm / prompt dialogs (dom.js confirmDialog, promptDialog); the game pauses while open
 - [ ] Decisions panel (decisions.js): AI proposals, events with choices, pending items
-- [ ] Save / load / autosave (persistence + screens/world.js saves), 1.4.7 save import from the menu
-- [ ] Settings screen (screens/world.js settings): language EN/SR, audio sliders, UI options
-- [ ] Help screen (screens/world.js help), opens on day 0 of a player game
+- [x] Save / load / autosave: files in user://saves (.imp + .meta, atomic write, encode on sim thread, compress in background), Load Game from the main menu, autosave every N months into 3 rotating slots, 1.4.7 .json saves in the folder import. [ ] native file picker
+- [x] Settings screen: autosave, delegation, controls, campaign, about (prefs.json). [ ] language EN/SR and audio sliders come with P7
+- [x] Help screen (Help button). [ ] open on day 0 of a player game
 - [ ] Dev mode panel (devpanel.js)
 
 ## Map (map.js)
@@ -37,14 +37,14 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] Recruit tab (amounts, from-provinces), Garrison tab. [ ] Ships tab (shipyard), Work tab, unit thumbnails
 - [x] Army panel (armyPanel): units, general, formation, stance, split/merge/disband, to/from garrison, move orders (Move button, right-click), banners on the map with routes. [ ] naval rows (embark), flags on banners, character portraits
 - [ ] Fleet panel (fleetui.js)
-- [ ] Kingdom card for foreign provinces (kingdomCard)
+- [x] Kingdom card for foreign provinces (kingdomCard)
 - [ ] Faith/culture cells with conversion and assimilation rates
 
 ## Screens (screens/*.js)
-- [~] Realm hub: [x] Overview (realm.js realm), [x] Economy, [x] Construction (build.js build), [x] Research (build.js research, queue). [ ] Cultures, [ ] Market, [ ] flag editor (Change flag)
-- [ ] Military hub: Armies & fleets (military.js), Battles, battle report
+- [~] Realm hub: [x] Overview (realm.js realm), [x] Economy, [x] Construction (build.js build), [x] Research (build.js research, queue). [x] Cultures, [x] Market, [ ] flag editor (Change flag)
+- [x] Military hub: Armies & fleets (military.js), Battles, battle report. [ ] fleets part
 - [x] Diplomacy hub: Relations (diplomacy.js, filters), realm page (their view of you, memories, intelligence, intentions, treaties, court rumours, every proposal with amounts/province/kin/coalition target and acceptance odds, their casus belli, declare war with goal + casus belli), war view + peace table (demand/concede, clause by clause with cost and why, acceptance), separate peace, Vassals & leagues (annex/release, end treaties, federations, coalitions), Federation (federation.js: vault, dues, withdraw/loan/raise/embezzle, deposit, ladder, cohesion drivers, members, council vote preview + federation war, votes, army, decisions), Espionage (spies, agents, missions, intelligence files). [ ] pending proposals review (decisions panel)
-- [ ] Court hub: Realm ledger, Noble houses, Dynasty & court, Government & faith
+- [x] Court hub: Realm ledger, Noble houses (council, gifts, titles, marriages, prison, exile, Royal Court, legitimacy, succession law, family trees), Dynasty & court, Government & faith; Realm hub Cultures and Market tabs
 - [x] World hub: Rankings (sortable), Chronicle (importance, my realm, search), Event log (kinds, mark read), charts
 
 ## Battles and scenes (P7)

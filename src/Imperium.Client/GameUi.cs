@@ -31,6 +31,16 @@ public sealed class UiCtx
     public Action RefreshImpl;
     public readonly ConcurrentDictionary<string, string> Tabs = new();
     public readonly ConcurrentQueue<(bool ok, string msg)> Toasts = new();
+    /// <summary>Work for the UI thread, queued from the sim thread (e.g. open the war screen once a declaration went
+    /// through). Drained each frame; without a UI (tests) it runs at once.</summary>
+    public readonly ConcurrentQueue<Action> UiQueue = new();
+    public bool HasUi;
+    public void Later(Action a) { if (HasUi) UiQueue.Enqueue(a); else a(); }
+    /// <summary>Folder of saved games (empty: saving unavailable) and how to start a loaded world.</summary>
+    public string SaveDir;
+    public Action<World> LoadGameImpl;
+    public Action<string> OpenFolderImpl;
+    public Prefs Prefs = new();
 
     /// <summary>Queue a change; f runs on the sim thread before the next day. okMsg is shown if it succeeds, the
     /// reason otherwise.</summary>

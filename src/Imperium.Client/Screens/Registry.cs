@@ -29,7 +29,7 @@ public static class Hubs
     /// <summary>Screens opened from elsewhere that still belong to a hub (shown with that hub's tabs).</summary>
     static readonly Dictionary<string, string> EXTRA = new() { ["kingdom"] = "diplomacy", ["war"] = "diplomacy", ["report"] = "military" };
     /// <summary>Screens an observer (no realm) may open.</summary>
-    static readonly HashSet<string> OBSERVER_OK = new() { "diplomacy", "rankings", "history", "log", "battles", "report", "kingdom", "war" };
+    static readonly HashSet<string> OBSERVER_OK = new() { "diplomacy", "rankings", "history", "log", "battles", "report", "kingdom", "war", "saves", "settings", "help", "federation" };
 
     public static Hub HubOf(string screen)
     {
@@ -46,6 +46,8 @@ public static class Hubs
         RealmScreens.Register(Screens);
         MilitaryScreens.Register(Screens);
         DiplomacyScreens.Register(Screens);
+        CourtScreens.Register(Screens);
+        SystemScreens.Register(Screens);
     }
 
     public static UNode Build(World s, UiCtx c, string id, int arg)

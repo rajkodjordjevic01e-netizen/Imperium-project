@@ -66,6 +66,11 @@ public partial class GameScene : Node
         ctx.OpenScreenImpl = OpenScreen;
         ctx.CloseScreenImpl = CloseScreen;
         ctx.Me = world.playerId;
+        ctx.HasUi = true;
+        ctx.SaveDir = ProjectSettings.GlobalizePath("user://saves");
+        ctx.Prefs = Imperium.Client.Prefs.Load(ProjectSettings.GlobalizePath("user://prefs.json"));
+        ctx.LoadGameImpl = w => StartGameHook?.Invoke(w);
+        ctx.OpenFolderImpl = dir => { System.IO.Directory.CreateDirectory(dir); OS.ShellOpen(dir); };
         ctx.ActImpl = (name, f) =>
         {
             runner.Post(name, w => { var (ok, msg) = f(w); if (msg != null) ctx.Toasts.Enqueue((ok, msg)); });
@@ -279,7 +284,25 @@ public partial class GameScene : Node
         if (scrId != null && screenAge > 0.5 && !screen.Busy && speed > 0) { screenDue = true; screenAge = 0; }
         if (scrId != null && shown.ScreenFor == scrId + "|" + scrArg && shown.ScreenBody != null && !screen.Busy) { screen.Show(shown.ScreenTitle, shown.ScreenHead, shown.ScreenBody); shown.ScreenBody = null; }
         while (ctx.Toasts.TryDequeue(out var t)) toasts.Show(t.msg, t.ok);
+        while (ctx.UiQueue.TryDequeue(out var job)) job();
+        Autosave();
         if (autoShot != null && shown.Day >= shotDays) TakeShot();
+    }
+
+    /// <summary>Set by Main: start a loaded world (replaces this scene).</summary>
+    public static Action<World> StartGameHook;
+
+    int lastAutoDay = -1, monthsSeen;
+    /// <summary>1.4.7 autosave: every N months (Settings) into three rotating slots.</summary>
+    void Autosave()
+    {
+        if (shown == null || shown.Day == lastAutoDay || autoShot != null) return;
+        bool first = lastAutoDay < 0; lastAutoDay = shown.Day;
+        if (first || !Imperium.Core.Util.isMonthStart(shown.Day)) return;
+        monthsSeen++;
+        int n = ctx.Prefs.autosaveMonths;
+        if (n > 0 && monthsSeen % n == 0)
+            Imperium.Client.Screens.SystemScreens.SaveGame(ctx, Imperium.Client.SaveStore.NextAutosave(ctx.SaveDir), $"Autosave — {shown.Date}", quiet: true);
     }
 
     async void TakeShot()

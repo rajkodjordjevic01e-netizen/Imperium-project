@@ -29,7 +29,7 @@ public partial class HubBar : CanvasLayer
             col.AddChild(b); btns[id] = b;
         }
         col.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill });
-        foreach (var (id, label) in new[] { ("saves", "Saves"), ("settings", "Settings") })
+        foreach (var (id, label) in new[] { ("help", "Help"), ("saves", "Saves"), ("settings", "Settings") })
         {
             var b = new Button { Text = label, CustomMinimumSize = new Vector2(84, 32) };
             b.Pressed += () => HubPicked?.Invoke(id);

@@ -220,14 +220,13 @@ public static class DiplomacyScreens
         string g2 = goal; WarsCb cb = cbs.Count > 0 ? cbs[cbi] : null; string kname = K.name;
         card.Kids.Add(Btn("Declare war", () => c.Confirm($"Declare war on {kname}?", "Your armies must march into their land to besiege and occupy it. Peace is negotiated from the war screen.", "Declare war", true, () =>
         {
-            int? warId = null;
             c.ActMsg("declareWar", w =>
             {
                 var res = Wars.declareWar(w, w.playerId!.Value, kid, g2, cb != null ? new Wars.DeclareOpts { cb = cb } : new Wars.DeclareOpts());
                 if (!res.ok && res.war == null) return (false, res.reason);
-                warId = res.war?.id; return (true, $"War declared on {kname}!");
+                if (res.war != null) { int wi = res.war.id; c.Later(() => c.OpenScreen("war", wi)); }
+                return (true, $"War declared on {kname}!");
             });
-            if (warId is int wi) c.OpenScreen("war", wi);
         }), "danger", null, !cw.ok && !cw.independence));
         return card;
     }
@@ -398,18 +397,14 @@ public static class DiplomacyScreens
             box.Kids.Add(RowC("nowrap",
                 Col(T(valid.ok ? "Terms: " + PeaceTable.describeClauses(s, terms) : valid.reason, "small"),
                     ev != null ? T((ev.score > 0 ? "They are inclined to accept" : "They will likely refuse") + (top is { } tp && tp.Item1 != null ? $" ({tp.Item1})" : ""), "small " + (ev.score > 0 ? "good" : "bad")) : null).Cl("grow"),
-                Btn("Send offer", () =>
+                Btn("Send offer", () => c.ActMsg("peace", x =>
                 {
-                    bool accepted = false;
-                    c.ActMsg("peace", x =>
-                    {
-                        var res = ContextMenu.WithRng(x, rng => Actions.propose(x, x.playerId!.Value, enemyLeader, "peace", new ProposalData { war = wid, terms = sendTerms }, rng));
-                        if (!res.ok) return (false, res.reason);
-                        accepted = (res as Actions.ProposeRes)?.accepted == true;
-                        return (true, accepted ? "Peace signed." : $"{en} refused your terms.");
-                    });
+                    var res = ContextMenu.WithRng(x, rng => Actions.propose(x, x.playerId!.Value, enemyLeader, "peace", new ProposalData { war = wid, terms = sendTerms }, rng));
+                    if (!res.ok) return (false, res.reason);
+                    bool accepted = (res as Actions.ProposeRes)?.accepted == true;
                     if (accepted) c.Objs.TryRemove("peace:" + wid, out _);
-                }, "primary", null, !valid.ok)));
+                    return (true, accepted ? "Peace signed." : $"{en} refused your terms.");
+                }), "primary", null, !valid.ok)));
             return box;
         }
     }

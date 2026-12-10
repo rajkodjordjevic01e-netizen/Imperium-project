@@ -221,3 +221,38 @@ public class LateGameScreens
         Assert.True(before == after, before.Substring(Math.Max(0, i - 400), Math.Min(500, before.Length - Math.Max(0, i - 400))) + " ### " + after.Substring(Math.Max(0, i - 50), Math.Min(300, after.Length - Math.Max(0, i - 50))));
     }
 }
+
+public class SaveScreenTests
+{
+    static IEnumerable<UNode> All(UNode n) { yield return n; foreach (var k in n.Kids) foreach (var x in All(k)) yield return x; }
+
+    [Fact]
+    public void SaveListLoadAndDeleteFromTheSavesScreen()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "imp-saves-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var w = NewGame.createGame(new NewGameOptions { seed = "ui6", size = "small", numAI = 6 });
+            Engine.runDays(w, 40);
+            World loaded = null;
+            var c = new UiCtx { Me = w.playerId, SaveDir = dir, LoadGameImpl = x => loaded = x };
+            var pending = new List<Task>();
+            c.ActImpl = (_, f) => f(w);
+            // "Save to new slot" asks for a name (no dialog here: the default is taken) and writes in the background
+            All(Hubs.Build(w, c, "saves", -1)).First(x => x.Kind == "btn" && x.Text == "Save to new slot").OnClick();
+            for (int i = 0; i < 100 && SaveStore.List(dir).Count == 0; i++) Thread.Sleep(50);
+            Thread.Sleep(100);
+            var slots = SaveStore.List(dir);
+            Assert.Single(slots);
+            Assert.Contains(w.kingdoms[w.playerId!.Value].name, slots[0].Label);
+            var scr = Hubs.Build(w, c, "saves", -1);
+            All(scr).First(x => x.Kind == "btn" && x.Text == "Load").OnClick();
+            Assert.NotNull(loaded);
+            Assert.Equal(JsSave.ExportBody(w), JsSave.ExportBody(loaded));
+            All(Hubs.Build(w, c, "saves", -1)).First(x => x.Kind == "btn" && x.Text == "✕").OnClick();
+            Assert.Empty(SaveStore.List(dir));
+            Assert.Equal("autosave-1", SaveStore.NextAutosave(dir));
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+    }
+}

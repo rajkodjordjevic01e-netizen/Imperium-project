@@ -60,8 +60,20 @@ public partial class Main : Node
             T("2.0 · medieval grand strategy", "muted"),
             Sep(),
             Btn("New Campaign", ShowSetup, "primary"),
-            Btn("Load Game", null, null, "Saving and loading in 2.0 arrive with the game screens.", true),
+            Btn("Load Game", ShowLoad),
             Btn("Quit", () => GetTree().Quit()))));
+    }
+
+    void ShowLoad()
+    {
+        var ctx = new UiCtx { SaveDir = ProjectSettings.GlobalizePath("user://saves") };
+        ctx.LoadGameImpl = w => { pendingLoad = w; CallDeferred(nameof(StartPending)); };
+        ScreenHost host = null;
+        ctx.RefreshImpl = () => host?.Refresh();
+        ctx.OpenFolderImpl = dir => { System.IO.Directory.CreateDirectory(dir); OS.ShellOpen(dir); };
+        host = new ScreenHost(() => ColC("menu", Title("Load Game"), Imperium.Client.Screens.SystemScreens.SlotList(ctx, false),
+            Row(Btn("Open saves folder", () => ctx.OpenFolderImpl(ctx.SaveDir)), Btn("Back", ShowMenu))));
+        Switch(host);
     }
 
     void ShowSetup()
@@ -72,8 +84,13 @@ public partial class Main : Node
         Switch(host);
     }
 
+    World pendingLoad;
+    void StartPending() { var w = pendingLoad; pendingLoad = null; if (w != null) StartGame(w); }
+
     void StartGame(World w)
     {
+        // a save loaded from inside the game replaces this scene once the click that asked for it has finished
+        GameScene.StartGameHook = w2 => { pendingLoad = w2; CallDeferred(nameof(StartPending)); };
         w.simMode ??= "normal";
         var g = new GameScene(w, speed, autoShot, shotDays);
         Switch(g);

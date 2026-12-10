@@ -15,7 +15,7 @@ public static class UiView
         Control c = n.Kind switch
         {
             "col" => Container(new VBoxContainer(), n, 6),
-            "row" => Container(n.Has("nowrap") ? new HBoxContainer() : new HFlowContainer(), n, 8),
+            "row" => Container(n.Has("nowrap") ? new HBoxContainer() : new HFlowContainer(), n, n.Has("mix") ? 0 : 8),
             "grid" => Grid(n),
             "scroll" => Scroll(n),
             "text" => Text(n, inRow),

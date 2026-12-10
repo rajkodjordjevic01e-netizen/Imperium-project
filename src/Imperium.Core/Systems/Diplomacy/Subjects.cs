@@ -163,6 +163,17 @@ public static partial class Subjects
     }
     public static void federationsMonthly(World state, Rng rng)
     { using var __prof = Imperium.Core.Prof.S("federationsMonthly");
+        // 2.0.1: a Federation Army exists only while its federation does, and always answers to the current president.
+        // One left behind by a federation that ended some other way than a split is disbanded; it never passes to a realm.
+        List<int> orphans = null;
+        foreach (var a in state.armies.ValuesFast())
+        {
+            if (a.fed is not int fid) continue;
+            Federation f = null; foreach (var x in state.federations) if (x.id == fid) { f = x; break; }
+            if (f == null || f.armyId != a.id) (orphans ??= new()).Add(a.id);
+            else if (a.owner != f.leader && state.K(f.leader)?.alive == true) a.owner = f.leader;
+        }
+        if (orphans != null) foreach (var id in orphans) { var a = state.armies[id]; if (a?.general != null) Armies.releaseGeneral(state, a); state.armies.Remove(id); }
         foreach (var f in state.federations.ToList())
         {
             initFederation(f);

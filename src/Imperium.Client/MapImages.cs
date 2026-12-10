@@ -285,4 +285,17 @@ public static class MapImages
         }
         return img;
     }
+
+    /// <summary>Small terrain preview, one pixel per cell (setup screen, 1.4.7 menu.js drawGeo).</summary>
+    public static Rgba Preview(WorldMap m)
+    {
+        int W = (int)m.w, H = (int)m.h; var img = new Rgba(W, H);
+        for (int i = 0; i < W * H; i++)
+        {
+            var (r, g, b) = TCOL[C.TERRAIN_BY_ID[(int)m.terr[i]]];
+            if (m.river != null && m.river[i] != 0 && m.terr[i] >= 2) (r, g, b) = (70, 125, 170);
+            img.Px[i * 4] = (byte)r; img.Px[i * 4 + 1] = (byte)g; img.Px[i * 4 + 2] = (byte)b; img.Px[i * 4 + 3] = 255;
+        }
+        return img;
+    }
 }

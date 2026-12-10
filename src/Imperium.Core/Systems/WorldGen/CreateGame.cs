@@ -8,6 +8,7 @@ public sealed class NewGameOptions
     public bool fog = true, observer = false;
     public string playerName, playerCultureGroup, playerReligion, playerGov, rulerName, dynastyName;
     public Flag playerFlag;
+    public Dictionary<string, bool> victory;
 }
 
 /// <summary>sim/newgame.js createGame: builds the complete day-0 state. Faithful port (same random streams and order),
@@ -24,7 +25,7 @@ public static partial class NewGame
         {
             continents = o.continents, fog = o.fog, seed = o.seed, size = o.size, numAI = Math.Max(5, Math.Min(60, ToInt32(o.numAI))), difficulty = o.difficulty, aggression = o.aggression,
             startingResources = o.startingResources, startingConditions = o.startingConditions, preset = o.preset, speed = o.speed,
-            victory = new SettingsVictory { military = true, economic = true, diplomatic = true, territorial = true, dynastic = true },
+            victory = new SettingsVictory { military = V(o, "military"), economic = V(o, "economic"), diplomatic = V(o, "diplomatic"), territorial = V(o, "territorial"), dynastic = V(o, "dynastic") },
             intervals = new SettingsIntervals { aiEval = null, diplomacy = 30, market = 1, events = 1 }, aiBonus = o.aiBonus, playerName = o.playerName, observer = o.observer,
         };
         void Extra(string k, object v) { if (v != null) (settings.extra ??= new())[k] = System.Text.Json.JsonSerializer.SerializeToElement(v, v.GetType(), StateJson.Options); }
@@ -255,6 +256,8 @@ public static partial class NewGame
         var world = JsSave.Import(JsSave.ExportBody(state));
         return world;
     }
+
+    static bool V(NewGameOptions o, string k) => o.victory == null || !o.victory.TryGetValue(k, out var b) || b;
 
     static NumMap StartLevels((string b, double L)[] o, bool isCap)
     {

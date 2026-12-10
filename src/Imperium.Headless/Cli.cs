@@ -101,7 +101,7 @@ public static class Cli
         var w = LoadAny((inp));
         if (Environment.GetEnvironmentVariable("IMP_MODE") == "normal") w.simMode = "normal";
         Engine.Profile = new();
-        if (Environment.GetEnvironmentVariable("IMP_GCLAT") == "1") System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
+        if (Environment.GetEnvironmentVariable("IMP_GCLAT") != "0") System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         GC.Collect(); int g0 = GC.CollectionCount(0), g1 = GC.CollectionCount(1), g2 = GC.CollectionCount(2); long al0 = GC.GetTotalAllocatedBytes(); var gp0 = GC.GetTotalPauseDuration();
         double worst = 0, first = 0; int worstDay = 0; string worstParts = ""; var sw = Stopwatch.StartNew();
         int mDays = 0; double mMs = 0, oMs = 0; var mSelf = new Dictionary<string, double>(); var mPhase = new Dictionary<string, double>(); var mCalls = new Dictionary<string, double>(); var aCalls = new Dictionary<string, double>(); var dayMs = new List<double>();

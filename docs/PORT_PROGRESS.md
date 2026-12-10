@@ -42,8 +42,20 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
       Cadence.RealmDay(k), own counter-based dice per (day, system, realm) via Cadence.Dice. Parity mode unchanged (0 diffs).
       Experiment switches: IMP_STAGGER=0, IMP_DICE=0, IMP_DICE_SYS=1,2. Headless: IMP_MODE=normal.
 - [x] G5 save/load/continue: identical in normal mode (PEACE_STATS saved in normal mode; stats.workers alias relinked).
-- [x] G6 binary save (Sim/BinSave.cs, *.imp): y150 2.87 MB, round trip identical to JSON. Timing to confirm on a quiet box.
-- [ ] G3 normal mode vs 1.4.7 spread (3 seeds x 150y; paired 25y test on extra seeds in /tmp/pair)
+- [x] G6 binary save (Sim/BinSave.cs, *.imp): y150 2.87 MB (Brotli q3 window 22), round trip identical to JSON.
+      Timing to confirm on a quiet box (`Imperium.Headless savebench SAVE`).
+- [x] Normal-mode neutrality, 12 seeds x 25 years paired vs parity (/tmp/prof/pair*.sh, stat.js: mean, sd, paired t):
+      new monthly order alone: neutral; new dice: near-neutral; spreading realm trade/upkeep: treasuries x2-4 (realm
+      trade sells into the shared coin pool whose spend-back is monthly) -> kept on day 1; spreading economy-monthly,
+      lifecycle, nobles, rebellion, events: soldiers +30%, rebellions -30% (they read the realm right after the month's
+      bills; no single culprit) -> kept on day 1. Spread: barbarians 13, relations 15, treaties 16, diplomacy 18,
+      culture 20, autonomy 22, faith 24, visibility 26, workforce plans on each realm's day (all tested neutral).
+- [x] 50-year follow-up (6 seeds, /tmp/prof/pair50.sh): the "neutral at 25 years" spreading still drifts over decades
+      (wars 0.68x, rebellions 0.61x, treasuries 2.2x); own dice alone stay within noise (all |t| < 1.4).
+      DECISION: normal mode = 1.4.7 monthly timing + own dice. Spreading switches kept (IMP_DOM) for later.
+- [ ] G4 at y150 (R2R, quiet box, 730 days): parity timing 19.4 ms/day avg OK; worst day ~106 ms (month start) MISSES 60.
+      (With spreading it was 19.0 / 58.7 but that changes the game.) GC: SustainedLowLatency default (no blocking gen2).
+- [ ] G3 normal mode vs 1.4.7 spread (3 seeds x 150y: /tmp/prof/normseed.sh -> SEED_gNN.json; tools/g3/compare.mjs YEAR)
 - [ ] Threads (realm phases) only if G4 still misses; G5 1-vs-N then becomes meaningful
 - [ ] Checkpoint report
 

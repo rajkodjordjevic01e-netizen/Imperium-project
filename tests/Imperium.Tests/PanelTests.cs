@@ -256,3 +256,27 @@ public class SaveScreenTests
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
 }
+
+public class DecisionTests
+{
+    static IEnumerable<UNode> All(UNode n) { yield return n; foreach (var k in n.Kids) foreach (var x in All(k)) yield return x; }
+
+    [Fact]
+    public void AnAiProposalWaitsForThePlayerAndAcceptingSignsIt()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "ui7", size = "small", numAI = 8, fog = false });
+        int me = w.playerId!.Value;
+        int? closed = null;
+        var c = new UiCtx { Me = me, ActImpl = (_, f) => f(w), DecisionDone = id => closed = id };
+        int ai = w.kingdoms.First(k => k.alive && k.id >= 0 && k.id != me && Actions.canPropose(w, k.id, me, "military_access").ok).id;
+        Actions.propose(w, ai, me, "military_access", new ProposalData(), Imperium.Core.Rng.FromState(1));
+        var p = w.pending.First(x => x.type == "proposal");
+        var (id, node) = Decisions.First(w, c);
+        Assert.Equal(p.id, id);
+        Assert.Contains("proposed", node!.Dump());
+        All(node).First(x => x.Kind == "btn" && x.Text == "Accept").OnClick();
+        Assert.Equal(id, closed);
+        Assert.DoesNotContain(w.pending, x => x.id == id);
+        Assert.True(Treaties.hasTreaty(w, "military_access", ai, me) || Treaties.hasTreaty(w, "military_access", me, ai));
+    }
+}

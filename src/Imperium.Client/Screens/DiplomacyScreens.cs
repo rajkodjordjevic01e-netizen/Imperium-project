@@ -50,7 +50,7 @@ public static class DiplomacyScreens
         var me = MeK(s, c); string filter = c.Val("dipl.filter", "known");
         var root = Col();
         int pend = s.pending.Count(p => p.type is "proposal" or "call_to_arms");
-        if (pend > 0) root.Kids.Add(Card(T($"{pend} proposal(s) await your answer (see the decisions on the map screen).", "gold")));
+        if (pend > 0) root.Kids.Add(Card(RowC("nowrap", T($"{pend} proposal(s) await your answer.", "gold").Cl("grow"), Btn("Review", () => c.ReviewImpl?.Invoke(), "small primary"))));
         var list = s.kingdoms.Where(k => (filter == "fallen" ? !k.alive : k.alive) && k.id != s.playerId && k.id >= 0);
         if (filter == "known" && me != null) list = list.Where(k => me.knownKingdoms?[k.id] == true);
         if (filter != "fallen") list = list.Where(k => Fog.knowsKingdom(s, k.id));

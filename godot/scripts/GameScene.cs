@@ -71,6 +71,8 @@ public partial class GameScene : Node
         ctx.Prefs = Imperium.Client.Prefs.Load(ProjectSettings.GlobalizePath("user://prefs.json"));
         ctx.LoadGameImpl = w => StartGameHook?.Invoke(w);
         ctx.OpenFolderImpl = dir => { System.IO.Directory.CreateDirectory(dir); OS.ShellOpen(dir); };
+        ctx.DecisionDone = id => { skipPending = id; decisionOpen = false; dialogs.Close(); ShowNextDecision(); };
+        ctx.ReviewImpl = () => { if (!decisionOpen && !dialogs.IsOpen) ShowNextDecision(); };
         ctx.ActImpl = (name, f) =>
         {
             runner.Post(name, w => { var (ok, msg) = f(w); if (msg != null) ctx.Toasts.Enqueue((ok, msg)); });
@@ -88,6 +90,7 @@ public partial class GameScene : Node
         runner = new SimRunner<DayView>(world, w =>
         {
             var v = DayView.Project(w, prev, -1); prev = v;
+            if (w.playerId != null && w.pending.Count > 0) { (v.PendingId, v.Decision) = Decisions.First(w, ctx, skipPending); v.PendingCount = w.pending.Count; }
             (v.Panel, v.PanelFor) = BuildPanel(w);
             if (screenDue && scrId is string sid)
             {
@@ -106,7 +109,7 @@ public partial class GameScene : Node
             map.Selected = pid; SelectProvince(pid);
             if (autoShot != null) { shotDays = 0; }
         }
-        if (AutoScreen != null)
+        if (AutoScreen != null && AutoScreen != "decision")
         {
             var parts = AutoScreen.Split(':');
             int arg = parts.Length < 2 ? -1 : parts[1] == "known"   // first realm the player knows
@@ -285,8 +288,19 @@ public partial class GameScene : Node
         if (scrId != null && shown.ScreenFor == scrId + "|" + scrArg && shown.ScreenBody != null && !screen.Busy) { screen.Show(shown.ScreenTitle, shown.ScreenHead, shown.ScreenBody); shown.ScreenBody = null; }
         while (ctx.Toasts.TryDequeue(out var t)) toasts.Show(t.msg, t.ok);
         while (ctx.UiQueue.TryDequeue(out var job)) job();
+        // 1.4.7 pending decisions: pause and ask (Settings can turn the pause off; the Diplomacy list has Review)
+        if (!decisionOpen && !dialogs.IsOpen && shown.PendingId >= 0 && shown.PendingId != skipPending && shown.Decision != null && ctx.Prefs.pauseOnEvents && autoShot == null)
+        { decisionOpen = true; dialogs.ShowNode(shown.Decision); }
         Autosave();
         if (autoShot != null && shown.Day >= shotDays) TakeShot();
+    }
+
+    volatile int skipPending = -1;   // answered, until the sim has removed it
+    bool decisionOpen;
+    void ShowNextDecision()
+    {
+        var (id, node) = runner.Invoke(w => Decisions.First(w, ctx, -1));
+        if (id >= 0 && node != null) { decisionOpen = true; dialogs.ShowNode(node); }
     }
 
     /// <summary>Set by Main: start a loaded world (replaces this scene).</summary>
@@ -309,6 +323,7 @@ public partial class GameScene : Node
     {
         var path = autoShot; autoShot = null;
         SetSpeed(0);
+        if (AutoScreen == "decision") { ShowNextDecision(); await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng(path);
         GD.Print($"shot {path} day {shown.Day} {shown.Date} stalls {runner.Stalls} slowest tick {runner.MaxTickMs:F1} ms");

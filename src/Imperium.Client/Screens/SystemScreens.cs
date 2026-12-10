@@ -74,6 +74,7 @@ public static class SystemScreens
             Section("Game",
                 Field("Autosave", Select(new[] { 0, 1, 3, 6, 12 }.Select(m => (Js.Str(m), m > 0 ? $"Every {m} month{(m > 1 ? "s" : "")}" : "Off", (string)null)), Js.Str(p.autosaveMonths),
                     v => { p.autosaveMonths = int.Parse(v); SavePrefs(c); c.Refresh(); })),
+                Check(p.pauseOnEvents, on => { p.pauseOnEvents = on; SavePrefs(c); c.Refresh(); }, "Pause and show decisions when they arrive"),
                 T("Language (English / Serbian) arrives with the translation step of 2.0.", "small muted")),
             me != null ? Section("Delegation", Check(me.autoManage, on => c.Act("autoManage", w => { w.K(w.playerId)!.autoManage = on; return (true, null); }, on ? "Advisors now run the realm." : "You rule again."),
                 "Let advisors run the realm (the AI plays your kingdom; diplomatic proposals are answered automatically)")) : null,

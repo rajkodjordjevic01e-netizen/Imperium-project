@@ -21,6 +21,9 @@ public sealed class DayView
     public double Gold, Food, Wood, Stone, Iron, Pop;
     public int Provinces, AliveRealms, ActiveWars;
     public ArmyMark[] Armies = System.Array.Empty<ArmyMark>();
+    public int PendingId = -1;   // first decision waiting for the player
+    public int PendingCount;
+    public UNode Decision;
     public UNode Panel;          // side panel built for this day (when one is open)
     public long PanelFor = -1;   // which selection the panel shows (GameScene key)
     public string ScreenFor;     // open screen "id|arg" built with this day (only when the front end asked for it)

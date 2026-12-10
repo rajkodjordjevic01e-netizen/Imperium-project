@@ -49,17 +49,34 @@ public partial class Dialogs : CanvasLayer
         OpenChanged?.Invoke(true);
     }
 
+    bool closable = true;
+    /// <summary>A dialog whose content is a UI node tree (decisions); it closes only when its own buttons say so.</summary>
+    public void ShowNode(Imperium.Client.UNode node, float width = 560)
+    {
+        Close();
+        var shade = new ColorRect { Color = new Color(0, 0, 0, 0.45f), MouseFilter = Control.MouseFilterEnum.Stop };
+        shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var center = new CenterContainer(); center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        shade.AddChild(center);
+        var panel = new PanelContainer { Theme = UiTheme.Get(), CustomMinimumSize = new Vector2(width, 0) };
+        panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Wood, UiTheme.Gold, 1, 6, 18, 14));
+        center.AddChild(panel);
+        panel.AddChild(UiView.Render(node));
+        AddChild(shade); open = shade; closable = false;
+        OpenChanged?.Invoke(true);
+    }
+
     public bool IsOpen => open != null;
 
     public void Close()
     {
         if (open == null) return;
-        open.QueueFree(); open = null;
+        open.QueueFree(); open = null; closable = true;
         OpenChanged?.Invoke(false);
     }
 
     public override void _Input(InputEvent e)
     {
-        if (open != null && e is InputEventKey k && k.Pressed && k.Keycode == Key.Escape) { Close(); GetViewport().SetInputAsHandled(); }
+        if (open != null && closable && e is InputEventKey k && k.Pressed && k.Keycode == Key.Escape) { Close(); GetViewport().SetInputAsHandled(); }
     }
 }

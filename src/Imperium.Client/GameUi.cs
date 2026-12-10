@@ -41,6 +41,10 @@ public sealed class UiCtx
     public Action<World> LoadGameImpl;
     public Action<string> OpenFolderImpl;
     public Prefs Prefs = new();
+    /// <summary>A decision dialog was answered (pending id): the UI closes it and shows the next one.</summary>
+    public Action<int> DecisionDone;
+    /// <summary>Open the pending decisions now (e.g. from the Diplomacy list).</summary>
+    public Action ReviewImpl;
 
     /// <summary>Queue a change; f runs on the sim thread before the next day. okMsg is shown if it succeeds, the
     /// reason otherwise.</summary>

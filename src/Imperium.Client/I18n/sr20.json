@@ -255,5 +255,7 @@
  "The Federation Army can hold at most {0} men (vault level raises this).": "Савезна војска може имати највише {0} људи (ниво ризнице то повећава).",
  "The Federation Army cannot be split; it belongs to the federation.": "Савезна војска не може се поделити; она припада савезу.",
  "Federation troops cannot join a realm garrison.": "Савезне трупе не могу ући у посаду државе.",
- "Paid from the federation vault ({0} gold per month). Its cap rises with the vault level. It never merges with, recruits into or garrisons the leader's own armies.": "Плаћа се из савезне ризнице ({0} злата месечно). Њена граница расте с нивоом ризнице. Никад се не спаја са сопственим војскама вође, не прима њихове регруте и не улази у њихове посаде."
+ "Paid from the federation vault ({0} gold per month). Its cap rises with the vault level. It never merges with, recruits into or garrisons the leader's own armies.": "Плаћа се из савезне ризнице ({0} злата месечно). Њена граница расте с нивоом ризнице. Никад се не спаја са сопственим војскама вође, не прима њихове регруте и не улази у њихове посаде.",
+ "{0} is melting away: the realm can field only {1} armies. Merge or disband to stop the losses.": "{0} се топи: држава може имати само {1} војске. Споји или распусти војске да зауставиш губитке.",
+ "{0} is losing men: it is over the army size cap of {1}.": "{0} губи људе: већа је од највеће дозвољене величине војске ({1})."
 }

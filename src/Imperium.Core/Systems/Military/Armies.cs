@@ -307,6 +307,59 @@ public static partial class Armies
     {
         if (a.general == null) return; var c = state.chars[a.general.Value]; if (c != null && c.post?.type == "general") c.post = null; a.general = null;
     }
+    // ---------------- 2.0.1 over-cap attrition (Rajko): when the caps drop (a Palace or War Academy level is lost), armies
+    // that no longer fit lose soldiers every day until they do. Random unit types, weighted by count; never the general
+    // or his bodyguard. Too many field armies: the smallest extra ones melt away; when one is empty its general goes home.
+    public static class OVERCAP { public const double dailyShare = 0.01, minDaily = 50, chunk = 10; }
+    public static void overCapAttrition(World state, Rng rng)
+    {
+        foreach (var k in state.kingdoms)
+        {
+            if (k == null || !k.alive) continue;
+            var field = fieldArmiesOf(state, k.id); if (field.Count == 0) continue;
+            var caps = armyCaps(state, k);
+            HashSet<int> extra = null;
+            if (field.Count > caps.count)
+            {   // keep the largest armies (ties: oldest id); the rest are extra
+                var order = new List<Army>(field);
+                order.Sort((x, y) => { int c = soldiersOf(y).CompareTo(soldiersOf(x)); return c != 0 ? c : x.id.CompareTo(y.id); });
+                extra = new HashSet<int>(); for (int i = (int)caps.count; i < order.Count; i++) extra.Add(order[i].id);
+            }
+            bool notified = false;
+            foreach (var a in field)
+            {
+                if (a.embarked != null) continue;
+                double men = soldiersOf(a), loss = 0; bool over = extra != null && extra.Contains(a.id);
+                if (over) loss = men;
+                else if (men > caps.size) loss = men - caps.size;
+                if (loss <= 0) continue;
+                double take = Math.Min(loss, Math.Max(OVERCAP.minDaily, Math.Ceiling(men * OVERCAP.dailyShare)));
+                attrite(a, take, rng);
+                if (k.isPlayer && !notified && isMonthStart(state.day))
+                {
+                    notified = true;
+                    History.notify(state, over ? $"{a.name} is melting away: the realm can field only {Str(caps.count)} armies. Merge or disband to stop the losses."
+                        : $"{a.name} is losing men: it is over the army size cap of {Str(caps.size)}.", "bad", "military");
+                }
+                if (soldiersOf(a) <= 0) { releaseGeneral(state, a); state.armies.Remove(a.id); }
+            }
+        }
+    }
+    /// <summary>Soldiers of an army that attrition can take (everyone but the general's bodyguard).</summary>
+    public static double soldiersOf(Army a) { double n = 0; foreach (var kv in a.units) if (kv.Key != "bodyguard" && kv.Value > 0) n += kv.Value; return n; }
+    static void attrite(Army a, double take, Rng rng)
+    {
+        while (take > 0)
+        {
+            double total = soldiersOf(a); if (total <= 0) return;
+            double r = rng.Next() * total; string pick = null;
+            foreach (var kv in a.units) { if (kv.Key == "bodyguard" || kv.Value <= 0) continue; pick = kv.Key; r -= kv.Value; if (r < 0) break; }
+            if (pick == null) return;
+            double n = Math.Min(Math.Min(take, OVERCAP.chunk), a.units[pick]);
+            a.units[pick] = a.units[pick] - n; if (a.units[pick] <= 0) a.units.Remove(pick);
+            take -= n;
+        }
+    }
     public static double armySpeed(World state, Army a)
     {
         double s = double.PositiveInfinity; foreach (var kv in a.units) if (kv.Value > 0) s = Math.Min(s, UNITS[kv.Key].speed);

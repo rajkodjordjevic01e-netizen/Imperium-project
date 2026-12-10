@@ -309,9 +309,9 @@ public static partial class Armies
         if (a.general == null) return; var c = state.chars[a.general.Value]; if (c != null && c.post?.type == "general") c.post = null; a.general = null;
     }
     // ---------------- 2.0.1 over-cap attrition (Rajko): when the caps drop (a Palace or War Academy level is lost), armies
-    // that no longer fit lose soldiers every day until they do. Random unit types, weighted by count; never the general
+    // that no longer fit lose soldiers every day until they do (15% of the excess a day, at least 1% of the men or 50; about 30 days at most). Random unit types, weighted by count; never the general
     // or his bodyguard. Too many field armies: the smallest extra ones melt away; when one is empty its general goes home.
-    public static class OVERCAP { public const double dailyShare = 0.01, minDaily = 50, chunk = 10; }
+    public static class OVERCAP { public const double excessShare = 0.15, extraArmyShare = 0.2, menShare = 0.01, minDaily = 50, chunk = 10; } // fits within ~30 days
     public static void overCapAttrition(World state, Rng rng)
     {
         foreach (var k in state.kingdoms)
@@ -334,7 +334,7 @@ public static partial class Armies
                 if (over) loss = men;
                 else if (men > caps.size) loss = men - caps.size;
                 if (loss <= 0) continue;
-                double take = Math.Min(loss, Math.Max(OVERCAP.minDaily, Math.Ceiling(men * OVERCAP.dailyShare)));
+                double take = Math.Min(loss, Math.Max(OVERCAP.minDaily, Math.Ceiling(Math.Max(men * OVERCAP.menShare, loss * (over ? OVERCAP.extraArmyShare : OVERCAP.excessShare)))));
                 attrite(a, take, rng);
                 if (k.isPlayer && !notified && isMonthStart(state.day))
                 {

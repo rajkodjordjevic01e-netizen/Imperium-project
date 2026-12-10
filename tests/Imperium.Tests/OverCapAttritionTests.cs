@@ -14,16 +14,16 @@ public class OverCapAttritionTests
         var k = w.kingdoms.First(x => x.alive);
         foreach (var a in Armies.fieldArmiesOf(w, k.id).ToList()) w.armies.Remove(a.id);
         var caps = Armies.armyCaps(w, k);
-        var big = Armies.createArmy(w, k, k.capital, NumMap.Of(("spearman", caps.size + 900), ("archer", 600), ("bodyguard", 30)));
+        var big = Armies.createArmy(w, k, k.capital, NumMap.Of(("spearman", caps.size + 4400), ("archer", 600), ("bodyguard", 30)));
         var gen = w.chars.Values().First(c => c.alive && c.kingdomId == k.id && c.post == null);
         big.general = gen.id; gen.post = new Post { type = "general", army = big.id };
         var extras = new List<Army>();
         for (int i = 0; i < caps.count; i++) extras.Add(Armies.createArmy(w, k, k.capital, NumMap.Of(("militia", 200 + i))));
-        // now one army too many: the smallest (militia 200) must melt away
+        // now one army too many: the smallest (militia 200) must melt away; both must fit within 30 days
         var rng = new Rng(7);
-        for (int d = 0; d < 60; d++) { w.day++; Armies.overCapAttrition(w, rng); }
+        for (int d = 0; d < 30; d++) { w.day++; Armies.overCapAttrition(w, rng); }
         Assert.True(Armies.soldiersOf(big) <= caps.size);
-        Assert.True(big.units.Get("archer", 0) < 600 && big.units.Get("spearman", 0) < caps.size + 900); // random types, both lose men
+        Assert.True(big.units.Get("archer", 0) < 600 && big.units.Get("spearman", 0) < caps.size + 4400); // random types, both lose men
         Assert.Equal(30, big.units.Get("bodyguard", 0));
         Assert.Equal(gen.id, big.general);
         Assert.True(gen.alive);

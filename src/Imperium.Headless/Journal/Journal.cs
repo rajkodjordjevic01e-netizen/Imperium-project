@@ -91,6 +91,34 @@ public sealed class RunJournal : IJournalHook
         yearMs += ms; yearDays++; totalMs += ms; days++;
         if (ms > yearMax) { yearMax = ms; yearMaxDay = s.day; }
         curDay = s.day; curYear = s.day / 365;
+        TrackOverCap(s);
+    }
+    // 2.0.1 (Rajko): an army may be over its cap while attrition shrinks it (target: within 30 days). Over 30 days = amber,
+    // over 60 days = red. Tracked daily: armies over the size cap (key = army id) and realms over the army-count cap (key = -1 - realm id).
+    public readonly Dictionary<int, int> overSince = new(); public readonly HashSet<int> over30 = new(), over60 = new(); public string overWhere30, overWhere60;
+    void TrackOverCap(World s)
+    {
+        var seen = new HashSet<int>();
+        void mark(int key, string what)
+        {
+            seen.Add(key); if (!overSince.TryGetValue(key, out int since)) { overSince[key] = s.day; return; }
+            int d = s.day - since;
+            if (d >= 30 && over30.Add(key)) overWhere30 ??= $"{what} for 30 days";
+            if (d >= 60 && over60.Add(key)) overWhere60 ??= $"{what} for 60 days";
+        }
+        foreach (var a in s.armies.Values())
+        {
+            if (a.warband != null || a.owner < 0 || a.raid) continue;
+            double cap = Armies.sizeCapOf(s, a), men = Armies.soldiersOf(a);
+            if (men > cap) mark(a.id, $"{(a.fed != null ? "Federation Army of " : "")}{s.K(a.owner)?.name} army {a.id} {men} men, cap {cap}");
+        }
+        foreach (var k in s.kingdoms)
+        {
+            if (k == null || !k.alive) continue;
+            int n = Armies.fieldArmiesOf(s, k.id).Count; double cap = Armies.armyCaps(s, k).count;
+            if (n > cap) mark(-1 - k.id, $"{k.name} has {n} armies, cap {cap}");
+        }
+        if (overSince.Count > seen.Count) foreach (var key in overSince.Keys.ToList()) if (!seen.Contains(key)) overSince.Remove(key);
     }
 
     public void Month(World s, List<DevTools.Violation> inv)

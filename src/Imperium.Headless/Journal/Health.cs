@@ -11,9 +11,9 @@ public static class Health
     public static readonly Dictionary<string, string> LABEL = new()
     {
         ["invariants"] = "Invariant violations", ["determinism"] = "Save/load gives an identical game", ["charsFromNothing"] = "Characters appearing from nothing",
-        ["armyOverCap"] = "Army over its size cap (monthly checks)", ["landless"] = "Realm alive with no provinces, or fallen realm owning land",
+        ["armyOverCap"] = "Armies over a size or count cap 60+ days (amber at 30)", ["landless"] = "Realm alive with no provinces, or fallen realm owning land",
         ["msPerDay"] = "Average ms per game day (whole run)", ["slowestDay"] = "Slowest single day (ms)",
-        ["priceAtLimit"] = "A good at its world price cap or floor (years in a row)", ["debtShare"] = "Realms in debt (%)", ["treasuryMonths"] = "Median gold reserve (months of income)",
+        ["priceAtLimit"] = "A good at its world price cap or floor (years in a row)", ["debtShare"] = "Realms in debt (%) (shown only: debt is allowed)", ["treasuryMonths"] = "Median gold reserve (months of income)",
         ["corruptionShare"] = "Median corruption (% of gross income)", ["coinBooks"] = "Coin books off (% of world coin)", ["foodMonths"] = "Median food stock (months of use)",
         ["famineShare"] = "Provinces in famine (%)", ["popGrowth"] = "World population growth per year, 5-year average (%)",
         ["goalCompletion"] = "AI wars ended with aim met (%)", ["warGuard"] = "AI wars declared with the Home Front guard breached", ["noGoalShare"] = "AI realms with no goal for 5+ years (%)",
@@ -52,12 +52,12 @@ public static class Health
 
     public static void Monthly(World s, RunJournal J, Ctx c, List<DevTools.Violation> inv)
     {
-        var real = inv.Where(x => x.check != "army-size-cap" && x.check != "dead-owns-land" && x.check != "alive-owns-land" && x.check != "char-persistence").ToList();
+        var real = inv.Where(x => x.check != "army-size-cap" && x.check != "army-count-cap" && x.check != "dead-owns-land" && x.check != "alive-owns-land" && x.check != "char-persistence").ToList();
         J.invariants += real.Count;
         foreach (var x in real) if (J.invSamples.Count < 50) J.invSamples.Add($"y{J.curYear} d{s.day}: {x.check}: {x.msg}");
         Judge(J, "invariants", J.invariants >= 1 ? "red" : "green", J.invariants, real.Count > 0 ? $"{real[0].check}: {real[0].msg}" : null);
-        var over = inv.Where(x => x.check == "army-size-cap").ToList(); J.armyOverCap += over.Count;
-        Judge(J, "armyOverCap", Up(J.armyOverCap, 1, 11), J.armyOverCap, over.FirstOrDefault()?.msg);
+        J.armyOverCap = J.over60.Count; // 2.0.1: over a cap is allowed while attrition works; 30+ days amber, 60+ days red
+        Judge(J, "armyOverCap", J.over60.Count > 0 ? "red" : J.over30.Count > 0 ? "amber" : "green", (double)J.over60.Count, J.over60.Count > 0 ? J.overWhere60 : J.overWhere30);
         var land = inv.Where(x => x.check == "dead-owns-land" || x.check == "alive-owns-land").ToList(); J.landless += land.Count;
         Judge(J, "landless", J.landless >= 1 ? "red" : "green", J.landless, land.FirstOrDefault()?.msg);
         double fromNothing = s.stats?.counts?.Get("char_from_nothing", 0) ?? 0;
@@ -65,7 +65,8 @@ public static class Health
 
         var debtors = c.alive.Where(k => k.res["gold"] < 0).ToList();
         double debt = 100.0 * debtors.Count / Math.Max(1, c.alive.Count);
-        Judge(J, "debtShare", Up(debt, 5, 10), debt, debtors.Count > 0 ? string.Join(", ", debtors.Take(3).Select(k => k.name)) : null);
+        Judge(J, "debtShare", "green", debt,   // 2.0.1 (Rajko): debt is allowed; shown, never flagged
+ debtors.Count > 0 ? string.Join(", ", debtors.Take(3).Select(k => k.name)) : null);
         var fam = c.owned.Where(p => p.famine > 0).ToList();
         double famine = 100.0 * fam.Count / Math.Max(1, c.owned.Count);
         Judge(J, "famineShare", Up(famine, 5, 15), famine, fam.Count > 0 ? $"{fam.Count} provinces, e.g. {string.Join(", ", fam.Take(3).Select(p => p.name))}" : null);

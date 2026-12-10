@@ -132,7 +132,7 @@ public static partial class Armies
         p.recruitQueue.RemoveAt(i); return Res.Ok();
     }
     public static void recruitmentTick(World state, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("recruitmentTick");
         foreach (var pid in k.provinces)
         {
             var p = state.provinces[pid]; if (p.recruitQueue.Count == 0 || p.controller != k.id) continue;

@@ -96,7 +96,7 @@ public static class Construction
     }
     public readonly record struct Done(int pid, string b, double level);
     public static List<Done> constructionTick(World state, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("constructionTick");
         var done = new List<Done>();
         foreach (var pid in k.provinces)
         {

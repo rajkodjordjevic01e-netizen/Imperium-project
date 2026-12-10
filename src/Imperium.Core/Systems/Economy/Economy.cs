@@ -79,6 +79,13 @@ public static class Economy
 
     public static double maintenanceOf(Province p)
     {
+        if (p._maintB == p.buildings && p._maintV == p.buildings.Version) return p._maint;
+        double g = maintenanceRaw(p);
+        p._maintB = p.buildings; p._maintV = p.buildings.Version; p._maint = g;
+        return g;
+    }
+    static double maintenanceRaw(Province p)
+    {
         double g = 0;
         foreach (var kv in p.buildings) { double L = kv.Value; var d = BUILDINGS[kv.Key]; if (L == 0 || double.IsNaN(L) || d == null || d.cost["gold"] == 0) continue; g += d.cost["gold"] * JsMath.pow(d.growth, L - 1) * ECON.maintenance / 30; }
         return g;
@@ -275,7 +282,7 @@ public static class Economy
         return u;
     }
     public static void populationTick(World state, Province p, Kingdom k, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("populationTick");
         var e = p.stats; if (e == null) return;
         var m = k != null ? k.mods : EMPTY;
         double shelter = e.shelter;
@@ -387,7 +394,7 @@ public static class Economy
         return o;
     }
     public static void stabilityTick(World state, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("stabilityTick");
         double s = 0; foreach (var (_, v) in stabilityBreakdown(state, k)) s += v;
         double target = Clamp(s, 0, 100);
         k.stability = Clamp(k.stability + (target - k.stability) * STAB["drift"], 0, 100);

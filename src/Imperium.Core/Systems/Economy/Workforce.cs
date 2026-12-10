@@ -55,7 +55,7 @@ public static class Workforce
         return F["normal"];
     }
     public static void planFood(World state, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("planFood");
         var ps = new List<Province>(); foreach (var pid in k.provinces) { var p = state.provinces[pid]; if (p.controller == k.id) ps.Add(p); }
         double need = ((k.stats?.foodUse ?? 0) + (k.stats?.armyUpkeep?["food"] ?? 0)) * foodTarget(k);
         double fm = 1 + (k.mods?["food"] ?? 0);
@@ -122,7 +122,7 @@ public static class Workforce
         return (true, null);
     }
     public static void workforceTick(Province p, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("workforceTick");
         ensureWork(p, k);
         double W = workforceOf(p);
         double total = 0;

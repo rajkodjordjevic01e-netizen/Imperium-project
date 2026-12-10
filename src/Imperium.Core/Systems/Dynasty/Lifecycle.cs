@@ -109,7 +109,7 @@ public static partial class Lifecycle
         return court.Count > 0 ? court[0].id : null;
     }
     static void arrangeCourtMarriage(World state, Kingdom K, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("arrangeCourtMarriage");
         string playerDyn = K.isPlayer && !K.autoManage ? K.dynasty : null;
         List<Character> single(Kingdom k) => Chars.courtOf(state, k).Where(c => c.spouse == null && Chars.isAdult(state, c) && Chars.age(state, c) < 45 && c.captive == null && c.dynasty != playerDyn && !(c.post?.type == "ruler" && k.isPlayer && !k.autoManage)).ToList();
         var here = single(K);
@@ -149,14 +149,14 @@ public static partial class Lifecycle
         History.chronicle(state, "royal_marriage", $"{ca.name} of {A.name} wed {cb.name} of {B.name}, binding the two houses.", new[] { a, b }, 3);
     }
     static void releasePost(World state, Character c)
-    {
+    { using var __prof = Imperium.Core.Prof.S("releasePost");
         if (c.post?.type == "governor" && c.post.pid is int pp) { var p = state.provinces[pp]; if (p?.governor == c.id) p.governor = null; }
         if (c.post?.type == "general" && c.post.army is int ai) { var a = state.armies[ai]; if (a?.general == c.id) a.general = null; }
         if (c.post?.type == "admiral" && c.post.fleet is int fi) { var f = state.fleets?[fi]; if (f?.admiral == c.id) f.admiral = null; }
         c.post = null;
     }
     public static void killChar(World state, Character c, string cause, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("killChar");
         if (c.alive && state.stats?.counts != null) state.stats.counts["char_died"] = Or(state.stats.counts["char_died"], 0) + 1;
         c.alive = false; c.died = state.day; c.deathCause = cause;
         var K = c.kingdomId != null ? state.K(c.kingdomId) : null;
@@ -236,7 +236,7 @@ public static partial class Lifecycle
         if (!K.isPlayer) History.activity(state, K.id, $"New ruler {heir.name} takes the throne.", $"Succession ({claim}).");
     }
     public static void setRuler(World state, Kingdom K, Character c, string claim)
-    {
+    { using var __prof = Imperium.Core.Prof.S("setRuler");
         if (c.post != null && c.post.type == "governor" && c.post.pid is int pp) { var p = state.provinces[pp]; if (p != null) p.governor = null; }
         if (c.post != null && c.post.type == "general" && c.post.army is int ai) { var a = state.armies[ai]; if (a != null) a.general = null; }
         c.kingdomId = K.id; c.post = new Post { type = "ruler" }; K.rulerId = c.id;

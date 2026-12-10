@@ -13,7 +13,7 @@ public static partial class Chars
     static readonly List<int> N123 = new() { 1, 2, 3 };
     static readonly double[] NW = { 0.45, 0.4, 0.15 };
     public static Character createChar(World state, Rng rng, CharOpts o)
-    {
+    { using var __prof = Imperium.Core.Prof.S("createChar");
         int id = state.nextId++;
         if (!state.genesisOpen && o.father == null && o.mother == null && state.stats != null)
         {
@@ -43,7 +43,7 @@ public static partial class Chars
             noble = o.noble, culture = o.culture, post = null, deathCause = null,
         };
         state.chars[id] = c;
-        if (state._chx != null && state._chx.day == state.day && state._chx.chars == state.chars) indexAdd(state._chx, c);
+        if (state._chx != null && state._chx.chars == state.chars) indexAdd(state._chx, c);
         if (c.father != null && state.chars[c.father.Value] != null) state.chars[c.father.Value].children.Add(id);
         if (c.mother != null && state.chars[c.mother.Value] != null) state.chars[c.mother.Value].children.Add(id);
         return c;
@@ -85,20 +85,49 @@ public static partial class Chars
     }
 
     // ---------------------------------------------------------------- per-day index (state._chx)
+    static int ById(List<Character> l, int id)
+    {
+        int lo = 0, hi = l.Count - 1;
+        while (lo <= hi) { int m = (lo + hi) >> 1; int v = l[m].id; if (v == id) return m; if (v < id) lo = m + 1; else hi = m - 1; }
+        return ~lo;
+    }
+    static void put(List<Character> l, Character c) { int i = ById(l, c.id); if (i < 0) l.Insert(~i, c); }
+    static void take(List<Character> l, Character c) { if (l == null) return; int i = ById(l, c.id); if (i >= 0) l.RemoveAt(i); }
     static void indexAdd(CharIndex x, Character c)
     {
-        x.all.Add(c);
-        if (c.kingdomId is int kk) { if (!x.byK.TryGetValue(kk, out var a)) x.byK[kk] = a = new List<Character>(); a.Add(c); }
-        if (c.house != null) { if (!x.byH.TryGetValue(c.house, out var a)) x.byH[c.house] = a = new List<Character>(); a.Add(c); }
+        c._ix = x; c._ixK = c.kingdomId; c._ixH = c.house;
+        put(x.all, c);
+        if (c.kingdomId is int kk) { if (!x.byK.TryGetValue(kk, out var a)) x.byK[kk] = a = new List<Character>(); put(a, c); }
+        if (c.house != null) { if (!x.byH.TryGetValue(c.house, out var a)) x.byH[c.house] = a = new List<Character>(); put(a, c); }
+    }
+    static void indexRemove(CharIndex x, Character c)
+    {
+        take(x.all, c);
+        if (c._ixK is int k0) take(x.byK.GetValueOrDefault(k0), c);
+        if (c._ixH != null) take(x.byH.GetValueOrDefault(c._ixH), c);
+        c._ixK = null; c._ixH = null;
+    }
+    /// <summary>A new day: apply yesterday's changes (deaths leave, moves change lists), matching a fresh JS rebuild.</summary>
+    static void refresh(CharIndex x)
+    {
+        foreach (var c in x.pending)
+        {
+            c._ixPending = false;
+            if (!c.alive) { indexRemove(x, c); c._ix = null; continue; }
+            if (c._ixK != c.kingdomId) { if (c._ixK is int k0) take(x.byK.GetValueOrDefault(k0), c); if (c.kingdomId is int kk) { if (!x.byK.TryGetValue(kk, out var a)) x.byK[kk] = a = new List<Character>(); put(a, c); } c._ixK = c.kingdomId; }
+            if (!string.Equals(c._ixH, c.house)) { if (c._ixH != null) take(x.byH.GetValueOrDefault(c._ixH), c); if (c.house != null) { if (!x.byH.TryGetValue(c.house, out var a)) x.byH[c.house] = a = new List<Character>(); put(a, c); } c._ixH = c.house; }
+        }
+        x.pending.Clear();
     }
     public static CharIndex charIndex(World state)
     {
         var x = state._chx;
-        if (x == null || x.day != state.day || x.chars != state.chars)
+        if (x == null || x.chars != state.chars)
         {
             x = state._chx = new CharIndex { day = state.day, chars = state.chars };
-            foreach (var c in state.chars.ValuesFast()) if (c.alive) indexAdd(x, c);
+            foreach (var c in state.chars.ValuesFast()) if (c.alive) indexAdd(x, c); else c._ix = null;
         }
+        else if (x.day != state.day) { refresh(x); x.day = state.day; }
         return x;
     }
     static readonly List<Character> EMPTY = new();
@@ -115,7 +144,7 @@ public static partial class Chars
     public static List<Character> livingAll(World state) { var r = new List<Character>(); foreach (var c in charIndex(state).all) if (c.alive) r.Add(c); return r; }
     public static List<Character> courtOf(World state, Kingdom k) => livingOf(state, k.id);
     public static List<Character> availableForPost(World state, Kingdom k, string office = null)
-    {
+    { using var __prof = Imperium.Core.Prof.S("availableForPost");
         var free = courtOf(state, k).Where(c => isAdult(state, c) && c.post == null && c.captive == null).ToList();
         if (office == null) return free;
         bool men = free.Any(c => c.gender != "f");
@@ -134,7 +163,7 @@ public static partial class Chars
         return abroad.FirstOrDefault() ?? all.FirstOrDefault(c => okc(c) && c.noble);
     }
     public static double deathChance(World state, Character c, double mortalityMod)
-    {
+    { using var __prof = Imperium.Core.Prof.S("deathChance");
         double a = age(state, c);
         double p = a < 5 ? 0.02 : a < 16 ? 0.004 : a < 40 ? 0.006 : a < 50 ? 0.012 : a < 60 ? 0.03 : a < 70 ? 0.07 : a < 80 ? 0.16 : 0.35;
         p *= 1.6 - c.health / 100;
@@ -143,7 +172,7 @@ public static partial class Chars
     }
     /// <summary>1.4.2 gender law. kCulture: the realm's culture (JS k?.culture), null falls back to the character's.</summary>
     public static bool canHold(World state, Character c, string office, string kCulture = null, bool maleAvailable = false)
-    {
+    { using var __prof = Imperium.Core.Prof.S("canHold");
         if (c == null || c.gender != "f") return true;
         var law = Cultures.genderLawOf(!string.IsNullOrEmpty(kCulture) ? kCulture : c.culture);
         if (law.women != "fallback") return false;
@@ -158,7 +187,7 @@ public static partial class Chars
     }
     public sealed class Heir { public Character heir; public string claim; public double? share; }
     public static Heir findHeir(World state, Kingdom k, int? excludeId = null)
-    {
+    { using var __prof = Imperium.Core.Prof.S("findHeir");
         var male = findHeirBy(state, k, excludeId, c => c.gender != "f");
         if (male.heir != null || Cultures.genderLawOf(k.culture).women != "fallback") return male;
         return findHeirBy(state, k, excludeId, _ => true);

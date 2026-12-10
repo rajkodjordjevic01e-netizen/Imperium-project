@@ -61,7 +61,7 @@ public static class Research
     public readonly record struct Done(string id, double level);
     static readonly string[] TRACKS = { "civil", "military" };
     public static List<Done> researchTick(World state, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("researchTick");
         var rates = researchRates(state, k); var done = new List<Done>();
         foreach (var tr in TRACKS)
         {

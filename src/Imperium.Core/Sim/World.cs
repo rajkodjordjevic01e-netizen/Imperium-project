@@ -68,7 +68,17 @@ public sealed partial class World
 }
 
 /// <summary>characters.js state._chx: per-day index of living characters (not saved).</summary>
-public sealed class CharIndex { public int day; public IdMap<Character> chars; public List<Character> all = new(); public Dictionary<int, List<Character>> byK = new(); public Dictionary<string, List<Character>> byH = new(); }
+/// <summary>
+/// Living characters by realm and by house, in id order. JS rebuilt this once a day (and appended characters born that day);
+/// 2.0 keeps it and, at the first use each day, applies only the characters whose realm, house or life changed since
+/// (they stay where they were until then, exactly like the JS daily snapshot).
+/// </summary>
+public sealed class CharIndex
+{
+    public int day; public IdMap<Character> chars; public List<Character> all = new(); public Dictionary<int, List<Character>> byK = new(); public Dictionary<string, List<Character>> byH = new();
+    internal readonly List<Character> pending = new();
+    internal void Touch(Character c) { if (!c._ixPending) { c._ixPending = true; pending.Add(c); } }
+}
 public sealed partial class World
 {
     [System.Text.Json.Serialization.JsonIgnore] public CharIndex _chx;

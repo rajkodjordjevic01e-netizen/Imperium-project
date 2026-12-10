@@ -67,6 +67,7 @@ public static class Cli
     {
         var w = JsSave.Import(File.ReadAllText(inp));
         Engine.Profile = new();
+        if (Environment.GetEnvironmentVariable("IMP_GCLAT") == "1") System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         GC.Collect(); int g0 = GC.CollectionCount(0), g1 = GC.CollectionCount(1), g2 = GC.CollectionCount(2); long al0 = GC.GetTotalAllocatedBytes(); var gp0 = GC.GetTotalPauseDuration();
         double worst = 0, first = 0; int worstDay = 0; string worstParts = ""; var sw = Stopwatch.StartNew();
         for (int i = 0; i < days; i++)
@@ -74,14 +75,14 @@ public static class Cli
             var before = new Dictionary<string, double>(Engine.Profile);
             var pbefore = Imperium.Core.Prof.On ? Imperium.Core.Prof.Rows.ToDictionary(kv => kv.Key, kv => kv.Value.self) : null;
             long t0 = Stopwatch.GetTimestamp(); Engine.tick(w); double ms = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
-            if (i == 0) first = ms; else if (ms > worst) { worst = ms; worstDay = w.day; worstParts = string.Join(", ", Engine.Profile.Select(kv => (kv.Key, kv.Value - before.GetValueOrDefault(kv.Key))).Where(x => x.Item2 > 1).OrderByDescending(x => x.Item2).Select(x => $"{x.Key} {x.Item2:F0}"));
+            if (i < 60) { if (ms > first) first = ms; } else if (ms > worst) { worst = ms; worstDay = w.day; worstParts = string.Join(", ", Engine.Profile.Select(kv => (kv.Key, kv.Value - before.GetValueOrDefault(kv.Key))).Where(x => x.Item2 > 1).OrderByDescending(x => x.Item2).Select(x => $"{x.Key} {x.Item2:F0}"));
                 if (pbefore != null) worstParts += "\n  slowest day self ms: " + string.Join(", ", Imperium.Core.Prof.Rows.Select(kv => (kv.Key, (kv.Value.self - pbefore.GetValueOrDefault(kv.Key)) * 1000.0 / Stopwatch.Frequency)).Where(x => x.Item2 > 0.5).OrderByDescending(x => x.Item2).Select(x => $"{x.Key} {x.Item2:F1}")); }
             if ((i + 1) % 3650 == 0) Console.WriteLine($"  day {w.day} (y{w.day / 365}): {sw.ElapsedMilliseconds / (double)(i + 1):F1} ms/day so far");
         }
         double total = sw.Elapsed.TotalMilliseconds;
-        Console.WriteLine($"{days} days to {w.day} (y{w.day / 365}): {total / days:F2} ms/day, slowest {worst:F1} ms (day {worstDay}; first day incl. JIT {first:F0} ms)");
+        Console.WriteLine($"{days} days to {w.day} (y{w.day / 365}): {total / days:F2} ms/day, slowest {worst:F1} ms (day {worstDay}; after 60-day warm-up; warm-up slowest {first:F0} ms)");
         Console.WriteLine($"  slowest day: {worstParts}");
-        Console.WriteLine($"  GC gen0/1/2: {GC.CollectionCount(0) - g0}/{GC.CollectionCount(1) - g1}/{GC.CollectionCount(2) - g2}, allocated {(GC.GetTotalAllocatedBytes() - al0) / 1e6 / days:F1} MB/day, pause {(GC.GetTotalPauseDuration() - gp0).TotalMilliseconds / days:F2} ms/day");
+        Console.WriteLine($"  GC gen0/1/2: {GC.CollectionCount(0) - g0}/{GC.CollectionCount(1) - g1}/{GC.CollectionCount(2) - g2}, allocated {(GC.GetTotalAllocatedBytes() - al0) / 1e6 / days:F1} MB/day, pause {(GC.GetTotalPauseDuration() - gp0).TotalMilliseconds / days:F2} ms/day, heap {GC.GetGCMemoryInfo().HeapSizeBytes / 1e6:F0} MB, max pause {Enumerable.Range(0, 3).Select(i => GC.GetGCMemoryInfo((GCKind)i)).SelectMany(g => g.PauseDurations.ToArray()).Max().TotalMilliseconds:F0} ms");
         foreach (var kv in Engine.Profile.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {kv.Key,-18} {kv.Value / days,8:F2} ms/day");
         Engine.Profile = null; Imperium.Core.Prof.Report(days);
         if (outp != null) File.WriteAllText(outp, JsSave.ExportFile(w));
@@ -99,6 +100,10 @@ public static class Cli
             sw.Restart(); n = 0;
             for (int i = 0; i < 200; i++) foreach (var p in ps) { x += Economy.provinceEconomy(w, p, w.kingdoms[p.owner.Value]).value; n++; }
             Console.WriteLine($"provinceEconomy {sw.Elapsed.TotalMilliseconds * 1e6 / n:F0} ns/call ({n} calls)");
+            sw.Restart(); n = 0;
+            var rng = Imperium.Core.Rng.FromState(w.rngState);
+            for (int i = 0; i < 5; i++) { Lifecycle.lifecycleMonthly(w, rng); n++; }
+            Console.WriteLine($"lifecycleMonthly {sw.Elapsed.TotalMilliseconds / n:F2} ms/call");
             sw.Restart(); n = 0;
             for (int i = 0; i < 200; i++) { w._chx = null; x += Chars.charIndex(w).all.Count; n++; }
             Console.WriteLine($"charIndex {sw.Elapsed.TotalMilliseconds * 1e6 / n:F0} ns/call");

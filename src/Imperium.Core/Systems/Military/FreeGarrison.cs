@@ -34,7 +34,16 @@ public static class FreeGarrison
         }
         return o;
     }
+    /// <summary>Memoised on the province: a pure function of its buildings, garrison and the realm's techs. Callers must not modify the result.</summary>
     public static NumMap paidGarrison(Kingdom k, Province p)
+    {
+        var m = p._paidMemo;
+        if (m != null && m.k == k && m.b == p.buildings && m.bv == (p.buildings?.Version ?? 0) && m.g == p.garrison && m.gv == (p.garrison?.Version ?? 0) && m.t == k?.techs && m.tv == (k?.techs?.Version ?? 0)) return m.r;
+        var r = paidGarrisonRaw(k, p);
+        p._paidMemo = new Province.PaidMemo { k = k, b = p.buildings, bv = p.buildings?.Version ?? 0, g = p.garrison, gv = p.garrison?.Version ?? 0, t = k?.techs, tv = k?.techs?.Version ?? 0, r = r };
+        return r;
+    }
+    static NumMap paidGarrisonRaw(Kingdom k, Province p)
     {
         var free = freeGarrisonOf(k, p); var o = new NumMap();
         if (p.garrison != null) foreach (var kv in p.garrison) { double n = Or(kv.Value, 0) - free[kv.Key]; if (n > 0) o[kv.Key] = n; }

@@ -87,7 +87,14 @@ public sealed class AiConquest { public int pid; public int kid; public double d
 /// <summary>settings.aiDuel (tuning duel runs): odd/even realms think with a candidate knob set.</summary>
 public sealed class AiDuel { public int? side; public NumMap candidate; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
 public sealed partial class Settings { public NumMap aiKnobs; public AiDuel aiDuel; }
-public sealed partial class Province { public bool investSetByPlayer; public bool focusSetByPlayer; }
+public sealed partial class Province
+{
+    public bool investSetByPlayer; public bool focusSetByPlayer;
+    // Memo slots for pure functions of the province's maps (keyed on map identity + version; never saved).
+    internal sealed class PaidMemo { public Kingdom k; public NumMap b, g, t; public int bv, gv, tv; public NumMap r; }
+    [System.Text.Json.Serialization.JsonIgnore] internal PaidMemo _paidMemo;
+    [System.Text.Json.Serialization.JsonIgnore] internal NumMap _maintB; [System.Text.Json.Serialization.JsonIgnore] internal int _maintV = -1; [System.Text.Json.Serialization.JsonIgnore] internal double _maint;
+}
 /// <summary>ai/war.js: an army being ferried over the sea (gather -> sail -> return).</summary>
 public sealed class ArmyTransport { public int fleet; public int port; public int target; public string stage; public double since; [JsonExtensionData] public Dictionary<string, JsonElement> extra; }
 public sealed partial class War { public List<int> Side(string s) => s == "att" ? att : def; }

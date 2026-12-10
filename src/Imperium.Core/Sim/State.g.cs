@@ -740,11 +740,12 @@ public sealed partial class Character
     public int id;
     public string name;
     public string dynasty;
-    public int? kingdomId;
+    // kingdomId, house and alive are properties so the living-character index (Chars.charIndex) hears about changes.
+    int? _kingdomId; public int? kingdomId { get => _kingdomId; set { if (_kingdomId != value) { _kingdomId = value; _ix?.Touch(this); } } }
     public string gender;
     public double born;
     public double? died;
-    public bool alive;
+    bool _alive; public bool alive { get => _alive; set { if (_alive != value) { _alive = value; _ix?.Touch(this); } } }
     public int? father;
     public int? mother;
     public int? spouse;
@@ -758,13 +759,14 @@ public sealed partial class Character
     public string culture;
     public Post post;
     public string deathCause;
-    public string house;
+    string _house; public string house { get => _house; set { if (!string.Equals(_house, value)) { _house = value; _ix?.Touch(this); } } }
     public string spec;
     public double exiled;
     public NumMap captive;
     public int? rival;
     public string rivalWhy;
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
+    [JsonIgnore] internal CharIndex _ix; [JsonIgnore] internal int? _ixK; [JsonIgnore] internal string _ixH; [JsonIgnore] internal bool _ixPending;
 }
 
 public sealed partial class Post

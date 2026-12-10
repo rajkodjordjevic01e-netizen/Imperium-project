@@ -51,7 +51,7 @@ public static class Coin
     static double coinOr0(Kingdom k) => k.coin is double c && !double.IsNaN(c) ? c : 0;
 
     public static void settleCoin(World state, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("settleCoin");
         var c = cx(state, k); var w = coinWorld(state);
         double d = Math.Max(0, k.res["gold"]) - Math.Max(0, c["mark"]);
         double toP = c["ex"] - d;
@@ -60,7 +60,7 @@ public static class Coin
         c["mark"] = k.res["gold"]; c["ex"] = 0;
     }
     public static void coinDaily(World state, Kingdom k, KingdomStats s)
-    {
+    { using var __prof = Imperium.Core.Prof.S("coinDaily");
         var w = coinWorld(state);
         if (k.coin == null) k.coin = w.ready ? 0 : s.value * 30 * COIN.startMonths;
         double worn = Math.Max(0, k.coin.Value) * COIN.wear / 365; k.coin -= worn; w.worn += worn;
@@ -80,7 +80,7 @@ public static class Coin
     }
     public static double priceLevel(Kingdom k) => k?.priceLevel is double pl && Finite(pl) ? pl : 1;
     public static void collectTaxes(World state, Kingdom k, KingdomStats s)
-    {
+    { using var __prof = Imperium.Core.Prof.S("collectTaxes");
         double baron = 0; foreach (var pid in k.provinces) baron += state.provinces[pid].stats?.baronGold ?? 0;
         double due = Math.Max(0, s.prod["gold"]) + baron, have = Math.Max(0, coinOr0(k));
         double f = due > have ? (due > 0 ? have / due : 0) : 1;
@@ -94,7 +94,7 @@ public static class Coin
         foreach (var pid in k.provinces) { var p = state.provinces[pid]; if (p.stats != null && p.stats.baronGold != 0) p.purse = p.purse + p.stats.baronGold; }
     }
     public static void mintSilver(World state, Kingdom k, KingdomStats s)
-    {
+    { using var __prof = Imperium.Core.Prof.S("mintSilver");
         var w = coinWorld(state); double crown = 0, people = 0;
         foreach (var pid in k.provinces)
         {
@@ -182,7 +182,7 @@ public static class Coin
     }
     public static double expectedCoin(World state) { var w = coinWorld(state); return w.start + w.minted + w.abroadIn - w.abroadOut - w.worn + w.created + w.voided; }
     public static void coinYearly(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("coinYearly");
         foreach (var k in state.kingdoms)
         {
             if (!k.alive || k.ledger == null) continue;
@@ -192,7 +192,7 @@ public static class Coin
         }
     }
     public static void coinTickEnd(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("coinTickEnd");
         var w = coinWorld(state);
         if (!w.ready)
         {

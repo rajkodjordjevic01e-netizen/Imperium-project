@@ -9,7 +9,7 @@ public static class RealmMarket
     public static double baseUse(Kingdom k, string g) { double pop = Or(k.stats?.pop ?? 0, 0); return g == "food" ? pop * ECO2.food : pop * Or(ECO2.needs[g], 0); }
 
     public static void realmMarketDaily(World state, Kingdom k, KingdomStats s, NumMap start)
-    {
+    { using var __prof = Imperium.Core.Prof.S("realmMarketDaily");
         var use = k.use ??= new NumMap(); var rp = k.rp ??= new NumMap(); var end = k.resEnd ?? new NumMap();
         foreach (var g in GOODS)
         {
@@ -47,7 +47,7 @@ public static class RealmMarket
     public static TAX_LEVELSItem_T taxLevelOf(double i) => i >= 0 && i < TAX_LEVELS.Count && i == Math.Floor(i) ? TAX_LEVELS[(int)i] : null;
 
     public static void realmTradeMonthly(World state, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("realmTradeMonthly");
         var mk = state.market; if (mk == null || k.use == null) return;
         double fee = tradeFee(state, k), sale = 1 + bestMarket(state, k) * ECO2.marketSale;
         double share = taxLevelOf(k.taxLevel)?.share ?? 0.16;

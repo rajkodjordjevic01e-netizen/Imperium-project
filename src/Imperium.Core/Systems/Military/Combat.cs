@@ -37,8 +37,15 @@ public static partial class Combat
     /// <summary>Estimate an army's fighting strength (AI and UI).</summary>
     public static double strength(NumMap units, NumMap mods = null, bool siege = false)
     {
-        double s = 0;
         if (units == null) return 0;
+        if (units.memoV == units.Version && units.memoMods == mods && units.memoSiege == siege && (mods == null || units.memoModsV == mods.Version)) return units.memoVal;
+        double r = strengthRaw(units, mods, siege);
+        units.memoV = units.Version; units.memoMods = mods; units.memoModsV = mods?.Version ?? 0; units.memoSiege = siege; units.memoVal = r;
+        return r;
+    }
+    static double strengthRaw(NumMap units, NumMap mods, bool siege)
+    {
+        double s = 0;
         foreach (var kv in units)
         {
             var d = UNITS[kv.Key]; double n = kv.Value; if (d == null || n == 0 || double.IsNaN(n)) continue;

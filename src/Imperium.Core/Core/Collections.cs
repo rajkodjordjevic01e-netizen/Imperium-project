@@ -72,6 +72,8 @@ public sealed class OMap<T> : IEnumerable<KeyValuePair<string, T>>
     Dictionary<string, int> idx;
     E[] es;
     int n, count, dead, compactions; bool hasIntKey;
+    /// <summary>Bumped on every write; lets pure functions of a map's contents memoise safely.</summary>
+    public int Version;
     public OMap() { es = System.Array.Empty<E>(); }
     public OMap(int capacity) { es = capacity > 0 ? new E[capacity] : System.Array.Empty<E>(); }
     public int Count => count;
@@ -91,6 +93,7 @@ public sealed class OMap<T> : IEnumerable<KeyValuePair<string, T>>
         get { int i = Find(k); return i >= 0 ? es[i].v : default; }
         set
         {
+            Version++;
             int i = Find(k); if (i >= 0) { es[i].v = value; return; }
             if (n == es.Length) Grow();
             es[n].k = k; es[n].v = value;
@@ -112,11 +115,12 @@ public sealed class OMap<T> : IEnumerable<KeyValuePair<string, T>>
     public bool Remove(string k)
     {
         int i = Find(k); if (i < 0) return false;
+        Version++;
         idx?.Remove(k); es[i] = default; dead++; count--;
         if (dead > 16 && dead > n / 2) Compact();
         return true;
     }
-    public void Clear() { idx = null; es = System.Array.Empty<E>(); n = count = dead = 0; hasIntKey = false; }
+    public void Clear() { Version++; idx = null; es = System.Array.Empty<E>(); n = count = dead = 0; hasIntKey = false; }
     void Compact()
     {
         int j = 0;
@@ -177,6 +181,9 @@ public sealed class NumMap : IEnumerable<KeyValuePair<string, double>>
     readonly OMap<double> m;
     public NumMap() { m = new OMap<double>(); }
     public NumMap(int capacity) { m = new OMap<double>(capacity); }
+    public int Version => m.Version;
+    // Memo slot for Combat.strength (a pure function of this map, the mods map and the siege flag).
+    internal NumMap memoMods; internal int memoV = -1, memoModsV; internal bool memoSiege; internal double memoVal;
     public double this[string k] { get => m[k]; set => m[k] = value; }
     public bool Has(string k) => m.ContainsKey(k);
     public int Count => m.Count;

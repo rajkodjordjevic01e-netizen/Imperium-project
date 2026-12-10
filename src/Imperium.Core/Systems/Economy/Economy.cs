@@ -53,7 +53,7 @@ public static class Economy
         double colonyEff = p.colony ? Clamp(ECON.colonyBaseEff + Or(m["colonyEff"], 0), 0.3, 1) : 1;
         double general = (1 + lvl(p, "guildhall") * PROD["guildhall"] + lvl(p, "fortress") * PROD["fortress"] + gov["prod"] + (isCapital(state, p) ? PROD["capital"] : 0)) * happyEff * (1 - p.devastation * 0.7) * Math.Max(0.3, 1 - ox) * colonyEff * Or(state.preset.resourceMult, 1) * (rebellion || occupied ? 0 : 1);
         var prod = NumMap.Of(("food", 0), ("wood", 0), ("stone", 0), ("iron", 0), ("gold", 0));
-        var @out = new NumMap(); foreach (var s2 in SECTORS) @out[s2] = Workforce.sectorOutput(p, s2, Or(workers[s2], 0), k);
+        var @out = new NumMap(8); for (int si = 0; si < SECTORS.Count; si++) { var s2 = SECTORS[si]; @out[s2] = sectorOutputMemo(p, si, s2, Or(workers[s2], 0), k); }
         prod["food"] = @out["farm"] * Seasons.foodSeason(state, p) * (1 + Or(m["food"], 0)) * general;
         prod["wood"] = @out["lumber_mill"] * (1 + Or(m["wood"], 0)) * general;
         prod["stone"] = @out["quarry"] * (1 + Or(m["stone"], 0)) * general;
@@ -77,6 +77,17 @@ public static class Economy
         return new ProvinceStats { labor = labor, jobs = labor, employed = employed, unemployed = unemployed, workers = workers, @out = @out, value = value, valueBase = valueBase, silver = silver, merchant = merchant, prod = prod, tax = tax, consumption = consumption, crownShare = share, baronGold = baronGold, housing = shelter, shelter = shelter, riot = riot, rebellion = rebellion, gov = gov, happyEff = happyEff, taxLevel = taxLevel, ox = ox };
     }
 
+    /// <summary>Workforce.sectorOutput memoised per province and sector on everything it reads (same value, same bits).</summary>
+    static double sectorOutputMemo(Province p, int si, string s, double n, Kingdom k)
+    {
+        var a = p._secMemo ??= new Province.SecMemo[8];
+        ref var m = ref a[si];
+        var b = p.buildings; double pop = si == 4 ? p.pop : 0;
+        if (m.set && BitConverter.DoubleToInt64Bits(m.n) == BitConverter.DoubleToInt64Bits(n) && m.b == b && m.bv == b.Version && BitConverter.DoubleToInt64Bits(m.pop) == BitConverter.DoubleToInt64Bits(pop) && m.k == k && (object)m.culture == k?.culture && (object)m.terrain == p.terrain && m.river == p.river && m.coastal == p.coastal && m.cells.Equals(p.cells)) return m.r;
+        double r = Workforce.sectorOutput(p, s, n, k);
+        m = new Province.SecMemo { set = true, n = n, b = b, bv = b.Version, pop = pop, k = k, culture = k?.culture, terrain = p.terrain, river = p.river, coastal = p.coastal, cells = p.cells, r = r };
+        return r;
+    }
     public static double maintenanceOf(Province p)
     {
         if (p._maintB == p.buildings && p._maintV == p.buildings.Version) return p._maint;

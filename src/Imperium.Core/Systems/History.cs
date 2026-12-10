@@ -4,6 +4,7 @@ namespace Imperium.Sim;
 public static class History
 {
     const int MAX_HISTORY = 6000, MAX_NOTES = 300, MAX_ACTIVITY = 40;
+    [ThreadStatic] static List<HistoryEntry> trimmedList; [ThreadStatic] static int trimmedCount;
     public static HistoryEntry chronicle(World state, string type, string text, IEnumerable<int> kingdoms = null, double importance = 2, NumMap extra = null)
     { using var __prof = Imperium.Core.Prof.S("chronicle");
         var ks = kingdoms as List<int> ?? (kingdoms != null ? new List<int>(kingdoms) : new List<int>()); // a live list stays live, as in JS (the entry shares the array)
@@ -16,9 +17,19 @@ public static class History
         state.journal?.Event(state, e);
         if (state.history.Count > MAX_HISTORY)
         {
-            int n = state.history.Count; var keep = new List<HistoryEntry>(n);
-            for (int i = 0; i < n; i++) { var h = state.history[i]; if (h.imp >= 3 || i > n - MAX_HISTORY / 2) keep.Add(h); }
-            state.history = keep;
+            int n = state.history.Count;
+            if (ReferenceEquals(trimmedList, state.history) && trimmedCount == n - 1)
+            {
+                // Trimmed on the previous add: the same filter now only drops the one entry that just left the recent window.
+                int i = n - MAX_HISTORY / 2; if (state.history[i].imp < 3) state.history.RemoveAt(i);
+            }
+            else
+            {
+                var keep = new List<HistoryEntry>(n);
+                for (int i = 0; i < n; i++) { var h = state.history[i]; if (h.imp >= 3 || i > n - MAX_HISTORY / 2) keep.Add(h); }
+                state.history = keep;
+            }
+            trimmedList = state.history; trimmedCount = state.history.Count;
         }
         if (state.playerId != null && state.kingdoms[state.playerId.Value].alive)
         {

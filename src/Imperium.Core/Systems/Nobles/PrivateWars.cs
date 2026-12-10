@@ -30,7 +30,7 @@ public static partial class PrivateWars
         return (Round(Math.Min(men, cap)), Math.Min(men, cap) * spec);
     }
     public static void privateWarsMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("privateWarsMonthly");
         state.privateWars ??= new List<PrivateWar>();
         foreach (var k in Live(state.kingdoms))
         {

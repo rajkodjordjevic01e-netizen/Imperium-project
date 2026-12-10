@@ -82,7 +82,7 @@ public static class Cli
         double total = sw.Elapsed.TotalMilliseconds;
         Console.WriteLine($"{days} days to {w.day} (y{w.day / 365}): {total / days:F2} ms/day, slowest {worst:F1} ms (day {worstDay}; after 60-day warm-up; warm-up slowest {first:F0} ms)");
         Console.WriteLine($"  slowest day: {worstParts}");
-        Console.WriteLine($"  GC gen0/1/2: {GC.CollectionCount(0) - g0}/{GC.CollectionCount(1) - g1}/{GC.CollectionCount(2) - g2}, allocated {(GC.GetTotalAllocatedBytes() - al0) / 1e6 / days:F1} MB/day, pause {(GC.GetTotalPauseDuration() - gp0).TotalMilliseconds / days:F2} ms/day, heap {GC.GetGCMemoryInfo().HeapSizeBytes / 1e6:F0} MB, max pause {Enumerable.Range(0, 3).Select(i => GC.GetGCMemoryInfo((GCKind)i)).SelectMany(g => g.PauseDurations.ToArray()).Max().TotalMilliseconds:F0} ms");
+        Console.WriteLine($"  GC gen0/1/2: {GC.CollectionCount(0) - g0}/{GC.CollectionCount(1) - g1}/{GC.CollectionCount(2) - g2}, allocated {(GC.GetTotalAllocatedBytes() - al0) / 1e6 / days:F1} MB/day, pause {(GC.GetTotalPauseDuration() - gp0).TotalMilliseconds / days:F2} ms/day, heap {GC.GetGCMemoryInfo().HeapSizeBytes / 1e6:F0} MB, last pauses {string.Join(" ", new[] { GCKind.Ephemeral, GCKind.FullBlocking, GCKind.Background }.Select(kd => { var g = GC.GetGCMemoryInfo(kd); return $"{kd}:gen{g.Generation}:{g.PauseDurations[0].TotalMilliseconds:F0}+{g.PauseDurations[1].TotalMilliseconds:F0}ms/promoted {g.PromotedBytes / 1e6:F0}MB"; }))}");
         foreach (var kv in Engine.Profile.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {kv.Key,-18} {kv.Value / days,8:F2} ms/day");
         Engine.Profile = null; Imperium.Core.Prof.Report(days);
         if (outp != null) File.WriteAllText(outp, JsSave.ExportFile(w));

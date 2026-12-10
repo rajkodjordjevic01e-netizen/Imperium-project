@@ -97,7 +97,7 @@ public static class Relations
         {
             var r = kv.Value;
             r.hostility *= 0.97; r.trust *= 0.985; r.fear *= 0.95; r.respect *= 0.98; r.alignment *= 0.99;
-            r.mem = r.mem.Where(m => memStrength(state, m) > 0.02).ToList();
+            if (r.mem.Count > 0) r.mem.RemoveAll(m => !(memStrength(state, m) > 0.02)); // in place (JS filter made a copy; nothing else holds it)
         }
     }
     public static void adjust(World state, int a, int b, double trust = 0, double hostility = 0, double fear = 0, double respect = 0, double alignment = 0)

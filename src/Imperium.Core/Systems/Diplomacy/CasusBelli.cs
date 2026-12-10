@@ -81,5 +81,5 @@ public static class CasusBelli
         if (cb.type == "retribution" || cb.type == "liberation") Standing.addHonor(state, wl, 5);
         if (state.claims != null) state.claims = state.claims.Where(c => !(c.holder == w.attLeader && c.target == w.defLeader && (c.type == "claim" || c.type == "retribution") && cl.Count > 0)).ToList();
     }
-    public static void claimsMonthly(World state) { if (state.claims != null) state.claims = state.claims.Where(c => c.until > state.day && state.K(c.holder)?.alive == true && state.K(c.target)?.alive == true).ToList(); }
+    public static void claimsMonthly(World state) { using var __prof = Imperium.Core.Prof.S("claimsMonthly"); if (state.claims != null) state.claims = state.claims.Where(c => c.until > state.day && state.K(c.holder)?.alive == true && state.K(c.target)?.alive == true).ToList(); }
 }

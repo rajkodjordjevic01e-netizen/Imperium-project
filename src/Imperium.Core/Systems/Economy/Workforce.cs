@@ -62,14 +62,21 @@ public static class Workforce
         var W = new Dictionary<int, double>(); var share = new IdMap<double>();
         foreach (var p in ps) { W[p.id] = Math.Max(1, workforceOf(p)); share[p.id] = 0; }
         double food = 0;
+        // Greedy fill, as in JS; each province's marginal value is cached and recomputed only when its share changes.
+        var marg = new double[ps.Count]; for (int i = 0; i < ps.Count; i++) marg[i] = double.NaN;
         for (int guard = 0; food < need && guard < 4000; guard++)
         {
-            Province best = null; double bv = 0;
-            foreach (var p in ps) { double sh = share[p.id]; if (sh >= MAX_FOOD) continue; double v = marginalOf(p, "farm", sh * W[p.id], k); if (v > bv) { bv = v; best = p; } }
+            Province best = null; double bv = 0; int bi = -1;
+            for (int i = 0; i < ps.Count; i++)
+            {
+                var p = ps[i]; double sh = share[p.id]; if (sh >= MAX_FOOD) continue;
+                if (double.IsNaN(marg[i])) marg[i] = marginalOf(p, "farm", sh * W[p.id], k);
+                double v = marg[i]; if (v > bv) { bv = v; best = p; bi = i; }
+            }
             if (best == null) break;
             double w = W[best.id], sh0 = share[best.id], add = Math.Min(0.025, MAX_FOOD - sh0);
             food += (sectorOutput(best, "farm", (sh0 + add) * w, k) - sectorOutput(best, "farm", sh0 * w, k)) * fm;
-            share[best.id] = sh0 + add;
+            share[best.id] = sh0 + add; marg[bi] = double.NaN;
         }
         k.farmPlan = share;
     }

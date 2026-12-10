@@ -77,7 +77,7 @@ public static partial class Subjects
     }
 
     public static void vassalsMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("vassalsMonthly");
         foreach (var t in state.treaties.Where(x => x.type == "vassal").ToList())
         {
             var O = state.K(t.a); var V = state.K(t.b);
@@ -162,7 +162,7 @@ public static partial class Subjects
         History.chronicle(state, "federation", $"The {f.name} broke apart ({why}); its vault was shared out by deposits.", f.members, 3);
     }
     public static void federationsMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("federationsMonthly");
         foreach (var f in state.federations.ToList())
         {
             initFederation(f);

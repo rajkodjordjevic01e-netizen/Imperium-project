@@ -38,7 +38,7 @@ public static partial class Networks
     static void loseNet(Kingdom k, int t, double v) { k.spyNet ??= new(); k.spyNet[t] = Math.Max(0, netOf(k, t) - v); }
 
     public static void networksMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("networksMonthly");
         foreach (var k in Live(state.kingdoms))
         {
             if (!k.alive || k.id < 0) continue;

@@ -282,7 +282,7 @@ public static partial class GreatPowers
 
     /// <summary>Monthly: Great Power tribute payments (share of the payer's income).</summary>
     public static void gpTributeMonthly(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("gpTributeMonthly");
         foreach (var t in state.treaties)
         {
             if (t.type != "gp_tribute") continue;

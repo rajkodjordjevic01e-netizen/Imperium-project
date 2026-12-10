@@ -43,7 +43,7 @@ public static class Rivals
     }
     public static double rivalGraceLeft(World state, Kingdom k) => Math.Max(0, (k.rivalGraceUntil ?? 0) - state.day);
     public static void rivalsMonthly(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("rivalsMonthly");
         foreach (var k in state.kingdoms)
         {
             if (!k.alive || k.id < 0) continue;

@@ -42,7 +42,8 @@ public static partial class Ai
         var D = dangerOf(state, k, L);
         double d0 = D.Eval(0);
         double glory = gloryOf(mind.pers, L.knobs);
-        double forgone(int t) => conquestOption(state, k, t, L, glory);
+        var forgoneMemo = new Dictionary<int, double>(); // conquestOption is pure here; JS asked up to four times per partner
+        double forgone(int t) { if (!forgoneMemo.TryGetValue(t, out var v)) forgoneMemo[t] = v = conquestOption(state, k, t, L, glory); return v; }
         mind.danger = Round(d0);
         bool vassal = overlordOf(state, k.id) != null;
         var allies = alliesOf(state, k.id);

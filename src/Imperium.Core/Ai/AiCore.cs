@@ -177,10 +177,19 @@ public static partial class Ai
         return (age, rec.accuracy, rec.data);
     }
     public static bool hasFreshIntel(World state, int obs, int target) { var i = militaryIntel(state, obs, target); return i != null && i.Value.age <= INTEL_fresh; }
+    // A pure function of (seed, salt, obs, target, day bucket): memoised per world (the string hash is the slow part).
+    sealed class NoiseMemo { public string seed; public Dictionary<(string, int, int, double), double> m = new(); }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, NoiseMemo> noiseMemo = new();
     public static double noise(World state, string salt, int obs, int target, double period = 90)
     {
-        uint h = Rng.HashString($"{state.seed ?? "undefined"}:{salt}:{obs}:{target}:{Str(Math.Floor(state.day / period))}");
-        return ((h % 2001) / 1000.0) - 1;
+        double bucket = Math.Floor(state.day / period);
+        var nm = noiseMemo.GetOrCreateValue(state);
+        if (!ReferenceEquals(nm.seed, state.seed) || nm.m.Count > 200000) { nm.seed = state.seed; nm.m.Clear(); }
+        if (nm.m.TryGetValue((salt, obs, target, bucket), out var v)) return v;
+        uint h = Rng.HashString($"{state.seed ?? "undefined"}:{salt}:{obs}:{target}:{Str(bucket)}");
+        v = ((h % 2001) / 1000.0) - 1;
+        nm.m[(salt, obs, target, bucket)] = v;
+        return v;
     }
     public static double fieldPower(World state, int kid)
     {

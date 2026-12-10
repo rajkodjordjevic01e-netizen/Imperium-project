@@ -93,6 +93,8 @@ public sealed partial class Province
     // Memo slots for pure functions of the province's maps (keyed on map identity + version; never saved).
     internal sealed class PaidMemo { public Kingdom k; public NumMap b, g, t; public int bv, gv, tv; public NumMap r; }
     [System.Text.Json.Serialization.JsonIgnore] internal PaidMemo _paidMemo;
+    internal struct SecMemo { public bool set, river, coastal; public double n, pop, cells, r; public NumMap b; public int bv; public Kingdom k; public string culture, terrain; }
+    [System.Text.Json.Serialization.JsonIgnore] internal SecMemo[] _secMemo;
     [System.Text.Json.Serialization.JsonIgnore] internal NumMap _maintB; [System.Text.Json.Serialization.JsonIgnore] internal int _maintV = -1; [System.Text.Json.Serialization.JsonIgnore] internal double _maint;
 }
 /// <summary>ai/war.js: an army being ferried over the sea (gather -> sail -> return).</summary>

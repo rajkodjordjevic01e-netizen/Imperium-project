@@ -73,7 +73,7 @@ public static class Standing
     public static double gpCount(World state) => state.settings?.size == "large" || state.settings?.size == "extreme" ? GREAT_POWER.countLarge : GREAT_POWER.count;
     public static bool isGreatPower(World state, int kid) => state.greatPowers?.Contains(kid) ?? false;
     public static void greatPowersYearly(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("greatPowersYearly");
         var sc = powerScores(state);
         var ranked = state.kingdoms.Where(k => gpEligible(state, k)).OrderByDescending(k => Or(sc[k.id], 0)).ThenBy(k => k.id).Take((int)gpCount(state)).Select(k => k.id).ToList();
         var old = state.greatPowers ?? new List<int>();
@@ -99,7 +99,7 @@ public static class Standing
         state.treaties = state.treaties.Where(t => !(t.a == k.id && (t.type == "gp_tribute" || t.type == "sphere"))).ToList();
     }
     public static void standingMonthly(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("standingMonthly");
         foreach (var k in state.kingdoms)
         {
             if (!k.alive || k.id < 0) continue;
@@ -111,7 +111,7 @@ public static class Standing
         }
     }
     public static void gpSuspectMonthly(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("gpSuspectMonthly");
         var o = new OMap<double>();
         foreach (var g in state.greatPowers ?? new List<int>())
         {

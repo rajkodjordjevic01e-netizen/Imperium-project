@@ -65,58 +65,55 @@ public sealed class IdMap<T> : IEnumerable<KeyValuePair<int, T>>
 /// </summary>
 public sealed class OMap<T> : IEnumerable<KeyValuePair<string, T>>
 {
-    // Small maps (the common case: costs, resources, modifiers) use a linear scan over parallel arrays; a dictionary
-    // index is built only past SMALL entries. Removed slots stay as holes (live=false) until compaction.
+    // Small maps (the common case: costs, resources, modifiers) use a linear scan over one entry array; a dictionary
+    // index is built only past SMALL entries. Removed slots stay as holes (key null) until compaction.
     const int SMALL = 12;
+    struct E { public string k; public T v; }
     Dictionary<string, int> idx;
-    string[] ks = System.Array.Empty<string>();
-    T[] vs = System.Array.Empty<T>();
-    bool[] live = System.Array.Empty<bool>();
+    E[] es;
     int n, count, dead, compactions; bool hasIntKey;
+    public OMap() { es = System.Array.Empty<E>(); }
+    public OMap(int capacity) { es = capacity > 0 ? new E[capacity] : System.Array.Empty<E>(); }
     public int Count => count;
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     int Find(string k)
     {
         if (k == null) return -1;
         if (idx != null) return idx.TryGetValue(k, out var i) ? i : -1;
-        for (int i = 0; i < n; i++) if (live[i] && (ReferenceEquals(ks[i], k) || string.Equals(ks[i], k))) return i;
+        var a = es;
+        for (int i = 0; i < n; i++) { var x = a[i].k; if (ReferenceEquals(x, k) || (x != null && x.Length == k.Length && string.Equals(x, k))) return i; }
         return -1;
     }
     public bool ContainsKey(string k) => Find(k) >= 0;
     public T this[string k]
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get { int i = Find(k); return i >= 0 ? vs[i] : default; }
+        get { int i = Find(k); return i >= 0 ? es[i].v : default; }
         set
         {
-            int i = Find(k); if (i >= 0) { vs[i] = value; return; }
-            if (n == ks.Length) Grow();
-            ks[n] = k; vs[n] = value; live[n] = true;
+            int i = Find(k); if (i >= 0) { es[i].v = value; return; }
+            if (n == es.Length) System.Array.Resize(ref es, es.Length == 0 ? 4 : es.Length * 2);
+            es[n].k = k; es[n].v = value;
             if (idx != null) idx[k] = n; else if (count + 1 > SMALL) BuildIdx(n + 1);
             n++; count++;
             if (!hasIntKey && IsIntKey(k)) hasIntKey = true;
         }
     }
-    void Grow()
-    {
-        int cap = ks.Length == 0 ? 4 : ks.Length * 2;
-        System.Array.Resize(ref ks, cap); System.Array.Resize(ref vs, cap); System.Array.Resize(ref live, cap);
-    }
-    void BuildIdx(int upTo) { idx = new Dictionary<string, int>(upTo * 2); for (int i = 0; i < upTo; i++) if (live[i]) idx[ks[i]] = i; }
-    public bool TryGetValue(string k, out T v) { int i = Find(k); if (i >= 0) { v = vs[i]; return true; } v = default; return false; }
+    void BuildIdx(int upTo) { idx = new Dictionary<string, int>(upTo * 2); for (int i = 0; i < upTo; i++) if (es[i].k != null) idx[es[i].k] = i; }
+    public bool TryGetValue(string k, out T v) { int i = Find(k); if (i >= 0) { v = es[i].v; return true; } v = default; return false; }
     public bool Remove(string k)
     {
         int i = Find(k); if (i < 0) return false;
-        idx?.Remove(k); live[i] = false; vs[i] = default; ks[i] = null; dead++; count--;
+        idx?.Remove(k); es[i] = default; dead++; count--;
         if (dead > 16 && dead > n / 2) Compact();
         return true;
     }
-    public void Clear() { idx = null; ks = System.Array.Empty<string>(); vs = System.Array.Empty<T>(); live = System.Array.Empty<bool>(); n = count = dead = 0; hasIntKey = false; }
+    public void Clear() { idx = null; es = System.Array.Empty<E>(); n = count = dead = 0; hasIntKey = false; }
     void Compact()
     {
         int j = 0;
-        for (int i = 0; i < n; i++) if (live[i]) { ks[j] = ks[i]; vs[j] = vs[i]; live[j] = true; j++; }
-        for (int i = j; i < n; i++) { ks[i] = null; vs[i] = default; live[i] = false; }
+        for (int i = 0; i < n; i++) if (es[i].k != null) es[j++] = es[i];
+        for (int i = j; i < n; i++) es[i] = default;
         n = j; dead = 0; compactions++;
         if (idx != null) { if (count > SMALL) BuildIdx(n); else idx = null; }
     }
@@ -131,43 +128,47 @@ public sealed class OMap<T> : IEnumerable<KeyValuePair<string, T>>
     List<int> Order()
     {
         var o = new List<int>(count);
-        if (hasIntKey)
-        {
-            var ints = new List<(long, int)>();
-            for (int i = 0; i < n; i++) if (live[i] && IsIntKey(ks[i])) ints.Add((long.Parse(ks[i]), i));
-            ints.Sort((a, b) => a.Item1.CompareTo(b.Item1));
-            foreach (var x in ints) o.Add(x.Item2);
-            for (int i = 0; i < n; i++) if (live[i] && !IsIntKey(ks[i])) o.Add(i);
-        }
-        else for (int i = 0; i < n; i++) if (live[i]) o.Add(i);
+        var ints = new List<(long, int)>();
+        for (int i = 0; i < n; i++) if (es[i].k != null && IsIntKey(es[i].k)) ints.Add((long.Parse(es[i].k), i));
+        ints.Sort((a, b) => a.Item1.CompareTo(b.Item1));
+        foreach (var x in ints) o.Add(x.Item2);
+        for (int i = 0; i < n; i++) if (es[i].k != null && !IsIntKey(es[i].k)) o.Add(i);
         return o;
     }
     public List<string> Keys() { var r = new List<string>(count); foreach (var kv in this) r.Add(kv.Key); return r; }
     public List<T> Values() { var r = new List<T>(count); foreach (var kv in this) r.Add(kv.Value); return r; }
-    public IEnumerator<KeyValuePair<string, T>> GetEnumerator()
-    {
-        if (!hasIntKey)
-        {
-            // insertion order; a snapshot of the length so additions during the loop are not visited (as before)
-            int end = n, cv = compactions;
-            for (int i = 0; i < end; i++)
-            {
-                if (compactions != cv) throw new InvalidOperationException("OMap compacted during enumeration");
-                if (live[i]) yield return new KeyValuePair<string, T>(ks[i], vs[i]);
-            }
-            yield break;
-        }
-        foreach (var kv in Slow()) yield return kv;
-    }
-    IEnumerable<KeyValuePair<string, T>> Slow() { foreach (var i in Order()) if (live[i]) yield return new KeyValuePair<string, T>(ks[i], vs[i]); }
+    public Enumerator GetEnumerator() => new Enumerator(this);
+    IEnumerator<KeyValuePair<string, T>> IEnumerable<KeyValuePair<string, T>>.GetEnumerator() => GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-    public OMap<T> Clone() { var c = new OMap<T>(); foreach (var kv in this) c[kv.Key] = kv.Value; return c; }
+    /// <summary>JS property order: integer-like keys ascending, then insertion order. Keys added during the loop are not visited.</summary>
+    public struct Enumerator : IEnumerator<KeyValuePair<string, T>>
+    {
+        readonly OMap<T> m; readonly List<int> order; readonly int end, cv; int i; KeyValuePair<string, T> cur;
+        internal Enumerator(OMap<T> m) { this.m = m; order = m.hasIntKey ? m.Order() : null; end = order?.Count ?? m.n; cv = m.compactions; i = -1; cur = default; }
+        public bool MoveNext()
+        {
+            while (++i < end)
+            {
+                if (m.compactions != cv) throw new InvalidOperationException("OMap compacted during enumeration");
+                int j = order != null ? order[i] : i;
+                var e = m.es[j]; if (e.k != null) { cur = new KeyValuePair<string, T>(e.k, e.v); return true; }
+            }
+            return false;
+        }
+        public KeyValuePair<string, T> Current => cur;
+        object IEnumerator.Current => cur;
+        public void Reset() => i = -1;
+        public void Dispose() { }
+    }
+    public OMap<T> Clone() { var c = new OMap<T>(count); foreach (var kv in this) c[kv.Key] = kv.Value; return c; }
 }
 
 /// <summary>Number bags ({ food: 1, gold: 3 }) with JS defaults: a missing key reads 0.</summary>
 public sealed class NumMap : IEnumerable<KeyValuePair<string, double>>
 {
-    readonly OMap<double> m = new();
+    readonly OMap<double> m;
+    public NumMap() { m = new OMap<double>(); }
+    public NumMap(int capacity) { m = new OMap<double>(capacity); }
     public double this[string k] { get => m[k]; set => m[k] = value; }
     public bool Has(string k) => m.ContainsKey(k);
     public int Count => m.Count;
@@ -176,11 +177,12 @@ public sealed class NumMap : IEnumerable<KeyValuePair<string, double>>
     public List<string> Keys() => m.Keys();
     public List<double> Values() => m.Values();
     public double Add(string k, double v) { double x = m[k] + v; m[k] = x; return x; }
-    public NumMap Clone() { var c = new NumMap(); foreach (var kv in m) c[kv.Key] = kv.Value; return c; }
+    public NumMap Clone() { var c = new NumMap(m.Count); foreach (var kv in m) c[kv.Key] = kv.Value; return c; }
     public double Sum() { double s = 0; foreach (var kv in m) s += kv.Value; return s; }
-    public IEnumerator<KeyValuePair<string, double>> GetEnumerator() => m.GetEnumerator();
+    public OMap<double>.Enumerator GetEnumerator() => m.GetEnumerator();
+    IEnumerator<KeyValuePair<string, double>> IEnumerable<KeyValuePair<string, double>>.GetEnumerator() => m.GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-    public static NumMap Of(params (string, double)[] kv) { var n = new NumMap(); foreach (var (k, v) in kv) n[k] = v; return n; }
+    public static NumMap Of(params (string, double)[] kv) { var n = new NumMap(kv.Length); foreach (var (k, v) in kv) n[k] = v; return n; }
 }
 
 public static class NumMapExt

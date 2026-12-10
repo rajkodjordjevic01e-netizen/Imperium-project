@@ -316,17 +316,19 @@ public static class Economy
     }
 
     static double dimin(double L) => L <= 0 ? 0 : (1 - JsMath.pow(0.85, L)) / 0.15;
-    public static List<(string label, double v)> happinessBreakdown(World state, Province p, Kingdom k)
+    public static List<(string label, double v)> happinessBreakdown(World state, Province p, Kingdom k) { var o = new List<(string, double)>(); happinessParts(state, p, k, o); return o; }
+    /// <summary>The happiness parts; with o == null only their sum (labels not built), same order of addition.</summary>
+    static double happinessParts(World state, Province p, Kingdom k, List<(string, double)> o)
     {
         var e = p.stats ?? provinceEconomy(state, p, k);
-        var m = k.mods; var o = new List<(string, double)>();
-        void add(string label, double v) { if (Math.Abs(v) >= 0.5) o.Add((label, Round(v))); }
+        var m = k.mods; double sum = 0;
+        void add(string label, double v) { if (Math.Abs(v) >= 0.5) { double r = Round(v); sum += r; o?.Add((label, r)); } }
         var tl = RealmMarket.taxLevelOf(e.taxLevel);
         add("Base", HAPPY["base"]);
         add("Taxes: " + tl.name, tl.happy);
         add("Temple", HAPPY["temple"] * dimin(lvl(p, "temple")) * (1 + Or(m["templePower"], 0)));
         add("University", dimin(effLvl(p, "university")));
-        { double f = Culture.foreignShare(state, p); if (f > 0.005) add($"Foreign culture ({Str(Round(f * 100))}% not accepted)", CULTURE_RULES.foreignHappy * f); }
+        { double f = Culture.foreignShare(state, p); if (f > 0.005) add(o == null ? null : $"Foreign culture ({Str(Round(f * 100))}% not accepted)", CULTURE_RULES.foreignHappy * f); }
         add("Fortress", lvl(p, "fortress") * HAPPY["fortress"]);
         add("Town hall", lvl(p, "town_hall") * HAPPY["townHall"]);
         add("Capital", isCapital(state, p) ? HAPPY["capital"] : 0);
@@ -357,13 +359,9 @@ public static class Economy
         add("Honour", Clamp(((k.honor ?? 50) - 50) / 8, -5, 3));
         add("Restless nobles (long peace)", -Monthly.restlessness(state, k));
         if (p.modifiers != null) foreach (var ev in p.modifiers) add(ev.name, Or(ev.happiness, 0));
-        return o;
+        return sum;
     }
-    public static double happinessTarget(World state, Province p, Kingdom k)
-    {
-        double s = 0; foreach (var (_, v) in happinessBreakdown(state, p, k)) s += v;
-        return Clamp(s, 0, isCapital(state, p) ? 120 : 100);
-    }
+    public static double happinessTarget(World state, Province p, Kingdom k) => Clamp(happinessParts(state, p, k, null), 0, isCapital(state, p) ? 120 : 100);
     public static double garrisonSize(Province p) { double n = 0; if (p.garrison != null) foreach (var kv in p.garrison) n += Or(kv.Value, 0); return n; }
     public static double distance(World state, Province a, Province b) => Hypot(a.cx - b.cx, a.cy - b.cy);
 

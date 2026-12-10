@@ -6,12 +6,13 @@ public static class FreeGarrison
     public const double FREE_PER_LEVEL = 150;
     static double lv(Province p, string b) => p.buildings?[b] ?? 0;
     static readonly string[] BLDS = { "barracks", "archery_range", "stables", "siege_workshop", "arsenal" };
+    static readonly Dictionary<string, string[]> CANDS = BLDS.ToDictionary(b => b, b => UNIT_IDS.Where(u => !UNITS[u].noRecruit && Units.trainBuildingOf(u) == b).ToArray());
     static string bestFor(Kingdom k, Province p, string bld)
     {
         string best = null;
-        foreach (var u in UNIT_IDS)
+        foreach (var u in CANDS[bld])
         {
-            var d = UNITS[u]; if (d.noRecruit || Units.trainBuildingOf(u) != bld) continue;
+            var d = UNITS[u];
             bool bad = false;
             if (d.req?.b != null) foreach (var kv in d.req.b) if (lv(p, kv.Key) < kv.Value) { bad = true; break; }
             if (bad) continue;

@@ -618,6 +618,7 @@ public static partial class Ai
         opts.AddRange(diplomacyOptions(state, k, mind, L, rng)); opts.AddRange(courtOptions(state, k, mind, L));
         foreach (var o in opts) o.ratio = o.cost > 0 ? o.worth / o.cost : (o.worth > 0 ? double.PositiveInfinity : double.NegativeInfinity);
         JsSort(opts, OptCmp);
+        if (AiDbg.K != null && AiDbg.K == k.id.ToString()) { Console.Error.WriteLine($"DAY {state.day} gold {Js.Str(k.res["gold"])} H {Js.Str(L.H)} gp {Js.Str(L.gp)}"); foreach (var o in opts) Console.Error.WriteLine($"{o.id} | {o.label} | {Js.Str(o.worth)} | {Js.Str(o.cost)} | {Js.Str(o.gold)}"); }
         double floor = k.upkeepDue + L.up * 0.25;
         double hurdle = L.gp * knobs["keepHurdle"];
         double spent = 0; int taken = 0; AiOption blocked = null;

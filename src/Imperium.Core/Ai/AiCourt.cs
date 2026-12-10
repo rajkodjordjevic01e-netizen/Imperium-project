@@ -293,9 +293,10 @@ public static partial class Ai
                 if (net && !Networks.canNetMission(state, k, t, type).ok) return;
                 double p = Espionage.successChance(state, k, t, type, m.spies);
                 double caught = p * 0.08 + (1 - p) * 0.5;
-                double w = p * effect - caught * (honourP(honour) + (atWar ? 0 : L.inc * 0.5));
+                double mg = Networks.NET_MISSIONS.TryGetValue(type, out var nm) && nm != null ? (nm.gold ?? 0) : 0;
+                double w = p * effect - caught * (honourP(honour) + (atWar ? 0 : L.inc * 0.5)) - mg;
                 double sp = m.spies;
-                if (w > 0) o.Add(new AiOption { id = "spy_" + type, label = $"Spy mission: {m.name} in {T.name}", worth = w, cost = 0, gold = 0, area = "intrigue", act = _ => Espionage.sendMission(state, k, t, type, sp) });
+                if (w > 0) o.Add(new AiOption { id = "spy_" + type, label = $"Spy mission: {m.name} in {T.name}", worth = w, cost = mg, gold = mg, area = "intrigue", act = _ => Espionage.sendMission(state, k, t, type, sp) });
             }
             double Y = yieldOfK(T);
             if (mind.plan?.type == "prepare" && mind.plan.target == t && mind.plan.cb == "none" && fab != null && Networks.netOf(k, t) >= fab.net + 2 && k.spies < 2 && Networks.agentsOn(k, t) > 0 && !k.spyMissions.Any(m => m.type == "fabricate_claim"))

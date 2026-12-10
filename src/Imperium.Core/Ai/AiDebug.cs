@@ -1,0 +1,7 @@
+namespace Imperium.Sim;
+/// <summary>Parity debugging switches (env DBGK=kid dumps exchequer options, DBGW=kid:target dumps warValue parts).</summary>
+static class AiDbg
+{
+    public static readonly string K = Environment.GetEnvironmentVariable("DBGK");
+    public static readonly string W = Environment.GetEnvironmentVariable("DBGW");
+}

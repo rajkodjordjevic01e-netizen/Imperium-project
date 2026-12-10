@@ -35,8 +35,7 @@ public static partial class Ai
         if (coalition != null) foreach (var m in coalition.members) if (m != k.id) mine += perceivedField(state, k.id, m) * 0.8;
         var nearT = new HashSet<int>(); foreach (var pid in k.provinces) foreach (var nb in state.provinces[pid].neighbors) nearT.Add(nb.id);
         var tmods = T.mods ?? new NumMap();
-        double mineAtTake = mine;
-        bool takeable(Province q) => strength(q.garrison ?? new NumMap(), tmods) < mineAtTake * 0.5;
+        bool takeable(Province q) => strength(q.garrison ?? new NumMap(), tmods) < mine * 0.5; // JS closure: sees the later "mine *= 0.6 / myWars" (cands use the reduced value)
         var wanted = T.provinces.Select(pid => state.provinces[pid]).Where(q => q.stats != null && (nearT.Contains(q.id) || q.coastal) && takeable(q))
             .OrderByDescending(q => provinceYield(state, k, q)).ThenBy(q => q.id).Take(4).ToList();
         double wallsAll = Math.Max(0, Actions.militaryPower(state, t) - fieldPower(state, t)) * 2;
@@ -104,6 +103,7 @@ public static partial class Ai
             double vf = (p * gainsF - (1 - p) * lose - (costs - standing + standingF)) / Math.Pow(1 + L.r, 9) - forgeCost;
             if (vf > value) { value = vf; forge = true; }
         }
+        if (AiDbg.W != null && AiDbg.W == k.id + ":" + t) Console.Error.WriteLine($"WV {state.day} mine={Js.Str(mine)} theirs={Js.Str(theirs)} R={Js.Str(R)} p={Js.Str(p)} gains={Js.Str(gains)} M={Js.Str(M)} campaign={Js.Str(campaignCost)} rise={Js.Str(conquestRiseRate(state))} glory={Js.Str(gloryOf(mind.pers, L.knobs))} riv={Rivals.areRivals(state, k.id, t)} cands={string.Join("/", cands.Select(c => c.pid + "=" + Js.Str(c.v)))} casualties={Js.Str(casualties)} ex={Js.Str(ex)} home={Js.Str(home)} standing={Js.Str(standing)} lose={Js.Str(lose)} rho={Js.Str(rho)} value={Js.Str(value)} lost={Js.Str(H.lostYield)}");
         double limit = mind.revoltLimit;
         return new WarVal
         {

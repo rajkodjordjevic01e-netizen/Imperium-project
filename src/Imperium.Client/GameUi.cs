@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Imperium.Core;
 using Imperium.Sim;
+using Imperium.Data;
 using static Imperium.Client.U;
 
 namespace Imperium.Client;
@@ -102,7 +103,43 @@ public static class Ui2
         if (kid == null) return T("—", "muted");
         if (kid < 0 || kid >= w.kingdoms.Count) return T("?");
         var k = w.kingdoms[kid.Value];
-        return RowC("nowrap", Swatch(HexOf(k.color)), T((shortName ? k.@short : k.name) + (k.alive ? "" : " (fallen)") + (kid == w.playerId ? " (you)" : ""), kid == w.playerId ? "gold" : null)).Tip(k.name);
+        return RowC("nowrap", k.flag != null ? FlagImg(k.flag) : Swatch(HexOf(k.color)), T((shortName ? k.@short : k.name) + (k.alive ? "" : " (fallen)") + (kid == w.playerId ? " (you)" : ""), kid == w.playerId ? "gold" : null)).Tip(k.name);
+    }
+
+    /// <summary>common.js flagEl: a small flag picture (cached per flag and size).</summary>
+    public static UNode FlagImg(Flag f, int w = 15, int h = 10) => Img(FlagArt.Render(f, w, h));
+
+    /// <summary>menu.js flagEditor: preview + Random, field / second colour, pattern, symbol, symbol colour. Edits `f`
+    /// in place (a UI-side copy) and calls refresh.</summary>
+    public static UNode FlagEditor(Flag f, Action refresh)
+    {
+        UNode Swatches(Func<string> get, Action<string> set)
+        {
+            var row = RowC("mix");
+            foreach (var cc in C.FLAG_COLORS)
+            {
+                string id = cc["id"];
+                var sw = Btn(get() == id ? "●" : " ", () => { set(id); refresh(); }, "swatchbtn" + (get() == id ? " active" : ""), cc["name"]);
+                sw.Color = cc["hex"];
+                row.Kids.Add(sw);
+            }
+            return row;
+        }
+        UNode Opt(bool on, Flag look, string tip, Action pick) { var n = Img(FlagArt.Render(look, 36, 24)); n.OnClick = () => { pick(); refresh(); }; n.Tip = tip; if (on) n.Cls = "active"; return n; }
+        Flag With(string div, string sym) => new() { colors = new() { f.colors[0], f.colors[1] }, div = div, sym = sym, symColor = f.symColor };
+        var pats = Row(); foreach (var d in C.DIVISIONS) { string id = d["id"]; pats.Kids.Add(Opt(f.div == id, With(id, "none"), d["name"], () => f.div = id)); }
+        var syms = Row(); foreach (var id in Flags.SYMBOL_IDS) { string sid = id; syms.Kids.Add(Opt(f.sym == id, With("plain", id), C.SYMBOLS[id].name, () => f.sym = sid)); }
+        var box = Col(
+            Field("Field", Swatches(() => f.colors[0], v => f.colors[0] = v)),
+            Field("Second colour", Swatches(() => f.colors[1], v => f.colors[1] = v)),
+            Field("Pattern", pats), Field("Symbol", syms),
+            Field("Symbol colour", Swatches(() => f.symColor, v => f.symColor = v)));
+        var big = Col(Img(FlagArt.Render(f, 120, 80)), Btn("Random flag", () =>
+        {
+            var g = Flags.generateFlag(Random.Shared.Next().ToString(), 0, null);
+            f.colors = g.colors; f.div = g.div; f.sym = g.sym; f.symColor = g.symColor; refresh();
+        }, "small"));
+        return Col(RowC("nowrap", big.Kids[0], big.Kids[1]), box);
     }
 
     public static string HexOf(string color) { var (r, g, b) = MapImages.ParseColor(color); return $"#{r:x2}{g:x2}{b:x2}"; }

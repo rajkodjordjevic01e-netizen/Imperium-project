@@ -116,6 +116,13 @@ public static class UiView
     {
         var b = new Button { Text = n.Text ?? "", Disabled = n.Disabled, MouseDefaultCursorShape = Control.CursorShape.PointingHand, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         StyleBtn(b, n.Cls);
+        if (n.Has("swatchbtn") && n.Color != null)
+        {   // flag editor colour: a square of the colour, a ring when chosen
+            var c = new Color(n.Color); bool on = n.Has("active");
+            foreach (var st in new[] { "normal", "hover", "pressed", "focus" })
+                b.AddThemeStyleboxOverride(st, UiTheme.Box(c, on ? new Color("#ffe9a0") : new Color(0, 0, 0, 0.6f), on ? 2 : 1, 2, 0, 0));
+            b.Text = ""; b.CustomMinimumSize = new Vector2(20, 20);
+        }
         if (n.OnClick != null) b.Pressed += n.OnClick;
         return b;
     }
@@ -243,9 +250,22 @@ public static class UiView
         return c;
     }
 
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Imperium.Client.MapImages.Rgba, ImageTexture> texCache = new();
+    public static ImageTexture Tex(Imperium.Client.MapImages.Rgba img) =>
+        texCache.GetValue(img, i => ImageTexture.CreateFromImage(Image.CreateFromData(i.W, i.H, false, Image.Format.Rgba8, i.Px)));
+
     static Control ImageCtl(UNode n)
     {
-        var tex = ImageTexture.CreateFromImage(Image.CreateFromData(n.Image.W, n.Image.H, false, Image.Format.Rgba8, n.Image.Px));
+        var tex = Tex(n.Image);
+        if (n.OnClick != null)
+        {   // a clickable picture (flag editor options): framed, a gold frame when chosen
+            var b = new Button { Icon = tex, MouseDefaultCursorShape = Control.CursorShape.PointingHand, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+            bool on = n.Has("active");
+            foreach (var st in new[] { "normal", "hover", "pressed", "focus" })
+                b.AddThemeStyleboxOverride(st, UiTheme.Box(new Color(0, 0, 0, 0), on ? new Color("#ffe9a0") : st == "hover" ? new Color(1, 1, 1, 0.4f) : new Color(0, 0, 0, 0), 2, 2, 2, 2));
+            b.Pressed += n.OnClick;
+            return b;
+        }
         return new TextureRect { Texture = tex, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale,
             CustomMinimumSize = new Vector2((float)(n.Image.W * n.Scale), (float)(n.Image.H * n.Scale)), TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
     }

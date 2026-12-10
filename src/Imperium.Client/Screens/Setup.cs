@@ -1,6 +1,7 @@
 using Imperium.Data;
 using Imperium.Sim;
 using static Imperium.Client.U;
+using static Imperium.Client.Ui2;
 
 namespace Imperium.Client.Screens;
 
@@ -78,7 +79,9 @@ public sealed class SetupScreen
             preview != null ? Img(preview, St.size == "extreme" ? 1 : St.size == "large" ? 1.4 : St.size == "medium" ? 1.75 : 2.3) : null,
             T(previewInfo, "small muted"),
             Sep(),
-            Row(Btn("Back", back), Btn("Start campaign", () => start(St), "primary")));
+            Row(Btn("Back", back), Btn("Start campaign", () => start(St), "primary")),
+            Sep(),
+            St.observer ? null : Field("Your flag", FlagEditor(St.playerFlag, refresh), "Shown on the map at your capital, on your army banners and everywhere your realm is named."));
         return Col(Title("New Campaign"), RowC("nowrap", left.Cl("grow"), right));
     }
 }

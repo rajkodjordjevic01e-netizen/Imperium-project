@@ -12,6 +12,7 @@ public struct ArmyMark
     public bool Siege, Mine;
     public uint Rgb;                            // banner colour 0xRRGGBB
     public float[] Route;                       // own marching armies: x,y pairs of the planned path (map cells)
+    public Imperium.Sim.Flag Flag;              // owner's flag (a copy), drawn on the banner
 }
 
 /// <summary>A province marker (1.4.7 map.js drawMarkers): crown, free city, barbarian camp, fort, siege, plague,
@@ -24,6 +25,7 @@ public struct ProvMark
     public int Fort;           // fortress level (Military mode label)
     public uint Holy;          // holy site faith colour + 1 (0 = none)
     public string Special;     // special resource icon
+    public Imperium.Sim.Flag Flag;   // capital: the realm's flag on a pole
 }
 
 /// <summary>A fleet on the map (1.4.7 map.js drawFleets / ship).</summary>
@@ -74,6 +76,7 @@ public static class MapMarks
                 }
                 var m = new ArmyMark { Id = a.id, Owner = a.owner, Count = (int)Combat.unitCount(a.units), Slot = i, Slots = list.Count, X = (float)wx, Y = (float)wy,
                     Siege = a.siegeOf != null, Mine = a.owner == s.playerId };
+                m.Flag = a.owner >= 0 ? FlagOf(s, a.owner) : null;
                 if (a.owner == Imperium.Sim.Armies.BARBARIAN || s.K(a.owner) == null) m.Rgb = 0x5a140f;
                 else { var (r, g, b) = MapImages.ParseColor(s.kingdoms[a.owner].color); m.Rgb = (uint)(r << 16 | g << 8 | b); }
                 if (m.Mine && a.path.Count > 0)
@@ -85,6 +88,14 @@ public static class MapMarks
             }
         }
         return o.ToArray();
+    }
+
+    /// <summary>A sanitized copy of a realm's flag, shared while the flag object stays the same.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Imperium.Sim.Flag, Imperium.Sim.Flag> flagCopies = new();
+    static Imperium.Sim.Flag FlagOf(World s, int kid)
+    {
+        var f = s.K(kid)?.flag; if (f == null) return null;
+        return flagCopies.GetValue(f, x => FlagArt.Sanitize(x));
     }
 
     public static ProvMark[] Provinces(World s)
@@ -100,7 +111,7 @@ public static class MapMarks
             }
             var pm = new ProvMark { Pid = p.id, X = (float)(p.cx + 0.5), Y = (float)(p.cy + 0.5) };
             bool isCap = p.owner is int ow && s.kingdoms[ow].capital == p.id && (!fog || so == ow);
-            if (isCap) { pm.Kind = (byte)(p.owner == s.playerId ? 2 : 1); pm.GreatPower = Standing.isGreatPower(s, p.owner.Value); }
+            if (isCap) { pm.Kind = (byte)(p.owner == s.playerId ? 2 : 1); pm.GreatPower = Standing.isGreatPower(s, p.owner.Value); pm.Flag = FlagOf(s, p.owner.Value); }
             else if (p.type == "independent") pm.Kind = 3;
             else if (p.type == "barbarian" && p.camp != null) pm.Kind = 4;
             else if (Economy.lvl(p, "fortress") >= 3 && p.owner != null) pm.Kind = 5;

@@ -33,7 +33,20 @@ public static class RealmScreens
         var ruler = s.chars[k.rulerId];
         var heir = Chars.findHeir(s, k);
         var left = Col();
-        left.Kids.Add(Card(H3(k.name), T(ruler != null ? $"{ruler.name} of {k.dynasty}, age {Js.Str(Chars.age(s, ruler))}" + (k.regent != null ? " (regency)" : "") : "Interregnum"),
+        var head = RowC("nowrap", k.flag != null ? FlagImg(k.flag, 36, 24) : null, H3(k.name),
+            Btn("Change flag", () => { c.Objs["flagDraft"] = FlagArt.Sanitize(k.flag) ?? new Flag { colors = new() { "blue", "gold" }, div = "plain", sym = "crown", symColor = "gold" }; c.Refresh(); }, "small", "Redesign your flag (purely cosmetic)."));
+        if (c.Objs.TryGetValue("flagDraft", out var fdo) && fdo is Flag draft)
+        {
+            int kid = k.id;
+            left.Kids.Add(Card(H3("Your flag"), FlagEditor(draft, c.Refresh), Row(Btn("Cancel", () => { c.Objs.TryRemove("flagDraft", out object _fd); c.Refresh(); }),
+                Btn("Raise this flag", () =>
+                {
+                    c.Objs.TryRemove("flagDraft", out object _fd);
+                    var nf = FlagArt.Sanitize(draft);
+                    c.Act("flag", w => { if (nf != null) w.kingdoms[kid].flag = nf; return (true, null); }, "A new banner is raised.");
+                }, "primary"))));
+        }
+        left.Kids.Add(Card(head, T(ruler != null ? $"{ruler.name} of {k.dynasty}, age {Js.Str(Chars.age(s, ruler))}" + (k.regent != null ? " (regency)" : "") : "Interregnum"),
             T($"{C.GOVERNMENTS[k.government]?.name} · {Faith.faithName(s, k.religion)} · capital {s.provinces[k.capital].name}", "small muted"),
             T($"Heir: {(heir?.heir != null ? $"{heir.heir.name} (age {Js.Str(Chars.age(s, heir.heir))}, {heir.claim})" : "none — a succession crisis looms!")}", "small muted")));
         var sb = Economy.stabilityBreakdown(s, k);

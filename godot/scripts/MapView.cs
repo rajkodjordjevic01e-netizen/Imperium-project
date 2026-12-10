@@ -66,7 +66,7 @@ public partial class MapView : Node2D
         labels = new LabelLayer { ToScreen = c => GetViewport().GetCanvasTransform() * (c * PX), CellPx = () => cam.Zoom.X * PX, Geo = w };
         layer.AddChild(labels);
         armies = new ArmyLayer { ToScreen = c => GetViewport().GetCanvasTransform() * (c * PX), Zoom = () => cam.Zoom.X };
-        armies.Mode = () => labels.Mode;
+        armies.Mode = () => labels.Mode; armies.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         layer.AddChild(armies);
         Fit();
     }

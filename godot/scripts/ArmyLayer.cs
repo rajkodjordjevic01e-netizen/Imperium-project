@@ -59,18 +59,19 @@ public partial class ArmyLayer : Node2D
                 }
             }
             string label = a.Count >= 1000 ? (a.Count / 1000.0).ToString(a.Count >= 10000 ? "F0" : "F1", System.Globalization.CultureInfo.InvariantCulture) + "k" : a.Count.ToString();
-            float h = 13 * sc, w = Math.Max(18, label.Length * 6 + 8) * sc;
+            float h = 13 * sc, fw = a.Flag != null ? Mathf.Round(h * 1.4f) : 0, w = Math.Max(18, label.Length * 6 + 8) * sc + fw;
             var col = new Color(((a.Rgb >> 16) & 255) / 255f, ((a.Rgb >> 8) & 255) / 255f, (a.Rgb & 255) / 255f);
             bool sel = a.Id == SelectedArmy;
             var rim = sel ? new Color("#fff2b0") : a.Mine ? new Color("#ffd860") : new Color("#1a120a");
             var rect = new Rect2(at.X - w / 2, at.Y - h / 2, w, h);
             DrawRect(rect, col);
+            if (a.Flag != null) DrawTextureRect(FlagTex(a.Flag), new Rect2(rect.Position, new Vector2(fw, h)), false);
             DrawRect(rect, rim, false, sel ? 2.5f : 1.4f);
             DrawLine(new Vector2(at.X - w / 2, at.Y - h / 2), new Vector2(at.X - w / 2, at.Y + h / 2 + 7 * sc), rim, sel ? 2.5f : 1.4f);
             if (a.Siege) Swords(at + new Vector2(w / 2 + 6, 0), 4);
             int fs = (int)Math.Round(10 * sc);
             var size = font.GetStringSize(label, HorizontalAlignment.Left, -1, fs);
-            var pos = new Vector2(at.X - size.X / 2, at.Y + fs * 0.36f);
+            var pos = new Vector2(at.X + fw / 2 - size.X / 2, at.Y + fs * 0.36f);
             DrawStringOutline(font, pos, label, HorizontalAlignment.Left, -1, fs, 3, new Color(0, 0, 0, 0.6f));
             DrawString(font, pos, label, HorizontalAlignment.Left, -1, fs, Colors.White);
             hits.Add((at, Math.Max(10 * sc, w / 2 + 2), a.Id));
@@ -109,6 +110,12 @@ public partial class ArmyLayer : Node2D
             if (m.Kind is 1 or 2)
             {
                 Crown(c + new Vector2(0, -2), 7 * sc, m.Kind == 2);
+                if (m.Flag != null && cellPx >= 2.2f)
+                {   // the realm's flag on a pole beside the crown
+                    float fw = 15 * sc, fh = 10 * sc, px = c.X + 6 * sc, py = c.Y - 20 * sc;
+                    DrawLine(new Vector2(px, c.Y + 2 * sc), new Vector2(px, py), new Color("#2a1d10"), 1.4f);
+                    DrawTextureRect(FlagTex(m.Flag), new Rect2(px, py, fw, fh), false);
+                }
                 if (mode == "diplomatic" && m.GreatPower) Outlined(font, c + new Vector2(-16 * sc, -6 * sc), "♛", (int)(13 * sc), new Color("#f3d36b"), Ink);
             }
             else if (m.Kind == 3) { var r = new Rect2(c - new Vector2(4, 4) * sc, new Vector2(8, 8) * sc); DrawRect(r, new Color("#efe6d0")); DrawRect(r, new Color("#2a2016"), false, 1.2f); }
@@ -124,6 +131,15 @@ public partial class ArmyLayer : Node2D
             if (m.Special != null && (mode == "resource" || cellPx > 10)) DrawString(Emoji(), c + new Vector2(6 * sc, 8 * sc), m.Special, HorizontalAlignment.Left, -1, (int)(11 * sc));
             if (mode == "military" && cellPx > 4 && m.Fort > 0) Outlined(font, c + new Vector2(0, 12 * sc), "F" + m.Fort, (int)(10 * sc), Colors.White, Colors.Black);
         }
+    }
+
+    static readonly System.Collections.Generic.Dictionary<string, Texture2D> flagTex = new();
+    /// <summary>Flag texture, drawn once at 45x30 and scaled (filtered) to banner and pole sizes.</summary>
+    static Texture2D FlagTex(Imperium.Sim.Flag f)
+    {
+        var key = FlagArt.Key(f);
+        if (!flagTex.TryGetValue(key, out var t)) flagTex[key] = t = UiView.Tex(FlagArt.Render(f, 45, 30));
+        return t;
     }
 
     Font Emoji() => emoji ??= new SystemFont { FontNames = new[] { "Segoe UI Emoji", "Noto Color Emoji", "Apple Color Emoji" } };

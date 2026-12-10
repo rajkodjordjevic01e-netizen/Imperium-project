@@ -80,7 +80,7 @@ public static partial class Ai
         {
             if (!k.alive) continue; alive++;
             if (!aiControlled(k)) continue;
-            aiTick(state, k, rng);
+            aiTick(state, k, Cadence.Dice(state, rng, Cadence.SYS_AITICK, k.id));
             var m = k.mind; if (m != null && (!string.IsNullOrEmpty(m.shock) || m.nextExchequer <= state.day)) due.Add(k);
         }
         int cap = (int)Math.Max(TIME_BUDGET["reviewsPerDayMin"], Math.Ceiling(alive * TIME_BUDGET["reviewsSpread"] / Math.Max(1, ad["exchequerDays"])));
@@ -88,7 +88,7 @@ public static partial class Ai
         var st = state.stats ??= new WorldStats { yearly = new() };
         st.aiReviews += Math.Min(cap, due.Count);
         st.aiDeferred += Math.Max(0, due.Count - cap);
-        foreach (var k in due.Take(cap)) review(state, k, ad, rng);
+        foreach (var k in due.Take(cap)) review(state, k, ad, Cadence.Dice(state, rng, Cadence.SYS_REVIEW, k.id));
     }
 
     public static void review(World state, Kingdom k, NumMap ad = null, Rng rng = null)

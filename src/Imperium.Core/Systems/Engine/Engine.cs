@@ -25,60 +25,88 @@ public static partial class Engine
         var rng = Rng.FromState(state.rngState);
         state.diffParams = diffParams(state);
         state.day++;
+        bool normal = Cadence.Normal(state);
         bool monthly = isMonthStart(state.day), yearly = state.day % DAYS_PER_YEAR == 0;
+        Rng D(int sys, int sub = 0) => Cadence.Dice(state, rng, sys, sub);
+        bool M(int dom) => Cadence.Monthly(state, dom);
         prof("economy", () =>
         {
             foreach (var k in Live(state.kingdoms))
             {
                 if (!k.alive) continue;
-                Economy.economyTick(state, k, rng);
+                var r = D(Cadence.SYS_ECONOMY, k.id);
+                Economy.economyTick(state, k, r);
                 foreach (var d in Construction.constructionTick(state, k)) if (k.isPlayer) History.notify(state, $"{BUILDINGS[d.b].name} level {Str(d.level)} completed in {state.provinces[d.pid].name}.", "build", "construction", NumMap.Of(("pid", (double)d.pid)));
                 foreach (var d in Research.researchTick(state, k)) if (k.isPlayer) History.notify(state, $"Research complete: {TECHS[d.id].name} {Str(d.level)}.", "research", "research");
                 Armies.recruitmentTick(state, k);
                 Economy.stabilityTick(state, k);
-                foreach (var pid in Live(k.provinces)) Economy.populationTick(state, state.provinces[pid], k, rng);
+                foreach (var pid in Live(k.provinces)) Economy.populationTick(state, state.provinces[pid], k, r);
             }
             Coin.coinTickEnd(state);
             if (yearly) Coin.coinYearly(state);
         });
-        prof("military", () => { Armies.militaryTick(state, rng); Fleets.fleetTick(state, rng); Barbarians.barbarianArmiesTick(state); });
-        prof("diplomacy", () => { Wars.warTick(state); Treaties.treatyTick(state, monthly); });
+        prof("military", () => { Armies.militaryTick(state, D(Cadence.SYS_MILITARY)); Fleets.fleetTick(state, D(Cadence.SYS_FLEET)); Barbarians.barbarianArmiesTick(state); });
+        prof("diplomacy", () => { Wars.warTick(state); Treaties.treatyTick(state, M(16)); });
         prof("other", () =>
         {
             Fog.updateFogMemory(state);
-            Espionage.espionageTick(state, rng);
+            Espionage.espionageTick(state, D(Cadence.SYS_ESPIONAGE));
             Expansion.colonyTick(state);
-            Lifecycle.processDeathQueue(state, rng);
+            Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS));
         });
         prof("market", () => Market.marketTick(state));
         prof("ai", () => AiBrain.aiDay(state, rng));
-        if (monthly) prof("monthly", () =>
-        {
-            FreeGarrison.refillFreeGarrisons(state);
-            foreach (var k in Live(state.kingdoms)) if (k.alive) Workforce.autoWorkMonthly(state, k);
-            Monthly.economyMonthly(state, rng);
-            Prisoners.prisonersMonthly(state);
-            Lifecycle.lifecycleMonthly(state, rng);
-            prof("nobles", () => Houses.noblesMonthly(state, rng));
-            Lifecycle.processDeathQueue(state, rng);
-            Rebellion.rebellionMonthly(state, rng);
-            Events.eventsMonthly(state, rng);
-            Barbarians.barbariansMonthly(state, rng);
-            Expansion.independentsMonthly(state, rng);
-            Relations.driftRelations(state);
-            prof("diplomacyMonthly", () => DiplomacyMonthly.diplomacyMonthly(state, rng, yearly));
-            Culture.cultureMonthly(state);
-            Ranks.ranksMonthly(state);
-            Autonomy.autonomyMonthly(state);
-            Crown.crownMonthly(state, rng);
-            foreach (var k in Live(state.kingdoms)) if (k.isPlayer && !k.autoManage) Governors.stewardMonthly(state, k);
-            prof("faith", () => Faith.faithMonthly(state));
-            updateVisibility(state);
-            VictoryRules.checkVictory(state);
-            foreach (var k in state.kingdoms) { k.lastTradeIncome = k.tradeIncome; k.tradeIncome = 0; }
-        });
+        if (!normal) { if (monthly) prof("monthly", () => monthlyParity(state, rng, yearly)); }
+        else prof("monthly", () => monthlyNormal(state, rng));
         if (yearly) yearlyStats(state);
         state.rngState = rng.s;
+    }
+    /// <summary>1.4.7 order: everything on the first day of the month, one dice stream.</summary>
+    static void monthlyParity(World state, Rng rng, bool yearly)
+    {
+        FreeGarrison.refillFreeGarrisons(state);
+        foreach (var k in Live(state.kingdoms)) if (k.alive) Workforce.autoWorkMonthly(state, k);
+        Monthly.economyMonthly(state, rng);
+        Prisoners.prisonersMonthly(state);
+        Lifecycle.lifecycleMonthly(state, rng);
+        prof("nobles", () => Houses.noblesMonthly(state, rng));
+        Lifecycle.processDeathQueue(state, rng);
+        Rebellion.rebellionMonthly(state, rng);
+        Events.eventsMonthly(state, rng);
+        Barbarians.barbariansMonthly(state, rng);
+        Expansion.independentsMonthly(state, rng);
+        Relations.driftRelations(state);
+        prof("diplomacyMonthly", () => DiplomacyMonthly.diplomacyMonthly(state, rng, yearly));
+        Culture.cultureMonthly(state);
+        Ranks.ranksMonthly(state);
+        Autonomy.autonomyMonthly(state);
+        Crown.crownMonthly(state, rng);
+        foreach (var k in Live(state.kingdoms)) if (k.isPlayer && !k.autoManage) Governors.stewardMonthly(state, k);
+        prof("faith", () => Faith.faithMonthly(state));
+        updateVisibility(state);
+        VictoryRules.checkVictory(state);
+        foreach (var k in state.kingdoms) { k.lastTradeIncome = k.tradeIncome; k.tradeIncome = 0; }
+    }
+    /// <summary>2.0 normal mode: the same monthly systems, each on its own day of the month (0-27) with its own dice,
+    /// and each realm's workforce plan on the realm's own day, so the month's work is spread instead of piled on day 1.</summary>
+    static void monthlyNormal(World state, Rng rng)
+    {
+        Rng D(int sys, int sub = 0) => Cadence.Dice(state, rng, sys, sub);
+        bool M(int dom) => Cadence.Monthly(state, dom);
+        foreach (var k in Live(state.kingdoms)) if (k.alive && Cadence.RealmMonthly(state, k)) Workforce.autoWorkMonthly(state, k);
+        if (M(0)) { FreeGarrison.refillFreeGarrisons(state); Prisoners.prisonersMonthly(state); foreach (var k in state.kingdoms) { k.lastTradeIncome = k.tradeIncome; k.tradeIncome = 0; } }
+        if (M(2)) Monthly.economyMonthly(state, D(Cadence.SYS_ECON_MONTHLY));
+        if (M(4)) { Lifecycle.lifecycleMonthly(state, D(Cadence.SYS_LIFECYCLE)); Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS2)); }
+        if (M(7)) { prof("nobles", () => Houses.noblesMonthly(state, D(Cadence.SYS_NOBLES))); Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS2, 1)); }
+        if (M(9)) Rebellion.rebellionMonthly(state, D(Cadence.SYS_REBELLION));
+        if (M(11)) Events.eventsMonthly(state, D(Cadence.SYS_EVENTS));
+        if (M(13)) { Barbarians.barbariansMonthly(state, D(Cadence.SYS_BARBARIANS)); Expansion.independentsMonthly(state, D(Cadence.SYS_INDEPENDENTS)); }
+        if (M(15)) Relations.driftRelations(state);
+        if (M(18)) prof("diplomacyMonthly", () => DiplomacyMonthly.diplomacyMonthly(state, D(Cadence.SYS_DIPLOMACY), Cadence.Yearly(state, 18)));
+        if (M(20)) { Culture.cultureMonthly(state); Ranks.ranksMonthly(state); }
+        if (M(22)) { Autonomy.autonomyMonthly(state); Crown.crownMonthly(state, D(Cadence.SYS_CROWN)); foreach (var k in Live(state.kingdoms)) if (k.isPlayer && !k.autoManage) Governors.stewardMonthly(state, k); }
+        if (M(24)) prof("faith", () => Faith.faithMonthly(state));
+        if (M(26)) { updateVisibility(state); VictoryRules.checkVictory(state); }
     }
     static void updateVisibility(World state)
     { using var __prof = Imperium.Core.Prof.S("updateVisibility");

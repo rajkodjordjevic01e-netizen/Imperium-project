@@ -32,7 +32,15 @@ public static class JsSave
     }
 
     /// <summary>The world as a 1.4.7 state body (JSON), for parity comparison and export.</summary>
-    public static string ExportBody(World w) => JsonSerializer.Serialize(w, StateJson.Options);
+    public static string ExportBody(World w)
+    {
+        if (Cadence.Normal(w)) return JsonSerializer.Serialize(w, StateJson.Options);
+        // parity mode writes exactly what 1.4.7 writes: no PEACE_STATS
+        var keep = new ProvinceStats[w.provinces.Count];
+        for (int i = 0; i < keep.Length; i++) { keep[i] = w.provinces[i].peaceStats; w.provinces[i].peaceStats = null; }
+        try { return JsonSerializer.Serialize(w, StateJson.Options); }
+        finally { for (int i = 0; i < keep.Length; i++) w.provinces[i].peaceStats = keep[i]; }
+    }
 
     public static string ExportFile(World w)
     {

@@ -185,7 +185,7 @@ public static class Economy
         double softCap = Math.Max(ECON.treasuryMin, s.prod["gold"] * DPY);
         s.treasuryCap = softCap;
         s.treasuryLoss = k.res["gold"] > softCap ? (k.res["gold"] - softCap) * ECON.corruption / 30 : 0;
-        bool ms = isMonthStart(state.day);
+        bool ms = Cadence.RealmMonthly(state, k);
         if (ms)
         {
             if (k.res["gold"] < 0 && Or(k.debtDays, 0) > SHORTAGE["debtGraceDays"])

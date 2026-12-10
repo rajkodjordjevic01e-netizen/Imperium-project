@@ -32,7 +32,7 @@ public static class Cli
         string orig = ExtractBody(text);
         var d = JsonDiff.Compare(orig, body);
         Console.WriteLine($"differences: {d.Count}");
-        foreach (var x in d.Diffs.Take(40)) Console.WriteLine("  " + x);
+        foreach (var x in d.Diffs.Take(d.MaxReport)) Console.WriteLine("  " + x);
         return d.Count == 0 ? 0 : 2;
     }
     /// <summary>Advance a save (mode econ = economy phase only, as tools/js-bridge/step.mjs) and write it.</summary>
@@ -67,15 +67,29 @@ public static class Cli
     static int Bench(string inp, int days, string outp)
     {
         var w = JsSave.Import(File.ReadAllText(inp));
+        if (Environment.GetEnvironmentVariable("IMP_MODE") == "normal") w.simMode = "normal";
         Engine.Profile = new();
         if (Environment.GetEnvironmentVariable("IMP_GCLAT") == "1") System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         GC.Collect(); int g0 = GC.CollectionCount(0), g1 = GC.CollectionCount(1), g2 = GC.CollectionCount(2); long al0 = GC.GetTotalAllocatedBytes(); var gp0 = GC.GetTotalPauseDuration();
         double worst = 0, first = 0; int worstDay = 0; string worstParts = ""; var sw = Stopwatch.StartNew();
+        int mDays = 0; double mMs = 0, oMs = 0; var mSelf = new Dictionary<string, double>(); var mPhase = new Dictionary<string, double>(); var mCalls = new Dictionary<string, double>(); var aCalls = new Dictionary<string, double>(); var dayMs = new List<double>();
         for (int i = 0; i < days; i++)
         {
             var before = new Dictionary<string, double>(Engine.Profile);
-            var pbefore = Imperium.Core.Prof.On ? Imperium.Core.Prof.Rows.ToDictionary(kv => kv.Key, kv => kv.Value.self) : null;
+            var pbefore = Imperium.Core.Prof.On ? Imperium.Core.Prof.Rows.ToDictionary(kv => kv.Key, kv => kv.Value.self) : null; var cbefore = Imperium.Core.Prof.On ? Imperium.Core.Prof.Rows.ToDictionary(kv => kv.Key, kv => kv.Value.calls) : null;
             long t0 = Stopwatch.GetTimestamp(); Engine.tick(w); double ms = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+            if (i >= 60)
+            {
+                dayMs.Add(ms);
+                if (Imperium.Core.Util.isMonthStart(w.day))
+                {
+                    mDays++; mMs += ms;
+                    foreach (var kv in Engine.Profile) mPhase[kv.Key] = mPhase.GetValueOrDefault(kv.Key) + kv.Value - before.GetValueOrDefault(kv.Key);
+                    if (pbefore != null) foreach (var kv in Imperium.Core.Prof.Rows) mSelf[kv.Key] = mSelf.GetValueOrDefault(kv.Key) + (kv.Value.self - pbefore.GetValueOrDefault(kv.Key)) * 1000.0 / Stopwatch.Frequency;
+                }
+                else oMs += ms;
+                if (cbefore != null) foreach (var kv in Imperium.Core.Prof.Rows) { double dc = kv.Value.calls - cbefore.GetValueOrDefault(kv.Key); if (Imperium.Core.Util.isMonthStart(w.day)) mCalls[kv.Key] = mCalls.GetValueOrDefault(kv.Key) + dc; else aCalls[kv.Key] = aCalls.GetValueOrDefault(kv.Key) + dc; }
+            }
             if (i < 60) { if (ms > first) first = ms; } else if (ms > worst) { worst = ms; worstDay = w.day; worstParts = string.Join(", ", Engine.Profile.Select(kv => (kv.Key, kv.Value - before.GetValueOrDefault(kv.Key))).Where(x => x.Item2 > 1).OrderByDescending(x => x.Item2).Select(x => $"{x.Key} {x.Item2:F0}"));
                 if (pbefore != null) worstParts += "\n  slowest day self ms: " + string.Join(", ", Imperium.Core.Prof.Rows.Select(kv => (kv.Key, (kv.Value.self - pbefore.GetValueOrDefault(kv.Key)) * 1000.0 / Stopwatch.Frequency)).Where(x => x.Item2 > 0.5).OrderByDescending(x => x.Item2).Select(x => $"{x.Key} {x.Item2:F1}")); }
             if ((i + 1) % 3650 == 0) Console.WriteLine($"  day {w.day} (y{w.day / 365}): {sw.ElapsedMilliseconds / (double)(i + 1):F1} ms/day so far");
@@ -83,6 +97,14 @@ public static class Cli
         double total = sw.Elapsed.TotalMilliseconds;
         Console.WriteLine($"{days} days to {w.day} (y{w.day / 365}): {total / days:F2} ms/day, slowest {worst:F1} ms (day {worstDay}; after 60-day warm-up; warm-up slowest {first:F0} ms)");
         Console.WriteLine($"  slowest day: {worstParts}");
+        if (mDays > 0)
+        {
+            dayMs.Sort(); double P(double q) => dayMs[Math.Min(dayMs.Count - 1, (int)(q * dayMs.Count))];
+            Console.WriteLine($"  day ms p50/p90/p99/max: {P(.5):F1}/{P(.9):F1}/{P(.99):F1}/{dayMs[^1]:F1}; month-start days {mDays}: avg {mMs / mDays:F1} ms, other days avg {oMs / Math.Max(1, dayMs.Count - mDays):F1} ms");
+            Console.WriteLine("  month-start phases avg: " + string.Join(", ", mPhase.Where(x => x.Value / mDays > 0.5).OrderByDescending(x => x.Value).Select(x => $"{x.Key} {x.Value / mDays:F1}")));
+            if (mCalls.Count > 0) Console.WriteLine("  calls month-start vs other day: " + string.Join(", ", new[] { "review", "exchequer", "partners", "planFood", "warValue", "exposure", "campaign", "organiseArmies", "diplomacyOptions", "strategy" }.Select(n => $"{n} {mCalls.GetValueOrDefault(n) / mDays:F1}/{aCalls.GetValueOrDefault(n) / Math.Max(1, dayMs.Count - mDays):F1}")));
+            if (mSelf.Count > 0) Console.WriteLine("  month-start self avg: " + string.Join(", ", mSelf.Where(x => x.Value / mDays > 0.4).OrderByDescending(x => x.Value).Select(x => $"{x.Key} {x.Value / mDays:F1}")));
+        }
         Console.WriteLine($"  GC gen0/1/2: {GC.CollectionCount(0) - g0}/{GC.CollectionCount(1) - g1}/{GC.CollectionCount(2) - g2}, allocated {(GC.GetTotalAllocatedBytes() - al0) / 1e6 / days:F1} MB/day, pause {(GC.GetTotalPauseDuration() - gp0).TotalMilliseconds / days:F2} ms/day, heap {GC.GetGCMemoryInfo().HeapSizeBytes / 1e6:F0} MB, last pauses {string.Join(" ", new[] { GCKind.Ephemeral, GCKind.FullBlocking, GCKind.Background }.Select(kd => { var g = GC.GetGCMemoryInfo(kd); return $"{kd}:gen{g.Generation}:{g.PauseDurations[0].TotalMilliseconds:F0}+{g.PauseDurations[1].TotalMilliseconds:F0}ms/promoted {g.PromotedBytes / 1e6:F0}MB"; }))}");
         foreach (var kv in Engine.Profile.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {kv.Key,-18} {kv.Value / days,8:F2} ms/day");
         Engine.Profile = null; Imperium.Core.Prof.Report(days);

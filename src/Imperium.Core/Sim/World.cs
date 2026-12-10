@@ -5,7 +5,13 @@ public sealed partial class World
     /// <summary>Rebuild derived data after a load (indexes, caches). Saves hold only primary state.</summary>
     public void AfterLoad()
     {
+        // 1.4.7 never saved PEACE_STATS, so parity runs must forget it on load; normal mode keeps it (G5: save/load/continue is exact)
+        if (!Cadence.Normal(this)) foreach (var p in provinces) p.peaceStats = null;
+        // stats.workers is the province's live worker map (an alias, as in 1.4.7); a load must restore the alias, not a frozen copy
+        else foreach (var p in provinces) { if (p.peaceStats != null) p.peaceStats.workers = p.workers; if (p.stats != null) p.stats.workers = p.workers; }
     }
+    /// <summary>"normal" = 2.0 rules (per-system dice, staggered monthly work, threads); null = parity with 1.4.7.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string simMode;
 }
 
 public interface IJournalHook { void Event(World state, HistoryEntry e); }
@@ -23,8 +29,8 @@ public sealed partial class World
 }
 public sealed partial class Province
 {
-    /// <summary>1.4.7 PEACE_STATS: the province's last economy while not occupied (not saved).</summary>
-    [System.Text.Json.Serialization.JsonIgnore] public ProvinceStats peaceStats;
+    /// <summary>1.4.7 PEACE_STATS: the province's last economy while not occupied (saved in normal mode only; cleared on load in parity mode).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public ProvinceStats peaceStats;
 }
 public sealed partial class KingdomsResearch
 {

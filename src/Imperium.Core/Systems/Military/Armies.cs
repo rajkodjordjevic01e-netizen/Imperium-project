@@ -149,7 +149,7 @@ public static partial class Armies
                     {
                         var cap = armyCaps(state, k);
                         Army a = null;
-                        foreach (var x in state.armies.Values()) if (x.owner == k.id && x.loc == p.id && x.path.Count == 0 && x.task == null && x.siegeOf == null && Combat.unitCount(x.units) < cap.size) { a = x; break; }
+                        foreach (var x in state.armies.Values()) if (x.owner == k.id && x.loc == p.id && x.path.Count == 0 && x.task == null && !(x.siegeOf is int sg && sg != 0) && Combat.unitCount(x.units) < cap.size) { a = x; break; }
                         if (a == null && fieldArmiesOf(state, k.id).Count < cap.count) a = createArmy(state, k, p.id, new NumMap());
                         double fit = a != null ? Math.Min(q.count, cap.size - Combat.unitCount(a.units)) : 0;
                         if (fit > 0)

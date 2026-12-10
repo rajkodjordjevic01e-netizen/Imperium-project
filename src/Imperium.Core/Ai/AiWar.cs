@@ -39,7 +39,7 @@ public static partial class Ai
             if (list.Count > 1 && rng.Chance(Math.Max(0.2, ad["coordination"])))
             {
                 list = list.OrderByDescending(a => unitCount(a.units)).ThenBy(a => a.id).ToList();
-                foreach (var o in list.Skip(1)) if (o.warband == null) { mergeArmies(state, list[0], o); Usage.aiUse(state, k, "army_merge"); }
+                foreach (var o in list.Skip(1)) if (!(o.warband is int wb0 && wb0 != 0)) { mergeArmies(state, list[0], o); Usage.aiUse(state, k, "army_merge"); }
             }
         }
         var caps = armyCaps(state, k); var field = fieldArmiesOf(state, k.id).Where(a => a.embarked == null && a.transport == null).ToList();
@@ -57,7 +57,7 @@ public static partial class Ai
         }
         if (mind.atWar && ad["coordination"] > 0)
         {
-            var big = landArmies(state, k.id).Where(a => a.path.Count == 0 && a.siegeOf == null && a.warband == null && unitCount(a.units) > 8000).OrderByDescending(a => unitCount(a.units)).ThenBy(a => a.id).FirstOrDefault();
+            var big = landArmies(state, k.id).Where(a => a.path.Count == 0 && a.siegeOf == null && !(a.warband is int wb1 && wb1 != 0) && unitCount(a.units) > 8000).OrderByDescending(a => unitCount(a.units)).ThenBy(a => a.id).FirstOrDefault();
             if (big != null && rng.Chance(ad["coordination"])) { var part = new NumMap(); foreach (var kv in big.units) if (kv.Key != "bodyguard") part[kv.Key] = Math.Floor(kv.Value / 3); if (splitArmy(state, big, part).ok) Usage.aiUse(state, k, "army_split"); }
         }
         if (!mind.atWar) foreach (var a in landArmies(state, k.id)) if (a.task != null && (a.task.type == "attack" || a.task.type == "siege" || a.task.type == "raid" || a.task.type == "intercept") && a.path.Count == 0) a.task = null;
@@ -70,7 +70,7 @@ public static partial class Ai
         var hotList = mind.hot ?? new List<int>(); var hot = new HashSet<int>(hotList);
         foreach (var a in landArmies(state, k.id))
         {
-            if (a.path.Count > 0 || (a.task != null && a.task.type != "garrison") || a.warband != null) continue;
+            if (a.path.Count > 0 || (a.task != null && a.task.type != "garrison") || (a.warband is int wb2 && wb2 != 0)) continue;
             var p = state.provinces[a.loc]; if (p.owner != k.id || p.controller != k.id) { if (a.task?.type == "garrison") a.task = null; continue; }
             if (a.task?.type == "garrison") a.task = null;
             double cap = Imperium.Data.Units.fortressStats(Economy.lvl(p, "fortress")).garrisonCap;
@@ -92,7 +92,7 @@ public static partial class Ai
             if (armiesAt(state, pid).Any(a => a.owner == k.id)) continue;
             double need = p.pop * Rebellion.REVOLT.garrisonShare * 1.1 - Economy.garrisonSize(p);
             var hops = pathHops(state, k.id, pid);
-            var a = landArmies(state, k.id).Where(x => x.path.Count == 0 && x.task == null && x.warband == null && x.siegeOf == null && unitCount(x.units) > need * 1.5).OrderBy(x => hops[x.loc]).ThenBy(x => x.id).FirstOrDefault();
+            var a = landArmies(state, k.id).Where(x => x.path.Count == 0 && x.task == null && !(x.warband is int wb3 && wb3 != 0) && x.siegeOf == null && unitCount(x.units) > need * 1.5).OrderBy(x => hops[x.loc]).ThenBy(x => x.id).FirstOrDefault();
             if (a != null) { var r = orderMove(state, a, pid, new ArmiesTask { type = "garrison", target = pid }); if (r == null || r.ok) sent++; }
         }
     }

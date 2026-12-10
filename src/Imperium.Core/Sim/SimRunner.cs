@@ -109,12 +109,13 @@ public sealed class SimRunner<TView> : IDisposable
         {
             while (!stop)
             {
-                while (invokes.TryDequeue(out var inv)) inv(w);
+                // commands first, so a read right after a command sees its effect
                 while (commands.TryDequeue(out var c))
                 {
                     c.act(w);
                     lock (log) log.Add(new LoggedCommand(w.day + 1, c.name));
                 }
+                while (invokes.TryDequeue(out var inv)) inv(w);
                 if (running && Volatile.Read(ref queued) < Lead)
                 {
                     long t0 = Stopwatch.GetTimestamp();

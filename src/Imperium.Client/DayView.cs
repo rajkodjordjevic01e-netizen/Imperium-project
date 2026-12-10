@@ -20,6 +20,8 @@ public sealed class DayView
     public string FocusName;
     public double Gold, Food, Wood, Stone, Iron, Pop;
     public int Provinces, AliveRealms, ActiveWars;
+    public UNode Panel;          // side panel built for this day (when one is open)
+    public int PanelFor = -1;
 
     public static DayView Project(World w, DayView prev, int focus)
     {

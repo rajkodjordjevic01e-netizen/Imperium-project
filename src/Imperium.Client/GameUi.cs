@@ -1,0 +1,90 @@
+using System.Collections.Concurrent;
+using Imperium.Core;
+using Imperium.Sim;
+using static Imperium.Client.U;
+
+namespace Imperium.Client;
+
+/// <summary>
+/// What a screen may do. Screens are built on the sim thread (they read the World); their buttons run later on the
+/// UI thread and must only call these members: Act queues a change for the sim thread (result shown as a toast),
+/// the rest are UI-side (selection, tabs, refresh).
+/// </summary>
+public sealed class UiCtx
+{
+    public int? Me;
+    public Action<string, Func<World, (bool ok, string reason)>, string> ActImpl;
+    public Action<int> SelectProvinceImpl;
+    public Action RefreshImpl;
+    public readonly ConcurrentDictionary<string, string> Tabs = new();
+    public readonly ConcurrentQueue<(bool ok, string msg)> Toasts = new();
+
+    /// <summary>Queue a change; f runs on the sim thread before the next day. okMsg is shown if it succeeds, the
+    /// reason otherwise.</summary>
+    public void Act(string name, Func<World, (bool ok, string reason)> f, string okMsg) => ActImpl?.Invoke(name, f, okMsg);
+    public void SelectProvince(int pid) => SelectProvinceImpl?.Invoke(pid);
+    public void Refresh() => RefreshImpl?.Invoke();
+    public string Tab(string key, string dflt) => Tabs.TryGetValue(key, out var v) ? v : dflt;
+    public void SetTab(string key, string v) { Tabs[key] = v; Refresh(); }
+}
+
+/// <summary>Shared pieces (1.4.7 ui/common.js): numbers, names, key/value grids, bars, realm chips, cost lists.</summary>
+public static class Ui2
+{
+    public static string Num(double x) => Util.fmtNum(x);
+    public static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    public static string Nice(string id) => Cap((id ?? "").Replace('_', ' '));
+    public static string Signed(double x, int d = 0) => (x >= 0 ? "+" : "") + x.ToString("F" + d, System.Globalization.CultureInfo.InvariantCulture);
+
+    public static UNode Kv(params object[] pairs)
+    {
+        var g = Grid(2);
+        for (int i = 0; i + 1 < pairs.Length; i += 2)
+        {
+            if (pairs[i] == null) continue;
+            g.Kids.Add(T(pairs[i].ToString(), "muted"));
+            g.Kids.Add(pairs[i + 1] is UNode n ? n : T(pairs[i + 1]?.ToString() ?? "—"));
+        }
+        return g;
+    }
+
+    public static UNode BarV(double v, double max = 100, string cls = "", string tip = null) =>
+        Bar(max > 0 ? v / max : 0, null, cls == "red" ? "#c0503c" : cls == "green" ? "#6fa356" : null).Tip(tip);
+
+    public static UNode KChip(World w, int? kid, bool shortName = false)
+    {
+        if (kid == null) return T("—", "muted");
+        if (kid < 0 || kid >= w.kingdoms.Count) return T("?");
+        var k = w.kingdoms[kid.Value];
+        return RowC("nowrap", Swatch(HexOf(k.color)), T((shortName ? k.@short : k.name) + (k.alive ? "" : " (fallen)") + (kid == w.playerId ? " (you)" : ""), kid == w.playerId ? "gold" : null)).Tip(k.name);
+    }
+
+    public static string HexOf(string color) { var (r, g, b) = MapImages.ParseColor(color); return $"#{r:x2}{g:x2}{b:x2}"; }
+
+    static readonly string[] RES = { "gold", "food", "wood", "stone", "iron" };
+    public static UNode CostList(NumMap cost, NumMap have)
+    {
+        if (cost == null || cost.Count == 0) return T("free", "muted small");
+        var row = RowC("nowrap");
+        foreach (var r in RES)
+            if (cost.Get(r, 0) > 0) row.Kids.Add(T($"{Nice(r)} {Num(cost[r])}", "small" + (have != null && have.Get(r, 0) < cost[r] ? " bad" : "")));
+        return row;
+    }
+
+    public static string UnitsLine(NumMap units)
+    {
+        if (units == null) return "none";
+        var parts = units.Where(kv => kv.Value > 0).Select(kv => $"{Num(kv.Value)} {kv.Key.Replace('_', ' ')}").ToList();
+        return parts.Count > 0 ? string.Join(", ", parts) : "none";
+    }
+
+    public static UNode Card(params object[] kids) => ColC("card", kids);
+    public static UNode Tabs(UiCtx c, string key, (string id, string label)[] list, string dflt = null)
+    {
+        string cur = c.Tab(key, dflt ?? list[0].id);
+        if (!list.Any(t => t.id == cur)) cur = list[0].id;
+        var n = Choice(list.Select(t => (t.id, t.label, (string)null)), cur, v => c.SetTab(key, v));
+        n.Key = cur;
+        return n;
+    }
+}

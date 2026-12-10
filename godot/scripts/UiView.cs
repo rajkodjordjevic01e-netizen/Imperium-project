@@ -101,7 +101,7 @@ public static class UiView
 
     static Control Btn(UNode n)
     {
-        var b = new Button { Text = n.Text ?? "", Disabled = n.Disabled, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        var b = new Button { Text = n.Text ?? "", Disabled = n.Disabled, MouseDefaultCursorShape = Control.CursorShape.PointingHand, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         StyleBtn(b, n.Cls);
         if (n.OnClick != null) b.Pressed += n.OnClick;
         return b;

@@ -17,7 +17,7 @@ public partial class Main : Node
     public override void _Ready()
     {
         var args = OS.GetCmdlineUserArgs();
-        string savePath = null, seed = null, size = "large"; bool setup = false;
+        string savePath = null, seed = null, size = "large"; bool setup = false, player = false;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--save" && i + 1 < args.Length) savePath = args[++i];
@@ -27,13 +27,16 @@ public partial class Main : Node
             else if (args[i] == "--seed" && i + 1 < args.Length) seed = args[++i];
             else if (args[i] == "--size" && i + 1 < args.Length) size = args[++i];
             else if (args[i] == "--setup") setup = true;
+            else if (args[i] == "--player") player = true;
+            else if (args[i] == "--select" && i + 1 < args.Length) GameScene.AutoSelect = args[++i];
+            else if (args[i] == "--tab" && i + 1 < args.Length) GameScene.AutoTab = args[++i];
         }
         if (savePath != null)
         {
             var bytes = System.IO.File.ReadAllBytes(savePath);
             StartGame(BinSave.IsBinary(bytes) ? BinSave.Load(bytes) : JsSave.Import(System.Text.Encoding.UTF8.GetString(bytes)));
         }
-        else if (seed != null) StartGame(NewGame.createGame(new NewGameOptions { seed = seed, size = size, numAI = 40, observer = true }));
+        else if (seed != null) StartGame(NewGame.createGame(new NewGameOptions { seed = seed, size = size, numAI = 40, observer = !player }));
         else if (setup) ShowSetup();
         else ShowMenu();
         if (autoShot != null && current is ScreenHost) ShotSoon();

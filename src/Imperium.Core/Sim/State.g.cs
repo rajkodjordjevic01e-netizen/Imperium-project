@@ -468,7 +468,7 @@ public sealed partial class Kingdom
     public NumMap lastLoot;
     public double gpGrace;
     public double? lastTreatyBreak;
-    public double govChanged;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? govChanged; // JS: undefined for starting realms (never reformed), so "day - govChanged" is NaN
     public NumMap falseIntel;
     public List<List<object>> libertyParts;
     public double fleetCounter;

@@ -59,25 +59,25 @@ public static class Workforce
         var ps = new List<Province>(); foreach (var pid in k.provinces) { var p = state.provinces[pid]; if (p.controller == k.id) ps.Add(p); }
         double need = ((k.stats?.foodUse ?? 0) + (k.stats?.armyUpkeep?["food"] ?? 0)) * foodTarget(k);
         double fm = 1 + (k.mods?["food"] ?? 0);
-        var W = new Dictionary<int, double>(); var share = new IdMap<double>();
-        foreach (var p in ps) { W[p.id] = Math.Max(1, workforceOf(p)); share[p.id] = 0; }
+        // Same greedy fill as JS, on arrays; each province's marginal value is recomputed only when its share changes.
+        int np = ps.Count; var W = new double[np]; var sh = new double[np]; var marg = new double[np];
+        for (int i = 0; i < np; i++) { W[i] = Math.Max(1, workforceOf(ps[i])); sh[i] = 0; marg[i] = double.NaN; }
         double food = 0;
-        // Greedy fill, as in JS; each province's marginal value is cached and recomputed only when its share changes.
-        var marg = new double[ps.Count]; for (int i = 0; i < ps.Count; i++) marg[i] = double.NaN;
         for (int guard = 0; food < need && guard < 4000; guard++)
         {
-            Province best = null; double bv = 0; int bi = -1;
-            for (int i = 0; i < ps.Count; i++)
+            int bi = -1; double bv = 0;
+            for (int i = 0; i < np; i++)
             {
-                var p = ps[i]; double sh = share[p.id]; if (sh >= MAX_FOOD) continue;
-                if (double.IsNaN(marg[i])) marg[i] = marginalOf(p, "farm", sh * W[p.id], k);
-                double v = marg[i]; if (v > bv) { bv = v; best = p; bi = i; }
+                if (sh[i] >= MAX_FOOD) continue;
+                if (double.IsNaN(marg[i])) marg[i] = marginalOf(ps[i], "farm", sh[i] * W[i], k);
+                double v = marg[i]; if (v > bv) { bv = v; bi = i; }
             }
-            if (best == null) break;
-            double w = W[best.id], sh0 = share[best.id], add = Math.Min(0.025, MAX_FOOD - sh0);
+            if (bi < 0) break;
+            var best = ps[bi]; double w = W[bi], sh0 = sh[bi], add = Math.Min(0.025, MAX_FOOD - sh0);
             food += (sectorOutput(best, "farm", (sh0 + add) * w, k) - sectorOutput(best, "farm", sh0 * w, k)) * fm;
-            share[best.id] = sh0 + add; marg[bi] = double.NaN;
+            sh[bi] = sh0 + add; marg[bi] = double.NaN;
         }
+        var share = new IdMap<double>(); for (int i = 0; i < np; i++) share[ps[i].id] = sh[i];
         k.farmPlan = share;
     }
     public static NumMap autoShares(Province p, Kingdom k, double? idleOpt = null, NumMap weights = null)

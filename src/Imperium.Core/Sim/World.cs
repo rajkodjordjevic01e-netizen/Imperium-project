@@ -83,6 +83,7 @@ public sealed partial class World
 {
     [System.Text.Json.Serialization.JsonIgnore] public CharIndex _chx;
     [System.Text.Json.Serialization.JsonIgnore] public Treaties.AllyCache _allyCache;
+    [System.Text.Json.Serialization.JsonIgnore] public Relations.RelIdx _relIdx;
     /// <summary>newgame.js: true while the world is being generated (characters may appear from nothing).</summary>
     public bool genesisOpen;
 }

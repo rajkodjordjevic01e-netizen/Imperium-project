@@ -34,11 +34,17 @@ public static class Relations
         ["executed_prisoners"] = new("Executed our captured soldiers", hostility: 35, trust: -25, decay: 10),
     };
     static string key(int a, int b) => a + ">" + b;
+    public sealed class RelIdx { public OMap<Relation> src; public Dictionary<long, Relation> d = new(); }
     public static Relation rel(World state, int a, int b)
     {
+        // Integer-keyed side index over state.relations (only this function adds to it), so lookups build no strings.
+        var ix = state._relIdx; if (ix == null || !ReferenceEquals(ix.src, state.relations)) state._relIdx = ix = new RelIdx { src = state.relations };
+        long ik = ((long)a << 32) | (uint)b;
+        if (ix.d.TryGetValue(ik, out var r)) return r;
         var k = key(a, b);
-        var r = state.relations[k];
+        r = state.relations[k];
         if (r == null) state.relations[k] = r = new Relation { trust = 0, hostility = 0, fear = 0, respect = 0, alignment = 0, mem = new List<RelationsMem>() };
+        ix.d[ik] = r;
         return r;
     }
     public static void remember(World state, int a, int b, string type, double mult = 1)
@@ -85,7 +91,7 @@ public static class Relations
         if (kb != null && (kb.honor ?? 50) < 25) o -= 10;
         o += Rivals.rivalOpinion(state, a, b);
         if (state.federations?.Count > 1 && FedRules.inRivalFeds(state, a, b)) o += FED.rivalOpinion;
-        if (state.gpSuspect != null && state.gpSuspect[a + ":" + b] != 0) o += GREAT_POWER.suspicion["opinion"];
+        if (state.gpSuspect != null && state.gpSuspect.Count > 0 && state.gpSuspect[a + ":" + b] != 0) o += GREAT_POWER.suspicion["opinion"];
         return Round(Clamp(o, -100, 100));
     }
     public readonly record struct Memory(string type, string name, double strength, double day);

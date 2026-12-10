@@ -14,6 +14,7 @@ public static class Cli
             case "roundtrip": return RoundTrip(args[1]);
             case "step": return Step(args[1], args[2], args[3], args.Length > 4 ? int.Parse(args[4]) : 1);
             case "micro": return Micro(args[1]);
+            case "stab": { var w = JsSave.Import(File.ReadAllText(args[1])); var k = w.kingdoms[int.Parse(args[2])]; foreach (var (l, v) in Economy.stabilityBreakdown(w, k)) Console.WriteLine($"{l}: {v}"); Console.WriteLine($"legit {k.legitimacy} stats {k.stats != null} happy {k.stats?.happiness}"); return 0; }
             case "bench": return Bench(args[1], int.Parse(args[2]), args.Length > 3 ? args[3] : null);
             case "diff": return Diff(args[1], args[2], args.Length > 3 ? int.Parse(args[3]) : 40);
             default: Console.WriteLine("unknown command " + args[0]); return 1;

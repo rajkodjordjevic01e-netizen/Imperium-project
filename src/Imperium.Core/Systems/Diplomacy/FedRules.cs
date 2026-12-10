@@ -267,13 +267,13 @@ public static partial class FedRules
     }
 
     // ---------------------------------------------------------------- rival federations
-    sealed class RivalCache { public string sig; public Dictionary<int, int> of = new(); }
+    sealed class RivalCache { public (int, int, double) sig; public Dictionary<int, int> of = new(); }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, RivalCache> rivalCache = new();
     public static bool inRivalFeds(World state, int a, int b)
     {
         rivalCache.TryGetValue(state, out var c);
         double h = 7; foreach (var f in state.federations) h = h * 31 + f.members.Count;
-        string sig = Str(state.day) + "|" + state.federations.Count + "|" + Str(h);
+        var sig = (state.day, state.federations.Count, h); // JS compared the string `${day}|${count}|${h}`; same equality
         if (c == null || c.sig != sig)
         {
             c = new RivalCache { sig = sig };

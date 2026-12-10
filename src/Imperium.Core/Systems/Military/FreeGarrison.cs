@@ -41,7 +41,7 @@ public static class FreeGarrison
         return o;
     }
     public static void refillFreeGarrisons(World state, bool full = false)
-    {
+    { using var __prof = Imperium.Core.Prof.S("refillFreeGarrisons");
         foreach (var p in state.provinces)
         {
             if (p.owner == null || p.controller != p.owner || p.siege != null) continue;

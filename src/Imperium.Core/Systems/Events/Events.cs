@@ -173,7 +173,7 @@ public static partial class Events
         return new ChoiceRes { ok = true, label = o.label };
     }
     public static void eventsMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("eventsMonthly");
         var cd = state.events.cooldown;
         var queued = state.events.queued ?? new(); state.events.queued = new();
         foreach (var q in queued) fire(state, state.K(q.kid), q.type, q, rng);

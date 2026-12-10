@@ -66,7 +66,7 @@ public static partial class Faith
     }
 
     public static void faithMonthly(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("faithMonthly");
         foreach (var p in state.provinces)
         {
             p.clergy = clergyOf(p);

@@ -92,7 +92,7 @@ public static class Relations
     public static List<Memory> memories(World state, int a, int b)
         => rel(state, a, b).mem.Select(m => new Memory(m.t, MEMORY_TYPES[m.t].name, Round(memStrength(state, m) * 100) / 100, m.d)).Where(m => m.strength > 0.01).ToList();
     public static void driftRelations(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("driftRelations");
         foreach (var kv in state.relations)
         {
             var r = kv.Value;

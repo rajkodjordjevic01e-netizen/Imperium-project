@@ -4,7 +4,7 @@ namespace Imperium.Sim;
 public static partial class Lifecycle
 {
     public static void lifecycleMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("lifecycleMonthly");
         foreach (var K in state.kingdoms)
         {
             double yrs = K.alive && K.government != null ? GOVERNMENTS[K.government]?.electionYears ?? 0 : 0;
@@ -167,7 +167,7 @@ public static partial class Lifecycle
         else if (K != null && K.regent == c.id) K.regent = pickRegent(state, K);
     }
     public static void processDeathQueue(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("processDeathQueue");
         if (state.deathQueue == null || state.deathQueue.Count == 0) return;
         foreach (var id in Live(state.deathQueue))
         {

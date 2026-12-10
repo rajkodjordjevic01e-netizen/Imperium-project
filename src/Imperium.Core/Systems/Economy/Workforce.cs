@@ -136,7 +136,7 @@ public static class Workforce
         if (total > W && total > 0) foreach (var s in SECTORS) p.workers[s] = p.workers[s] * (W / total);
     }
     public static void autoWorkMonthly(World state, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("autoWorkMonthly");
         planFood(state, k);
         double? prefIdle = null;
         if (aiControlled(k) && k.mind?.work != null && k.mind.work.Has("idle")) prefIdle = k.mind.work["idle"];

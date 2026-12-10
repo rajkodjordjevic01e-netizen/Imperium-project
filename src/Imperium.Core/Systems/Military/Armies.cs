@@ -433,7 +433,7 @@ public static partial class Armies
 
     // ---------------- daily military tick
     public static void militaryTick(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("militaryTick");
         foreach (var id in state.armies.Keys())
         {
             var a = state.armies[id]; if (a == null) continue;
@@ -715,7 +715,7 @@ public static partial class Armies
         if (p?.siege != null) { p.siege.armies = p.siege.armies.Where(x => x != a.id).ToList(); if (p.siege.armies.Count == 0) p.siege = null; }
     }
     static void sieges(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("sieges");
         foreach (var p in state.provinces)
         {
             var s = p.siege; if (s == null) continue;

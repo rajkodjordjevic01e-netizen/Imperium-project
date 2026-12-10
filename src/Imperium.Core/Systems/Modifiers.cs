@@ -7,7 +7,7 @@ public static class Modifiers
     public delegate void Put(string source, string key, double v);
 
     public static NumMap computeMods(World state, Kingdom k, List<(string source, string key, double value)> trace = null)
-    {
+    { using var __prof = Imperium.Core.Prof.S("computeMods");
         var m = new NumMap();
         void put(string source, string key, double v) { m[key] = m[key] + v; if (trace != null && v != 0) trace.Add((source, key, v)); }
         void add(NumMap src, double mult, string source) { if (src == null) return; foreach (var kv in src) put(source, kv.Key, kv.Value * mult); }

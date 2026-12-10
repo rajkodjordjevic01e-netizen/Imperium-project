@@ -46,7 +46,7 @@ public static partial class VictoryRules
     }
     static bool enabled(Settings s, string v) => v switch { "military" => s.victory.military, "economic" => s.victory.economic, "diplomatic" => s.victory.diplomatic, "territorial" => s.victory.territorial, _ => s.victory.dynastic };
     public static void checkVictory(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("checkVictory");
         var pid = state.playerId; if (pid == null) return;
         var k = state.kingdoms[pid.Value];
         if (k.dynastyName != k.dynasty) { k.dynastyName = k.dynasty; k.dynastySince = state.day; }

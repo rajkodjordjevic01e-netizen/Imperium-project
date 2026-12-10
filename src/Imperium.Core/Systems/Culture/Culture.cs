@@ -46,7 +46,7 @@ public static class Culture
         return r;
     }
     public static void cultureMonthly(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("cultureMonthly");
         foreach (var p in state.provinces)
         {
             var k = p.owner != null ? state.kingdoms[p.owner.Value] : null;

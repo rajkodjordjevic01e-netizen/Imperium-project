@@ -4,7 +4,7 @@ namespace Imperium.Sim;
 public static class DiplomacyMonthly
 {
     public static void diplomacyMonthly(World state, Rng rng, bool yearly)
-    {
+    { using var __prof = Imperium.Core.Prof.S("diplomacyMonthly");
         Standing.standingMonthly(state);
         Rivals.rivalsMonthly(state);
         Standing.gpSuspectMonthly(state);

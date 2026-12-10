@@ -92,12 +92,20 @@ public sealed class OMap<T> : IEnumerable<KeyValuePair<string, T>>
         set
         {
             int i = Find(k); if (i >= 0) { es[i].v = value; return; }
-            if (n == es.Length) System.Array.Resize(ref es, es.Length == 0 ? 4 : es.Length * 2);
+            if (n == es.Length) Grow();
             es[n].k = k; es[n].v = value;
             if (idx != null) idx[k] = n; else if (count + 1 > SMALL) BuildIdx(n + 1);
             n++; count++;
             if (!hasIntKey && IsIntKey(k)) hasIntKey = true;
         }
+    }
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    void Grow()
+    {
+        if (es.Length == 0) { es = new E[8]; return; }
+        var a = new E[es.Length * 2];
+        for (int i = 0; i < n; i++) a[i] = es[i];
+        es = a;
     }
     void BuildIdx(int upTo) { idx = new Dictionary<string, int>(upTo * 2); for (int i = 0; i < upTo; i++) if (es[i].k != null) idx[es[i].k] = i; }
     public bool TryGetValue(string k, out T v) { int i = Find(k); if (i >= 0) { v = es[i].v; return true; } v = default; return false; }

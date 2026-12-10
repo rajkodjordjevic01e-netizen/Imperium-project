@@ -5,7 +5,7 @@ public static class History
 {
     const int MAX_HISTORY = 6000, MAX_NOTES = 300, MAX_ACTIVITY = 40;
     public static HistoryEntry chronicle(World state, string type, string text, IEnumerable<int> kingdoms = null, double importance = 2, NumMap extra = null)
-    {
+    { using var __prof = Imperium.Core.Prof.S("chronicle");
         var ks = kingdoms as List<int> ?? (kingdoms != null ? new List<int>(kingdoms) : new List<int>()); // a live list stays live, as in JS (the entry shares the array)
         var e = new HistoryEntry { day = state.day, type = type, text = text, k = ks, imp = importance };
         if (extra != null) e.x = extra;

@@ -5,7 +5,7 @@ public static partial class Barbarians
 {
     const double CAP_PER_LEVEL = 380;
     public static void barbariansMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("barbariansMonthly");
         Tribes.tribesMonthly(state, rng);
         var camps = state.provinces.Where(p => p.type == "barbarian" && p.camp != null).ToList();
         foreach (var p in camps)

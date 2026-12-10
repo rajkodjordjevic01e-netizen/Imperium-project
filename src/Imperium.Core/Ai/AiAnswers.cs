@@ -44,7 +44,7 @@ public static partial class AiAnswers
 
     /// <summary>The receiver's interest in a proposal, in acceptance points.</summary>
     public static double judgeProposal(World state, Kingdom T, Kingdom F, string type, ProposalData data)
-    {
+    { using var __prof = Imperium.Core.Prof.S("judgeProposal");
         if (T.mind == null) return 0;
         data ??= new ProposalData();
         var L = L0(state, T);

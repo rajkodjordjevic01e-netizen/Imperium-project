@@ -81,7 +81,7 @@ public static partial class Engine
         state.rngState = rng.s;
     }
     static void updateVisibility(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("updateVisibility");
         foreach (var k in state.kingdoms)
         {
             if (!k.alive) continue;
@@ -91,7 +91,7 @@ public static partial class Engine
         }
     }
     public static void yearlyStats(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("yearlyStats");
         var alive = state.kingdoms.Where(k => k.alive).ToList();
         double soldiers = 0; foreach (var a in state.armies.ValuesFast()) soldiers += Combat.unitCount(a.units);
         var r = VictoryRules.rankings(state);

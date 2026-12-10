@@ -109,7 +109,7 @@ public static partial class Expansion
         return Res.Ok();
     }
     public static void independentsMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("independentsMonthly");
         foreach (var p in state.provinces)
         {
             if (p.type == "independent" && p.city != null)

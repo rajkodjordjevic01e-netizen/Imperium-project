@@ -66,7 +66,7 @@ public static partial class Ranks
         setRank(state, k, r - 1, $"{k.name} fell to the rank of {Cultures.rankRealm(k.culture, r - 1)} ({why}); its ruler is now {Cultures.cultureTitle(k.culture, r - 1)}.", 1);
     }
     public static void ranksMonthly(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("ranksMonthly");
         foreach (var k in state.kingdoms)
         {
             if (!k.alive || k.provinces == null || k.provinces.Count == 0) continue;

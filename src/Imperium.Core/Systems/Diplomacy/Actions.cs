@@ -64,7 +64,7 @@ public static partial class Actions
     }
     static Eval no999(string why) => new() { accept = false, score = -999, reasons = new() { (why, -999) } };
     public static Eval evaluateProposal(World state, int from, int to, string type, ProposalData data = null)
-    {
+    { using var __prof = Imperium.Core.Prof.S("evaluateProposal");
         data ??= new ProposalData();
         var F = state.kingdoms[from]; var T = state.kingdoms[to];
         var r = baseReasons(state, from, to);

@@ -25,7 +25,7 @@ public static partial class Ai
     public static double loyaltyWorth(World state, Kingdom k, House h, double dl, Ledger L, double keep = 0.6) => houseCost(state, k, h, h.loyalty, L) - houseCost(state, k, h, h.loyalty + dl * keep, L);
 
     static List<AiOption> courtOptions(World state, Kingdom k, Mind mind, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("courtOptions");
         var o = new List<AiOption>();
         var hs = housesOf(state, k).Where(h => !h.imprisoned).ToList(); if (hs.Count == 0) return o;
         foreach (var h in hs)
@@ -190,7 +190,7 @@ public static partial class Ai
     // ================================================================ faith.js
     static double pietyGross(World state, Kingdom k) { double s = 0; foreach (var (_, v) in Faith.pietyBreakdown(state, k)) s += Math.Max(0, v); return s; }
     static List<AiOption> faithOptions(World state, Kingdom k, Mind mind, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("faithOptions");
         var o = new List<AiOption>();
         double piety = k.piety;
         double Pp(double n) => n * L.piety;
@@ -266,7 +266,7 @@ public static partial class Ai
     }
     static double yieldOfK(Kingdom T) => Math.Max(30, (T.stats?.prod?["gold"] ?? 0) * 30);
     static List<AiOption> intrigueOptions(World state, Kingdom k, Mind mind, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("intrigueOptions");
         var o = new List<AiOption>();
         var R = intrigueRivals(state, k, mind);
         double busy = k.spies + Networks.agentsAssigned(k) + k.spyMissions.Sum(m => m.spies);

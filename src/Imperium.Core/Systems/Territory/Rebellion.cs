@@ -125,7 +125,7 @@ public static partial class Rebellion
     public static class REVOLT { public const double unrest = 100, monthly = 0.35, garrisonShare = 0.03, suppressed = 0.5; }
     public static double revoltOdds(Province p) => REVOLT.monthly * (Economy.garrisonSize(p) > p.pop * REVOLT.garrisonShare ? REVOLT.suppressed : 1);
     public static void rebellionMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("rebellionMonthly");
         foreach (var K in Live(state.kingdoms))
         {
             if (!K.alive) continue;

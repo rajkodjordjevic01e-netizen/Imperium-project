@@ -60,7 +60,7 @@ public static partial class Ai
     }
 
     public static void aiTick(World state, Kingdom k, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("aiTick");
         if (!k.alive || !aiControlled(k)) return;
         var mind = ensureMind(state, k);
         var ad = AD(state);
@@ -92,7 +92,7 @@ public static partial class Ai
     }
 
     public static void review(World state, Kingdom k, NumMap ad = null, Rng rng = null)
-    {
+    { using var __prof = Imperium.Core.Prof.S("review");
         ad ??= diffParams(state);
         var mind = ensureMind(state, k);
         var knobs = mind.knobs ??= knobsFor(state, k);

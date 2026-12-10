@@ -75,18 +75,18 @@ public static partial class Treaties
         History.chronicle(state, "treaty_broken", $"{bk.name} broke its {TREATY_TYPES[t.type].name.ToLowerInvariant()} with {state.kingdoms[victim].name}{(string.IsNullOrEmpty(reason) ? "" : " " + reason)}.", new[] { breaker, victim }, severe ? 3 : 2);
     }
     // ally cache, same invalidation as 1.4.7 (day, treaty count, federation shape, treaty array identity)
-    sealed class AllyCache { public string sig; public List<Treaty> treaties; public Dictionary<int, List<int>> map = new(); }
-    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, AllyCache> allyCache = new();
-    static string allySig(World state)
+    public sealed class AllyCache { public (int, int, double) sig; public List<Treaty> treaties; public Dictionary<int, List<int>> map = new(); }
+    // JS signature `${day}|${treaties.length}|${f}`: compared as numbers (same equality, no string building).
+    static (int, int, double) allySig(World state)
     {
         double f = state.federations.Count; foreach (var x in state.federations) f = f * 31 + x.members.Count;
-        return $"{state.day}|{state.treaties.Count}|{Str(f)}";
+        return (state.day, state.treaties.Count, f);
     }
     public static List<int> alliesOf(World state, int kid)
     {
-        allyCache.TryGetValue(state, out var c);
-        var sig = allySig(state); if (AiDbg.A != null && AiDbg.A == kid.ToString()) Console.Error.WriteLine($"AS {sig} {(c != null && ReferenceEquals(c.treaties, state.treaties) ? "true" : "false")}");
-        if (c == null || c.sig != sig || !ReferenceEquals(c.treaties, state.treaties)) { c = new AllyCache { sig = sig, treaties = state.treaties }; allyCache.AddOrUpdate(state, c); }
+        var c = state._allyCache;
+        var sig = allySig(state); if (AiDbg.A != null && AiDbg.A == kid.ToString()) Console.Error.WriteLine($"AS {sig.Item1}|{sig.Item2}|{Str(sig.Item3)} {(c != null && ReferenceEquals(c.treaties, state.treaties) ? "true" : "false")}");
+        if (c == null || c.sig != sig || !ReferenceEquals(c.treaties, state.treaties)) { c = state._allyCache = new AllyCache { sig = sig, treaties = state.treaties }; }
         if (c.map.TryGetValue(kid, out var r)) return r;
         var s = new List<int>();
         foreach (var t in treatiesOfLive(state, kid)) if (t.type == "alliance") { int o = t.a == kid ? t.b : t.a; if (!s.Contains(o)) s.Add(o); }
@@ -132,7 +132,7 @@ public static partial class Treaties
     public static List<Coalition> coalitionsOf(World state, int kid) { var r = new List<Coalition>(); foreach (var c in state.coalitions) if (c.members.Contains(kid)) r.Add(c); return r; }
 
     public static void treatyTick(World state, bool monthly)
-    {
+    { using var __prof = Imperium.Core.Prof.S("treatyTick");
         var nTrade = new Dictionary<int, double>();
         foreach (var t in state.treaties) if (t.type == "trade") { nTrade[t.a] = nTrade.GetValueOrDefault(t.a) + 1; nTrade[t.b] = nTrade.GetValueOrDefault(t.b) + 1; }
         foreach (var t in state.treaties.ToList())

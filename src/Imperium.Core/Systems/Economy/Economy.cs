@@ -37,7 +37,7 @@ public static class Economy
     }
 
     public static ProvinceStats provinceEconomy(World state, Province p, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("provinceEconomy");
         var m = k.mods;
         var gov = governorBonus(governorOf(state, p));
         bool occupied = p.controller != p.owner;
@@ -105,7 +105,7 @@ public static class Economy
     }
 
     public static KingdomStats recomputeKingdom(World state, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("recomputeKingdom");
         if (k.modsDirty || k.mods == null || !k.mods.Has("adminCapTotal") || (state.day + k.id) % 5 == 0) { k.mods = Modifiers.computeMods(state, k); k.modsDirty = false; }
         k.storage = storageCap(state, k);
         k.arsenalCut = Armies.arsenalUpkeepCut(state, k);
@@ -148,7 +148,7 @@ public static class Economy
     static readonly string[] LEDGER_F = { "income", "troops", "buildings", "corruption", "ironBuy" };
     static readonly string[] WSI = { "wood", "stone", "iron" };
     public static void economyTick(World state, Kingdom k, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("economyTick");
         foreach (var pid in k.provinces) Workforce.workforceTick(state.provinces[pid], k);
         var start = NumMap.Of(("food", k.res["food"]), ("wood", k.res["wood"]), ("stone", k.res["stone"]), ("iron", k.res["iron"]));
         Coin.settleCoin(state, k);

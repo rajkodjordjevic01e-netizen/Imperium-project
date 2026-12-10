@@ -6,7 +6,7 @@ public static class Monthly
     static double lv(Province p, string b) => p.buildings?[b] ?? 0;
     public const double restlessAfterYears = 8, maxPenalty = 10;
     public static void economyMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("economyMonthly");
         foreach (var k in state.kingdoms)
         {
             if (!k.alive) continue;

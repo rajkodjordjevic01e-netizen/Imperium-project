@@ -8,7 +8,7 @@ public static partial class Ai
 {
     static bool accepts(World state, Kingdom k, int t, string type, ProposalData data = null) => evaluateProposal(state, k.id, t, type, data ?? new ProposalData()).score > 0;
     static List<int> partners(World state, Kingdom k, Mind mind)
-    {
+    { using var __prof = Imperium.Core.Prof.S("partners");
         var enemies = new HashSet<int>(); foreach (var w in Wars.warsOf(state, k.id)) foreach (var e in (w.att.Contains(k.id) ? w.def : w.att)) enemies.Add(e);
         var near = new HashSet<int>(NewGame.neighborsOf(state, k));
         double mk = Math.Max(1, militaryPower(state, k.id));
@@ -36,7 +36,7 @@ public static partial class Ai
     }
 
     static List<AiOption> diplomacyOptions(World state, Kingdom k, Mind mind, Ledger L, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("diplomacyOptions");
         var o = new List<AiOption>();
         if (k.isPlayer && !k.autoManage) return o;
         var D = dangerOf(state, k, L);
@@ -149,7 +149,7 @@ public static partial class Ai
         }
     }
     static void greatPower(World state, Kingdom k, Mind mind, Ledger L, List<AiOption> o, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("greatPower");
         if (!Standing.isGreatPower(state, k.id)) return;
         var GA = GREAT_POWER.actions;
         void do1(string act, int t, double worth, string label)

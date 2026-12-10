@@ -131,7 +131,7 @@ public static partial class Prisoners
     }
 
     public static void prisonersMonthly(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("prisonersMonthly");
         if (state.prisonerReturns != null && state.prisonerReturns.Count > 0)
         {
             var keep = new List<PrisonerReturns>();

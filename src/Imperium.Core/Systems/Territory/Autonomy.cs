@@ -51,7 +51,7 @@ public static class Autonomy
         p.queue.Add(new ProvincesQueue { b = bestB, level = bestC.level, days = bestC.days, left = bestC.days, cost = new NumMap(), baron = bestV });
     }
     public static void autonomyMonthly(World state)
-    {
+    { using var __prof = Imperium.Core.Prof.S("autonomyMonthly");
         foreach (var k in state.kingdoms)
         {
             if (!k.alive || k.tribal) continue;

@@ -6,7 +6,7 @@ public static partial class Fog
     public static class FOG { public const int radius = 2, armyRadius = 1, fleetRadius = 1; public const double spyDays = 90; }
     public static bool fogOn(World state) => state.settings?.fog != false && state.playerId != null;
     public static byte[] visionOf(World state, int kid)
-    {
+    { using var __prof = Imperium.Core.Prof.S("visionOf");
         var c = state._vision; if (c == null || c.day != state.day) c = state._vision = new VisionCache { day = state.day };
         if (c.m.TryGetValue(kid, out var hit)) return hit;
         var P = state.provinces; int N = P.Count; var vis = new byte[N];

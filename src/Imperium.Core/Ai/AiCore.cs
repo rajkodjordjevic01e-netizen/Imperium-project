@@ -218,7 +218,7 @@ public static partial class Ai
         return (seen + garrisonPart) * Networks.falseIntelMult(state, obs, target);
     }
     public static double perceivedBloc(World state, int obs, int kid, double factor = 0.6)
-    {
+    { using var __prof = Imperium.Core.Prof.S("perceivedBloc");
         double s = perceivedPower(state, obs, kid);
         foreach (var a in alliesOf(state, kid)) if (a != obs) s += perceivedPower(state, obs, a) * factor;
         foreach (var v in vassalsOf(state, kid)) if (v != obs) s += perceivedPower(state, obs, v) * 0.7;
@@ -292,7 +292,7 @@ public static partial class Ai
         return tot > 0 ? Clamp(marg / tot, 0.1, 1) : 0.5;
     }
     public static WhatIfRes whatIf(World state, Kingdom k, Province p, Func<Action> mutate = null)
-    {
+    { using var __prof = Imperium.Core.Prof.S("whatIf");
         var savedStats = p.stats; double savedHappy = p.happiness;
         var undo = mutate?.Invoke();
         try
@@ -323,7 +323,7 @@ public static partial class Ai
         finally { if (warExhaustion != null) k.warExhaustion = saved; }
     }
     public static HomeFrontRes homeFront(World state, Kingdom k, double exhaustion = 0, double months = 24, List<int> provinces = null)
-    {
+    { using var __prof = Imperium.Core.Prof.S("homeFront");
         double we = Clamp(k.warExhaustion + exhaustion, 0, 100);
         double st0 = k.stability, ex0 = k.warExhaustion;
         double stab = exhaustion != 0 ? stabilityTarget(state, k, we) : k.stability;
@@ -445,7 +445,7 @@ public static partial class Ai
         return v;
     }
     public static double hazardOf(World state, Kingdom k, int t)
-    {
+    { using var __prof = Imperium.Core.Prof.S("hazardOf");
         var T = state.K(t); if (T?.alive != true) return 0;
         if (T.mind != null && !mayTurnOn(state, T, k.id)) return 0.005;
         double op = opinion(state, t, k.id);
@@ -455,7 +455,7 @@ public static partial class Ai
         return Clamp(@base * (1 + 0.075 * Math.Max(0, -op)) + (cb ? @base * 2 : 0), 0, 0.5);
     }
     public static double exposure(World state, Kingdom k, int t, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("exposure");
         double tf = perceivedFieldBloc(state, k.id, t, 0.6);
         var mods = k.mods ?? new NumMap();
         bool open(Province p) => p.stats != null && strength(p.garrison ?? new NumMap(), mods) < tf * 0.5;
@@ -466,7 +466,7 @@ public static partial class Ai
         return l0 * L.A * 0.6 + l1 * L.A * 0.6 + L.inc * 2;
     }
     public static Danger dangerOf(World state, Kingdom k, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("dangerOf");
         var ids = new List<int>(); var seen = new HashSet<int>();
         foreach (var t in NewGame.neighborsOf(state, k)) if (seen.Add(t)) ids.Add(t);
         foreach (var t in threatsOf(state, k.id)) if (seen.Add(t)) ids.Add(t);
@@ -492,7 +492,7 @@ public static partial class Ai
     }
     public static double yearsSince(World state, double day) => (state.day - day) / DPY;
     public static double conquestOption(World state, Kingdom k, int t, Ledger L, double glory = 0.15)
-    {
+    { using var __prof = Imperium.Core.Prof.S("conquestOption");
         double seen = k.mind?.prospects != null && k.mind.prospects.TryGetValue(t, out var sv) ? sv : 0;
         var T = state.K(t); if (T?.alive != true) return 0;
         var near = new HashSet<int>(); foreach (var pid in k.provinces) foreach (var n in state.provinces[pid].neighbors) near.Add(n.id);

@@ -319,7 +319,7 @@ public static partial class Houses
 
     // ---------------- monthly
     public static void noblesMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("noblesMonthly");
         foreach (var k in state.kingdoms.Where(x => x.alive).ToList())
         {
             if (k.tribal) continue;

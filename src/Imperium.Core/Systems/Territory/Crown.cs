@@ -83,7 +83,7 @@ public static partial class Crown
         return Res.Ok($"{p.name} granted to {h.name}.");
     }
     public static void crownMonthly(World state, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("crownMonthly");
         foreach (var k in state.kingdoms)
         {
             if (!k.alive) continue;

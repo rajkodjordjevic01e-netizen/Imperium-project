@@ -18,7 +18,7 @@ public static partial class Ai
     }
 
     public static WarVal warValue(World state, Kingdom k, Mind mind, Ledger L, int t, NumMap ad, double? power = null, Coalition coalition = null, bool? holy = null, bool noForge = false)
-    {
+    { using var __prof = Imperium.Core.Prof.S("warValue");
         var T = state.K(t);
         if (T?.alive != true || t == k.id || t < 0) return null;
         if (coalition == null && !mayTurnOn(state, k, t)) return null;
@@ -157,7 +157,7 @@ public static partial class Ai
     /// <summary>A candidate plan; `noTarget` marks the JS candidates whose target is undefined (not null).</summary>
     sealed class Cand { public Plan p; public bool noTarget; }
     public static Ledger strategy(World state, Kingdom k, Mind mind, NumMap knobs, NumMap ad, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("strategy");
         var L = ledger(state, k, mind, knobs);
         mind._hfc = null;
         mind.revoltLimit = revoltLimitOf(mind.pers, knobs);

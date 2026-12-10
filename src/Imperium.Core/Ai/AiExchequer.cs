@@ -56,7 +56,7 @@ public static partial class Ai
     }
     sealed class TaxRow { public Province p; public int cur, best; public WhatIfRes @base; public Dictionary<int, WhatIfRes> alt; }
     public static int setTaxes(World state, Kingdom k, Mind mind, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("setTaxes");
         learnExhaustion(k, mind);
         double limit = mind.revoltLimit;
         double E = expectedExhaustion(state, k, mind), free = HAPPY["warExhaustionFree"];
@@ -192,7 +192,7 @@ public static partial class Ai
     static readonly OMap<string> RESEARCH_B = new() { ["university"] = "civil", ["academy"] = "military" };
     const double FREE_GARRISON = 300;
     static double buildingWorth(World state, Kingdom k, Mind mind, Province p, string b, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("buildingWorth");
         mind._base ??= new();
         if (!mind._base.TryGetValue(p.id, out var @base)) mind._base[p.id] = @base = whatIf(state, k, p);
         var alt = whatIf(state, k, p, () => { double o = p.buildings[b]; p.buildings[b] = o + 1; return () => { if (o != 0) p.buildings[b] = o; else p.buildings.Remove(b); }; });
@@ -216,7 +216,7 @@ public static partial class Ai
         return w;
     }
     static List<AiOption> buildingOptions(World state, Kingdom k, Mind mind, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("buildingOptions");
         var o = new List<AiOption>();
         foreach (var pid in k.provinces)
         {
@@ -247,7 +247,7 @@ public static partial class Ai
         return (y, pw);
     }
     static double techWorth(World state, Kingdom k, Mind mind, string t, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("techWorth");
         var before = realmTotals(state, k); var hf0 = mind._hf ??= homeFront(state, k);
         var mods0 = k.mods; double lv = k.techs[t]; var stats = new Dictionary<int, ProvinceStats>();
         k.techs[t] = lv + 1; k.mods = Modifiers.computeMods(state, k);
@@ -277,7 +277,7 @@ public static partial class Ai
         return w;
     }
     static List<AiOption> researchOptions(World state, Kingdom k, Mind mind, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("researchOptions");
         var o = new List<AiOption>(); var rates = Research.researchRates(state, k);
         mind.ptValue ??= NumMap.Of(("civil", 0.0), ("military", 0.0));
         foreach (var track in new[] { "civil", "military" })
@@ -330,7 +330,7 @@ public static partial class Ai
     static string unitClass(string t) => CLASS_OF.TryGetValue(t, out var c) ? c : "other";
     static readonly string[] MIX4 = { "infantry", "ranged", "cavalry", "siege" };
     static (double made, double gold) recruitToward(World state, Kingdom k, Mind mind, double men, double goldCap, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("recruitToward");
         var provs = k.provinces.Select(pid => state.provinces[pid]).Where(p => p.controller == k.id && Economy.lvl(p, "barracks") > 0).OrderByDescending(p => Economy.lvl(p, "barracks")).ThenBy(p => p.id).ToList();
         bool war = mind.plan?.type == "prepare" || mind.plan?.type == "conquest" || mind.atWar;
         var target = new Dictionary<string, double> { ["infantry"] = 0.5, ["ranged"] = 0.28, ["cavalry"] = 0.17, ["siege"] = war ? 0.05 : 0 };
@@ -388,7 +388,7 @@ public static partial class Ai
         return Math.Max(0, free / Math.Max(0.001, perSoldierMonth(state, k)));
     }
     static List<AiOption> armyOptions(World state, Kingdom k, Mind mind, Ledger L, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("armyOptions");
         var o = new List<AiOption>();
         double pw = fieldPower(state, k.id), pps = fieldPerSoldier(state, k);
         mind.soldierMonth = perSoldierMonth(state, k); mind.soldierWorth = mind.soldierMonth * 12 * 1.2;
@@ -477,7 +477,7 @@ public static partial class Ai
         return ys.Count > 0 ? ys[ys.Count >> 1] : provinceYield(state, k, state.provinces[k.capital]) * 0.3;
     }
     static List<AiOption> landOptions(World state, Kingdom k, Mind mind, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("landOptions");
         var o = new List<AiOption>();
         if (mind.atWar) return o;
         double ox = Economy.overextension(state, k);
@@ -502,7 +502,7 @@ public static partial class Ai
     }
     static readonly string[] FUND_B = { "market", "farm", "houses", "town_hall", "temple" };
     static List<AiOption> crownAndFundOptions(World state, Kingdom k, Mind mind, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("crownAndFundOptions");
         var o = new List<AiOption>();
         foreach (var pid in k.provinces)
         {
@@ -531,7 +531,7 @@ public static partial class Ai
         return o;
     }
     static List<AiOption> realmLevers(World state, Kingdom k, Mind mind, Ledger L)
-    {
+    { using var __prof = Imperium.Core.Prof.S("realmLevers");
         var o = new List<AiOption>();
         if (!Festival.festivalActive(state, k))
         {
@@ -609,7 +609,7 @@ public static partial class Ai
 
     // ---------------------------------------------------------------- the month's spending
     public static double exchequer(World state, Kingdom k, Mind mind, NumMap knobs, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("exchequer");
         var L = ledger(state, k, mind, knobs);
         mind.goldPrice = Round(L.gp * 100) / 100; mind.horizon = L.H; mind._base = new(); mind._hf = null;
         setTaxes(state, k, mind, L);

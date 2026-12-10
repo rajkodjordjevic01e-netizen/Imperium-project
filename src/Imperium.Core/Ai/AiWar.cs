@@ -15,7 +15,7 @@ public static partial class Ai
     }
 
     public static void appointCommanders(World state, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("appointCommanders");
         var free = Chars.availableForPost(state, k, "command").Where(c => c.id != k.rulerId).OrderByDescending(c => c.skills["martial"]).ThenBy(c => c.id).ToList();
         foreach (var a in armiesOf(state, k.id).OrderByDescending(x => unitCount(x.units)).ThenBy(x => x.id).ToList())
         {
@@ -30,7 +30,7 @@ public static partial class Ai
     }
 
     public static void organiseArmies(World state, Kingdom k, Mind mind, NumMap ad, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("organiseArmies");
         var byLoc = new Dictionary<int, List<Army>>(); var order = new List<int>();
         foreach (var a in landArmies(state, k.id)) if (a.path.Count == 0 && a.siegeOf == null) { if (!byLoc.TryGetValue(a.loc, out var l)) { byLoc[a.loc] = l = new(); order.Add(a.loc); } l.Add(a); }
         foreach (var loc in order)
@@ -125,7 +125,7 @@ public static partial class Ai
         return true;
     }
     public static void campaign(World state, Kingdom k, Mind mind, NumMap ad, Rng rng)
-    {
+    { using var __prof = Imperium.Core.Prof.S("campaign");
         var enemies = enemiesOfK(state, k); if (enemies.Count == 0) return;
         var arms = landArmies(state, k.id).Where(a => unitCount(a.units) > 0).ToList();
         foreach (var a in arms) { if (a.task?.type == "retreat" && a.path.Count == 0) a.task = null; retreatIfOutmatched(state, k, mind, a); }
@@ -372,7 +372,7 @@ public static partial class Ai
     }
     static void endTransport(Army a, Fleet f) { if (a != null) a.transport = null; if (f != null && f.task?.type == "transport") f.task = null; }
     public static void transportTick(World state, Kingdom k)
-    {
+    { using var __prof = Imperium.Core.Prof.S("transportTick");
         foreach (var a in armiesOf(state, k.id))
         {
             var T = a.transport; if (T == null) continue;

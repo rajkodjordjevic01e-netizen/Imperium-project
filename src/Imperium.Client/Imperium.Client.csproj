@@ -10,4 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="../Imperium.Core/Imperium.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="I18n\*.json" LogicalName="Imperium.Client.I18n.%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

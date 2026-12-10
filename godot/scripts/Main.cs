@@ -19,6 +19,7 @@ public partial class Main : Node
     {
         AddChild(new TipLayer());
         var args = OS.GetCmdlineUserArgs();
+        string lang = null;
         string savePath = null, playAs = null, seed = null, size = "large"; bool setup = false, player = false;
         for (int i = 0; i < args.Length; i++)
         {
@@ -29,6 +30,7 @@ public partial class Main : Node
             else if (args[i] == "--seed" && i + 1 < args.Length) seed = args[++i];
             else if (args[i] == "--size" && i + 1 < args.Length) size = args[++i];
             else if (args[i] == "--setup") setup = true;
+            else if (args[i] == "--lang" && i + 1 < args.Length) lang = args[++i];
             else if (args[i] == "--soundcheck") Sfx.Check = true;
             else if (args[i] == "--player") player = true;
             else if (args[i] == "--select" && i + 1 < args.Length) GameScene.AutoSelect = args[++i];
@@ -46,6 +48,9 @@ public partial class Main : Node
             else if (args[i] == "--sub" && i + 1 < args.Length) GameScene.AutoSub = args[++i];
             else if (args[i] == "--march" && i + 1 < args.Length) GameScene.AutoMarch = int.Parse(args[++i]);
         }
+        if (lang != null) { Sfx.Prefs ??= Prefs.Load(ProjectSettings.GlobalizePath("user://prefs.json")); Sfx.Prefs.lang = lang; }
+        if (System.Environment.GetEnvironmentVariable("IMPERIUM_I18N_MISSING") != null) I18n.Missing = new();
+        Lang.Set((Sfx.Prefs ??= Prefs.Load(ProjectSettings.GlobalizePath("user://prefs.json"))).lang);
         Sfx.Off = autoShot != null && System.Environment.GetEnvironmentVariable("IMPERIUM_SOUND") == null; AddChild(new Sfx()); Sfx.Hook(GetTree());
         if (savePath != null)
         {
@@ -80,6 +85,10 @@ public partial class Main : Node
             last != null ? Btn($"Continue: {last.Realm}{(last.Date != "" ? " · " + last.Date : "")}", () => ContinueFrom(last.Path), "primary") : null,
             Btn("New Campaign", ShowSetup, last == null ? "primary" : null),
             Btn("Load Game", ShowLoad),
+            Btn(I18n.LANGS.First(l => l.id == I18n.Lang).name + " ⇄", () =>
+            {   // 1.4.7 quick switch: English -> Српски -> Srpski
+                Sfx.Prefs.lang = I18n.Next(); Sfx.Prefs.Save(ProjectSettings.GlobalizePath("user://prefs.json")); Lang.Set(Sfx.Prefs.lang); ShowMenu();
+            }, "small"),
             Btn("Quit", () => GetTree().Quit()))));
     }
 

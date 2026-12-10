@@ -82,7 +82,9 @@ public partial class GameScene : Node
         ctx.Me = world.playerId;
         ctx.HasUi = true;
         ctx.SaveDir = ProjectSettings.GlobalizePath("user://saves");
-        ctx.Prefs = Imperium.Client.Prefs.Load(ProjectSettings.GlobalizePath("user://prefs.json")); Sfx.Prefs = ctx.Prefs;
+        var lang0 = Sfx.Prefs?.lang;
+        ctx.Prefs = Imperium.Client.Prefs.Load(ProjectSettings.GlobalizePath("user://prefs.json")); if (lang0 != null) ctx.Prefs.lang = lang0; Sfx.Prefs = ctx.Prefs;
+        ctx.SetLangImpl = id => Lang.Set(id);
         ctx.LoadGameImpl = w => StartGameHook?.Invoke(w);
         ctx.OpenFolderImpl = dir => { System.IO.Directory.CreateDirectory(dir); OS.ShellOpen(dir); };
         ctx.DecisionDone = id => { skipPending = id; decisionOpen = false; dialogs.Close(); ShowNextDecision(); };
@@ -601,6 +603,8 @@ public partial class GameScene : Node
         }
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng(path);
+        if (System.Environment.GetEnvironmentVariable("IMPERIUM_I18N_MISSING") is string mp && I18n.Missing != null)
+            System.IO.File.AppendAllLines(mp, I18n.Missing.Keys);
         GD.Print($"shot {path} day {shown.Day} {shown.Date} stalls {runner.Stalls} slowest tick {runner.MaxTickMs:F1} ms");
         GetTree().Quit();
     }

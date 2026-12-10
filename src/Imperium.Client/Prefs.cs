@@ -17,6 +17,7 @@ public sealed class Prefs
     public double soundAmbience { get; set; } = 0.6;
     public double soundInterface { get; set; } = 0.7;
     public bool soundMuted { get; set; }
+    public string lang { get; set; } = "en";             // 1.4.2: en | sr-Cyrl | sr-Latn
 
     static readonly JsonSerializerOptions Opt = new() { WriteIndented = true };
     public static Prefs Load(string path)

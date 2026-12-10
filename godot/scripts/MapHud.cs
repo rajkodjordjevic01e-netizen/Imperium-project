@@ -32,7 +32,7 @@ public partial class MapHud : CanvasLayer
         Layer = 2;
         var theme = UiTheme.Get();
         // map modes
-        var modes = new PanelContainer { Theme = theme, Position = new Vector2(104, TopBar.Height + 8) };
+        var modes = new PanelContainer { Theme = theme, Position = new Vector2(HubBar.W + 8, TopBar.Height + 8) };
         modes.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.14f, 0.11f, 0.08f, 0.85f), new Color(0.42f, 0.34f, 0.21f, 0.53f), 1, 5, 3, 3));
         AddChild(modes);
         var row = new HBoxContainer(); row.AddThemeConstantOverride("separation", 3); modes.AddChild(row);
@@ -46,7 +46,7 @@ public partial class MapHud : CanvasLayer
         }
         // legend
         legendBox = new PanelContainer { Theme = theme };
-        legendBox.AnchorTop = 1; legendBox.AnchorBottom = 1; legendBox.OffsetLeft = 104; legendBox.OffsetTop = -8; legendBox.OffsetBottom = -8; legendBox.GrowVertical = Control.GrowDirection.Begin;
+        legendBox.AnchorTop = 1; legendBox.AnchorBottom = 1; legendBox.OffsetLeft = HubBar.W + 8; legendBox.OffsetTop = -8; legendBox.OffsetBottom = -8; legendBox.GrowVertical = Control.GrowDirection.Begin;
         legendBox.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.14f, 0.11f, 0.08f, 0.85f), new Color(0.42f, 0.34f, 0.21f, 0.53f), 1, 5, 8, 4));
         AddChild(legendBox);
         legend = new HBoxContainer(); legend.AddThemeConstantOverride("separation", 6); legendBox.AddChild(legend);

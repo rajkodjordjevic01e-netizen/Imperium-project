@@ -324,6 +324,12 @@ public static class ProvincePanel
         string ds = d.desc ?? "";
         var m = System.Text.RegularExpressions.Regex.Match(ds, @":\s*(.+?)(?:\.\s|\.$|$)");
         string t = (m.Success && ds.IndexOf(':') < 40 ? m.Groups[1].Value : ds.Split(". ")[0]).Trim();
+        if (I18n.Lang != "en")
+        {   // translate before cutting (a cut-off English line cannot be looked up); the fragment, else the whole first sentence
+            var tt = I18n.T(t);
+            if (tt == t || System.Text.RegularExpressions.Regex.IsMatch(tt, "[A-Za-z]{3}")) { var full = I18n.T(ds); if (full != ds) { var mm = System.Text.RegularExpressions.Regex.Match(full, @":\s*(.+?)(?:\.\s|\.$|$)"); tt = (mm.Success && full.IndexOf(':') < 40 ? mm.Groups[1].Value : full.Split(". ")[0]).Trim(); } }
+            t = tt;
+        }
         return t.Length > 70 ? t[..68] + "…" : t;
     }
 

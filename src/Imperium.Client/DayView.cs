@@ -21,6 +21,8 @@ public sealed class DayView
     public double Gold, Food, Wood, Stone, Iron, Pop;
     public int Provinces, AliveRealms, ActiveWars;
     public ArmyMark[] Armies = System.Array.Empty<ArmyMark>();
+    public ProvMark[] Marks = System.Array.Empty<ProvMark>();
+    public FleetMark[] Fleets = System.Array.Empty<FleetMark>();
     public int PendingId = -1;   // first decision waiting for the player
     public int PendingCount;
     public UNode Decision;
@@ -53,6 +55,8 @@ public sealed class DayView
         // Reuse the previous arrays when nothing changed, so the renderer can skip rebuilding by reference.
         if (prev != null && prev.OwnerSig == sig) { v.Owner = prev.Owner; v.Controller = prev.Controller; v.ProvType = prev.ProvType; }
         v.Armies = MapMarks.Armies(w);
+        v.Marks = MapMarks.Provinces(w);
+        v.Fleets = MapMarks.Fleets(w);
         int dm = mapRealm >= 0 && mapRealm < w.kingdoms.Count ? mapRealm : w.playerId ?? 0;
         v.MapSig = MapModes.Signature(w, mapMode, dm, sig);
         if (prev != null && prev.MapSig == v.MapSig && prev.MapPal != null) { v.MapPal = prev.MapPal; v.Labels = prev.Labels; }

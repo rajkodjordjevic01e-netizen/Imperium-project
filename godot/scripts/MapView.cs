@@ -30,7 +30,9 @@ public partial class MapView : Node2D
     public void LookAtCell(Vector2 c) { cam.Position = c * PX; }
     public World Geo => geo;
     public ArmyMark[] ArmyMarks => last?.Armies ?? Array.Empty<ArmyMark>();
-    public string Mode { get => labels.Mode; set { labels.Mode = value; labels.QueueRedraw(); } }
+    public string Mode { get => labels.Mode; set { labels.Mode = value; labels.QueueRedraw(); armies.QueueRedraw(); } }
+    public int FleetAt(Vector2 screen) => armies.FleetAt(screen);
+    public int SelectedFleet { get => armies.SelectedFleet; set { armies.SelectedFleet = value; armies.QueueRedraw(); } }
     /// <summary>Zoom about the centre of the screen (1.4.7 app.zoom).</summary>
     public void ZoomBy(float f) { cam.Zoom = (cam.Zoom * f).Clamp(new Vector2(0.05f, 0.05f), new Vector2(8, 8)); }
     Vector2 rpressAt;
@@ -63,6 +65,7 @@ public partial class MapView : Node2D
         labels = new LabelLayer { ToScreen = c => GetViewport().GetCanvasTransform() * (c * PX), CellPx = () => cam.Zoom.X * PX, Geo = w };
         layer.AddChild(labels);
         armies = new ArmyLayer { ToScreen = c => GetViewport().GetCanvasTransform() * (c * PX), Zoom = () => cam.Zoom.X };
+        armies.Mode = () => labels.Mode;
         layer.AddChild(armies);
         Fit();
     }
@@ -92,7 +95,7 @@ public partial class MapView : Node2D
 
     public void Show(DayView v)
     {
-        if (last == null || v.Armies != last.Armies) armies.Show(v.Armies);
+        if (last == null || v.Armies != last.Armies || v.Marks != last.Marks) armies.Show(v);
         last = v;
         labels.Show(v.Labels);
         if (v.MapPal == null || (v.MapPal == paintedPal && Selected == paintedSel && hover == paintedHover)) return;

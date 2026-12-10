@@ -13,10 +13,22 @@ public partial class ArmyLayer : Node2D
     public Func<Vector2, Vector2> ToScreen;   // map cells -> screen
     public Func<float> Zoom;
     public int SelectedArmy = -1;
+    public Func<string> Mode = () => "political";
+    public int SelectedFleet = -1;
     ArmyMark[] marks = Array.Empty<ArmyMark>();
+    ProvMark[] pmarks = Array.Empty<ProvMark>();
+    FleetMark[] fleets = Array.Empty<FleetMark>();
     readonly List<(Vector2 at, float r, int id)> hits = new();
+    readonly List<(Vector2 at, float r, int id)> fhits = new();
+    Font emoji;
 
-    public void Show(ArmyMark[] m) { marks = m; QueueRedraw(); }
+    public void Show(DayView v) { marks = v.Armies; pmarks = v.Marks; fleets = v.Fleets; QueueRedraw(); }
+
+    public int FleetAt(Vector2 screen)
+    {
+        for (int i = fhits.Count - 1; i >= 0; i--) if (fhits[i].at.DistanceTo(screen) < fhits[i].r) return fhits[i].id;
+        return -1;
+    }
 
     public int ArmyAt(Vector2 screen)
     {
@@ -26,10 +38,12 @@ public partial class ArmyLayer : Node2D
 
     public override void _Draw()
     {
-        hits.Clear();
+        hits.Clear(); fhits.Clear();
         if (ToScreen == null) return;
         float sc = Mathf.Clamp(Zoom() * 8 / 7f, 0.85f, 1.3f);
         var font = ThemeDB.FallbackFont;
+        DrawProvinceMarks(font);
+        DrawFleets(font, sc);
         foreach (var a in marks)
         {
             var at = ToScreen(new Vector2(a.X, a.Y));
@@ -68,5 +82,90 @@ public partial class ArmyLayer : Node2D
         var col = new Color("#f2e6c8");
         DrawLine(c + new Vector2(-r, -r), c + new Vector2(r, r), col, 1.6f);
         DrawLine(c + new Vector2(r, -r), c + new Vector2(-r, r), col, 1.6f);
+    }
+
+    static Color Rgb(uint c) => new(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f);
+    static readonly Color Ink = new("#1a140c");
+
+    void Outlined(Font f, Vector2 centre, string t, int size, Color fill, Color edge, int ol = 3)
+    {
+        var sz = f.GetStringSize(t, HorizontalAlignment.Left, -1, size);
+        var pos = centre + new Vector2(-sz.X / 2, f.GetAscent(size) - sz.Y / 2);
+        DrawStringOutline(f, pos, t, HorizontalAlignment.Left, -1, size, ol, edge);
+        DrawString(f, pos, t, HorizontalAlignment.Left, -1, size, fill);
+    }
+
+    /// <summary>1.4.7 drawMarkers: capitals (crown, Great Power mark in Diplomacy mode), free cities, barbarian camps,
+    /// strong forts, sieges, plague, holy sites, special resources, fortress levels in Military mode.</summary>
+    void DrawProvinceMarks(Font font)
+    {
+        float cellPx = Zoom() * 8;
+        float sc = Mathf.Clamp(cellPx / 7, 0.65f, 1.3f);
+        var vp = GetViewportRect().Size; string mode = Mode();
+        foreach (var m in pmarks)
+        {
+            var c = ToScreen(new Vector2(m.X, m.Y));
+            if (c.X < -30 || c.Y < -30 || c.X > vp.X + 30 || c.Y > vp.Y + 30) continue;
+            if (m.Kind is 1 or 2)
+            {
+                Crown(c + new Vector2(0, -2), 7 * sc, m.Kind == 2);
+                if (mode == "diplomatic" && m.GreatPower) Outlined(font, c + new Vector2(-16 * sc, -6 * sc), "♛", (int)(13 * sc), new Color("#f3d36b"), Ink);
+            }
+            else if (m.Kind == 3) { var r = new Rect2(c - new Vector2(4, 4) * sc, new Vector2(8, 8) * sc); DrawRect(r, new Color("#efe6d0")); DrawRect(r, new Color("#2a2016"), false, 1.2f); }
+            else if (m.Kind == 4)
+            {
+                float r = 6 * sc; var pts = new[] { c + new Vector2(0, -r), c + new Vector2(r, r * 0.8f), c + new Vector2(-r, r * 0.8f) };
+                DrawColoredPolygon(pts, new Color("#5a1a14")); DrawPolyline(new[] { pts[0], pts[1], pts[2], pts[0] }, new Color("#e8d8c0"), 1.2f);
+            }
+            else if (m.Kind == 5 && cellPx > 4.5f) DrawRect(new Rect2(c - new Vector2(3, 3), new Vector2(6, 6)), new Color(40 / 255f, 30 / 255f, 20 / 255f, 0.85f));
+            if (m.Siege) { var q = c + new Vector2(8, -8) * sc; float r = 6 * sc; Cross(q, r, new Color("#ffdddd"), 2); Cross(q, r, new Color("#a01010"), 1); }
+            if (m.Plague && cellPx > 4) DrawCircle(c + new Vector2(-9, -6) * sc, 3 * sc, new Color("#7fd04f"));
+            if (m.Holy != 0 && (mode == "religion" || cellPx > 6)) Outlined(font, c + new Vector2(-10 * sc, 4 * sc), "✦", (int)(12 * sc), Rgb(m.Holy - 1), Ink);
+            if (m.Special != null && (mode == "resource" || cellPx > 10)) DrawString(Emoji(), c + new Vector2(6 * sc, 8 * sc), m.Special, HorizontalAlignment.Left, -1, (int)(11 * sc));
+            if (mode == "military" && cellPx > 4 && m.Fort > 0) Outlined(font, c + new Vector2(0, 12 * sc), "F" + m.Fort, (int)(10 * sc), Colors.White, Colors.Black);
+        }
+    }
+
+    Font Emoji() => emoji ??= new SystemFont { FontNames = new[] { "Segoe UI Emoji", "Noto Color Emoji", "Apple Color Emoji" } };
+
+    void Cross(Vector2 c, float r, Color col, float w)
+    {
+        DrawLine(c + new Vector2(-r, -r), c + new Vector2(r, r), col, w);
+        DrawLine(c + new Vector2(r, -r), c + new Vector2(-r, r), col, w);
+    }
+
+    void Crown(Vector2 c, float r, bool mine)
+    {
+        float x = c.X, y = c.Y;
+        var pts = new[] { new Vector2(x - r, y + r * 0.6f), new Vector2(x - r, y - r * 0.4f), new Vector2(x - r * 0.5f, y + r * 0.05f), new Vector2(x, y - r * 0.8f), new Vector2(x + r * 0.5f, y + r * 0.05f), new Vector2(x + r, y - r * 0.4f), new Vector2(x + r, y + r * 0.6f) };
+        DrawColoredPolygon(pts, new Color(mine ? "#ffd860" : "#e9c96a"));
+        var loop = new Vector2[pts.Length + 1]; pts.CopyTo(loop, 0); loop[^1] = pts[0];
+        DrawPolyline(loop, new Color("#3a2a10"), 1.2f);
+    }
+
+    /// <summary>1.4.7 drawFleets / ship: hull, mast and a sail in the owner's colour, ship count, cargo dot, route.</summary>
+    void DrawFleets(Font font, float sc)
+    {
+        foreach (var f in fleets)
+        {
+            var at = ToScreen(new Vector2(f.X, f.Y)) + new Vector2((f.Slot - (f.Slots - 1) / 2f) * 18 * sc, 0);
+            if (f.Route != null)
+            {
+                var prev = at;
+                for (int k = 0; k + 1 < f.Route.Length; k += 2) { var q = ToScreen(new Vector2(f.Route[k], f.Route[k + 1])); DrawDashedLine(prev, q, new Color(190 / 255f, 230 / 255f, 1, 0.85f), 1.5f, 3); prev = q; }
+            }
+            float r = 10 * sc; float x = at.X, y = at.Y;
+            bool sel = f.Id == SelectedFleet;
+            var edge = sel ? new Color("#fff2b0") : f.Mine ? new Color("#ffd860") : new Color("#1a120a"); float lw = sel ? 2.4f : 1.3f;
+            var hull = new[] { new Vector2(x - r, y + r * 0.2f), new Vector2(x + r, y + r * 0.2f), new Vector2(x + r * 0.65f, y + r * 0.75f), new Vector2(x - r * 0.65f, y + r * 0.75f) };
+            DrawColoredPolygon(hull, new Color("#6b4a2a")); DrawPolyline(new[] { hull[0], hull[1], hull[2], hull[3], hull[0] }, edge, lw);
+            DrawLine(new Vector2(x, y + r * 0.2f), new Vector2(x, y - r * 1.1f), edge, lw);
+            var sail = new System.Collections.Generic.List<Vector2> { new(x + 1, y - r) };
+            for (int i = 1; i <= 8; i++) { float t = i / 8f; var a = new Vector2(x + 1, y - r); var cp = new Vector2(x + r * 0.9f, y - r * 0.45f); var b = new Vector2(x + 1, y + r * 0.05f); sail.Add((1 - t) * (1 - t) * a + 2 * (1 - t) * t * cp + t * t * b); }
+            DrawColoredPolygon(sail.ToArray(), Rgb(f.Rgb)); sail.Add(sail[0]); DrawPolyline(sail.ToArray(), edge, lw);
+            Outlined(font, new Vector2(x - r * 0.45f, y - r * 0.35f), f.Ships.ToString(), (int)(9 * sc), Colors.White, new Color(0, 0, 0, 0.65f));
+            if (f.Cargo) DrawCircle(new Vector2(x + r * 0.9f, y + r * 0.5f), 2.5f * sc, new Color("#ffd860"));
+            fhits.Add((at, 11 * sc, f.Id));
+        }
     }
 }

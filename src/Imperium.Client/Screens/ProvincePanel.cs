@@ -95,8 +95,8 @@ public static class ProvincePanel
                 "Nobles pay twice the tax of a peasant but are few and have fewer children. Pikemen, Knights and Holy Order Knights can only be raised from the nobility."),
             "Happiness", k != null ? Col(T(Math.Round(p.happiness).ToString(), p.happiness < 25 ? "bad" : p.happiness > 60 ? "good" : null, HappyTip(s, p, k)), BarV(p.happiness, 100, p.happiness < 25 ? "red" : "green")) : T("—"),
             "Unrest", k != null ? Col(T(Math.Round(p.unrest).ToString(), p.unrest > 50 ? "bad" : null), BarV(p.unrest, 100, "red")) : T("—"),
-            "Faith", T(p.religion != null ? Faith.faithName(s, p.religion) : "—"),
-            "Culture", T(p.culture != null ? Culture.cultureName(p.culture) : "—"),
+            "Faith", p.religion != null ? FaithCell(s, p, k) : T("—"),
+            "Culture", p.culture != null ? CultureCell(s, p, k) : T("—"),
             "Terrain", T(Nice(p.terrain), null, $"Food ×{Js.Str(t.food ?? 1)}, wood ×{Js.Str(t.wood ?? 1)}, stone ×{Js.Str(t.stone ?? 1)}, iron ×{Js.Str(t.iron ?? 1)}, housing ×{Js.Str(t.housing ?? 1)}, defence ×{Js.Str(t.defense ?? 1)}, movement cost ×{Js.Str(t.move ?? 1)}"),
             "Special resource", p.special != null ? T(C.SPECIAL_RESOURCES[p.special].name) : T("none"),
             "Fortress", T($"level {Js.Str(Economy.lvl(p, "fortress"))}"),
@@ -215,6 +215,31 @@ public static class ProvincePanel
     }
 
     /// <summary>side.js baronCard (1.3 barons, 1.4.2 autonomy and crown lands): who runs the province, its focus and investment.</summary>
+    /// <summary>1.4.7 side.js faithCell: faith (with its colour), holy site, clergy, conversion progress and yearly rate.</summary>
+    static UNode FaithCell(World s, Province p, Kingdom k)
+    {
+        double rate = k != null ? Faith.conversionRate(s, p, k) : 0;
+        string fn = Faith.faithName(s, p.religion);
+        string tip = fn + "\n" + (p.holySite != null ? $"Holy site of the {Faith.faithName(s, p.holySite)}.\n" : "") + $"Clergy: {Js.Str(Math.Round(p.clergy))} (no tax, a little happiness)."
+            + (p.convTo != null && p.conv > 0 ? $"\nTurning toward the {Faith.faithName(s, p.convTo)}: {Js.Str(Math.Round(p.conv * 100))}%" : "")
+            + (rate > 0 ? $"\nConversion to the state faith: about {(rate * 100).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}% a year (temples and clergy; missionaries add 25%)."
+                : k != null && p.religion != k.religion && k.tolerant ? "\nTolerated: no conversion." : "");
+        return RowC("nowrap", new UNode { Kind = "swatch", Color = Faith.faithColor(s, p.religion) },
+            T(fn + (p.holySite != null ? " ✦" : "") + (p.convTo != null && p.conv > 0 ? $" ({Js.Str(Math.Round(p.conv * 100))}%)" : ""), null, tip));
+    }
+
+    /// <summary>1.4.7 side.js cultureCell: culture and group, whether the owner accepts it, assimilation progress and yearly rate.</summary>
+    static UNode CultureCell(World s, Province p, Kingdom k)
+    {
+        var g = C.CULTURE_GROUPS[Cultures.groupOf(p.culture)];
+        bool foreign = k != null && !Culture.isAccepted(k, p.culture);
+        double rate = k != null ? Culture.assimilationRate(s, p, k, p.culture) : 0;
+        string tip = $"{Culture.cultureName(p.culture)} ({g?.name ?? "?"} group)\n{g?.desc ?? ""}" + (k != null ? (p.culture == k.culture ? "\nThe ruler's own culture."
+            : (foreign ? "\nForeign culture: -5 happiness and -10% tax here until it assimilates or you accept it." : "\nAccepted culture: no penalty.")
+              + $"\nAssimilation toward {Culture.cultureName(k.culture)}: {Js.Str(Math.Round(p.assim * 100))}% (about {(rate * 100).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}% a year; twice as fast within a group, faster with Temple, Town Hall and nobles).") : "");
+        return RowC("nowrap", T(Culture.cultureName(p.culture), foreign ? "bad" : null, tip), T("· " + (g?.name ?? ""), "muted"));
+    }
+
     public static UNode BaronCard(World s, UiCtx c, Province p)
     {
         var k = p.owner != null ? s.kingdoms[p.owner.Value] : null;

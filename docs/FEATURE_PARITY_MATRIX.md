@@ -35,15 +35,15 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] Governor appointment, baron card (focus, grant to house), invest slider (autonomy), crown lands (take/grant), guild choice
 - [x] Work tab (workforce sliders, Auto; shows the plan without storing it)
 - [x] Recruit tab (amounts, from-provinces), Garrison tab. [x] Ships tab (shipyard). [x] Work tab. [ ] unit thumbnails
-- [x] Army panel (armyPanel): units, general, formation, stance, split/merge/disband, to/from garrison, move orders (Move button, right-click), banners on the map with routes. [x] naval rows (embark/land). [x] flags on banners, character portraits
+- [x] Army panel (armyPanel): overview (composition, share, monthly upkeep per type, totals by arm), general card, units, general, formation, stance, split/merge/disband, to/from garrison, move orders (Move button, right-click), banners on the map with routes. [x] naval rows (embark/land). [x] flags on banners, character portraits
 - [x] Fleet panel (fleetui.js): status, ships, admiral, sail (button + right-click), anchor, land, embark, return to port, rename, scuttle
 - [x] Kingdom card for foreign provinces (kingdomCard)
-- [ ] Faith/culture cells with conversion and assimilation rates
+- [x] Faith/culture cells with conversion and assimilation rates (tips)
 
 ## Screens (screens/*.js)
 - [~] Realm hub: [x] Overview (realm.js realm), [x] Economy, [x] Construction (build.js build), [x] Research (build.js research, queue). [x] Cultures, [x] Market, [x] flag editor (Change flag)
-- [x] Military hub: Armies & fleets (military.js), Battles, battle report. [ ] fleets part
-- [x] Diplomacy hub: Relations (diplomacy.js, filters), realm page (their view of you, memories, intelligence, intentions, treaties, court rumours, every proposal with amounts/province/kin/coalition target and acceptance odds, their casus belli, declare war with goal + casus belli), war view + peace table (demand/concede, clause by clause with cost and why, acceptance), separate peace, Vassals & leagues (annex/release, end treaties, federations, coalitions), Federation (federation.js: vault, dues, withdraw/loan/raise/embezzle, deposit, ladder, cohesion drivers, members, council vote preview + federation war, votes, army, decisions), Espionage (spies, agents, missions, intelligence files). [ ] pending proposals review (decisions panel)
+- [x] Military hub: Armies & fleets (military.js), Battles, battle report, fleets list (2.0)
+- [x] Diplomacy hub: Relations (diplomacy.js, filters), realm page (their view of you, memories, intelligence, intentions, treaties, court rumours, every proposal with amounts/province/kin/coalition target and acceptance odds, their casus belli, declare war with goal + casus belli), war view + peace table (demand/concede, clause by clause with cost and why, acceptance), separate peace, Vassals & leagues (annex/release, end treaties, federations, coalitions), Federation (federation.js: vault, dues, withdraw/loan/raise/embezzle, deposit, ladder, cohesion drivers, members, council vote preview + federation war, votes, army, decisions), Espionage (spies, agents, missions, intelligence files). Review button opens pending proposals
 - [x] Court hub: Realm ledger, Noble houses (council, gifts, titles, marriages, prison, exile, Royal Court, legitimacy, succession law, family trees), Dynasty & court, Government & faith; Realm hub Cultures and Market tabs
 - [x] World hub: Rankings (sortable), Chronicle (importance, my realm, search), Event log (kinds, mark read), charts
 

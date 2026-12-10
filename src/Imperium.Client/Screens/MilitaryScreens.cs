@@ -39,6 +39,21 @@ public static class MilitaryScreens
             armies.Count > 0 ? tbl : T("You have no field armies. Recruit troops in a province (Recruit tab) or form an army from a garrison.", "muted"),
             T("Each Palace level adds 1,000 men per army; every 3 War Academy levels add one more army. Recruits with no room in an army join the garrison.", "small muted"),
             T("Select an army on the map, then right-click a province to march. Marching into enemy land with an aggressive stance besieges fortresses and occupies provinces. Armies outside friendly land pay 50% more upkeep and need supply.", "small muted")));
+        // 2.0: fleets alongside the armies (1.4.7 had them only on the map and in the fleet panel)
+        var fleets = s.fleets.Values().Where(f => f.owner == k.id).ToList();
+        if (fleets.Count > 0)
+        {
+            var ft = Table(Th(new[] { "Fleet", "Location", "Ships", "Troops aboard", "Morale", "Admiral", "Status" }.Select(t => T(t, "muted"))));
+            foreach (var f in fleets)
+            {
+                int fid = f.id, floc = f.loc; var ad = f.admiral != null ? s.chars[f.admiral.Value] : null;
+                double aboard = (f.cargo ?? new()).Sum(x => s.armies[x] is Army ca ? Combat.unitCount(ca.units) : 0);
+                string fst = f.path.Count > 0 ? $"→ {s.provinces[f.path[^1]].name}" : f.task?.type ?? "at anchor";
+                ft.Kids.Add(Tr(() => { c.CloseScreen(); c.SelectFleet(fid); c.CenterOn(floc); }, T(f.name ?? "Fleet"), T(s.provinces[f.loc].name), T($"{Js.Str(f.ships.Get("light", 0))} / {Js.Str(f.ships.Get("medium", 0))} / {Js.Str(f.ships.Get("heavy", 0))}", "right", "Light / Medium / Heavy"),
+                    T(aboard > 0 ? Num(aboard) : "—", "right"), T(Js.Str(Math.Round(f.morale)), "right" + (f.morale < 40 ? " bad" : "")), ad != null ? T(ad.name) : T("—", "muted"), T(fst, "small")));
+            }
+            root.Kids.Add(Section($"Fleets ({fleets.Count})", ft, T("Click a fleet to select it; right-click a sea or coast to sail. Ships are built in the Ships tab of a coastal province with a Harbor.", "small muted")));
+        }
         var gt = Table(Th(new[] { "Province", "Fortress", "Garrison", "Troops", "Training" }.Select(t => T(t, "muted"))));
         foreach (var pid in k.provinces)
         {

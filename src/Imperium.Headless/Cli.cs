@@ -13,6 +13,7 @@ public static class Cli
         {
             case "roundtrip": return RoundTrip(args[1]);
             case "step": return Step(args[1], args[2], args[3], args.Length > 4 ? int.Parse(args[4]) : 1);
+            case "bench": return Bench(args[1], int.Parse(args[2]), args.Length > 3 ? args[3] : null);
             case "diff": return Diff(args[1], args[2], args.Length > 3 ? int.Parse(args[3]) : 40);
             default: Console.WriteLine("unknown command " + args[0]); return 1;
         }
@@ -58,6 +59,25 @@ public static class Cli
         }
         Console.WriteLine($"stepped {days} day(s) to {w.day} in {sw.ElapsedMilliseconds} ms");
         File.WriteAllText(outp, JsSave.ExportFile(w));
+        return 0;
+    }
+    /// <summary>Run N full days with per-phase timing; optional output save.</summary>
+    static int Bench(string inp, int days, string outp)
+    {
+        var w = JsSave.Import(File.ReadAllText(inp));
+        Engine.Profile = new();
+        double worst = 0; int worstDay = 0; var sw = Stopwatch.StartNew();
+        for (int i = 0; i < days; i++)
+        {
+            long t0 = Stopwatch.GetTimestamp(); Engine.tick(w); double ms = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+            if (ms > worst) { worst = ms; worstDay = w.day; }
+            if ((i + 1) % 3650 == 0) Console.WriteLine($"  day {w.day} (y{w.day / 365}): {sw.ElapsedMilliseconds / (double)(i + 1):F1} ms/day so far");
+        }
+        double total = sw.Elapsed.TotalMilliseconds;
+        Console.WriteLine($"{days} days to {w.day} (y{w.day / 365}): {total / days:F2} ms/day, slowest {worst:F1} ms (day {worstDay})");
+        foreach (var kv in Engine.Profile.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {kv.Key,-18} {kv.Value / days,8:F2} ms/day");
+        Engine.Profile = null;
+        if (outp != null) File.WriteAllText(outp, JsSave.ExportFile(w));
         return 0;
     }
     static int Diff(string a, string b, int show)

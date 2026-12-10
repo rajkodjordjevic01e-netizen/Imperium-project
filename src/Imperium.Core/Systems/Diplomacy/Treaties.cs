@@ -4,14 +4,50 @@ namespace Imperium.Sim;
 public static partial class Treaties
 {
     static bool directional(string type) => type == "vassal" || type == "tribute" || type == "guarantee" || type == "gp_tribute" || type == "sphere";
+    // Index over state.treaties (2.0 speed; same answers as the scans). Treaties never change type/a/b in place and the list
+    // only grows by Add or is replaced wholesale, so (list identity, count) says when to rebuild.
+    sealed class TreatyIndex
+    {
+        public List<Treaty> list; public int count;
+        public Dictionary<(string, int, int), int> first = new();         // (type, a, b) -> position of the first such treaty
+        public Dictionary<int, List<Treaty>> byKid = new();                // treaties naming kid (a or b), in list order
+        public Dictionary<int, List<int>> vassals = new();                 // overlord -> vassal ids, in list order
+        public Dictionary<int, int> overlord = new();                      // vassal -> overlord of its first vassal treaty
+    }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, TreatyIndex> tIndex = new();
+    static readonly List<Treaty> NoTreaties = new();
+    static TreatyIndex idx(World state)
+    {
+        var L = state.treaties;
+        if (tIndex.TryGetValue(state, out var x) && ReferenceEquals(x.list, L) && x.count == L.Count) return x;
+        if (x != null && ReferenceEquals(x.list, L) && x.count < L.Count) { for (int i = x.count; i < L.Count; i++) addTo(x, L[i], i); x.count = L.Count; return x; }
+        x = new TreatyIndex { list = L, count = L.Count };
+        for (int i = 0; i < L.Count; i++) addTo(x, L[i], i);
+        tIndex.AddOrUpdate(state, x);
+        return x;
+    }
+    static void addTo(TreatyIndex x, Treaty t, int i)
+    {
+        x.first.TryAdd((t.type, t.a, t.b), i);
+        if (!x.byKid.TryGetValue(t.a, out var la)) x.byKid[t.a] = la = new List<Treaty>(); la.Add(t);
+        if (t.b != t.a) { if (!x.byKid.TryGetValue(t.b, out var lb)) x.byKid[t.b] = lb = new List<Treaty>(); lb.Add(t); }
+        if (t.type == "vassal")
+        {
+            if (!x.vassals.TryGetValue(t.a, out var v)) x.vassals[t.a] = v = new List<int>(); v.Add(t.b);
+            x.overlord.TryAdd(t.b, t.a);
+        }
+    }
+    /// <summary>The treaties naming kid, in list order (shared list: do not modify).</summary>
+    public static List<Treaty> treatiesOfLive(World state, int kid) => idx(state).byKid.TryGetValue(kid, out var l) ? l : NoTreaties;
     public static Treaty findTreaty(World state, string type, int a, int b)
     {
-        bool dir = directional(type);
-        foreach (var t in state.treaties) if (t.type == type && ((t.a == a && t.b == b) || (t.a == b && t.b == a && !dir))) return t;
-        return null;
+        var x = idx(state);
+        int i = x.first.TryGetValue((type, a, b), out var p) ? p : int.MaxValue;
+        if (!directional(type) && x.first.TryGetValue((type, b, a), out var q) && q < i) i = q;
+        return i == int.MaxValue ? null : x.list[i];
     }
     public static bool hasTreaty(World state, string type, int a, int b) => findTreaty(state, type, a, b) != null;
-    public static List<Treaty> treatiesOf(World state, int kid) { var r = new List<Treaty>(); foreach (var t in state.treaties) if (t.a == kid || t.b == kid) r.Add(t); return r; }
+    public static List<Treaty> treatiesOf(World state, int kid) => new List<Treaty>(treatiesOfLive(state, kid));
     public static Treaty addTreaty(World state, string type, int a, int b, double? years = null, TreatiesData data = null)
     {
         var ex = findTreaty(state, type, a, b); if (ex != null) return ex;
@@ -53,7 +89,7 @@ public static partial class Treaties
         if (c == null || c.sig != sig || !ReferenceEquals(c.treaties, state.treaties)) { c = new AllyCache { sig = sig, treaties = state.treaties }; allyCache.AddOrUpdate(state, c); }
         if (c.map.TryGetValue(kid, out var r)) return r;
         var s = new List<int>();
-        foreach (var t in state.treaties) if (t.type == "alliance" && (t.a == kid || t.b == kid)) { int o = t.a == kid ? t.b : t.a; if (!s.Contains(o)) s.Add(o); }
+        foreach (var t in treatiesOfLive(state, kid)) if (t.type == "alliance") { int o = t.a == kid ? t.b : t.a; if (!s.Contains(o)) s.Add(o); }
         foreach (var f in state.federations) if (f.members.Contains(kid)) foreach (var m in f.members) if (m != kid && !s.Contains(m)) s.Add(m);
         r = s.Where(x => state.K(x)?.alive == true).ToList();
         c.map[kid] = r;
@@ -64,7 +100,7 @@ public static partial class Treaties
     {
         var s = new List<int>(alliesOf(state, kid));
         void add(int x) { if (!s.Contains(x)) s.Add(x); }
-        foreach (var t in state.treaties)
+        foreach (var t in treatiesOfLive(state, kid))
         {
             if (t.type == "defensive_pact" && (t.a == kid || t.b == kid)) add(t.a == kid ? t.b : t.a);
             if (t.type == "guarantee" && t.b == kid) add(t.a);
@@ -72,8 +108,8 @@ public static partial class Treaties
         }
         return s.Where(x => state.K(x)?.alive == true).ToList();
     }
-    public static List<int> vassalsOf(World state, int kid) { var r = new List<int>(); foreach (var t in state.treaties) if (t.type == "vassal" && t.a == kid) r.Add(t.b); return r; }
-    public static int? overlordOf(World state, int kid) { foreach (var t in state.treaties) if (t.type == "vassal" && t.b == kid) return t.a; return null; }
+    public static List<int> vassalsOf(World state, int kid) => idx(state).vassals.TryGetValue(kid, out var v) ? new List<int>(v) : new List<int>();
+    public static int? overlordOf(World state, int kid) => idx(state).overlord.TryGetValue(kid, out var o) ? o : null;
     public static Federation federationOf(World state, int kid) { foreach (var f in state.federations) if (f.members.Contains(kid)) return f; return null; }
 
     public static Federation createFederation(World state, int founder, int partner, string name = null)

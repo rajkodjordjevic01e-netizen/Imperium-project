@@ -24,8 +24,25 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
 ## Status by step
 - [x] P0 tools, solution, constants, test .exe
 - [x] P1a state model + lossless 1.4.7 save round trip (d0, p400, y75 Large: 0 differences)
-- [ ] P1b engine tick skeleton, modifiers, calendar, history
-- [ ] P2 economy ... (see checklist below)
+- [x] P1b engine tick, modifiers, calendar, history
+- [x] P2 economy (econ-phase parity 400 days)
+- [x] P3 all non-AI systems + Engine.tick (world generation NOT yet ported)
+- [x] P4 AI (Ai/*.cs, one partial class Ai + AiAnswers/AiMemory/AiRival/AiBrain forwarders)
+- [x] P4 full-tick parity: BIT-EXACT (DIFFTOL=0) for 1825 days from y25/y50/y75 Large saves (2026-12-10)
+- [ ] World generation port (P5 can start from JS day-0 saves made by tools/js-bridge/mksave.mjs)
+- [ ] P5 speed (C# ~26-48 ms/day at y25-75 before optimisation; gate <=20 ms/day y150) + 3 seeds x 150y + checkpoint report
+
+## Parity harness (how to check a change)
+- `node tools/js-bridge/step.mjs /tmp/i147/imperium SAVE OUT day N` vs `Imperium.Headless step SAVE OUT day N`, then
+  `DIFFTOL=0 Imperium.Headless diff A B` (DIFFTOL=0 = bit-exact; default 1e-9 hides ulp drift, do not trust it).
+- Debug dumps (env): DBGK=kid exchequer options/actions + tax rows; DBGW=kid:target warValue parts; DBGD=kid danger rows;
+  DBGP=1 militaryPower cache misses; DBGA=kid alliesOf cache; DBGC=1 coin pool flows. A patched JS copy with matching
+  console.error dumps is easy to make (copy /tmp/i147 and add the same lines).
+- Lessons (bugs parity found): JS closures see later reassignments (takeable/mine); JS reduce `s + a - b` is (s+a)-b, not
+  s+(a-b) (+= changes rounding); V8 math is fdlibm (Core/JsMath.cs ports pow/exp/log/hypot/sin/cos bit-exactly, never use
+  Math.Pow/Exp/Log/Cos/Sin/Atan2 in the sim); Js.Str must equal Number.prototype.toString (cache signatures use it);
+  fields missing in JS saves must default like JS (Province.nobles = NaN); IdMap remove+re-add must not duplicate keys;
+  history entries share live member lists (JS aliasing).
 
 ## Module checklist (JS file -> C# file, status)
 

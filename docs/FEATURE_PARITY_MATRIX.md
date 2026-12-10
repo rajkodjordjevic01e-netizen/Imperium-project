@@ -27,7 +27,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] Realm name labels (size by area), province names when zoomed in
 - [x] Markers: capitals (crown, Great Power), armies (banners), fleets (ships, routes), sieges, camps, free cities, forts, plague, holy sites, special resources. [x] flags beside capitals. [x] trade routes (economic/diplomatic modes)
 - [x] Minimap (click/drag, view frame, own armies), legend, province/realm search, zoom/whole-world/capital buttons
-- [x] Right-click context menu (contextmenu.js, ctx14.js): every 1.4.7 item incl. diplomacy (likely/unlikely), war by casus belli, faith, crown & court, private wars, province policy + investment, vassal, federation, tribes, Great Power/prestige, spies, army side menus; greyed items say why. [ ] shift-queue, ctrl multi-select, View settlement; realm/war/federation/espionage screens it links to
+- [x] Right-click context menu (contextmenu.js, ctx14.js): every 1.4.7 item incl. diplomacy (likely/unlikely), war by casus belli, faith, crown & court, private wars, province policy + investment, vassal, federation, tribes, Great Power/prestige, spies, army side menus; greyed items say why. (shift-queue and ctrl multi-select were never in 1.4.7 on the map: possible 2.0 extras) [ ] View settlement; realm/war/federation/espionage screens it links to
 
 ## Side panel (side.js)
 - [x] Province header, status chips, overview table, output per month, local tax, annex, colonize, barbarian camp info

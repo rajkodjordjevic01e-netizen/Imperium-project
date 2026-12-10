@@ -48,6 +48,10 @@ public sealed class UiCtx
     public Prefs Prefs = new();
     /// <summary>A decision dialog was answered (pending id): the UI closes it and shows the next one.</summary>
     public Action<int> DecisionDone;
+    /// <summary>Battle prompt answered: true = fight it yourself, false = auto-resolve.</summary>
+    public Action<bool> BattleChoiceImpl;
+    /// <summary>Prisoners decided (soldiers, general).</summary>
+    public Action<string, string> PrisonersImpl;
     /// <summary>Open the pending decisions now (e.g. from the Diplomacy list).</summary>
     public Action ReviewImpl;
 

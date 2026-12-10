@@ -340,6 +340,10 @@ public static partial class Ai
         foreach (var c in MIX4) { mix[c] = Math.Max(0, target[c] * after - have[c]); gapSum += mix[c]; }
         foreach (var c in MIX4) mix[c] = gapSum > 0 ? mix[c] / gapSum : target[c];
         double made = 0, gold = 0;
+        // 2.0.3: at war, the largest army campaigning outside the realm takes its recruits in the field (same rules as the player)
+        Army front = null;
+        if (mind.atWar) foreach (var a in fieldArmiesOf(state, k.id).OrderByDescending(x => Combat.unitCount(x.units)).ThenBy(x => x.id))
+            if (a.embarked == null && state.provinces[a.loc].owner != k.id && armyCaps(state, k).size - Combat.unitCount(a.units) >= 300) { front = a; break; }
         foreach (var p in provs)
         {
             foreach (var cls in MIX4)
@@ -364,7 +368,8 @@ public static partial class Ai
                     }
                 }
                 while (n > 5 && !canRecruit(state, k, p, u, n, from).ok) n = Math.Floor(n / 2);
-                if (n > 5 && recruit(state, k, p, u, n, "army", from).ok) { made += n; gold += n * unitGold; Usage.aiUse(state, k, "recruit"); }
+                if (n > 5 && front != null && Reinforce.plan(state, k, front, u, n) is { ok: true } rp && rp.mult <= 1.2 && Reinforce.recruit(state, k, front, u, n).ok) { made += n; gold += n * unitGold * rp.mult; Usage.aiUse(state, k, "recruit_into_army"); }
+                else if (n > 5 && recruit(state, k, p, u, n, "army", from).ok) { made += n; gold += n * unitGold; Usage.aiUse(state, k, "recruit"); }
             }
             if (made >= men) break;
         }

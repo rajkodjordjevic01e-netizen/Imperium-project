@@ -310,5 +310,16 @@
  "Crown lands: {0} of {1} used": "Крунске земље: искоришћено {0} од {1}",
  "Rule it yourself like the capital: you build, staff and tax it, full yield. Costs {0} gold; the house that held it resents it.": "Владај њоме сам као престоницом: ти градиш, запошљаваш и опорезујеш, пун принос. Кошта {0} злата; дом који ју је држао то замера.",
  "Rule it yourself like the capital: you build, staff and tax it, full yield. Costs {0} piety; the house that held it resents it.": "Владај њоме сам као престоницом: ти градиш, запошљаваш и опорезујеш, пун принос. Кошта {0} побожности; дом који ју је држао то замера.",
- "Grant it to the least loyal house: +15 loyalty for that house.": "Додели је најмање оданом дому: +15 оданости том дому."
+ "Grant it to the least loyal house: +15 loyalty for that house.": "Додели је најмање оданом дому: +15 оданости том дому.",
+ "Marching to join {0}.": "Маршира да се придружи: {0}.",
+ "Recruit into this army": "Регрутуј у ову војску",
+ "Raise troops at the nearest province that can train them; they march to the army as a column the enemy can intercept. Cost +3% per day of march (up to +30%); they arrive at 80% morale.": "Подигни војнике у најближој покрајини која може да их обучи; они марширају до војске у колони коју непријатељ може да пресретне. Цена +3% по дану марша (највише +30%); стижу са 80% морала.",
+ "Raised in {0}: {1} days of training, then about {2} days of march. Price +{3}% for the march.": "Подиже се у {0}: {1} дана обуке, затим око {2} дана марша. Цена +{3}% због марша.",
+ "Recruits are training; they will march to the army.": "Регрути се обучавају; потом ће марширати до војске.",
+ "Only your own armies can take recruits.": "Регруте могу примити само твоје војске.",
+ "The army is at sea.": "Војска је на мору.",
+ "The army has room for {0} more men (including those already on the way).": "Војска има места за још {0} људи (рачунајући оне који су већ на путу).",
+ "No supply path: the army stands in enemy land cut off from your provinces and your allies'.": "Нема пута снабдевања: војска стоји у непријатељској земљи, одсечена од твојих и савезничких покрајина.",
+ "No road from {0} to the army.": "Нема пута од {0} до војске.",
+ "No province of yours can train these troops.": "Ниједна твоја покрајина не може да обучи ове војнике."
 }

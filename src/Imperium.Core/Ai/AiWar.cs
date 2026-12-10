@@ -5,7 +5,7 @@ namespace Imperium.Sim;
 
 public static partial class Ai
 {
-    static List<Army> landArmies(World state, int kid) => armiesOf(state, kid).Where(a => a.embarked == null && a.transport == null).ToList();
+    static List<Army> landArmies(World state, int kid) => armiesOf(state, kid).Where(a => a.embarked == null && a.transport == null && !Reinforce.isColumn(a)).ToList();
     static double enemyStr(World state, Army e) => strength(e.units, state.K(e.owner)?.mods ?? new NumMap());
     static List<int> enemiesOfK(World state, Kingdom k)
     {
@@ -17,7 +17,7 @@ public static partial class Ai
     public static void appointCommanders(World state, Kingdom k)
     { using var __prof = Imperium.Core.Prof.S("appointCommanders");
         var free = Chars.availableForPost(state, k, "command").Where(c => c.id != k.rulerId).OrderByDescending(c => c.skills["martial"]).ThenBy(c => c.id).ToList();
-        foreach (var a in armiesOf(state, k.id).OrderByDescending(x => unitCount(x.units)).ThenBy(x => x.id).ToList())
+        foreach (var a in armiesOf(state, k.id).Where(x => !Reinforce.isColumn(x)).OrderByDescending(x => unitCount(x.units)).ThenBy(x => x.id).ToList())
         {
             if (a.general != null && state.chars.Get(a.general.Value)?.alive == true) continue;
             var c = free.Count > 0 ? free[0] : null; if (c == null || unitCount(a.units) < 300) break;

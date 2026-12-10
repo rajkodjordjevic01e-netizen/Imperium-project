@@ -34,7 +34,7 @@ public static class ProvinceMilitary
             {
                 var q = p.recruitQueue[i]; int qi = i;
                 el.Kids.Add(Card(RowC("nowrap",
-                    Col(T($"{Num(q.count)} {C.UNITS[q.type].name} → {q.dest}"), BarV(q.days - q.left, q.days, "green")).Cl("grow"),
+                    Col(T($"{Num(q.count)} {C.UNITS[q.type].name} → {(Reinforce.targetOfDest(q.dest) is int ta ? s.armies[ta]?.name ?? "army" : q.dest)}"), BarV(q.days - q.left, q.days, "green")).Cl("grow"),
                     T($"{Js.Str(Math.Ceiling(q.left))}d", "small"),
                     Btn("✕", () => c.Act("cancelRecruit", w => { var r = Armies.cancelRecruit(w, w.kingdoms[me.id], w.provinces[pid], qi); return (r.ok, r.reason); }, "Training cancelled (75% refunded)."), "small", "Cancel (75% refund)"))));
             }

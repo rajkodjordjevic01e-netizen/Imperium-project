@@ -144,5 +144,5 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
 
 ## After parity (sim changes approved by Rajko, built once 2.0 parity is signed off)
 - Heat fix (2.0.1).
-- Recruit into an army (approved 2026-12-10): units are raised at the nearest eligible recruiting province, need training time plus marching time to the army and travel as a visible column that enemies can intercept; cost +3% per day of travel (cap +30%); they arrive at 80% morale, recovering over a few weeks; in enemy land only when a supply path exists. The army panel already shows a disabled "Recruit into this army" button.
+- DONE in 2.0.3 (Core/Systems/Military/Reinforce.cs). Recruit into an army (approved 2026-12-10): units are raised at the nearest eligible recruiting province, need training time plus marching time to the army and travel as a visible column that enemies can intercept; cost +3% per day of travel (cap +30%); they arrive at 80% morale, recovering over a few weeks; in enemy land only when a supply path exists. The army panel already shows a disabled "Recruit into this army" button.
 - Army-cap invariant breaches seen in 1.4.7 late saves (4 at y100: armies over count/size caps): investigate.

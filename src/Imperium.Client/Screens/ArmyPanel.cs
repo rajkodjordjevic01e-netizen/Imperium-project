@@ -17,6 +17,29 @@ public static class ArmyPanel
         ["light_cavalry"] = "♘", ["knight"] = "♞", ["ram"] = "⊓", ["catapult"] = "☄", ["trebuchet"] = "⛬", ["handgunner"] = "⌐", ["pistoleer"] = "♘", ["cannon"] = "◉",
     };
 
+    /// <summary>2.0.3 recruit into this army: raised at the quickest province to reach it, they march out as a column.</summary>
+    static UNode RecruitInto(World s, UiCtx c, Kingdom me, Army a)
+    {
+        int aid = a.id; string key = "rint:" + aid;
+        if (Reinforce.isColumn(a)) { var t = s.armies[a.task.target]; return T($"Marching to join {t?.name ?? "its army"}.", "small muted"); }
+        if (c.Val(key) == null) return Btn("Recruit into this army", () => { c.Vals[key] = "spearman"; c.Vals[key + ":n"] = "200"; c.Refresh(); }, "small",
+            "Raise troops at the nearest province that can train them; they march to the army as a column the enemy can intercept. Cost +3% per day of march (up to +30%); they arrive at 80% morale.");
+        string type = c.Val(key); double.TryParse(c.Val(key + ":n") ?? "0", System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var n);
+        var types = UNITS.Keys().Where(u => !UNITS[u].noRecruit && (UNITS[u].req?.t == null || UNITS[u].req.t.All(kv => me.techs.Get(kv.Key, 0) >= kv.Value))).ToList();
+        var pl = Reinforce.plan(s, me, a, type, n);
+        var box = Card(H4("Recruit into this army"),
+            Field("Unit", Select(types.Select(u => (u, UNITS[u].name, (string)null)), type, v => { c.Vals[key] = v; c.Refresh(); })),
+            Field("Men", Input(n.ToString(System.Globalization.CultureInfo.InvariantCulture), t => c.Vals[key + ":n"] = t, "200", () => c.Refresh())));
+        if (pl.from != null)
+            box.Kids.Add(T($"Raised in {pl.from.name}: {Js.Str(pl.trainDays)} days of training, then about {Js.Str(pl.travelDays)} days of march. Price +{Js.Str(Math.Round((pl.mult - 1) * 100))}% for the march.", "small"));
+        if (pl.cost != null) box.Kids.Add(CostList(pl.cost, me.res));
+        if (!pl.ok) box.Kids.Add(T(pl.reason, "small bad"));
+        string tp = type; double nn = n;
+        box.Kids.Add(Row(Btn("Recruit", () => { c.Vals.TryRemove(key, out _); c.Act("recruitInto", w => { var r = Reinforce.recruit(w, w.K(w.playerId)!, w.armies[aid], tp, nn); return (r.ok, r.ok ? null : r.reason); }, "Recruits are training; they will march to the army."); }, "small primary", pl.ok ? null : pl.reason, !pl.ok),
+            Btn("Cancel", () => { c.Vals.TryRemove(key, out _); c.Refresh(); }, "small")));
+        return box;
+    }
+
     /// <summary>The panel, or null when the army no longer exists (or is hidden): the caller falls back to the province.</summary>
     public static UNode Build(World s, UiCtx c, int id)
     {
@@ -43,7 +66,7 @@ public static class ArmyPanel
             "Supply", RowC("nowrap", T(Math.Round(a.supply * 100) + "%"), BarV(a.supply, 1, a.supply < 0.4 ? "red" : "")).Tip("Armies in hostile or barren land run out of supply and lose men to attrition.")));
         el.Kids.Add(Composition(s, a, k, mine));
         if (!mine) { if (k != null) el.Kids.Add(KingdomCard(s, c, k)); return el; }
-        el.Kids.Add(Btn("Recruit into this army", null, "small", "Coming in 2.0 right after the parity checks: units are raised at the nearest recruiting province and march to the army (cost +3% per day of travel, up to +30%; they arrive at 80% morale).", disabled: true));
+        el.Kids.Add(RecruitInto(s, c, me, a));
         el.Kids.Add(GeneralCard(s, me, a));
 
         // general

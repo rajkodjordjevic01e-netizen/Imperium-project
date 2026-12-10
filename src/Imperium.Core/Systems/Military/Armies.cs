@@ -146,6 +146,7 @@ public static partial class Armies
                 {
                     p.recruitQueue.RemoveAt(p.recruitQueue.IndexOf(q));
                     if (q.dest == "garrison") p.garrison[q.type] = Or(p.garrison[q.type], 0) + q.count;
+                    else if (Reinforce.targetOfDest(q.dest) != null) Reinforce.muster(state, k, p, q);
                     else
                     {
                         var cap = armyCaps(state, k);
@@ -191,7 +192,7 @@ public static partial class Armies
         state.armies[a.id] = a; return a;
     }
     static string ordinal(double n) => Str(n) + (n % 10 == 1 && n % 100 != 11 ? "st" : n % 10 == 2 && n % 100 != 12 ? "nd" : n % 10 == 3 && n % 100 != 13 ? "rd" : "th");
-    public static List<Army> fieldArmiesOf(World state, int kid) { var o = new List<Army>(); foreach (var a in byOwner(state, kid)) if (a.fed == null && a.warband == null) o.Add(a); return o; }
+    public static List<Army> fieldArmiesOf(World state, int kid) { var o = new List<Army>(); foreach (var a in byOwner(state, kid)) if (a.fed == null && a.warband == null && !Reinforce.isColumn(a)) o.Add(a); return o; }
     // ---------------------------------------------------------------- armies by owner (2.0 index)
     public static int OwnerVersion;
     public sealed class OwnerIndex { public IdMap<Army> src; public int ver, ownerVer; public Dictionary<int, List<Army>> by = new(); }

@@ -92,7 +92,9 @@ public partial class GameScene : Node
             runner.Post(name, w => { var (ok, msg) = f(w); if (msg != null) ctx.Toasts.Enqueue((ok, msg)); SkipNotes(w); });
             RebuildPanelNow(); RebuildScreenNow(); RefreshTopBar();
         };
-        ctx.RefreshImpl = () => { RebuildPanelNow(); RebuildScreenNow(); };
+        ctx.RefreshImpl = () => { RebuildPanelNow(); RebuildScreenNow(); if (haltOpen && haltKind == 3 && battleView == null) { var n = runner.Invoke(w => BattlePrompts.Prisoners(w, ctx)); if (n != null) dialogs.ShowNode(n, 720); } };
+        ctx.BattleChoiceImpl = OnBattleChoice;
+        ctx.PrisonersImpl = OnPrisoners;
         // may be called on the sim thread (inside an order): only set the field; _Process syncs the map
         ctx.SelectArmyImpl = id => { panelArmy = id; if (id >= 0) panelFleet = -1; if (id < 0) ctx.MoveMode = false; };
         ctx.SelectFleetImpl = id => { panelFleet = id; if (id >= 0) panelArmy = -1; if (id < 0) ctx.MoveMode = false; };
@@ -104,11 +106,13 @@ public partial class GameScene : Node
         map.RightClicked += OnRightClick;
         DayView prev = null;
         SkipNotes(world);
+        world.manualBattles = world.playerId != null && ctx.Prefs.askBattles;   // 1.4.7 app: the battle prompt (Settings can turn it off)
         runner = new SimRunner<DayView>(world, w =>
         {
             CollectNotes(w);
             var v = DayView.Project(w, prev, -1, ctx.MapMode, ctx.MapRealm); prev = v;
             v.TopBar = TopBarModel.Build(w, ctx, v.Focus);
+            v.Halt = HaltOf(w);
             if (w.playerId != null && w.pending.Count > 0) { (v.PendingId, v.Decision) = Decisions.First(w, ctx, skipPending); v.PendingCount = w.pending.Count; }
             (v.Panel, v.PanelFor) = BuildPanel(w);
             if (screenDue && scrId is string sid)
@@ -358,7 +362,7 @@ public partial class GameScene : Node
             while (acc >= 1 && runner.TryTakeFrame(out var f))
             {
                 acc -= 1; shown = f.View; any = true;
-                if (f.Blocked) { SetSpeed(0); break; }
+                if (f.Blocked && runner.Invoke(w => w.pendingBattle != null || w.pendingNaval != null)) { SetSpeed(0); break; }
             }
             if (any) { map.Show(shown); bar.Show(shown, speed); }
         }
@@ -375,11 +379,17 @@ public partial class GameScene : Node
         while (ctx.Toasts.TryDequeue(out var t)) toasts.Show(t.msg, t.ok);
         ShowNotes();
         while (ctx.UiQueue.TryDequeue(out var job)) job();
+        // 1.1: a battle involving the player, a sea battle, prisoners -> pause and ask
+        if (!haltOpen && battleView == null && shown.Halt > 0 && !dialogs.IsOpen && !decisionOpen && (autoShot == null || (AutoBattleOn && shown.Halt == 1)))
+        {
+            ShowHalt();
+            if (autoShot != null) { if (AutoBattle > 0) OnBattleChoice(true); TakeShot(); return; }
+        }
         // 1.4.7 pending decisions: pause and ask (Settings can turn the pause off; the Diplomacy list has Review)
-        if (!decisionOpen && !dialogs.IsOpen && shown.PendingId >= 0 && shown.PendingId != skipPending && shown.Decision != null && ctx.Prefs.pauseOnEvents && autoShot == null)
+        if (!decisionOpen && !haltOpen && battleView == null && !dialogs.IsOpen && shown.PendingId >= 0 && shown.PendingId != skipPending && shown.Decision != null && ctx.Prefs.pauseOnEvents && autoShot == null)
         { decisionOpen = true; dialogs.ShowNode(shown.Decision); }
         Autosave();
-        if (autoShot != null && shown.Day >= shotDays) TakeShot();
+        if (autoShot != null && shown.Day >= shotDays && !AutoBattleOn) TakeShot();
     }
 
     // ---- 1.4.7 notifications: new notes become clickable toasts when their day is shown; research done / major war pause
@@ -420,6 +430,82 @@ public partial class GameScene : Node
         if (id >= 0 && node != null) { decisionOpen = true; dialogs.ShowNode(node); }
     }
 
+    // ---- 1.1 battles: the prompt, the tactical battlefield, prisoners (1.4.7 app.showBattlePrompt / battleview.js)
+    static byte HaltOf(World w) => (byte)(w.pendingBattle != null ? 1 : w.pendingNaval != null ? 2 : w.pendingPrisoners != null ? 3 : 0);
+    bool haltOpen; int haltKind; BattleView battleView;
+
+    void ShowHalt()
+    {
+        var (kind, node) = runner.Invoke(w =>
+        {
+            var k = HaltOf(w);
+            var n = k == 1 ? BattlePrompts.Battle(w, ctx) : k == 2 ? BattlePrompts.Naval(w, ctx) : k == 3 ? BattlePrompts.Prisoners(w, ctx) : null;
+            if (n == null && k == 1) w.pendingBattle = null;   // the armies are gone: nothing to fight (1.4.7 battlePrompt)
+            if (n == null && k == 2) w.pendingNaval = null;
+            if (n == null && k == 3) w.pendingPrisoners = null;
+            return (k, n);
+        });
+        if (node == null) { var v = shown.Copy(); v.Halt = 0; shown = v; return; }
+        SetSpeed(0);
+        haltOpen = true; haltKind = kind;
+        dialogs.ShowNode(node, 720);
+    }
+
+    void OnBattleChoice(bool manual)
+    {
+        dialogs.Close();
+        if (haltKind == 2) { ResolveHalt("naval", w => { var res = ContextMenu.WithRng(w, rng => Fleets.resolvePendingNaval(w, rng)); AfterBattle(w, res); }); return; }
+        if (!manual) { ResolveBattle(null); return; }
+        var setup = runner.Invoke(w => BattlePrompts.MakeBattle(w));
+        if (setup.b == null) { ResolveBattle(null); return; }
+        battleView = new BattleView(setup.b, setup.me, setup.flags, setup.title, setup.sub, ctx.Prefs.battleColors != "flag", res => { battleView = null; ResolveBattle(res); });
+        AddChild(battleView);
+        if (AutoBattle > 0) battleView.Advance(AutoBattle);
+    }
+
+    void ResolveBattle(BattleReport result) =>
+        ResolveHalt("battle", w => { var res = ContextMenu.WithRng(w, rng => Armies.resolvePendingBattle(w, rng, result)); AfterBattle(w, res); });
+
+    void OnPrisoners(string soldiers, string general)
+    {
+        dialogs.Close();
+        ResolveHalt("prisoners", w =>
+        {
+            var cur = w.pendingPrisoners; w.pendingPrisoners = null;
+            if (cur != null) ContextMenu.WithRng(w, rng => { Prisoners.resolvePrisoners(w, cur, new Prisoners.Choice { soldiers = soldiers, general = general }, rng); return 0; });
+        });
+    }
+
+    /// <summary>Settle the waiting battle or prisoners on the sim thread, refresh the map and panels, then ask about the next one (prisoners follow a won battle).</summary>
+    void ResolveHalt(string name, Action<World> act)
+    {
+        runner.Post(name, w => { act(w); SkipNotes(w); });
+        haltOpen = false;
+        shown = runner.Invoke(w => { var v = DayView.Project(w, null, -1, ctx.MapMode, ctx.MapRealm); v.TopBar = TopBarModel.Build(w, ctx, v.Focus); v.Halt = HaltOf(w); return v; });
+        SetMapMode(ctx.MapMode);
+        bar.Show(shown, speed);
+        RebuildPanelNow(); RebuildScreenNow();
+        if (shown.Halt > 0) ShowHalt();
+    }
+
+    /// <summary>battleview.js afterBattle: a Victory/Defeat note that opens the report, and the report itself.</summary>
+    void AfterBattle(World w, BattleReport res)
+    {
+        if (res == null) return;
+        var rep = w.reports.LastOrDefault(r => r.id == res.reportId);
+        bool won = (res.winner == "attacker") == (rep?.attK == w.playerId);
+        string text = $"{(won ? "Victory" : "Defeat")}{(res.water != null ? " at sea." : $": {res.reason}")}";
+        int? id = res.reportId;
+        ctx.Later(() =>
+        {
+            toasts.Note(text, won ? "good" : "warning", id != null ? () => OpenScreen("report", id.Value) : null);
+            if (id != null) OpenScreen("report", id.Value);
+        });
+    }
+
+    /// <summary>Screenshots: open the battle prompt / battlefield (seconds of battle to run first).</summary>
+    public static double AutoBattle; public static bool AutoBattleOn;
+
     /// <summary>Set by Main: start a loaded world (replaces this scene).</summary>
     public static Action<World> StartGameHook;
 
@@ -441,6 +527,7 @@ public partial class GameScene : Node
     {
         var path = autoShot; autoShot = null;
         SetSpeed(0);
+        if (battleView != null) for (int i = 0; i < 4; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         if (AutoScreen == "decision") { ShowNextDecision(); await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
         if (AutoHover is Vector2 hv)
         {   // screenshot of a hover tip: move the mouse there and wait for the tip delay

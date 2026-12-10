@@ -77,6 +77,8 @@ public static class SystemScreens
                 Check(p.pauseOnEvents, on => { p.pauseOnEvents = on; SavePrefs(c); c.Refresh(); }, "Pause and show decisions when they arrive"),
                 Check(p.pauseOnWar, on => { p.pauseOnWar = on; SavePrefs(c); c.Refresh(); }, "Pause when a major war involves you"),
                 Check(p.pauseOnResearch, on => { p.pauseOnResearch = on; SavePrefs(c); c.Refresh(); }, "Pause when a study completes"),
+                Check(p.askBattles, on => { p.askBattles = on; SavePrefs(c); c.Act("askBattles", w => { w.manualBattles = w.playerId != null && on; return (true, null); }, null); }, "Ask before each battle: Auto-resolve or fight it yourself"),
+                Check(p.battleColors != "flag", on => { p.battleColors = on ? "side" : "flag"; SavePrefs(c); c.Refresh(); }, "Battlefield colours: your troops blue, the enemy red (off: flag colours)"),
                 T("Language (English / Serbian) arrives with the translation step of 2.0.", "small muted")),
             me != null ? Section("Delegation", Check(me.autoManage, on => c.Act("autoManage", w => { w.K(w.playerId)!.autoManage = on; return (true, null); }, on ? "Advisors now run the realm." : "You rule again."),
                 "Let advisors run the realm (the AI plays your kingdom; diplomatic proposals are answered automatically)")) : null,

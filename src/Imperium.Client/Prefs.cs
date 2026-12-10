@@ -9,6 +9,8 @@ public sealed class Prefs
     public bool pauseOnEvents { get; set; } = true;
     public bool pauseOnWar { get; set; } = true;
     public bool pauseOnResearch { get; set; } = true;
+    public bool askBattles { get; set; } = true;          // 1.1: pause and ask Auto-resolve or Manual
+    public string battleColors { get; set; } = "side";   // 1.4.6.1: you blue, enemy red; "flag" = flag colours
 
     static readonly JsonSerializerOptions Opt = new() { WriteIndented = true };
     public static Prefs Load(string path)

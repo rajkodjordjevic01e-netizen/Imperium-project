@@ -14,7 +14,7 @@ public static class FlagArt
     public static string Key(Flag f) => f == null ? "none" : $"{f.colors?[0]}|{f.colors?[1]}|{f.div}|{f.sym}|{f.symColor}";
 
     static readonly Dictionary<string, (int r, int g, int b)> HEX = C.FLAG_COLORS.ToDictionary(c => c["id"], c => MapImages.ParseColor(c["hex"]));
-    static (int r, int g, int b) Col(string id) => id != null && HEX.TryGetValue(id, out var c) ? c : HEX["red"];
+    public static (int r, int g, int b) Col(string id) => id != null && HEX.TryGetValue(id, out var c) ? c : HEX["red"];
 
     /// <summary>flags.js sanitizeFlag: null when the colours are not valid.</summary>
     public static Flag Sanitize(Flag f)

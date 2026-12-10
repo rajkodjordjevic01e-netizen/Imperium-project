@@ -58,4 +58,46 @@ public static class BattlePrompts
                 Opt("pris.g", "execute", general, "Execute", "A grave crime in the eyes of the world: big diplomatic penalty, honour -25, and their ruler loses 10 legitimacy.")) : null,
             RowC("nowrap", T("").Cl("grow"), Btn("Decide", () => { c.Vals.TryRemove("pris.s", out _); c.Vals.TryRemove("pris.g", out _); c.PrisonersImpl?.Invoke(soldiers, general); }, "primary")));
     }
+
+    /// <summary>navalview.js navalPrompt (the manual sea battlefield follows in a later step of 2.0: only Auto-resolve for now).</summary>
+    public static UNode Naval(World s, UiCtx c)
+    {
+        using var _ro = ReadScope.Enter();
+        var pn = s.pendingNaval; if (pn == null) return null;
+        var att = pn.att.Select(id => s.fleets[id]).Where(f => f != null).ToList(); var def = pn.def.Select(id => s.fleets[id]).Where(f => f != null).ToList();
+        if (att.Count == 0 || def.Count == 0) return null;
+        var p = s.provinces[pn.pid];
+        UNode Box(string label, List<Fleet> fl)
+        {
+            int o = fl[0].owner; var adm = fl.Select(f => f.admiral is int a ? s.chars[a] : null).FirstOrDefault(ch => ch?.alive == true);
+            var ships = string.Join(" · ", new[] { "heavy", "medium", "light" }.Select(t => (t, n: fl.Sum(f => f.ships.Get(t, 0)))).Where(x => x.n > 0).Select(x => $"{Js.Str(x.n)} {SHIPS[x.t]?.name ?? x.t}"));
+            double troops = fl.Sum(f => Fleets.carried(s, f));
+            return Card(H4(label), o >= 0 ? KChip(s, o) : T("Raiders"), T(ships, "small"),
+                T((adm != null ? $"Admiral {adm.name}" : "No admiral") + (troops > 0 ? $" · {Num(troops)} soldiers aboard" : ""), "small muted")).W(330);
+        }
+        return Col(
+            H3($"Sea battle off {p.name}"),
+            T("Light ships fight best on rivers, Medium ships in coastal waters, Heavy ships on the open ocean. Soldiers aboard sinking ships drown.", "small muted"),
+            RowC("nowrap", Box("Attacker", att), Box("Defender", def)),
+            T("The game is paused. The sea battlefield you can command yourself arrives in a later step of 2.0; for now the battle resolves itself.", "small"),
+            RowC("nowrap", T("").Cl("grow"), Btn("Auto-resolve", () => c.BattleChoiceImpl?.Invoke(false), "primary")));
+    }
+
+    /// <summary>battleview.js openBattleView's createBattle call: both sides as the pending battle has them, a field shaped like the province.</summary>
+    public static (Imperium.Battle.Tactical.Battle b, int me, Flag[] flags, string title, string sub) MakeBattle(World w)
+    {
+        var info = Armies.pendingBattleInfo(w); if (info == null) return (null, 0, null, null, null);
+        string Name(int? kid) => kid == null ? "Free city" : kid < 0 ? "Barbarians" : w.kingdoms[kid.Value].name;
+        Flag FlagOf(int? kid) => kid is int k && k >= 0 ? w.kingdoms[k].flag : new Flag { colors = new() { "maroon", "black" }, div = "saltire", sym = "none", symColor = "black" };
+        Imperium.Battle.Tactical.SideIn In(Armies.SideInfo s, int? kid) => new() { units = s.units, mods = s.mods, formation = s.formation, general = s.general, morale = s.morale, name = Name(kid), flag = FlagOf(kid), kid = s.kid };
+        string season = Seasons.seasonOf(w.day);
+        var b = Imperium.Battle.Tactical.Create(In(info.attacker, info.aK), In(info.defender, info.dK), new Imperium.Battle.Tactical.Opts
+        {
+            province = info.p, season = season, seed = (w.seed ?? w.settings?.seed ?? "") + ":" + Js.Str(w.day), playerSide = info.playerSide,
+            siege = info.siege ? new Imperium.Battle.Field.SiegeOpts { level = Math.Max(1, info.fortLevel), wallRatio = info.wallRatio } : null,
+        });
+        string sub = b.field.label + (b.weather == "rain" ? " · rain: wet powder, handguns cannot fire" : b.weather == "snow" ? " · snow: slow going, wet powder" : "") + $" · {SEASONS[season].name.ToLowerInvariant()}";
+        return (b, info.playerSide, new[] { FlagOf(info.aK), FlagOf(info.dK) }, info.siege ? $"Assault on {info.p.name}" : $"Battle at {info.p.name}", sub);
+    }
+
 }

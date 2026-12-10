@@ -36,6 +36,7 @@ public partial class Main : Node
             else if (args[i] == "--fleet") GameScene.AutoFleet = true;
             else if (args[i] == "--hover" && i + 1 < args.Length) { var xy = args[++i].Split(','); GameScene.AutoHover = new Vector2(float.Parse(xy[0]), float.Parse(xy[1])); }
             else if (args[i] == "--as" && i + 1 < args.Length) playAs = args[++i];
+            else if (args[i] == "--battle" && i + 1 < args.Length) { GameScene.AutoBattleOn = true; GameScene.AutoBattle = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); }
             else if (args[i] == "--menu" && i + 1 < args.Length) GameScene.AutoMenu = args[++i];
             else if (args[i] == "--screen" && i + 1 < args.Length) GameScene.AutoScreen = args[++i];
             else if (args[i] == "--mode" && i + 1 < args.Length) GameScene.AutoMode = args[++i];

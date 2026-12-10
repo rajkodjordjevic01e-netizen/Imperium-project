@@ -26,6 +26,7 @@ public sealed class DayView
     public FleetMark[] Fleets = System.Array.Empty<FleetMark>();
     /// <summary>Trade agreements as capital-to-capital lines (x1, y1, x2, y2 in cells), economic and diplomatic modes only (1.4.7 map.js).</summary>
     public float[] Trade;
+    public byte Halt;            // 1 player battle, 2 sea battle, 3 prisoners waiting for the player
     public int PendingId = -1;   // first decision waiting for the player
     public int PendingCount;
     public UNode Decision;

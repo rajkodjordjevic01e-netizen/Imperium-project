@@ -11,7 +11,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [ ] Left hub bar (hubs.js): Realm, Military, Diplomacy, Court, World (keys K M D Y L), hub tabs, observer-only tabs
 - [~] Toasts (dom.js toast): action results. [ ] notifications feed with click-through (app.js notes), research-done pause
 - [ ] Tooltips with rich content (happiness breakdown etc. as formatted text)
-- [ ] Confirm / prompt dialogs (dom.js confirmDialog, promptDialog)
+- [x] Confirm / prompt dialogs (dom.js confirmDialog, promptDialog); the game pauses while open
 - [ ] Decisions panel (decisions.js): AI proposals, events with choices, pending items
 - [ ] Save / load / autosave (persistence + screens/world.js saves), 1.4.7 save import from the menu
 - [ ] Settings screen (screens/world.js settings): language EN/SR, audio sliders, UI options
@@ -27,15 +27,15 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [ ] Realm name labels (size by area), province names when zoomed in
 - [ ] Markers: capitals (crown), armies (banners), fleets (ships), sieges, camps, holy sites, trade routes
 - [ ] Minimap (drawMinimap), legend
-- [ ] Right-click context menu (contextmenu.js, ctx14.js): standing rule, every action with "why not", costs inline, shift-queue, ctrl multi-select
+- [x] Right-click context menu (contextmenu.js, ctx14.js): every 1.4.7 item incl. diplomacy (likely/unlikely), war by casus belli, faith, crown & court, private wars, province policy + investment, vassal, federation, tribes, Great Power/prestige, spies, army side menus; greyed items say why. [ ] shift-queue, ctrl multi-select, View settlement; realm/war/federation/espionage screens it links to
 
 ## Side panel (side.js)
 - [x] Province header, status chips, overview table, output per month, local tax, annex, colonize, barbarian camp info
 - [x] Construction queue (hurry, cancel), Build tab with filters
 - [ ] Governor appointment, baron card, invest slider (autonomy), crown lands
 - [ ] Work tab (workforce sliders)
-- [ ] Recruit tab (amounts, from-provinces), Garrison tab, Ships tab (shipyard)
-- [ ] Army panel (armyPanel): units, general, formation, stance, split/merge/disband, to/from garrison, move orders
+- [x] Recruit tab (amounts, from-provinces), Garrison tab. [ ] Ships tab (shipyard), Work tab, unit thumbnails
+- [x] Army panel (armyPanel): units, general, formation, stance, split/merge/disband, to/from garrison, move orders (Move button, right-click), banners on the map with routes. [ ] naval rows (embark), flags on banners, character portraits
 - [ ] Fleet panel (fleetui.js)
 - [ ] Kingdom card for foreign provinces (kingdomCard)
 - [ ] Faith/culture cells with conversion and assimilation rates

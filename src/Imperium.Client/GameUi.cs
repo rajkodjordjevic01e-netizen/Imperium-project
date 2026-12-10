@@ -16,6 +16,11 @@ public sealed class UiCtx
     public Action<string, Func<World, (bool ok, string msg)>> ActImpl;
     public Action<int> SelectProvinceImpl, SelectArmyImpl;
     public Action<bool> MoveModeImpl;
+    public Action<int, int> OrderArmyImpl;                       // army id, province id
+    public Action<string, int> OpenScreenImpl;                   // screen name, subject id
+    public Action<int> CenterOnImpl;
+    public Action<string, string, string, bool, Action> ConfirmImpl;    // title, text, ok label, danger, on ok
+    public Action<string, string, string, Action<string>> PromptImpl;  // title, label, default, on ok
     public volatile bool MoveMode;   // the next map click picks the selected army's destination (1.4.7 app.moveMode)
     /// <summary>UI-side values that outlive a rebuild (typed amounts, ticked boxes, open confirmations). Read on the sim
     /// thread while building, written on the UI thread.</summary>
@@ -32,6 +37,13 @@ public sealed class UiCtx
     public void ActMsg(string name, Func<World, (bool ok, string msg)> f) => ActImpl?.Invoke(name, f);
     public void SelectArmy(int id) => SelectArmyImpl?.Invoke(id);
     public void SetMoveMode(bool on) => MoveModeImpl?.Invoke(on);
+    /// <summary>March an army (1.4.7 app.orderArmy: attacking when the province isn't yours).</summary>
+    public void OrderArmy(int army, int pid) => OrderArmyImpl?.Invoke(army, pid);
+    public void OpenScreen(string name, int id = -1) => OpenScreenImpl?.Invoke(name, id);
+    public void CenterOn(int pid) => CenterOnImpl?.Invoke(pid);
+    /// <summary>Ask before something that can't be undone (1.4.7 confirmDialog); onOk runs on the UI thread.</summary>
+    public void Confirm(string title, string text, string okLabel, bool danger, Action onOk) { if (ConfirmImpl != null) ConfirmImpl(title, text, okLabel, danger, onOk); else onOk(); }
+    public void Prompt(string title, string label, string dflt, Action<string> onOk) { if (PromptImpl != null) PromptImpl(title, label, dflt, onOk); else onOk(dflt); }
     public string Val(string key, string dflt = null) => Vals.TryGetValue(key, out var v) ? v : dflt;
     public int ValInt(string key, int dflt) => Vals.TryGetValue(key, out var v) && int.TryParse(v, out var i) ? i : dflt;
     public void SelectProvince(int pid) => SelectProvinceImpl?.Invoke(pid);

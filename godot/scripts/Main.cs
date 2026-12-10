@@ -31,6 +31,8 @@ public partial class Main : Node
             else if (args[i] == "--select" && i + 1 < args.Length) GameScene.AutoSelect = args[++i];
             else if (args[i] == "--tab" && i + 1 < args.Length) GameScene.AutoTab = args[++i];
             else if (args[i] == "--army") GameScene.AutoArmy = true;
+            else if (args[i] == "--menu" && i + 1 < args.Length) GameScene.AutoMenu = args[++i];
+            else if (args[i] == "--sub" && i + 1 < args.Length) GameScene.AutoSub = args[++i];
             else if (args[i] == "--march" && i + 1 < args.Length) GameScene.AutoMarch = int.Parse(args[++i]);
         }
         if (savePath != null)

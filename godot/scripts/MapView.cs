@@ -47,6 +47,15 @@ public partial class MapView : Node2D
         Fit();
     }
 
+    /// <summary>Centre the camera on a province (1.4.7 map.centerOn).</summary>
+    public void CenterOn(int pid)
+    {
+        if (pid < 0 || pid >= geo.provinces.Count) return;
+        var p = geo.provinces[pid];
+        cam.Position = new Vector2((float)(p.cx + 0.5) * PX, (float)(p.cy + 0.5) * PX);
+        var z = Mathf.Max(cam.Zoom.X, 0.35f); cam.Zoom = new Vector2(z, z);
+    }
+
     void Fit()
     {
         var vp = GetViewportRect().Size;

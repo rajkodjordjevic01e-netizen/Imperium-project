@@ -73,6 +73,33 @@ public class PanelTests
     }
 }
 
+public class ContextMenuTests
+{
+    static IEnumerable<MenuItem> All(List<MenuItem> items) { foreach (var i in items) { yield return i; if (i.Sub != null) foreach (var x in All(i.Sub)) yield return x; } }
+
+    [Fact]
+    public void GiftFromTheMenuPaysAndChangesOpinion()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "ui3", size = "small", numAI = 8, fog = false });
+        var c = new UiCtx { Me = w.playerId };
+        var toasts = new List<string>();
+        c.ActImpl = (name, f) => { var (ok, msg) = f(w); if (msg != null) toasts.Add(msg); };
+        var me = w.kingdoms[w.playerId!.Value];
+        int target = w.provinces.Where(q => q.owner is int o && o != me.id && !Fog.fogged(w, q.id) && Fog.knowsKingdom(w, o)).Select(q => q.id).First();
+        int kid = w.provinces[target].owner!.Value;
+        var m = ContextMenu.Build(w, c, target)!;
+        Assert.Contains(m.Items, i => i.Kind == "sub" && i.Label == "Diplomacy");
+        var gift = All(m.Items).First(i => i.Label == "Send a gift (300 gold)");
+        Assert.True(gift.Enabled, gift.Why);
+        double gold = me.res["gold"], op = Relations.opinion(w, kid, me.id);
+        gift.Run();
+        Assert.Equal(gold - 300, me.res["gold"]);
+        Assert.True(Relations.opinion(w, kid, me.id) > op, string.Join(" / ", toasts));
+        // a greyed item says why
+        Assert.All(All(m.Items).Where(i => i.Kind == "item" && !i.Enabled), i => Assert.False(string.IsNullOrEmpty(i.Why), i.Label));
+    }
+}
+
 public class PanelsDoNotChangeTheGame
 {
     /// <summary>Building every open panel each day (map marks, province, army panels read caches such as fog and
@@ -89,6 +116,10 @@ public class PanelsDoNotChangeTheGame
             DayView.Project(a, null, -1);
             foreach (var tab in new[] { "overview", "build", "recruit", "garrison" }) { c.Tabs["prov"] = tab; ProvincePanel.Build(a, c, (d * 7) % a.provinces.Count); ProvincePanel.Build(a, c, a.kingdoms[a.playerId!.Value].capital); }
             foreach (var x in a.armies.Values().Take(5)) ArmyPanel.Build(a, c, x.id);
+            var me = a.kingdoms[a.playerId!.Value];
+            ContextMenu.Build(a, c, me.capital);
+            ContextMenu.Build(a, c, (d * 13) % a.provinces.Count);
+            foreach (var q in me.provinces) foreach (var n in a.provinces[q].neighbors) if (a.provinces[n.id].owner is int o && o != me.id) { ContextMenu.Build(a, c, n.id); break; }
         }
         Assert.Equal(JsSave.ExportBody(b), JsSave.ExportBody(a));
     }

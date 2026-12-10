@@ -14,13 +14,17 @@ public partial class GameScene : Node
 {
     static readonly double[] SPEEDS = { 0, 1, 3, 8, 20 };
     public static string AutoSelect, AutoTab;
-    public static bool AutoArmy; public static int AutoMarch;   // screenshots: select the player's largest army, march it N hops   // cloud screenshots: "cap" or a province id; a province tab
+    public static bool AutoArmy; public static int AutoMarch;
+    public static string AutoMenu, AutoSub;   // screenshots: open the context menu ("cap", "foreign" or a province id), then a side menu by label   // screenshots: select the player's largest army, march it N hops   // cloud screenshots: "cap" or a province id; a province tab
     readonly World world;
     SimRunner<DayView> runner;
     MapView map;
     TopBar bar;
     SidePanel side;
     Toasts toasts;
+    MenuView menu;
+    Dialogs dialogs;
+    int speedBeforeDialog;
     readonly UiCtx ctx = new();
     volatile int panelPid = -1;   // province whose panel the sim thread builds with each frame
     volatile int panelArmy = -1;  // selected army (its panel wins over the province's while it exists)
@@ -41,6 +45,14 @@ public partial class GameScene : Node
         bar.SpeedChanged += s => SetSpeed(s);
         side = new SidePanel(); AddChild(side);
         toasts = new Toasts(); AddChild(toasts);
+        menu = new MenuView(); AddChild(menu);
+        dialogs = new Dialogs(); AddChild(dialogs);
+        dialogs.OpenChanged += open => { if (open) { speedBeforeDialog = speed; SetSpeed(0); } else if (speedBeforeDialog > 0) SetSpeed(speedBeforeDialog); };
+        ctx.ConfirmImpl = (t, x, ok, danger, f) => dialogs.Confirm(t, x, ok, danger, f);
+        ctx.PromptImpl = (t, l, d, f) => dialogs.Prompt(t, l, d, f);
+        ctx.OrderArmyImpl = OrderArmy;
+        ctx.CenterOnImpl = pid => map.CenterOn(pid);
+        ctx.OpenScreenImpl = (name, id) => toasts.Show($"The {name} screen comes in a later preview.", false);
         ctx.Me = world.playerId;
         ctx.ActImpl = (name, f) =>
         {
@@ -71,6 +83,19 @@ public partial class GameScene : Node
             if (AutoTab != null) ctx.Tabs["prov"] = AutoTab;
             map.Selected = pid; SelectProvince(pid);
             if (autoShot != null) { shotDays = 0; }
+        }
+        if (AutoMenu != null)
+        {
+            int pid = runner.Invoke(w =>
+            {
+                var K = w.kingdoms[w.playerId ?? 0];
+                if (AutoMenu == "cap") return K.capital;
+                if (AutoMenu == "foreign")
+                    foreach (var q in K.provinces) foreach (var n in w.provinces[q].neighbors) if (w.provinces[n.id].owner is int o && o != K.id) return n.id;
+                return int.Parse(AutoMenu);
+            });
+            menu.Open(runner.Invoke(w => ContextMenu.Build(w, ctx, pid)), new Vector2(560, 160));
+            if (AutoSub != null) menu.CallDeferred(MenuView.MethodName.OpenSub, AutoSub);
         }
         if (AutoArmy)
         {
@@ -105,9 +130,13 @@ public partial class GameScene : Node
     }
 
     /// <summary>1.4.7 app.onMapRightClick: with one of your armies selected, march there (attacking if it isn't yours).</summary>
+    /// <summary>With nothing of yours selected, the province's context menu (1.4.7 mapContextMenu).</summary>
     void OnRightClick(int pid, int army, Vector2 at)
     {
-        if (panelArmy >= 0 && pid >= 0 && runner.Invoke(w => w.armies[panelArmy]?.owner == w.playerId)) { OrderArmy(panelArmy, pid); ctx.MoveMode = false; }
+        int sel = panelArmy;
+        if (sel >= 0 && pid >= 0 && runner.Invoke(w => w.armies[sel]?.owner == w.playerId)) { OrderArmy(sel, pid); ctx.MoveMode = false; return; }
+        if (pid < 0) return;
+        menu.Open(runner.Invoke(w => ContextMenu.Build(w, ctx, pid)), at);
     }
 
     void OrderArmy(int aid, int pid) => ctx.ActMsg("move", w =>

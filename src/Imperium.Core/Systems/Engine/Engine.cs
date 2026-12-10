@@ -87,19 +87,22 @@ public static partial class Engine
         VictoryRules.checkVictory(state);
         foreach (var k in state.kingdoms) { k.lastTradeIncome = k.tradeIncome; k.tradeIncome = 0; }
     }
-    /// <summary>2.0 normal mode: the same monthly systems, each on its own day of the month (0-27) with its own dice,
-    /// and each realm's workforce plan on the realm's own day, so the month's work is spread instead of piled on day 1.</summary>
+    /// <summary>2.0 normal mode: the same monthly systems with their own dice; the ones that are neutral to move run on their own
+    /// day of the month, and each realm's workforce plan on the realm's own day, so the month's work is spread.
+    /// Kept on day 1 (12-seed x 25-year paired tests, docs/PORT_PROGRESS.md): realm trade/upkeep (shares the world coin pool),
+    /// economy-monthly, lifecycle, nobles, rebellion, events (they read the realm right after the month's bills; moving
+    /// them shifted soldiers +30%, rebellions -30%).</summary>
     static void monthlyNormal(World state, Rng rng)
     {
         Rng D(int sys, int sub = 0) => Cadence.Dice(state, rng, sys, sub);
         bool M(int dom) => Cadence.Monthly(state, dom);
         foreach (var k in Live(state.kingdoms)) if (k.alive && (Cadence.Dom("autowork", -1) >= 0 ? M(Cadence.Dom("autowork", -1)) : Cadence.RealmMonthly(state, k))) Workforce.autoWorkMonthly(state, k);
         if (M(Cadence.Dom("garrisons", 0))) { FreeGarrison.refillFreeGarrisons(state); Prisoners.prisonersMonthly(state); foreach (var k in state.kingdoms) { k.lastTradeIncome = k.tradeIncome; k.tradeIncome = 0; } }
-        if (M(Cadence.Dom("econMonthly", 2))) Monthly.economyMonthly(state, D(Cadence.SYS_ECON_MONTHLY));
-        if (M(Cadence.Dom("lifecycle", 4))) { Lifecycle.lifecycleMonthly(state, D(Cadence.SYS_LIFECYCLE)); Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS2)); }
-        if (M(Cadence.Dom("nobles", 7))) { prof("nobles", () => Houses.noblesMonthly(state, D(Cadence.SYS_NOBLES))); Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS2, 1)); }
-        if (M(Cadence.Dom("rebellion", 9))) Rebellion.rebellionMonthly(state, D(Cadence.SYS_REBELLION));
-        if (M(Cadence.Dom("events", 11))) Events.eventsMonthly(state, D(Cadence.SYS_EVENTS));
+        if (M(Cadence.Dom("econMonthly", 0))) Monthly.economyMonthly(state, D(Cadence.SYS_ECON_MONTHLY));
+        if (M(Cadence.Dom("lifecycle", 0))) { Lifecycle.lifecycleMonthly(state, D(Cadence.SYS_LIFECYCLE)); Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS2)); }
+        if (M(Cadence.Dom("nobles", 0))) { prof("nobles", () => Houses.noblesMonthly(state, D(Cadence.SYS_NOBLES))); Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS2, 1)); }
+        if (M(Cadence.Dom("rebellion", 0))) Rebellion.rebellionMonthly(state, D(Cadence.SYS_REBELLION));
+        if (M(Cadence.Dom("events", 0))) Events.eventsMonthly(state, D(Cadence.SYS_EVENTS));
         if (M(Cadence.Dom("barbarians", 13))) { Barbarians.barbariansMonthly(state, D(Cadence.SYS_BARBARIANS)); Expansion.independentsMonthly(state, D(Cadence.SYS_INDEPENDENTS)); }
         if (M(Cadence.Dom("relations", 15))) Relations.driftRelations(state);
         if (M(Cadence.Dom("diplomacy", 18))) prof("diplomacyMonthly", () => DiplomacyMonthly.diplomacyMonthly(state, D(Cadence.SYS_DIPLOMACY), Cadence.Yearly(state, Cadence.Dom("diplomacy", 18))));

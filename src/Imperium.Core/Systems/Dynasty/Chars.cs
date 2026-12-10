@@ -163,7 +163,7 @@ public static partial class Chars
         return abroad.FirstOrDefault() ?? all.FirstOrDefault(c => okc(c) && c.noble);
     }
     public static double deathChance(World state, Character c, double mortalityMod)
-    { using var __prof = Imperium.Core.Prof.S("deathChance");
+    {
         double a = age(state, c);
         double p = a < 5 ? 0.02 : a < 16 ? 0.004 : a < 40 ? 0.006 : a < 50 ? 0.012 : a < 60 ? 0.03 : a < 70 ? 0.07 : a < 80 ? 0.16 : 0.35;
         p *= 1.6 - c.health / 100;

@@ -73,12 +73,15 @@ public static class MilitaryScreens
             }) : new[] { T("At peace.", "muted") }),
             Section("Formations", C.FORMATIONS.Select(kv => T($"{kv.Value.name} — {kv.Value.desc}{(kv.Value.tactics > 0 ? $" (Tactics {Js.Str(kv.Value.tactics)})" : "")}", "small" + (k.techs.Get("tactics", 0) < kv.Value.tactics ? " muted" : "")))));
         root.Kids.Add(RowC("cols", Section("Garrisons & training", gt).W(620), right.W(380)));
-        root.Kids.Add(Section("Units", T("Unit cards with art come with the battle update (2.0 P7). Stats per man:", "small muted"),
-            Table(Th(new[] { "Unit", "Attack", "Defence", "HP", "Morale", "Speed", "Cost" }.Select(t => T(t, "muted"))),
-                C.UNIT_IDS.Where(u => !C.UNITS[u].noRecruit).Select(u => { var d = C.UNITS[u]; return Tr(null, T(((ArmyPanel.GLYPH.GetValueOrDefault(u, "") + " ") + d.name).Trim()), T(Js.Str(d.att), "right"), T(Js.Str(d.def), "right"), T(Js.Str(d.hp), "right"), T(Js.Str(d.morale), "right"), T(Js.Str(d.speed), "right"), CostList(d.cost, k.res)); })),
-            T("Battles are fought in zones: ranged volleys first, then the centre and flanks clash while reserves refill broken lines. Cavalry flanks, spears and pikes counter cavalry, siege engines break walls. Morale breaks armies before they are destroyed.", "small muted")));
+        {   // 1.4.7 military.js: every unit's illustrated card, with your research applied and your stocks against the cost
+            var flag = k.flag; var mods = Copy(k.mods); var have = Copy(k.res);
+            root.Kids.Add(Section("Units", T("Battles are fought in zones: ranged volleys first, then the centre and flanks clash while reserves refill broken lines. Cavalry flanks, spears and pikes counter cavalry, siege engines break walls. Morale breaks armies before they are destroyed.", "small muted"),
+                RowC("wrap", C.UNIT_IDS.Select(u => UnitCards.Card(u, flag, mods, have)).ToArray())));
+        }
         return root;
     }
+
+    static NumMap Copy(NumMap m) { var o = new NumMap(); if (m != null) foreach (var kv in m) o[kv.Key] = kv.Value; return o; }
 
     static UNode BattlesHeader(World s, UiCtx c, int _) =>
         c.Me != null ? Check(c.Val("battles.mine", "1") == "1", v => { c.Vals["battles.mine"] = v ? "1" : "0"; c.Refresh(); }, "Only my battles") : null;

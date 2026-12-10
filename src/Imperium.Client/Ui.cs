@@ -14,6 +14,7 @@ public sealed class UNode
 {
     public string Kind, Cls, Text, Tip, Key;
     public Func<string> TipFn;
+    public Func<UNode> TipNode;      // a node shown as the hover tip (unit cards); built from plain values, safe on the UI thread
     public Action OnClick;
     public bool Disabled, Checked;
     public int Cols;

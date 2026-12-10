@@ -12,6 +12,8 @@ public static class BattlePrompts
 {
     static string SideName(World s, int? kid) => kid is int k && k >= 0 ? s.kingdoms[k].name : kid == Armies.BARBARIAN ? "Barbarians" : "The garrison";
 
+    public static readonly Flag BarbFlag = new() { colors = new() { "maroon", "black" }, div = "saltire", sym = "none", symColor = "black" };
+
     public static UNode Battle(World s, UiCtx c)
     {
         using var _ro = ReadScope.Enter();
@@ -21,7 +23,8 @@ public static class BattlePrompts
         {
             var g = side.general;
             var units = RowC("wrap");
-            foreach (var (t, n) in side.units) if (n > 0 && UNITS.ContainsKey(t)) units.Kids.Add(T($"{ArmyPanel.GLYPH.GetValueOrDefault(t, "")} {Num(n)}", "small", UNITS[t].name));
+            var fl = kid is int kk && kk >= 0 ? s.kingdoms[kk].flag : BarbFlag;
+            foreach (var (t, n) in side.units) if (n > 0 && UNITS.ContainsKey(t)) units.Kids.Add(ColC(null, UnitCards.Art(t, fl, 46).Tip(UNITS[t].name), T(Num(n), "small")));
             return Card(H4(label), kid is int k && k >= 0 ? KChip(s, k) : T(SideName(s, kid)),
                 T($"{Num(Combat.unitCount(side.units))} men · strength {Num(Combat.strength(side.units, side.mods ?? new NumMap()))}", "small"),
                 T(g != null ? $"General: {g.name} (martial {Js.Str(g.skills.Get("martial", 0))})" : "No general", "small muted"), units).W(330);
@@ -42,7 +45,7 @@ public static class BattlePrompts
         string soldiers = c.Val("pris.s", "release"), general = gen != null ? c.Val("pris.g", "ransom") : null;
         double peasantsOnly = pr.units.Where(kv => UNITS[kv.Key]?.stratum != "noble" && UNITS[kv.Key]?.gunpowder != true).Sum(kv => kv.Value);
         UNode Opt(string key, string val, string cur, string label, string desc) => Btn(label, () => { c.Vals[key] = val; c.Refresh(); }, cur == val ? "active" : null, desc);
-        var units = RowC("wrap"); foreach (var (t, n) in pr.units) units.Kids.Add(T($"{ArmyPanel.GLYPH.GetValueOrDefault(t, "")} {UNITS[t].name} {Num(n)}", "small"));
+        var units = RowC("wrap"); foreach (var (t, n) in pr.units) units.Kids.Add(ColC(null, UnitCards.Art(t, L?.flag ?? BarbFlag, 46).Tip(UNITS[t].name), T(Num(n), "small")));
         return Col(
             H3("Prisoners of war"),
             T($"After the battle at {pr.place}, your men took {Num(pr.total)} soldiers of {L?.name ?? "the enemy"} prisoner."), units,

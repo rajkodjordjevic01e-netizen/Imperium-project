@@ -77,9 +77,10 @@ public static class ProvinceMilitary
             }
             string total = chk.ok && chk.cost != null ? "Total: " + string.Join(", ", chk.cost.Where(kv => kv.Value > 0).Select(kv => $"{Num(kv.Value)} {kv.Key}")) : chk.reason;
             var card = Card(
+                RowC("nowrap", UnitCards.Thumb(u, me.flag), ColC(null,
                 RowC("nowrap", T(d.name, "gold").Cl("grow"), T($"Atk {Js.Str(d.att)} · Def {Js.Str(d.def)} · HP {Js.Str(d.hp)} · {(chk.days > 0 ? Js.Str(chk.days) : "?")} days", "small muted", "Attack · defence · hit points per man · training time")),
                 Row(T("per unit:", "small"), CostList(d.cost, null), (d.pietyCost ?? 0) > 0 ? T($"+ {Js.Str(d.pietyCost ?? 0)} piety", "small") : null),
-                T((Strata.isNobleUnit(u) ? "From the nobility: " : "From the peasantry: ") + Num(Armies.drawPool(s, me, p, u, from)) + " available", "small muted"),
+                T((Strata.isNobleUnit(u) ? "From the nobility: " : "From the peasantry: ") + Num(Armies.drawPool(s, me, p, u, from)) + " available", "small muted")).Cl("grow")),
                 locked ? T(chk.reason, "small bad") : RowC("nowrap",
                     Input(Js.Str(n), t => { if (int.TryParse(t, out var v) && v > 0) c.Vals["recruitAmount:" + unit] = Js.Str(v); }, "Men", () => c.Refresh()).W(70),
                     Btn("To army", () => Go("army"), "primary small", total, !chk.ok),

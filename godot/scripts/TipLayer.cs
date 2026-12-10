@@ -36,16 +36,36 @@ public partial class TipLayer : CanvasLayer
         c.TreeExiting += () => Instance.Leave(c);
     }
 
-    void Hover(Control c, string tip) { owner = c; pending = tip; wait = 0.35; box.Visible = false; }
-    void Leave(Control c) { if (owner != c) return; owner = null; pending = null; box.Visible = false; }
+    /// <summary>A tip that is a whole control (unit cards), made when it opens.</summary>
+    public static void AttachNode(Control c, Func<Control> make)
+    {
+        if (Instance == null) return;
+        if (c.MouseFilter == Control.MouseFilterEnum.Ignore) c.MouseFilter = Control.MouseFilterEnum.Pass;
+        c.MouseEntered += () => { Instance.Hover(c, null); Instance.pendingNode = make; };
+        c.MouseExited += () => Instance.Leave(c);
+        c.TreeExiting += () => Instance.Leave(c);
+    }
+    Func<Control> pendingNode; Control nodeCtl;
+
+    void Hover(Control c, string tip) { owner = c; pending = tip; pendingNode = null; wait = 0.35; box.Visible = false; }
+    void Leave(Control c) { if (owner != c) return; owner = null; pending = null; pendingNode = null; box.Visible = false; }
 
     public override void _Input(InputEvent e) { if (e is InputEventMouseButton mb && mb.Pressed && box.Visible) { box.Visible = false; pending = null; } }
 
     public override void _Process(double delta)
     {
         if (owner != null && !GodotObject.IsInstanceValid(owner)) { owner = null; pending = null; box.Visible = false; return; }
-        if (pending != null) { wait -= delta; if (wait <= 0) { Fill(pending); pending = null; box.Visible = true; box.ResetSize(); } }
+        if (pending != null || pendingNode != null)
+        {
+            wait -= delta;
+            if (wait <= 0)
+            {
+                if (pendingNode != null) FillNode(pendingNode()); else Fill(pending);
+                pending = null; pendingNode = null; box.Visible = true; box.ResetSize();
+            }
+        }
         if (!box.Visible) return;
+        if (nodeCtl != null) box.ResetSize();   // a card lays itself out a frame late: keep the box to its size
         var vp = GetViewport().GetVisibleRect().Size; var m = GetViewport().GetMousePosition(); var sz = box.Size;
         var at = m + new Vector2(14, 18);
         if (at.X + sz.X > vp.X - 4) at.X = m.X - sz.X - 10;
@@ -53,9 +73,18 @@ public partial class TipLayer : CanvasLayer
         box.Position = new Vector2(Mathf.Max(4, at.X), Mathf.Max(4, at.Y));
     }
 
+    void FillNode(Control c)
+    {
+        nodeCtl?.QueueFree(); nodeCtl = c; text.Visible = false;
+        c.MouseFilter = Control.MouseFilterEnum.Ignore;
+        box.AddChild(c); box.Size = Vector2.Zero;
+    }
+
     static string Esc(string s) => s.Replace("[", "[lb]");
     void Fill(string tip)
     {
+        if (nodeCtl != null) { nodeCtl.QueueFree(); nodeCtl = null; }
+        text.Visible = true;
         var lines = tip.Replace("\r", "").Split('\n');
         var sb = new System.Text.StringBuilder();
         for (int i = 0; i < lines.Length; i++)

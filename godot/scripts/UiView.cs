@@ -34,10 +34,12 @@ public static class UiView
             "check" => Check(n),
             "bar" => BarCtl(n),
             "image" => ImageCtl(n),
+            "svg" => SvgCtl(n),
             "swatch" => new ColorRect { Color = new Color(n.Color ?? "#888888"), CustomMinimumSize = new Vector2(14, 14) },
             _ => new Label { Text = $"[{n.Kind}]" },
         };
         if (n.Tip != null && n.Kind != "input") TipLayer.Attach(c, n.Tip);
+        if (n.TipNode != null) { var make = n.TipNode; TipLayer.AttachNode(c, () => Render(make())); }
         if (n.Has("grow")) c.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         if (n.MinW > 0 && n.Kind != "range") c.CustomMinimumSize = new Vector2(n.MinW, c.CustomMinimumSize.Y);
         if (n.Has("dim")) c.Modulate = new Color(1, 1, 1, 0.55f);
@@ -257,6 +259,22 @@ public static class UiView
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Imperium.Client.MapImages.Rgba, ImageTexture> texCache = new();
     public static ImageTexture Tex(Imperium.Client.MapImages.Rgba img) =>
         texCache.GetValue(img, i => ImageTexture.CreateFromImage(Image.CreateFromData(i.W, i.H, false, Image.Format.Rgba8, i.Px)));
+
+    static readonly Dictionary<string, ImageTexture> svgCache = new();
+    /// <summary>An SVG picture (unit art) rasterised at the size shown; cached by markup and size.</summary>
+    public static ImageTexture SvgTex(string svg, double scale)
+    {
+        string key = scale.ToString("0.###") + "|" + svg;
+        if (svgCache.TryGetValue(key, out var t)) return t;
+        var img = new Image(); img.LoadSvgFromString(svg, (float)scale);
+        if (svgCache.Count > 400) svgCache.Clear();
+        return svgCache[key] = ImageTexture.CreateFromImage(img);
+    }
+    static Control SvgCtl(UNode n)
+    {
+        var tex = SvgTex(n.Text, n.Scale);
+        return new TextureRect { Texture = tex, StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = tex.GetSize(), MouseFilter = n.TipNode != null ? Control.MouseFilterEnum.Pass : Control.MouseFilterEnum.Ignore };
+    }
 
     static Control ImageCtl(UNode n)
     {

@@ -166,7 +166,7 @@ public partial class BattleView : CanvasLayer
             var list = grp.ToList(); string t = grp.Key;
             double men = list.Sum(x => x.men), mor = list.Sum(x => Math.Max(0, x.morale)) / list.Count;
             bool on = list.All(x => sel.Contains(x.id)), rout = list.Any(x => x.state == "routing");
-            var card = new Button { CustomMinimumSize = new Vector2(132, 54), FocusMode = Control.FocusModeEnum.None, ToggleMode = false };
+            var card = new Button { CustomMinimumSize = new Vector2(132, 108), FocusMode = Control.FocusModeEnum.None, ToggleMode = false };
             card.AddThemeStyleboxOverride("normal", UiTheme.Box(on ? UiTheme.Wood3 : UiTheme.Wood2, rout ? UiTheme.Bad : on ? UiTheme.Gold : UiTheme.Edge, on ? 2 : 1, 4, 6, 4));
             card.AddThemeStyleboxOverride("hover", UiTheme.Box(UiTheme.Wood3, UiTheme.Gold, on ? 2 : 1, 4, 6, 4));
             var u = C.UNITS[t];
@@ -178,8 +178,11 @@ public partial class BattleView : CanvasLayer
             var l2 = new Label { Text = $"{Fmt(men)} men", MouseFilter = Control.MouseFilterEnum.Ignore }; l2.AddThemeFontSizeOverride("font_size", UiTheme.Small);
             var track = new ColorRect { Color = new Color(0, 0, 0, 0.5f), CustomMinimumSize = new Vector2(118, 4), MouseFilter = Control.MouseFilterEnum.Ignore };
             var fill = new ColorRect { Color = mor < 30 ? new Color("c8553d") : new Color("9a6ac8"), MouseFilter = Control.MouseFilterEnum.Ignore }; fill.SetSize(new Vector2((float)(118 * Math.Min(100, mor) / 100), 4)); track.AddChild(fill);
+            if (Imperium.Client.UnitArt.Has(t))
+                v.AddChild(new TextureRect { Texture = UiView.SvgTex(Imperium.Client.UnitArt.Svg(t, flags[me]), 74 / 160.0), StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = Control.MouseFilterEnum.Ignore });
             v.AddChild(l1); v.AddChild(l2); v.AddChild(track);
             card.AddChild(v);
+            { var fl = flags[me]; double cnt = men; card.TooltipText = ""; TipLayer.AttachNode(card, () => UiView.Render(Imperium.Client.Screens.UnitCards.Card(t, fl, count: cnt))); }
             card.Pressed += () => { if (!Input.IsKeyPressed(Key.Shift)) sel.Clear(); foreach (var x in list) sel.Add(x.id); RenderBottom(); };
             cards.AddChild(card);
         }

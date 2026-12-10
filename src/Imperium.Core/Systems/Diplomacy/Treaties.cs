@@ -49,7 +49,7 @@ public static partial class Treaties
     public static List<int> alliesOf(World state, int kid)
     {
         allyCache.TryGetValue(state, out var c);
-        var sig = allySig(state);
+        var sig = allySig(state); if (AiDbg.A != null && AiDbg.A == kid.ToString()) Console.Error.WriteLine($"AS {sig} {(c != null && ReferenceEquals(c.treaties, state.treaties) ? "true" : "false")}");
         if (c == null || c.sig != sig || !ReferenceEquals(c.treaties, state.treaties)) { c = new AllyCache { sig = sig, treaties = state.treaties }; allyCache.AddOrUpdate(state, c); }
         if (c.map.TryGetValue(kid, out var r)) return r;
         var s = new List<int>();
@@ -57,6 +57,7 @@ public static partial class Treaties
         foreach (var f in state.federations) if (f.members.Contains(kid)) foreach (var m in f.members) if (m != kid && !s.Contains(m)) s.Add(m);
         r = s.Where(x => state.K(x)?.alive == true).ToList();
         c.map[kid] = r;
+        if (AiDbg.A != null && AiDbg.A == kid.ToString()) { var st = new System.Diagnostics.StackTrace(); Console.Error.WriteLine($"AO {state.day} {kid} {string.Join(",", r)} " + string.Join(" < ", Enumerable.Range(1, 4).Select(i => st.GetFrame(i)?.GetMethod()?.Name))); }
         return r;
     }
     public static List<int> defendersOf(World state, int kid)

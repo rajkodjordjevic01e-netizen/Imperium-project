@@ -49,11 +49,26 @@ public static class Js
     /// <summary>Number.prototype.toFixed for display strings.</summary>
     public static string ToFixed(double x, int d) => x.ToString("F" + d, System.Globalization.CultureInfo.InvariantCulture);
     /// <summary>String(n) for numbers as shown in text.</summary>
+    /// <summary>JS Number.prototype.toString(): shortest round-trip digits, plain notation for 1e-7 &lt; |x| &lt; 1e21.</summary>
     public static string Str(double x)
     {
         if (double.IsNaN(x)) return "NaN";
-        if (x == Math.Floor(x) && Math.Abs(x) < 1e21) return ((long)x).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        return x.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        if (double.IsInfinity(x)) return x > 0 ? "Infinity" : "-Infinity";
+        if (x == 0) return "0";
+        if (x == Math.Floor(x) && Math.Abs(x) < 9e15) return ((long)x).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string r = Math.Abs(x).ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        string mant = r; int exp = 0; int ei = r.IndexOfAny(new[] { 'E', 'e' });
+        if (ei >= 0) { mant = r.Substring(0, ei); exp = int.Parse(r.Substring(ei + 1), System.Globalization.CultureInfo.InvariantCulture); }
+        int dot = mant.IndexOf('.'); string digits = dot >= 0 ? mant.Remove(dot, 1) : mant; int intLen = dot >= 0 ? dot : mant.Length;
+        int lead = 0; while (lead < digits.Length - 1 && digits[lead] == '0') lead++;
+        digits = digits.Substring(lead); intLen -= lead; digits = digits.TrimEnd('0'); if (digits.Length == 0) digits = "0";
+        int k = digits.Length, n = intLen + exp; // value = 0.digits * 10^n
+        string o;
+        if (k <= n && n <= 21) o = digits + new string('0', n - k);
+        else if (0 < n && n <= 21) o = digits.Substring(0, n) + "." + digits.Substring(n);
+        else if (-6 < n && n <= 0) o = "0." + new string('0', -n) + digits;
+        else { int e = n - 1; o = digits.Substring(0, 1) + (k > 1 ? "." + digits.Substring(1) : "") + "e" + (e >= 0 ? "+" : "-") + Math.Abs(e).ToString(System.Globalization.CultureInfo.InvariantCulture); }
+        return x < 0 ? "-" + o : o;
     }
     public static double Hypot(double a, double b) => JsMath.hypot(a, b);
     /// <summary>JS for-of over an array: by index with the live length (sees pushes and splices made in the loop).</summary>

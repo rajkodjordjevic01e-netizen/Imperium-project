@@ -478,6 +478,7 @@ public static partial class Ai
             double h = hazardOf(state, k, t); if (h <= 0.006) continue;
             D.rows.Add(new Danger.Row { t = t, bloc = perceivedBloc(state, k.id, t), hz = 1 - JsMath.pow(1 - h, years), loss = exposure(state, k, t, L) });
         }
+        if (AiDbg.D != null && AiDbg.D == k.id.ToString()) Console.Error.WriteLine($"DG {state.day} {Str(D.mine)} allies {string.Join(",", Treaties.alliesOf(state, k.id))} vass {string.Join(",", Treaties.vassalsOf(state, k.id))} [{string.Join(",", D.rows.Select(r => $"{{\"t\":{r.t},\"bloc\":{Str(r.bloc)},\"hz\":{Str(r.hz)},\"loss\":{Str(r.loss)}}}"))}] {string.Join(",", ids)}");
         return D;
     }
     public static double dangerAtPower(World state, Kingdom k, Ledger L, Danger D, double power) => D.Eval(power - perceivedPower(state, k.id, k.id));

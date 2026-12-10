@@ -33,7 +33,7 @@ public static partial class Actions
     {
         var c = cache(state);
         if (c.power.TryGetValue(kid, out var v)) return v;
-        return c.power[kid] = rawPower(state, kid);
+        var rv = rawPower(state, kid); if (AiDbg.P) Console.Error.WriteLine($"MP {state.day} {kid} {Str(rv)} {new System.Diagnostics.StackTrace().GetFrame(1)?.GetMethod()?.Name}"); return c.power[kid] = rv;
     }
     static double rawPower(World state, int kid)
     {

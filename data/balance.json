@@ -1,0 +1,224 @@
+{
+ "COIN": {
+  "velocity": 0.25,
+  "startMonths": 6,
+  "royalty": 0.2,
+  "silverRate": 0.04,
+  "silverChance": {
+   "mountains": 0.4,
+   "hills": 0.25,
+   "tundra": 0.06,
+   "taiga": 0.05,
+   "desert": 0.04,
+   "forest": 0.03,
+   "steppe": 0.03,
+   "plains": 0.02,
+   "fertile": 0.02
+  },
+  "richness": [
+   0.5,
+   1.5
+  ],
+  "wear": 0.005,
+  "abroadStart": 0.1,
+  "abroadIncome": 0.06,
+  "poolLeak": 0.01,
+  "poolSpend": 0.02,
+  "poolStart": 0.05,
+  "priceMove": 0.011111111111111112,
+  "priceMax": 4,
+  "crownWeight": 0.5,
+  "waresShare": 0.03,
+  "importShare": 0.1,
+  "exportMin": 0.4
+ },
+ "ECO2": {
+  "workShare": 0.6,
+  "rate": {
+   "farm": 0.07,
+   "lumber_mill": 0.035,
+   "quarry": 0.028,
+   "iron_mine": 0.02,
+   "market": 0.05
+  },
+  "crowd": {
+   "farm": 2500,
+   "lumber_mill": 1200,
+   "quarry": 900,
+   "iron_mine": 600
+  },
+  "marketCrowd": 0.05,
+  "roadsCrowd": 0.05,
+  "farmCrowdPerLevel": 0.1,
+  "harborCrowdPerLevel": 0.1,
+  "workCrowdPerLevel": 0.1,
+  "foodTarget": {
+   "normal": 1.1,
+   "high": 1.2,
+   "full": 1
+  },
+  "levelBonus": 0.08,
+  "food": 0.02,
+  "armyFoodMult": 2,
+  "needs": {
+   "wood": 0.002,
+   "stone": 0.0005,
+   "iron": 0.0003
+  },
+  "growth": {
+   "foodWeight": 0.03,
+   "foodLo": -0.5,
+   "foodHi": 0.25,
+   "perHouse": 0.0008,
+   "crowdBirths": 0.7
+  },
+  "shelterPerHouse": 2500,
+  "worldDays": 60,
+  "worldDrain": 0.01,
+  "worldMove": 0.05,
+  "worldElastic": 0.8,
+  "worldMin": 0.1,
+  "worldMax": 4,
+  "localDays": 90,
+  "localElastic": 0.4,
+  "localMin": 0.6,
+  "localMax": 1.8,
+  "localMove": 0.1,
+  "sellAbove": 150,
+  "sellTo": 120,
+  "buyBelow": 30,
+  "buyTo": 60,
+  "storeShare": {
+   "local": 0.5,
+   "sellAbove": 0.8,
+   "sellTo": 0.6,
+   "buyBelow": 0.2,
+   "buyTo": 0.35
+  },
+  "fee": 0.08,
+  "feeHarbor": 0.005,
+  "feeRoads": 0.003,
+  "feeMin": 0.02,
+  "marketSale": 0.02,
+  "townHall": 0.03,
+  "matIndexMin": 0.5,
+  "matIndexMax": 2
+ },
+ "ECON": {
+  "treasuryMin": 6000,
+  "corruption": 0.01,
+  "foodSpoil": 0.02,
+  "maintenance": 0.02,
+  "output": {
+   "food": 0.042,
+   "wood": 0.025,
+   "stone": 0.02,
+   "iron": 0.015,
+   "gold": 0.035
+  },
+  "foodPerPop": 0.01,
+  "baseHousing": 2600,
+  "birthRate": 0.036,
+  "deathRate": 0.026,
+  "baseStorage": 3500,
+  "emigrationRate": 0.004,
+  "overextensionProd": 0.05,
+  "overextensionHappy": 3,
+  "garrisonUpkeepMult": 0.5,
+  "campaignUpkeepMult": 1.2,
+  "colonyBaseEff": 0.85
+ },
+ "HAPPY": {
+  "base": 47,
+  "temple": 3,
+  "fortress": 1.2,
+  "townHall": 2,
+  "capital": 10,
+  "stability": 0.2,
+  "stateFaith": 4,
+  "foreignFaith": -10,
+  "famine": 40,
+  "warExhaustion": 0.25,
+  "occupied": -25,
+  "foreignCulture": -6,
+  "integration": 8,
+  "integrationDays": 1800,
+  "devastation": 25,
+  "plague": -10,
+  "warExhaustionFree": 15
+ },
+ "PROD": {
+  "happyFull": 50,
+  "happyRiot": 25,
+  "rebellionHappy": 10,
+  "rebellionUnrest": 50,
+  "guildhall": 0,
+  "fortress": 0.02,
+  "capital": 0.1,
+  "roadsTrade": 0.03,
+  "harborTrade": 0.06,
+  "townHallTax": 0.05
+ },
+ "ROLES": {
+  "guilds": {
+   "smiths": {
+    "name": "Smiths",
+    "res": "iron",
+    "per": 0.1
+   },
+   "masons": {
+    "name": "Masons",
+    "res": "stone",
+    "per": 0.1
+   },
+   "carpenters": {
+    "name": "Carpenters",
+    "res": "wood",
+    "per": 0.1
+   },
+   "merchants": {
+    "name": "Merchants",
+    "res": "gold",
+    "per": 0.06
+   },
+   "bakers": {
+    "name": "Bakers",
+    "res": "food",
+    "per": 0.06
+   }
+  },
+  "warehouseSpoil": 0.02,
+  "warehouseSpoilMax": 0.5,
+  "warehouseLoot": 0.08,
+  "warehouseLootMax": 0.6,
+  "warehouseSupply": 0.1,
+  "warehouseSupplyMax": 0.5,
+  "townHallDecay": 0.1,
+  "townHallDamp": 0.05,
+  "townHallDampMax": 0.5
+ },
+ "SHORTAGE": {
+  "starvation": 0.0015,
+  "armySupply": 0.02,
+  "debtGraceDays": 5,
+  "debtDesertKeep": 0.995
+ },
+ "STAB": {
+  "base": 50,
+  "legitimacy": 0.3,
+  "happiness": 0.4,
+  "warExhaustion": 0.35,
+  "overextension": 3,
+  "sizeFree": 6,
+  "sizePerProvince": 0.6,
+  "foreignSubjects": 15,
+  "debt": -15,
+  "regency": -8,
+  "drift": 0.02,
+  "peaceExhaustionDecay": 0.05
+ },
+ "TRADE": {
+  "base": 0.06,
+  "diminish": 0.5
+ }
+}

@@ -1,10 +1,8 @@
-node_modules/
-/tmp/
-*.log
+bin/
+obj/
+.godot/
+build/
 test-output/
-tools/shots/
-docs/sim-results/**/*.ckpt.json
-*.zip
-*.bundle
-imperium-sims/
-docs/sim-results/**/journal/
+*.cpuprofile
+godot/.godot/
+godot/.import/

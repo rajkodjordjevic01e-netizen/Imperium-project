@@ -1,0 +1,322 @@
+{
+ "AI_DIFFICULTY": {
+  "easy": {
+   "estErr": 0.25,
+   "plans": 2,
+   "strategyDays": 730,
+   "exchequerDays": 60,
+   "opportunism": 0.5,
+   "coordination": 0,
+   "horizon": 1,
+   "reviewDays": 60
+  },
+  "normal": {
+   "estErr": 0.12,
+   "plans": 4,
+   "strategyDays": 365,
+   "exchequerDays": 30,
+   "opportunism": 1,
+   "coordination": 0.5,
+   "horizon": 3,
+   "reviewDays": 30
+  },
+  "hard": {
+   "estErr": 0.05,
+   "plans": 8,
+   "strategyDays": 365,
+   "exchequerDays": 30,
+   "opportunism": 1,
+   "coordination": 1,
+   "horizon": 5,
+   "reviewDays": 30
+  },
+  "very_hard": {
+   "estErr": 0.02,
+   "plans": 12,
+   "strategyDays": 180,
+   "exchequerDays": 15,
+   "opportunism": 1,
+   "coordination": 1,
+   "horizon": 99,
+   "reviewDays": 15
+  }
+ },
+ "ARCHETYPE_SIGNATURE": {
+  "conqueror": {
+   "aggression": 1,
+   "risk": 0.6,
+   "honour": -0.3
+  },
+  "merchant": {
+   "greed": 1,
+   "aggression": -0.4
+  },
+  "diplomat": {
+   "honour": 1,
+   "aggression": -0.3,
+   "patience": 0.2
+  },
+  "defender": {
+   "patience": 0.8,
+   "risk": -0.8,
+   "aggression": -0.4
+  },
+  "manipulator": {
+   "honour": -1,
+   "risk": 0.3
+  },
+  "expansionist": {
+   "greed": 0.5,
+   "aggression": 0.5,
+   "patience": 0.3
+  }
+ },
+ "FRIENDS": {
+  "goodOpinion": 40,
+  "oldFriendYears": 10,
+  "collapseOpinion": -40,
+  "collapseMonths": 12,
+  "grievanceYears": 10,
+  "grievances": [
+   "broke_treaty",
+   "betrayed_ally",
+   "declared_war",
+   "took_land",
+   "refused_call",
+   "assassination",
+   "pillaged",
+   "executed_prisoners",
+   "excommunicated",
+   "independence"
+  ]
+ },
+ "HORIZON": {
+  "base": 60,
+  "min": 36,
+  "max": 84
+ },
+ "KNOBS": {
+  "discount": 0.015,
+  "revoltLimit": 0.05,
+  "minOdds": 0.55,
+  "glory": 0.15,
+  "prestige": 50,
+  "honour": 80,
+  "piety": 10,
+  "debtFear": 3,
+  "faminePremium": 2,
+  "keepHurdle": 1.05,
+  "peaceMargin": 0.5,
+  "opportunism": 0.2
+ },
+ "KNOB_IDS": [
+  "discount",
+  "revoltLimit",
+  "minOdds",
+  "glory",
+  "prestige",
+  "honour",
+  "piety",
+  "debtFear",
+  "faminePremium",
+  "keepHurdle",
+  "peaceMargin",
+  "opportunism"
+ ],
+ "KNOB_RANGES": {
+  "discount": [
+   0.005,
+   0.03
+  ],
+  "revoltLimit": [
+   0.02,
+   0.1
+  ],
+  "minOdds": [
+   0.4,
+   0.7
+  ],
+  "glory": [
+   0,
+   0.4
+  ],
+  "prestige": [
+   0,
+   200
+  ],
+  "honour": [
+   0,
+   300
+  ],
+  "piety": [
+   0,
+   50
+  ],
+  "debtFear": [
+   1,
+   6
+  ],
+  "faminePremium": [
+   1,
+   5
+  ],
+  "keepHurdle": [
+   0.9,
+   1.3
+  ],
+  "peaceMargin": [
+   0,
+   3
+  ],
+  "opportunism": [
+   0,
+   0.5
+  ]
+ },
+ "MIND": {
+  "logSize": 30,
+  "lostLandYears": 50,
+  "maxStepsPerMonth": 8
+ },
+ "PERCEPTION": {
+  "sourceErr": {
+   "own": 0.05,
+   "border": 0.15,
+   "spy": 0.1,
+   "envoy": 0.25,
+   "rumour": 0.45
+  },
+  "freshDays": 120,
+  "staleDays": 360,
+  "goalsNetLevel": 2
+ },
+ "PERSONALITY_EFFECT": {
+  "glory": {
+   "aggression": 0.5
+  },
+  "wealth": {
+   "greed": 0.2
+  },
+  "revolt": [
+   0.02,
+   0.1
+  ],
+  "odds": [
+   0.65,
+   0.4
+  ]
+ },
+ "PERSONALITY_KEYS": [
+  "aggression",
+  "greed",
+  "piety",
+  "honour",
+  "patience",
+  "risk"
+ ],
+ "TIME_BUDGET": {
+  "reviewsPerDayMin": 3,
+  "reviewsSpread": 1.6,
+  "msAvgTarget": 8
+ },
+ "TRADITION": {
+  "conqueror": {
+   "aggression": 0.2,
+   "risk": 0.1,
+   "honour": -0.1
+  },
+  "merchant": {
+   "greed": 0.2,
+   "aggression": -0.1
+  },
+  "diplomat": {
+   "honour": 0.2,
+   "aggression": -0.1
+  },
+  "defender": {
+   "patience": 0.2,
+   "risk": -0.1,
+   "aggression": -0.1
+  },
+  "manipulator": {
+   "honour": -0.2,
+   "risk": 0.1
+  },
+  "expansionist": {
+   "aggression": 0.1,
+   "greed": 0.1,
+   "patience": 0.1
+  }
+ },
+ "TRAIT_WEIGHTS": {
+  "ambitious": {
+   "aggression": 0.3,
+   "patience": -0.2,
+   "risk": 0.2
+  },
+  "cruel": {
+   "aggression": 0.2,
+   "honour": -0.2
+  },
+  "brave": {
+   "aggression": 0.2,
+   "risk": 0.3,
+   "patience": -0.1
+  },
+  "strategist": {
+   "aggression": 0.2,
+   "patience": 0.3
+  },
+  "siegemaster": {
+   "aggression": 0.1
+  },
+  "craven": {
+   "aggression": -0.3,
+   "risk": -0.4
+  },
+  "just": {
+   "aggression": -0.1,
+   "honour": 0.4
+  },
+  "pious": {
+   "aggression": -0.1,
+   "piety": 0.5
+  },
+  "greedy": {
+   "greed": 0.4
+  },
+  "builder": {
+   "greed": 0.2
+  },
+  "administrator": {
+   "greed": 0.2
+  },
+  "frugal": {
+   "greed": -0.1,
+   "patience": 0.2
+  },
+  "charismatic": {
+   "greed": -0.1,
+   "honour": 0.1
+  },
+  "schemer": {
+   "honour": -0.4,
+   "piety": -0.2
+  },
+  "scholar": {
+   "piety": -0.1,
+   "patience": 0.2
+  },
+  "loyal": {
+   "honour": 0.3
+  },
+  "sickly": {
+   "risk": -0.1
+  },
+  "robust": {}
+ },
+ "WEIGHT_RANGE": [
+  0.4,
+  2
+ ]
+}

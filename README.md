@@ -1,98 +1,63 @@
 # IMPERIUM
 
-An original, single-player, browser-based medieval grand strategy game. You rule one realm on a procedurally generated
-continent shared with 30 to 50 independently simulated AI kingdoms, each with its own personality, economy, armies,
-dynasty, noble houses, faith, culture and memory. The game starts in the year 879 and is built for long campaigns
-of a century or more. It runs entirely offline in the browser: no server, no accounts, no network calls.
-Sound effects and ambience (no music, no voices) are synthesized by the game itself. The interface is in English,
-Serbian Cyrillic and Serbian Latin.
+An original, single-player medieval grand strategy game. You rule one realm on a procedurally generated continent
+shared with 30 to 50 independently simulated AI kingdoms, each with its own personality, economy, armies, dynasty,
+noble houses, faith, culture and memory. The game starts in the year 879 and is built for long campaigns of a century
+or more. It runs fully offline. Sound effects and ambience (no music, no voices) are synthesized by the game itself.
+The interface is in English, Serbian Cyrillic and Serbian Latin.
 
 IMPERIUM is inspired by the systems of browser strategy games such as Imperia Online. It copies no names, art, text,
-branding or assets from them. See `ORIGINAL_GAME_RESEARCH.md` for the mechanics studied and `FEATURE_PARITY_MATRIX.md`
-for how each one was adapted. It is a personal project for one player and is not published anywhere.
+branding or assets from them. It is a personal project for one player and is not published anywhere.
 
-**Current release: 1.4.7 "The Peace Table" (2026-12-09).** Plain JavaScript ES modules, zero runtime dependencies,
-Canvas map and DOM interface; the simulation core runs both in Node and in the browser.
+**Current release: 2.0.1 (2026-12-10).** Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
+from is frozen at 1.4.7 on the `patch-1.4.7` branch.
 
-Quick start:
+## Install and play (Windows)
 
-```sh
-node tools/serve.js 8080   # then open http://localhost:8080
-npm test                   # run the test suite
-```
+Run `Imperium-2.0.1-Setup.exe`. It installs for the current user only (no admin prompt) into
+`%LOCALAPPDATA%\Programs\Imperium`, adds Start Menu and desktop shortcuts, and registers an uninstaller under
+Settings > Apps. It is not code-signed, so Windows SmartScreen may ask once: choose "More info", then "Run anyway".
+The portable zip works too: unzip anywhere and run `Imperium.exe`.
 
-## Play
+Saves and settings live in `%APPDATA%\Godot\app_userdata\Imperium`. Installing, updating or uninstalling never
+touches them.
 
-Requirements: Node.js 18 or newer (only to serve the files), and a modern desktop browser (Chrome, Edge, Firefox or Safari).
+Controls: Space pauses; 1 to 4 set the speed; left-click selects; right-click opens the action menu or moves the
+selected army or fleet; double-click a province for its settlement; drag and wheel pan and zoom; Ctrl+Shift+D opens
+developer mode.
 
-```sh
-node tools/serve.js          # serves on http://localhost:8080 (or: npm start)
-node tools/serve.js 9000     # another port
-```
+## Build and test
 
-Open the address in a browser. Any static file server works too; ES modules do not load from `file://`.
-There is no build step and there are no runtime dependencies.
-
-From the main menu choose **New Campaign**. Pick a seed, world size, world type, number of AI kingdoms (10–60;
-the design target is 30–50), difficulty and victory conditions, then **Begin the Campaign**. The in-game
-**How to Play** screen (H) explains the systems.
-
-### Controls
-
-| Input | Action |
-|---|---|
-| Space | Pause / resume |
-| 1–4 | Speed: 1, 3, 8 or 20 days per second |
-| Left-click | Select a province, army or fleet |
-| Right-click | Move the selected army or fleet (armies attack hostile targets); with nothing selected, open the province menu |
-| Double-click | View the province's settlement |
-| Drag / wheel | Pan / zoom the map |
-| K E B R M D T Y L H | Kingdom, Economy, Build, Research, Military, Diplomacy, Trade, dYnasty, Log, Help |
-| Esc | Close the open screen, or cancel move mode |
-
-## Saves
-
-- **Autosave** every 6 in-game months (configurable in Settings) into three rotating slots.
-- **Manual saves** in unlimited named slots (Save / Load screen).
-- Saves are stored in the browser's IndexedDB, gzip-compressed, wrapped with a format tag, version number and checksum.
-  Writes go to a temporary key first and are then committed, so a failed save never destroys an earlier one.
-- **Export / Import** writes or reads a plain JSON file, so you can move campaigns between computers.
-- Older save versions are upgraded through the migration table in `src/persistence/save.js`; corrupted files are rejected
-  with a clear message.
-
-## Develop and test
+Needs the .NET 8 SDK and Godot 4 (.NET edition) with its export templates.
 
 ```sh
-npm test                                         # 242 unit and integration tests (node --test)
-node tools/simulate.js --years 20 --seed demo    # headless campaign with invariant checks (npm run sim -- ...)
-node tools/simulate.js --years 5 --mode passive  # player realm that does nothing
-node tools/simulate.js --years 5 --mode auto     # player realm run by the AI
-node tools/simulate.js --years 50 --seed x --preset rich --continents 3 --checkpoint 5 --chunk-years 10   # long run in resumable chunks
-node tools/dethash.mjs "$PWD"                     # numeric state hash of 3 fixed worlds (compare before/after a refactor)
-node tools/battle-test.mjs http://localhost:8123 # headless Chrome test of manual land and sea battles
-node tools/serve.js 8123 & node tools/browser-test.mjs http://localhost:8123   # headless Chrome UI test (needs Playwright)
+dotnet test tests/Imperium.Tests -c Release                      # unit, parity and screen tests
+cd godot && dotnet build Imperium.Game.csproj && cd ..            # build the game scripts
+godot --headless --path godot --export-release "Windows Desktop" "$PWD/build/windows/Imperium.exe"   # absolute path needed
+tools/installer/build.sh 2.0.1                                    # Windows installer (needs NSIS)
+dotnet run --project src/Imperium.Headless -c Release -- journal <dir> <seed> <years> [size] [ai] [label]   # long headless run with the Run Journal
 ```
 
-`tools/browser-test.mjs` needs Playwright and Chrome, which are developer tools only. Set `PLAYWRIGHT_PATH` and
-`CHROME` if they are not at the default locations. Screenshots go to `tools/shots/`.
-
+Layout: `src/Imperium.Core` is the pure C# simulation (no Godot), `src/Imperium.Client` the interface tree, sound and
+translation, `src/Imperium.Headless` the command-line runner and Run Journal, `godot/` the Godot project, `tests/` the
+test suite. `docs/PORT_PROGRESS.md` explains how the port was done and verified.
 
 ## Repository layout
 
 | Ref | What it is |
 |---|---|
-| `main` (default) | The latest release, 1.4.7, plus this README and the `.gitignore` |
-| `patch-1.4.7` | 1.4.7 exactly as released (tag `v1.4.7`) |
-| `patch-1.1` ... `patch-1.4.6.6` | The working branch of each release; most also carry the matching `vX.Y.Z` tag |
+| `main` (default) | The latest release (2.0.1). Each new release lands here. Its history also contains 1.4.7 |
+| `port-2.0` | The working branch of the 2.0 rebuild |
+| `patch-1.4.7` | The JavaScript game 1.4.7 exactly as released (the reference for 2.0) |
+| `patch-1.1` ... `patch-1.4.6.6` | The working branch of each 1.x release |
 | `patch-1.4.6.1-ui`, `patch-1.4.6.2` | UI pass and sound releases, built in parallel and merged later |
 | `master` | The original v1.0 line (v1.0 and v1.0.1) |
-| `port-2.0` | The Godot 4 C# rebuild (2.0), pushed separately when ready |
 
-Release zips and long simulation journals are kept outside the repository.
+Release zips, installers and long simulation journals are kept outside the repository.
 
-Every release commit is on GitHub. The release tags exist in the local repository; until they are pushed, these are the commits each release was built from:
+The release tags exist in the local repository; these are the commits each release was built from:
 
-`v1.0` `d13e0a9` · `v1.0.1` `245cd0a` · `v1.1` `aadf4e4` · `v1.2` `64dbef1` · `v1.2.1` `7aec50a` · `v1.3` `1850233` · `v1.3.1` `f63be00` · `v1.4` `780ae93` · `v1.4.1` `a0e56e2` · `v1.4.2` `5b8facc` · `v1.4.3` `a410ee0` · `v1.4.4` `4ecbad4` · `v1.4.5` `22bb3d0` · `v1.4.5.1` `dafd27f` · `v1.4.5.2` `c0b0558` · `v1.4.5.3` `56c9ad9` · `v1.4.6` `9c9e876` · `v1.4.6.1` `542d270` · `v1.4.6.2` `b4683c3` · `v1.4.6.4` `5ea15d7` · `v1.4.6.3` `6861f2e` · `v1.4.6.5` `8531acd` · `v1.4.6.6` `d4615ff` · `v1.4.7` `f1c802f`
+`v1.0` `d13e0a9` · `v1.0.1` `245cd0a` · `v1.1` `aadf4e4` · `v1.2` `64dbef1` · `v1.2.1` `7aec50a` · `v1.3` `1850233` · `v1.3.1` `f63be00` · `v1.4` `780ae93` · `v1.4.1` `a0e56e2` · `v1.4.2` `5b8facc` · `v1.4.3` `a410ee0` · `v1.4.4` `4ecbad4` · `v1.4.5` `22bb3d0` · `v1.4.5.1` `dafd27f` · `v1.4.5.2` `c0b0558` · `v1.4.5.3` `56c9ad9` · `v1.4.6` `9c9e876` · `v1.4.6.1` `542d270` · `v1.4.6.2` `b4683c3` · `v1.4.6.4` `5ea15d7` · `v1.4.6.3` `6861f2e` · `v1.4.6.5` `8531acd` · `v1.4.6.6` `d4615ff` · `v1.4.7` `f1c802f` · `v2.0` `128ca95` · `v2.0.1` `20e197f`
 
 ## Project history
 
@@ -129,9 +94,12 @@ whose findings drove the next step. Dates are UTC.
 | 2026-12-09 | 1.4.6.4 | Serbian for every string since 1.4.5.3; a test now fails on any string without Serbian |
 | 2026-12-09 | 1.4.6.5 | 1.4.6.3 and 1.4.6.4 merged into one build |
 | 2026-12-09 | 1.4.6.6 | The AI plans wars with their real costs; rebellions over 150 years 468 to 209, twice as fast |
-| 2026-12-09 | **1.4.7** The Peace Table | Peace deals combine many terms up to the war score; federations reworked (founding, council votes, 11-level vault, dues, withdrawals, federation wars); every realm chooses its own rival |
+| 2026-12-09 | 1.4.7 The Peace Table | Peace deals combine many terms up to the war score; federations reworked (founding, council votes, 11-level vault, dues, withdrawals, federation wars); every realm chooses its own rival |
 
-Full details for every version: `CHANGELOG.md` and `docs/RELEASE_REPORT_*.md`.
+| 2026-12-10 | **2.0** Godot 4 C# | The whole game rebuilt in Godot 4 and C#: day-for-day identical to 1.4.7 in parity mode over 150-year runs, about 13 ms per game day instead of 141, sim runs a few days ahead on its own thread, binary saves |
+| 2026-12-10 | **2.0.1** | The Federation Army is fully separate from its leader's armies (own cap, paid by the vault); armies over a lowered cap lose random soldiers until they fit (about 30 days, never the general); wood and iron milestones in Forestry 5/8, Mining 5/8, Smithing 5, Architecture 5; Windows installer |
+
+Full details for 1.x: `CHANGELOG.md` and `docs/RELEASE_REPORT_*.md` on the `patch-1.4.7` branch. 2.0: `docs/PORT_PROGRESS.md`.
 
 ### How the development went
 
@@ -155,6 +123,10 @@ Full details for every version: `CHANGELOG.md` and `docs/RELEASE_REPORT_*.md`.
   world running at 271 ms per game day late on, so Rajko made speed the priority and approved a full rebuild of the
   game in Godot 4 C# as 2.0, with the JavaScript game frozen at 1.4.7 as its reference.
 
+- **Day 5 (2026-12-10): 2.0.** The game was ported to Godot 4 C# in one day, proved identical to 1.4.7 over
+  150-year runs, then sped up about ten times. Rajko chose to keep 1.4.7's monthly timing and let the simulation run
+  ahead on its own thread. 2.0.1 followed the same evening.
+
 ### Rules Rajko set along the way
 
 - Every mechanic is designed in conversation with concrete numbers and approved before it is built; a design
@@ -172,37 +144,13 @@ Full details for every version: `CHANGELOG.md` and `docs/RELEASE_REPORT_*.md`.
 
 ## Roadmap
 
-1. **2.0: Godot 4 C# port (in progress).** A complete rebuild, not a wrapper, with save import from 1.4.7, a
-   parity harness against the JavaScript game, and a speed target of 20 ms per game day at year 150. Branch
-   `port-2.0`. Then 2.0.1 fixes the 1.4.7 heat (too many wars and rebellions).
-2. **1.4.8-era work, carried into the new engine:** cleanup release, then the government rework (a defining
+1. **1.4.8-era work, carried into the new engine:** cleanup release, then the government rework (a defining
    mechanic for each government type).
-3. **Approved for later:** banking (Bank building, realm-to-realm loans), wood and iron scarcity milestones in
-   existing techs, the Jade Coast culture group and faith.
-4. **1.5 Warfare:** veterancy, equipment tiers, chance-based melee, larger battlefields, supply wagons, mercenaries
+2. **Approved for later:** banking (Bank building, realm-to-realm loans), the Jade Coast culture group and faith.
+3. **1.5 Warfare:** veterancy, equipment tiers, chance-based melee, larger battlefields, supply wagons, mercenaries
    (including elephant riders), one unique unit per culture group, armour-piercing crossbows.
-5. **1.6 Seas & Trade:** physical land trade routes and embargoes, pirates, galleons, boarding.
-6. **1.7 World & Endgame:** plague, wonders, crises (Nomad Horde from the tribes, Great Famine, Usurper), map layers,
+4. **1.6 Seas & Trade:** physical land trade routes and embargoes, pirates, galleons, boarding.
+5. **1.7 World & Endgame:** plague, wonders, crises (Nomad Horde from the tribes, Great Famine, Usurper), map layers,
    victory screen.
 
-The full list of approved, unbuilt features is in `DEVELOPMENT_ROADMAP.md` and `docs/FEATURES_PLANNED.md`.
-
-## Documentation
-
-| File | Contents |
-|---|---|
-| `GAME_DESIGN_DOCUMENT.md` | Rules and formulas of every system |
-| `TECHNICAL_ARCHITECTURE.md` | Code layout, tick model, data model, performance |
-| `ORIGINAL_GAME_RESEARCH.md` | Mechanics of the inspiration game, with sources and confidence tags |
-| `FEATURE_PARITY_MATRIX.md` | Each researched mechanic and how IMPERIUM implements it |
-| `IMPLEMENTATION_STATUS.md` | Verified, partial, deferred and missing features |
-| `TESTING_REPORT.md` | What was tested and the results |
-| `SIMULATION_REPORT.md` | 1, 5, 10 and 20-year simulations and the balance changes they drove |
-| `KNOWN_ISSUES.md` | Open problems and limitations |
-| `DECISION_LOG.md` | Design and technical decisions with reasons |
-| `CHANGELOG.md` | What changed in each version |
-| `docs/INTEGRATION_1_1.md` | 1.1 integration pass: how the new systems interact, conflicts found and fixed |
-| `docs/SIM_REPORT_1_1.md` | 1.1 simulation findings (3 complete 50-year runs plus partial runs; sims were halted) |
-| `docs/FEATURES_PLANNED.md` | Every approved feature not built yet, by release |
-| `DEVELOPMENT_LOG.md`, `DEVELOPMENT_ROADMAP.md` | History and next steps (1.2, 1.3, 1.4 plans) |
-| `FINAL_REPORT.md` | Final implementation report |
+The full list of approved, unbuilt features is in `DEVELOPMENT_ROADMAP.md` and `docs/FEATURES_PLANNED.md` on the `patch-1.4.7` branch.

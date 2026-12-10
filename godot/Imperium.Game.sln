@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Imperium.Game", "Imperium.Game.csproj", "{B732DAD6-D104-43DD-9EB5-BD5F61D2486E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Imperium.Core", "..\src\Imperium.Core\Imperium.Core.csproj", "{C2D91603-4048-463A-8D8D-45B3D237A2F6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Imperium.Client", "..\src\Imperium.Client\Imperium.Client.csproj", "{02FE2886-BB64-4A7F-8C1B-90CCF01B156A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B732DAD6-D104-43DD-9EB5-BD5F61D2486E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B732DAD6-D104-43DD-9EB5-BD5F61D2486E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B732DAD6-D104-43DD-9EB5-BD5F61D2486E}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{B732DAD6-D104-43DD-9EB5-BD5F61D2486E}.Release|Any CPU.Build.0 = Debug|Any CPU
+		{C2D91603-4048-463A-8D8D-45B3D237A2F6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2D91603-4048-463A-8D8D-45B3D237A2F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2D91603-4048-463A-8D8D-45B3D237A2F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2D91603-4048-463A-8D8D-45B3D237A2F6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{02FE2886-BB64-4A7F-8C1B-90CCF01B156A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{02FE2886-BB64-4A7F-8C1B-90CCF01B156A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{02FE2886-BB64-4A7F-8C1B-90CCF01B156A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{02FE2886-BB64-4A7F-8C1B-90CCF01B156A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -41,7 +41,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [ ] Faith/culture cells with conversion and assimilation rates
 
 ## Screens (screens/*.js)
-- [ ] Realm hub: Overview (realm.js realm), Cultures, Economy, Construction (build.js build), Research (build.js research), Market
+- [~] Realm hub: [x] Overview (realm.js realm), [x] Economy, [x] Construction (build.js build), [x] Research (build.js research, queue). [ ] Cultures, [ ] Market, [ ] flag editor (Change flag)
 - [ ] Military hub: Armies & fleets (military.js), Battles, battle report
 - [ ] Diplomacy hub: Relations (diplomacy.js), kingdom view, war view + peace table, Vassals & leagues, Federation, Espionage
 - [ ] Court hub: Realm ledger, Noble houses, Dynasty & court, Government & faith

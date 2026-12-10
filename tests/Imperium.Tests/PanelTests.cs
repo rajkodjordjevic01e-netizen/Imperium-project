@@ -100,6 +100,26 @@ public class ContextMenuTests
     }
 }
 
+public class ScreenTests
+{
+    [Fact]
+    public void EveryScreenBuildsAfterTwoYears()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "ui4", size = "small", numAI = 10 });
+        w.simMode = "normal";
+        Engine.runDays(w, 730);
+        var c = new UiCtx { Me = w.playerId, ActImpl = (_, _) => { } };
+        foreach (var id in Hubs.Screens.Keys)
+        {
+            var n = Hubs.Build(w, c, id, -1);
+            Assert.NotNull(n);
+            Assert.True(n.Dump().Length > 20, id);
+        }
+        // research screen offers something to study
+        Assert.Contains("Research 1", Hubs.Build(w, c, "research", -1).Dump());
+    }
+}
+
 public class PanelsDoNotChangeTheGame
 {
     /// <summary>Building every open panel each day (map marks, province, army panels read caches such as fog and
@@ -120,6 +140,7 @@ public class PanelsDoNotChangeTheGame
             ContextMenu.Build(a, c, me.capital);
             ContextMenu.Build(a, c, (d * 13) % a.provinces.Count);
             foreach (var q in me.provinces) foreach (var n in a.provinces[q].neighbors) if (a.provinces[n.id].owner is int o && o != me.id) { ContextMenu.Build(a, c, n.id); break; }
+            if (d % 10 == 0) foreach (var id in Hubs.Screens.Keys) { Hubs.BuildHeader(a, c, id, -1); Hubs.Build(a, c, id, -1); }
         }
         Assert.Equal(JsSave.ExportBody(b), JsSave.ExportBody(a));
     }

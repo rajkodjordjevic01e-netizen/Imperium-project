@@ -19,6 +19,7 @@ public sealed class UiCtx
     public Action<int, int> OrderArmyImpl;                       // army id, province id
     public Action<string, int> OpenScreenImpl;                   // screen name, subject id
     public Action<int> CenterOnImpl;
+    public Action CloseScreenImpl;
     public Action<string, string, string, bool, Action> ConfirmImpl;    // title, text, ok label, danger, on ok
     public Action<string, string, string, Action<string>> PromptImpl;  // title, label, default, on ok
     public volatile bool MoveMode;   // the next map click picks the selected army's destination (1.4.7 app.moveMode)
@@ -41,6 +42,7 @@ public sealed class UiCtx
     public void OrderArmy(int army, int pid) => OrderArmyImpl?.Invoke(army, pid);
     public void OpenScreen(string name, int id = -1) => OpenScreenImpl?.Invoke(name, id);
     public void CenterOn(int pid) => CenterOnImpl?.Invoke(pid);
+    public void CloseScreen() => CloseScreenImpl?.Invoke();
     /// <summary>Ask before something that can't be undone (1.4.7 confirmDialog); onOk runs on the UI thread.</summary>
     public void Confirm(string title, string text, string okLabel, bool danger, Action onOk) { if (ConfirmImpl != null) ConfirmImpl(title, text, okLabel, danger, onOk); else onOk(); }
     public void Prompt(string title, string label, string dflt, Action<string> onOk) { if (PromptImpl != null) PromptImpl(title, label, dflt, onOk); else onOk(dflt); }

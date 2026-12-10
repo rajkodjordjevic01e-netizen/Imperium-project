@@ -64,6 +64,7 @@ public partial class GameScene : Node
         ctx.OrderArmyImpl = OrderArmy;
         ctx.CenterOnImpl = pid => map.CenterOn(pid);
         ctx.OpenScreenImpl = OpenScreen;
+        ctx.CloseScreenImpl = CloseScreen;
         ctx.Me = world.playerId;
         ctx.ActImpl = (name, f) =>
         {

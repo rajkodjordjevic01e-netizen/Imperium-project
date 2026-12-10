@@ -43,6 +43,7 @@ public static class Hubs
     static Hubs()
     {
         WorldScreens.Register(Screens);
+        RealmScreens.Register(Screens);
     }
 
     public static UNode Build(World s, UiCtx c, string id, int arg)

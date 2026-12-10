@@ -15,7 +15,8 @@ public partial class GameScene : Node
     static readonly double[] SPEEDS = { 0, 1, 3, 8, 20 };
     public static string AutoSelect, AutoTab;
     public static bool AutoArmy; public static int AutoMarch;
-    public static string AutoMenu, AutoSub;   // screenshots: open the context menu ("cap", "foreign" or a province id), then a side menu by label   // screenshots: select the player's largest army, march it N hops   // cloud screenshots: "cap" or a province id; a province tab
+    public static string AutoMenu, AutoSub;
+    public static string AutoScreen;   // screenshots: open this screen (id or id:arg)   // screenshots: open the context menu ("cap", "foreign" or a province id), then a side menu by label   // screenshots: select the player's largest army, march it N hops   // cloud screenshots: "cap" or a province id; a province tab
     readonly World world;
     SimRunner<DayView> runner;
     MapView map;
@@ -23,6 +24,11 @@ public partial class GameScene : Node
     SidePanel side;
     Toasts toasts;
     MenuView menu;
+    HubBar hubs;
+    ScreenView screen;
+    volatile string scrId; volatile int scrArg = -1; volatile bool screenDue;
+    double screenAge;
+    readonly System.Collections.Generic.Dictionary<string, string> lastTab = new();
     Dialogs dialogs;
     int speedBeforeDialog;
     readonly UiCtx ctx = new();
@@ -45,6 +51,11 @@ public partial class GameScene : Node
         bar.SpeedChanged += s => SetSpeed(s);
         side = new SidePanel(); AddChild(side);
         toasts = new Toasts(); AddChild(toasts);
+        hubs = new HubBar(world.playerId != null); AddChild(hubs);
+        hubs.HubPicked += OnHub;
+        screen = new ScreenView(); AddChild(screen);
+        screen.TabPicked += t => OpenScreen(t, -1);
+        screen.Closed += CloseScreen;
         menu = new MenuView(); AddChild(menu);
         dialogs = new Dialogs(); AddChild(dialogs);
         dialogs.OpenChanged += open => { if (open) { speedBeforeDialog = speed; SetSpeed(0); } else if (speedBeforeDialog > 0) SetSpeed(speedBeforeDialog); };
@@ -52,14 +63,14 @@ public partial class GameScene : Node
         ctx.PromptImpl = (t, l, d, f) => dialogs.Prompt(t, l, d, f);
         ctx.OrderArmyImpl = OrderArmy;
         ctx.CenterOnImpl = pid => map.CenterOn(pid);
-        ctx.OpenScreenImpl = (name, id) => toasts.Show($"The {name} screen comes in a later preview.", false);
+        ctx.OpenScreenImpl = OpenScreen;
         ctx.Me = world.playerId;
         ctx.ActImpl = (name, f) =>
         {
             runner.Post(name, w => { var (ok, msg) = f(w); if (msg != null) ctx.Toasts.Enqueue((ok, msg)); });
-            RebuildPanelNow();
+            RebuildPanelNow(); RebuildScreenNow();
         };
-        ctx.RefreshImpl = RebuildPanelNow;
+        ctx.RefreshImpl = () => { RebuildPanelNow(); RebuildScreenNow(); };
         // may be called on the sim thread (inside an order): only set the field; _Process syncs the map
         ctx.SelectArmyImpl = id => { panelArmy = id; if (id < 0) ctx.MoveMode = false; };
         ctx.SelectProvinceImpl = pid => { panelArmy = -1; ctx.MoveMode = false; map.Selected = pid; SelectProvince(pid); };
@@ -72,6 +83,11 @@ public partial class GameScene : Node
         {
             var v = DayView.Project(w, prev, -1); prev = v;
             (v.Panel, v.PanelFor) = BuildPanel(w);
+            if (screenDue && scrId is string sid)
+            {
+                int sa = scrArg; screenDue = false;
+                (v.ScreenTitle, v.ScreenHead, v.ScreenBody) = BuildScreen(w, sid, sa); v.ScreenFor = sid + "|" + sa;
+            }
             return v;
         }, lead: 3);
         shown = runner.Invoke(w => DayView.Project(w, null, -1));
@@ -84,6 +100,7 @@ public partial class GameScene : Node
             map.Selected = pid; SelectProvince(pid);
             if (autoShot != null) { shotDays = 0; }
         }
+        if (AutoScreen != null) { var parts = AutoScreen.Split(':'); OpenScreen(parts[0], parts.Length > 1 ? int.Parse(parts[1]) : -1); }
         if (AutoMenu != null)
         {
             int pid = runner.Invoke(w =>
@@ -163,6 +180,43 @@ public partial class GameScene : Node
         return pp >= 0 ? (ProvincePanel.Build(w, ctx, pp), pp) : (null, -1);
     }
 
+    // ------------------------------------------------------------------ screens (hubs)
+    (string, Imperium.Client.UNode, Imperium.Client.UNode) BuildScreen(World w, string id, int arg) =>
+        (Hubs.TitleOf(w, id, arg), Hubs.BuildHeader(w, ctx, id, arg), Hubs.Build(w, ctx, id, arg));
+
+    void OpenScreen(string id, int arg)
+    {
+        menu.Close();
+        var hub = Hubs.HubOf(id);
+        if (hub != null && hub.Tabs.Any(t => t.id == id)) lastTab[hub.Id] = id;
+        scrId = id; scrArg = arg;
+        screen.Open(id, arg, world.playerId != null);
+        hubs.Mark(hub?.Id ?? id);
+        if (Hubs.Screens.TryGetValue(id, out var d) && d.OnOpen != null) d.OnOpen(ctx, arg);
+        RebuildScreenNow();
+    }
+
+    void CloseScreen() { scrId = null; screen.Close(); hubs.Mark(null); }
+
+    void OnHub(string hubId)
+    {
+        var hub = Hubs.All.FirstOrDefault(h => h.Id == hubId);
+        if (hub == null) { OpenScreen(hubId, -1); return; }   // saves, settings
+        if (scrId != null && Hubs.HubOf(scrId)?.Id == hubId) { CloseScreen(); return; }
+        var tabs = Hubs.TabsFor(hub, world.playerId != null);
+        if (tabs.Length == 0) return;
+        OpenScreen(lastTab.TryGetValue(hubId, out var t) ? t : tabs[0].id, -1);
+    }
+
+    void RebuildScreenNow()
+    {
+        if (scrId is not string sid) return;
+        int sa = scrArg;
+        var (t, h, b) = runner.Invoke(w => BuildScreen(w, sid, sa));
+        screen.Show(t, h, b);
+        screenAge = 0;
+    }
+
     long SelKey => panelArmy >= 0 ? -2 - panelArmy : panelPid;
 
     /// <summary>Build the open panel right away on the sim thread (selection, tab change, after an order).</summary>
@@ -188,6 +242,8 @@ public partial class GameScene : Node
         {
             if (k.Keycode == Key.Space) SetSpeed(speed == 0 ? 1 : 0);
             else if (k.Keycode == Key.Escape && ctx.MoveMode) { ctx.MoveMode = false; RebuildPanelNow(); }
+            else if (k.Keycode == Key.Escape && scrId != null) CloseScreen();
+            else if (Hubs.All.FirstOrDefault(h => h.Key == k.Keycode.ToString()) is Hub hb) OnHub(hb.Id);
             else if (k.Keycode >= Key.Key1 && k.Keycode <= Key.Key4) SetSpeed((int)(k.Keycode - Key.Key0));
         }
     }
@@ -210,6 +266,10 @@ public partial class GameScene : Node
         panelAge += delta;
         if (map.SelectedArmy != panelArmy) { map.SelectedArmy = panelArmy; }
         if (shown.PanelFor == SelKey && shown.Panel != null && panelAge > 0.5 && !side.Busy) { side.Show(shown.Panel); panelAge = 0; }
+        // open screen: ask the sim thread for a fresh build at most twice a second; show it when its frame arrives
+        screenAge += delta;
+        if (scrId != null && screenAge > 0.5 && !screen.Busy && speed > 0) { screenDue = true; screenAge = 0; }
+        if (scrId != null && shown.ScreenFor == scrId + "|" + scrArg && shown.ScreenBody != null && !screen.Busy) { screen.Show(shown.ScreenTitle, shown.ScreenHead, shown.ScreenBody); shown.ScreenBody = null; }
         while (ctx.Toasts.TryDequeue(out var t)) toasts.Show(t.msg, t.ok);
         if (autoShot != null && shown.Day >= shotDays) TakeShot();
     }

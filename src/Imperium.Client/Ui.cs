@@ -7,7 +7,7 @@ namespace Imperium.Client;
 /// tree from game data (on the sim thread, via SimRunner.Invoke) and the Godot front end renders the tree. Keeping
 /// screens free of engine types means every screen can be built and checked headless (Dump gives a text view), and
 /// the 1.4.7 screens port almost line for line.
-/// Kinds: col, row (wraps), grid (Cols), text, title (h2), h3, h4, btn, rowbtn, choice, select, range, input, check, bar, sep, swatch,
+/// Kinds: col, row (wraps), grid (Cols), table/tr, chart, text, title (h2), h3, h4, btn, rowbtn, choice, select, range, input, check, bar, sep, swatch,
 /// tabs, scroll. Classes reuse the 1.4.7 CSS names: muted, good, bad, warn, small, primary, danger, active, grow.
 /// </summary>
 public sealed class UNode
@@ -31,6 +31,7 @@ public sealed class UNode
     public List<(string id, string label, string tip)> Options;
     public string Selected;
     public Action<string> OnPick;
+    public List<(double x, double y)> Points;   // chart
 
     public bool Has(string c) => Cls != null && (" " + Cls + " ").Contains(" " + c + " ");
 
@@ -87,6 +88,13 @@ public static class U
     public static UNode Select(IEnumerable<(string id, string label, string tip)> opts, string selected, Action<string> pick) => new() { Kind = "select", Options = opts.ToList(), Selected = selected, OnPick = pick };
     /// <summary>Whole-row button whose kids are laid out in a row (1.4.7 clickable .row.card.tight).</summary>
     public static UNode RowBtn(Action click, params object[] kids) { var n = N("rowbtn", null, kids); n.OnClick = click; return n; }
+    /// <summary>Table (1.4.7 table.tbl): kids are Tr rows; columns line up across rows. Class "head" on a row = header.</summary>
+    public static UNode Table(params object[] rows) => N("table", null, rows);
+    /// <summary>Table row; click may be null. Cells are any nodes (class "right" right-aligns a text cell).</summary>
+    public static UNode Tr(Action click, params object[] cells) { var n = N("tr", null, cells); n.OnClick = click; return n; }
+    public static UNode Th(params object[] cells) => N("tr", "head", cells);
+    /// <summary>Small line chart (1.4.7 charts.js lineChart).</summary>
+    public static UNode Chart(IEnumerable<(double x, double y)> pts, string color = null) => new() { Kind = "chart", Points = pts.ToList(), Color = color };
     public static UNode Range(double min, double max, double step, double value, Action<double> change, Func<double, string> fmt = null) => new() { Kind = "range", Min = min, Max = max, Step = step, Value = value, OnValue = change, Fmt = fmt };
     public static UNode Input(string value, Action<string> change, string placeholder = null, Action commit = null) => new() { Kind = "input", Text = value, OnText = change, Tip = placeholder, OnCommit = commit };
     public static UNode Check(bool on, Action<bool> change, string label) => new() { Kind = "check", Checked = on, OnCheck = change, Text = label };

@@ -27,6 +27,8 @@ public static class UiView
             "choice" => ChoiceRow(n),
             "select" => SelectCtl(n),
             "rowbtn" => RowBtn(n),
+            "table" => Table(n),
+            "chart" => new ChartCtl(n),
             "range" => RangeRow(n),
             "input" => Input(n),
             "check" => Check(n),
@@ -120,7 +122,9 @@ public static class UiView
 
     static Control ChoiceRow(UNode n)
     {
-        var row = new HFlowContainer(); row.AddThemeConstantOverride("h_separation", 4); row.AddThemeConstantOverride("v_separation", 4);
+        // a short choice stays on one line (a flow container inside a flowing row would stack its buttons)
+        Container row = n.Options.Sum(o => o.label.Length) <= 48 ? new HBoxContainer() : new HFlowContainer();
+        row.AddThemeConstantOverride("separation", 4); row.AddThemeConstantOverride("h_separation", 4); row.AddThemeConstantOverride("v_separation", 4);
         foreach (var (id, label, tip) in n.Options)
         {
             var b = new Button { Text = label, TooltipText = tip ?? "", MouseDefaultCursorShape = Control.CursorShape.PointingHand };
@@ -172,6 +176,45 @@ public static class UiView
         return p;
     }
 
+    /// <summary>Table: a grid so columns line up; a clickable row is made of cell panels that highlight together.</summary>
+    static Control Table(UNode n)
+    {
+        int cols = n.Kids.Count == 0 ? 1 : n.Kids.Max(r => r.Kids.Count);
+        var g = new GridContainer { Columns = Math.Max(1, cols) };
+        g.AddThemeConstantOverride("h_separation", 0); g.AddThemeConstantOverride("v_separation", 0);
+        var clear = UiTheme.Box(new Color(0, 0, 0, 0), new Color(0, 0, 0, 0), 0, 0, 8, 3);
+        foreach (var r in n.Kids)
+        {
+            bool head = r.Has("head"), me = r.Has("me");
+            var normal = head ? UiTheme.Box(new Color(0, 0, 0, 0.25f), new Color(0, 0, 0, 0), 0, 0, 8, 4) : me ? UiTheme.Box(new Color(0.83f, 0.66f, 0.29f, 0.13f), new Color(0, 0, 0, 0), 0, 0, 8, 3) : clear;
+            var hover = UiTheme.Box(new Color(1, 1, 1, 0.08f), new Color(0, 0, 0, 0), 0, 0, 8, 3);
+            var cells = new List<PanelContainer>();
+            for (int i = 0; i < cols; i++)
+            {
+                var cell = new PanelContainer { MouseFilter = r.OnClick != null ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore };
+                cell.AddThemeStyleboxOverride("panel", normal);
+                if (i < r.Kids.Count)
+                {
+                    var k = r.Kids[i];
+                    var c = Render(k, true);
+                    if (r.OnClick != null && k.Kind == "text") c.MouseFilter = Control.MouseFilterEnum.Ignore;
+                    if (k.Has("right")) { c.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd; if (c is Label l) l.HorizontalAlignment = HorizontalAlignment.Right; }
+                    cell.AddChild(c);
+                }
+                cells.Add(cell); g.AddChild(cell);
+            }
+            if (r.OnClick != null)
+                foreach (var cell in cells)
+                {
+                    cell.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+                    cell.MouseEntered += () => { foreach (var x in cells) x.AddThemeStyleboxOverride("panel", hover); };
+                    cell.MouseExited += () => { foreach (var x in cells) x.AddThemeStyleboxOverride("panel", normal); };
+                    cell.GuiInput += e => { if (e is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && !mb.Pressed) r.OnClick(); };
+                }
+        }
+        return g;
+    }
+
     static Control RangeRow(UNode n)
     {
         var row = new HBoxContainer(); row.AddThemeConstantOverride("separation", 10);
@@ -184,7 +227,7 @@ public static class UiView
 
     static Control Input(UNode n)
     {
-        var e = new LineEdit { Text = n.Text ?? "", PlaceholderText = n.Tip ?? "", CustomMinimumSize = new Vector2(180, 0) };
+        var e = new LineEdit { Text = n.Text ?? "", PlaceholderText = n.Tip ?? "", CustomMinimumSize = new Vector2(180, 0), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         if (n.Has("grow")) e.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         e.TextChanged += t => n.OnText?.Invoke(t);
         if (n.OnCommit != null) { e.TextSubmitted += _ => n.OnCommit(); e.FocusExited += () => n.OnCommit(); }

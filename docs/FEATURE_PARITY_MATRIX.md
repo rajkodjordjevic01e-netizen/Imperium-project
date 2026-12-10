@@ -8,7 +8,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] New Campaign setup (menu.js showSetup): all options, live preview. [ ] Flag editor (flagEditor)
 - [x] Simulation clock: speeds 1/3/8/20 days/s, Space, keys 1-4 (app.js). Sim on its own thread (2.0).
 - [~] Top bar (topbar.js): date, realm, stores, realms/wars, speed. [ ] labelled icons with trend colours, breakdown tooltips, realm badge + flag
-- [ ] Left hub bar (hubs.js): Realm, Military, Diplomacy, Court, World (keys K M D Y L), hub tabs, observer-only tabs
+- [x] Left hub bar (hubs.js): Realm, Military, Diplomacy, Court, World (keys K M D Y L), hub tabs, observer-only tabs; screen frame with header controls and Close (Esc); open screens refresh twice a second while the game runs
 - [~] Toasts (dom.js toast): action results. [ ] notifications feed with click-through (app.js notes), research-done pause
 - [ ] Tooltips with rich content (happiness breakdown etc. as formatted text)
 - [x] Confirm / prompt dialogs (dom.js confirmDialog, promptDialog); the game pauses while open
@@ -45,7 +45,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [ ] Military hub: Armies & fleets (military.js), Battles, battle report
 - [ ] Diplomacy hub: Relations (diplomacy.js), kingdom view, war view + peace table, Vassals & leagues, Federation, Espionage
 - [ ] Court hub: Realm ledger, Noble houses, Dynasty & court, Government & faith
-- [ ] World hub: Rankings, Chronicle, Event log, charts
+- [x] World hub: Rankings (sortable), Chronicle (importance, my realm, search), Event log (kinds, mark read), charts
 
 ## Battles and scenes (P7)
 - [ ] Battle prompt (auto-resolve or manual), tactical battle view (battleview.js), naval battle view (navalview.js)

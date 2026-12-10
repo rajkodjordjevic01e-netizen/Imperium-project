@@ -73,7 +73,7 @@ public static class Cli
         var w = LoadAny((inp));
         if (Environment.GetEnvironmentVariable("IMP_MODE") == "normal") w.simMode = "normal";
         string j0 = JsSave.ExportBody(w);
-        BinSave.Stats = new(); BinSave.Encode(w); foreach (var kv in BinSave.Stats.OrderByDescending(x => x.Value.bytes).Take(12)) Console.WriteLine($"  json fallback {kv.Key}: {kv.Value.n} values, {kv.Value.bytes / 1e6:F2} MB"); BinSave.Stats = null;
+        BinSave.Stats = new(); BinSave.Encode(w); BinSave.Stats = new(); BinSave.Encode(w); foreach (var kv in BinSave.Stats.OrderByDescending(x => x.Value.bytes).Take(12)) Console.WriteLine($"  {kv.Key}: {kv.Value.n} (x0.1 ms or count), {kv.Value.bytes / 1e6:F2} MB"); BinSave.Stats = null;
         for (int rep = 0; rep < 4; rep++)
         {
             var sw = Stopwatch.StartNew(); var raw = BinSave.Encode(w); double tE = sw.Elapsed.TotalMilliseconds;

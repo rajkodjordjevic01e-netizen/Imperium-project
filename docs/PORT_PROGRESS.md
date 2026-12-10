@@ -53,8 +53,12 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
 - [x] 50-year follow-up (6 seeds, /tmp/prof/pair50.sh): the "neutral at 25 years" spreading still drifts over decades
       (wars 0.68x, rebellions 0.61x, treasuries 2.2x); own dice alone stay within noise (all |t| < 1.4).
       DECISION: normal mode = 1.4.7 monthly timing + own dice. Spreading switches kept (IMP_DOM) for later.
-- [ ] G4 at y150 (R2R, quiet box, 730 days): parity timing 19.4 ms/day avg OK; worst day ~106 ms (month start) MISSES 60.
-      (With spreading it was 19.0 / 58.7 but that changes the game.) GC: SustainedLowLatency default (no blocking gen2).
+- [~] G4 (R2R, quiet box, normal mode): full 150y r12 run 12.8 ms/day = 11.7 min (gate 20 min OK); y150-152 17.2 ms/day
+      (gate 20 OK); worst day 65 ms at y150, 89 ms over the run, month starts avg ~48 ms (gate 60 MISSED).
+      GC: SustainedLowLatency default (no blocking gen2). Spreading month work met 60 ms but changes the game.
+- [x] G3 final (normal = 1.4.7 timing + own dice, 3 seeds x 150y, tools/g3/compare.mjs): y150 9/13, y100 11/13, y50 6/13
+      pass (early decades calmer: wars -32%, rebellions -41% at y50, converging by y100).
+- [x] G6 timing (quiet): encode 80-140 ms on the sim thread, Brotli ~60 ms in the background, load 85-130 ms.
 - [ ] G3 normal mode vs 1.4.7 spread (3 seeds x 150y: /tmp/prof/normseed.sh -> SEED_gNN.json; tools/g3/compare.mjs YEAR)
 - [ ] Threads (realm phases) only if G4 still misses; G5 1-vs-N then becomes meaningful
 - [ ] Checkpoint report

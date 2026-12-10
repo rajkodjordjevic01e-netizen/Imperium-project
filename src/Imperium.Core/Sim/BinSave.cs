@@ -71,10 +71,11 @@ public static class BinSave
             foreach (var m in plan.Members)
             {
                 body.Str(m.Name);
-                var sec = new Wr { strIx = body.strIx, strRef = body.strRef, strs = body.strs, types = body.types, typeList = body.typeList };
+                long __t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+                var sec = new Wr { strIx = body.strIx, strs = body.strs, types = body.types, typeList = body.typeList };
                 m.Write(sec, w);
                 body.UVar((ulong)sec.n); body.Bytes(sec.buf.AsSpan(0, sec.n));
-                if (Stats != null) Stats["section " + m.Name] = (0, sec.n);
+                if (Stats != null) Stats["section " + m.Name] = ((int)(System.Diagnostics.Stopwatch.GetElapsedTime(__t0).TotalMilliseconds * 10), sec.n);
             }
             var head = new Wr();
             head.UVar((ulong)body.typeList.Count);
@@ -129,7 +130,6 @@ public static class BinSave
     {
         public byte[] buf = new byte[1 << 16]; public int n;
         public Dictionary<string, int> strIx = new(); public List<string> strs = new();
-        public Dictionary<string, int> strRef = new(ReferenceEqualityComparer.Instance);
         public Dictionary<Type, int> types = new(); public List<Type> typeList = new();
         static int nextId; public readonly int id = System.Threading.Interlocked.Increment(ref nextId); public HashSet<Type> seen;
         void Ensure(int k) { if (n + k > buf.Length) Array.Resize(ref buf, Math.Max(buf.Length * 2, n + k)); }
@@ -146,11 +146,7 @@ public static class BinSave
         public void Str(string s)
         {
             if (s == null) { UVar(0); return; }
-            if (!strRef.TryGetValue(s, out var i))
-            {
-                if (!strIx.TryGetValue(s, out i)) { i = strs.Count + 1; strIx[s] = i; strs.Add(s); }
-                strRef[s] = i;
-            }
+            if (!strIx.TryGetValue(s, out var i)) { i = strs.Count + 1; strIx[s] = i; strs.Add(s); }
             UVar((ulong)i);
         }
         public void Text(string s) { int len = Encoding.UTF8.GetByteCount(s); UVar((ulong)len); Ensure(len); Encoding.UTF8.GetBytes(s, buf.AsSpan(n)); n += len; }
@@ -183,12 +179,14 @@ public static class BinSave
     // ------------------------------------------------------------------ class plans (member lists from the JSON contract)
     internal sealed class Member
     {
-        public string Name; public Type Type;
+        public string Name; public Type Type; public MemberInfo Mi; // Mi: set when the member is a plain field/property (compiled inline)
         public Action<Wr, object> Write; public Action<Rd, object> Read;
     }
     internal sealed class Plan
     {
         public Member[] Members; public Dictionary<string, Member> ByName; public Func<object> Create;
+        /// <summary>All members in one compiled method (one call per object instead of one per member).</summary>
+        public Action<Wr, object> WriteAll; public Action<Rd, object> ReadAll;
         static readonly Dictionary<Type, Plan> cache = new();
         public static Plan Of(Type t)
         {
@@ -207,8 +205,32 @@ public static class BinSave
                     list.Add(MakeMember(t, jp, mi));
                 }
                 p.Members = list.ToArray(); p.ByName = p.Members.ToDictionary(m => m.Name);
+                BuildAll(t, p);
                 return p;
             }
+        }
+        static void BuildAll(Type t, Plan p)
+        {
+            var wP = Expression.Parameter(typeof(Wr)); var rP = Expression.Parameter(typeof(Rd)); var oP = Expression.Parameter(typeof(object));
+            var typed = Expression.Variable(t);
+            var wl = new List<Expression> { Expression.Assign(typed, Expression.Convert(oP, t)) };
+            var rl = new List<Expression> { Expression.Assign(typed, Expression.Convert(oP, t)) };
+            foreach (var m in p.Members)
+            {
+                if (m.Mi == null) { wl.Add(Expression.Invoke(Expression.Constant(m.Write), wP, oP)); rl.Add(Expression.Invoke(Expression.Constant(m.Read), rP, oP)); continue; }
+                var acc = Expression.MakeMemberAccess(typed, m.Mi); var mt = m.Type;
+                if (mt == typeof(double)) { wl.Add(Expression.Call(wP, typeof(Wr).GetMethod(nameof(Wr.Double)), acc)); rl.Add(Expression.Assign(acc, Expression.Call(rP, typeof(Rd).GetMethod(nameof(Rd.Double))))); }
+                else if (mt == typeof(string)) { wl.Add(Expression.Call(wP, typeof(Wr).GetMethod(nameof(Wr.Str)), acc)); rl.Add(Expression.Assign(acc, Expression.Call(rP, typeof(Rd).GetMethod(nameof(Rd.Str))))); }
+                else if (mt == typeof(int)) { wl.Add(Expression.Call(wP, typeof(Wr).GetMethod(nameof(Wr.SVar)), Expression.Convert(acc, typeof(long)))); rl.Add(Expression.Assign(acc, Expression.Convert(Expression.Call(rP, typeof(Rd).GetMethod(nameof(Rd.SVar))), typeof(int)))); }
+                else
+                {
+                    var codec = typeof(Codec<>).MakeGenericType(mt);
+                    wl.Add(Expression.Invoke(Expression.Field(null, codec.GetField(nameof(Codec<int>.W))), wP, acc));
+                    rl.Add(Expression.Assign(acc, Expression.Invoke(Expression.Field(null, codec.GetField(nameof(Codec<int>.R))), rP)));
+                }
+            }
+            p.WriteAll = Expression.Lambda<Action<Wr, object>>(Expression.Block(new[] { typed }, wl), wP, oP).Compile();
+            p.ReadAll = Expression.Lambda<Action<Rd, object>>(Expression.Block(new[] { typed }, rl), rP, oP).Compile();
         }
         static Member MakeMember(Type owner, JsonPropertyInfo jp, MemberInfo mi)
         {
@@ -216,6 +238,7 @@ public static class BinSave
             bool direct = mi is FieldInfo || mi is PropertyInfo pi && pi.CanRead && pi.CanWrite && pi.GetIndexParameters().Length == 0;
             if (direct && !jp.IsExtensionData)
             {
+                m.Mi = mi;
                 // typed accessors: (w, o) => Codec<T>.Write(w, ((Owner)o).member)
                 var wP = Expression.Parameter(typeof(Wr)); var oP = Expression.Parameter(typeof(object));
                 var codec = typeof(Codec<>).MakeGenericType(m.Type);
@@ -393,13 +416,13 @@ public static class BinSave
                 w.Byte(1);
                 if (lastW != w.id) { w.Class(t); lastW = w.id; }
                 plan ??= Plan.Of(t);
-                var ms = plan.Members; for (int i = 0; i < ms.Length; i++) ms[i].Write(w, v);
+                plan.WriteAll(w, v);
             }, r =>
             {
                 if (r.Byte() == 0) return default;
                 plan ??= Plan.Of(t); var o = plan.Create();
                 var ft = r.FileTypeOf(t);
-                if (ft == null || ft.Same) { var ms = plan.Members; for (int i = 0; i < ms.Length; i++) ms[i].Read(r, o); }
+                if (ft == null || ft.Same) plan.ReadAll(r, o);
                 else foreach (var (name, tn) in ft.Members)
                     {
                         var m = plan.ByName.GetValueOrDefault(name);

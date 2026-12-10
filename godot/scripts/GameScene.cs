@@ -43,7 +43,7 @@ public partial class GameScene : Node
     double acc;
     string autoShot; int shotDays;
 
-    public GameScene(World w, int speed, string autoShot, int shotDays) { world = w; this.speed = speed; this.autoShot = autoShot; this.shotDays = shotDays; }
+    public GameScene(World w, int speed, string autoShot, int shotDays) { world = w; this.speed = speed; this.autoShot = autoShot; this.shotDays = w.day + shotDays; }
 
     public override void _Ready()
     {
@@ -88,7 +88,7 @@ public partial class GameScene : Node
         ctx.ReviewImpl = () => { if (!decisionOpen && !dialogs.IsOpen) ShowNextDecision(); };
         ctx.ActImpl = (name, f) =>
         {
-            runner.Post(name, w => { var (ok, msg) = f(w); if (msg != null) ctx.Toasts.Enqueue((ok, msg)); });
+            runner.Post(name, w => { var (ok, msg) = f(w); if (msg != null) ctx.Toasts.Enqueue((ok, msg)); SkipNotes(w); });
             RebuildPanelNow(); RebuildScreenNow(); RefreshTopBar();
         };
         ctx.RefreshImpl = () => { RebuildPanelNow(); RebuildScreenNow(); };
@@ -102,8 +102,10 @@ public partial class GameScene : Node
         map.FleetClicked += id => { ctx.MoveMode = false; panelFleet = id; panelArmy = -1; RebuildPanelNow(); };
         map.RightClicked += OnRightClick;
         DayView prev = null;
+        SkipNotes(world);
         runner = new SimRunner<DayView>(world, w =>
         {
+            CollectNotes(w);
             var v = DayView.Project(w, prev, -1, ctx.MapMode, ctx.MapRealm); prev = v;
             v.TopBar = TopBarModel.Build(w, ctx, v.Focus);
             if (w.playerId != null && w.pending.Count > 0) { (v.PendingId, v.Decision) = Decisions.First(w, ctx, skipPending); v.PendingCount = w.pending.Count; }
@@ -365,12 +367,41 @@ public partial class GameScene : Node
         if (scrId != null && shown.ScreenFor == scrId + "|" + scrArg && shown.ScreenBody != null && !screen.Busy) { screen.Show(shown.ScreenTitle, shown.ScreenHead, shown.ScreenBody); shown.ScreenBody = null; }
         hud.SetRightInset(side.Open ? 400 : 0);
         while (ctx.Toasts.TryDequeue(out var t)) toasts.Show(t.msg, t.ok);
+        ShowNotes();
         while (ctx.UiQueue.TryDequeue(out var job)) job();
         // 1.4.7 pending decisions: pause and ask (Settings can turn the pause off; the Diplomacy list has Review)
         if (!decisionOpen && !dialogs.IsOpen && shown.PendingId >= 0 && shown.PendingId != skipPending && shown.Decision != null && ctx.Prefs.pauseOnEvents && autoShot == null)
         { decisionOpen = true; dialogs.ShowNode(shown.Decision); }
         Autosave();
         if (autoShot != null && shown.Day >= shotDays) TakeShot();
+    }
+
+    // ---- 1.4.7 notifications: new notes become clickable toasts when their day is shown; research done / major war pause
+    int lastNote;   // sim thread only
+    readonly System.Collections.Concurrent.ConcurrentQueue<(int day, string text, string kind, string type, int pid)> noteQ = new();
+    /// <summary>The player's own action needs no toast (1.4.7 app.act).</summary>
+    void SkipNotes(World w) { if (w.notes.Count > 0) lastNote = Math.Max(lastNote, w.notes[^1].id); }
+    void CollectNotes(World w)
+    {
+        if (w.notes.Count == 0 || w.notes[^1].id <= lastNote) return;
+        int i = w.notes.Count; while (i > 0 && w.notes[i - 1].id > lastNote) i--;
+        if (w.playerId != null)
+            for (int j = Math.Max(i, w.notes.Count - 4); j < w.notes.Count; j++)
+            { var n = w.notes[j]; noteQ.Enqueue((w.day, n.text, n.kind, n.type, n.data != null && n.data.Has("pid") ? (int)n.data["pid"] : -1)); }
+        if (w.playerId != null) for (int j = i; j < w.notes.Count; j++)
+            { var n = w.notes[j]; if ((n.type == "research" && ctx.Prefs.pauseOnResearch) || (n.type == "war" && n.kind == "major" && ctx.Prefs.pauseOnWar)) { pauseAt = w.day; break; } }
+        lastNote = w.notes[^1].id;
+    }
+    volatile int pauseAt = -1;
+    void ShowNotes()
+    {
+        while (noteQ.TryPeek(out var n) && n.day <= shown.Day)
+        {
+            noteQ.TryDequeue(out _);
+            Action click = n.type == "research" ? () => OpenScreen("research", -1) : n.pid >= 0 ? () => { map.CenterOn(n.pid); map.Selected = n.pid; SelectProvince(n.pid); } : null;
+            toasts.Note(n.type == "research" ? n.text + " Click to choose the next." : n.text, n.kind, click);
+        }
+        if (pauseAt >= 0 && shown.Day >= pauseAt && autoShot == null) { pauseAt = -1; if (speed > 0) SetSpeed(0); }
     }
 
     volatile int skipPending = -1;   // answered, until the sim has removed it

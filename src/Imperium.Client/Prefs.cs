@@ -8,6 +8,7 @@ public sealed class Prefs
     public int autosaveMonths { get; set; } = 6;
     public bool pauseOnEvents { get; set; } = true;
     public bool pauseOnWar { get; set; } = true;
+    public bool pauseOnResearch { get; set; } = true;
 
     static readonly JsonSerializerOptions Opt = new() { WriteIndented = true };
     public static Prefs Load(string path)

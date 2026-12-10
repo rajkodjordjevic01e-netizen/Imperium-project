@@ -144,8 +144,10 @@ public static partial class Actions
             case "peace":
                 {
                     var w = state.wars.FirstOrDefault(x => x.id == data.war); if (w == null) return no999("No such war");
+                    double keep = w.score;
                     Wars.computeWarScore(state, w);
                     double s = Wars.evaluatePeace(state, w, to, data.terms);
+                    if (ReadScope.On) w.score = keep;   // a screen asking "would they accept?" must not refresh the score early
                     return new Eval { accept = s > 0, score = Round(s), reasons = new() { ("War score / exhaustion / terms", Round(s)) } };
                 }
         }

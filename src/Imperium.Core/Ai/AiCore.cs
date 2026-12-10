@@ -193,12 +193,14 @@ public static partial class Ai
     }
     public static double fieldPower(World state, int kid)
     {
-        var c = state._fcache != null && state._fcache.day == state.day ? state._fcache : (state._fcache = new Fcache { day = state.day, f = new() });
-        c.f ??= new();
-        if (c.f.TryGetValue(kid, out var v)) return v;
+        bool ro = ReadScope.On;   // screens read through the cache but never add to it (it is part of the save)
+        var c = state._fcache != null && state._fcache.day == state.day ? state._fcache : ro ? null : (state._fcache = new Fcache { day = state.day, f = new() });
+        if (c != null && !ro) c.f ??= new();
+        if (c?.f != null && c.f.TryGetValue(kid, out var v)) return v;
         var K = state.K(kid); double s = 0;
         foreach (var a in Armies.byOwner(state, kid)) s += strength(a.units, K?.mods ?? new NumMap());
-        c.f[kid] = s; return s;
+        if (!ro) c.f[kid] = s;
+        return s;
     }
     public static double perceivedPower(World state, int? obsN, int target)
     {

@@ -39,7 +39,7 @@ public static class Standing
         foreach (var kv in GREAT_POWER.weights) { double s = 0; foreach (var (_, x) in M) s += x[kv.Key]; avg[kv.Key] = Math.Max(1e-6, s / Math.Max(1, alive.Count)); }
         var scores = new IdMap<double>();
         foreach (var (id, x) in M) { double s = 0; foreach (var kv in GREAT_POWER.weights) s += kv.Value * x[kv.Key] / avg[kv.Key]; scores[id] = Round(s * 100) / 100; }
-        state._power = new Power { key = key, scores = scores };
+        if (!ReadScope.On) state._power = new Power { key = key, scores = scores }; // month-keyed: a screen must not fix this month's value early
         return scores;
     }
     public static double powerScore(World state, int kid) => Or(powerScores(state)[kid], 0);

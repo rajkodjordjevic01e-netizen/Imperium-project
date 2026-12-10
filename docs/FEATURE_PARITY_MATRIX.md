@@ -43,7 +43,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 ## Screens (screens/*.js)
 - [~] Realm hub: [x] Overview (realm.js realm), [x] Economy, [x] Construction (build.js build), [x] Research (build.js research, queue). [ ] Cultures, [ ] Market, [ ] flag editor (Change flag)
 - [ ] Military hub: Armies & fleets (military.js), Battles, battle report
-- [ ] Diplomacy hub: Relations (diplomacy.js), kingdom view, war view + peace table, Vassals & leagues, Federation, Espionage
+- [x] Diplomacy hub: Relations (diplomacy.js, filters), realm page (their view of you, memories, intelligence, intentions, treaties, court rumours, every proposal with amounts/province/kin/coalition target and acceptance odds, their casus belli, declare war with goal + casus belli), war view + peace table (demand/concede, clause by clause with cost and why, acceptance), separate peace, Vassals & leagues (annex/release, end treaties, federations, coalitions), Federation (federation.js: vault, dues, withdraw/loan/raise/embezzle, deposit, ladder, cohesion drivers, members, council vote preview + federation war, votes, army, decisions), Espionage (spies, agents, missions, intelligence files). [ ] pending proposals review (decisions panel)
 - [ ] Court hub: Realm ledger, Noble houses, Dynasty & court, Government & faith
 - [x] World hub: Rankings (sortable), Chronicle (importance, my realm, search), Event log (kinds, mark read), charts
 

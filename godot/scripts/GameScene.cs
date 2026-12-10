@@ -101,7 +101,14 @@ public partial class GameScene : Node
             map.Selected = pid; SelectProvince(pid);
             if (autoShot != null) { shotDays = 0; }
         }
-        if (AutoScreen != null) { var parts = AutoScreen.Split(':'); OpenScreen(parts[0], parts.Length > 1 ? int.Parse(parts[1]) : -1); }
+        if (AutoScreen != null)
+        {
+            var parts = AutoScreen.Split(':');
+            int arg = parts.Length < 2 ? -1 : parts[1] == "known"   // first realm the player knows
+                ? runner.Invoke(w => w.kingdoms.FirstOrDefault(k => k.alive && k.id >= 0 && k.id != w.playerId && w.K(w.playerId)?.knownKingdoms?[k.id] == true)?.id ?? -1)
+                : int.Parse(parts[1]);
+            OpenScreen(parts[0], arg);
+        }
         if (AutoMenu != null)
         {
             int pid = runner.Invoke(w =>

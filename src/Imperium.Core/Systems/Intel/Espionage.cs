@@ -65,6 +65,7 @@ public static partial class Espionage
     }
     public static OMap<IntelRec> intelOf(World state, int obs, int target)
     {
+        if (ReadScope.On) return state.intel?[obs]?[target];
         state.intel ??= new();
         var o = state.intel[obs]; if (o == null) state.intel[obs] = o = new IdMap<OMap<IntelRec>>();
         return o[target];

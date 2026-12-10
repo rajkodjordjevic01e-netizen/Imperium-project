@@ -26,6 +26,8 @@ public sealed class UiCtx
     /// <summary>UI-side values that outlive a rebuild (typed amounts, ticked boxes, open confirmations). Read on the sim
     /// thread while building, written on the UI thread.</summary>
     public readonly ConcurrentDictionary<string, string> Vals = new();
+    /// <summary>UI state that is more than a string (e.g. a peace table being drafted). Lock the object while changing it.</summary>
+    public readonly ConcurrentDictionary<string, object> Objs = new();
     public Action RefreshImpl;
     public readonly ConcurrentDictionary<string, string> Tabs = new();
     public readonly ConcurrentQueue<(bool ok, string msg)> Toasts = new();

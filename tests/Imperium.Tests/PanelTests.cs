@@ -120,6 +120,47 @@ public class ScreenTests
     }
 }
 
+public class DiplomacyScreenTests
+{
+    static IEnumerable<UNode> All(UNode n) { yield return n; foreach (var k in n.Kids) foreach (var x in All(k)) yield return x; }
+
+    [Fact]
+    public void DeclareWarThenDemandAProvinceAtThePeaceTable()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "ui5", size = "small", numAI = 8, fog = false });
+        var c = new UiCtx { Me = w.playerId };
+        var toasts = new List<string>();
+        c.ActImpl = (name, f) => { var (ok, msg) = f(w); if (msg != null) toasts.Add((ok ? "ok: " : "no: ") + msg); };
+        int? opened = null; c.OpenScreenImpl = (id, arg) => { if (id == "war") opened = arg; };
+        var me = w.kingdoms[w.playerId!.Value];
+        int foe = w.kingdoms.First(k => k.alive && k.id >= 0 && k.id != me.id && k.provinces.Count > 1).id;
+        var page = Hubs.Build(w, c, "kingdom", foe);
+        Assert.Contains("Their view of you", page.Dump());
+        Assert.Contains("Intelligence", page.Dump());
+        Assert.True(All(page).Any(x => x.Kind == "btn" && x.Text == "Declare war"), page.Dump());
+        All(page).First(x => x.Kind == "btn" && x.Text == "Declare war").OnClick();
+        Assert.True(Wars.isAtWar(w, me.id, foe), string.Join(" / ", toasts));
+        Assert.NotNull(opened);
+        var war = w.wars.First(x => x.id == opened);
+        // give us a winning score, then demand one of their provinces
+        war.score = war.att.Contains(me.id) ? 60 : -60;
+        var scr = Hubs.Build(w, c, "war", war.id);
+        Assert.Contains("Peace table", scr.Dump());
+        Assert.Equal(war.att.Contains(me.id) ? 60 : -60, war.score);   // asking "would they accept?" must not refresh the score
+        var add = All(scr).First(x => x.Kind == "btn" && x.Text!.StartsWith("Add"));
+        Assert.False(add.Disabled, add.Tip);
+        add.OnClick();
+        scr = Hubs.Build(w, c, "war", war.id);
+        Assert.Contains("Cede", scr.Dump());
+        var send = All(scr).First(x => x.Kind == "btn" && x.Text == "Send offer");
+        Assert.False(send.Disabled, scr.Dump());
+        send.OnClick();
+        Assert.Contains(toasts, t => t.Contains("Peace signed") || t.Contains("refused"));
+        // the other diplomacy screens build for this player
+        foreach (var id in new[] { "diplomacy", "vassals", "espionage", "federation" }) Assert.True(Hubs.Build(w, c, id, -1).Dump().Length > 20, id);
+    }
+}
+
 public class PanelsDoNotChangeTheGame
 {
     /// <summary>Building every open panel each day (map marks, province, army panels read caches such as fog and
@@ -133,6 +174,8 @@ public class PanelsDoNotChangeTheGame
         for (int d = 0; d < 120; d++)
         {
             Engine.runDays(a, 1); Engine.runDays(b, 1);
+            if (d == 5) foreach (var x in new[] { a, b })   // the same order in both runs, so the war (and its peace table) is on screen
+                { var mk = x.kingdoms[x.playerId!.Value]; Wars.declareWar(x, mk.id, x.kingdoms.First(k => k.alive && k.id >= 0 && k.id != mk.id && k.provinces.Count > 1).id); }
             DayView.Project(a, null, -1);
             foreach (var tab in new[] { "overview", "build", "recruit", "garrison" }) { c.Tabs["prov"] = tab; ProvincePanel.Build(a, c, (d * 7) % a.provinces.Count); ProvincePanel.Build(a, c, a.kingdoms[a.playerId!.Value].capital); }
             foreach (var x in a.armies.Values().Take(5)) ArmyPanel.Build(a, c, x.id);
@@ -141,7 +184,40 @@ public class PanelsDoNotChangeTheGame
             ContextMenu.Build(a, c, (d * 13) % a.provinces.Count);
             foreach (var q in me.provinces) foreach (var n in a.provinces[q].neighbors) if (a.provinces[n.id].owner is int o && o != me.id) { ContextMenu.Build(a, c, n.id); break; }
             if (d % 10 == 0) foreach (var id in Hubs.Screens.Keys) { Hubs.BuildHeader(a, c, id, -1); Hubs.Build(a, c, id, -1); }
+            if (d % 10 == 0 || d % 30 == 29)
+            {
+                foreach (var k in a.kingdoms) if (k.id >= 0) Hubs.Build(a, c, "kingdom", k.id);
+                foreach (var w in a.wars.Take(20)) Hubs.Build(a, c, "war", w.id);
+                foreach (var f in a.federations) Hubs.Build(a, c, "federation", f.id);
+            }
         }
         Assert.Equal(JsSave.ExportBody(b), JsSave.ExportBody(a));
+    }
+}
+
+/// <summary>Late-game worlds have federations, coalitions, many wars: every diplomacy screen builds for every subject
+/// and leaves the world as it was. Needs a saved world (IMPERIUM_LATE_SAVE); skipped otherwise.</summary>
+public class LateGameScreens
+{
+    [Fact]
+    public void EveryDiplomacyScreenBuildsOnALateSave()
+    {
+        var path = Environment.GetEnvironmentVariable("IMPERIUM_LATE_SAVE");
+        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+        var w = JsSave.Import(File.ReadAllText(path));
+        string before = JsSave.ExportBody(w);
+        foreach (var me in new int?[] { null, w.kingdoms.First(k => k.alive && k.id >= 0 && Treaties.federationOf(w, k.id) != null).id })
+        {
+            w.playerId = me;
+            var c = new UiCtx { Me = me, ActImpl = (_, _) => { } };
+            foreach (var id in Hubs.Screens.Keys) Hubs.Build(w, c, id, -1);
+            foreach (var k in w.kingdoms) if (k.id >= 0) Hubs.Build(w, c, "kingdom", k.id);
+            foreach (var x in w.wars) Assert.True(Hubs.Build(w, c, "war", x.id).Dump().Length > 20);
+            foreach (var f in w.federations) Assert.Contains("Cohesion", Hubs.Build(w, c, "federation", f.id).Dump());
+        }
+        w.playerId = null;
+        var after = JsSave.ExportBody(w);
+        int i = 0; while (i < before.Length && i < after.Length && before[i] == after[i]) i++;
+        Assert.True(before == after, before.Substring(Math.Max(0, i - 400), Math.Min(500, before.Length - Math.Max(0, i - 400))) + " ### " + after.Substring(Math.Max(0, i - 50), Math.Min(300, after.Length - Math.Max(0, i - 50))));
     }
 }

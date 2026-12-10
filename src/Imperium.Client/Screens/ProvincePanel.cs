@@ -55,6 +55,7 @@ public static class ProvincePanel
         {
             var list = new List<(string, string)> { ("overview", "Overview"), ("build", "Build" + (p.queue.Count > 0 ? $" ({p.queue.Count})" : "")),
                 ("recruit", "Recruit" + (p.recruitQueue.Count > 0 ? $" ({p.recruitQueue.Count})" : "")), ("garrison", "Garrison") };
+            if (p.coastal) list.Add(("ships", "Ships" + (p.shipQueue?.Count > 0 ? $" ({p.shipQueue.Count})" : "")));
             var t = Tabs(c, "prov", list.ToArray());
             root.Kids.Add(t); tab = t.Key;
             if (tab != "build" && p.queue.Count > 0) root.Kids.Add(QueueCard(s, c, me, p, true));
@@ -63,10 +64,11 @@ public static class ProvincePanel
         if (tab == "build") root.Kids.Add(BuildTab(s, c, me, p));
         if (tab == "recruit") root.Kids.Add(ProvinceMilitary.Recruit(s, c, me, p));
         if (tab == "garrison") root.Kids.Add(ProvinceMilitary.Garrison(s, c, me, p));
+        if (tab == "ships") root.Kids.Add(FleetPanel.ShipsTab(s, c, me, p));
         var here = Armies.armiesAt(s, p.id).Where(a => MapMarks.VisibleArmy(s, a)).ToList();
         if (here.Count > 0) root.Kids.Add(Card(H4("Armies here"), here.Select(a => ProvinceMilitary.ArmyRow(s, c, a))));
-        var fl = Fleets.fleetsAt(s, p.id);
-        if (fl.Count > 0) root.Kids.Add(Card(H4("Fleets here"), fl.Select(f => Row(KChip(s, f.owner, true), T(f.name, "grow"), T($"{Js.Str(Fleets.shipCount(f))} ships", "small")))));
+        var fl = Fleets.fleetsAt(s, p.id).Where(f => MapMarks.VisibleFleet(s, f)).ToList();
+        if (fl.Count > 0) root.Kids.Add(Card(H4("Fleets here"), fl.Select(f => { int fid = f.id; return Row(KChip(s, f.owner, true), Btn(f.name, () => c.SelectFleet(fid), "small grow"), T($"{Js.Str(Fleets.shipCount(f))} ships", "small")); })));
         if (ownerK != null && !mine) root.Kids.Add(ArmyPanel.KingdomCard(s, c, ownerK));
         return root;
     }

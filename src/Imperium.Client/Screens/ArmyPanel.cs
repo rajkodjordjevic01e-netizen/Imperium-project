@@ -105,6 +105,7 @@ public static class ArmyPanel
             Btn("Rename", () => { c.Vals["rename:" + aid] = a.name ?? ""; c.Refresh(); }),
             Btn("Disband", () => { c.Vals["disband:" + aid] = "1"; c.Refresh(); }, "danger"));
         el.Kids.Add(H4("Orders")); el.Kids.Add(orders);
+        foreach (var nr in FleetPanel.ArmyRows(s, c, a)) el.Kids.Add(nr);
         if (c.Val("rename:" + aid) is string nm)
             el.Kids.Add(Card(Field("Rename army", Input(nm, t => c.Vals["rename:" + aid] = t, "Name", () => { })),
                 Row(Btn("Save", () =>

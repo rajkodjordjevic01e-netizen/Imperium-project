@@ -25,7 +25,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] Fog of war veil + last-seen owners (borders and labels follow what the player believes)
 - [~] Seasons tint. [ ] frozen/muddy rivers
 - [x] Realm name labels (size by area), province names when zoomed in
-- [ ] Markers: capitals (crown), armies (banners), fleets (ships), sieges, camps, holy sites, trade routes
+- [x] Markers: capitals (crown, Great Power), armies (banners), fleets (ships, routes), sieges, camps, free cities, forts, plague, holy sites, special resources. [ ] trade routes (economic/diplomatic modes), flags beside capitals
 - [x] Minimap (click/drag, view frame, own armies), legend, province/realm search, zoom/whole-world/capital buttons
 - [x] Right-click context menu (contextmenu.js, ctx14.js): every 1.4.7 item incl. diplomacy (likely/unlikely), war by casus belli, faith, crown & court, private wars, province policy + investment, vassal, federation, tribes, Great Power/prestige, spies, army side menus; greyed items say why. [ ] shift-queue, ctrl multi-select, View settlement; realm/war/federation/espionage screens it links to
 
@@ -34,9 +34,9 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] Construction queue (hurry, cancel), Build tab with filters
 - [ ] Governor appointment, baron card, invest slider (autonomy), crown lands
 - [ ] Work tab (workforce sliders)
-- [x] Recruit tab (amounts, from-provinces), Garrison tab. [ ] Ships tab (shipyard), Work tab, unit thumbnails
-- [x] Army panel (armyPanel): units, general, formation, stance, split/merge/disband, to/from garrison, move orders (Move button, right-click), banners on the map with routes. [ ] naval rows (embark), flags on banners, character portraits
-- [ ] Fleet panel (fleetui.js)
+- [x] Recruit tab (amounts, from-provinces), Garrison tab. [x] Ships tab (shipyard). [ ] Work tab, unit thumbnails
+- [x] Army panel (armyPanel): units, general, formation, stance, split/merge/disband, to/from garrison, move orders (Move button, right-click), banners on the map with routes. [x] naval rows (embark/land). [ ] flags on banners, character portraits
+- [x] Fleet panel (fleetui.js): status, ships, admiral, sail (button + right-click), anchor, land, embark, return to port, rename, scuttle
 - [x] Kingdom card for foreign provinces (kingdomCard)
 - [ ] Faith/culture cells with conversion and assimilation rates
 

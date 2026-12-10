@@ -14,7 +14,7 @@ public sealed class UiCtx
 {
     public int? Me;
     public Action<string, Func<World, (bool ok, string msg)>> ActImpl;
-    public Action<int> SelectProvinceImpl, SelectArmyImpl;
+    public Action<int> SelectProvinceImpl, SelectArmyImpl, SelectFleetImpl;
     public Action<bool> MoveModeImpl;
     public Action<int, int> OrderArmyImpl;                       // army id, province id
     public Action<string, int> OpenScreenImpl;                   // screen name, subject id
@@ -56,6 +56,7 @@ public sealed class UiCtx
     /// <summary>Queue a change that words its own message (shown when not null), e.g. "marching to X (5 days)".</summary>
     public void ActMsg(string name, Func<World, (bool ok, string msg)> f) => ActImpl?.Invoke(name, f);
     public void SelectArmy(int id) => SelectArmyImpl?.Invoke(id);
+    public void SelectFleet(int id) => SelectFleetImpl?.Invoke(id);
     public void SetMoveMode(bool on) => MoveModeImpl?.Invoke(on);
     /// <summary>March an army (1.4.7 app.orderArmy: attacking when the province isn't yours).</summary>
     public void OrderArmy(int army, int pid) => OrderArmyImpl?.Invoke(army, pid);

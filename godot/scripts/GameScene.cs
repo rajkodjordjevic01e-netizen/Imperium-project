@@ -14,7 +14,7 @@ public partial class GameScene : Node
 {
     static readonly double[] SPEEDS = { 0, 1, 3, 8, 20 };
     public static string AutoSelect, AutoTab;
-    public static bool AutoArmy; public static int AutoMarch;
+    public static bool AutoArmy, AutoFleet; public static int AutoMarch;
     public static string AutoMenu, AutoSub;
     public static string AutoMode; public static float AutoZoom;   // screenshots: map mode, zoom toward the capital (pixels per cell)
     public static string AutoScreen;   // screenshots: open this screen (id or id:arg)   // screenshots: open the context menu ("cap", "foreign" or a province id), then a side menu by label   // screenshots: select the player's largest army, march it N hops   // cloud screenshots: "cap" or a province id; a province tab
@@ -35,6 +35,7 @@ public partial class GameScene : Node
     int speedBeforeDialog;
     readonly UiCtx ctx = new();
     volatile int panelPid = -1;   // province whose panel the sim thread builds with each frame
+    volatile int panelFleet = -1; // selected fleet (wins over army and province)
     volatile int panelArmy = -1;  // selected army (its panel wins over the province's while it exists)
     double panelAge;
     DayView shown;
@@ -91,11 +92,13 @@ public partial class GameScene : Node
         };
         ctx.RefreshImpl = () => { RebuildPanelNow(); RebuildScreenNow(); };
         // may be called on the sim thread (inside an order): only set the field; _Process syncs the map
-        ctx.SelectArmyImpl = id => { panelArmy = id; if (id < 0) ctx.MoveMode = false; };
-        ctx.SelectProvinceImpl = pid => { panelArmy = -1; ctx.MoveMode = false; map.Selected = pid; SelectProvince(pid); };
+        ctx.SelectArmyImpl = id => { panelArmy = id; if (id >= 0) panelFleet = -1; if (id < 0) ctx.MoveMode = false; };
+        ctx.SelectFleetImpl = id => { panelFleet = id; if (id >= 0) panelArmy = -1; if (id < 0) ctx.MoveMode = false; };
+        ctx.SelectProvinceImpl = pid => { panelArmy = -1; panelFleet = -1; ctx.MoveMode = false; map.Selected = pid; SelectProvince(pid); };
         ctx.MoveModeImpl = on => { ctx.MoveMode = on; RebuildPanelNow(); };
         map.ProvinceClicked += OnProvinceClick;
-        map.ArmyClicked += id => { ctx.MoveMode = false; panelArmy = id; RebuildPanelNow(); };
+        map.ArmyClicked += id => { ctx.MoveMode = false; panelArmy = id; panelFleet = -1; RebuildPanelNow(); };
+        map.FleetClicked += id => { ctx.MoveMode = false; panelFleet = id; panelArmy = -1; RebuildPanelNow(); };
         map.RightClicked += OnRightClick;
         DayView prev = null;
         runner = new SimRunner<DayView>(world, w =>
@@ -130,6 +133,15 @@ public partial class GameScene : Node
                 ? runner.Invoke(w => w.kingdoms.FirstOrDefault(k => k.alive && k.id >= 0 && k.id != w.playerId && w.K(w.playerId)?.knownKingdoms?[k.id] == true)?.id ?? -1)
                 : int.Parse(parts[1]);
             OpenScreen(parts[0], arg);
+        }
+        if (AutoFleet)
+        {   // screenshots: the largest fleet (the player's if any)
+            var (fid, loc) = runner.Invoke(w =>
+            {
+                var f = w.fleets?.Values().OrderByDescending(x => (x.owner == w.playerId ? 1e6 : 0) + Fleets.shipCount(x)).FirstOrDefault();
+                return f == null ? (-1, -1) : (f.id, f.loc);
+            });
+            if (fid >= 0) { panelFleet = fid; map.CenterOn(loc, 10); RebuildPanelNow(); }
         }
         if (AutoMenu != null)
         {
@@ -171,8 +183,9 @@ public partial class GameScene : Node
 
     void OnProvinceClick(int pid)
     {
+        if (ctx.MoveMode && panelFleet >= 0 && pid >= 0) { OrderFleet(panelFleet, pid); ctx.MoveMode = false; map.Selected = panelPid; return; }
         if (ctx.MoveMode && panelArmy >= 0 && pid >= 0) { OrderArmy(panelArmy, pid); ctx.MoveMode = false; map.Selected = panelPid; return; }
-        panelArmy = -1; ctx.MoveMode = false;
+        panelArmy = -1; panelFleet = -1; ctx.MoveMode = false;
         SelectProvince(pid);
     }
 
@@ -180,11 +193,19 @@ public partial class GameScene : Node
     /// <summary>With nothing of yours selected, the province's context menu (1.4.7 mapContextMenu).</summary>
     void OnRightClick(int pid, int army, Vector2 at)
     {
-        int sel = panelArmy;
+        int sel = panelArmy, fsel = panelFleet;
+        if (fsel >= 0 && pid >= 0 && runner.Invoke(w => w.fleets?[fsel]?.owner == w.playerId)) { OrderFleet(fsel, pid); ctx.MoveMode = false; return; }
         if (sel >= 0 && pid >= 0 && runner.Invoke(w => w.armies[sel]?.owner == w.playerId)) { OrderArmy(sel, pid); ctx.MoveMode = false; return; }
         if (pid < 0) return;
         menu.Open(runner.Invoke(w => ContextMenu.Build(w, ctx, pid)), at);
     }
+
+    void OrderFleet(int fid, int pid) => ctx.ActMsg("sail", w =>
+    {
+        var f = w.fleets?[fid]; if (f == null || f.owner != w.playerId) return (false, null);
+        var r = Fleets.orderSail(w, f, pid);
+        return (r.ok, r.ok ? $"{f.name} sailing to {w.provinces[pid].name} ({Imperium.Core.Js.Str(((Fleets.SailRes)r).days)} days)." : r.reason);
+    });
 
     void OrderArmy(int aid, int pid) => ctx.ActMsg("move", w =>
     {
@@ -199,6 +220,13 @@ public partial class GameScene : Node
     /// <summary>The open panel and its key, built on the sim thread: the selected army's, else the province's.</summary>
     (Imperium.Client.UNode, long) BuildPanel(World w)
     {
+        int fid = panelFleet;
+        if (fid >= 0)
+        {
+            var n = FleetPanel.Build(w, ctx, fid);
+            if (n != null) return (n, -1_000_000 - fid);
+            panelFleet = -1;
+        }
         int aid = panelArmy;
         if (aid >= 0)
         {
@@ -263,7 +291,7 @@ public partial class GameScene : Node
         screenAge = 0;
     }
 
-    long SelKey => panelArmy >= 0 ? -2 - panelArmy : panelPid;
+    long SelKey => panelFleet >= 0 ? -1_000_000 - panelFleet : panelArmy >= 0 ? -2 - panelArmy : panelPid;
 
     /// <summary>Build the open panel right away on the sim thread (selection, tab change, after an order).</summary>
     void RebuildPanelNow()
@@ -316,6 +344,7 @@ public partial class GameScene : Node
         // live panel: refresh from the shown frame at most twice a second, never under a held mouse button
         panelAge += delta;
         if (map.SelectedArmy != panelArmy) { map.SelectedArmy = panelArmy; }
+        if (map.SelectedFleet != panelFleet) { map.SelectedFleet = panelFleet; }
         if (shown.PanelFor == SelKey && shown.Panel != null && panelAge > 0.5 && !side.Busy) { side.Show(shown.Panel); panelAge = 0; }
         // open screen: ask the sim thread for a fresh build at most twice a second; show it when its frame arrives
         screenAge += delta;

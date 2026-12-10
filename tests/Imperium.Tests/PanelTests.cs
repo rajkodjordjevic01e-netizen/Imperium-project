@@ -214,6 +214,8 @@ public class LateGameScreens
             foreach (var k in w.kingdoms) if (k.id >= 0) Hubs.Build(w, c, "kingdom", k.id);
             foreach (var x in w.wars) Assert.True(Hubs.Build(w, c, "war", x.id).Dump().Length > 20);
             foreach (var f in w.federations) Assert.Contains("Cohesion", Hubs.Build(w, c, "federation", f.id).Dump());
+            if (w.fleets != null) foreach (var f in w.fleets.Values()) { var fp = FleetPanel.Build(w, c, f.id); if (fp != null) Assert.Contains("Fighting power", fp.Dump()); }
+            if (me is int mk) { var K = w.kingdoms[mk]; foreach (var pid in K.provinces) if (w.provinces[pid].coastal) { c.Tabs["prov"] = "ships"; Assert.Contains("Harbor level", ProvincePanel.Build(w, c, pid).Dump()); break; } }
             foreach (var (mode, _) in MapModes.All) { var v = DayView.Project(w, null, -1, mode); Assert.Equal(w.provinces.Count * MapModes.Rows * 4, v.MapPal.Length); MapModes.Legend(w, mode); }
         }
         w.playerId = null;

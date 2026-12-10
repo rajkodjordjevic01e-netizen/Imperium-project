@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using Imperium.Client;
 using Imperium.Client.Screens;
@@ -17,7 +18,7 @@ public partial class Main : Node
     public override void _Ready()
     {
         var args = OS.GetCmdlineUserArgs();
-        string savePath = null, seed = null, size = "large"; bool setup = false, player = false;
+        string savePath = null, playAs = null, seed = null, size = "large"; bool setup = false, player = false;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--save" && i + 1 < args.Length) savePath = args[++i];
@@ -31,6 +32,8 @@ public partial class Main : Node
             else if (args[i] == "--select" && i + 1 < args.Length) GameScene.AutoSelect = args[++i];
             else if (args[i] == "--tab" && i + 1 < args.Length) GameScene.AutoTab = args[++i];
             else if (args[i] == "--army") GameScene.AutoArmy = true;
+            else if (args[i] == "--fleet") GameScene.AutoFleet = true;
+            else if (args[i] == "--as" && i + 1 < args.Length) playAs = args[++i];
             else if (args[i] == "--menu" && i + 1 < args.Length) GameScene.AutoMenu = args[++i];
             else if (args[i] == "--screen" && i + 1 < args.Length) GameScene.AutoScreen = args[++i];
             else if (args[i] == "--mode" && i + 1 < args.Length) GameScene.AutoMode = args[++i];
@@ -41,7 +44,11 @@ public partial class Main : Node
         if (savePath != null)
         {
             var bytes = System.IO.File.ReadAllBytes(savePath);
-            StartGame(BinSave.IsBinary(bytes) ? BinSave.Load(bytes) : JsSave.Import(System.Text.Encoding.UTF8.GetString(bytes)));
+            var lw = BinSave.IsBinary(bytes) ? BinSave.Load(bytes) : JsSave.Import(System.Text.Encoding.UTF8.GetString(bytes));
+            // screenshots of late saves from a realm's seat: --as fleet (the realm with the most ships) or a realm id
+            if (playAs == "fleet" && lw.fleets?.Count > 0) lw.playerId = lw.fleets.Values().GroupBy(f => f.owner).Where(g => g.Key >= 0).OrderByDescending(g => g.Sum(f => Fleets.shipCount(f))).First().Key;
+            else if (playAs != null && int.TryParse(playAs, out var pk)) lw.playerId = pk;
+            StartGame(lw);
         }
         else if (seed != null) StartGame(NewGame.createGame(new NewGameOptions { seed = seed, size = size, numAI = 40, observer = !player }));
         else if (setup) ShowSetup();

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Imperium.Client;
 using Imperium.Client.Screens;
@@ -123,6 +124,7 @@ public partial class GameScene : Node
         SetMapMode(ctx.MapMode);
         if (AutoZoom > 0 && hud.Capital >= 0) map.CenterOn(hud.Capital, AutoZoom);
         SetSpeed(autoShot != null && AutoSelect == null ? 4 : world.playerId != null ? 0 : speed);
+        if (autoShot == null && world.playerId != null && shown.Day == 0) OpenScreen("help", -1);   // 1.4.7: a new campaign opens How to Play
         if (AutoSelect != null)
         {
             int pid = AutoSelect == "cap" ? runner.Invoke(w => w.kingdoms[w.playerId ?? 0].capital)
@@ -338,6 +340,10 @@ public partial class GameScene : Node
             else if (k.Keycode == Key.Escape && ctx.MoveMode) { ctx.MoveMode = false; RebuildPanelNow(); }
             else if (k.Keycode == Key.Escape && scrId != null) CloseScreen();
             else if (Hubs.All.FirstOrDefault(h => h.Key == k.Keycode.ToString()) is Hub hb) OnHub(hb.Id);
+            else if (ScreenKeys.TryGetValue(k.Keycode, out var sk) && (world.playerId != null || sk == "help"))
+            {   // 1.4.7 hotkeys: E economy, B construction, R research, T market, H help (toggle)
+                if (scrId == sk) CloseScreen(); else OpenScreen(sk, -1);
+            }
             else if (k.Keycode >= Key.Key1 && k.Keycode <= Key.Key4) SetSpeed((int)(k.Keycode - Key.Key0));
         }
     }
@@ -403,6 +409,8 @@ public partial class GameScene : Node
         }
         if (pauseAt >= 0 && shown.Day >= pauseAt && autoShot == null) { pauseAt = -1; if (speed > 0) SetSpeed(0); }
     }
+
+    static readonly Dictionary<Key, string> ScreenKeys = new() { [Key.E] = "economy", [Key.B] = "build", [Key.R] = "research", [Key.T] = "market", [Key.H] = "help" };
 
     volatile int skipPending = -1;   // answered, until the sim has removed it
     bool decisionOpen;

@@ -4,18 +4,18 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 [ ] not started. Source files are 1.4.7 `src/ui/...`.
 
 ## Shell
-- [x] Main menu (menu.js showMainMenu): New Campaign, Quit. [ ] Load game, [ ] Continue, [ ] Settings from menu
+- [x] Main menu (menu.js showMainMenu): Continue (newest save), New Campaign, Load Game, Quit. [ ] Settings from menu (in-game only for now)
 - [x] New Campaign setup (menu.js showSetup): all options, live preview. [x] Flag editor (flagEditor; flags rasterized by Client/FlagArt.cs)
 - [x] Simulation clock: speeds 1/3/8/20 days/s, Space, keys 1-4 (app.js). Sim on its own thread (2.0).
 - [x] Top bar (topbar.js): realm badge + flag, four groups of labelled figures with monthly change, trend colours, itemised breakdown tooltips, click-through to screens; clock with season, PAUSED, speeds
 - [x] Left hub bar (hubs.js): Realm, Military, Diplomacy, Court, World (keys K M D Y L), hub tabs, observer-only tabs; screen frame with header controls and Close (Esc); open screens refresh twice a second while the game runs
-- [~] Toasts (dom.js toast): action results. [ ] notifications feed with click-through (app.js notes), research-done pause
+- [x] Toasts (dom.js toast): action results; notifications feed with click-through (app.js notes), research-done and major-war pause (Settings)
 - [ ] Tooltips with rich content (happiness breakdown etc. as formatted text)
 - [x] Confirm / prompt dialogs (dom.js confirmDialog, promptDialog); the game pauses while open
 - [x] Decisions panel (decisions.js): AI proposals, calls to arms, events with choices, noble demands, victories; pauses the game (Settings switch), Review from the Diplomacy list
 - [x] Save / load / autosave: files in user://saves (.imp + .meta, atomic write, encode on sim thread, compress in background), Load Game from the main menu, autosave every N months into 3 rotating slots, 1.4.7 .json saves in the folder import. [ ] native file picker
 - [x] Settings screen: autosave, delegation, controls, campaign, about (prefs.json). [ ] language EN/SR and audio sliders come with P7
-- [x] Help screen (Help button). [ ] open on day 0 of a player game
+- [x] Help screen (Help button, H), opens on day 0 of a player game; hotkeys E B R T H
 - [x] Dev mode panel (devpanel.js): Ctrl+Shift+D, Province / Realm (modifier trace, mind summary, AI quiet-decision log) / World / Invariants JSON, god tools (+gold, +goods, reveal map; marks save devUsed), Copy JSON. Core/Dev/DevTools.cs is read-only (invariants no longer mutate _fromNothingSeen)
 
 ## Map (map.js)

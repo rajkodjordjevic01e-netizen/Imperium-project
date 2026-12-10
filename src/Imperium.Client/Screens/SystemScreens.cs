@@ -80,7 +80,7 @@ public static class SystemScreens
                 T("Language (English / Serbian) arrives with the translation step of 2.0.", "small muted")),
             me != null ? Section("Delegation", Check(me.autoManage, on => c.Act("autoManage", w => { w.K(w.playerId)!.autoManage = on; return (true, null); }, on ? "Advisors now run the realm." : "You rule again."),
                 "Let advisors run the realm (the AI plays your kingdom; diplomatic proposals are answered automatically)")) : null,
-            Section("Controls", T("Space: pause/resume · 1–4: speed · K M D Y L: hubs · Esc: close a screen or cancel a move · drag to pan · wheel to zoom · left-click to select · right-click: move the selected army, or open the province menu when nothing is selected.", "small")));
+            Section("Controls", T("Space: pause/resume · 1–4: speed · K M D Y L: hubs · E B R T: economy, construction, research, market · H: help · Shift+1–0: map modes · Ctrl+Shift+D: developer mode · Esc: close a screen or cancel a move · drag to pan · wheel to zoom · left-click to select · right-click: move the selected army, or open the province menu when nothing is selected.", "small")));
         var st = s.settings;
         var right = Col(
             Section("This campaign", Kv("Seed", st?.seed ?? "—", "World", $"{Nice(st?.size)}, {(st?.preset != null ? PRESETS[st.preset]?.name ?? st.preset : "—")}", "Realms at start", Js.Str((st?.numAI ?? 0) + 1),

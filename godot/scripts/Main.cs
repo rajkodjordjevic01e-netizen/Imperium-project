@@ -64,13 +64,23 @@ public partial class Main : Node
 
     void ShowMenu()
     {
+        // 1.4.7 menu "Continue": the newest save (autosave or manual)
+        var last = Imperium.Client.SaveStore.List(ProjectSettings.GlobalizePath("user://saves")).FirstOrDefault(x => !x.Legacy);
         Switch(new ScreenHost(() => ColC("menu",
             Title("IMPERIUM"),
             T("2.0 · medieval grand strategy", "muted"),
             Sep(),
-            Btn("New Campaign", ShowSetup, "primary"),
+            last != null ? Btn($"Continue: {last.Realm}{(last.Date != "" ? " · " + last.Date : "")}", () => ContinueFrom(last.Path), "primary") : null,
+            Btn("New Campaign", ShowSetup, last == null ? "primary" : null),
             Btn("Load Game", ShowLoad),
             Btn("Quit", () => GetTree().Quit()))));
+    }
+
+    void ContinueFrom(string path)
+    {
+        World w;
+        try { w = Imperium.Client.SaveStore.Load(path); } catch (Exception e) { GD.PushError("Continue failed: " + e.Message); ShowLoad(); return; }
+        pendingLoad = w; CallDeferred(nameof(StartPending));
     }
 
     void ShowLoad()

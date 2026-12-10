@@ -1,0 +1,180 @@
+#nullable disable
+using System.Globalization;
+using Imperium.Core;
+using Imperium.Data;
+using Imperium.Sim;
+using static Imperium.Data.C;
+
+namespace Imperium.Headless.Journal;
+
+/// <summary>Shared context for one sample (journal.js context()).</summary>
+public sealed class Ctx
+{
+    public List<Kingdom> alive; public List<Province> owned;
+    public double? landChanges; public double yearMsPerDay, yearMaxMs;
+    Dictionary<int, List<Army>> byOwner; World s;
+    public Ctx(World s) { this.s = s; alive = s.kingdoms.Where(k => k.alive).ToList(); owned = s.provinces.Where(p => p.owner != null).ToList(); }
+    public List<Army> ArmiesOf(int id)
+    {
+        if (byOwner == null) { byOwner = new(); foreach (var (_, a) in s.armies) { if (!byOwner.TryGetValue(a.owner, out var l)) byOwner[a.owner] = l = new(); l.Add(a); } }
+        return byOwner.TryGetValue(id, out var r) ? r : new();
+    }
+    /// <summary>JS median: sorted finite values, element at length >> 1.</summary>
+    public static double? Median(IEnumerable<double> xs) { var a = xs.Where(double.IsFinite).OrderBy(x => x).ToList(); return a.Count > 0 ? a[a.Count >> 1] : null; }
+}
+
+/// <summary>One metric. World metrics return double?, a string-keyed map of double? or a list of numbers; realm metrics return double? (or a string, kept only in the decade table).</summary>
+public sealed class Metric
+{
+    public string system, id, label; public bool realm;
+    public Func<World, Ctx, object> world; public Func<World, Kingdom, Ctx, object> perRealm;
+    public string Key => system + "." + id;
+}
+
+/// <summary>Every system's journal metrics (the 1.4.7 */journal-metrics.js files), same ids, labels and meaning.</summary>
+public static class Metrics
+{
+    static readonly List<Metric> all = new();
+    public static IReadOnlyList<Metric> All { get { if (all.Count == 0) Register(); return all; } }
+    static void W(string sys, string id, string label, Func<World, Ctx, object> f) => all.Add(new Metric { system = sys, id = id, label = label, world = f });
+    static void R(string sys, string id, string label, Func<World, Kingdom, Ctx, object> f) => all.Add(new Metric { system = sys, id = id, label = label, realm = true, perRealm = f });
+
+    static double Cnt(World s, string t) => s.stats?.counts != null && s.stats.counts.Has(t) ? s.stats.counts[t] : 0;
+    static double Income(Kingdom k) => k.stats?.prod?.Get("gold", 0) ?? 0;
+    static double FoodUseDay(Kingdom k) => (k.stats?.foodUse ?? 0) + (k.stats?.armyUpkeep?.Get("food", 0) ?? 0);
+    static double GoodValue(Kingdom k, NumMap cost) { double t = 0; foreach (var kv in cost) t += kv.Key == "gold" ? kv.Value : kv.Value * RealmMarket.realmPrice(k, kv.Key); return t; }
+    static Dictionary<string, double?> CountBy<T>(IEnumerable<T> xs, Func<T, string> key) { var m = new Dictionary<string, double?>(); foreach (var x in xs) { var k = key(x); if (string.IsNullOrEmpty(k)) continue; m[k] = (m.GetValueOrDefault(k) ?? 0) + 1; } return m; }
+    public static string Num(double v) => v.ToString("R", CultureInfo.InvariantCulture);
+    static double SumMind(World s, Func<KingdomsMindStats, double> f) { double n = 0; foreach (var k in s.kingdoms) { var st = k.mind?.stats; if (st != null) n += f(st); } return n; }
+    static readonly double TREE = TECHS.Where(kv => !kv.Value.gp).Sum(kv => kv.Value.max);
+    static double TreeShare(Kingdom k) { double t = 0; if (k.techs != null) foreach (var kv in k.techs) { var d = TECHS[kv.Key]; if (d != null && !d.gp) t += kv.Value; } return t / TREE; }
+    static double Tech(Kingdom k, string t) => k.techs?.Get(t, 0) ?? 0;
+
+    static void Register()
+    {
+        // economy
+        R("economy", "gold", "Treasury (gold)", (s, k, c) => k.res["gold"]);
+        R("economy", "incomeMonth", "Gross gold income per month", (s, k, c) => Income(k) * 30);
+        R("economy", "treasuryMonths", "Treasury in months of income", (s, k, c) => k.res["gold"] / Math.Max(1, Income(k) * 30));
+        W("economy", "debtShare", "Share of realms in debt (%)", (s, c) => 100.0 * c.alive.Count(k => k.res["gold"] < 0) / Math.Max(1, c.alive.Count));
+        R("economy", "foodMonths", "Food stock in months of use", (s, k, c) => k.res["food"] / Math.Max(1, FoodUseDay(k) * 30));
+        W("economy", "famineProvShare", "Owned provinces in famine (%)", (s, c) => 100.0 * c.owned.Count(p => p.famine > 0) / Math.Max(1, c.owned.Count));
+        R("economy", "univ5Days", "University 5 in days of gold income", (s, k, c) => GoodValue(k, Construction.buildCost(k, "university", 5)) / Math.Max(1, Income(k)));
+        W("economy", "worldPrice", "World price per good", (s, c) => RealmMarket.GOODS.ToDictionary(g => g, g => s.market?.goods?[g]?.price));
+        W("economy", "priceBand", "World price position, 0 = floor, 1 = cap", (s, c) => RealmMarket.GOODS.ToDictionary(g => g, g => { double b = MARKET.basePrice[g]; var p = s.market?.goods?[g]?.price; return p == null ? (double?)null : (p.Value - b * MARKET.minPrice) / (b * MARKET.maxPrice - b * MARKET.minPrice); }));
+        W("economy", "realmPriceMedian", "Median realm price per good", (s, c) => RealmMarket.GOODS.ToDictionary(g => g, g => Ctx.Median(c.alive.Select(k => RealmMarket.realmPrice(k, g)))));
+        W("economy", "stockMedian", "Median realm stockpile per good", (s, c) => new[] { "food", "wood", "stone", "iron" }.ToDictionary(g => g, g => Ctx.Median(c.alive.Select(k => k.res.Get(g, 0)))));
+        W("economy", "taxLevels", "Realms per tax level", (s, c) => CountBy(c.alive, k => Num(k.taxLevel)));
+        R("economy", "corruptionShare", "Corruption, % of last year's gross income", (s, k, c) => k.lastYear != null && k.lastYear.Get("income", 0) > 0 ? 100 * k.lastYear.Get("corruption", 0) / k.lastYear["income"] : null);
+        R("economy", "coinFactor", "People's coin against a month of output value (1 = the 1.4.5.2 level)", (s, k, c) => k.coinFactor);
+        R("economy", "peopleCoin", "Coin held by the people", (s, k, c) => k.coin);
+        R("economy", "purses", "Coin in province funds", (s, k, c) => k.provinces.Sum(pid => s.provinces[pid].purse));
+        W("economy", "worldCoin", "All coin in the world", (s, c) => Coin.worldCoin(s));
+        W("economy", "coinFlows", "Coin since the start: minted, paid in from abroad, carried abroad, worn, created outside the books", (s, c) => { var w = Coin.coinWorld(s); return new Dictionary<string, double?> { ["minted"] = w.minted, ["abroadIn"] = w.abroadIn, ["abroadOut"] = w.abroadOut, ["worn"] = w.worn, ["created"] = w.created + w.voided, ["merchants"] = w.pool }; });
+        W("economy", "coinBooksError", "Coin books: actual minus expected, % of world coin", (s, c) => { double a = Coin.worldCoin(s); return s.coin?.ready == true ? 100 * (a - Coin.expectedCoin(s)) / Math.Max(1, Math.Abs(a)) : null; });
+        R("economy", "buildingsQueued", "Buildings in construction", (s, k, c) => (double)k.provinces.Sum(pid => s.provinces[pid].queue?.Count ?? 0));
+
+        // population, research, engine (core-metrics.js)
+        W("population", "worldPop", "World population", (s, c) => c.owned.Sum(p => p.pop));
+        W("population", "provincePop", "Median province population", (s, c) => Ctx.Median(c.owned.Select(p => p.pop)));
+        W("population", "happiness", "Median province happiness", (s, c) => Ctx.Median(c.owned.Select(p => p.happiness)));
+        W("population", "unhappyProvShare", "Provinces under 30 happiness (%)", (s, c) => 100.0 * c.owned.Count(p => p.happiness < 30) / Math.Max(1, c.owned.Count));
+        W("population", "nobleShare", "Nobles as % of population", (s, c) => 100 * c.owned.Sum(p => p.nobles) / Math.Max(1, c.owned.Sum(p => p.pop)));
+        W("population", "plagueProvinces", "Provinces with plague", (s, c) => (double)c.owned.Count(p => p.plague != null && p.plague > s.day));
+        R("population", "realmPop", "Realm population", (s, k, c) => k.stats?.pop ?? 0);
+        R("research", "treeShare", "Share of the tech tree researched (%)", (s, k, c) => 100 * TreeShare(k));
+        W("research", "gunpowderRealms", "Realms with gunpowder", (s, c) => (double)c.alive.Count(k => Tech(k, "gunpowder") > 0));
+        W("research", "gunpowderReady", "Realms meeting the gunpowder prerequisites", (s, c) => (double)c.alive.Count(k => new[] { "smithing", "siege_engineering", "architecture", "mining" }.All(t => Tech(k, t) >= 6)));
+        W("engine", "msPerDay", "Average ms per game day this year", (s, c) => c.yearMsPerDay);
+        W("engine", "slowestDay", "Slowest day this year (ms)", (s, c) => c.yearMaxMs);
+        W("engine", "heapMB", "Memory in use (MB)", (s, c) => GC.GetTotalMemory(false) / 1048576.0);
+        W("engine", "historyLen", "Chronicle entries kept", (s, c) => (double)s.history.Count);
+
+        // ai
+        R("ai", "plan", "Plan", (s, k, c) => k.mind?.plan?.type);
+        R("ai", "planWorth", "Worth of the plan (crowns)", (s, k, c) => k.mind?.plan?.worth);
+        R("ai", "goldPrice", "Price of gold", (s, k, c) => k.mind?.goldPrice);
+        R("ai", "rho", "Marginal worth per crown", (s, k, c) => k.mind?.rho);
+        R("ai", "homeWorst", "Worst province revolt risk (24 months)", (s, k, c) => k.mind?.home?.worst);
+        W("ai", "goalOutcomes", "War aims met / failed / plans given up (cumulative)", (s, c) => new Dictionary<string, double?> { ["done"] = SumMind(s, x => x.aimsMet), ["failed"] = SumMind(s, x => x.aimsFailed), ["dropped"] = SumMind(s, x => x.plansDropped) });
+        W("ai", "goalCompletion", "AI wars ended with aim met (%, cumulative)", (s, c) => { double d = SumMind(s, x => x.aimsMet), f = SumMind(s, x => x.aimsFailed); return 100 * d / Math.Max(1, d + f); });
+        W("ai", "goalTypes", "Plans held by type", (s, c) => CountBy(c.alive, k => k.mind?.plan?.type));
+        W("ai", "warsDeclared", "AI wars declared (cumulative)", (s, c) => SumMind(s, x => x.warsDeclared));
+        W("ai", "guardBreachDeclared", "Wars declared with the Home Front guard breached (cumulative)", (s, c) => SumMind(s, x => x.guardBreachDeclared));
+        W("ai", "guardHeld", "Wars held back by the Home Front guard (cumulative)", (s, c) => SumMind(s, x => x.guardHeld));
+        W("ai", "oddsCalibration", "Conquest wars by the odds the AI saw (tenths): wars / aims met", (s, c) => { var m = new SortedDictionary<int, double[]>(); foreach (var k in s.kingdoms) { var cal = k.mind?.stats?.calib; if (cal == null) continue; foreach (var (b, v) in cal) { if (!m.TryGetValue(b, out var x)) m[b] = x = new double[2]; x[0] += v[0]; x[1] += v[1]; } } return m.ToDictionary(kv => kv.Key.ToString(), kv => (object)kv.Value.ToList()); });
+        W("ai", "warbandsHired", "Tribe warbands hired by the AI (cumulative)", (s, c) => SumMind(s, x => x.warbandsHired));
+        W("ai", "warbandGold", "Gold spent on warbands by the AI (cumulative)", (s, c) => SumMind(s, x => x.warbandGold));
+        W("ai", "warbandMen", "Men under warband contract now", (s, c) => { double n = 0; foreach (var (_, a) in s.armies) if (a.warband != null && a.warbandUntil > s.day) n += Combat.unitCount(a.units); return n; });
+        W("ai", "plansCancelled", "War plans given up (cumulative)", (s, c) => SumMind(s, x => x.plansDropped));
+
+        // war
+        W("war", "activeWars", "Wars running", (s, c) => (double)s.wars.Count(w => w.active));
+        W("war", "warsTotal", "Wars ever (cumulative)", (s, c) => (double)s.wars.Count);
+        W("war", "battles", "Battles (cumulative)", (s, c) => Cnt(s, "battle"));
+        W("war", "landChanges", "Provinces that changed owner, any cause (cumulative)", (s, c) => c.landChanges);
+        W("war", "conquests", "Free cities conquered (chronicle \"conquest\", cumulative)", (s, c) => Cnt(s, "conquest"));
+        W("war", "peaces", "Peace treaties (cumulative)", (s, c) => Cnt(s, "peace"));
+        W("war", "treatiesBroken", "Treaties broken (cumulative)", (s, c) => Cnt(s, "treaty_broken"));
+        R("war", "soldiers", "Soldiers in the field", (s, k, c) => k.stats?.soldiers ?? 0);
+        R("war", "armyFill", "Largest army as % of its size cap", (s, k, c) => { var a = c.ArmiesOf(k.id); if (a.Count == 0) return 0.0; double cap = Armies.armyCaps(s, k).size; return 100 * a.Max(x => Combat.unitCount(x.units)) / Math.Max(1, cap); });
+        W("war", "armies", "Armies on the map", (s, c) => (double)s.armies.Count);
+        W("war", "fleets", "Fleets", (s, c) => (double)(s.fleets?.Count ?? 0));
+        R("war", "warExhaustion", "War exhaustion", (s, k, c) => k.warExhaustion);
+
+        // politics
+        W("politics", "realmsAlive", "Realms alive", (s, c) => (double)c.alive.Count);
+        W("politics", "realmsEver", "Realms ever existed", (s, c) => (double)s.kingdoms.Count);
+        R("politics", "provinces", "Provinces per realm", (s, k, c) => (double)k.provinces.Count);
+        W("politics", "largestShare", "Largest realm share of owned provinces (%)", (s, c) => 100.0 * Math.Max(0, c.alive.Count > 0 ? c.alive.Max(k => k.provinces.Count) : 0) / Math.Max(1, c.owned.Count));
+        W("politics", "unowned", "Unowned provinces", (s, c) => (double)(s.provinces.Count - c.owned.Count));
+        W("politics", "rebellions", "Rebellions (cumulative)", (s, c) => Cnt(s, "rebellion"));
+        W("politics", "realmsFallen", "Realms fallen (cumulative)", (s, c) => Cnt(s, "fall") + Cnt(s, "eliminated"));
+        W("politics", "successions", "Successions (cumulative)", (s, c) => Cnt(s, "succession"));
+        R("politics", "stability", "Stability", (s, k, c) => k.stability);
+        R("politics", "legitimacy", "Legitimacy", (s, k, c) => k.legitimacy);
+        R("politics", "honour", "Honour", (s, k, c) => k.honor);
+        R("politics", "threat", "Threat", (s, k, c) => k.threat);
+        R("politics", "prestige", "Prestige", (s, k, c) => k.prestige);
+        R("politics", "rank", "Realm rank", (s, k, c) => k.rank ?? 0);
+        W("politics", "treaties", "Treaties by type", (s, c) => CountBy(s.treaties, t => t.type));
+        W("politics", "coalitions", "Coalitions", (s, c) => (double)(s.coalitions?.Count ?? 0));
+        W("politics", "federations", "Federations", (s, c) => (double)(s.federations?.Count ?? 0));
+        W("politics", "greatPowers", "Great Powers", (s, c) => (double)(s.greatPowers?.Count ?? 0));
+        W("politics", "governments", "Realms per government", (s, c) => CountBy(c.alive, k => k.government));
+        W("politics", "peaces", "Peace treaties (cumulative)", (s, c) => s.stats?.peace?.n ?? 0);
+        W("politics", "peacesMulti", "Peace treaties with 2+ clauses (cumulative)", (s, c) => s.stats?.peace?.multi ?? 0);
+        W("politics", "peaceClauses", "Peace clauses by type (cumulative)", (s, c) => { var m = new Dictionary<string, double?>(); if (s.stats?.peace?.clauses != null) foreach (var kv in s.stats.peace.clauses) m[kv.Key] = kv.Value; return m; });
+        W("politics", "fedMembers", "Federation sizes", (s, c) => (s.federations ?? new()).Select(f => (double)f.members.Count).ToList());
+        W("politics", "fedLevels", "Federation vault levels", (s, c) => (s.federations ?? new()).Select(f => f.vault?.level ?? 0).ToList());
+        W("politics", "fedMaxLevel", "Highest vault level ever", (s, c) => s.stats?.fed?.Get("maxLevel", 0) ?? 0);
+        W("politics", "fedWithdrawals", "Vault withdrawals (cumulative)", (s, c) => s.stats?.fed?.Get("withdrawals", 0) ?? 0);
+        W("politics", "fedLoans", "Vault loans (cumulative)", (s, c) => s.stats?.fed?.Get("loans", 0) ?? 0);
+        W("politics", "fedWars", "Federation wars (cumulative)", (s, c) => s.stats?.fed?.Get("wars", 0) ?? 0);
+        W("politics", "fedArrears", "Members in arrears", (s, c) => (double)(s.federations ?? new()).Sum(f => f.arrears == null ? 0 : f.arrears.Count(kv => kv.Value > 0.5)));
+        W("politics", "fedOverCap", "Federations above the member cap", (s, c) => (double)(s.federations ?? new()).Count(f => f.members.Count > Math.Min(10, Math.Max(3, JsRound(c.alive.Count / 6.0)))));
+        W("politics", "rivalLess", "Realms without a rival past their grace", (s, c) => (double)c.alive.Count(k => k.rival == null && (k.rivalGraceUntil ?? 0) <= s.day));
+        W("politics", "rivalLessMonths", "Realm-months without a rival (cumulative, living realms)", (s, c) => c.alive.Sum(k => k.rivalLessMonths));
+        W("politics", "tribesInCamp", "Tribes with a camp", (s, c) => (double)(s.tribes ?? new()).Count(t => t.camp != null));
+
+        // faith
+        W("faith", "provincesByFaith", "Owned provinces per faith", (s, c) => CountBy(c.owned, p => p.religion));
+        W("faith", "largestFaithShare", "Largest faith share of provinces (%)", (s, c) => { var m = CountBy(c.owned, p => p.religion); return 100 * Math.Max(0, m.Count > 0 ? m.Values.Max() ?? 0 : 0) / Math.Max(1, c.owned.Count); });
+        W("faith", "faithEvents", "Faith events (cumulative)", (s, c) => Cnt(s, "faith"));
+        W("faith", "holyWars", "Holy wars (cumulative)", (s, c) => (double)s.wars.Count(w => w.holy));
+        W("faith", "foundedFaiths", "Founded faiths", (s, c) => (double)(s.customFaiths?.Count ?? 0));
+        R("faith", "piety", "Piety", (s, k, c) => k.piety);
+        W("faith", "provincesByCultureGroup", "Owned provinces per culture group", (s, c) => CountBy(c.owned, p => p.culture != null ? Cultures.groupOf(p.culture) : null));
+        W("faith", "mixedProvinces", "Provinces with a second culture over 10%", (s, c) => (double)c.owned.Count(p => p.cultures != null && p.cultures.Values().Count(v => v > 0.1) > 1));
+
+        // nobles
+        R("nobles", "houseLoyalty", "Average house loyalty", (s, k, c) => { var h = Houses.housesOf(s, k); return h.Count > 0 ? h.Average(x => x.loyalty) : null; });
+        W("nobles", "disloyalHouses", "Disloyal houses (loyalty under 35)", (s, c) => (double)c.alive.Sum(k => Houses.housesOf(s, k).Count(h => h.loyalty < 35)));
+        W("nobles", "privateWars", "Private wars running", (s, c) => (double)(s.privateWars?.Count ?? 0));
+        W("nobles", "livingChars", "Living characters", (s, c) => { double n = 0; foreach (var (_, ch) in s.chars) if (ch.alive) n++; return n; });
+        W("nobles", "charsFromNothing", "Characters created from nothing (cumulative)", (s, c) => Cnt(s, "char_from_nothing"));
+        W("nobles", "nobleRevolts", "Noble revolts (cumulative)", (s, c) => s.nobleRevolts);
+    }
+    /// <summary>JS Math.round.</summary>
+    public static double JsRound(double x) => Math.Floor(x + 0.5);
+}

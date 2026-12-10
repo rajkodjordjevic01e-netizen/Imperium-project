@@ -32,6 +32,7 @@ public static class Cli
             case "runahead": return RunAhead(args[1], int.Parse(args[2]), double.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture), args.Length > 4 ? int.Parse(args[4]) : 3, args.Length > 5 ? args[5] : null);
             case "stab": { var w = LoadAny((args[1])); var k = w.kingdoms[int.Parse(args[2])]; foreach (var (l, v) in Economy.stabilityBreakdown(w, k)) Console.WriteLine($"{l}: {v}"); Console.WriteLine($"legit {k.legitimacy} stats {k.stats != null} happy {k.stats?.happiness}"); return 0; }
             case "bench": return Bench(args[1], int.Parse(args[2]), args.Length > 3 ? args[3] : null);
+            case "journal": return JournalRun(args);
             case "diff": return Diff(args[1], args[2], args.Length > 3 ? int.Parse(args[3]) : 40);
             default: Console.WriteLine("unknown command " + args[0]); return 1;
         }
@@ -238,6 +239,44 @@ public static class Cli
             Console.WriteLine(a == b ? $"CHECK identical to single-thread run (day {w2.day})" : "CHECK DIFFERS from single-thread run");
             if (a != b) return 1;
         }
+        return 0;
+    }
+
+    /// <summary>journal DIR SEED YEARS [SIZE] [AI] [LABEL]: a whole campaign from day 0 (C# world gen), normal mode unless
+    /// IMP_MODE=parity, with the Run Journal (1.4.7 tools/simulate.js + src/dev/journal). Ends with the save/load check.</summary>
+    static int JournalRun(string[] a)
+    {
+        string root = a[1], seed = a[2]; int years = int.Parse(a[3]); string size = a.Length > 4 ? a[4] : "large"; int ai = a.Length > 5 ? int.Parse(a[5]) : 40; string label = a.Length > 6 ? a[6] : "";
+        bool parity = Environment.GetEnvironmentVariable("IMP_MODE") == "parity";
+        if (Environment.GetEnvironmentVariable("IMP_GCLAT") != "0") System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
+        var meta = new System.Text.Json.Nodes.JsonObject { ["version"] = "2.0", ["seed"] = seed, ["years"] = years, ["size"] = size, ["ai"] = ai, ["preset"] = "balanced", ["mode"] = "observer", ["difficulty"] = "normal", ["continents"] = 0, ["label"] = label, ["simMode"] = parity ? "parity" : "normal" };
+        var J = Imperium.Headless.Journal.RunJournal.Start(root, meta);
+        Console.WriteLine($"journal: {J.dir}");
+        var w = NewGame.createGame(new NewGameOptions { seed = seed, size = size, numAI = ai, preset = "balanced", observer = true }); w.manualBattles = false;
+        if (!parity) w.simMode = "normal";
+        w.journal = J;
+        var sw = Stopwatch.StartNew();
+        for (int d = w.day + 1; d <= years * 365; d++)
+        {
+            long t0 = Stopwatch.GetTimestamp(); Engine.tick(w); double ms = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+            J.Day(w, ms);
+            if (w.day % 30 == 0) J.Month(w, DevTools.Invariants(w));
+            if (w.day % 365 == 0)
+            {
+                var row = J.Year(w);
+                if (J.curYear % 5 == 0) J.Flush();
+                var wo = row["world"]!;
+                Console.WriteLine($"year {J.curYear}: alive {wo["politics.realmsAlive"]}, wars {wo["war.activeWars"]}/{wo["war.warsTotal"]}, rebellions {wo["politics.rebellions"]}, pop {wo["population.worldPop"]}, {wo["engine.msPerDay"]} ms/day, slowest {wo["engine.slowestDay"]} ms; wall {sw.Elapsed.TotalMinutes:F1} min");
+            }
+        }
+        var bytes = BinSave.Save(w); var copy = BinSave.Load(bytes);
+        for (int i = 0; i < 60; i++) { Engine.tick(w); Engine.tick(copy); } // the journal still hears these 60 days, as in 1.4.7
+        w.journal = null;
+        string A = JsSave.ExportBody(w), B = JsSave.ExportBody(copy); bool det = A == B; var detDiffs = new List<string>();
+        if (!det) { var d = JsonDiff.Compare(A, B, 0); detDiffs.AddRange(d.Diffs.Take(20).Select(x => x.ToString())); }
+        string report = J.Finish(det, detDiffs, Math.Round(bytes.Length / 1024.0));
+        Console.WriteLine(report.Split('\n').Take(6).Aggregate((x, y) => x + "\n" + y));
+        Console.WriteLine($"journal report: {J.dir}/report.md");
         return 0;
     }
 }

@@ -254,4 +254,35 @@ public static class MapImages
             }
         return o;
     }
+
+    // ------------------------------------------------------------------ GPU map (shaders/provinces.gdshader)
+
+    /// <summary>Province-id texture: one texel per map cell, r,g = province id + 1 (0 = water).</summary>
+    public static Rgba ProvinceIds(World w)
+    {
+        int W = (int)w.map.w, H = (int)w.map.h; var img = new Rgba(W, H);
+        for (int i = 0; i < W * H; i++) { int v = (int)w.map.owner[i] + 1; img.Px[i * 4] = (byte)(v & 255); img.Px[i * 4 + 1] = (byte)(v >> 8); img.Px[i * 4 + 3] = 255; }
+        return img;
+    }
+
+    /// <summary>Political palette (provinces x 4 rows): fill, occupation stripe, border key + owned flag, highlight.</summary>
+    public static Rgba PoliticalPalette(World w, DayView v, int selected = -1, int hover = -1)
+    {
+        int n = v.Owner.Length; var img = new Rgba(n, 4);
+        var kc = new (int r, int g, int b)[w.kingdoms.Count];
+        for (int i = 0; i < kc.Length; i++) kc[i] = ParseColor(w.kingdoms[i].color);
+        void Set(int x, int row, int r, int g, int b, double a) { int k = (row * n + x) * 4; img.Px[k] = (byte)r; img.Px[k + 1] = (byte)g; img.Px[k + 2] = (byte)b; img.Px[k + 3] = (byte)Math.Round(a * 255); }
+        for (int p = 0; p < n; p++)
+        {
+            int o = v.Owner[p], c = v.Controller[p];
+            if (o >= 0) { var col = kc[o]; Set(p, 0, col.r, col.g, col.b, 0.5); if (c >= 0 && c != o) { var sc = kc[c]; Set(p, 1, sc.r, sc.g, sc.b, 1); } }
+            else if (v.ProvType[p] == 1) Set(p, 0, 235, 228, 210, 0.35);
+            else if (v.ProvType[p] == 2) Set(p, 0, 120, 30, 25, 0.4);
+            int key = o >= 0 ? o + 1 : 1000 + p;
+            Set(p, 2, key & 255, key >> 8, o >= 0 ? 255 : 0, 1);
+            if (p == selected) Set(p, 3, 255, 233, 160, 0.45);
+            else if (p == hover) Set(p, 3, 255, 255, 255, 0.18);
+        }
+        return img;
+    }
 }

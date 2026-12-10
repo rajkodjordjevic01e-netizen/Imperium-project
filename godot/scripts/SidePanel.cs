@@ -21,7 +21,7 @@ public partial class SidePanel : CanvasLayer
         Layer = 3;
         panel = new PanelContainer { Theme = UiTheme.Get(), Visible = false };
         panel.AnchorLeft = 1; panel.AnchorRight = 1; panel.AnchorTop = 0; panel.AnchorBottom = 1;
-        panel.OffsetLeft = -400; panel.OffsetRight = 0; panel.OffsetTop = 44; panel.OffsetBottom = 0;
+        panel.OffsetLeft = -400; panel.OffsetRight = 0; panel.OffsetTop = TopBar.Height; panel.OffsetBottom = 0;
         AddChild(panel);
         scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         panel.AddChild(scroll);

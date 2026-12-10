@@ -26,6 +26,8 @@ public sealed class DayView
     public int PendingId = -1;   // first decision waiting for the player
     public int PendingCount;
     public UNode Decision;
+    public UNode TopBar;         // realm badge + resource groups (TopBarModel), built when a front end asks
+    public string SeasonIcon, SeasonTip;
     public string MapSig;        // map mode palette signature (1.4.7 overlaySignature)
     public byte[] MapPal;        // provinces x MapModes.Rows RGBA (see MapModes)
     public RealmLabel[] Labels = System.Array.Empty<RealmLabel>();
@@ -41,7 +43,8 @@ public sealed class DayView
     {
         using var _ro = ReadScope.Enter();
         int n = w.provinces.Count;
-        var v = new DayView { Day = w.day, Date = Util.fmtDate(w.day), Owner = new int[n], Controller = new int[n], ProvType = new byte[n] };
+        var se = Imperium.Data.C.SEASONS[Seasons.seasonOf(w.day)];
+        var v = new DayView { Day = w.day, Date = Util.fmtDate(w.day), SeasonIcon = se?.icon, SeasonTip = se != null ? $"{se.name}: {se.desc}" : null, Owner = new int[n], Controller = new int[n], ProvType = new byte[n] };
         long sig = 17;
         for (int i = 0; i < n; i++)
         {

@@ -32,7 +32,7 @@ public partial class MapHud : CanvasLayer
         Layer = 2;
         var theme = UiTheme.Get();
         // map modes
-        var modes = new PanelContainer { Theme = theme, Position = new Vector2(104, 52) };
+        var modes = new PanelContainer { Theme = theme, Position = new Vector2(104, TopBar.Height + 8) };
         modes.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.14f, 0.11f, 0.08f, 0.85f), new Color(0.42f, 0.34f, 0.21f, 0.53f), 1, 5, 3, 3));
         AddChild(modes);
         var row = new HBoxContainer(); row.AddThemeConstantOverride("separation", 3); modes.AddChild(row);
@@ -52,7 +52,7 @@ public partial class MapHud : CanvasLayer
         legend = new HBoxContainer(); legend.AddThemeConstantOverride("separation", 6); legendBox.AddChild(legend);
         // zoom column
         zoomCol = new VBoxContainer { Theme = theme }; zoomCol.AddThemeConstantOverride("separation", 3);
-        zoomCol.AnchorLeft = 1; zoomCol.AnchorRight = 1; zoomCol.OffsetTop = 52;
+        zoomCol.AnchorLeft = 1; zoomCol.AnchorRight = 1; zoomCol.OffsetTop = TopBar.Height + 8;
         AddChild(zoomCol);
         void ZB(string t, string tip, Action a) { var b = new Button { Text = t, TooltipText = tip, CustomMinimumSize = new Vector2(30, 28), FocusMode = Control.FocusModeEnum.None }; b.Pressed += a; zoomCol.AddChild(b); }
         ZB("+", "Zoom in", () => map.ZoomBy(1.4f));

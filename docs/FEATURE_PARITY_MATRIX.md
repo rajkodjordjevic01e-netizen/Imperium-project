@@ -7,7 +7,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] Main menu (menu.js showMainMenu): New Campaign, Quit. [ ] Load game, [ ] Continue, [ ] Settings from menu
 - [x] New Campaign setup (menu.js showSetup): all options, live preview. [x] Flag editor (flagEditor; flags rasterized by Client/FlagArt.cs)
 - [x] Simulation clock: speeds 1/3/8/20 days/s, Space, keys 1-4 (app.js). Sim on its own thread (2.0).
-- [~] Top bar (topbar.js): date, realm, stores, realms/wars, speed. [ ] labelled icons with trend colours, breakdown tooltips, realm badge + flag
+- [x] Top bar (topbar.js): realm badge + flag, four groups of labelled figures with monthly change, trend colours, itemised breakdown tooltips, click-through to screens; clock with season, PAUSED, speeds
 - [x] Left hub bar (hubs.js): Realm, Military, Diplomacy, Court, World (keys K M D Y L), hub tabs, observer-only tabs; screen frame with header controls and Close (Esc); open screens refresh twice a second while the game runs
 - [~] Toasts (dom.js toast): action results. [ ] notifications feed with click-through (app.js notes), research-done pause
 - [ ] Tooltips with rich content (happiness breakdown etc. as formatted text)

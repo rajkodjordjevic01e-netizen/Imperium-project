@@ -88,7 +88,7 @@ public partial class GameScene : Node
         ctx.ActImpl = (name, f) =>
         {
             runner.Post(name, w => { var (ok, msg) = f(w); if (msg != null) ctx.Toasts.Enqueue((ok, msg)); });
-            RebuildPanelNow(); RebuildScreenNow();
+            RebuildPanelNow(); RebuildScreenNow(); RefreshTopBar();
         };
         ctx.RefreshImpl = () => { RebuildPanelNow(); RebuildScreenNow(); };
         // may be called on the sim thread (inside an order): only set the field; _Process syncs the map
@@ -104,6 +104,7 @@ public partial class GameScene : Node
         runner = new SimRunner<DayView>(world, w =>
         {
             var v = DayView.Project(w, prev, -1, ctx.MapMode, ctx.MapRealm); prev = v;
+            v.TopBar = TopBarModel.Build(w, ctx, v.Focus);
             if (w.playerId != null && w.pending.Count > 0) { (v.PendingId, v.Decision) = Decisions.First(w, ctx, skipPending); v.PendingCount = w.pending.Count; }
             (v.Panel, v.PanelFor) = BuildPanel(w);
             if (screenDue && scrId is string sid)
@@ -114,7 +115,7 @@ public partial class GameScene : Node
             return v;
         }, lead: 3);
         if (AutoMode != null) ctx.MapMode = AutoMode;
-        shown = runner.Invoke(w => DayView.Project(w, null, -1, ctx.MapMode, ctx.MapRealm));
+        shown = runner.Invoke(w => { var v0 = DayView.Project(w, null, -1, ctx.MapMode, ctx.MapRealm); v0.TopBar = TopBarModel.Build(w, ctx, v0.Focus); return v0; });
         map.Show(shown); bar.Show(shown, speed);
         SetMapMode(ctx.MapMode);
         if (AutoZoom > 0 && hud.Capital >= 0) map.CenterOn(hud.Capital, AutoZoom);
@@ -254,6 +255,14 @@ public partial class GameScene : Node
         hubs.Mark(hub?.Id ?? id);
         if (Hubs.Screens.TryGetValue(id, out var d) && d.OnOpen != null) d.OnOpen(ctx, arg);
         RebuildScreenNow();
+    }
+
+    /// <summary>After an order while paused: the top bar shows its effect at once.</summary>
+    void RefreshTopBar()
+    {
+        if (speed > 0 || shown == null) return;
+        var v = shown.Copy(); v.TopBar = runner.Invoke(w => TopBarModel.Build(w, ctx, v.Focus)); shown = v;
+        bar.Show(shown, speed);
     }
 
     /// <summary>1.4.7 app.setMapMode: repaint at once (also while paused) with a palette built between days.</summary>

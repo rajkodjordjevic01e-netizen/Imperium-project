@@ -31,7 +31,7 @@ public partial class ScreenView : CanvasLayer
         Layer = 4;
         panel = new PanelContainer { Theme = UiTheme.Get(), Visible = false };
         panel.AnchorLeft = 0; panel.AnchorRight = 1; panel.AnchorTop = 0; panel.AnchorBottom = 1;
-        panel.OffsetLeft = 96; panel.OffsetTop = 44; panel.OffsetRight = 0; panel.OffsetBottom = 0;
+        panel.OffsetLeft = 96; panel.OffsetTop = TopBar.Height; panel.OffsetRight = 0; panel.OffsetBottom = 0;
         panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Bg, UiTheme.Edge, 1, 0, 18, 10));
         AddChild(panel);
         var col = new VBoxContainer(); col.AddThemeConstantOverride("separation", 8); panel.AddChild(col);

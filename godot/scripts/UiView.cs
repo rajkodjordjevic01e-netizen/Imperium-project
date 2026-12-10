@@ -59,6 +59,7 @@ public static class UiView
         bool row = n.Kind == "row";
         foreach (var k in n.Kids) box.AddChild(Render(k, row));
         if (n.Has("field")) box.AddThemeConstantOverride("separation", 3);
+        if (n.Has("tight")) box.AddThemeConstantOverride("separation", -3);
         return box;
     }
 
@@ -88,7 +89,7 @@ public static class UiView
         var l = new Label { Text = n.Text ?? "" };
         l.AddThemeColorOverride("font_color", ClassColor(n, UiTheme.Text));
         if (n.Has("small")) l.AddThemeFontSizeOverride("font_size", UiTheme.Small);
-        if (!inRow) { l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; }
+        if (!inRow && !n.Has("nw")) { l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; }
         if (n.Tip != null) l.MouseFilter = Control.MouseFilterEnum.Stop;
         return l;
     }

@@ -17,7 +17,7 @@ public partial class HubBar : CanvasLayer
         Layer = 3;
         var panel = new PanelContainer { Theme = UiTheme.Get() };
         panel.AnchorLeft = 0; panel.AnchorRight = 0; panel.AnchorTop = 0; panel.AnchorBottom = 1;
-        panel.OffsetLeft = 0; panel.OffsetRight = 96; panel.OffsetTop = 44; panel.OffsetBottom = 0;
+        panel.OffsetLeft = 0; panel.OffsetRight = 96; panel.OffsetTop = TopBar.Height; panel.OffsetBottom = 0;
         panel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.13f, 0.10f, 0.07f, 0.94f), UiTheme.Edge, 1, 0, 6, 8));
         AddChild(panel);
         var col = new VBoxContainer(); col.AddThemeConstantOverride("separation", 6); panel.AddChild(col);

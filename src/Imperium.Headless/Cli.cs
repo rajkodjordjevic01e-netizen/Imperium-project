@@ -15,6 +15,7 @@ public static class Cli
             case "step": return Step(args[1], args[2], args[3], args.Length > 4 ? int.Parse(args[4]) : 1);
             case "micro": return Micro(args[1]);
             case "savebench": return SaveBench(args[1]);
+            case "runahead": return RunAhead(args[1], int.Parse(args[2]), double.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture), args.Length > 4 ? int.Parse(args[4]) : 3, args.Length > 5 ? args[5] : null);
             case "stab": { var w = LoadAny((args[1])); var k = w.kingdoms[int.Parse(args[2])]; foreach (var (l, v) in Economy.stabilityBreakdown(w, k)) Console.WriteLine($"{l}: {v}"); Console.WriteLine($"legit {k.legitimacy} stats {k.stats != null} happy {k.stats?.happiness}"); return 0; }
             case "bench": return Bench(args[1], int.Parse(args[2]), args.Length > 3 ? args[3] : null);
             case "diff": return Diff(args[1], args[2], args.Length > 3 ? int.Parse(args[3]) : 40);
@@ -181,5 +182,48 @@ public static class Cli
         if (root is System.Text.Json.Nodes.JsonObject o && o.ContainsKey("save")) root = System.Text.Json.Nodes.JsonNode.Parse(o["save"]!.GetValue<string>(), documentOptions: new System.Text.Json.JsonDocumentOptions { MaxDepth = 512 });
         if (root is System.Text.Json.Nodes.JsonObject w && w.ContainsKey("body")) return w["body"]!.GetValue<string>();
         return root!.ToJsonString();
+    }
+
+    /// <summary>runahead SAVE DAYS SPEED [LEAD] [CHECK]: play DAYS days with the sim on its own thread and a display clock
+    /// taking SPEED days per second (1.4.7 speeds 1/3/8/20; 0 = as fast as possible). Reports how often and how long the
+    /// display had to wait for a day (a visible stutter). CHECK=1 also runs the same days on one thread and compares.</summary>
+    static int RunAhead(string savePath, int days, double speed, int lead, string check)
+    {
+        var w = LoadAny(savePath);
+        if (Environment.GetEnvironmentVariable("IMP_MODE") == "normal") w.simMode = "normal";
+        if (Environment.GetEnvironmentVariable("IMP_GCLAT") != "0") System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
+        int day0 = w.day;
+        using var r = new SimRunner<int>(w, x => x.day, lead);
+        r.Running = true;
+        Thread.Sleep(200); // let the runner fill its lead, as the game would while the map loads
+        var sw = Stopwatch.StartNew();
+        double tickSum = 0, tickLate = 0, interval = speed > 0 ? 1000.0 / speed : 0, next = 0, maxWait = 0, totalWait = 0; int late = 0, monthLate = 0;
+        for (int i = 0; i < days; i++)
+        {
+            while (speed > 0 && sw.Elapsed.TotalMilliseconds < next) { double left = next - sw.Elapsed.TotalMilliseconds; if (left > 1) Thread.Sleep(1); else Thread.Yield(); }
+            double want = sw.Elapsed.TotalMilliseconds;
+            SimRunner<int>.Frame f;
+            while (!r.TryTakeFrame(out f)) Thread.Sleep(1);
+            double wait = sw.Elapsed.TotalMilliseconds - want; tickSum += f.TickMs; if (i >= 60) tickLate += f.TickMs;
+            if (wait > 1) { late++; if (Imperium.Core.Util.isMonthStart(f.Day)) monthLate++; }
+            if (wait > maxWait) maxWait = wait;
+            totalWait += wait;
+            next = Math.Max(next + interval, sw.Elapsed.TotalMilliseconds);
+        }
+        double wall = sw.Elapsed.TotalMilliseconds;
+        r.Running = false;
+        Console.WriteLine($"days {days} speed {(speed > 0 ? speed + "/s" : "max")} lead {lead}: wall {wall / 1000:F1} s ({wall / days:F2} ms/day shown)");
+        Console.WriteLine($"display waits >1 ms: {late} (month starts {monthLate}); longest wait {maxWait:F1} ms; total wait {totalWait:F0} ms; slowest tick {r.MaxTickMs:F1} ms; tick avg {tickSum / days:F2} ms, after 60-day warm-up {tickLate / Math.Max(1, days - 60):F2} ms");
+        if (check == "1")
+        {
+            var (a, endDay) = r.Invoke(x => (JsSave.ExportBody(x), x.day));
+            var w2 = LoadAny(savePath);
+            if (Environment.GetEnvironmentVariable("IMP_MODE") == "normal") w2.simMode = "normal";
+            Engine.runDays(w2, endDay - day0);
+            var b = JsSave.ExportBody(w2);
+            Console.WriteLine(a == b ? $"CHECK identical to single-thread run (day {w2.day})" : "CHECK DIFFERS from single-thread run");
+            if (a != b) return 1;
+        }
+        return 0;
     }
 }

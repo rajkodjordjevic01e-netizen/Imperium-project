@@ -59,9 +59,19 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
 - [x] G3 final (normal = 1.4.7 timing + own dice, 3 seeds x 150y, tools/g3/compare.mjs): y150 9/13, y100 11/13, y50 6/13
       pass (early decades calmer: wars -32%, rebellions -41% at y50, converging by y100).
 - [x] G6 timing (quiet): encode 80-140 ms on the sim thread, Brotli ~60 ms in the background, load 85-130 ms.
-- [ ] G3 normal mode vs 1.4.7 spread (3 seeds x 150y: /tmp/prof/normseed.sh -> SEED_gNN.json; tools/g3/compare.mjs YEAR)
-- [ ] Threads (realm phases) only if G4 still misses; G5 1-vs-N then becomes meaningful
-- [ ] Checkpoint report
+- [x] Checkpoint report (Claude Doc "Imperium 2.0 port: P5 checkpoint report", 2026-12-10).
+- [x] DECISION (Rajko, 2026-12-10, option A): keep 1.4.7 monthly timing; the sim runs a few days ahead on its own
+      thread so month starts never stutter. Realm-phase threads not needed.
+- [x] Sim/SimRunner.cs: sim thread owns the World, projects a UI view per day into a queue (Lead 3), commands run
+      before the next computed day and are logged with their day, Invoke for reads/saves between days, self-pauses on a
+      pending battle. `Headless runahead SAVE DAYS SPEED [LEAD] [1]`: y150 r12, 730 days at 20 days/s (1.4.7 top
+      speed): 0 display waits >1 ms, identical to a one-thread run. tests/Imperium.Tests/SimRunnerTests.cs.
+      LESSON: the display thread must never spin-wait (SpinWait halved sim speed on this 4-vCPU box); sleep/yield.
+
+## P6 front end
+- [ ] Godot 4 .NET project skeleton (godot/), headless export in the cloud
+- [ ] World generation in C# (parity with 1.4.7 day 0)
+- [ ] Map view + top bar on SimRunner, then screens per FEATURE_PARITY_MATRIX
 
 ## Parity harness (how to check a change)
 - `node tools/js-bridge/step.mjs /tmp/i147/imperium SAVE OUT day N` vs `Imperium.Headless step SAVE OUT day N`, then

@@ -22,7 +22,10 @@ public sealed class UiCtx
     public Action CloseScreenImpl;
     public Action<string, string, string, bool, Action> ConfirmImpl;    // title, text, ok label, danger, on ok
     public Action<string, string, string, Action<string>> PromptImpl;  // title, label, default, on ok
-    public volatile bool MoveMode;   // the next map click picks the selected army's destination (1.4.7 app.moveMode)
+    public volatile bool MoveMode;
+    /// <summary>World map mode (MapModes.All id) and the realm the Diplomacy mode is drawn for (-1 = the player).</summary>
+    public volatile string MapMode = "political";
+    public volatile int MapRealm = -1;   // the next map click picks the selected army's destination (1.4.7 app.moveMode)
     /// <summary>UI-side values that outlive a rebuild (typed amounts, ticked boxes, open confirmations). Read on the sim
     /// thread while building, written on the UI thread.</summary>
     public readonly ConcurrentDictionary<string, string> Vals = new();

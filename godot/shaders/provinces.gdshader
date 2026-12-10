@@ -4,13 +4,20 @@
 shader_type canvas_item;
 
 uniform sampler2D ids : filter_nearest;   // map w x h; r,g = province id + 1 (0 = water)
-uniform sampler2D pal : filter_nearest;   // provinces x 4 rows: 0 fill rgba, 1 stripe rgba, 2 border key (r,g) + owned (b), 3 highlight
+uniform sampler2D pal : filter_nearest;   // provinces x 6 rows: 0 fill, 1 stripe, 2 border key (r,g) + owned (b), 3 highlight, 4 season tint, 5 fog veil
 uniform vec2 cells;
+uniform bool borders = true;   // off for the minimap
 
 int pid_at(vec2 c) {
 	if (c.x < 0.0 || c.y < 0.0 || c.x >= cells.x || c.y >= cells.y) return -1;
 	vec4 t = texelFetch(ids, ivec2(c), 0);
 	return int(t.r * 255.0 + 0.5) + int(t.g * 255.0 + 0.5) * 256 - 1;
+}
+// premultiplied-free 'over': src drawn on top of dst
+vec4 over(vec4 dst, vec4 src) {
+	float a = src.a + dst.a * (1.0 - src.a);
+	if (a <= 0.0) return vec4(0.0);
+	return vec4((src.rgb * src.a + dst.rgb * dst.a * (1.0 - src.a)) / a, a);
 }
 vec4 palv(int id, int row) { return texelFetch(pal, ivec2(id, row), 0); }
 float bkey(int id) { if (id < 0) return -1.0; vec4 k = palv(id, 2); return floor(k.r * 255.0 + 0.5) + floor(k.g * 255.0 + 0.5) * 256.0; }
@@ -23,12 +30,16 @@ void fragment() {
 	int id = pid_at(cell);
 	vec4 col = vec4(0.0);
 	if (id >= 0) {
-		col = palv(id, 0);
+		col = palv(id, 4);                                   // season tint (1.4.7 snow / spring / summer / autumn layer)
+		vec4 fill = palv(id, 0);
 		vec4 st = palv(id, 1);
-		if (st.a > 0.0 && mod(floor(p.x * 4.0) + floor(p.y * 4.0), 6.0) < 3.0) col = vec4(st.rgb, col.a);
+		if (st.a > 0.0 && mod(floor(p.x * 4.0) + floor(p.y * 4.0), 6.0) < 3.0) fill = vec4(st.rgb, fill.a);
+		col = over(col, fill);
+		col = over(col, palv(id, 5));                        // fog veil
 		vec4 hl = palv(id, 3);
 		if (hl.a > 0.0) col = mix(col, vec4(hl.rgb, max(col.a, hl.a)), hl.a);
 	}
+	if (!borders) { COLOR = col; } else {
 	vec2 px = fwidth(p);                  // map cells per screen pixel
 	float k0 = bkey(id);
 	bool o0 = owned(id);
@@ -48,4 +59,5 @@ void fragment() {
 	if (px.x < 0.2) col = mix(col, vec4(40.0 / 255.0, 30.0 / 255.0, 20.0 / 255.0, max(col.a, 0.35)), thin * 0.6);
 	col = mix(col, vec4(25.0 / 255.0, 18.0 / 255.0, 10.0 / 255.0, max(col.a, 0.85)), thick);
 	COLOR = col;
+	}
 }

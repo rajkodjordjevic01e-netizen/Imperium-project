@@ -24,13 +24,18 @@ public sealed class DayView
     public int PendingId = -1;   // first decision waiting for the player
     public int PendingCount;
     public UNode Decision;
+    public string MapSig;        // map mode palette signature (1.4.7 overlaySignature)
+    public byte[] MapPal;        // provinces x MapModes.Rows RGBA (see MapModes)
+    public RealmLabel[] Labels = System.Array.Empty<RealmLabel>();
     public UNode Panel;          // side panel built for this day (when one is open)
     public long PanelFor = -1;   // which selection the panel shows (GameScene key)
     public string ScreenFor;     // open screen "id|arg" built with this day (only when the front end asked for it)
     public string ScreenTitle;
     public UNode ScreenHead, ScreenBody;
 
-    public static DayView Project(World w, DayView prev, int focus)
+    public DayView Copy() => (DayView)MemberwiseClone();
+
+    public static DayView Project(World w, DayView prev, int focus, string mapMode = "political", int mapRealm = -1)
     {
         using var _ro = ReadScope.Enter();
         int n = w.provinces.Count;
@@ -48,6 +53,10 @@ public sealed class DayView
         // Reuse the previous arrays when nothing changed, so the renderer can skip rebuilding by reference.
         if (prev != null && prev.OwnerSig == sig) { v.Owner = prev.Owner; v.Controller = prev.Controller; v.ProvType = prev.ProvType; }
         v.Armies = MapMarks.Armies(w);
+        int dm = mapRealm >= 0 && mapRealm < w.kingdoms.Count ? mapRealm : w.playerId ?? 0;
+        v.MapSig = MapModes.Signature(w, mapMode, dm, sig);
+        if (prev != null && prev.MapSig == v.MapSig && prev.MapPal != null) { v.MapPal = prev.MapPal; v.Labels = prev.Labels; }
+        else (v.MapPal, v.Labels) = MapModes.Build(w, mapMode, dm);
         foreach (var k in w.kingdoms) if (k.alive) v.AliveRealms++;
         foreach (var war in w.wars) if (war.active) v.ActiveWars++;
         int f = focus >= 0 && focus < w.kingdoms.Count && w.kingdoms[focus].alive ? focus : w.playerId ?? Largest(w);

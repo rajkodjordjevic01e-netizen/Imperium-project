@@ -35,6 +35,7 @@ public static class Relations
     };
     static string key(int a, int b) => a + ">" + b;
     public sealed class RelIdx { public OMap<Relation> src; public Dictionary<long, Relation> d = new(); }
+    static readonly Relation Blank = new() { trust = 0, hostility = 0, fear = 0, respect = 0, alignment = 0, mem = new List<RelationsMem>() };
     public static Relation rel(World state, int a, int b)
     {
         // Integer-keyed side index over state.relations (only this function adds to it), so lookups build no strings.
@@ -43,6 +44,7 @@ public static class Relations
         if (ix.d.TryGetValue(ik, out var r)) return r;
         var k = key(a, b);
         r = state.relations[k];
+        if (r == null && Imperium.Core.ReadScope.On) return Blank;   // screens never add relation records
         if (r == null) state.relations[k] = r = new Relation { trust = 0, hostility = 0, fear = 0, respect = 0, alignment = 0, mem = new List<RelationsMem>() };
         ix.d[ik] = r;
         return r;

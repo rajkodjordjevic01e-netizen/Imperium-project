@@ -14,6 +14,7 @@ public static class MapImages
     public const int CS = 6;   // terrain pixels per map cell
     public const int R = 4;    // overlay pixels per map cell
 
+    public static IEnumerable<(string k, (int r, int g, int b) c)> TerrainColors() { foreach (var kv in TCOL) yield return (kv.Key, kv.Value); }
     static readonly Dictionary<string, (int r, int g, int b)> TCOL = new()
     {
         ["ocean"] = (44, 82, 108), ["lake"] = (62, 112, 140), ["plains"] = (176, 170, 104), ["fertile"] = (134, 168, 86),

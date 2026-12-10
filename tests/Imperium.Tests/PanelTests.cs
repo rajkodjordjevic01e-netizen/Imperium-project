@@ -176,7 +176,7 @@ public class PanelsDoNotChangeTheGame
             Engine.runDays(a, 1); Engine.runDays(b, 1);
             if (d == 5) foreach (var x in new[] { a, b })   // the same order in both runs, so the war (and its peace table) is on screen
                 { var mk = x.kingdoms[x.playerId!.Value]; Wars.declareWar(x, mk.id, x.kingdoms.First(k => k.alive && k.id >= 0 && k.id != mk.id && k.provinces.Count > 1).id); }
-            DayView.Project(a, null, -1);
+            DayView.Project(a, null, -1, MapModes.All[d % MapModes.All.Length].id);   // every map mode, fog veil, labels
             foreach (var tab in new[] { "overview", "build", "recruit", "garrison" }) { c.Tabs["prov"] = tab; ProvincePanel.Build(a, c, (d * 7) % a.provinces.Count); ProvincePanel.Build(a, c, a.kingdoms[a.playerId!.Value].capital); }
             foreach (var x in a.armies.Values().Take(5)) ArmyPanel.Build(a, c, x.id);
             var me = a.kingdoms[a.playerId!.Value];
@@ -214,6 +214,7 @@ public class LateGameScreens
             foreach (var k in w.kingdoms) if (k.id >= 0) Hubs.Build(w, c, "kingdom", k.id);
             foreach (var x in w.wars) Assert.True(Hubs.Build(w, c, "war", x.id).Dump().Length > 20);
             foreach (var f in w.federations) Assert.Contains("Cohesion", Hubs.Build(w, c, "federation", f.id).Dump());
+            foreach (var (mode, _) in MapModes.All) { var v = DayView.Project(w, null, -1, mode); Assert.Equal(w.provinces.Count * MapModes.Rows * 4, v.MapPal.Length); MapModes.Legend(w, mode); }
         }
         w.playerId = null;
         var after = JsSave.ExportBody(w);

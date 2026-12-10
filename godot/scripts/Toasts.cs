@@ -9,6 +9,7 @@ public partial class Toasts : CanvasLayer
     VBoxContainer box;
     public override void _Ready()
     {
+        Layer = 6;
         box = new VBoxContainer { Theme = UiTheme.Get(), Alignment = BoxContainer.AlignmentMode.End };
         box.AnchorLeft = 0.5f; box.AnchorRight = 0.5f; box.AnchorTop = 1; box.AnchorBottom = 1;
         box.OffsetLeft = -300; box.OffsetRight = 300; box.OffsetTop = -200; box.OffsetBottom = -20;

@@ -10,6 +10,7 @@ public partial class SidePanel : CanvasLayer
     PanelContainer panel;
     ScrollContainer scroll;
     Control content;
+    public bool Open => panel != null && panel.Visible;
     public bool MouseInside => panel.Visible && panel.GetGlobalRect().HasPoint(panel.GetViewport().GetMousePosition());
     public bool ButtonHeld => MouseInside && Input.IsMouseButtonPressed(MouseButton.Left);
     /// <summary>The player is in the middle of something here (mouse held, a drop-down open, typing): don't rebuild.</summary>
@@ -17,6 +18,7 @@ public partial class SidePanel : CanvasLayer
 
     public override void _Ready()
     {
+        Layer = 3;
         panel = new PanelContainer { Theme = UiTheme.Get(), Visible = false };
         panel.AnchorLeft = 1; panel.AnchorRight = 1; panel.AnchorTop = 0; panel.AnchorBottom = 1;
         panel.OffsetLeft = -400; panel.OffsetRight = 0; panel.OffsetTop = 44; panel.OffsetBottom = 0;

@@ -13,6 +13,7 @@ public partial class TopBar : CanvasLayer
 
     public override void _Ready()
     {
+        Layer = 3;
         var panel = new PanelContainer();
         panel.SetAnchorsPreset(Control.LayoutPreset.TopWide);
         var style = new StyleBoxFlat { BgColor = new Color(0.13f, 0.10f, 0.07f, 0.92f), ContentMarginLeft = 10, ContentMarginRight = 10, ContentMarginTop = 6, ContentMarginBottom = 6 };

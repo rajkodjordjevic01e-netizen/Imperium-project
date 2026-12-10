@@ -16,10 +16,12 @@ public partial class GameScene : Node
     public static string AutoSelect, AutoTab;
     public static bool AutoArmy; public static int AutoMarch;
     public static string AutoMenu, AutoSub;
+    public static string AutoMode; public static float AutoZoom;   // screenshots: map mode, zoom toward the capital (pixels per cell)
     public static string AutoScreen;   // screenshots: open this screen (id or id:arg)   // screenshots: open the context menu ("cap", "foreign" or a province id), then a side menu by label   // screenshots: select the player's largest army, march it N hops   // cloud screenshots: "cap" or a province id; a province tab
     readonly World world;
     SimRunner<DayView> runner;
     MapView map;
+    MapHud hud;
     TopBar bar;
     SidePanel side;
     Toasts toasts;
@@ -47,6 +49,15 @@ public partial class GameScene : Node
         // map geometry and realm colours: a private copy taken before the sim thread owns the world
         var geo = BinSave.Load(BinSave.Save(world));
         map = new MapView(); AddChild(map); map.Init(geo);
+        hud = new MapHud(); hud.Init(map); AddChild(hud);
+        hud.ModePicked += SetMapMode;
+        hud.Found += (t, id) =>
+        {
+            if (t == "k") { ctx.MapRealm = id; id = runner.Invoke(w => w.kingdoms[id].capital); if (ctx.MapMode == "diplomatic") SetMapMode("diplomatic"); }
+            map.CenterOn(id, 8); map.Selected = id; OnProvinceClick(id);
+        };
+        hud.Realms = () => shown?.Labels ?? System.Array.Empty<RealmLabel>();
+        hud.Capital = world.playerId is int pk ? world.kingdoms[pk].capital : -1;
         bar = new TopBar(); AddChild(bar);
         bar.SpeedChanged += s => SetSpeed(s);
         side = new SidePanel(); AddChild(side);
@@ -89,7 +100,7 @@ public partial class GameScene : Node
         DayView prev = null;
         runner = new SimRunner<DayView>(world, w =>
         {
-            var v = DayView.Project(w, prev, -1); prev = v;
+            var v = DayView.Project(w, prev, -1, ctx.MapMode, ctx.MapRealm); prev = v;
             if (w.playerId != null && w.pending.Count > 0) { (v.PendingId, v.Decision) = Decisions.First(w, ctx, skipPending); v.PendingCount = w.pending.Count; }
             (v.Panel, v.PanelFor) = BuildPanel(w);
             if (screenDue && scrId is string sid)
@@ -99,8 +110,11 @@ public partial class GameScene : Node
             }
             return v;
         }, lead: 3);
-        shown = runner.Invoke(w => DayView.Project(w, null, -1));
+        if (AutoMode != null) ctx.MapMode = AutoMode;
+        shown = runner.Invoke(w => DayView.Project(w, null, -1, ctx.MapMode, ctx.MapRealm));
         map.Show(shown); bar.Show(shown, speed);
+        SetMapMode(ctx.MapMode);
+        if (AutoZoom > 0 && hud.Capital >= 0) map.CenterOn(hud.Capital, AutoZoom);
         SetSpeed(autoShot != null && AutoSelect == null ? 4 : world.playerId != null ? 0 : speed);
         if (AutoSelect != null)
         {
@@ -212,6 +226,22 @@ public partial class GameScene : Node
         RebuildScreenNow();
     }
 
+    /// <summary>1.4.7 app.setMapMode: repaint at once (also while paused) with a palette built between days.</summary>
+    void SetMapMode(string m)
+    {
+        ctx.MapMode = m; map.Mode = m;
+        var (pal, labels, legend) = runner.Invoke(w =>
+        {
+            using var _ro = Imperium.Core.ReadScope.Enter();
+            int dm = ctx.MapRealm >= 0 && ctx.MapRealm < w.kingdoms.Count ? ctx.MapRealm : w.playerId ?? 0;
+            var (p, l) = MapModes.Build(w, m, dm);
+            return (p, l, MapModes.Legend(w, m));
+        });
+        hud.SetMode(m, legend);
+        var v = shown.Copy(); v.MapPal = pal; v.Labels = labels; v.MapSig = null; shown = v;
+        map.Show(shown);
+    }
+
     void CloseScreen() { scrId = null; screen.Close(); hubs.Mark(null); }
 
     void OnHub(string hubId)
@@ -256,7 +286,12 @@ public partial class GameScene : Node
     {
         if (e is InputEventKey k && k.Pressed && !k.Echo)
         {
-            if (k.Keycode == Key.Space) SetSpeed(speed == 0 ? 1 : 0);
+            if (k.ShiftPressed && k.Keycode >= Key.Key0 && k.Keycode <= Key.Key9)
+            {   // map modes Shift+1-0 (1.4.7: Diplomacy is Shift+5)
+                int i = ((int)(k.Keycode - Key.Key0) + 9) % 10;
+                if (i < MapModes.All.Length) SetMapMode(MapModes.All[i].id);
+            }
+            else if (k.Keycode == Key.Space) SetSpeed(speed == 0 ? 1 : 0);
             else if (k.Keycode == Key.Escape && ctx.MoveMode) { ctx.MoveMode = false; RebuildPanelNow(); }
             else if (k.Keycode == Key.Escape && scrId != null) CloseScreen();
             else if (Hubs.All.FirstOrDefault(h => h.Key == k.Keycode.ToString()) is Hub hb) OnHub(hb.Id);
@@ -286,6 +321,7 @@ public partial class GameScene : Node
         screenAge += delta;
         if (scrId != null && screenAge > 0.5 && !screen.Busy && speed > 0) { screenDue = true; screenAge = 0; }
         if (scrId != null && shown.ScreenFor == scrId + "|" + scrArg && shown.ScreenBody != null && !screen.Busy) { screen.Show(shown.ScreenTitle, shown.ScreenHead, shown.ScreenBody); shown.ScreenBody = null; }
+        hud.SetRightInset(side.Open ? 400 : 0);
         while (ctx.Toasts.TryDequeue(out var t)) toasts.Show(t.msg, t.ok);
         while (ctx.UiQueue.TryDequeue(out var job)) job();
         // 1.4.7 pending decisions: pause and ask (Settings can turn the pause off; the Diplomacy list has Review)

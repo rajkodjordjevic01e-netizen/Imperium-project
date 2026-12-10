@@ -28,7 +28,7 @@ public partial class ScreenView : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = 2;
+        Layer = 4;
         panel = new PanelContainer { Theme = UiTheme.Get(), Visible = false };
         panel.AnchorLeft = 0; panel.AnchorRight = 1; panel.AnchorTop = 0; panel.AnchorBottom = 1;
         panel.OffsetLeft = 96; panel.OffsetTop = 44; panel.OffsetRight = 0; panel.OffsetBottom = 0;

@@ -21,12 +21,12 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 ## Map (map.js)
 - [x] Terrain bake, political overlay, realm/province borders, occupation stripes (GPU shader)
 - [x] Hover highlight, click to select province
-- [ ] Map modes: terrain, economic, resource, diplomatic, military, religion, culture, population, unrest (palette fills)
-- [ ] Fog of war veil + last-seen owners
-- [ ] Seasons tint, frozen/muddy rivers
-- [ ] Realm name labels (size by area), province names when zoomed in
+- [x] Map modes: terrain, economic, resource, diplomatic, military, religion, culture, population, unrest (palette built on the sim thread, Shift+1-0, buttons, legend)
+- [x] Fog of war veil + last-seen owners (borders and labels follow what the player believes)
+- [~] Seasons tint. [ ] frozen/muddy rivers
+- [x] Realm name labels (size by area), province names when zoomed in
 - [ ] Markers: capitals (crown), armies (banners), fleets (ships), sieges, camps, holy sites, trade routes
-- [ ] Minimap (drawMinimap), legend
+- [x] Minimap (click/drag, view frame, own armies), legend, province/realm search, zoom/whole-world/capital buttons
 - [x] Right-click context menu (contextmenu.js, ctx14.js): every 1.4.7 item incl. diplomacy (likely/unlikely), war by casus belli, faith, crown & court, private wars, province policy + investment, vassal, federation, tribes, Great Power/prestige, spies, army side menus; greyed items say why. [ ] shift-queue, ctrl multi-select, View settlement; realm/war/federation/espionage screens it links to
 
 ## Side panel (side.js)

@@ -15,13 +15,31 @@ public partial class MapView : Node2D
     /// <summary>Right click without dragging: province under the cursor (-1 none), army banner under it (-1 none), screen position.</summary>
     public event System.Action<int, int, Vector2> RightClicked;
     ArmyLayer armies;
+    LabelLayer labels;
+    public Camera2D Cam => cam;
+    public Vector2 CellsSize => new(cellsW, cellsH);
+    public ImageTexture Palette => palTex;
+    public Texture2D TerrainTex => terrain.Texture;
+    public Texture2D IdsTex => (Texture2D)((ShaderMaterial)overlay.Material).GetShaderParameter("ids");
+    /// <summary>Centre of the view in map cells, and the visible size in map cells (minimap frame).</summary>
+    public Rect2 ViewCells()
+    {
+        var vp = GetViewportRect().Size / cam.Zoom;
+        return new Rect2((cam.Position - vp / 2) / PX, vp / PX);
+    }
+    public void LookAtCell(Vector2 c) { cam.Position = c * PX; }
+    public World Geo => geo;
+    public ArmyMark[] ArmyMarks => last?.Armies ?? Array.Empty<ArmyMark>();
+    public string Mode { get => labels.Mode; set { labels.Mode = value; labels.QueueRedraw(); } }
+    /// <summary>Zoom about the centre of the screen (1.4.7 app.zoom).</summary>
+    public void ZoomBy(float f) { cam.Zoom = (cam.Zoom * f).Clamp(new Vector2(0.05f, 0.05f), new Vector2(8, 8)); }
     Vector2 rpressAt;
     World geo;
     Sprite2D terrain, overlay;
     ImageTexture palTex;
     Camera2D cam;
     DayView last;
-    long paintedSig = long.MinValue; int paintedSel = -2, paintedHover = -2;
+    byte[] paintedPal; int paintedSel = -2, paintedHover = -2;
     public int Selected = -1;
     int hover = -1;
     bool dragging; Vector2 dragFrom, pressAt;
@@ -42,21 +60,23 @@ public partial class MapView : Node2D
         AddChild(overlay);
         cam = new Camera2D(); AddChild(cam); cam.MakeCurrent();
         var layer = new CanvasLayer { Layer = 1 }; AddChild(layer);
+        labels = new LabelLayer { ToScreen = c => GetViewport().GetCanvasTransform() * (c * PX), CellPx = () => cam.Zoom.X * PX, Geo = w };
+        layer.AddChild(labels);
         armies = new ArmyLayer { ToScreen = c => GetViewport().GetCanvasTransform() * (c * PX), Zoom = () => cam.Zoom.X };
         layer.AddChild(armies);
         Fit();
     }
 
     /// <summary>Centre the camera on a province (1.4.7 map.centerOn).</summary>
-    public void CenterOn(int pid)
+    public void CenterOn(int pid, float cellPx = 2.8f)
     {
         if (pid < 0 || pid >= geo.provinces.Count) return;
         var p = geo.provinces[pid];
         cam.Position = new Vector2((float)(p.cx + 0.5) * PX, (float)(p.cy + 0.5) * PX);
-        var z = Mathf.Max(cam.Zoom.X, 0.35f); cam.Zoom = new Vector2(z, z);
+        var z = Mathf.Max(cam.Zoom.X, cellPx / PX); cam.Zoom = new Vector2(z, z);
     }
 
-    void Fit()
+    public void Fit()
     {
         var vp = GetViewportRect().Size;
         float worldW = cellsW * PX, worldH = cellsH * PX;
@@ -74,11 +94,16 @@ public partial class MapView : Node2D
     {
         if (last == null || v.Armies != last.Armies) armies.Show(v.Armies);
         last = v;
-        if (v.OwnerSig == paintedSig && Selected == paintedSel && hover == paintedHover) return;
-        paintedSig = v.OwnerSig; paintedSel = Selected; paintedHover = hover;
-        var pal = MapImages.PoliticalPalette(geo, v, Selected, hover);
-        var img = Image.CreateFromData(pal.W, pal.H, false, Image.Format.Rgba8, pal.Px);
-        if (palTex == null) { palTex = ImageTexture.CreateFromImage(img); ((ShaderMaterial)overlay.Material).SetShaderParameter("pal", palTex); }
+        labels.Show(v.Labels);
+        if (v.MapPal == null || (v.MapPal == paintedPal && Selected == paintedSel && hover == paintedHover)) return;
+        paintedPal = v.MapPal; paintedSel = Selected; paintedHover = hover;
+        int n = v.MapPal.Length / (4 * MapModes.Rows);
+        var px = (byte[])v.MapPal.Clone();
+        void Hl(int p, int r, int g, int b, double a) { if (p < 0 || p >= n) return; int k = (3 * n + p) * 4; px[k] = (byte)r; px[k + 1] = (byte)g; px[k + 2] = (byte)b; px[k + 3] = (byte)Math.Round(a * 255); }
+        if (Selected >= 0) Hl(Selected, 255, 233, 160, 0.45);
+        if (hover >= 0 && hover != Selected) Hl(hover, 255, 255, 255, 0.18);
+        var img = Image.CreateFromData(n, MapModes.Rows, false, Image.Format.Rgba8, px);
+        if (palTex == null || palTex.GetWidth() != n) { palTex = ImageTexture.CreateFromImage(img); ((ShaderMaterial)overlay.Material).SetShaderParameter("pal", palTex); }
         else palTex.Update(img);
     }
 
@@ -90,7 +115,7 @@ public partial class MapView : Node2D
         return (int)geo.map.owner[y * cellsW + x];
     }
 
-    public override void _Process(double delta) => armies.QueueRedraw();   // follows camera moves exactly
+    public override void _Process(double delta) { armies.QueueRedraw(); labels.QueueRedraw(); }   // follows camera moves exactly
 
     public override void _UnhandledInput(InputEvent e)
     {

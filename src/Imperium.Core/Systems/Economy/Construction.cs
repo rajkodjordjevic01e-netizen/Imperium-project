@@ -112,6 +112,7 @@ public static class Construction
                 p.buildings[q.b] = q.level;
                 if (q.level > BUILDINGS[q.b].max) k.prestige = Or(k.prestige, 0) + CAP_PRESTIGE;
                 if (q.b == "fortress") p.wallHp = 0;
+                if (q.b == "harbor") History.bump(state, "naval.harborLevels", 1, k);
                 done.Add(new Done(pid, q.b, q.level));
             }
         }

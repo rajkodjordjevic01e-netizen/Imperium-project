@@ -56,5 +56,12 @@ public static class History
         k.activity.Add(new KingdomsActivity { day = state.day, text = text, reason = reason });
         if (k.activity.Count > MAX_ACTIVITY) k.activity.RemoveRange(0, k.activity.Count - MAX_ACTIVITY);
     }
+    /// <summary>2.0.3: a plain counter in stats.counts (no chronicle entry); with a realm, the player's share is also kept under "key.player".</summary>
+    public static void bump(World state, string key, double n = 1, Kingdom k = null)
+    {
+        var counts = (state.stats ??= new WorldStats { yearly = new() }).counts ??= new NumMap();
+        counts[key] = counts[key] + n;
+        if (k?.isPlayer == true) counts[key + ".player"] = counts[key + ".player"] + n;
+    }
     public static double eventCount(World state, string type) => state.stats?.counts?[type] ?? 0;
 }

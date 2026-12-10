@@ -41,6 +41,15 @@ public static class Report
         ("AI war aims met %", "ai.goalCompletion"), ("Tech tree, leader %", "research.treeShare:max"), ("Gunpowder realms", "research.gunpowderRealms"),
         ("Largest faith, % of provinces", "faith.largestFaithShare"), ("Living characters", "nobles.livingChars"), ("ms per day (that year)", "engine.msPerDay"),
     };
+    public static readonly (string label, string path)[] NAVAL_NUMBERS =
+    {
+        ("Fleets afloat", "naval.fleetsAlive"), ("Realms with ships", "naval.realmsWithFleets"), ("Light / medium / heavy ships afloat", "naval.shipsAfloat.light|medium|heavy"),
+        ("Light / medium / heavy ships launched (total)", "naval.built.light|medium|heavy"), ("Ships launched by the player (total)", "naval.built.player"), ("Harbour levels standing", "naval.harborLevels"),
+        ("Sea battles (total)", "naval.battles.all"), ("Won by the attacker (total)", "naval.battles.attackerWon"), ("Player sea battles won / lost", "naval.battles.playerWon|playerLost"),
+        ("Ships sunk (total)", "naval.sunk.ships"), ("Flagships sunk (total)", "naval.sunk.flagships"), ("Soldiers drowned (total)", "naval.sunk.drowned"),
+        ("Landings / on enemy soil (total)", "naval.landings.landings|invasions"), ("Armies at sea now", "naval.embarkedNow"), ("Admirals appointed (total)", "naval.admirals.all"),
+        ("Fleets with an admiral", "naval.admiralsNow"), ("AI fleet hunts (total)", "naval.hunts"), ("Median ships per realm", "naval.ships:med"),
+    };
     public static JsonNode ValueAt(JsonObject row, string p)
     {
         if (row == null) return null;
@@ -129,6 +138,11 @@ public static class Report
         var steps = new[] { 10, 25, 50, 75, 100, 125, 150, 200 }.Where(y => y < last).ToList(); steps.Add(last);
         L.Add($"| Metric | {string.Join(" | ", steps.Select(y => "y" + y))} |"); L.Add($"|---|{string.Join("|", steps.Select(_ => "---"))}|");
         foreach (var (label2, p) in KEY_NUMBERS) L.Add($"| {label2} | {string.Join(" | ", steps.Select(y => F(ValueAt(RowAt(cur.yearly, y), p))))} |");
+        L.Add(""); L.Add("## Naval activity"); L.Add("");
+        L.Add($"| Metric | {string.Join(" | ", steps.Select(y => "y" + y))} |"); L.Add($"|---|{string.Join("|", steps.Select(_ => "---"))}|");
+        string Multi(JsonObject row, string p) { int bar = p.IndexOf('|'); if (bar < 0) return F(ValueAt(row, p)); int dot = p.LastIndexOf('.', bar); string b = p[..dot]; return string.Join(" / ", p[(dot + 1)..].Split('|').Select(x => F(ValueAt(row, b + "." + x)))); }
+        foreach (var (label2, p) in NAVAL_NUMBERS) L.Add($"| {label2} | {string.Join(" | ", steps.Select(y => Multi(RowAt(cur.yearly, y), p)))} |");
+        L.Add(""); L.Add("No blockade mechanic exists in the game yet, so blockaded ports are not counted.");
         L.Add(""); L.Add("## Events"); L.Add("");
         string Per(string type) { var n = new List<string>(); for (int a = 0; a < last; a += 25) n.Add(cur.events.Count(e => (string)e["type"] == type && RunJournal.I(e["y"]) >= a && RunJournal.I(e["y"]) < a + 25).ToString()); return string.Join(" / ", n); }
         L.Add($"Per 25-year period: wars {Per("war")}; rebellions {Per("rebellion")}; realms fallen {Per("fall")}; treaties broken {Per("treaty_broken")}.");

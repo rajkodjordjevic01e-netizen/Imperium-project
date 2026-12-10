@@ -120,6 +120,24 @@ public static class Metrics
         R("war", "armyFill", "Largest army as % of its size cap", (s, k, c) => { var a = c.ArmiesOf(k.id); if (a.Count == 0) return 0.0; double cap = Armies.armyCaps(s, k).size; return 100 * a.Max(x => Combat.unitCount(x.units)) / Math.Max(1, cap); });
         W("war", "armies", "Armies on the map", (s, c) => (double)s.armies.Count);
         W("war", "fleets", "Fleets", (s, c) => (double)(s.fleets?.Count ?? 0));
+        // 2.0.3 naval activity (counters in stats.counts "naval.*"; ".player" keys are the player's share)
+        W("naval", "shipsAfloat", "Ships afloat by type", (s, c) => { var m = new Dictionary<string, double?> { ["light"] = 0, ["medium"] = 0, ["heavy"] = 0 }; if (s.fleets != null) foreach (var f in s.fleets.Values()) if (f.owner >= 0) foreach (var t in SHIP_TYPES) m[t] = (m[t] ?? 0) + (f.ships.Has(t) ? f.ships[t] : 0); return m; });
+        W("naval", "fleetsAlive", "Fleets afloat (realms only)", (s, c) => (double)(s.fleets?.Values().Count(f => f.owner >= 0 && Fleets.shipCount(f) > 0) ?? 0));
+        W("naval", "realmsWithFleets", "Realms with at least one ship", (s, c) => (double)c.alive.Count(k => Fleets.fleetsOf(s, k.id).Any(f => Fleets.shipCount(f) > 0)));
+        W("naval", "harborLevels", "Harbour levels standing (all owned provinces)", (s, c) => c.owned.Sum(p => Economy.lvl(p, "harbor")));
+        W("naval", "shipsQueued", "Ships in shipyard queues", (s, c) => c.owned.Sum(p => p.shipQueue?.Sum(q => q.count) ?? 0));
+        W("naval", "admiralsNow", "Fleets with an admiral", (s, c) => (double)(s.fleets?.Values().Count(f => f.owner >= 0 && f.admiral != null) ?? 0));
+        W("naval", "embarkedNow", "Armies at sea", (s, c) => (double)s.armies.Values().Count(a => a.embarked != null));
+        W("naval", "huntingNow", "Fleets hunting an enemy fleet", (s, c) => (double)(s.fleets?.Values().Count(f => f.task?.type == "hunt") ?? 0));
+        W("naval", "built", "Ships launched by type (cumulative)", (s, c) => new Dictionary<string, double?> { ["light"] = Cnt(s, "naval.built.light"), ["medium"] = Cnt(s, "naval.built.medium"), ["heavy"] = Cnt(s, "naval.built.heavy"),
+            ["player"] = Cnt(s, "naval.built.light.player") + Cnt(s, "naval.built.medium.player") + Cnt(s, "naval.built.heavy.player") });
+        W("naval", "harborsBuilt", "Harbour levels completed (cumulative)", (s, c) => new Dictionary<string, double?> { ["all"] = Cnt(s, "naval.harborLevels"), ["player"] = Cnt(s, "naval.harborLevels.player") });
+        W("naval", "battles", "Sea battles (cumulative)", (s, c) => new Dictionary<string, double?> { ["all"] = Cnt(s, "naval.battles"), ["attackerWon"] = Cnt(s, "naval.attackerWon"), ["player"] = Cnt(s, "naval.battles.player"), ["playerWon"] = Cnt(s, "naval.playerWon"), ["playerLost"] = Cnt(s, "naval.playerLost") });
+        W("naval", "sunk", "Ships sunk, flagships sunk, soldiers drowned (cumulative)", (s, c) => new Dictionary<string, double?> { ["ships"] = Cnt(s, "naval.sunk"), ["flagships"] = Cnt(s, "naval.flagshipsSunk"), ["drowned"] = Cnt(s, "naval.drowned"), ["playerShips"] = Cnt(s, "naval.sunk.player") });
+        W("naval", "landings", "Armies embarked, landed, and landed on enemy soil (cumulative)", (s, c) => new Dictionary<string, double?> { ["embarks"] = Cnt(s, "naval.embarks"), ["landings"] = Cnt(s, "naval.landings"), ["invasions"] = Cnt(s, "naval.invasions"), ["playerInvasions"] = Cnt(s, "naval.invasions.player") });
+        W("naval", "admirals", "Admirals appointed (cumulative)", (s, c) => new Dictionary<string, double?> { ["all"] = Cnt(s, "naval.admirals"), ["player"] = Cnt(s, "naval.admirals.player") });
+        W("naval", "hunts", "AI fleet hunts ordered (cumulative)", (s, c) => Cnt(s, "naval.hunts"));
+        R("naval", "ships", "Ships afloat", (s, k, c) => Fleets.fleetsOf(s, k.id).Sum(f => Fleets.shipCount(f)));
         R("war", "warExhaustion", "War exhaustion", (s, k, c) => k.warExhaustion);
 
         // politics

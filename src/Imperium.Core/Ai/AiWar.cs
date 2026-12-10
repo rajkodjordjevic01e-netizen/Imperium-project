@@ -429,7 +429,7 @@ public static partial class Ai
                 var Pv = state.provinces; double d = Hypot(Pv[g.loc].cx - Pv[f.loc].cx, Pv[g.loc].cy - Pv[f.loc].cy);
                 if (d < bd && d < 80) { bd = d; best = g; }
             }
-            if (best != null && Fleets.shipCount(best) > 0) Fleets.orderSail(state, f, best.loc, new FleetTask { type = "hunt", target = best.id });
+            if (best != null && Fleets.shipCount(best) > 0 && Fleets.orderSail(state, f, best.loc, new FleetTask { type = "hunt", target = best.id }).ok) History.bump(state, "naval.hunts");
         }
         foreach (var f in Fleets.fleetsOf(state, k.id)) if (f.task?.type == "hunt" && f.path.Count == 0) f.task = null;
     }

@@ -69,6 +69,7 @@ public static partial class Fleets
         if (!Chars.mayCommand(state, c, state.K(f.owner))) return Res.No($"By law, women of {state.K(f.owner)?.name ?? "this realm"} may not command fleets.");
         if (c.post?.type == "admiral" && c.post.fleet != null && state.fleets[c.post.fleet.Value] != null) state.fleets[c.post.fleet.Value].admiral = null;
         releaseAdmiral(state, f); f.admiral = cid; c.post = new Post { type = "admiral", fleet = f.id };
+        History.bump(state, "naval.admirals", 1, state.K(f.owner));
         return Res.Ok();
     }
     public static void releaseAdmiral(World state, Fleet f) { var c = f.admiral != null ? state.chars[f.admiral.Value] : null; if (c?.post?.type == "admiral") c.post = null; f.admiral = null; }
@@ -148,6 +149,7 @@ public static partial class Fleets
             p.shipQueue.RemoveAt(0);
             var f = fleetsAt(state, p.id).FirstOrDefault(x => x.owner == k.id && x.path.Count == 0) ?? createFleet(state, k, p.id);
             f.ships[q.type] = Or(f.ships[q.type], 0) + q.count;
+            History.bump(state, "naval.built." + q.type, q.count, k);
             if (!f.flagshipAfloat) f.flagshipAfloat = true;
             if (k.isPlayer) History.notify(state, $"{Str(q.count)} {SHIPS[q.type].name}{(q.count > 1 ? "s" : "")} launched at {p.name} ({f.name}).", "build", "fleet", NumMap.Of(("pid", (double)p.id)));
         }
@@ -213,6 +215,7 @@ public static partial class Fleets
     {
         var c = canEmbark(state, a, f); if (!c.ok) return c;
         a.embarked = f.id; a.path = new(); a.progress = 0; a.task = null; f.cargo.Add(a.id);
+        History.bump(state, "naval.embarks", 1, state.K(a.owner));
         return c;
     }
     public static Res canLand(World state, Fleet f, Army a)
@@ -231,6 +234,8 @@ public static partial class Fleets
             if (armyId != null && id != armyId) continue;
             var a = state.armies[id]; f.cargo = f.cargo.Where(x => x != id).ToList(); if (a == null) continue;
             a.embarked = null; a.loc = f.loc; a.path = new(); a.progress = 0; a.landedDay = state.day;
+            var lk = state.K(a.owner); History.bump(state, "naval.landings", 1, lk);
+            if (state.provinces[f.loc].owner is int lo && lo != a.owner && Wars.isAtWar(state, a.owner, lo)) History.bump(state, "naval.invasions", 1, lk);   // landing on enemy soil
         }
         return c;
     }
@@ -374,6 +379,11 @@ public static partial class Fleets
         state.stats.navalBattles = state.stats.navalBattles + 1;
         state.reports.Add(rep); if (state.reports.Count > 200) state.reports.RemoveAt(0);
         double la = totalOf(res.attacker.lost), ld = totalOf(res.defender.lost);
+        { var ka = state.K(res.attacker.owner); var kd = state.K(res.defender.owner); var pk = ka?.isPlayer == true ? ka : kd?.isPlayer == true ? kd : null;
+          History.bump(state, "naval.battles", 1, pk); History.bump(state, "naval.sunk", la + ld, pk); History.bump(state, "naval.drowned", res.attacker.drowned + res.defender.drowned, pk);
+          if (res.attacker.flagshipSunk) History.bump(state, "naval.flagshipsSunk"); if (res.defender.flagshipSunk) History.bump(state, "naval.flagshipsSunk");
+          if (res.winner == "attacker") History.bump(state, "naval.attackerWon");
+          if (pk != null) History.bump(state, (res.winner == "attacker") == (pk == ka) ? "naval.playerWon" : "naval.playerLost"); }
         var txt = $"Sea battle off {p.name} ({WATER_NAMES[res.water]}): {(res.winner == "attacker" ? rep.attName : rep.defName)} won ({rep.attName} lost {Str(la)} ships, {rep.defName} lost {Str(ld)})." +
             (res.attacker.drowned + res.defender.drowned > 0 ? $" {Str(res.attacker.drowned + res.defender.drowned)} soldiers drowned." : "");
         History.chronicle(state, "battle", txt, new[] { res.attacker.owner, res.defender.owner }.Where(x => x >= 0).ToList(), la + ld >= 6 ? 3 : 2, NumMap.Of(("report", (double)rep.id)));

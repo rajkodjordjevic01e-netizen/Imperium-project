@@ -30,6 +30,8 @@ public partial class Main : Node
             else if (args[i] == "--player") player = true;
             else if (args[i] == "--select" && i + 1 < args.Length) GameScene.AutoSelect = args[++i];
             else if (args[i] == "--tab" && i + 1 < args.Length) GameScene.AutoTab = args[++i];
+            else if (args[i] == "--army") GameScene.AutoArmy = true;
+            else if (args[i] == "--march" && i + 1 < args.Length) GameScene.AutoMarch = int.Parse(args[++i]);
         }
         if (savePath != null)
         {

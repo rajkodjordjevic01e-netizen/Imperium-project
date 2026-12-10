@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Imperium.Core\Imperium.Core.csproj" />
+    <ProjectReference Include="..\..\src\Imperium.Client\Imperium.Client.csproj" />
   </ItemGroup>
 
 </Project>

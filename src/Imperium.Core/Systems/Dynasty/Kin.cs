@@ -9,6 +9,33 @@ public static class Kin
     static List<Character> sibsOf(World s, Character c) { var o = new List<Character>(); foreach (var p in parentsOf(s, c)) foreach (var k in kidsOf(s, p)) if (k.id != c.id && !o.Contains(k)) o.Add(k); return o; }
     static bool kidHas(Character x, int id) => x.children != null && x.children.Contains(id);
 
+    /// <summary>kin.js lineOf: the family line a character belongs to (house, royal dynasty, noble line, commoner).</summary>
+    public static (string kind, string name, House house) lineOf(World s, Kingdom k, Character c)
+    {
+        var h = c.house != null ? s.houses?[c.house] : null;
+        if (h != null && !h.gone) return ("house", h.name, h);
+        if (k != null && c.dynasty != null && c.dynasty == k.dynasty) return ("royal", "Royal dynasty", null);
+        if (c.noble && c.dynasty != null) return ("noble", c.dynasty, null);
+        return ("commoner", "Commoner", null);
+    }
+
+    /// <summary>kin.js kinLabel: short kinship label for the player (relative to the ruler, else the head of the house).</summary>
+    public static string kinLabel(World s, Kingdom k, Character c)
+    {
+        var ruler = k != null ? s.chars[k.rulerId] : null;
+        var r = relationTo(s, ruler, c);
+        if (r == "self") return "the ruler";
+        if (r != null) return $"your {r}";
+        var h = c.house != null ? s.houses?[c.house] : null;
+        if (h != null && !h.gone)
+        {
+            if (h.headId == c.id) return $"head of {h.name}";
+            var hr = relationTo(s, s.chars[h.headId], c);
+            return hr != null ? $"{hr} of the head of {h.name}" : $"kin of {h.name}";
+        }
+        return "";
+    }
+
     public static string relationTo(World s, Character a, Character c)
     {
         if (a == null || c == null) return null;

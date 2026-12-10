@@ -13,6 +13,11 @@ public static class Strata
     }
     public static double nobles(Province p)
     {
+        if (ReadScope.On)
+        {   // screens read without the lazy fill-in: filling it at another moment than the sim would change the game
+            double n = double.IsNaN(p.nobles) || double.IsInfinity(p.nobles) ? Math.Min(Round(p.pop * STRATA.startShare), nobleCap(p, true)) : p.nobles;
+            return Math.Min(n, p.pop);
+        }
         if (double.IsNaN(p.nobles) || double.IsInfinity(p.nobles)) p.nobles = Math.Min(Round(p.pop * STRATA.startShare), nobleCap(p, true));
         if (p.nobles > p.pop) p.nobles = p.pop;
         return p.nobles;

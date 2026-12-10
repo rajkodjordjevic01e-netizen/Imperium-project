@@ -20,11 +20,13 @@ public sealed class DayView
     public string FocusName;
     public double Gold, Food, Wood, Stone, Iron, Pop;
     public int Provinces, AliveRealms, ActiveWars;
+    public ArmyMark[] Armies = System.Array.Empty<ArmyMark>();
     public UNode Panel;          // side panel built for this day (when one is open)
-    public int PanelFor = -1;
+    public long PanelFor = -1;   // which selection the panel shows (GameScene key)
 
     public static DayView Project(World w, DayView prev, int focus)
     {
+        using var _ro = ReadScope.Enter();
         int n = w.provinces.Count;
         var v = new DayView { Day = w.day, Date = Util.fmtDate(w.day), Owner = new int[n], Controller = new int[n], ProvType = new byte[n] };
         long sig = 17;
@@ -39,6 +41,7 @@ public sealed class DayView
         v.OwnerSig = sig;
         // Reuse the previous arrays when nothing changed, so the renderer can skip rebuilding by reference.
         if (prev != null && prev.OwnerSig == sig) { v.Owner = prev.Owner; v.Controller = prev.Controller; v.ProvType = prev.ProvType; }
+        v.Armies = MapMarks.Armies(w);
         foreach (var k in w.kingdoms) if (k.alive) v.AliveRealms++;
         foreach (var war in w.wars) if (war.active) v.ActiveWars++;
         int f = focus >= 0 && focus < w.kingdoms.Count && w.kingdoms[focus].alive ? focus : w.playerId ?? Largest(w);

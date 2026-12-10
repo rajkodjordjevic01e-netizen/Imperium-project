@@ -25,6 +25,8 @@ public static class UiView
             "sep" => new HSeparator(),
             "btn" => Btn(n),
             "choice" => ChoiceRow(n),
+            "select" => SelectCtl(n),
+            "rowbtn" => RowBtn(n),
             "range" => RangeRow(n),
             "input" => Input(n),
             "check" => Check(n),
@@ -36,6 +38,15 @@ public static class UiView
         if (n.Tip != null && n.Kind != "input") c.TooltipText = n.Tip;
         if (n.Has("grow")) c.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         if (n.MinW > 0) c.CustomMinimumSize = new Vector2(n.MinW, c.CustomMinimumSize.Y);
+        if (n.Has("dim")) c.Modulate = new Color(1, 1, 1, 0.55f);
+        if (n.Has("card") && n.Kind is "col" or "row")
+        {   // 1.4.7 .card: a faint framed box
+            var box = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Modulate = c.Modulate };
+            c.Modulate = Colors.White;
+            box.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.16f), new Color(1, 1, 1, 0.07f), 1, 4, 8, 6));
+            box.AddChild(c);
+            return box;
+        }
         return c;
     }
 
@@ -119,6 +130,46 @@ public static class UiView
             row.AddChild(b);
         }
         return row;
+    }
+
+    /// <summary>Open drop-downs; panels do not rebuild while one is open (it would close under the cursor).</summary>
+    public static int OpenPopups;
+
+    static Control SelectCtl(UNode n)
+    {
+        // long labels (general lists) must not widen the panel: clip, and show the full text as a tooltip
+        var o = new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true, FitToLongestItem = false, CustomMinimumSize = new Vector2(120, 0) };
+        o.ItemSelected += ix => o.TooltipText = o.GetItemText((int)ix);
+        int i = 0;
+        foreach (var (id, label, tip) in n.Options)
+        {
+            o.AddItem(label, i);
+            if (tip != null && tip.StartsWith("disabled")) o.SetItemDisabled(i, true);
+            if (id == n.Selected) o.Selected = i;
+            i++;
+        }
+        if (o.Selected >= 0) o.TooltipText = o.GetItemText(o.Selected);
+        var ids = n.Options.Select(x => x.id).ToArray();
+        o.ItemSelected += ix => n.OnPick?.Invoke(ids[ix]);
+        var pop = o.GetPopup();
+        pop.AboutToPopup += () => OpenPopups++;
+        pop.PopupHide += () => OpenPopups = Math.Max(0, OpenPopups - 1);
+        return o;
+    }
+
+    static Control RowBtn(UNode n)
+    {
+        var p = new PanelContainer { MouseDefaultCursorShape = Control.CursorShape.PointingHand, MouseFilter = Control.MouseFilterEnum.Stop };
+        var normal = UiTheme.Box(new Color(0, 0, 0, 0.18f), new Color(1, 1, 1, 0.08f), 1, 4, 6, 3);
+        var hover = UiTheme.Box(new Color(1, 1, 1, 0.07f), UiTheme.Gold, 1, 4, 6, 3);
+        p.AddThemeStyleboxOverride("panel", normal);
+        p.MouseEntered += () => p.AddThemeStyleboxOverride("panel", hover);
+        p.MouseExited += () => p.AddThemeStyleboxOverride("panel", normal);
+        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore }; row.AddThemeConstantOverride("separation", 8);
+        foreach (var k in n.Kids) { var c = Render(k, true); c.MouseFilter = Control.MouseFilterEnum.Ignore; row.AddChild(c); }
+        p.AddChild(row);
+        p.GuiInput += e => { if (e is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && !mb.Pressed) n.OnClick?.Invoke(); };
+        return p;
     }
 
     static Control RangeRow(UNode n)

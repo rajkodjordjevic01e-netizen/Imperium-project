@@ -12,6 +12,7 @@ public static class ProvincePanel
 {
     public static UNode Build(World s, UiCtx c, int pid)
     {
+        using var _ro = ReadScope.Enter();
         if (pid < 0 || pid >= s.provinces.Count) return T("Click a province or army on the map.", "muted");
         var p = s.provinces[pid];
         var me = c.Me is int m && m < s.kingdoms.Count ? s.kingdoms[m] : null;
@@ -52,17 +53,21 @@ public static class ProvincePanel
         string tab = "overview";
         if (mine)
         {
-            var list = new List<(string, string)> { ("overview", "Overview"), ("build", "Build" + (p.queue.Count > 0 ? $" ({p.queue.Count})" : "")) };
+            var list = new List<(string, string)> { ("overview", "Overview"), ("build", "Build" + (p.queue.Count > 0 ? $" ({p.queue.Count})" : "")),
+                ("recruit", "Recruit" + (p.recruitQueue.Count > 0 ? $" ({p.recruitQueue.Count})" : "")), ("garrison", "Garrison") };
             var t = Tabs(c, "prov", list.ToArray());
             root.Kids.Add(t); tab = t.Key;
             if (tab != "build" && p.queue.Count > 0) root.Kids.Add(QueueCard(s, c, me, p, true));
         }
         if (tab == "overview") root.Kids.Add(Overview(s, c, me, p));
         if (tab == "build") root.Kids.Add(BuildTab(s, c, me, p));
-        var here = Armies.armiesAt(s, p.id);
-        if (here.Count > 0) root.Kids.Add(Card(H4("Armies here"), here.Select(a => Row(KChip(s, a.owner, true), T(a.name, "grow"), T(Num(Combat.unitCount(a.units)) + " men", "small")))));
+        if (tab == "recruit") root.Kids.Add(ProvinceMilitary.Recruit(s, c, me, p));
+        if (tab == "garrison") root.Kids.Add(ProvinceMilitary.Garrison(s, c, me, p));
+        var here = Armies.armiesAt(s, p.id).Where(a => MapMarks.VisibleArmy(s, a)).ToList();
+        if (here.Count > 0) root.Kids.Add(Card(H4("Armies here"), here.Select(a => ProvinceMilitary.ArmyRow(s, c, a))));
         var fl = Fleets.fleetsAt(s, p.id);
         if (fl.Count > 0) root.Kids.Add(Card(H4("Fleets here"), fl.Select(f => Row(KChip(s, f.owner, true), T(f.name, "grow"), T($"{Js.Str(Fleets.shipCount(f))} ships", "small")))));
+        if (ownerK != null && !mine) root.Kids.Add(ArmyPanel.KingdomCard(s, c, ownerK));
         return root;
     }
 

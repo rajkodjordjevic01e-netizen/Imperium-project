@@ -13,15 +13,27 @@ namespace Imperium.Client;
 public sealed class UiCtx
 {
     public int? Me;
-    public Action<string, Func<World, (bool ok, string reason)>, string> ActImpl;
-    public Action<int> SelectProvinceImpl;
+    public Action<string, Func<World, (bool ok, string msg)>> ActImpl;
+    public Action<int> SelectProvinceImpl, SelectArmyImpl;
+    public Action<bool> MoveModeImpl;
+    public volatile bool MoveMode;   // the next map click picks the selected army's destination (1.4.7 app.moveMode)
+    /// <summary>UI-side values that outlive a rebuild (typed amounts, ticked boxes, open confirmations). Read on the sim
+    /// thread while building, written on the UI thread.</summary>
+    public readonly ConcurrentDictionary<string, string> Vals = new();
     public Action RefreshImpl;
     public readonly ConcurrentDictionary<string, string> Tabs = new();
     public readonly ConcurrentQueue<(bool ok, string msg)> Toasts = new();
 
     /// <summary>Queue a change; f runs on the sim thread before the next day. okMsg is shown if it succeeds, the
     /// reason otherwise.</summary>
-    public void Act(string name, Func<World, (bool ok, string reason)> f, string okMsg) => ActImpl?.Invoke(name, f, okMsg);
+    public void Act(string name, Func<World, (bool ok, string reason)> f, string okMsg) =>
+        ActImpl?.Invoke(name, w => { var (ok, why) = f(w); return (ok, ok ? okMsg : why); });
+    /// <summary>Queue a change that words its own message (shown when not null), e.g. "marching to X (5 days)".</summary>
+    public void ActMsg(string name, Func<World, (bool ok, string msg)> f) => ActImpl?.Invoke(name, f);
+    public void SelectArmy(int id) => SelectArmyImpl?.Invoke(id);
+    public void SetMoveMode(bool on) => MoveModeImpl?.Invoke(on);
+    public string Val(string key, string dflt = null) => Vals.TryGetValue(key, out var v) ? v : dflt;
+    public int ValInt(string key, int dflt) => Vals.TryGetValue(key, out var v) && int.TryParse(v, out var i) ? i : dflt;
     public void SelectProvince(int pid) => SelectProvinceImpl?.Invoke(pid);
     public void Refresh() => RefreshImpl?.Invoke();
     public string Tab(string key, string dflt) => Tabs.TryGetValue(key, out var v) ? v : dflt;

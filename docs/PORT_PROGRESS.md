@@ -97,6 +97,7 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
   DBGP=1 militaryPower cache misses; DBGA=kid alliesOf cache; DBGC=1 coin pool flows. A patched JS copy with matching
   console.error dumps is easy to make (copy /tmp/i147 and add the same lines).
 - Lessons (bugs parity found): JS closures see later reassignments (takeable/mine); JS reduce `s + a - b` is (s+a)-b, not
+- Lesson (P6 UI): screens must never change the game. 1.4.7 getters fill values lazily (Strata.nobles on first read); a screen reading first changed the run. Screens/DayView now run inside `ReadScope.Enter()` and such getters compute without storing. Test PanelsDoNotChangeTheGame builds every panel daily for 120 days and compares with a run without screens. Screens are headless-testable (PanelTests presses buttons by text).
   s+(a-b) (+= changes rounding); V8 math is fdlibm (Core/JsMath.cs ports pow/exp/log/hypot/sin/cos bit-exactly, never use
   Math.Pow/Exp/Log/Cos/Sin/Atan2 in the sim); Js.Str must equal Number.prototype.toString (cache signatures use it);
   fields missing in JS saves must default like JS (Province.nobles = NaN); IdMap remove+re-add must not duplicate keys;

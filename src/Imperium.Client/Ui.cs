@@ -7,7 +7,7 @@ namespace Imperium.Client;
 /// tree from game data (on the sim thread, via SimRunner.Invoke) and the Godot front end renders the tree. Keeping
 /// screens free of engine types means every screen can be built and checked headless (Dump gives a text view), and
 /// the 1.4.7 screens port almost line for line.
-/// Kinds: col, row (wraps), grid (Cols), text, title (h2), h3, h4, btn, choice, range, input, check, bar, sep, swatch,
+/// Kinds: col, row (wraps), grid (Cols), text, title (h2), h3, h4, btn, rowbtn, choice, select, range, input, check, bar, sep, swatch,
 /// tabs, scroll. Classes reuse the 1.4.7 CSS names: muted, good, bad, warn, small, primary, danger, active, grow.
 /// </summary>
 public sealed class UNode
@@ -44,7 +44,7 @@ public sealed class UNode
         if (Cls != null) sb.Append('.').Append(Cls.Replace(' ', '.'));
         if (Text != null) sb.Append(" \"").Append(Text).Append('"');
         if (Disabled) sb.Append(" [disabled]");
-        if (Kind == "choice") sb.Append(" [").Append(string.Join("|", Options.Select(o => o.id == Selected ? "*" + o.label : o.label))).Append(']');
+        if (Kind is "choice" or "select") sb.Append(" [").Append(string.Join("|", Options.Select(o => o.id == Selected ? "*" + o.label : o.label))).Append(']');
         if (Kind == "range") sb.Append($" {Value} in {Min}..{Max}");
         sb.Append('\n');
         foreach (var k in Kids) k.Dump(sb, d + 1);
@@ -83,6 +83,10 @@ public static class U
     public static UNode Sep() => new() { Kind = "sep" };
     public static UNode Btn(string text, Action click, string cls = null, string tip = null, bool disabled = false) => new() { Kind = "btn", Text = text, OnClick = click, Cls = cls, Tip = tip, Disabled = disabled };
     public static UNode Choice(IEnumerable<(string id, string label, string tip)> opts, string selected, Action<string> pick) => new() { Kind = "choice", Options = opts.ToList(), Selected = selected, OnPick = pick };
+    /// <summary>Drop-down list (1.4.7 &lt;select&gt;).</summary>
+    public static UNode Select(IEnumerable<(string id, string label, string tip)> opts, string selected, Action<string> pick) => new() { Kind = "select", Options = opts.ToList(), Selected = selected, OnPick = pick };
+    /// <summary>Whole-row button whose kids are laid out in a row (1.4.7 clickable .row.card.tight).</summary>
+    public static UNode RowBtn(Action click, params object[] kids) { var n = N("rowbtn", null, kids); n.OnClick = click; return n; }
     public static UNode Range(double min, double max, double step, double value, Action<double> change, Func<double, string> fmt = null) => new() { Kind = "range", Min = min, Max = max, Step = step, Value = value, OnValue = change, Fmt = fmt };
     public static UNode Input(string value, Action<string> change, string placeholder = null, Action commit = null) => new() { Kind = "input", Text = value, OnText = change, Tip = placeholder, OnCommit = commit };
     public static UNode Check(bool on, Action<bool> change, string label) => new() { Kind = "check", Checked = on, OnCheck = change, Text = label };

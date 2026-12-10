@@ -11,6 +11,11 @@ namespace Imperium.Game;
 public partial class MapView : Node2D
 {
     public event System.Action<int> ProvinceClicked;
+    public event System.Action<int> ArmyClicked;
+    /// <summary>Right click without dragging: province under the cursor (-1 none), army banner under it (-1 none), screen position.</summary>
+    public event System.Action<int, int, Vector2> RightClicked;
+    ArmyLayer armies;
+    Vector2 rpressAt;
     World geo;
     Sprite2D terrain, overlay;
     ImageTexture palTex;
@@ -36,6 +41,9 @@ public partial class MapView : Node2D
         overlay = new Sprite2D { Texture = ToTexture(ids), Centered = false, Scale = new Vector2(PX, PX), Material = mat, TextureFilter = TextureFilterEnum.Nearest };
         AddChild(overlay);
         cam = new Camera2D(); AddChild(cam); cam.MakeCurrent();
+        var layer = new CanvasLayer { Layer = 1 }; AddChild(layer);
+        armies = new ArmyLayer { ToScreen = c => GetViewport().GetCanvasTransform() * (c * PX), Zoom = () => cam.Zoom.X };
+        layer.AddChild(armies);
         Fit();
     }
 
@@ -51,8 +59,11 @@ public partial class MapView : Node2D
     static ImageTexture ToTexture(MapImages.Rgba img) =>
         ImageTexture.CreateFromImage(Image.CreateFromData(img.W, img.H, false, Image.Format.Rgba8, img.Px));
 
+    public int SelectedArmy { get => armies.SelectedArmy; set { armies.SelectedArmy = value; armies.QueueRedraw(); } }
+
     public void Show(DayView v)
     {
+        if (last == null || v.Armies != last.Armies) armies.Show(v.Armies);
         last = v;
         if (v.OwnerSig == paintedSig && Selected == paintedSel && hover == paintedHover) return;
         paintedSig = v.OwnerSig; paintedSel = Selected; paintedHover = hover;
@@ -70,6 +81,8 @@ public partial class MapView : Node2D
         return (int)geo.map.owner[y * cellsW + x];
     }
 
+    public override void _Process(double delta) => armies.QueueRedraw();   // follows camera moves exactly
+
     public override void _UnhandledInput(InputEvent e)
     {
         if (e is InputEventMouseButton mb)
@@ -80,11 +93,21 @@ public partial class MapView : Node2D
                 float f = mb.ButtonIndex == MouseButton.WheelUp ? 1.15f : 1 / 1.15f;
                 cam.Zoom = (cam.Zoom * f).Clamp(new Vector2(0.05f, 0.05f), new Vector2(8, 8));
                 cam.Position += before - GetGlobalMousePosition();
+                armies.QueueRedraw();
             }
-            else if (mb.ButtonIndex is MouseButton.Right or MouseButton.Middle) { dragging = mb.Pressed; dragFrom = mb.Position; }
+            else if (mb.ButtonIndex is MouseButton.Right or MouseButton.Middle)
+            {
+                dragging = mb.Pressed; dragFrom = mb.Position;
+                if (mb.ButtonIndex == MouseButton.Right)
+                {
+                    if (mb.Pressed) rpressAt = mb.Position;
+                    else if (mb.Position.DistanceTo(rpressAt) < 5) RightClicked?.Invoke(ProvinceAt(GetGlobalMousePosition()), armies.ArmyAt(mb.Position), mb.Position);
+                }
+            }
             else if (mb.ButtonIndex == MouseButton.Left)
             {
                 if (mb.Pressed) pressAt = mb.Position;
+                else if (mb.Position.DistanceTo(pressAt) < 5 && armies.ArmyAt(mb.Position) is int aid && aid >= 0) ArmyClicked?.Invoke(aid);
                 else if (mb.Position.DistanceTo(pressAt) < 5)
                 {
                     Selected = ProvinceAt(GetGlobalMousePosition());
@@ -95,7 +118,7 @@ public partial class MapView : Node2D
         }
         else if (e is InputEventMouseMotion mm)
         {
-            if (dragging) { cam.Position -= (mm.Position - dragFrom) / cam.Zoom; dragFrom = mm.Position; }
+            if (dragging) { cam.Position -= (mm.Position - dragFrom) / cam.Zoom; dragFrom = mm.Position; armies.QueueRedraw(); }
             int h = ProvinceAt(GetGlobalMousePosition());
             if (h != hover) { hover = h; if (last != null) Show(last); }
         }

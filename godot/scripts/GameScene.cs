@@ -2,6 +2,7 @@ using System;
 using Godot;
 using Imperium.Client;
 using Imperium.Client.Screens;
+using System.Linq;
 using Imperium.Sim;
 
 namespace Imperium.Game;
@@ -12,7 +13,8 @@ namespace Imperium.Game;
 public partial class GameScene : Node
 {
     static readonly double[] SPEEDS = { 0, 1, 3, 8, 20 };
-    public static string AutoSelect, AutoTab;   // cloud screenshots: "cap" or a province id; a province tab
+    public static string AutoSelect, AutoTab;
+    public static bool AutoArmy; public static int AutoMarch;   // screenshots: select the player's largest army, march it N hops   // cloud screenshots: "cap" or a province id; a province tab
     readonly World world;
     SimRunner<DayView> runner;
     MapView map;
@@ -21,6 +23,7 @@ public partial class GameScene : Node
     Toasts toasts;
     readonly UiCtx ctx = new();
     volatile int panelPid = -1;   // province whose panel the sim thread builds with each frame
+    volatile int panelArmy = -1;  // selected army (its panel wins over the province's while it exists)
     double panelAge;
     DayView shown;
     int speed;
@@ -39,20 +42,24 @@ public partial class GameScene : Node
         side = new SidePanel(); AddChild(side);
         toasts = new Toasts(); AddChild(toasts);
         ctx.Me = world.playerId;
-        ctx.ActImpl = (name, f, okMsg) =>
+        ctx.ActImpl = (name, f) =>
         {
-            runner.Post(name, w => { var (ok, why) = f(w); if (ok ? okMsg != null : why != null) ctx.Toasts.Enqueue((ok, ok ? okMsg : why)); });
+            runner.Post(name, w => { var (ok, msg) = f(w); if (msg != null) ctx.Toasts.Enqueue((ok, msg)); });
             RebuildPanelNow();
         };
         ctx.RefreshImpl = RebuildPanelNow;
-        ctx.SelectProvinceImpl = pid => { map.Selected = pid; SelectProvince(pid); };
-        map.ProvinceClicked += SelectProvince;
+        // may be called on the sim thread (inside an order): only set the field; _Process syncs the map
+        ctx.SelectArmyImpl = id => { panelArmy = id; if (id < 0) ctx.MoveMode = false; };
+        ctx.SelectProvinceImpl = pid => { panelArmy = -1; ctx.MoveMode = false; map.Selected = pid; SelectProvince(pid); };
+        ctx.MoveModeImpl = on => { ctx.MoveMode = on; RebuildPanelNow(); };
+        map.ProvinceClicked += OnProvinceClick;
+        map.ArmyClicked += id => { ctx.MoveMode = false; panelArmy = id; RebuildPanelNow(); };
+        map.RightClicked += OnRightClick;
         DayView prev = null;
         runner = new SimRunner<DayView>(world, w =>
         {
             var v = DayView.Project(w, prev, -1); prev = v;
-            int pp = panelPid;
-            if (pp >= 0) { v.Panel = ProvincePanel.Build(w, ctx, pp); v.PanelFor = pp; }
+            (v.Panel, v.PanelFor) = BuildPanel(w);
             return v;
         }, lead: 3);
         shown = runner.Invoke(w => DayView.Project(w, null, -1));
@@ -65,6 +72,23 @@ public partial class GameScene : Node
             map.Selected = pid; SelectProvince(pid);
             if (autoShot != null) { shotDays = 0; }
         }
+        if (AutoArmy)
+        {
+            int aid = runner.Invoke(w =>
+            {
+                if (w.playerId is not int me) return -1;
+                var a = Armies.byOwner(w, me).OrderByDescending(x => Combat.unitCount(x.units)).FirstOrDefault();
+                if (a == null) return -1;
+                if (AutoMarch > 0)
+                {   // a province AutoMarch hops away along the neighbour graph
+                    int at = a.loc; var seen = new System.Collections.Generic.HashSet<int> { at };
+                    for (int i = 0; i < AutoMarch; i++) { var nx = w.provinces[at].neighbors.Select(n => n.id).FirstOrDefault(id => !seen.Contains(id) && (w.provinces[id].owner == me || w.provinces[id].owner == null), -1); if (nx < 0) break; seen.Add(nx); at = nx; }
+                    var r = Armies.orderMove(w, a, at); GD.Print($"auto march to {w.provinces[at].name}: {r.ok} {r.reason} {r.days}");
+                }
+                return a.id;
+            });
+            if (aid >= 0) { panelArmy = aid; map.SelectedArmy = aid; RebuildPanelNow(); }
+        }
     }
 
     void SelectProvince(int pid)
@@ -73,12 +97,50 @@ public partial class GameScene : Node
         RebuildPanelNow();
     }
 
+    void OnProvinceClick(int pid)
+    {
+        if (ctx.MoveMode && panelArmy >= 0 && pid >= 0) { OrderArmy(panelArmy, pid); ctx.MoveMode = false; map.Selected = panelPid; return; }
+        panelArmy = -1; ctx.MoveMode = false;
+        SelectProvince(pid);
+    }
+
+    /// <summary>1.4.7 app.onMapRightClick: with one of your armies selected, march there (attacking if it isn't yours).</summary>
+    void OnRightClick(int pid, int army, Vector2 at)
+    {
+        if (panelArmy >= 0 && pid >= 0 && runner.Invoke(w => w.armies[panelArmy]?.owner == w.playerId)) { OrderArmy(panelArmy, pid); ctx.MoveMode = false; }
+    }
+
+    void OrderArmy(int aid, int pid) => ctx.ActMsg("move", w =>
+    {
+        var a = w.armies[aid]; if (a == null || a.owner != w.playerId) return (false, null);
+        var p = w.provinces[pid];
+        var t = p.owner != a.owner ? new ArmiesTask { type = "attack", target = pid } : null;
+        if (t != null) a.stance = "attack";
+        var r = Armies.orderMove(w, a, pid, t);
+        return (r.ok, r.ok ? $"{a.name} marching to {p.name} ({Imperium.Core.Js.Str(r.days)} days)." : r.reason);
+    });
+
+    /// <summary>The open panel and its key, built on the sim thread: the selected army's, else the province's.</summary>
+    (Imperium.Client.UNode, long) BuildPanel(World w)
+    {
+        int aid = panelArmy;
+        if (aid >= 0)
+        {
+            var n = ArmyPanel.Build(w, ctx, aid);
+            if (n != null) return (n, -2 - aid);
+            panelArmy = -1;
+        }
+        int pp = panelPid;
+        return pp >= 0 ? (ProvincePanel.Build(w, ctx, pp), pp) : (null, -1);
+    }
+
+    long SelKey => panelArmy >= 0 ? -2 - panelArmy : panelPid;
+
     /// <summary>Build the open panel right away on the sim thread (selection, tab change, after an order).</summary>
     void RebuildPanelNow()
     {
-        int pp = panelPid;
-        if (pp < 0) { side.Show(null); return; }
-        side.Show(runner.Invoke(w => ProvincePanel.Build(w, ctx, pp)));
+        var (n, _) = runner.Invoke(BuildPanel);
+        side.Show(n);
         panelAge = 0;
     }
 
@@ -96,6 +158,7 @@ public partial class GameScene : Node
         if (e is InputEventKey k && k.Pressed && !k.Echo)
         {
             if (k.Keycode == Key.Space) SetSpeed(speed == 0 ? 1 : 0);
+            else if (k.Keycode == Key.Escape && ctx.MoveMode) { ctx.MoveMode = false; RebuildPanelNow(); }
             else if (k.Keycode >= Key.Key1 && k.Keycode <= Key.Key4) SetSpeed((int)(k.Keycode - Key.Key0));
         }
     }
@@ -116,7 +179,8 @@ public partial class GameScene : Node
         }
         // live panel: refresh from the shown frame at most twice a second, never under a held mouse button
         panelAge += delta;
-        if (panelPid >= 0 && shown.PanelFor == panelPid && shown.Panel != null && panelAge > 0.5 && !side.ButtonHeld) { side.Show(shown.Panel); panelAge = 0; }
+        if (map.SelectedArmy != panelArmy) { map.SelectedArmy = panelArmy; }
+        if (shown.PanelFor == SelKey && shown.Panel != null && panelAge > 0.5 && !side.Busy) { side.Show(shown.Panel); panelAge = 0; }
         while (ctx.Toasts.TryDequeue(out var t)) toasts.Show(t.msg, t.ok);
         if (autoShot != null && shown.Day >= shotDays) TakeShot();
     }

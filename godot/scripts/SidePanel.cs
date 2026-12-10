@@ -12,6 +12,8 @@ public partial class SidePanel : CanvasLayer
     Control content;
     public bool MouseInside => panel.Visible && panel.GetGlobalRect().HasPoint(panel.GetViewport().GetMousePosition());
     public bool ButtonHeld => MouseInside && Input.IsMouseButtonPressed(MouseButton.Left);
+    /// <summary>The player is in the middle of something here (mouse held, a drop-down open, typing): don't rebuild.</summary>
+    public bool Busy => ButtonHeld || UiView.OpenPopups > 0 || (panel.GetViewport().GuiGetFocusOwner() is LineEdit le && panel.IsAncestorOf(le));
 
     public override void _Ready()
     {

@@ -30,7 +30,14 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
 - [x] P4 AI (Ai/*.cs, one partial class Ai + AiAnswers/AiMemory/AiRival/AiBrain forwarders)
 - [x] P4 full-tick parity: BIT-EXACT (DIFFTOL=0) for 1825 days from y25/y50/y75 Large saves (2026-12-10)
 - [ ] World generation port (P5 can start from JS day-0 saves made by tools/js-bridge/mksave.mjs)
-- [ ] P5 speed (C# ~26-48 ms/day at y25-75 before optimisation; gate <=20 ms/day y150) + 3 seeds x 150y + checkpoint report
+- [x] Year 1 from a day-0 save is bit-exact (fixed: govChanged is undefined for starting realms); day 0 -> y25 of seed
+      r12 equals 1.4.7's tools/simulate.js checkpoint (only the tool-written stats.milPts differs)
+- [ ] P5 speed, bit-exact throughout (2026-12-10): y75 ~21 ms/day, y150 ~23 ms/day (1.4.7: 271), slowest day 65-85 ms
+      (gates 20 / 60). Done: treaty/wars/char/army-owner/relation indexes, map-version memos (strength, paid garrison,
+      maintenance, sector output), monthly greedy loops cached, TieredPGO off, GC gen0 16 MB (max pause 90 -> ~26 ms).
+- [ ] P5 long equality: seeds r12 (y75->y150), r7, r31 (y0->y150) running in 1.4.7 and C#; compare saves every 25 years
+- [ ] P5 normal mode (per-realm RNG streams, staggered monthly work, parallel realm/think phases) + G5 1-vs-N hash
+- [ ] Checkpoint report
 
 ## Parity harness (how to check a change)
 - `node tools/js-bridge/step.mjs /tmp/i147/imperium SAVE OUT day N` vs `Imperium.Headless step SAVE OUT day N`, then
@@ -43,6 +50,17 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
   Math.Pow/Exp/Log/Cos/Sin/Atan2 in the sim); Js.Str must equal Number.prototype.toString (cache signatures use it);
   fields missing in JS saves must default like JS (Province.nobles = NaN); IdMap remove+re-add must not duplicate keys;
   history entries share live member lists (JS aliasing).
+
+## Speed tooling (P5)
+- `Imperium.Headless bench SAVE N [out]`: ms/day, slowest day after a 60-day warm-up with its phase split, GC counts.
+  Run with `DOTNET_GCgen0size=0x1000000` (the game will set the same). Short benches leave monthly code at tier-0 JIT
+  (it runs 12 times a year); measure month-start cost with a ReadyToRun publish
+  (`dotnet publish -c Release -r linux-x64 --self-contained false -p:PublishReadyToRun=true -o DIR`) or 1000+ days.
+- `IMP_PROF=1` turns on scoped timers (`using var __prof = Imperium.Core.Prof.S("name");` at the top of a function):
+  incl/self ms per day and the slowest day's self times. Off by default (one static bool check).
+- Memo rule: a cache must be keyed on everything it reads (map identity + OMap/NumMap.Version, IdMap.Version) or follow
+  the JS cache's own staleness (per-day caches stay stale within the day, e.g. the living-character index).
+- `micro SAVE` (Cli.cs) is a scratch micro-benchmark; `stab SAVE kid` prints a realm's stability rows.
 
 ## Module checklist (JS file -> C# file, status)
 

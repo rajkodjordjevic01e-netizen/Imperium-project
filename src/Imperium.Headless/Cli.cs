@@ -15,6 +15,7 @@ public static class Cli
             case "step": return Step(args[1], args[2], args[3], args.Length > 4 ? int.Parse(args[4]) : 1);
             case "micro": return Micro(args[1]);
             case "savebench": return SaveBench(args[1]);
+            case "mapshot": { var w = LoadAny(args[1]); var sw = Stopwatch.StartNew(); var t = Imperium.Client.MapImages.BakeTerrain(w); double tb = sw.Elapsed.TotalMilliseconds; var v = Imperium.Client.DayView.Project(w, null, -1); var o = Imperium.Client.MapImages.Political(w, v); double to = sw.Elapsed.TotalMilliseconds - tb; var c = Imperium.Client.MapImages.Compose(t, o); File.WriteAllBytes(args[2], Imperium.Client.Png.Encode(c.W, c.H, c.Px)); Console.WriteLine($"terrain {tb:F0} ms, political {to:F0} ms, {c.W}x{c.H} -> {args[2]}; {v.Date}, focus {v.FocusName}"); return 0; }
             case "runahead": return RunAhead(args[1], int.Parse(args[2]), double.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture), args.Length > 4 ? int.Parse(args[4]) : 3, args.Length > 5 ? args[5] : null);
             case "stab": { var w = LoadAny((args[1])); var k = w.kingdoms[int.Parse(args[2])]; foreach (var (l, v) in Economy.stabilityBreakdown(w, k)) Console.WriteLine($"{l}: {v}"); Console.WriteLine($"legit {k.legitimacy} stats {k.stats != null} happy {k.stats?.happiness}"); return 0; }
             case "bench": return Bench(args[1], int.Parse(args[2]), args.Length > 3 ? args[3] : null);

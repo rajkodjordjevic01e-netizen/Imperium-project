@@ -1,0 +1,58 @@
+using Imperium.Core;
+using Imperium.Sim;
+
+namespace Imperium.Client;
+
+/// <summary>
+/// What the screen needs from one simulated day, copied on the sim thread (SimRunner projector) so the front end never
+/// reads the live World. Small: per-province owner/controller plus top-bar numbers. Screens that need more ask the
+/// runner with Invoke while open.
+/// </summary>
+public sealed class DayView
+{
+    public int Day;
+    public string Date;
+    public int[] Owner;          // per province, -1 = none
+    public int[] Controller;     // per province, -1 = none
+    public byte[] ProvType;      // 0 normal, 1 independent, 2 barbarian
+    public long OwnerSig;        // changes when any owner/controller changes
+    public int Focus;            // realm shown in the top bar (player, else largest)
+    public string FocusName;
+    public double Gold, Food, Wood, Stone, Iron, Pop;
+    public int Provinces, AliveRealms, ActiveWars;
+
+    public static DayView Project(World w, DayView prev, int focus)
+    {
+        int n = w.provinces.Count;
+        var v = new DayView { Day = w.day, Date = Util.fmtDate(w.day), Owner = new int[n], Controller = new int[n], ProvType = new byte[n] };
+        long sig = 17;
+        for (int i = 0; i < n; i++)
+        {
+            var p = w.provinces[i];
+            int o = p.owner ?? -1, c = p.controller ?? -1;
+            v.Owner[i] = o; v.Controller[i] = c;
+            v.ProvType[i] = p.type == "independent" ? (byte)1 : p.type == "barbarian" ? (byte)2 : (byte)0;
+            sig = sig * 1_000_003 + (o + 2) * 4099 + (c + 2) * 7 + v.ProvType[i];
+        }
+        v.OwnerSig = sig;
+        // Reuse the previous arrays when nothing changed, so the renderer can skip rebuilding by reference.
+        if (prev != null && prev.OwnerSig == sig) { v.Owner = prev.Owner; v.Controller = prev.Controller; v.ProvType = prev.ProvType; }
+        foreach (var k in w.kingdoms) if (k.alive) v.AliveRealms++;
+        foreach (var war in w.wars) if (war.active) v.ActiveWars++;
+        int f = focus >= 0 && focus < w.kingdoms.Count && w.kingdoms[focus].alive ? focus : w.playerId ?? Largest(w);
+        var K = w.kingdoms[f];
+        v.Focus = f; v.FocusName = K.name; v.Provinces = K.provinces.Count;
+        v.Gold = Res(K, "gold"); v.Food = Res(K, "food"); v.Wood = Res(K, "wood"); v.Stone = Res(K, "stone"); v.Iron = Res(K, "iron");
+        foreach (var pid in K.provinces) v.Pop += w.provinces[pid].pop;
+        return v;
+    }
+
+    static double Res(Kingdom k, string r) => k.res.Get(r, 0);
+
+    public static int Largest(World w)
+    {
+        int best = 0, n = -1;
+        foreach (var k in w.kingdoms) if (k.alive && k.provinces.Count > n) { n = k.provinces.Count; best = k.id; }
+        return best;
+    }
+}

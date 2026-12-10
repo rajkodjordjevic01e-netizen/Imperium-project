@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Imperium.Core\Imperium.Core.csproj" />
+    <ProjectReference Include="..\Imperium.Client\Imperium.Client.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

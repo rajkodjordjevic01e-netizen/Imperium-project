@@ -4,3 +4,5 @@ obj/
 build/
 test-output/
 *.cpuprofile
+godot/.godot/
+godot/.import/

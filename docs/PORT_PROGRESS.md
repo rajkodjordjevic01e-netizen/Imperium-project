@@ -69,9 +69,20 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
       LESSON: the display thread must never spin-wait (SpinWait halved sim speed on this 4-vCPU box); sleep/yield.
 
 ## P6 front end
-- [ ] Godot 4 .NET project skeleton (godot/), headless export in the cloud
+- [x] Godot 4.7.2 .NET (editor /opt/godot, `godot` on PATH; export templates in ~/.local/share/godot/export_templates/
+      4.7.2.stable.mono, only win/linux x86_64 kept). Download: github.com/godotengine/godot-builds/releases/download/
+      4.7.2-stable/... (github.com release URLs pass the proxy; the API does not).
+- [x] src/Imperium.Client (no Godot types): DayView (per-day UI copy made on the sim thread), MapImages (terrain bake,
+      political overlay with borders/occupation stripes, RGBA bytes, ui/map.js look), Png writer.
+      `Headless mapshot SAVE OUT.png` renders the map headless.
+- [x] godot/: Main (SimRunner<DayView>, speeds 1/3/8/20, Space/1-4), MapView (terrain + overlay sprites, wheel zoom,
+      right/middle drag), TopBar. GL Compatibility renderer. Godot needs godot/Imperium.Game.sln for export.
+      Cloud run with screenshot: `xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3
+      -- --shot /tmp/x.png --days 60` (also `--save PATH`, `--speed N`).
+      Export: `godot --headless --path godot --export-release "Windows Desktop" ../build/windows/Imperium.exe`
+      (also "Linux"). Preview zip: /mnt/project-files/imperium2/preview/.
 - [ ] World generation in C# (parity with 1.4.7 day 0)
-- [ ] Map view + top bar on SimRunner, then screens per FEATURE_PARITY_MATRIX
+- [ ] Player realm + new-game setup, then screens per FEATURE_PARITY_MATRIX
 
 ## Parity harness (how to check a change)
 - `node tools/js-bridge/step.mjs /tmp/i147/imperium SAVE OUT day N` vs `Imperium.Headless step SAVE OUT day N`, then

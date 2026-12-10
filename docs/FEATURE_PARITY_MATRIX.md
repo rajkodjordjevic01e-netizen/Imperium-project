@@ -10,7 +10,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] Top bar (topbar.js): realm badge + flag, four groups of labelled figures with monthly change, trend colours, itemised breakdown tooltips, click-through to screens; clock with season, PAUSED, speeds
 - [x] Left hub bar (hubs.js): Realm, Military, Diplomacy, Court, World (keys K M D Y L), hub tabs, observer-only tabs; screen frame with header controls and Close (Esc); open screens refresh twice a second while the game runs
 - [x] Toasts (dom.js toast): action results; notifications feed with click-through (app.js notes), research-done and major-war pause (Settings)
-- [ ] Tooltips with rich content (happiness breakdown etc. as formatted text)
+- [x] Tooltips with rich content (TipLayer: heading line, signed figures coloured, wrapped at 320 px)
 - [x] Confirm / prompt dialogs (dom.js confirmDialog, promptDialog); the game pauses while open
 - [x] Decisions panel (decisions.js): AI proposals, calls to arms, events with choices, noble demands, victories; pauses the game (Settings switch), Review from the Diplomacy list
 - [x] Save / load / autosave: files in user://saves (.imp + .meta, atomic write, encode on sim thread, compress in background), Load Game from the main menu, autosave every N months into 3 rotating slots, 1.4.7 .json saves in the folder import. [ ] native file picker
@@ -23,9 +23,9 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] Hover highlight, click to select province
 - [x] Map modes: terrain, economic, resource, diplomatic, military, religion, culture, population, unrest (palette built on the sim thread, Shift+1-0, buttons, legend)
 - [x] Fog of war veil + last-seen owners (borders and labels follow what the player believes)
-- [~] Seasons tint. [ ] frozen/muddy rivers
+- [x] Seasons tint, frozen/muddy rivers
 - [x] Realm name labels (size by area), province names when zoomed in
-- [x] Markers: capitals (crown, Great Power), armies (banners), fleets (ships, routes), sieges, camps, free cities, forts, plague, holy sites, special resources. [x] flags beside capitals. [ ] trade routes (economic/diplomatic modes)
+- [x] Markers: capitals (crown, Great Power), armies (banners), fleets (ships, routes), sieges, camps, free cities, forts, plague, holy sites, special resources. [x] flags beside capitals. [x] trade routes (economic/diplomatic modes)
 - [x] Minimap (click/drag, view frame, own armies), legend, province/realm search, zoom/whole-world/capital buttons
 - [x] Right-click context menu (contextmenu.js, ctx14.js): every 1.4.7 item incl. diplomacy (likely/unlikely), war by casus belli, faith, crown & court, private wars, province policy + investment, vassal, federation, tribes, Great Power/prestige, spies, army side menus; greyed items say why. [ ] shift-queue, ctrl multi-select, View settlement; realm/war/federation/espionage screens it links to
 

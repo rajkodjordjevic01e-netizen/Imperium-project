@@ -17,6 +17,7 @@ public partial class Main : Node
 
     public override void _Ready()
     {
+        AddChild(new TipLayer());
         var args = OS.GetCmdlineUserArgs();
         string savePath = null, playAs = null, seed = null, size = "large"; bool setup = false, player = false;
         for (int i = 0; i < args.Length; i++)
@@ -33,6 +34,7 @@ public partial class Main : Node
             else if (args[i] == "--tab" && i + 1 < args.Length) GameScene.AutoTab = args[++i];
             else if (args[i] == "--army") GameScene.AutoArmy = true;
             else if (args[i] == "--fleet") GameScene.AutoFleet = true;
+            else if (args[i] == "--hover" && i + 1 < args.Length) { var xy = args[++i].Split(','); GameScene.AutoHover = new Vector2(float.Parse(xy[0]), float.Parse(xy[1])); }
             else if (args[i] == "--as" && i + 1 < args.Length) playAs = args[++i];
             else if (args[i] == "--menu" && i + 1 < args.Length) GameScene.AutoMenu = args[++i];
             else if (args[i] == "--screen" && i + 1 < args.Length) GameScene.AutoScreen = args[++i];

@@ -436,11 +436,18 @@ public partial class GameScene : Node
             Imperium.Client.Screens.SystemScreens.SaveGame(ctx, Imperium.Client.SaveStore.NextAutosave(ctx.SaveDir), $"Autosave — {shown.Date}", quiet: true);
     }
 
+    public static Vector2? AutoHover;
     async void TakeShot()
     {
         var path = autoShot; autoShot = null;
         SetSpeed(0);
         if (AutoScreen == "decision") { ShowNextDecision(); await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
+        if (AutoHover is Vector2 hv)
+        {   // screenshot of a hover tip: move the mouse there and wait for the tip delay
+            Input.WarpMouse(hv);
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = hv, GlobalPosition = hv });
+            await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+        }
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng(path);
         GD.Print($"shot {path} day {shown.Day} {shown.Date} stalls {runner.Stalls} slowest tick {runner.MaxTickMs:F1} ms");

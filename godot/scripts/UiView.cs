@@ -37,7 +37,7 @@ public static class UiView
             "swatch" => new ColorRect { Color = new Color(n.Color ?? "#888888"), CustomMinimumSize = new Vector2(14, 14) },
             _ => new Label { Text = $"[{n.Kind}]" },
         };
-        if (n.Tip != null && n.Kind != "input") c.TooltipText = n.Tip;
+        if (n.Tip != null && n.Kind != "input") TipLayer.Attach(c, n.Tip);
         if (n.Has("grow")) c.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         if (n.MinW > 0 && n.Kind != "range") c.CustomMinimumSize = new Vector2(n.MinW, c.CustomMinimumSize.Y);
         if (n.Has("dim")) c.Modulate = new Color(1, 1, 1, 0.55f);
@@ -137,10 +137,11 @@ public static class UiView
         row.AddThemeConstantOverride("separation", 4); row.AddThemeConstantOverride("h_separation", 4); row.AddThemeConstantOverride("v_separation", 4);
         foreach (var (id, label, tip) in n.Options)
         {
-            var b = new Button { Text = label, TooltipText = tip ?? "", MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+            var b = new Button { Text = label, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
             if (id == n.Selected) StyleBtn(b, "active");
             string pick = id;
             b.Pressed += () => n.OnPick?.Invoke(pick);
+            if (!string.IsNullOrEmpty(tip)) TipLayer.Attach(b, tip);
             row.AddChild(b);
         }
         return row;

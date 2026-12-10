@@ -39,7 +39,7 @@ public static class UiView
         };
         if (n.Tip != null && n.Kind != "input") c.TooltipText = n.Tip;
         if (n.Has("grow")) c.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        if (n.MinW > 0) c.CustomMinimumSize = new Vector2(n.MinW, c.CustomMinimumSize.Y);
+        if (n.MinW > 0 && n.Kind != "range") c.CustomMinimumSize = new Vector2(n.MinW, c.CustomMinimumSize.Y);
         if (n.Has("dim")) c.Modulate = new Color(1, 1, 1, 0.55f);
         if (n.Has("card") && n.Kind is "col" or "row")
         {   // 1.4.7 .card: a faint framed box
@@ -123,7 +123,7 @@ public static class UiView
     static Control ChoiceRow(UNode n)
     {
         // a short choice stays on one line (a flow container inside a flowing row would stack its buttons)
-        Container row = n.Options.Sum(o => o.label.Length) <= 48 ? new HBoxContainer() : new HFlowContainer();
+        Container row = n.Options.Sum(o => o.label.Length) <= 34 ? new HBoxContainer() : new HFlowContainer();
         row.AddThemeConstantOverride("separation", 4); row.AddThemeConstantOverride("h_separation", 4); row.AddThemeConstantOverride("v_separation", 4);
         foreach (var (id, label, tip) in n.Options)
         {
@@ -218,8 +218,10 @@ public static class UiView
     static Control RangeRow(UNode n)
     {
         var row = new HBoxContainer(); row.AddThemeConstantOverride("separation", 10);
-        var s = new HSlider { MinValue = n.Min, MaxValue = n.Max, Step = n.Step, Value = n.Value, CustomMinimumSize = new Vector2(220, 20), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        var s = new HSlider { MinValue = n.Min, MaxValue = n.Max, Step = n.Step, Value = n.Value, CustomMinimumSize = new Vector2(n.MinW > 0 ? n.MinW : 220, 20), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        if (n.MinW <= 0) s.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         var l = new Label { Text = n.Fmt != null ? n.Fmt(n.Value) : n.Value.ToString() };
+        if (n.MinW > 0) { l.AddThemeFontSizeOverride("font_size", UiTheme.Small); l.CustomMinimumSize = new Vector2(34, 0); }
         s.ValueChanged += v => { l.Text = n.Fmt != null ? n.Fmt(v) : v.ToString(); n.OnValue?.Invoke(v); };
         row.AddChild(s); row.AddChild(l);
         return row;

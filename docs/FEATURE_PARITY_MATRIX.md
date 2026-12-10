@@ -32,9 +32,9 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 ## Side panel (side.js)
 - [x] Province header, status chips, overview table, output per month, local tax, annex, colonize, barbarian camp info
 - [x] Construction queue (hurry, cancel), Build tab with filters
-- [ ] Governor appointment, baron card, invest slider (autonomy), crown lands
-- [ ] Work tab (workforce sliders)
-- [x] Recruit tab (amounts, from-provinces), Garrison tab. [x] Ships tab (shipyard). [ ] Work tab, unit thumbnails
+- [x] Governor appointment, baron card (focus, grant to house), invest slider (autonomy), crown lands (take/grant), guild choice
+- [x] Work tab (workforce sliders, Auto; shows the plan without storing it)
+- [x] Recruit tab (amounts, from-provinces), Garrison tab. [x] Ships tab (shipyard). [x] Work tab. [ ] unit thumbnails
 - [x] Army panel (armyPanel): units, general, formation, stance, split/merge/disband, to/from garrison, move orders (Move button, right-click), banners on the map with routes. [x] naval rows (embark/land). [ ] flags on banners, character portraits
 - [x] Fleet panel (fleetui.js): status, ships, admiral, sail (button + right-click), anchor, land, embark, return to port, rename, scuttle
 - [x] Kingdom card for foreign provinces (kingdomCard)

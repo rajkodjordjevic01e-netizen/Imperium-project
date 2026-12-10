@@ -121,7 +121,9 @@ public partial class GameScene : Node
         SetSpeed(autoShot != null && AutoSelect == null ? 4 : world.playerId != null ? 0 : speed);
         if (AutoSelect != null)
         {
-            int pid = AutoSelect == "cap" ? runner.Invoke(w => w.kingdoms[w.playerId ?? 0].capital) : int.Parse(AutoSelect);
+            int pid = AutoSelect == "cap" ? runner.Invoke(w => w.kingdoms[w.playerId ?? 0].capital)
+                : AutoSelect == "own" ? runner.Invoke(w => { var K = w.kingdoms[w.playerId ?? 0]; return K.provinces.FirstOrDefault(q => q != K.capital, K.capital); })
+                : int.Parse(AutoSelect);
             if (AutoTab != null) ctx.Tabs["prov"] = AutoTab;
             map.Selected = pid; SelectProvince(pid);
             if (autoShot != null) { shotDays = 0; }

@@ -53,7 +53,7 @@ public static class ProvincePanel
         string tab = "overview";
         if (mine)
         {
-            var list = new List<(string, string)> { ("overview", "Overview"), ("build", "Build" + (p.queue.Count > 0 ? $" ({p.queue.Count})" : "")),
+            var list = new List<(string, string)> { ("overview", "Overview"), ("build", "Build" + (p.queue.Count > 0 ? $" ({p.queue.Count})" : "")), ("work", "Work"),
                 ("recruit", "Recruit" + (p.recruitQueue.Count > 0 ? $" ({p.recruitQueue.Count})" : "")), ("garrison", "Garrison") };
             if (p.coastal) list.Add(("ships", "Ships" + (p.shipQueue?.Count > 0 ? $" ({p.shipQueue.Count})" : "")));
             var t = Tabs(c, "prov", list.ToArray());
@@ -62,6 +62,7 @@ public static class ProvincePanel
         }
         if (tab == "overview") root.Kids.Add(Overview(s, c, me, p));
         if (tab == "build") root.Kids.Add(BuildTab(s, c, me, p));
+        if (tab == "work") root.Kids.Add(WorkTab(s, c, me, p));
         if (tab == "recruit") root.Kids.Add(ProvinceMilitary.Recruit(s, c, me, p));
         if (tab == "garrison") root.Kids.Add(ProvinceMilitary.Garrison(s, c, me, p));
         if (tab == "ships") root.Kids.Add(FleetPanel.ShipsTab(s, c, me, p));
@@ -115,7 +116,23 @@ public static class ProvincePanel
         if (me != null && p.owner == me.id)
         {
             var tl = C.TAX_LEVELS;
+            // governor (1.4.2: the manager appoints the governor of a managed province)
+            var gov = p.governor != null ? s.chars[p.governor.Value] : null;
+            int gpid = p.id, gkid = me.id;
             el.Kids.Add(Sep());
+            if (Autonomy.isAutonomous(me, p) && !me.autoManage)
+                el.Kids.Add(Field("Governor", T(gov != null ? ArmyPanel.CharLabel(s, me, gov, "admin") : "none yet (the manager will appoint one)", "small")));
+            else
+            {
+                var opts = new List<(string, string, string)> { ("", "— no governor —", null) };
+                if (gov != null) opts.Add((Js.Str(gov.id), ArmyPanel.CharLabel(s, me, gov, "admin"), null));
+                foreach (var ch in Chars.availableForPost(s, me, "governor")) opts.Add((Js.Str(ch.id), ArmyPanel.CharLabel(s, me, ch, "admin"), null));
+                el.Kids.Add(Field("Governor", Select(opts, gov != null ? Js.Str(gov.id) : "", v =>
+                {
+                    if (v == "") c.Act("dismissGovernor", w => { var q = w.provinces[gpid]; if (q.governor is int gid && w.chars[gid] is Character g0) g0.post = null; q.governor = null; return (true, null); }, null);
+                    else { int cid = int.Parse(v); c.Act("appointGovernor", w => { var x = Governors.appointGovernor(w, w.kingdoms[gkid], w.provinces[gpid], w.chars[cid]); return (x.ok, x.reason); }, "Governor appointed."); }
+                })));
+            }
             el.Kids.Add(Field("Local tax rate", Choice(new[] { ("", $"Realm default ({tl[(int)me.taxLevel].name})", (string)null) }.Concat(tl.Select((x, i) => (i.ToString(), x.name, $"{Signed(x.happy)} happiness"))),
                 p.taxOverride is double to ? ((int)to).ToString() : "", v =>
                 {
@@ -150,6 +167,109 @@ public static class ProvincePanel
                 el.Kids.Add(T("Threat", "small")); el.Kids.Add(BarV(p.camp.threat, 100, "red"));
                 el.Kids.Add(T("Destroy the camp with an army for loot and prestige. Barbarians raid nearby realms when their threat is high.", "small muted"));
             }
+        }
+        return el;
+    }
+
+    /// <summary>side.js workTab: who runs the province (baronCard), its guild, and for the capital the work sliders.</summary>
+    static UNode WorkTab(World s, UiCtx c, Kingdom k, Province p)
+    {
+        var el = Col();
+        el.Kids.Add(BaronCard(s, c, p));
+        int pid = p.id, kid = k.id;
+        if (Economy.lvl(p, "guildhall") > 0)
+        {
+            var g = Economy.guildOf(p);
+            var row = Row(T("Guild:", "small", "A Guildhall houses one guild that boosts one product per Guildhall level."),
+                Btn("Auto", () => c.Act("guild", w => { w.provinces[pid].guild = null; return (true, null); }, null), "small" + (p.guild == null ? " active" : ""), $"Follow what the province makes most (now {C.ROLES.guilds[g].name})."));
+            foreach (var id in C.ROLES.guilds.Keys())
+            {
+                var d = C.ROLES.guilds[id]; string gid = id;
+                row.Kids.Add(Btn(d.name, () => c.Act("guild", w => { w.provinces[pid].guild = gid; return (true, null); }, null), "small" + (p.guild == id ? " active" : ""),
+                    $"+{Js.Str(Math.Round(d.per * 100))}% {d.res} per Guildhall level (now +{Js.Str(Math.Round(d.per * Economy.lvl(p, "guildhall") * 100))}%)."));
+            }
+            el.Kids.Add(Card(row));
+        }
+        if (p.id != k.capital) { el.Kids.Add(T("Its manager staffs the jobs by the province focus. Only the capital's work sliders are set by hand.", "small muted")); return el; }
+        // screens never change the game: show the plan the sim would make (ensureWork) without storing it
+        var work = p.work == null || p.work.Has("harbor") || p.work.Has("construction") ? Workforce.autoShares(p, k) : p.work;
+        var workers = p.workers ?? new NumMap();
+        double W = Workforce.workforceOf(p), used = 0, now = 0;
+        foreach (var x in C.SECTORS) { used += work.Get(x, 0); now += workers.Get(x, 0); }
+        el.Kids.Add(T($"Workforce: {Num(W)} (60% of {Num(Strata.peasants(p))} peasants; nobles never work). Idle: {Js.Str(Math.Round(Math.Max(0, 1 - used) * 100))}% planned, {Num(Math.Max(0, W - now))} now. Idle hands are the pool for recruits. Workers move 15% of the way to new targets each day.", "small"));
+        el.Kids.Add(Row(Btn(p.workAuto ? "Auto (on)" : "Auto", () => c.Act("workAuto", w => { var q = w.provinces[pid]; q.work = Workforce.autoShares(q, w.kingdoms[kid]); q.workAuto = true; Workforce.ensureWork(q, w.kingdoms[kid]); return (true, null); }, null),
+                "small" + (p.workAuto ? " active" : ""), "Enough food for the realm first, then each worker where the next one is worth most at realm prices. Re-planned every month.")));
+        el.Kids.Add(T(p.workAuto ? "Sliders are planned automatically each month. Moving one switches this province to manual." : "Manual plan.", "small muted"));
+        var tbl = Col();
+        foreach (var x in C.SECTORS)
+        {
+            string g = C.SECTOR_GOOD[x], sx = x; double n = workers.Get(x, 0);
+            string tip = $"{C.SECTOR_NAME[x]}: the first worker makes {Workforce.marginalOf(p, x, 0, k):0.000} {g} a day; the next one now adds {Workforce.marginalOf(p, x, n, k):0.000}. The land here takes about {Num(Math.Round(Workforce.crowdOf(p, x)))} workers before each new one adds less than 40%."
+                + (x == "quarry" ? " −1 happiness per 1,000 workers." : x == "iron_mine" ? " −2 happiness per 1,000 workers." : "");
+            tbl.Kids.Add(RowC("nowrap", T(C.SECTOR_NAME[x], null, tip).W(52),
+                Range(0, 100, 1, Math.Round(work.Get(x, 0) * 100), v => c.Act("workShare", w => { var r = Workforce.setShare(w.provinces[pid], sx, v / 100); return (r.ok, r.reason); }, null), v => $"{Js.Str(v)}%").W(130),
+                T($"{Num(n)} · {Num(p.stats?.@out?.Get(x, 0) ?? 0)} {g}", "small")).Tip(tip));
+        }
+        el.Kids.Add(tbl);
+        return el;
+    }
+
+    /// <summary>side.js baronCard (1.3 barons, 1.4.2 autonomy and crown lands): who runs the province, its focus and investment.</summary>
+    public static UNode BaronCard(World s, UiCtx c, Province p)
+    {
+        var k = p.owner != null ? s.kingdoms[p.owner.Value] : null;
+        if (k == null) return null;
+        if (p.id == k.capital) return Card(T("Crown land — the capital is the only province you manage directly.", "small"));
+        var me = c.Me is int m && m < s.kingdoms.Count ? s.kingdoms[m] : null;
+        bool mine = me != null && me.id == k.id;
+        int pid = p.id, kid = k.id;
+        var hs = Houses.housesOf(s, k); var hh = Houses.houseOf(s, p.baron);
+        var el = Card();
+        string slotTip = $"{Crown.crownName(k)}: {Crown.crownLands(s, k).Count} of {Js.Str(Crown.crownSlots(s, k))}. " + string.Join(", ", Crown.crownSlotRows(s, k).Where(r => r.Item2 != 0).Select(r => $"{r.Item1}: {Signed(r.Item2)}"));
+        if (Crown.isCrownLand(k, p))
+        {
+            el.Kids.Add(T($"{Crown.crownName(k)} — ruled by the crown like the capital: you build, staff and tax it yourself. Full yield.", "small", slotTip));
+            if (mine) el.Kids.Add(Btn("Grant to a house", () => c.Act("releaseCrown", w => { var r = Crown.releaseCrown(w, w.kingdoms[kid], w.provinces[pid], null); return (r.ok, r.reason ?? r.msg); }, null), "small", "Grant it to the least loyal house: +15 loyalty for that house."));
+            return el;
+        }
+        if (mine)
+        {
+            var ct = Crown.canTakeCrown(s, k, p); var price = Crown.crownPrice(s, k, p);
+            string cost = price.gold != null ? $"{Js.Str(price.gold.Value)} gold" : $"{Js.Str(price.piety ?? 0)} piety";
+            el.Kids.Add(Row(Btn($"Make {Crown.crownName(k)}", () => c.Act("takeCrown", w => { var r = Crown.takeCrown(w, w.kingdoms[kid], w.provinces[pid]); return (r.ok, r.reason ?? r.msg); }, null), "small",
+                ct.ok ? $"Rule {p.name} yourself. Costs {cost}{(hh != null ? $"; {hh.name} takes a grievance and the other houses resent it" : "")}. {slotTip}" : ct.reason, !ct.ok)));
+        }
+        if (hh == null)
+        {
+            el.Kids.Add(T("Crown governor — no house holds this land; a crown official runs it by its policy. Full yield to the crown.", "small"));
+            if (mine && hs.Count > 0)
+            {
+                var row = Row(T("Grant to:", "small muted"));
+                foreach (var x in hs.Where(x => !x.gone)) { string hid = x.id; row.Kids.Add(Btn(x.name, () => c.Act("grant", w => { var r = Houses.grantProvince(w, w.kingdoms[kid], w.provinces[pid], hid); return (r.ok, r.reason); }, null), "small", $"{x.name}: loyalty {Js.Str(Math.Round(x.loyalty))}. The house is grateful.")); }
+                el.Kids.Add(row);
+            }
+        }
+        else
+        {
+            var head = Houses.headOf(s, hh); double share = Houses.crownShare(s, p);
+            string btip = $"The baron keeps 10% to build with (purse {Num(p.purse)} gold) and skims more when disloyal. Noble levies: {Js.Str(Math.Round(Houses.levyFactor(s, p) * 100))}%.";
+            el.Kids.Add(RowC("nowrap", Swatch(Houses.houseColor(hh)), T($"Baron: {(head != null ? head.name + " of " : "")}{hh.name}", "small b", btip)));
+            el.Kids.Add(T($"House loyalty {Js.Str(Math.Round(hh.loyalty))}, the crown receives {Js.Str(Math.Round(share * 100))}%.", "small", btip));
+        }
+        if (mine)
+        {
+            var row = Row(T("Focus:", "small muted"));
+            foreach (var f in C.FOCUS.Keys())
+            {
+                var d = C.FOCUS[f]; string ff = f;
+                row.Kids.Add(Btn(d.name, () => c.Act("focus", w => { var q = w.provinces[pid]; var r = Houses.setFocus(w, w.kingdoms[kid], q, ff); q.focusSetByAi = false; return (r.ok, r.reason); }, null), "small" + (p.focus == f ? " active" : ""),
+                    "Builds first: " + string.Join(", ", d.builds.Select(b => C.BUILDINGS[b]?.name ?? b)) + "."));
+            }
+            el.Kids.Add(row);
+            el.Kids.Add(Col(T("Investment (share of its gold income paid into its building fund):", "small muted"),
+                Range(0, Autonomy.INVEST_MAX * 100, 5, Math.Round(Autonomy.investOf(p) * 100), v => c.Act("invest", w => { var q = w.provinces[pid]; var r = Autonomy.setInvest(w, w.kingdoms[kid], q, v / 100); if (r.ok) q.investSetByPlayer = true; return (r.ok, r.reason); }, null),
+                    v => $"{Js.Str(v)}% = {Num(Math.Round(Autonomy.provinceGoldMonth(p) * v / 100))} gold/month")).Tip(
+                $"Each month the crown pays this share of the province's gold income ({Num(Autonomy.provinceGoldMonth(p))} gold/month) into its building fund. The manager buys materials with it: your wood, stone and iron are never used. Fund now: {Num(p.purse)} gold."));
         }
         return el;
     }

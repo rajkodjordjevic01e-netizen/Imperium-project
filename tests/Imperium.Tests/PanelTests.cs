@@ -23,6 +23,24 @@ public class PanelTests
     static UNode Find(UNode root, string kind, string text, int nth = 0) => All(root).Where(x => x.Kind == kind && x.Text == text).ElementAt(nth);
 
     [Fact]
+    public void WorkTabSliderSetsTheCapitalsPlan()
+    {
+        var (w, c, _) = Game();
+        var me = w.kingdoms[w.playerId!.Value];
+        Engine.runDays(w, 1);
+        c.Tabs["prov"] = "work";
+        var panel = ProvincePanel.Build(w, c, me.capital);
+        var ranges = All(panel).Where(x => x.Kind == "range").ToList();
+        Assert.Equal(Imperium.Data.C.SECTORS.Count, ranges.Count);
+        ranges[1].OnValue(40);   // wood
+        var cap = w.provinces[me.capital];
+        Assert.Equal(0.4, cap.work["lumber_mill"], 6);
+        Assert.False(cap.workAuto);
+        Find(ProvincePanel.Build(w, c, me.capital), "btn", "Auto").OnClick();
+        Assert.True(w.provinces[me.capital].workAuto);
+    }
+
+    [Fact]
     public void RecruitTabQueuesTraining()
     {
         var (w, c, toasts) = Game();
@@ -177,7 +195,7 @@ public class PanelsDoNotChangeTheGame
             if (d == 5) foreach (var x in new[] { a, b })   // the same order in both runs, so the war (and its peace table) is on screen
                 { var mk = x.kingdoms[x.playerId!.Value]; Wars.declareWar(x, mk.id, x.kingdoms.First(k => k.alive && k.id >= 0 && k.id != mk.id && k.provinces.Count > 1).id); }
             DayView.Project(a, null, -1, MapModes.All[d % MapModes.All.Length].id);   // every map mode, fog veil, labels
-            foreach (var tab in new[] { "overview", "build", "recruit", "garrison" }) { c.Tabs["prov"] = tab; ProvincePanel.Build(a, c, (d * 7) % a.provinces.Count); ProvincePanel.Build(a, c, a.kingdoms[a.playerId!.Value].capital); }
+            foreach (var tab in new[] { "overview", "build", "work", "recruit", "garrison", "ships" }) { c.Tabs["prov"] = tab; ProvincePanel.Build(a, c, (d * 7) % a.provinces.Count); ProvincePanel.Build(a, c, a.kingdoms[a.playerId!.Value].capital); }
             foreach (var x in a.armies.Values().Take(5)) ArmyPanel.Build(a, c, x.id);
             var me = a.kingdoms[a.playerId!.Value];
             ContextMenu.Build(a, c, me.capital);

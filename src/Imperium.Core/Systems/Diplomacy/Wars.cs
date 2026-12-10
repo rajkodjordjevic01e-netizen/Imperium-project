@@ -342,6 +342,7 @@ public static partial class Wars
         state.treaties = state.treaties.Where(t => t.a != K.id && t.b != K.id).ToList();
         foreach (var f in state.federations) f.members = f.members.Where(m => m != K.id).ToList();
         foreach (var f in state.federations) if (f.members.Count < 2) Coin.vaultDissolved(state, f);
+        foreach (var f in state.federations) if (f.members.Count < 2) Subjects.disbandFedArmy(state, f);
         state.federations = state.federations.Where(f => f.members.Count >= 2).ToList();
         foreach (var c in state.coalitions) c.members = c.members.Where(m => m != K.id).ToList();
         state.coalitions = state.coalitions.Where(c => c.target != K.id && c.members.Count >= 2).ToList();

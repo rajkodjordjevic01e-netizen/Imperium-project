@@ -125,6 +125,11 @@ public static partial class Subjects
     }
     public static double vaultCap(Federation f) => FedRules.vaultCapOf(f);
     public static double fedArmyCap(Federation f) => FedRules.fedArmyCapOf(f);
+    /// <summary>2.0.1: a federation that ends takes its army with it (the general goes home).</summary>
+    public static void disbandFedArmy(World state, Federation f)
+    {
+        var a = fedArmy(state, f); f.armyId = null; if (a == null || a.fed != f.id) return; Armies.releaseGeneral(state, a); state.armies.Remove(a.id); f.armyId = null;
+    }
     public static Army fedArmy(World state, Federation f) => f.armyId != null ? state.armies[f.armyId.Value] : null;
 
     public static Res deposit(World state, Kingdom k, double gold)
@@ -157,7 +162,7 @@ public static partial class Subjects
             foreach (var m in f.members) if (state.K(m)?.alive == true) { double g = f.vault.gold * Or(f.vault.deposits[m], 0) / tot; Coin.book(state, state.kingdoms[m], g); paid += g; }
             Coin.toPool(state, f.vault.gold - paid); f.vault.gold = 0;
         }
-        var a = fedArmy(state, f); if (a != null) state.armies.Remove(a.id);
+        disbandFedArmy(state, f);
         state.federations = state.federations.Where(x => x != f).ToList();
         History.chronicle(state, "federation", $"The {f.name} broke apart ({why}); its vault was shared out by deposits.", f.members, 3);
     }
@@ -223,7 +228,7 @@ public static partial class Subjects
         foreach (var m in f.members)
         {
             var K = state.kingdoms[m]; double share = Math.Floor(want * Or(f.vault.deposits[m], 0) / tot);
-            var p = state.provinces[K.capital]; double take = Math.Min(share, Math.Floor(Or(p.pop, 0) * 0.01)); if (take <= 0) continue;
+            var p = state.provinces[K.capital]; double take = Math.Min(share, Math.Floor(Strata.peasants(p) * 0.01)); // 2.0.1: peasants only (taking from all pop could leave fewer people than nobles) if (take <= 0) continue;
             p.pop -= take; raised += take;
         }
         if (raised < 100) return;

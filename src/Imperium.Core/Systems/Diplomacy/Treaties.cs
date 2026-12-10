@@ -125,7 +125,7 @@ public static partial class Treaties
         f.members = f.members.Where(m => m != kid).ToList();
         f.cohesion = Math.Max(0, (f.cohesion ?? 70) - 10); f.contrib?.Remove(kid);
         if (f.members.Count >= 2) { var ks = new List<int> { kid }; ks.AddRange(f.members.Take(2)); History.chronicle(state, "federation", $"{state.kingdoms[kid].name} left the {f.name}{(string.IsNullOrEmpty(why) ? "" : " " + why)}.", ks, 2); }
-        if (f.members.Count < 2) { Coin.vaultDissolved(state, f); state.federations = state.federations.Where(x => x != f).ToList(); History.chronicle(state, "federation", $"The {f.name} dissolved.", new[] { kid }, 2); }
+        if (f.members.Count < 2) { Coin.vaultDissolved(state, f); Subjects.disbandFedArmy(state, f); state.federations = state.federations.Where(x => x != f).ToList(); History.chronicle(state, "federation", $"The {f.name} dissolved.", new[] { kid }, 2); }
         else if (f.leader == kid) f.leader = f.members[0];
     }
     public static Coalition coalitionAgainst(World state, int target) { foreach (var c in state.coalitions) if (c.target == target) return c; return null; }

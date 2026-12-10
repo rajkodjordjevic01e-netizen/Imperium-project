@@ -88,7 +88,19 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
       choice (name, culture group, faith, government, ruler, dynasty, flag). Tools: `Headless geo`, `newgame`,
       `newgamep` vs tools/js-bridge/geo.mjs, mkday0.mjs, mkday0p.mjs. createGame ends with a save-format round trip
       (= loading a 1.4.7 day-0 save). Godot starts a fresh world (`--seed`, `--size`) when no `--save` is given.
-- [ ] Player realm + new-game setup, then screens per FEATURE_PARITY_MATRIX
+- [x] Player realm + new-game setup, then screens per FEATURE_PARITY_MATRIX (all done)
+
+## P7 battles, art, sound, language (done)
+- [x] Battles (Core/Battle Field/Tactical/Naval; godot BattleView/NavalView), prisoners, castle sieges, unit cards.
+- [x] Settlement scene (Client/Settlement.cs + SvgCanvas.cs), sound (Client/Audio + godot Sfx/GameAudio/BattleAudio),
+      EN / SR Cyrillic / SR Latin (Client/I18n: 1.4.7 dictionary sr147.json + 2.0 strings sr20.json; godot Lang.cs).
+
+## P8 release
+- [x] Run Journal (src/Imperium.Headless/Journal: Metrics, Health, Report, RunJournal = 1.4.7 src/dev/journal). Identical
+      yearly rows, events, decades, health and event counts to 1.4.7 in parity mode (seed t1 small 12 AI, 3 years).
+      Run: `Imperium.Headless journal <dir> <seed> <years> [size] [ai] [label]` (normal mode; IMP_MODE=parity for 1.4.7
+      timing + dice). Journal folder shared with 1.4.7: /mnt/project-files/imperium-sims/journal (run-006 = 1.4.7 r12).
+- [ ] 150-year release run (run-007_2.0_r12_150y), release report.
 
 ## Parity harness (how to check a change)
 - `node tools/js-bridge/step.mjs /tmp/i147/imperium SAVE OUT day N` vs `Imperium.Headless step SAVE OUT day N`, then

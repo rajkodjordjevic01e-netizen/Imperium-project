@@ -14,7 +14,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] Confirm / prompt dialogs (dom.js confirmDialog, promptDialog); the game pauses while open
 - [x] Decisions panel (decisions.js): AI proposals, calls to arms, events with choices, noble demands, victories; pauses the game (Settings switch), Review from the Diplomacy list
 - [x] Save / load / autosave: files in user://saves (.imp + .meta, atomic write, encode on sim thread, compress in background), Load Game from the main menu, autosave every N months into 3 rotating slots, 1.4.7 .json saves in the folder import. [ ] native file picker
-- [x] Settings screen: autosave, delegation, controls, campaign, about (prefs.json). [ ] language EN/SR and audio sliders come with P7
+- [x] Settings screen: autosave, delegation, controls, campaign, about (prefs.json), language EN/SR, sound section (P7)
 - [x] Help screen (Help button, H), opens on day 0 of a player game; hotkeys E B R T H
 - [x] Dev mode panel (devpanel.js): Ctrl+Shift+D, Province / Realm (modifier trace, mind summary, AI quiet-decision log) / World / Invariants JSON, god tools (+gold, +goods, reveal map; marks save devUsed), Copy JSON. Core/Dev/DevTools.cs is read-only (invariants no longer mutate _fromNothingSeen)
 
@@ -27,7 +27,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] Realm name labels (size by area), province names when zoomed in
 - [x] Markers: capitals (crown, Great Power), armies (banners), fleets (ships, routes), sieges, camps, free cities, forts, plague, holy sites, special resources. [x] flags beside capitals. [x] trade routes (economic/diplomatic modes)
 - [x] Minimap (click/drag, view frame, own armies), legend, province/realm search, zoom/whole-world/capital buttons
-- [x] Right-click context menu (contextmenu.js, ctx14.js): every 1.4.7 item incl. diplomacy (likely/unlikely), war by casus belli, faith, crown & court, private wars, province policy + investment, vassal, federation, tribes, Great Power/prestige, spies, army side menus; greyed items say why. (shift-queue and ctrl multi-select were never in 1.4.7 on the map: possible 2.0 extras) [ ] View settlement; realm/war/federation/espionage screens it links to
+- [x] Right-click context menu (contextmenu.js, ctx14.js): every 1.4.7 item incl. diplomacy (likely/unlikely), war by casus belli, faith, crown & court, private wars, province policy + investment, vassal, federation, tribes, Great Power/prestige, spies, army side menus; greyed items say why. (shift-queue and ctrl multi-select were never in 1.4.7 on the map: possible 2.0 extras) [x] View settlement
 
 ## Side panel (side.js)
 - [x] Province header, status chips, overview table, output per month, local tax, annex, colonize, barbarian camp info
@@ -48,9 +48,9 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] World hub: Rankings (sortable), Chronicle (importance, my realm, search), Event log (kinds, mark read), charts
 
 ## Battles and scenes (P7)
-- [ ] Battle prompt (auto-resolve or manual), tactical battle view (battleview.js), naval battle view (navalview.js)
-- [ ] Prisoners decisions, castle sieges
-- [ ] Settlement scene (settlement.js)
-- [ ] Unit cards and art atlases (unitcard.js, unitart.js), portraits (icons.js)
-- [ ] Audio: 54 synthesized sounds rendered to WAV, volume sliders
-- [ ] Language EN/SR (Cyrillic + Latin), missing-string test
+- [x] Battle prompt (auto-resolve or manual), tactical battle view (battleview.js), naval battle view (navalview.js)
+- [x] Prisoners decisions, castle sieges (Core/Battle/Tactical.cs, godot BattleView)
+- [x] Settlement scene (settlement.js -> Client/Settlement.cs + SvgCanvas)
+- [x] Unit cards and art (Client/Screens/UnitCards.cs)
+- [x] Audio: 55 synthesized sounds (corr > 0.99999 vs 1.4.7), buses, ambience, battle audio, volume sliders, mute
+- [x] Language EN/SR (Cyrillic + Latin), missing-string test (I18nTests)

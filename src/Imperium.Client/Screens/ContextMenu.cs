@@ -79,6 +79,7 @@ public static class ContextMenu
         bool primary = me != null && armies.Count > 0 && p.owner != me.id && (atWar || p.type == "barbarian");
         if (primary) { var a = armies[0]; int aid = a.id; kit.Add($"Attack with {a.name} ({Num(Men(a))})", () => { c.SelectArmy(aid); c.OrderArmy(aid, pid); }, "primary"); }
         kit.Add("Province details", () => c.SelectProvince(pid));
+        kit.Add("View settlement", () => c.OpenSettlementImpl?.Invoke(pid));
         if (mine)
         {
             kit.Sep();

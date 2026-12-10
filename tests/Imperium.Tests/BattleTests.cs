@@ -80,3 +80,22 @@ public class BattleTests
     /// <summary>The player's biggest fleet meets the biggest fleet of another realm where it lies (tests and screenshots).</summary>
     public static void ForgeSeaBattle(World w) => Imperium.Client.Screens.BattlePrompts.ForgeSeaBattle(w);
 }
+
+public class SettlementTests
+{
+    [Fact]
+    public void SettlementSceneDrawsEveryKindOfProvince()
+    {
+        var path = Environment.GetEnvironmentVariable("IMPERIUM_LATE_SAVE");
+        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+        var w = JsSave.Import(File.ReadAllText(path)); w.playerId = 78;
+        string before = JsSave.ExportBody(w);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var cap = Imperium.Client.Settlement.Build(w, w.kingdoms[78].capital);
+        File.WriteAllText("/tmp/settle.svg", cap.svg);
+        Assert.NotEmpty(cap.hits);
+        foreach (var p in w.provinces.Take(200)) Assert.StartsWith("<svg", Imperium.Client.Settlement.Build(w, p.id).svg);
+        Assert.True(sw.ElapsedMilliseconds < 20000, $"took {sw.ElapsedMilliseconds} ms");
+        Assert.Equal(before, JsSave.ExportBody(w));
+    }
+}

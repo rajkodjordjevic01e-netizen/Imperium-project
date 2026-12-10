@@ -94,6 +94,7 @@ public partial class GameScene : Node
         };
         ctx.RefreshImpl = () => { RebuildPanelNow(); RebuildScreenNow(); if (haltOpen && haltKind == 3 && battleView == null && navalView == null) { var n = runner.Invoke(w => BattlePrompts.Prisoners(w, ctx)); if (n != null) dialogs.ShowNode(n, 720); } };
         ctx.BattleChoiceImpl = OnBattleChoice;
+        ctx.OpenSettlementImpl = pid => ctx.Later(() => OpenSettlement(pid));
         ctx.PrisonersImpl = OnPrisoners;
         // may be called on the sim thread (inside an order): only set the field; _Process syncs the map
         ctx.SelectArmyImpl = id => { panelArmy = id; if (id >= 0) panelFleet = -1; if (id < 0) ctx.MoveMode = false; };
@@ -104,6 +105,7 @@ public partial class GameScene : Node
         map.ArmyClicked += id => { ctx.MoveMode = false; panelArmy = id; panelFleet = -1; RebuildPanelNow(); };
         map.FleetClicked += id => { ctx.MoveMode = false; panelFleet = id; panelArmy = -1; RebuildPanelNow(); };
         map.RightClicked += OnRightClick;
+        map.ProvinceDoubleClicked += OpenSettlement;
         DayView prev = null;
         SkipNotes(world);
         world.manualBattles = world.playerId != null && ctx.Prefs.askBattles;   // 1.4.7 app: the battle prompt (Settings can turn it off)
@@ -139,7 +141,13 @@ public partial class GameScene : Node
             map.Selected = pid; SelectProvince(pid);
             if (autoShot != null) { shotDays = 0; }
         }
-        if (AutoScreen != null && AutoScreen != "decision")
+        if (AutoScreen != null && AutoScreen.StartsWith("settlement"))
+        {   // screenshots: --screen settlement (the player's capital) or settlement:<province id>
+            var sp = AutoScreen.Split(':');
+            OpenSettlement(sp.Length > 1 ? int.Parse(sp[1]) : runner.Invoke(w => w.kingdoms[w.playerId ?? 0].capital));
+            if (autoShot != null) shotDays = 0;
+        }
+        else if (AutoScreen != null && AutoScreen != "decision")
         {
             var parts = AutoScreen.Split(':');
             int arg = parts.Length < 2 ? -1 : parts[1] == "known"   // first realm the player knows
@@ -518,6 +526,44 @@ public partial class GameScene : Node
 
     /// <summary>Screenshots: open the battle prompt / battlefield (seconds of battle to run first).</summary>
     public static double AutoBattle; public static bool AutoBattleOn, AutoNaval;
+
+    /// <summary>1.4.7 settlement.js openSettlement: the province's town as an isometric parchment drawing; hover a building to name it.</summary>
+    void OpenSettlement(int pid)
+    {
+        menu.Close();
+        var sc = runner.Invoke(w => Settlement.Build(w, pid));
+        var (kname, kflag) = sc.owner is int o ? runner.Invoke(w => (w.kingdoms[o].name, w.kingdoms[o].flag)) : (null, null);
+        var col = new VBoxContainer(); col.AddThemeConstantOverride("separation", 6);
+        var head = new HBoxContainer(); head.AddThemeConstantOverride("separation", 10);
+        var t = new Label { Text = sc.title, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; t.AddThemeFontSizeOverride("font_size", UiTheme.H2); t.AddThemeColorOverride("font_color", UiTheme.Gold2);
+        head.AddChild(t);
+        if (kname != null) { head.AddChild(new TextureRect { Texture = UiView.Tex(FlagArt.Render(kflag, 27, 18)), StretchMode = TextureRect.StretchModeEnum.KeepCentered }); head.AddChild(new Label { Text = kname }); }
+        else { var l = new Label { Text = sc.ownerText }; l.AddThemeColorOverride("font_color", UiTheme.Muted); head.AddChild(l); }
+        var close = new Button { Text = "✕ Close", FocusMode = Control.FocusModeEnum.None }; close.Pressed += () => dialogs.Close(); head.AddChild(close);
+        col.AddChild(head);
+        var sub = new Label { Text = sc.sub }; sub.AddThemeFontSizeOverride("font_size", UiTheme.Small); sub.AddThemeColorOverride("font_color", UiTheme.Muted); col.AddChild(sub);
+        var vp = GetViewport().GetVisibleRect().Size;
+        double scale = Math.Min(1.0, Math.Min((vp.X * 0.94 - 40) / Settlement.W, (vp.Y * 0.94 - 140) / Settlement.H));
+        var tex = UiView.SvgTex(sc.svg, scale);
+        var pic = new TextureRect { Texture = tex, CustomMinimumSize = tex.GetSize(), MouseFilter = Control.MouseFilterEnum.Stop };
+        var info = new Label { Text = "Hover a building to see what it is.", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(tex.GetSize().X, 0) };
+        info.AddThemeFontSizeOverride("font_size", UiTheme.Small); info.AddThemeColorOverride("font_color", UiTheme.Muted);
+        if (sc.hidden)
+        {
+            var fog = new Label { Text = "Hidden by the fog of war", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            fog.AddThemeFontSizeOverride("font_size", 22); fog.AddThemeColorOverride("font_color", new Color("3a2a18"));
+            fog.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect); pic.AddChild(fog);
+        }
+        pic.GuiInput += e =>
+        {
+            if (e is not InputEventMouseMotion mm) return;
+            double x = mm.Position.X / scale, y = mm.Position.Y / scale;
+            var hit = sc.hits.LastOrDefault(b => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1);
+            info.Text = hit != null ? $"{Imperium.Data.C.BUILDINGS[hit.id].name}, level {Imperium.Core.Js.Str(hit.level)}: {Imperium.Data.C.BUILDINGS[hit.id].desc}" : "Hover a building to see what it is.";
+        };
+        col.AddChild(pic); col.AddChild(info);
+        dialogs.ShowControl(col);
+    }
 
     /// <summary>Set by Main: start a loaded world (replaces this scene).</summary>
     public static Action<World> StartGameHook;

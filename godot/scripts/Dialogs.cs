@@ -66,6 +66,21 @@ public partial class Dialogs : CanvasLayer
         OpenChanged?.Invoke(true);
     }
 
+    /// <summary>A dialog around a ready-made control (the settlement scene); Esc or its own buttons close it.</summary>
+    public void ShowControl(Control content)
+    {
+        Close();
+        var shade = new ColorRect { Color = new Color(0, 0, 0, 0.45f), MouseFilter = Control.MouseFilterEnum.Stop };
+        shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var center = new CenterContainer(); center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        shade.AddChild(center);
+        var panel = new PanelContainer { Theme = UiTheme.Get() };
+        panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Wood, UiTheme.Gold, 1, 6, 16, 12));
+        center.AddChild(panel); panel.AddChild(content);
+        AddChild(shade); open = shade; closable = true;
+        OpenChanged?.Invoke(true);
+    }
+
     public bool IsOpen => open != null;
 
     public void Close()

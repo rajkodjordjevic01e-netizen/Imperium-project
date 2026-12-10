@@ -11,6 +11,7 @@ namespace Imperium.Game;
 public partial class MapView : Node2D
 {
     public event System.Action<int> ProvinceClicked;
+    public event System.Action<int> ProvinceDoubleClicked;   // 1.4.7 map.js: double-click opens the settlement scene
     public event System.Action<int> ArmyClicked;
     public event System.Action<int> FleetClicked;
     /// <summary>Right click without dragging: province under the cursor (-1 none), army banner under it (-1 none), screen position.</summary>
@@ -157,6 +158,8 @@ public partial class MapView : Node2D
             }
             else if (mb.ButtonIndex == MouseButton.Left)
             {
+                if (mb.Pressed && mb.DoubleClick && armies.ArmyAt(mb.Position) is not (int and >= 0) && armies.FleetAt(mb.Position) is not (int and >= 0))
+                { int dp = ProvinceAt(GetGlobalMousePosition()); if (dp >= 0) ProvinceDoubleClicked?.Invoke(dp); return; }
                 if (mb.Pressed) pressAt = mb.Position;
                 else if (mb.Position.DistanceTo(pressAt) < 5 && armies.ArmyAt(mb.Position) is int aid && aid >= 0) ArmyClicked?.Invoke(aid);
                 else if (mb.Position.DistanceTo(pressAt) < 5 && armies.FleetAt(mb.Position) is int fid && fid >= 0) FleetClicked?.Invoke(fid);

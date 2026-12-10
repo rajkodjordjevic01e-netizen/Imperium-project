@@ -50,6 +50,7 @@ public sealed class UiCtx
     public Action<int> DecisionDone;
     /// <summary>Battle prompt answered: true = fight it yourself, false = auto-resolve.</summary>
     public Action<bool> BattleChoiceImpl;
+    public Action<int> OpenSettlementImpl;   // the settlement scene of a province (1.1)
     /// <summary>Prisoners decided (soldiers, general).</summary>
     public Action<string, string> PrisonersImpl;
     /// <summary>Open the pending decisions now (e.g. from the Diplomacy list).</summary>

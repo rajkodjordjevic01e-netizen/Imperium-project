@@ -59,7 +59,7 @@ public static class BattlePrompts
             RowC("nowrap", T("").Cl("grow"), Btn("Decide", () => { c.Vals.TryRemove("pris.s", out _); c.Vals.TryRemove("pris.g", out _); c.PrisonersImpl?.Invoke(soldiers, general); }, "primary")));
     }
 
-    /// <summary>navalview.js navalPrompt (the manual sea battlefield follows in a later step of 2.0: only Auto-resolve for now).</summary>
+    /// <summary>navalview.js navalPrompt: Auto-resolve or command the sea battle.</summary>
     public static UNode Naval(World s, UiCtx c)
     {
         using var _ro = ReadScope.Enter();
@@ -79,8 +79,8 @@ public static class BattlePrompts
             H3($"Sea battle off {p.name}"),
             T("Light ships fight best on rivers, Medium ships in coastal waters, Heavy ships on the open ocean. Soldiers aboard sinking ships drown.", "small muted"),
             RowC("nowrap", Box("Attacker", att), Box("Defender", def)),
-            T("The game is paused. The sea battlefield you can command yourself arrives in a later step of 2.0; for now the battle resolves itself.", "small"),
-            RowC("nowrap", T("").Cl("grow"), Btn("Auto-resolve", () => c.BattleChoiceImpl?.Invoke(false), "primary")));
+            T("The game is paused. Let the battle resolve itself, or take the helm yourself. Mind the wind.", "small"),
+            RowC("nowrap", T("").Cl("grow"), Btn("Auto-resolve", () => c.BattleChoiceImpl?.Invoke(false)), Btn("Fight it yourself", () => c.BattleChoiceImpl?.Invoke(true), "primary")));
     }
 
     /// <summary>battleview.js openBattleView's createBattle call: both sides as the pending battle has them, a field shaped like the province.</summary>
@@ -100,4 +100,22 @@ public static class BattlePrompts
         return (b, info.playerSide, new[] { FlagOf(info.aK), FlagOf(info.dK) }, info.siege ? $"Assault on {info.p.name}" : $"Battle at {info.p.name}", sub);
     }
 
+
+    /// <summary>navalview.js openNavalView's createNavalBattle call.</summary>
+    public static (Imperium.Battle.Naval.Battle b, int me, string title) MakeNaval(World w)
+    {
+        var info = Fleets.pendingNavalInfo(w); if (info == null) return (null, 0, null);
+        Imperium.Battle.Naval.SideIn In(Fleets.NavalSideInfo s) => new() { name = s.name, flag = s.flag, owner = s.owner, ships = s.ships, morale = s.morale, admiral = s.admiral };
+        var b = Imperium.Battle.Naval.Create(In(info.attacker), In(info.defender), new Imperium.Battle.Naval.Opts { water = info.water, seed = (w.seed ?? w.settings?.seed ?? "") + ":sea:" + Js.Str(w.day) + ":" + info.p.id, playerSide = info.playerSide });
+        return (b, info.playerSide, $"Sea battle off {info.p.name}");
+    }
+
+    /// <summary>Tests and screenshots only: the player's biggest fleet meets another realm's biggest fleet where it lies.</summary>
+    public static void ForgeSeaBattle(World w)
+    {
+        var mine = w.fleets.Values().Where(f => f.owner == w.playerId).OrderByDescending(Fleets.shipCount).FirstOrDefault();
+        var foe = w.fleets.Values().Where(f => f.owner != w.playerId && f.owner >= 0).OrderByDescending(Fleets.shipCount).FirstOrDefault();
+        if (mine == null || foe == null) return;
+        w.pendingNaval = new PendingNaval { pid = mine.loc, att = new() { mine.id }, def = new() { foe.id } };
+    }
 }

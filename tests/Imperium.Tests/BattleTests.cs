@@ -54,4 +54,29 @@ public class BattleTests
         Assert.Equal(a.winner, b.winner); Assert.Equal(a.t, b.t);
         Assert.Equal(a.blocks.Sum(x => x.men), b.blocks.Sum(x => x.men));
     }
+
+    [Fact]
+    public void ManualSeaBattleResultIsAppliedToTheCampaign()
+    {
+        var path = Environment.GetEnvironmentVariable("IMPERIUM_LATE_SAVE");
+        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+        var w = JsSave.Import(File.ReadAllText(path));
+        w.playerId = w.fleets.Values().GroupBy(f => f.owner).Where(g => g.Key >= 0).OrderByDescending(g => g.Sum(f => Fleets.shipCount(f))).First().Key;
+        ForgeSeaBattle(w);
+        Assert.NotNull(w.pendingNaval);
+        Console.WriteLine($"sea battle on day {w.day} for realm {w.playerId}");
+        var c = new UiCtx { Me = w.playerId, ActImpl = (_, _) => { } };
+        string before = JsSave.ExportBody(w);
+        Assert.NotNull(BattlePrompts.Naval(w, c));
+        var (b, me, _) = BattlePrompts.MakeNaval(w);
+        Assert.Equal(before, JsSave.ExportBody(w));
+        var r = Naval.RunToEnd(b);
+        Assert.True(b.over);
+        var res = ContextMenu.WithRng(w, rng => Fleets.resolvePendingNaval(w, rng, r));
+        Assert.NotNull(res); Assert.True(res.manual); Assert.Null(w.pendingNaval);
+        Assert.Equal(r.winner, res.winner);
+    }
+
+    /// <summary>The player's biggest fleet meets the biggest fleet of another realm where it lies (tests and screenshots).</summary>
+    public static void ForgeSeaBattle(World w) => Imperium.Client.Screens.BattlePrompts.ForgeSeaBattle(w);
 }

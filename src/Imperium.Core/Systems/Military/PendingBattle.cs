@@ -59,12 +59,32 @@ public static partial class Armies
 
 public static partial class Fleets
 {
-    /// <summary>naval.js resolvePendingNaval (auto-resolve; the manual naval view passes its result later).</summary>
-    public static BattleReport resolvePendingNaval(World state, Rng rng)
+    public sealed class NavalSideInfo { public int owner; public string name; public Flag flag; public NumMap ships; public double morale, admiral, troops; public string admiralName; }
+    public sealed class PendingNavalInfo { public Province p; public string water; public List<Fleet> att, def; public NavalSideInfo attacker, defender; public int playerSide; }
+
+    /// <summary>fleets.js pendingNavalInfo: both fleets as the sea battle prompt and the sea battlefield need them.</summary>
+    public static PendingNavalInfo pendingNavalInfo(World state)
     {
-        var pn = state.pendingNaval; state.pendingNaval = null; if (pn == null) return null;
+        var pn = state.pendingNaval; if (pn == null) return null;
         var att = pn.att.Select(id => state.fleets[id]).Where(f => f != null).ToList(); var def = pn.def.Select(id => state.fleets[id]).Where(f => f != null).ToList();
         if (att.Count == 0 || def.Count == 0) return null;
-        return navalBattle(state, pn.pid, att, def, rng);
+        var p = state.provinces[pn.pid];
+        NavalSideInfo Side(List<Fleet> fl)
+        {
+            var k = state.K(fl[0].owner); var adm = fl.Select(f => f.admiral is int a ? state.chars[a] : null).FirstOrDefault(c => c?.alive == true);
+            return new NavalSideInfo
+            {
+                owner = fl[0].owner, name = k?.name ?? "Raiders", flag = k?.flag, ships = sumShips(fl), morale = avg(fl.Select(f => f.morale).ToList()),
+                admiral = adm != null ? adm.skills["martial"] * NV("admiralPerMartial") : 0, admiralName = adm?.name, troops = fl.Sum(f => carried(state, f)),
+            };
+        }
+        return new PendingNavalInfo { p = p, water = waterAt(p), att = att, def = def, attacker = Side(att), defender = Side(def), playerSide = att.Any(f => f.owner == state.playerId) ? 0 : 1 };
+    }
+
+    /// <summary>fleets.js resolvePendingNaval: auto-resolve (result null) or apply a fought sea battle (Battle.Naval.Result).</summary>
+    public static BattleReport resolvePendingNaval(World state, Rng rng, NavalResult result = null)
+    {
+        var info = pendingNavalInfo(state); state.pendingNaval = null; if (info == null) return null;
+        return navalBattle(state, info.p.id, info.att, info.def, rng, new NavalOpts { result = result });
     }
 }

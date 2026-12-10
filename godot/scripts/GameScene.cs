@@ -92,7 +92,7 @@ public partial class GameScene : Node
             runner.Post(name, w => { var (ok, msg) = f(w); if (msg != null) ctx.Toasts.Enqueue((ok, msg)); SkipNotes(w); });
             RebuildPanelNow(); RebuildScreenNow(); RefreshTopBar();
         };
-        ctx.RefreshImpl = () => { RebuildPanelNow(); RebuildScreenNow(); if (haltOpen && haltKind == 3 && battleView == null) { var n = runner.Invoke(w => BattlePrompts.Prisoners(w, ctx)); if (n != null) dialogs.ShowNode(n, 720); } };
+        ctx.RefreshImpl = () => { RebuildPanelNow(); RebuildScreenNow(); if (haltOpen && haltKind == 3 && battleView == null && navalView == null) { var n = runner.Invoke(w => BattlePrompts.Prisoners(w, ctx)); if (n != null) dialogs.ShowNode(n, 720); } };
         ctx.BattleChoiceImpl = OnBattleChoice;
         ctx.PrisonersImpl = OnPrisoners;
         // may be called on the sim thread (inside an order): only set the field; _Process syncs the map
@@ -122,6 +122,7 @@ public partial class GameScene : Node
             }
             return v;
         }, lead: 3);
+        if (AutoNaval) runner.Invoke(w => { BattlePrompts.ForgeSeaBattle(w); return 0; });
         if (AutoMode != null) ctx.MapMode = AutoMode;
         shown = runner.Invoke(w => { var v0 = DayView.Project(w, null, -1, ctx.MapMode, ctx.MapRealm); v0.TopBar = TopBarModel.Build(w, ctx, v0.Focus); return v0; });
         map.Show(shown); bar.Show(shown, speed);
@@ -380,13 +381,13 @@ public partial class GameScene : Node
         ShowNotes();
         while (ctx.UiQueue.TryDequeue(out var job)) job();
         // 1.1: a battle involving the player, a sea battle, prisoners -> pause and ask
-        if (!haltOpen && battleView == null && shown.Halt > 0 && !dialogs.IsOpen && !decisionOpen && (autoShot == null || (AutoBattleOn && shown.Halt == 1)))
+        if (!haltOpen && battleView == null && navalView == null && shown.Halt > 0 && !dialogs.IsOpen && !decisionOpen && (autoShot == null || (AutoBattleOn && shown.Halt <= 2)))
         {
             ShowHalt();
             if (autoShot != null) { if (AutoBattle > 0) OnBattleChoice(true); TakeShot(); return; }
         }
         // 1.4.7 pending decisions: pause and ask (Settings can turn the pause off; the Diplomacy list has Review)
-        if (!decisionOpen && !haltOpen && battleView == null && !dialogs.IsOpen && shown.PendingId >= 0 && shown.PendingId != skipPending && shown.Decision != null && ctx.Prefs.pauseOnEvents && autoShot == null)
+        if (!decisionOpen && !haltOpen && battleView == null && navalView == null && !dialogs.IsOpen && shown.PendingId >= 0 && shown.PendingId != skipPending && shown.Decision != null && ctx.Prefs.pauseOnEvents && autoShot == null)
         { decisionOpen = true; dialogs.ShowNode(shown.Decision); }
         Autosave();
         if (autoShot != null && shown.Day >= shotDays && !AutoBattleOn) TakeShot();
@@ -454,7 +455,15 @@ public partial class GameScene : Node
     void OnBattleChoice(bool manual)
     {
         dialogs.Close();
-        if (haltKind == 2) { ResolveHalt("naval", w => { var res = ContextMenu.WithRng(w, rng => Fleets.resolvePendingNaval(w, rng)); AfterBattle(w, res); }); return; }
+        if (haltKind == 2)
+        {
+            var sea = manual ? runner.Invoke(w => BattlePrompts.MakeNaval(w)) : default;
+            if (sea.b == null) { ResolveNaval(null); return; }
+            navalView = new NavalView(sea.b, sea.me, sea.title, r => { navalView = null; ResolveNaval(r); });
+            AddChild(navalView);
+            if (AutoBattle > 0) navalView.Advance(AutoBattle);
+            return;
+        }
         if (!manual) { ResolveBattle(null); return; }
         var setup = runner.Invoke(w => BattlePrompts.MakeBattle(w));
         if (setup.b == null) { ResolveBattle(null); return; }
@@ -462,6 +471,10 @@ public partial class GameScene : Node
         AddChild(battleView);
         if (AutoBattle > 0) battleView.Advance(AutoBattle);
     }
+
+    NavalView navalView;
+    void ResolveNaval(Fleets.NavalResult result) =>
+        ResolveHalt("naval", w => { var res = ContextMenu.WithRng(w, rng => Fleets.resolvePendingNaval(w, rng, result)); AfterBattle(w, res); });
 
     void ResolveBattle(BattleReport result) =>
         ResolveHalt("battle", w => { var res = ContextMenu.WithRng(w, rng => Armies.resolvePendingBattle(w, rng, result)); AfterBattle(w, res); });
@@ -504,7 +517,7 @@ public partial class GameScene : Node
     }
 
     /// <summary>Screenshots: open the battle prompt / battlefield (seconds of battle to run first).</summary>
-    public static double AutoBattle; public static bool AutoBattleOn;
+    public static double AutoBattle; public static bool AutoBattleOn, AutoNaval;
 
     /// <summary>Set by Main: start a loaded world (replaces this scene).</summary>
     public static Action<World> StartGameHook;
@@ -527,7 +540,7 @@ public partial class GameScene : Node
     {
         var path = autoShot; autoShot = null;
         SetSpeed(0);
-        if (battleView != null) for (int i = 0; i < 4; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        if (battleView != null || navalView != null) for (int i = 0; i < 4; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         if (AutoScreen == "decision") { ShowNextDecision(); await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
         if (AutoHover is Vector2 hv)
         {   // screenshot of a hover tip: move the mouse there and wait for the tip delay

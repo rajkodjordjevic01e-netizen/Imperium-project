@@ -71,6 +71,7 @@ public partial class GameScene : Node
         menu = new MenuView(); AddChild(menu);
         dialogs = new Dialogs(); AddChild(dialogs);
         dialogs.OpenChanged += open => { if (open) { speedBeforeDialog = speed; SetSpeed(0); } else if (speedBeforeDialog > 0) SetSpeed(speedBeforeDialog); };
+        ctx.ClipboardImpl = t => ctx.Later(() => DisplayServer.ClipboardSet(t));
         ctx.ConfirmImpl = (t, x, ok, danger, f) => dialogs.Confirm(t, x, ok, danger, f);
         ctx.PromptImpl = (t, l, d, f) => dialogs.Prompt(t, l, d, f);
         ctx.OrderArmyImpl = OrderArmy;
@@ -325,7 +326,8 @@ public partial class GameScene : Node
     {
         if (e is InputEventKey k && k.Pressed && !k.Echo)
         {
-            if (k.ShiftPressed && k.Keycode >= Key.Key0 && k.Keycode <= Key.Key9)
+            if (k.CtrlPressed && k.ShiftPressed && k.Keycode == Key.D) OpenScreen("dev", map.Selected >= 0 ? map.Selected : panelPid);   // developer mode (1.4.7 devpanel)
+            else if (k.ShiftPressed && k.Keycode >= Key.Key0 && k.Keycode <= Key.Key9)
             {   // map modes Shift+1-0 (1.4.7: Diplomacy is Shift+5)
                 int i = ((int)(k.Keycode - Key.Key0) + 9) % 10;
                 if (i < MapModes.All.Length) SetMapMode(MapModes.All[i].id);

@@ -89,6 +89,7 @@ public static partial class Ai
         int max = (int)MIND["logSize"];
         if (mind.log.Count > max) mind.log.RemoveRange(0, mind.log.Count - max);
         if (!quiet) History.activity(state, k.id, text, why);
+        else state._dev?.Add(new DevLogEntry(state.day, k.id, area, text, why));
     }
     public static List<string> describeGoals(World state, int? viewer, Kingdom k)
     {

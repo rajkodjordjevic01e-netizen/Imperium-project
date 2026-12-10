@@ -202,6 +202,7 @@ public class PanelsDoNotChangeTheGame
             ContextMenu.Build(a, c, (d * 13) % a.provinces.Count);
             foreach (var q in me.provinces) foreach (var n in a.provinces[q].neighbors) if (a.provinces[n.id].owner is int o && o != me.id) { ContextMenu.Build(a, c, n.id); break; }
             if (d % 10 == 0) foreach (var id in Hubs.Screens.Keys) { Hubs.BuildHeader(a, c, id, -1); Hubs.Build(a, c, id, -1); }
+            if (d % 10 == 0) foreach (var t in new[] { "province", "realm", "world", "invariants" }) { c.Tabs["dev"] = t; Hubs.Build(a, c, "dev", (d * 7) % a.provinces.Count); }   // developer mode reads (and its log) never change the game
             if (d % 10 == 0 || d % 30 == 29)
             {
                 foreach (var k in a.kingdoms) if (k.id >= 0) Hubs.Build(a, c, "kingdom", k.id);
@@ -229,6 +230,8 @@ public class LateGameScreens
             w.playerId = me;
             var c = new UiCtx { Me = me, ActImpl = (_, _) => { } };
             foreach (var id in Hubs.Screens.Keys) Hubs.Build(w, c, id, -1);
+            foreach (var t in new[] { "province", "realm", "world", "invariants" }) { c.Tabs["dev"] = t; Assert.Contains("{", Hubs.Build(w, c, "dev", w.kingdoms.First(k => k.alive && k.id >= 0).capital).Dump() + "{"); }
+            Console.WriteLine($"invariants: {string.Join("; ", DevTools.Invariants(w).Take(5).Select(v => v.msg))} ({DevTools.Invariants(w).Count})");
             foreach (var k in w.kingdoms) if (k.id >= 0) Hubs.Build(w, c, "kingdom", k.id);
             foreach (var x in w.wars) Assert.True(Hubs.Build(w, c, "war", x.id).Dump().Length > 20);
             foreach (var f in w.federations) Assert.Contains("Cohesion", Hubs.Build(w, c, "federation", f.id).Dump());

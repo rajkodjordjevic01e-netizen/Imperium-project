@@ -16,7 +16,7 @@ Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equiva
 - [x] Save / load / autosave: files in user://saves (.imp + .meta, atomic write, encode on sim thread, compress in background), Load Game from the main menu, autosave every N months into 3 rotating slots, 1.4.7 .json saves in the folder import. [ ] native file picker
 - [x] Settings screen: autosave, delegation, controls, campaign, about (prefs.json). [ ] language EN/SR and audio sliders come with P7
 - [x] Help screen (Help button). [ ] open on day 0 of a player game
-- [ ] Dev mode panel (devpanel.js)
+- [x] Dev mode panel (devpanel.js): Ctrl+Shift+D, Province / Realm (modifier trace, mind summary, AI quiet-decision log) / World / Invariants JSON, god tools (+gold, +goods, reveal map; marks save devUsed), Copy JSON. Core/Dev/DevTools.cs is read-only (invariants no longer mutate _fromNothingSeen)
 
 ## Map (map.js)
 - [x] Terrain bake, political overlay, realm/province borders, occupation stripes (GPU shader)

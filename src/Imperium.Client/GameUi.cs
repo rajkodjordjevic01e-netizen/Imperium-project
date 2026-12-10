@@ -44,6 +44,7 @@ public sealed class UiCtx
     public string SaveDir;
     public Action<World> LoadGameImpl;
     public Action<string> OpenFolderImpl;
+    public Action<string> ClipboardImpl;
     public Prefs Prefs = new();
     /// <summary>A decision dialog was answered (pending id): the UI closes it and shows the next one.</summary>
     public Action<int> DecisionDone;

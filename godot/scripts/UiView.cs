@@ -84,11 +84,13 @@ public static class UiView
     static Color ClassColor(UNode n, Color dflt) =>
         n.Has("muted") ? UiTheme.Muted : n.Has("good") ? UiTheme.Good : n.Has("bad") ? UiTheme.Bad : n.Has("warn") ? UiTheme.Warn : n.Has("gold") ? UiTheme.Gold2 : dflt;
 
+    static SystemFont Mono;
     static Control Text(UNode n, bool inRow)
     {
         var l = new Label { Text = n.Text ?? "" };
         l.AddThemeColorOverride("font_color", ClassColor(n, UiTheme.Text));
         if (n.Has("small")) l.AddThemeFontSizeOverride("font_size", UiTheme.Small);
+        if (n.Has("mono")) { l.AddThemeFontOverride("font", Mono ??= new SystemFont { FontNames = new[] { "Consolas", "DejaVu Sans Mono", "Liberation Mono", "monospace" } }); l.AddThemeFontSizeOverride("font_size", 12); }
         if (!inRow && !n.Has("nw")) { l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; }
         if (n.Tip != null) l.MouseFilter = Control.MouseFilterEnum.Stop;
         return l;

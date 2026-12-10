@@ -1,0 +1,56 @@
+# 2.0 front end: feature parity with 1.4.7
+
+Checklist for P6/P7. Every 1.4.7 screen, panel and interaction gets a 2.0 equivalent. Status: [x] done, [~] partial,
+[ ] not started. Source files are 1.4.7 `src/ui/...`.
+
+## Shell
+- [x] Main menu (menu.js showMainMenu): New Campaign, Quit. [ ] Load game, [ ] Continue, [ ] Settings from menu
+- [x] New Campaign setup (menu.js showSetup): all options, live preview. [ ] Flag editor (flagEditor)
+- [x] Simulation clock: speeds 1/3/8/20 days/s, Space, keys 1-4 (app.js). Sim on its own thread (2.0).
+- [~] Top bar (topbar.js): date, realm, stores, realms/wars, speed. [ ] labelled icons with trend colours, breakdown tooltips, realm badge + flag
+- [ ] Left hub bar (hubs.js): Realm, Military, Diplomacy, Court, World (keys K M D Y L), hub tabs, observer-only tabs
+- [~] Toasts (dom.js toast): action results. [ ] notifications feed with click-through (app.js notes), research-done pause
+- [ ] Tooltips with rich content (happiness breakdown etc. as formatted text)
+- [ ] Confirm / prompt dialogs (dom.js confirmDialog, promptDialog)
+- [ ] Decisions panel (decisions.js): AI proposals, events with choices, pending items
+- [ ] Save / load / autosave (persistence + screens/world.js saves), 1.4.7 save import from the menu
+- [ ] Settings screen (screens/world.js settings): language EN/SR, audio sliders, UI options
+- [ ] Help screen (screens/world.js help), opens on day 0 of a player game
+- [ ] Dev mode panel (devpanel.js)
+
+## Map (map.js)
+- [x] Terrain bake, political overlay, realm/province borders, occupation stripes (GPU shader)
+- [x] Hover highlight, click to select province
+- [ ] Map modes: terrain, economic, resource, diplomatic, military, religion, culture, population, unrest (palette fills)
+- [ ] Fog of war veil + last-seen owners
+- [ ] Seasons tint, frozen/muddy rivers
+- [ ] Realm name labels (size by area), province names when zoomed in
+- [ ] Markers: capitals (crown), armies (banners), fleets (ships), sieges, camps, holy sites, trade routes
+- [ ] Minimap (drawMinimap), legend
+- [ ] Right-click context menu (contextmenu.js, ctx14.js): standing rule, every action with "why not", costs inline, shift-queue, ctrl multi-select
+
+## Side panel (side.js)
+- [x] Province header, status chips, overview table, output per month, local tax, annex, colonize, barbarian camp info
+- [x] Construction queue (hurry, cancel), Build tab with filters
+- [ ] Governor appointment, baron card, invest slider (autonomy), crown lands
+- [ ] Work tab (workforce sliders)
+- [ ] Recruit tab (amounts, from-provinces), Garrison tab, Ships tab (shipyard)
+- [ ] Army panel (armyPanel): units, general, formation, stance, split/merge/disband, to/from garrison, move orders
+- [ ] Fleet panel (fleetui.js)
+- [ ] Kingdom card for foreign provinces (kingdomCard)
+- [ ] Faith/culture cells with conversion and assimilation rates
+
+## Screens (screens/*.js)
+- [ ] Realm hub: Overview (realm.js realm), Cultures, Economy, Construction (build.js build), Research (build.js research), Market
+- [ ] Military hub: Armies & fleets (military.js), Battles, battle report
+- [ ] Diplomacy hub: Relations (diplomacy.js), kingdom view, war view + peace table, Vassals & leagues, Federation, Espionage
+- [ ] Court hub: Realm ledger, Noble houses, Dynasty & court, Government & faith
+- [ ] World hub: Rankings, Chronicle, Event log, charts
+
+## Battles and scenes (P7)
+- [ ] Battle prompt (auto-resolve or manual), tactical battle view (battleview.js), naval battle view (navalview.js)
+- [ ] Prisoners decisions, castle sieges
+- [ ] Settlement scene (settlement.js)
+- [ ] Unit cards and art atlases (unitcard.js, unitart.js), portraits (icons.js)
+- [ ] Audio: 54 synthesized sounds rendered to WAV, volume sliders
+- [ ] Language EN/SR (Cyrillic + Latin), missing-string test

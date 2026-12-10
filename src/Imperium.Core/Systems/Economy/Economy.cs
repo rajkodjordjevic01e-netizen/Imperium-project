@@ -60,6 +60,7 @@ public static class Economy
         prod["iron"] = @out["iron_mine"] * (1 + Or(m["iron"], 0)) * general;
         double tradeMult = (1 + Or(m["trade"], 0) + lvl(p, "roads") * PROD["roadsTrade"] + lvl(p, "harbor") * PROD["harborTrade"]) * (p.coastal ? COAST_MODS["trade"] : 1);
         double merchant = @out["market"] * tradeMult * general;
+        if (p.coastal && Blockade.isBlockaded(state, p)) merchant *= 1 - Blockade.TRADE_LOSS; // 2.0.4: sea trade stops
         var guild = guildOf(p);
         if (guild != null) { var g = ROLES.guilds[guild]; if (g.res == "gold") merchant *= 1 + lvl(p, "guildhall") * g.per; else prod[g.res] *= 1 + lvl(p, "guildhall") * g.per; }
         double value = prod["food"] * RealmMarket.realmPrice(k, "food") + prod["wood"] * RealmMarket.realmPrice(k, "wood") + prod["stone"] * RealmMarket.realmPrice(k, "stone") + prod["iron"] * RealmMarket.realmPrice(k, "iron") + merchant;

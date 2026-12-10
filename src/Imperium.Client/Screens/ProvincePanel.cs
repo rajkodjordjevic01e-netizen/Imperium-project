@@ -33,6 +33,7 @@ public static class ProvincePanel
         root.Kids.Add(Title(p.name + (isCap ? " ♛" : "")));
         root.Kids.Add(T($"{typeLabel} · {geo}{(p.pass ? " · mountain pass" : "")}", "muted"));
         if (ownerK != null) root.Kids.Add(Row(KChip(s, p.owner), p.controller != p.owner && p.controller != null ? Row(T("occupied by", "bad small"), KChip(s, p.controller, true)) : null));
+        if (Blockade.blockader(s, p) is int bk) root.Kids.Add(Row(T("port blockaded by", "bad small"), bk >= 0 ? KChip(s, bk, true) : T("pirates", "bad small"), T("sea trade and shipyard stopped", "muted small")));
         if (p.siege != null)
         {
             var sg = p.siege;

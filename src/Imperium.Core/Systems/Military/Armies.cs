@@ -781,13 +781,13 @@ public static partial class Armies
             if (a.occupyDays >= 3) { capture(state, a, p, rng); a.occupyDays = 0; }
         }
     }
-    static void startSiege(World state, Army a, Province p)
+    public static void startSiege(World state, Army a, Province p)
     {
         double fl = Economy.lvl(p, "fortress"); var k = p.controller != null ? state.K(p.controller) : null;
         double ft = k != null ? k.mods.Get("fortHp", 0) : 0;
         var fs = Units.fortressStats(fl, ft != 0 && !double.IsNaN(ft) ? ft / 0.08 : 0, Or(TERRAIN[p.terrain].fortress ?? 0, 1));
         if (p.wallHp == 0 || double.IsNaN(p.wallHp) || p.wallHp > fs.wallHp) p.wallHp = fs.wallHp;
-        p.siege = new ProvincesSiege { by = a.owner, armies = new List<int> { a.id }, start = state.day, supplies = 30 + fl * 8 + Economy.effLvl(p, "warehouse") * 4, wallMax = fs.wallHp, towers = fs.towers };
+        p.siege = new ProvincesSiege { by = a.owner, armies = new List<int> { a.id }, start = state.day, supplies = (30 + fl * 8 + Economy.effLvl(p, "warehouse") * 4) * (p.coastal && !Blockade.isBlockaded(state, p) ? Blockade.OPEN_PORT_SUPPLIES : 1), wallMax = fs.wallHp, towers = fs.towers };
         string defName = p.owner == null ? $"the free city of {p.name}" : p.name;
         var ks = new List<int>(); if (a.owner >= 0) ks.Add(a.owner); if (p.owner is int o && o >= 0) ks.Add(o);
         History.chronicle(state, "siege", $"{(a.owner == BARBARIAN ? "Barbarians" : state.kingdoms[a.owner].name)} laid siege to {defName}.", ks, 2);
@@ -797,7 +797,7 @@ public static partial class Armies
         var p = a.siegeOf is int s && s >= 0 && s < state.provinces.Count ? state.provinces[s] : null; a.siegeOf = null;
         if (p?.siege != null) { p.siege.armies = p.siege.armies.Where(x => x != a.id).ToList(); if (p.siege.armies.Count == 0) p.siege = null; }
     }
-    static void sieges(World state, Rng rng)
+    public static void sieges(World state, Rng rng)
     { using var __prof = Imperium.Core.Prof.S("sieges");
         foreach (var p in state.provinces)
         {
@@ -812,7 +812,7 @@ public static partial class Armies
             dmg *= 1 + Or(mods.Get("siegeDmg", 0), 0) + Or(gen["siegeDmg"], 0);
             p.wallHp = Math.Max(0, p.wallHp - dmg);
             if (s.towers != 0 && !double.IsNaN(s.towers)) foreach (var a in armies.Take(1)) foreach (var t in a.units.Keys()) a.units[t] = Math.Max(0, a.units[t] - Math.Floor(a.units[t] * Math.Min(0.01, s.towers / 40000)));
-            s.supplies -= 1;
+            s.supplies -= Blockade.isBlockaded(state, p) ? Blockade.SIEGE_DRAIN : 1; // 2.0.4: a blockaded port starves twice as fast
             if (s.supplies < 0) { foreach (var t in p.garrison.Keys()) p.garrison[t] = Math.Floor(p.garrison[t] * 0.97); p.pop *= 0.998; }
             double gs = Economy.garrisonSize(p);
             double attStr = Combat.strength(sumUnits(armies), mods);
@@ -870,8 +870,7 @@ public static partial class Armies
         if (p.owner == by || Treaties.alliesOf(state, by).Contains(p.owner.Value)) { p.controller = p.owner; p.occupiedSince = null; }
         var O = state.kingdoms[p.owner.Value];
         History.chronicle(state, "occupation", $"{K.name} took {p.name}{(p.owner != by ? " from " + (state.K(prevController)?.name is string pn && pn != "" ? pn : "its defenders") : "")}.", new[] { by, p.owner.Value }, O.capital == p.id ? 3 : 2);
-        if (O.provinces.All(pid => state.provinces[pid].controller != O.id))
-            foreach (var pid in O.provinces.ToList()) Wars.transferProvince(state, state.provinces[pid], state.provinces[pid].controller, "conquest");
+        // 2.0.4 (Rajko): a realm whose every province is occupied is NOT annexed outright; land changes hands only at the peace table.
     }
 
     // ---------------- pillage

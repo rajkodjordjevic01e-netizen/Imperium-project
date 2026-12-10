@@ -416,6 +416,7 @@ public static partial class Ai
             }
         }
         if ((state.day + k.id) % 5 != 0) return;
+        blockadeSieges(state, k);
         foreach (var f in Fleets.fleetsOf(state, k.id))
         {
             if (f.task != null || f.path.Count > 0 || f.cargo.Count > 0) continue;
@@ -432,5 +433,30 @@ public static partial class Ai
             if (best != null && Fleets.shipCount(best) > 0 && Fleets.orderSail(state, f, best.loc, new FleetTask { type = "hunt", target = best.id }).ok) History.bump(state, "naval.hunts");
         }
         foreach (var f in Fleets.fleetsOf(state, k.id)) if (f.task?.type == "hunt" && f.path.Count == 0) f.task = null;
+    }
+
+    /// <summary>2.0.4: while it besieges a coastal city, the AI sends an idle fleet to blockade its port (the garrison then starves twice as fast).
+    /// The fleet stays until the siege ends; a stronger enemy fleet is left to the hunting logic.</summary>
+    static void blockadeSieges(World state, Kingdom k)
+    {
+        var Pv = state.provinces;
+        foreach (var f in Fleets.fleetsOf(state, k.id))
+            if (f.task?.type == "blockade" && f.task.target is int t && (Pv[t].siege == null || Pv[t].siege.by != k.id || !Fleets.navalHostile(state, k.id, Pv[t].controller ?? k.id))) f.task = null;
+        foreach (var p in Pv)
+        {
+            if (p.siege == null || p.siege.by != k.id || !p.coastal || p.controller is not int ctl || !Fleets.navalHostile(state, k.id, ctl)) continue;
+            if (Blockade.isBlockaded(state, p) || Fleets.fleetsOf(state, k.id).Any(f => f.task?.type == "blockade" && f.task.target == p.id)) continue;
+            var Pp = p; Fleet best = null; double bd = double.PositiveInfinity;
+            foreach (var f in Fleets.fleetsOf(state, k.id))
+            {
+                if (f.task != null || f.path.Count > 0 || f.cargo.Count > 0 || f.morale < 50 || Fleets.shipCount(f) < 1) continue;
+                double d = Hypot(Pv[f.loc].cx - Pp.cx, Pv[f.loc].cy - Pp.cy);
+                if (d < bd && (f.loc == p.id || Fleets.seaPath(state, f, p.id) != null)) { bd = d; best = f; }
+            }
+            if (best == null) continue;
+            var task = new FleetTask { type = "blockade", target = p.id };
+            if (best.loc == p.id) { best.task = task; History.bump(state, "naval.blockadeOrders"); }
+            else if (Fleets.orderSail(state, best, p.id, task).ok) History.bump(state, "naval.blockadeOrders");
+        }
     }
 }

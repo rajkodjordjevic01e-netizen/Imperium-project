@@ -137,6 +137,9 @@ public static class Metrics
         W("naval", "landings", "Armies embarked, landed, and landed on enemy soil (cumulative)", (s, c) => new Dictionary<string, double?> { ["embarks"] = Cnt(s, "naval.embarks"), ["landings"] = Cnt(s, "naval.landings"), ["invasions"] = Cnt(s, "naval.invasions"), ["playerInvasions"] = Cnt(s, "naval.invasions.player") });
         W("naval", "admirals", "Admirals appointed (cumulative)", (s, c) => new Dictionary<string, double?> { ["all"] = Cnt(s, "naval.admirals"), ["player"] = Cnt(s, "naval.admirals.player") });
         W("naval", "hunts", "AI fleet hunts ordered (cumulative)", (s, c) => Cnt(s, "naval.hunts"));
+        // 2.0.4 blockades: port-days = one port blockaded for one day
+        W("naval", "blockadeDays", "Blockaded port-days, blockades begun, AI blockade orders (cumulative)", (s, c) => new Dictionary<string, double?> { ["all"] = Cnt(s, "naval.blockadeDays"), ["player"] = Cnt(s, "naval.blockadeDays.player"), ["byPlayer"] = Cnt(s, "naval.blockadeDays.byPlayer"), ["begun"] = Cnt(s, "naval.blockades"), ["aiOrders"] = Cnt(s, "naval.blockadeOrders") });
+        W("naval", "blockadedNow", "Ports blockaded now", (s, c) => (double)Blockade.map(s).Count);
         R("naval", "ships", "Ships afloat", (s, k, c) => Fleets.fleetsOf(s, k.id).Sum(f => Fleets.shipCount(f)));
         R("war", "warExhaustion", "War exhaustion", (s, k, c) => k.warExhaustion);
 

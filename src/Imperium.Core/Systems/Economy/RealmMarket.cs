@@ -40,7 +40,7 @@ public static class RealmMarket
     }
     public static double tradeFee(World state, Kingdom k)
     {
-        double hb = 0, rd = 0; foreach (var pid in k.provinces) { var p = state.provinces[pid]; hb = Math.Max(hb, lvlOf(p, "harbor")); rd = Math.Max(rd, lvlOf(p, "roads")); }
+        double hb = 0, rd = 0; foreach (var pid in k.provinces) { var p = state.provinces[pid]; if (!(p.coastal && Blockade.isBlockaded(state, p))) hb = Math.Max(hb, lvlOf(p, "harbor")); rd = Math.Max(rd, lvlOf(p, "roads")); }
         return Math.Max(ECO2.feeMin, ECO2.fee - hb * ECO2.feeHarbor - rd * ECO2.feeRoads + Or(k.mods?["marketFee"] ?? 0, 0));
     }
     static double bestMarket(World state, Kingdom k) { double m = 0; foreach (var pid in k.provinces) m = Math.Max(m, lvlOf(state.provinces[pid], "market")); return m; }

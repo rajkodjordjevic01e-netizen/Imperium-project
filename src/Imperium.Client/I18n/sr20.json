@@ -321,5 +321,11 @@
  "The army has room for {0} more men (including those already on the way).": "Војска има места за још {0} људи (рачунајући оне који су већ на путу).",
  "No supply path: the army stands in enemy land cut off from your provinces and your allies'.": "Нема пута снабдевања: војска стоји у непријатељској земљи, одсечена од твојих и савезничких покрајина.",
  "No road from {0} to the army.": "Нема пута од {0} до војске.",
- "No province of yours can train these troops.": "Ниједна твоја покрајина не може да обучи ове војнике."
+ "No province of yours can train these troops.": "Ниједна твоја покрајина не може да обучи ове војнике.",
+ "port blockaded by": "луку блокира",
+ "sea trade and shipyard stopped": "поморска трговина и бродоградилиште стоје",
+ "{0} blockades the port of {1}: its sea trade and shipyard have stopped.": "{0} блокира луку {1}: поморска трговина и бродоградилиште су стали.",
+ "Our fleet blockades the port of {0}.": "Наша флота блокира луку {0}.",
+ "The blockade of {0} is lifted.": "Блокада луке {0} је скинута.",
+ "pirates": "гусари"
 }

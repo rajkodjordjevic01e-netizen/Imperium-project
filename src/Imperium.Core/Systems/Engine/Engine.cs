@@ -45,7 +45,7 @@ public static partial class Engine
             Coin.coinTickEnd(state);
             if (yearly) Coin.coinYearly(state);
         });
-        prof("military", () => { Armies.militaryTick(state, D(Cadence.SYS_MILITARY)); Armies.overCapAttrition(state, D(Cadence.SYS_OVERCAP)); Reinforce.columnsTick(state); Fleets.fleetTick(state, D(Cadence.SYS_FLEET)); Barbarians.barbarianArmiesTick(state); });
+        prof("military", () => { Armies.militaryTick(state, D(Cadence.SYS_MILITARY)); Armies.overCapAttrition(state, D(Cadence.SYS_OVERCAP)); Reinforce.columnsTick(state); Fleets.fleetTick(state, D(Cadence.SYS_FLEET)); Blockade.tick(state); Barbarians.barbarianArmiesTick(state); });
         prof("diplomacy", () => { Wars.warTick(state); Treaties.treatyTick(state, M(Cadence.Dom("treaties", 0))); });
         prof("other", () =>
         {

@@ -19,6 +19,9 @@ public partial class MapView : Node2D
     ArmyLayer armies;
     LabelLayer labels;
     public Camera2D Cam => cam;
+    /// <summary>The map cell at the centre of the view, and screen pixels per cell (1.4.7 view.s).</summary>
+    public Vector2 CenterCell => cam.Position / PX;
+    public float CellPx => cam.Zoom.X * PX;
     public Vector2 CellsSize => new(cellsW, cellsH);
     public ImageTexture Palette => palTex;
     public Texture2D TerrainTex => terrain.Texture;

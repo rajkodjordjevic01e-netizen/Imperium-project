@@ -65,13 +65,13 @@ public partial class GameScene : Node
         side = new SidePanel(); AddChild(side);
         toasts = new Toasts(); AddChild(toasts);
         hubs = new HubBar(world.playerId != null); AddChild(hubs);
-        hubs.HubPicked += OnHub;
+        hubs.HubPicked += OnHub; hubs.SoundToggled += () => SystemScreens.SavePrefs(ctx);
         screen = new ScreenView(); AddChild(screen);
         screen.TabPicked += t => OpenScreen(t, -1);
         screen.Closed += CloseScreen;
         menu = new MenuView(); AddChild(menu);
         dialogs = new Dialogs(); AddChild(dialogs);
-        dialogs.OpenChanged += open => { if (open) { speedBeforeDialog = speed; SetSpeed(0); } else if (speedBeforeDialog > 0) SetSpeed(speedBeforeDialog); };
+        dialogs.OpenChanged += open => { Sfx.Play(open ? "ui.open" : "ui.close"); if (open) { speedBeforeDialog = speed; SetSpeed(0); } else if (speedBeforeDialog > 0) SetSpeed(speedBeforeDialog); };
         ctx.ClipboardImpl = t => ctx.Later(() => DisplayServer.ClipboardSet(t));
         ctx.ConfirmImpl = (t, x, ok, danger, f) => dialogs.Confirm(t, x, ok, danger, f);
         ctx.PromptImpl = (t, l, d, f) => dialogs.Prompt(t, l, d, f);
@@ -82,7 +82,7 @@ public partial class GameScene : Node
         ctx.Me = world.playerId;
         ctx.HasUi = true;
         ctx.SaveDir = ProjectSettings.GlobalizePath("user://saves");
-        ctx.Prefs = Imperium.Client.Prefs.Load(ProjectSettings.GlobalizePath("user://prefs.json"));
+        ctx.Prefs = Imperium.Client.Prefs.Load(ProjectSettings.GlobalizePath("user://prefs.json")); Sfx.Prefs = ctx.Prefs;
         ctx.LoadGameImpl = w => StartGameHook?.Invoke(w);
         ctx.OpenFolderImpl = dir => { System.IO.Directory.CreateDirectory(dir); OS.ShellOpen(dir); };
         ctx.DecisionDone = id => { skipPending = id; decisionOpen = false; dialogs.Close(); ShowNextDecision(); };
@@ -94,6 +94,7 @@ public partial class GameScene : Node
         };
         ctx.RefreshImpl = () => { RebuildPanelNow(); RebuildScreenNow(); if (haltOpen && haltKind == 3 && battleView == null && navalView == null) { var n = runner.Invoke(w => BattlePrompts.Prisoners(w, ctx)); if (n != null) dialogs.ShowNode(n, 720); } };
         ctx.BattleChoiceImpl = OnBattleChoice;
+        ctx.PlaySoundImpl = id => { if (Imperium.Client.Audio.Sounds.ALL[id].loop) Sfx.Loop(id, Sfx.LoopOn(id) ? 0 : 1, 0.5); else Sfx.Play(id); };
         ctx.OpenSettlementImpl = pid => ctx.Later(() => OpenSettlement(pid));
         ctx.PrisonersImpl = OnPrisoners;
         // may be called on the sim thread (inside an order): only set the field; _Process syncs the map
@@ -112,6 +113,7 @@ public partial class GameScene : Node
         runner = new SimRunner<DayView>(world, w =>
         {
             CollectNotes(w);
+            gameAudio.Scan(w);
             var v = DayView.Project(w, prev, -1, ctx.MapMode, ctx.MapRealm); prev = v;
             v.TopBar = TopBarModel.Build(w, ctx, v.Focus);
             v.Halt = HaltOf(w);
@@ -218,7 +220,7 @@ public partial class GameScene : Node
         if (fsel >= 0 && pid >= 0 && runner.Invoke(w => w.fleets?[fsel]?.owner == w.playerId)) { OrderFleet(fsel, pid); ctx.MoveMode = false; return; }
         if (sel >= 0 && pid >= 0 && runner.Invoke(w => w.armies[sel]?.owner == w.playerId)) { OrderArmy(sel, pid); ctx.MoveMode = false; return; }
         if (pid < 0) return;
-        menu.Open(runner.Invoke(w => ContextMenu.Build(w, ctx, pid)), at);
+        menu.Open(runner.Invoke(w => ContextMenu.Build(w, ctx, pid)), at); Sfx.Play("ui.tab", 0.6);
     }
 
     void OrderFleet(int fid, int pid) => ctx.ActMsg("sail", w =>
@@ -268,6 +270,7 @@ public partial class GameScene : Node
         menu.Close();
         var hub = Hubs.HubOf(id);
         if (hub != null && hub.Tabs.Any(t => t.id == id)) lastTab[hub.Id] = id;
+        if (scrId == null) Sfx.Play("ui.open", 0.8); else if (scrId != id) Sfx.Play("ui.tab");
         scrId = id; scrArg = arg;
         screen.Open(id, arg, world.playerId != null);
         hubs.Mark(hub?.Id ?? id);
@@ -299,7 +302,7 @@ public partial class GameScene : Node
         map.Show(shown);
     }
 
-    void CloseScreen() { scrId = null; screen.Close(); hubs.Mark(null); }
+    void CloseScreen() { if (scrId != null) Sfx.Play("ui.close", 0.8); scrId = null; screen.Close(); hubs.Mark(null); }
 
     void OnHub(string hubId)
     {
@@ -386,7 +389,8 @@ public partial class GameScene : Node
         if (scrId != null && shown.ScreenFor == scrId + "|" + scrArg && shown.ScreenBody != null && !screen.Busy) { screen.Show(shown.ScreenTitle, shown.ScreenHead, shown.ScreenBody); shown.ScreenBody = null; }
         hud.SetRightInset(side.Open ? 400 : 0);
         while (ctx.Toasts.TryDequeue(out var t)) toasts.Show(t.msg, t.ok);
-        ShowNotes();
+        ShowNotes(); hubs.SetSound();
+        gameAudio.Tick(delta, shown.Day, speed == 0 || dialogs.IsOpen || battleView != null || navalView != null, map);
         while (ctx.UiQueue.TryDequeue(out var job)) job();
         // 1.1: a battle involving the player, a sea battle, prisoners -> pause and ask
         if (!haltOpen && battleView == null && navalView == null && shown.Halt > 0 && !dialogs.IsOpen && !decisionOpen && (autoShot == null || (AutoBattleOn && shown.Halt <= 2)))
@@ -403,6 +407,7 @@ public partial class GameScene : Node
 
     // ---- 1.4.7 notifications: new notes become clickable toasts when their day is shown; research done / major war pause
     int lastNote;   // sim thread only
+    readonly GameAudio gameAudio = new();
     readonly System.Collections.Concurrent.ConcurrentQueue<(int day, string text, string kind, string type, int pid)> noteQ = new();
     /// <summary>The player's own action needs no toast (1.4.7 app.act).</summary>
     void SkipNotes(World w) { if (w.notes.Count > 0) lastNote = Math.Max(lastNote, w.notes[^1].id); }

@@ -11,6 +11,12 @@ public sealed class Prefs
     public bool pauseOnResearch { get; set; } = true;
     public bool askBattles { get; set; } = true;          // 1.1: pause and ask Auto-resolve or Manual
     public string battleColors { get; set; } = "side";   // 1.4.6.1: you blue, enemy red; "flag" = flag colours
+    // 1.4.6.2 sound: volumes 0..1 (squared when applied), mute
+    public double soundMaster { get; set; } = 0.8;
+    public double soundEffects { get; set; } = 0.8;
+    public double soundAmbience { get; set; } = 0.6;
+    public double soundInterface { get; set; } = 0.7;
+    public bool soundMuted { get; set; }
 
     static readonly JsonSerializerOptions Opt = new() { WriteIndented = true };
     public static Prefs Load(string path)

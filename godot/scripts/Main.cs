@@ -29,6 +29,7 @@ public partial class Main : Node
             else if (args[i] == "--seed" && i + 1 < args.Length) seed = args[++i];
             else if (args[i] == "--size" && i + 1 < args.Length) size = args[++i];
             else if (args[i] == "--setup") setup = true;
+            else if (args[i] == "--soundcheck") Sfx.Check = true;
             else if (args[i] == "--player") player = true;
             else if (args[i] == "--select" && i + 1 < args.Length) GameScene.AutoSelect = args[++i];
             else if (args[i] == "--tab" && i + 1 < args.Length) GameScene.AutoTab = args[++i];
@@ -45,6 +46,7 @@ public partial class Main : Node
             else if (args[i] == "--sub" && i + 1 < args.Length) GameScene.AutoSub = args[++i];
             else if (args[i] == "--march" && i + 1 < args.Length) GameScene.AutoMarch = int.Parse(args[++i]);
         }
+        Sfx.Off = autoShot != null && System.Environment.GetEnvironmentVariable("IMPERIUM_SOUND") == null; AddChild(new Sfx()); Sfx.Hook(GetTree());
         if (savePath != null)
         {
             var bytes = System.IO.File.ReadAllBytes(savePath);
@@ -69,6 +71,7 @@ public partial class Main : Node
     void ShowMenu()
     {
         // 1.4.7 menu "Continue": the newest save (autosave or manual)
+        GameAudio.MenuAmbience();
         var last = Imperium.Client.SaveStore.List(ProjectSettings.GlobalizePath("user://saves")).FirstOrDefault(x => !x.Legacy);
         Switch(new ScreenHost(() => ColC("menu",
             Title("IMPERIUM"),

@@ -121,6 +121,7 @@ public static class UiView
     {
         var b = new Button { Text = n.Text ?? "", Disabled = n.Disabled, MouseDefaultCursorShape = Control.CursorShape.PointingHand, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         StyleBtn(b, n.Cls);
+        if (n.Has("primary") || n.Has("danger")) b.SetMeta("sfx", "ui.confirm");
         if (n.Has("swatchbtn") && n.Color != null)
         {   // flag editor colour: a square of the colour, a ring when chosen
             var c = new Color(n.Color); bool on = n.Has("active");

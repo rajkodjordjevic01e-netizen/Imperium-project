@@ -24,7 +24,8 @@ public partial class BattleView : CanvasLayer
     readonly string title, sub;
     readonly bool sideColors;
     readonly Action<BattleReport> onFinish;
-    double speed = 1; bool paused, done;
+    double speed = 1; bool paused, done; readonly BattleAudio au;
+    public override void _ExitTree() => BattleAudio.Quiet();
     HashSet<int> sel = new();
     Vector2? dragFrom; Vector2 dragTo; bool dragBox;
     double scale = 1; Vector2 off;
@@ -39,7 +40,7 @@ public partial class BattleView : CanvasLayer
 
     public BattleView(Tactical.Battle battle, int playerSide, Flag[] sideFlags, string title, string sub, bool sideColors, Action<BattleReport> onFinish)
     {
-        b = battle; me = playerSide; flags = sideFlags; this.title = title; this.sub = sub; this.sideColors = sideColors; this.onFinish = onFinish;
+        au = new BattleAudio(playerSide); b = battle; me = playerSide; flags = sideFlags; this.title = title; this.sub = sub; this.sideColors = sideColors; this.onFinish = onFinish;
         Layer = 40;
     }
 
@@ -274,6 +275,8 @@ public partial class BattleView : CanvasLayer
             int n = (int)Math.Ceiling(speed * dt / 0.05);
             for (int i = 0; i < n && !b.over; i++) Step(b, speed * dt / n);
         }
+        au.Frame(b, paused, dt);
+        if (b.over) au.End(b);
         live.QueueRedraw();
         if (flashT > 0) flashT -= delta;
         logAge += delta;

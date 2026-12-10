@@ -14,7 +14,8 @@ public partial class NavalView : CanvasLayer
 {
     const float SW = (float)Naval.SW, SH = (float)Naval.SH;
     readonly Naval.Battle b; readonly int me; readonly string title; readonly Action<Fleets.NavalResult> onFinish;
-    double speed = 1; bool paused, done;
+    double speed = 1; bool paused, done; readonly NavalAudio au;
+    public override void _ExitTree() => NavalAudio.Stop();
     readonly HashSet<int> sel = new();
     Vector2? dragFrom; Vector2 dragTo; bool dragBox;
     double scale = 1; Vector2 off;
@@ -22,7 +23,7 @@ public partial class NavalView : CanvasLayer
     Button autoBtn; string sig = "";
 
     public NavalView(Naval.Battle battle, int playerSide, string title, Action<Fleets.NavalResult> onFinish)
-    { b = battle; me = playerSide; this.title = title; this.onFinish = onFinish; Layer = 40; }
+    { au = new NavalAudio(); b = battle; me = playerSide; this.title = title; this.onFinish = onFinish; Layer = 40; }
 
     Color Col(int side, int k = 0)
     {
@@ -174,6 +175,8 @@ public partial class NavalView : CanvasLayer
         if (done) return;
         double dt = Math.Min(0.1, delta);
         if (!paused && !b.over) for (int i = 0; i < (int)speed; i++) Naval.Step(b, dt);
+        au.Frame(b, paused, dt);
+        if (b.over) au.End(b.winner == me);
         UpdateTop();
         var ns = string.Join(",", b.ships.Where(x => x.side == me && Naval.Alive(x)).Select(x => x.id + ":" + x.n + ":" + Math.Round(10 * x.hp / x.hpMax) + (sel.Contains(x.id) ? "s" : "")));
         if (ns != sig) { sig = ns; RenderBottom(); }

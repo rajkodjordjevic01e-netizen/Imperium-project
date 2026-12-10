@@ -80,6 +80,7 @@ public static class SystemScreens
                 Check(p.askBattles, on => { p.askBattles = on; SavePrefs(c); c.Act("askBattles", w => { w.manualBattles = w.playerId != null && on; return (true, null); }, null); }, "Ask before each battle: Auto-resolve or fight it yourself"),
                 Check(p.battleColors != "flag", on => { p.battleColors = on ? "side" : "flag"; SavePrefs(c); c.Refresh(); }, "Battlefield colours: your troops blue, the enemy red (off: flag colours)"),
                 T("Language (English / Serbian) arrives with the translation step of 2.0.", "small muted")),
+            SoundSection(c),
             me != null ? Section("Delegation", Check(me.autoManage, on => c.Act("autoManage", w => { w.K(w.playerId)!.autoManage = on; return (true, null); }, on ? "Advisors now run the realm." : "You rule again."),
                 "Let advisors run the realm (the AI plays your kingdom; diplomatic proposals are answered automatically)")) : null,
             Section("Controls", T("Space: pause/resume · 1–4: speed · K M D Y L: hubs · E B R T: economy, construction, research, market · H: help · Shift+1–0: map modes · Ctrl+Shift+D: developer mode · Esc: close a screen or cancel a move · drag to pan · wheel to zoom · left-click to select · right-click: move the selected army, or open the province menu when nothing is selected.", "small")));
@@ -89,6 +90,31 @@ public static class SystemScreens
                 "Difficulty", st?.difficulty != null ? DIFFICULTY[st.difficulty]?.name ?? st.difficulty : "—", "AI aggression", "×" + Js.Str(st?.aggression ?? 1), "Save format version", Js.Str(s.version))),
             Section("About", T("Imperium is an original single-player grand strategy game. 2.0 runs as a desktop program with no network connection and no accounts.", "small")));
         return RowC("cols", left.W(520), right.W(420));
+    }
+
+    static bool soundBoard;
+    static readonly (string pre, string name)[] SOUND_GROUPS = { ("ui.", "Interface"), ("ev.", "Events"), ("map.", "World map"), ("b.", "Battles"), ("loop.", "Battle loops"), ("amb.", "Ambience") };
+    /// <summary>1.4.7 audio/settings.js: volumes, mute, and a sound board to hear every sound.</summary>
+    static UNode SoundSection(UiCtx c)
+    {
+        var p = c.Prefs;
+        UNode Slider(string label, double v, Action<double> set, string test) => Field(label, Range(0, 100, 1, Math.Round(v * 100), x => { set(x / 100); SavePrefs(c); if (test != null) c.PlaySoundImpl?.Invoke(test); }, x => Js.Str(x) + "%"));
+        var board = new List<UNode>();
+        foreach (var (pre, name) in SOUND_GROUPS)
+        {
+            var ids = Imperium.Client.Audio.Sounds.ALL.Keys.Where(k => k.StartsWith(pre)).ToList(); if (ids.Count == 0) continue;
+            board.Add(T(name, "small gold"));
+            board.Add(Row(ids.Select(id => (object)Btn(id[pre.Length..], () => c.PlaySoundImpl?.Invoke(id), "small")).ToArray()));
+        }
+        return Section("Sound",
+            Slider("Master", p.soundMaster, v => p.soundMaster = v, null),
+            Slider("Effects", p.soundEffects, v => p.soundEffects = v, null),
+            Slider("Ambience", p.soundAmbience, v => p.soundAmbience = v, null),
+            Slider("Interface", p.soundInterface, v => p.soundInterface = v, null),
+            Check(p.soundMuted, on => { p.soundMuted = on; SavePrefs(c); c.Refresh(); }, "Mute all sound"),
+            T("No music, no voices. Sound pauses with the game and when the window is minimized. Every sound is synthesized by the game itself.", "small muted"),
+            Btn(soundBoard ? "Hide the sound board" : "Sound board: listen to every sound", () => { soundBoard = !soundBoard; c.Refresh(); }, "small"),
+            soundBoard ? Col(board.Append(T("Loops start and stop with a second click.", "small muted")).ToArray()) : null);
     }
 
     public static void SavePrefs(UiCtx c) { if (!string.IsNullOrEmpty(c.SaveDir)) c.Prefs.Save(Path.Combine(Path.GetDirectoryName(c.SaveDir.TrimEnd('/', '\\'))!, "prefs.json")); }

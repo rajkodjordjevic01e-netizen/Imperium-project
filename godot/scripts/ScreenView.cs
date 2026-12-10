@@ -57,12 +57,12 @@ public partial class ScreenView : CanvasLayer
             {
                 var b = new Button { Text = label, ToggleMode = true, ButtonPressed = t == id };
                 if (t == id) { b.AddThemeStyleboxOverride("normal", UiTheme.ButtonStyle("active", "normal")); b.AddThemeStyleboxOverride("pressed", UiTheme.ButtonStyle("active", "normal")); }
-                string tt = t; b.Pressed += () => TabPicked?.Invoke(tt);
+                string tt = t; b.Pressed += () => TabPicked?.Invoke(tt); b.SetMeta("sfx", "none");
                 tabs.AddChild(b);
             }
         }
         var spacer = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; tabs.AddChild(spacer);
-        var close = new Button { Text = "✕ Close", TooltipText = "Close (Esc)" }; close.Pressed += () => Closed?.Invoke(); tabs.AddChild(close);
+        var close = new Button { Text = "✕ Close", TooltipText = "Close (Esc)" }; close.Pressed += () => Closed?.Invoke(); close.SetMeta("sfx", "none"); tabs.AddChild(close);
     }
 
     public void Close() { Id = null; Arg = -1; shownKey = null; panel.Visible = false; if (body != null) { body.QueueFree(); body = null; } }

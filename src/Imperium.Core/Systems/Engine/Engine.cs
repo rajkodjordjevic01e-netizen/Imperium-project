@@ -97,7 +97,7 @@ public static partial class Engine
     {
         Rng D(int sys, int sub = 0) => Cadence.Dice(state, rng, sys, sub);
         bool M(int dom) => Cadence.Monthly(state, dom);
-        foreach (var k in Live(state.kingdoms)) if (k.alive && (Cadence.Dom("autowork", 0) >= 0 ? M(Cadence.Dom("autowork", -1)) : Cadence.RealmMonthly(state, k))) Workforce.autoWorkMonthly(state, k);
+        foreach (var k in Live(state.kingdoms)) if (k.alive && (Cadence.Dom("autowork", 0) >= 0 ? M(Cadence.Dom("autowork", 0)) : Cadence.RealmMonthly(state, k))) Workforce.autoWorkMonthly(state, k);
         if (M(Cadence.Dom("garrisons", 0))) { FreeGarrison.refillFreeGarrisons(state); Prisoners.prisonersMonthly(state); foreach (var k in state.kingdoms) { k.lastTradeIncome = k.tradeIncome; k.tradeIncome = 0; } }
         if (M(Cadence.Dom("econMonthly", 0))) Monthly.economyMonthly(state, D(Cadence.SYS_ECON_MONTHLY));
         if (M(Cadence.Dom("lifecycle", 0))) { Lifecycle.lifecycleMonthly(state, D(Cadence.SYS_LIFECYCLE)); Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS2)); }

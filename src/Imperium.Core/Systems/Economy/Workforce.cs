@@ -98,16 +98,21 @@ public static class Workforce
         shares["farm"] = Js.Min(left, Js.Min(MAX_FOOD, Js.Max(0, farm))); left -= shares["farm"];
         double price(string g) => g == "gold" ? 1 : (k?.rp != null && k.rp.Has(g) ? k.rp[g] : BASE_PRICE[g]);
         const double step = 0.025;
+        // Same greedy fill as JS; a sector's value is recomputed only after its own share changed.
+        int ns = SECTORS.Count; var val = new double[ns]; var fresh = new bool[ns];
         for (int guard = 0; left > 1e-6 && guard < 60; guard++)
         {
-            string best = null; double bv = -1;
-            foreach (var s in SECTORS)
+            string best = null; double bv = -1; int bi = -1;
+            for (int i = 0; i < ns; i++)
             {
+                var s = SECTORS[i];
                 if (s == "farm" && k?.farmPlan != null) continue;
-                double v = (marginalOf(p, s, shares[s] * W, k) * price(SECTOR_GOOD[s]) + (s == "iron_mine" ? Coin.silverMarginal(p, shares[s] * W) : 0)) * (weights != null && weights.Has(s) ? weights[s] : 1);
-                if (v > bv) { bv = v; best = s; }
+                if (!fresh[i]) { val[i] = (marginalOf(p, s, shares[s] * W, k) * price(SECTOR_GOOD[s]) + (s == "iron_mine" ? Coin.silverMarginal(p, shares[s] * W) : 0)) * (weights != null && weights.Has(s) ? weights[s] : 1); fresh[i] = true; }
+                double v = val[i];
+                if (v > bv) { bv = v; best = s; bi = i; }
             }
             double add = Math.Min(left, step); shares[best] = shares[best] + add; left -= add;
+            if (bi >= 0) fresh[bi] = false;
         }
         foreach (var s in SECTORS) shares[s] = Round(shares[s] * 1000) / 1000;
         return shares;

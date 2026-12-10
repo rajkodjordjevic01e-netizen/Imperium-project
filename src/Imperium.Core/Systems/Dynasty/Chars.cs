@@ -192,13 +192,14 @@ public static partial class Chars
         if (male.heir != null || Cultures.genderLawOf(k.culture).women != "fallback") return male;
         return findHeirBy(state, k, excludeId, _ => true);
     }
+    static bool anyHouse(World state, int kid) { foreach (var kv in state.houses) if (kv.Value.kingdomId == kid && !kv.Value.gone) return true; return false; }
     static Heir findHeirBy(World state, Kingdom k, int? excludeId, Func<Character, bool> ok)
     {
         string law = k.succession == "elective" ? "election" : !string.IsNullOrEmpty(k.succession) ? k.succession : (k.government != null ? GOVERNMENTS[k.government]?.succession : null) ?? "primogeniture";
         var ruler = state.chars[k.rulerId];
         bool alive(int? id) { if (id == null) return false; var c = state.chars[id.Value]; return c != null && c.alive && c.id != excludeId && c.kingdomId == k.id && ok(c); }
         var court = courtOf(state, k).Where(c => c.id != excludeId && c.id != k.rulerId && ok(c)).ToList();
-        if (law == "election" && state.houses != null && state.houses.Values().Any(h => h.kingdomId == k.id && !h.gone))
+        if (law == "election" && state.houses != null && anyHouse(state, k.id))
         {
             var e = Houses.election(state, k, excludeId); if (e?.heir != null && ok(e.heir)) return new Heir { heir = e.heir, claim = "elected", share = e.share };
         }

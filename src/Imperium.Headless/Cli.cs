@@ -14,7 +14,8 @@ public static class Cli
             case "roundtrip": return RoundTrip(args[1]);
             case "step": return Step(args[1], args[2], args[3], args.Length > 4 ? int.Parse(args[4]) : 1);
             case "micro": return Micro(args[1]);
-            case "stab": { var w = JsSave.Import(File.ReadAllText(args[1])); var k = w.kingdoms[int.Parse(args[2])]; foreach (var (l, v) in Economy.stabilityBreakdown(w, k)) Console.WriteLine($"{l}: {v}"); Console.WriteLine($"legit {k.legitimacy} stats {k.stats != null} happy {k.stats?.happiness}"); return 0; }
+            case "savebench": return SaveBench(args[1]);
+            case "stab": { var w = LoadAny((args[1])); var k = w.kingdoms[int.Parse(args[2])]; foreach (var (l, v) in Economy.stabilityBreakdown(w, k)) Console.WriteLine($"{l}: {v}"); Console.WriteLine($"legit {k.legitimacy} stats {k.stats != null} happy {k.stats?.happiness}"); return 0; }
             case "bench": return Bench(args[1], int.Parse(args[2]), args.Length > 3 ? args[3] : null);
             case "diff": return Diff(args[1], args[2], args.Length > 3 ? int.Parse(args[3]) : 40);
             default: Console.WriteLine("unknown command " + args[0]); return 1;
@@ -38,7 +39,7 @@ public static class Cli
     /// <summary>Advance a save (mode econ = economy phase only, as tools/js-bridge/step.mjs) and write it.</summary>
     static int Step(string inp, string outp, string mode, int days)
     {
-        var w = JsSave.Import(File.ReadAllText(inp));
+        var w = LoadAny((inp));
         var sw = Stopwatch.StartNew();
         for (int i = 0; i < days; i++)
         {
@@ -60,13 +61,44 @@ public static class Cli
             w.rngState = rng.s;
         }
         Console.WriteLine($"stepped {days} day(s) to {w.day} in {sw.ElapsedMilliseconds} ms");
-        File.WriteAllText(outp, JsSave.ExportFile(w));
+        SaveAny(outp, w);
+        return 0;
+    }
+    /// <summary>A save path: binary 2.0 save (.imp or IMP2 header) or 1.4.7-format JSON.</summary>
+    static World LoadAny(string path) { var b = File.ReadAllBytes(path); return BinSave.IsBinary(b) ? BinSave.Load(b) : JsSave.Import(System.Text.Encoding.UTF8.GetString(b)); }
+    static void SaveAny(string path, World w) { if (path.EndsWith(".imp")) File.WriteAllBytes(path, BinSave.Save(w)); else File.WriteAllText(path, JsSave.ExportFile(w)); }
+    /// <summary>G6 measurements: serialize/deserialize time and compressed size of a save.</summary>
+    static int SaveBench(string inp)
+    {
+        var w = LoadAny((inp));
+        if (Environment.GetEnvironmentVariable("IMP_MODE") == "normal") w.simMode = "normal";
+        string j0 = JsSave.ExportBody(w);
+        BinSave.Stats = new(); BinSave.Encode(w); foreach (var kv in BinSave.Stats.OrderByDescending(x => x.Value.bytes).Take(12)) Console.WriteLine($"  json fallback {kv.Key}: {kv.Value.n} values, {kv.Value.bytes / 1e6:F2} MB"); BinSave.Stats = null;
+        for (int rep = 0; rep < 4; rep++)
+        {
+            var sw = Stopwatch.StartNew(); var raw = BinSave.Encode(w); double tE = sw.Elapsed.TotalMilliseconds;
+            sw.Restart(); var bin = BinSave.Save(w); double tS = sw.Elapsed.TotalMilliseconds;
+            sw.Restart(); var w2 = BinSave.Load(bin); double tL = sw.Elapsed.TotalMilliseconds;
+            Console.WriteLine($"binary: raw {raw.Length / 1e6:F1} MB encode {tE:F0} ms; saved {bin.Length / 1e6:F2} MB in {tS:F0} ms; load {tL:F0} ms");
+            if (rep == 0) { string j1 = JsSave.ExportBody(w2); Console.WriteLine(j1 == j0 ? "binary round trip == JSON: identical" : $"binary round trip differs from JSON ({j0.Length} vs {j1.Length} chars)"); if (j1 != j0) { File.WriteAllText("/tmp/rt_a.json", JsSave.ExportFile(w)); File.WriteAllText("/tmp/rt_b.json", JsSave.ExportFile(w2)); } }
+        }
+        for (int rep = 0; rep < 1; rep++)
+        {
+            var sw = Stopwatch.StartNew(); var bytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(w, Imperium.Sim.StateJson.Options); double tSer = sw.Elapsed.TotalMilliseconds;
+            foreach (var lvl in new[] { System.IO.Compression.CompressionLevel.Fastest, System.IO.Compression.CompressionLevel.Optimal })
+            {
+                sw.Restart(); var ms = new MemoryStream(); using (var bz = new System.IO.Compression.BrotliStream(ms, lvl, true)) bz.Write(bytes); double tC = sw.Elapsed.TotalMilliseconds;
+                sw.Restart(); var outm = new MemoryStream(); using (var bz = new System.IO.Compression.BrotliStream(new MemoryStream(ms.ToArray()), System.IO.Compression.CompressionMode.Decompress)) bz.CopyTo(outm); double tD = sw.Elapsed.TotalMilliseconds;
+                Console.WriteLine($"json {bytes.Length / 1e6:F1} MB ser {tSer:F0} ms; brotli {lvl}: {ms.Length / 1e6:F2} MB, compress {tC:F0} ms, decompress {tD:F0} ms");
+            }
+            sw.Restart(); var w2 = System.Text.Json.JsonSerializer.Deserialize<World>(bytes, Imperium.Sim.StateJson.Options); w2.AfterLoad(); Console.WriteLine($"deserialize+AfterLoad {sw.Elapsed.TotalMilliseconds:F0} ms");
+        }
         return 0;
     }
     /// <summary>Run N full days with per-phase timing; optional output save.</summary>
     static int Bench(string inp, int days, string outp)
     {
-        var w = JsSave.Import(File.ReadAllText(inp));
+        var w = LoadAny((inp));
         if (Environment.GetEnvironmentVariable("IMP_MODE") == "normal") w.simMode = "normal";
         Engine.Profile = new();
         if (Environment.GetEnvironmentVariable("IMP_GCLAT") == "1") System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
@@ -108,12 +140,12 @@ public static class Cli
         Console.WriteLine($"  GC gen0/1/2: {GC.CollectionCount(0) - g0}/{GC.CollectionCount(1) - g1}/{GC.CollectionCount(2) - g2}, allocated {(GC.GetTotalAllocatedBytes() - al0) / 1e6 / days:F1} MB/day, pause {(GC.GetTotalPauseDuration() - gp0).TotalMilliseconds / days:F2} ms/day, heap {GC.GetGCMemoryInfo().HeapSizeBytes / 1e6:F0} MB, last pauses {string.Join(" ", new[] { GCKind.Ephemeral, GCKind.FullBlocking, GCKind.Background }.Select(kd => { var g = GC.GetGCMemoryInfo(kd); return $"{kd}:gen{g.Generation}:{g.PauseDurations[0].TotalMilliseconds:F0}+{g.PauseDurations[1].TotalMilliseconds:F0}ms/promoted {g.PromotedBytes / 1e6:F0}MB"; }))}");
         foreach (var kv in Engine.Profile.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {kv.Key,-18} {kv.Value / days,8:F2} ms/day");
         Engine.Profile = null; Imperium.Core.Prof.Report(days);
-        if (outp != null) File.WriteAllText(outp, JsSave.ExportFile(w));
+        if (outp != null) SaveAny(outp, w);
         return 0;
     }
     static int Micro(string inp)
     {
-        var w = JsSave.Import(File.ReadAllText(inp));
+        var w = LoadAny((inp));
         var ps = w.provinces.Where(p => p.owner != null).ToList();
         for (int rep = 0; rep < 3; rep++)
         {

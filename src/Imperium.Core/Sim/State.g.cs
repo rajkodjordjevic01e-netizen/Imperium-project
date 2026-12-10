@@ -209,7 +209,7 @@ public sealed partial class Province
     public List<double> anchor;
     public bool direct;
     public string baron;
-    public double nobles;
+    public double nobles = double.NaN; // JS: missing on provinces never owned (strata.js initialises on first use)
     public NumMap work;
     public bool workAuto;
     public NumMap workers;

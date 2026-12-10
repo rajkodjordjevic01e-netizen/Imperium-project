@@ -62,7 +62,7 @@ public static class Cli
     }
     static int Diff(string a, string b, int show)
     {
-        var d = JsonDiff.Compare(ExtractBody(File.ReadAllText(a)), ExtractBody(File.ReadAllText(b)));
+        var tolS = Environment.GetEnvironmentVariable("DIFFTOL"); var d = JsonDiff.Compare(ExtractBody(File.ReadAllText(a)), ExtractBody(File.ReadAllText(b)), tolS != null ? double.Parse(tolS, System.Globalization.CultureInfo.InvariantCulture) : 1e-9);
         Console.WriteLine($"differences: {d.Count}");
         foreach (var x in d.Diffs.Take(show)) Console.WriteLine("  " + x);
         return d.Count == 0 ? 0 : 2;

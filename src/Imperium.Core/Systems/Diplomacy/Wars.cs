@@ -11,13 +11,30 @@ public static partial class Wars
     };
     public static bool inWar(War w, int kid) => w.att.Contains(kid) || w.def.Contains(kid);
     /// <summary>Is the realm in any active war (the many inline `state.wars.some(...)` checks).</summary>
-    public static bool atWar(World state, int kid) { foreach (var w in state.wars) if (w.active && inWar(w, kid)) return true; return false; }
+    public static bool atWar(World state, int kid) { foreach (var w in activeWars(state)) if (inWar(w, kid)) return true; return false; }
     public static bool isAtWar(World state, int a, int b)
     {
-        foreach (var w in state.wars) if (w.active && ((w.att.Contains(a) && w.def.Contains(b)) || (w.def.Contains(a) && w.att.Contains(b)))) return true;
+        foreach (var w in activeWars(state)) if ((w.att.Contains(a) && w.def.Contains(b)) || (w.def.Contains(a) && w.att.Contains(b))) return true;
         return false;
     }
-    public static List<War> warsOf(World state, int kid) { var r = new List<War>(); foreach (var w in state.wars) if (w.active && inWar(w, kid)) r.Add(w); return r; }
+    // 2.0 speed: the active wars in list order. state.wars only grows (Add) and a war only stops being active in endWar,
+    // so (list identity, count, ended) says when to rebuild. Callers must not modify the returned list.
+    sealed class ActiveWars { public List<War> list; public int count, ended; public List<War> active = new(); }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, ActiveWars> activeCache = new();
+    static int warsEnded;
+    public static List<War> activeWars(World state)
+    {
+        if (activeCache.TryGetValue(state, out var c) && ReferenceEquals(c.list, state.wars) && c.ended == warsEnded)
+        {
+            if (c.count == state.wars.Count) return c.active;
+            if (c.count < state.wars.Count) { for (int i = c.count; i < state.wars.Count; i++) if (state.wars[i].active) c.active.Add(state.wars[i]); c.count = state.wars.Count; return c.active; }
+        }
+        c = new ActiveWars { list = state.wars, count = state.wars.Count, ended = warsEnded };
+        foreach (var w in state.wars) if (w.active) c.active.Add(w);
+        activeCache.AddOrUpdate(state, c);
+        return c.active;
+    }
+    public static List<War> warsOf(World state, int kid) { var r = new List<War>(); foreach (var w in activeWars(state)) if (inWar(w, kid)) r.Add(w); return r; }
     public static List<int> enemiesOf(World state, int kid)
     {
         var s = new List<int>(); foreach (var w in warsOf(state, kid)) foreach (var e in (w.att.Contains(kid) ? w.def : w.att)) if (!s.Contains(e)) s.Add(e);
@@ -247,7 +264,7 @@ public static partial class Wars
     public static void endWar(World state, War w)
     {
         if (!w.active) return;
-        w.active = false; w.end = state.day;
+        w.active = false; w.end = state.day; warsEnded++;
         AiAnswers.warEnded(state, w, w.result?.terms ?? new PeaceTerms { type = "end" }, w.result?.winner);
         var all = new List<int>(w.att); all.AddRange(w.def);
         foreach (var kid in all) { var k = state.K(kid); if (k != null) k.lastPeace = state.day; }

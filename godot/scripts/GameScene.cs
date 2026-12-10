@@ -274,15 +274,15 @@ public partial class GameScene : Node
     void SetMapMode(string m)
     {
         ctx.MapMode = m; map.Mode = m;
-        var (pal, labels, legend) = runner.Invoke(w =>
+        var (pal, labels, legend, trade) = runner.Invoke(w =>
         {
             using var _ro = Imperium.Core.ReadScope.Enter();
             int dm = ctx.MapRealm >= 0 && ctx.MapRealm < w.kingdoms.Count ? ctx.MapRealm : w.playerId ?? 0;
             var (p, l) = MapModes.Build(w, m, dm);
-            return (p, l, MapModes.Legend(w, m));
+            return (p, l, MapModes.Legend(w, m), m is "economic" or "diplomatic" ? DayView.TradeLines(w) : null);
         });
         hud.SetMode(m, legend);
-        var v = shown.Copy(); v.MapPal = pal; v.Labels = labels; v.MapSig = null; shown = v;
+        var v = shown.Copy(); v.MapPal = pal; v.Labels = labels; v.MapSig = null; v.Trade = trade; shown = v;
         map.Show(shown);
     }
 

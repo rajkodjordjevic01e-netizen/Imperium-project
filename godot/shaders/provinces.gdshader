@@ -7,6 +7,8 @@ uniform sampler2D ids : filter_nearest;   // map w x h; r,g = province id + 1 (0
 uniform sampler2D pal : filter_nearest;   // provinces x 6 rows: 0 fill, 1 stripe, 2 border key (r,g) + owned (b), 3 highlight, 4 season tint, 5 fog veil
 uniform vec2 cells;
 uniform bool borders = true;   // off for the minimap
+uniform sampler2D srv : filter_linear;   // seasonal rivers (frozen / muddy), terrain resolution; only read when has_srv
+uniform bool has_srv = false;
 
 int pid_at(vec2 c) {
 	if (c.x < 0.0 || c.y < 0.0 || c.x >= cells.x || c.y >= cells.y) return -1;
@@ -31,6 +33,7 @@ void fragment() {
 	vec4 col = vec4(0.0);
 	if (id >= 0) {
 		col = palv(id, 4);                                   // season tint (1.4.7 snow / spring / summer / autumn layer)
+		if (has_srv) col = over(col, texture(srv, UV));      // rivers in their seasonal look, over the tint
 		vec4 fill = palv(id, 0);
 		vec4 st = palv(id, 1);
 		if (st.a > 0.0 && mod(floor(p.x * 4.0) + floor(p.y * 4.0), 6.0) < 3.0) fill = vec4(st.rgb, fill.a);

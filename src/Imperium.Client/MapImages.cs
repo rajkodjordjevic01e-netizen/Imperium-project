@@ -113,6 +113,27 @@ public static class MapImages
             }
     }
 
+    /// <summary>1.4.7 RIVER_LOOK: the rivers redrawn in their seasonal look (frozen in winter, muddy in spring and autumn), only over
+    /// land whose province has one of the season's climates. Null when the season has no look. Same size as the terrain bake.</summary>
+    public static Rgba SeasonRivers(World w, string season)
+    {
+        var m = w.map; if (m.rivers == null || !Imperium.Data.C.RIVER_LOOK.TryGetValue(season ?? "", out var rl) || rl == null) return null;
+        int W = (int)m.w, H = (int)m.h;
+        var img = new Rgba(W * CS, H * CS);
+        var mt = System.Text.RegularExpressions.Regex.Match(rl.color, @"rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)");
+        int r = int.Parse(mt.Groups[1].Value), g = int.Parse(mt.Groups[2].Value), b = int.Parse(mt.Groups[3].Value);
+        double a = double.Parse(mt.Groups[4].Value, System.Globalization.CultureInfo.InvariantCulture);
+        Rivers(img, m.rivers, CS, r, g, b, a);
+        var on = w.provinces.Select(p => rl.climates.Contains(p.climate ?? "temperate")).ToArray();
+        for (int y = 0; y < H * CS; y++)
+            for (int x = 0; x < W * CS; x++)
+            {
+                int pid = (int)m.owner[(y / CS) * W + x / CS];
+                if (pid < 0 || !on[pid]) img.Px[(y * W * CS + x) * 4 + 3] = 0;
+            }
+        return img;
+    }
+
     /// <summary>Rivers: quadratic curves through segment midpoints, width growing downstream (ui/map.js drawRivers).</summary>
     public static void Rivers(Rgba img, List<List<List<double>>> rivers, double scale, int r = 64, int g = 118, int b = 165, double a = 0.95)
     {

@@ -89,6 +89,18 @@ public partial class MapView : Node2D
         cam.Position = new Vector2(worldW / 2, worldH / 2 - 20 / z);
     }
 
+    string riverSeason;
+    readonly System.Collections.Generic.Dictionary<string, ImageTexture> riverTex = new();
+    /// <summary>1.4.7: frozen rivers in cold winters, muddy in spring thaw and autumn rains (built once per season, then cached).</summary>
+    void SetSeasonRivers(string season)
+    {
+        riverSeason = season;
+        if (!riverTex.TryGetValue(season ?? "", out var tex)) { var img = MapImages.SeasonRivers(geo, season); tex = img != null ? ToTexture(img) : null; riverTex[season ?? ""] = tex; }
+        var mat = (ShaderMaterial)overlay.Material;
+        mat.SetShaderParameter("has_srv", tex != null);
+        if (tex != null) mat.SetShaderParameter("srv", tex);
+    }
+
     static ImageTexture ToTexture(MapImages.Rgba img) =>
         ImageTexture.CreateFromImage(Image.CreateFromData(img.W, img.H, false, Image.Format.Rgba8, img.Px));
 
@@ -96,9 +108,10 @@ public partial class MapView : Node2D
 
     public void Show(DayView v)
     {
-        if (last == null || v.Armies != last.Armies || v.Marks != last.Marks) armies.Show(v);
+        if (last == null || v.Armies != last.Armies || v.Marks != last.Marks || v.Trade != last.Trade) armies.Show(v);
         last = v;
         labels.Show(v.Labels);
+        if (v.Season != riverSeason) SetSeasonRivers(v.Season);
         if (v.MapPal == null || (v.MapPal == paintedPal && Selected == paintedSel && hover == paintedHover)) return;
         paintedPal = v.MapPal; paintedSel = Selected; paintedHover = hover;
         int n = v.MapPal.Length / (4 * MapModes.Rows);

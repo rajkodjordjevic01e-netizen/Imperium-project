@@ -22,7 +22,10 @@ public sealed class DayView
     public int Provinces, AliveRealms, ActiveWars;
     public ArmyMark[] Armies = System.Array.Empty<ArmyMark>();
     public ProvMark[] Marks = System.Array.Empty<ProvMark>();
+    public string Season;
     public FleetMark[] Fleets = System.Array.Empty<FleetMark>();
+    /// <summary>Trade agreements as capital-to-capital lines (x1, y1, x2, y2 in cells), economic and diplomatic modes only (1.4.7 map.js).</summary>
+    public float[] Trade;
     public int PendingId = -1;   // first decision waiting for the player
     public int PendingCount;
     public UNode Decision;
@@ -44,7 +47,7 @@ public sealed class DayView
         using var _ro = ReadScope.Enter();
         int n = w.provinces.Count;
         var se = Imperium.Data.C.SEASONS[Seasons.seasonOf(w.day)];
-        var v = new DayView { Day = w.day, Date = Util.fmtDate(w.day), SeasonIcon = se?.icon, SeasonTip = se != null ? $"{se.name}: {se.desc}" : null, Owner = new int[n], Controller = new int[n], ProvType = new byte[n] };
+        var v = new DayView { Season = Seasons.seasonOf(w.day), Day = w.day, Date = Util.fmtDate(w.day), SeasonIcon = se?.icon, SeasonTip = se != null ? $"{se.name}: {se.desc}" : null, Owner = new int[n], Controller = new int[n], ProvType = new byte[n] };
         long sig = 17;
         for (int i = 0; i < n; i++)
         {
@@ -60,6 +63,7 @@ public sealed class DayView
         v.Armies = MapMarks.Armies(w);
         v.Marks = MapMarks.Provinces(w);
         v.Fleets = MapMarks.Fleets(w);
+        if (mapMode is "economic" or "diplomatic") v.Trade = TradeLines(w);
         int dm = mapRealm >= 0 && mapRealm < w.kingdoms.Count ? mapRealm : w.playerId ?? 0;
         v.MapSig = MapModes.Signature(w, mapMode, dm, sig);
         if (prev != null && prev.MapSig == v.MapSig && prev.MapPal != null) { v.MapPal = prev.MapPal; v.Labels = prev.Labels; }
@@ -72,6 +76,19 @@ public sealed class DayView
         v.Gold = Res(K, "gold"); v.Food = Res(K, "food"); v.Wood = Res(K, "wood"); v.Stone = Res(K, "stone"); v.Iron = Res(K, "iron");
         foreach (var pid in K.provinces) v.Pop += w.provinces[pid].pop;
         return v;
+    }
+
+    public static float[] TradeLines(World w)
+    {
+        var L = new List<float>();
+        foreach (var t in w.treaties)
+        {
+            if (t.type != "trade") continue;
+            var A = w.K(t.a); var B = w.K(t.b); if (A == null || B == null || A.capital < 0 || B.capital < 0) continue;
+            var pa = w.provinces[A.capital]; var pb = w.provinces[B.capital];
+            L.Add((float)(pa.cx + 0.5)); L.Add((float)(pa.cy + 0.5)); L.Add((float)(pb.cx + 0.5)); L.Add((float)(pb.cy + 0.5));
+        }
+        return L.ToArray();
     }
 
     static double Res(Kingdom k, string r) => k.res.Get(r, 0);

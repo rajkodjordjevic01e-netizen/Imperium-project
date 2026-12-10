@@ -22,7 +22,8 @@ public partial class ArmyLayer : Node2D
     readonly List<(Vector2 at, float r, int id)> fhits = new();
     Font emoji;
 
-    public void Show(DayView v) { marks = v.Armies; pmarks = v.Marks; fleets = v.Fleets; QueueRedraw(); }
+    float[] trade;
+    public void Show(DayView v) { marks = v.Armies; pmarks = v.Marks; fleets = v.Fleets; trade = v.Trade; QueueRedraw(); }
 
     public int FleetAt(Vector2 screen)
     {
@@ -42,6 +43,12 @@ public partial class ArmyLayer : Node2D
         if (ToScreen == null) return;
         float sc = Mathf.Clamp(Zoom() * 8 / 7f, 0.85f, 1.3f);
         var font = ThemeDB.FallbackFont;
+        if (trade != null)   // 1.4.7: dashed gold lines between the capitals of trade partners (fainter when there are many)
+        {
+            float alpha = trade.Length / 4 > 60 ? 0.35f : 0.8f;
+            for (int i = 0; i + 3 < trade.Length; i += 4)
+                DrawDashedLine(ToScreen(new Vector2(trade[i], trade[i + 1])), ToScreen(new Vector2(trade[i + 2], trade[i + 3])), new Color(1, 220 / 255f, 120 / 255f, alpha), alpha < 0.5f ? 1f : 1.4f, 5);
+        }
         DrawProvinceMarks(font);
         DrawFleets(font, sc);
         foreach (var a in marks)

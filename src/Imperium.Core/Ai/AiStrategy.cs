@@ -65,7 +65,7 @@ public static partial class Ai
         double sumV = 0; foreach (var x in cands) sumV += x.v;
         double gains = sumV * L.A * (1 + glory) * (none ? 0.6 + 0.4 * termsMult : 1);
         double rise = conquestRiseRate(state);
-        double riseSum = 0; foreach (var x in cands) riseSum += provinceYield(state, k, state.provinces[x.pid]) * L.A * 0.6 + L.inc * 2;
+        double riseSum = 0; foreach (var x in cands) riseSum = riseSum + provinceYield(state, k, state.provinces[x.pid]) * L.A * 0.6 + L.inc * 2;
         gains -= rise * riseSum;
         if (Rivals.areRivals(state, k.id, t)) gains *= RIVAL["warScore"];
         if (coalition != null) { var Dg = dangerOf(state, k, L); gains = gains * 0.5 + (Dg.Eval(0) - Dg.Eval(0, t)) * 0.8; }

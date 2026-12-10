@@ -144,7 +144,7 @@ public static partial class Ai
             if (hs.Count < 4) return;
             double gain = 0;
             for (int i = 0; i < hs.Count; i++) for (int j = i + 1; j < hs.Count; j++) if (PrivateWars.grudge(hs[i], hs[j]) >= PRIVATE_WAR["threshold"] - 15) gain += (houseYield(state, k, hs[i]) + houseYield(state, k, hs[j])) * PRIVATE_WAR["devastation"] * 12;
-            double cost = 0; foreach (var h in hs) cost += houseCost(state, k, h, h.loyalty + (k.kingsPeace ? 5 : -5), L) - houseCost(state, k, h, h.loyalty, L);
+            double cost = 0; foreach (var h in hs) cost = cost + houseCost(state, k, h, h.loyalty + (k.kingsPeace ? 5 : -5), L) - houseCost(state, k, h, h.loyalty, L); // JS reduce order: (s + a) - b
             bool on = k.legitimacy >= PRIVATE_WAR["kingsPeaceLegit"] && gain > Math.Abs(cost) * 1.2;
             if (on != k.kingsPeace) { PrivateWars.setKingsPeace(state, k, on); Usage.aiUse(state, k, "kings_peace"); }
         }

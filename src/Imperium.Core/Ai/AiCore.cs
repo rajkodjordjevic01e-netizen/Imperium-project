@@ -377,7 +377,7 @@ public static partial class Ai
             double v = (e != null ? provinceYield(state, k, p, e) : 30) * L.A * 0.6;
             if (p == null || (p.owner == k.id && p.controller == k.id)) { s += v; continue; }
             double P = revoltChance(p, -0.4, 24, Math.Min(150, p.unrest + extraUnrest));
-            s += v * (1 - P) - P * L.inc * 2;
+            s = s + v * (1 - P) - P * L.inc * 2; // JS reduce order
         }
         return s;
     }

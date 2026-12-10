@@ -19,6 +19,7 @@ public sealed class JsonDiff
         using var da = JsonDocument.Parse(a, new JsonDocumentOptions { MaxDepth = 512 });
         using var db = JsonDocument.Parse(b, new JsonDocumentOptions { MaxDepth = 512 });
         var d = new JsonDiff { RelTol = relTol, AbsTol = relTol == 0 ? 0 : 1e-9 }; if (ignore != null) d.Ignore = ignore;
+        if (int.TryParse(Environment.GetEnvironmentVariable("DIFFMAX"), out var mx)) d.MaxReport = mx;
         d.Walk(da.RootElement, db.RootElement, "$");
         return d;
     }

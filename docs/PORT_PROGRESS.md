@@ -49,7 +49,11 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
   s+(a-b) (+= changes rounding); V8 math is fdlibm (Core/JsMath.cs ports pow/exp/log/hypot/sin/cos bit-exactly, never use
   Math.Pow/Exp/Log/Cos/Sin/Atan2 in the sim); Js.Str must equal Number.prototype.toString (cache signatures use it);
   fields missing in JS saves must default like JS (Province.nobles = NaN); IdMap remove+re-add must not duplicate keys;
-  history entries share live member lists (JS aliasing).
+  history entries share live member lists (JS aliasing); govChanged is undefined (not 0) for starting realms.
+- Save/load is NOT behaviour-neutral in 1.4.7 (and so in parity mode): PEACE_STATS (peacetime yield of occupied land,
+  a JS WeakMap) is not saved, so AI peace valuations differ after a reload while land is occupied. Long comparisons
+  must reload at the same days as the JS run (simulate.js reloads at every --chunk-years checkpoint). Normal mode
+  should save it (2.0 deliberate change).
 
 ## Speed tooling (P5)
 - `Imperium.Headless bench SAVE N [out]`: ms/day, slowest day after a 60-day warm-up with its phase split, GC counts.

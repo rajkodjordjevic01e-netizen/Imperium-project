@@ -35,8 +35,16 @@ Plan: /mnt/project-files/imperium-docs/PORT_2_0_PLAN.md (approved by Rajko 2026-
 - [ ] P5 speed, bit-exact throughout (2026-12-10): y75 ~21 ms/day, y150 ~23 ms/day (1.4.7: 271), slowest day 65-85 ms
       (gates 20 / 60). Done: treaty/wars/char/army-owner/relation indexes, map-version memos (strength, paid garrison,
       maintenance, sector output), monthly greedy loops cached, TieredPGO off, GC gen0 16 MB (max pause 90 -> ~26 ms).
-- [ ] P5 long equality: seeds r12 (y75->y150), r7, r31 (y0->y150) running in 1.4.7 and C#; compare saves every 25 years
-- [ ] P5 normal mode (per-realm RNG streams, staggered monthly work, parallel realm/think phases) + G5 1-vs-N hash
+- [ ] P5 long equality: r12 identical at y25, y75-y150 (chunks); r7 identical y0->y75 in one C# chain (after the
+      warband-0 truthiness fix in AiWar.cs + siegeOf in Armies.cs); r7/r31 to y150 pending. Scripts /tmp/prof/{js,cs}seed.sh.
+- [x] P5 normal mode (Sim/Cadence.cs): World.simMode = "normal". Monthly systems each on their own day of the month
+      (Engine.monthlyNormal), each realm's month bookkeeping (upkeep, spoilage, realm trade, workforce plan) on
+      Cadence.RealmDay(k), own counter-based dice per (day, system, realm) via Cadence.Dice. Parity mode unchanged (0 diffs).
+      Experiment switches: IMP_STAGGER=0, IMP_DICE=0, IMP_DICE_SYS=1,2. Headless: IMP_MODE=normal.
+- [x] G5 save/load/continue: identical in normal mode (PEACE_STATS saved in normal mode; stats.workers alias relinked).
+- [x] G6 binary save (Sim/BinSave.cs, *.imp): y150 2.87 MB, round trip identical to JSON. Timing to confirm on a quiet box.
+- [ ] G3 normal mode vs 1.4.7 spread (3 seeds x 150y; paired 25y test on extra seeds in /tmp/pair)
+- [ ] Threads (realm phases) only if G4 still misses; G5 1-vs-N then becomes meaningful
 - [ ] Checkpoint report
 
 ## Parity harness (how to check a change)

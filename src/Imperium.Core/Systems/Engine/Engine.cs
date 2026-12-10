@@ -46,7 +46,7 @@ public static partial class Engine
             if (yearly) Coin.coinYearly(state);
         });
         prof("military", () => { Armies.militaryTick(state, D(Cadence.SYS_MILITARY)); Fleets.fleetTick(state, D(Cadence.SYS_FLEET)); Barbarians.barbarianArmiesTick(state); });
-        prof("diplomacy", () => { Wars.warTick(state); Treaties.treatyTick(state, M(16)); });
+        prof("diplomacy", () => { Wars.warTick(state); Treaties.treatyTick(state, M(Cadence.Dom("treaties", 16))); });
         prof("other", () =>
         {
             Fog.updateFogMemory(state);
@@ -93,20 +93,20 @@ public static partial class Engine
     {
         Rng D(int sys, int sub = 0) => Cadence.Dice(state, rng, sys, sub);
         bool M(int dom) => Cadence.Monthly(state, dom);
-        foreach (var k in Live(state.kingdoms)) if (k.alive && Cadence.RealmMonthly(state, k)) Workforce.autoWorkMonthly(state, k);
-        if (M(0)) { FreeGarrison.refillFreeGarrisons(state); Prisoners.prisonersMonthly(state); foreach (var k in state.kingdoms) { k.lastTradeIncome = k.tradeIncome; k.tradeIncome = 0; } }
-        if (M(2)) Monthly.economyMonthly(state, D(Cadence.SYS_ECON_MONTHLY));
-        if (M(4)) { Lifecycle.lifecycleMonthly(state, D(Cadence.SYS_LIFECYCLE)); Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS2)); }
-        if (M(7)) { prof("nobles", () => Houses.noblesMonthly(state, D(Cadence.SYS_NOBLES))); Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS2, 1)); }
-        if (M(9)) Rebellion.rebellionMonthly(state, D(Cadence.SYS_REBELLION));
-        if (M(11)) Events.eventsMonthly(state, D(Cadence.SYS_EVENTS));
-        if (M(13)) { Barbarians.barbariansMonthly(state, D(Cadence.SYS_BARBARIANS)); Expansion.independentsMonthly(state, D(Cadence.SYS_INDEPENDENTS)); }
-        if (M(15)) Relations.driftRelations(state);
-        if (M(18)) prof("diplomacyMonthly", () => DiplomacyMonthly.diplomacyMonthly(state, D(Cadence.SYS_DIPLOMACY), Cadence.Yearly(state, 18)));
-        if (M(20)) { Culture.cultureMonthly(state); Ranks.ranksMonthly(state); }
-        if (M(22)) { Autonomy.autonomyMonthly(state); Crown.crownMonthly(state, D(Cadence.SYS_CROWN)); foreach (var k in Live(state.kingdoms)) if (k.isPlayer && !k.autoManage) Governors.stewardMonthly(state, k); }
-        if (M(24)) prof("faith", () => Faith.faithMonthly(state));
-        if (M(26)) { updateVisibility(state); VictoryRules.checkVictory(state); }
+        foreach (var k in Live(state.kingdoms)) if (k.alive && (Cadence.Dom("autowork", -1) >= 0 ? M(Cadence.Dom("autowork", -1)) : Cadence.RealmMonthly(state, k))) Workforce.autoWorkMonthly(state, k);
+        if (M(Cadence.Dom("garrisons", 0))) { FreeGarrison.refillFreeGarrisons(state); Prisoners.prisonersMonthly(state); foreach (var k in state.kingdoms) { k.lastTradeIncome = k.tradeIncome; k.tradeIncome = 0; } }
+        if (M(Cadence.Dom("econMonthly", 2))) Monthly.economyMonthly(state, D(Cadence.SYS_ECON_MONTHLY));
+        if (M(Cadence.Dom("lifecycle", 4))) { Lifecycle.lifecycleMonthly(state, D(Cadence.SYS_LIFECYCLE)); Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS2)); }
+        if (M(Cadence.Dom("nobles", 7))) { prof("nobles", () => Houses.noblesMonthly(state, D(Cadence.SYS_NOBLES))); Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS2, 1)); }
+        if (M(Cadence.Dom("rebellion", 9))) Rebellion.rebellionMonthly(state, D(Cadence.SYS_REBELLION));
+        if (M(Cadence.Dom("events", 11))) Events.eventsMonthly(state, D(Cadence.SYS_EVENTS));
+        if (M(Cadence.Dom("barbarians", 13))) { Barbarians.barbariansMonthly(state, D(Cadence.SYS_BARBARIANS)); Expansion.independentsMonthly(state, D(Cadence.SYS_INDEPENDENTS)); }
+        if (M(Cadence.Dom("relations", 15))) Relations.driftRelations(state);
+        if (M(Cadence.Dom("diplomacy", 18))) prof("diplomacyMonthly", () => DiplomacyMonthly.diplomacyMonthly(state, D(Cadence.SYS_DIPLOMACY), Cadence.Yearly(state, Cadence.Dom("diplomacy", 18))));
+        if (M(Cadence.Dom("culture", 20))) { Culture.cultureMonthly(state); Ranks.ranksMonthly(state); }
+        if (M(Cadence.Dom("autonomy", 22))) { Autonomy.autonomyMonthly(state); Crown.crownMonthly(state, D(Cadence.SYS_CROWN)); foreach (var k in Live(state.kingdoms)) if (k.isPlayer && !k.autoManage) Governors.stewardMonthly(state, k); }
+        if (M(Cadence.Dom("faith", 24))) prof("faith", () => Faith.faithMonthly(state));
+        if (M(Cadence.Dom("visibility", 26))) { updateVisibility(state); VictoryRules.checkVictory(state); }
     }
     static void updateVisibility(World state)
     { using var __prof = Imperium.Core.Prof.S("updateVisibility");

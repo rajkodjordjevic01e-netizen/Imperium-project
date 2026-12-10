@@ -34,7 +34,9 @@ public static class RealmScreens
         var heir = Chars.findHeir(s, k);
         var left = Col();
         var head = RowC("nowrap", k.flag != null ? FlagImg(k.flag, 36, 24) : null, H3(k.name),
-            Btn("Change flag", () => { c.Objs["flagDraft"] = FlagArt.Sanitize(k.flag) ?? new Flag { colors = new() { "blue", "gold" }, div = "plain", sym = "crown", symColor = "gold" }; c.Refresh(); }, "small", "Redesign your flag (purely cosmetic)."));
+            Btn("Change flag", () => { c.Objs["flagDraft"] = FlagArt.Sanitize(k.flag) ?? new Flag { colors = new() { "blue", "gold" }, div = "plain", sym = "crown", symColor = "gold" }; c.Refresh(); }, "small", "Redesign your flag (purely cosmetic)."),
+            Btn("Rename realm", () => RenameUi.Realm(c, k), "small", "Give your realm a new name; the rank title in front of it stays."),
+            !string.IsNullOrEmpty(k.dynasty) ? Btn("Rename family", () => RenameUi.Family(c, k), "small", $"Rename the {k.dynasty} family; every member takes the new name.") : null);
         if (c.Objs.TryGetValue("flagDraft", out var fdo) && fdo is Flag draft)
         {
             int kid = k.id;
@@ -48,7 +50,7 @@ public static class RealmScreens
         }
         left.Kids.Add(Card(head, T(ruler != null ? $"{ruler.name} of {k.dynasty}, age {Js.Str(Chars.age(s, ruler))}" + (k.regent != null ? " (regency)" : "") : "Interregnum"),
             T($"{C.GOVERNMENTS[k.government]?.name} · {Faith.faithName(s, k.religion)} · capital {s.provinces[k.capital].name}", "small muted"),
-            T($"Heir: {(heir?.heir != null ? $"{heir.heir.name} (age {Js.Str(Chars.age(s, heir.heir))}, {heir.claim})" : "none — a succession crisis looms!")}", "small muted")));
+            RowC("nowrap", T($"Heir: {(heir?.heir != null ? $"{heir.heir.name} (age {Js.Str(Chars.age(s, heir.heir))}, {heir.claim})" : "none — a succession crisis looms!")}", "small muted"), heir?.heir != null && heir.heir.dynasty == k.dynasty ? Btn("Rename heir", () => RenameUi.Person(c, heir.heir), "small") : null)));
         var sb = Economy.stabilityBreakdown(s, k);
         double ox = Economy.overextension(s, k);
         var wars = Wars.warsOf(s, k.id);

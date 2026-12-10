@@ -18,6 +18,9 @@ public sealed class Prefs
     public double soundInterface { get; set; } = 0.7;
     public bool soundMuted { get; set; }
     public string lang { get; set; } = "en";             // 1.4.2: en | sr-Cyrl | sr-Latn
+    // 2.0.2 display: windowed | fullscreen (exclusive) | borderless (windowed fullscreen); interface scale on top of fit-to-screen
+    public string displayMode { get; set; } = "borderless";
+    public double uiScale { get; set; } = 1.0;
 
     static readonly JsonSerializerOptions Opt = new() { WriteIndented = true };
     public static Prefs Load(string path)

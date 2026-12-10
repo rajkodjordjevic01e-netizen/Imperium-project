@@ -85,6 +85,8 @@ public partial class GameScene : Node
         var lang0 = Sfx.Prefs?.lang;
         ctx.Prefs = Imperium.Client.Prefs.Load(ProjectSettings.GlobalizePath("user://prefs.json")); if (lang0 != null) ctx.Prefs.lang = lang0; Sfx.Prefs = ctx.Prefs;
         ctx.SetLangImpl = id => Lang.Set(id);
+        ctx.ApplyDisplayImpl = () => Display.Apply(ctx.Prefs);
+        ctx.NamesChangedImpl = () => { var names = runner.Invoke(w => w.provinces.Select(q => q.name).ToArray()); var g = map.Geo; for (int i = 0; i < names.Length && i < g.provinces.Count; i++) g.provinces[i].name = names[i]; SetMapMode(map.Mode); RebuildPanelNow(); RebuildScreenNow(); RefreshTopBar(); };
         ctx.LoadGameImpl = w => StartGameHook?.Invoke(w);
         ctx.OpenFolderImpl = dir => { System.IO.Directory.CreateDirectory(dir); OS.ShellOpen(dir); };
         ctx.DecisionDone = id => { skipPending = id; decisionOpen = false; dialogs.Close(); ShowNextDecision(); };
@@ -174,6 +176,7 @@ public partial class GameScene : Node
             {
                 var K = w.kingdoms[w.playerId ?? 0];
                 if (AutoMenu == "cap") return K.capital;
+                if (AutoMenu == "own") foreach (var q in K.provinces) if (q != K.capital) return q;
                 if (AutoMenu == "foreign")
                     foreach (var q in K.provinces) foreach (var n in w.provinces[q].neighbors) if (w.provinces[n.id].owner is int o && o != K.id) return n.id;
                 return int.Parse(AutoMenu);
@@ -357,6 +360,10 @@ public partial class GameScene : Node
             else if (k.Keycode == Key.Space) SetSpeed(speed == 0 ? 1 : 0);
             else if (k.Keycode == Key.Escape && ctx.MoveMode) { ctx.MoveMode = false; RebuildPanelNow(); }
             else if (k.Keycode == Key.Escape && scrId != null) CloseScreen();
+            else if (k.Keycode == Key.Escape && !dialogs.IsOpen && !menu.IsOpen && battleView == null && navalView == null)
+            {   // 2.0.2: Esc with nothing open asks to leave for the main menu
+                dialogs.Confirm("Back to main menu", "Leave this campaign and return to the main menu? Anything since your last save is lost.", "Main menu", true, () => BackToMenuHook?.Invoke());
+            }
             else if (Hubs.All.FirstOrDefault(h => h.Key == k.Keycode.ToString()) is Hub hb) OnHub(hb.Id);
             else if (ScreenKeys.TryGetValue(k.Keycode, out var sk) && (world.playerId != null || sk == "help"))
             {   // 1.4.7 hotkeys: E economy, B construction, R research, T market, H help (toggle)
@@ -574,6 +581,7 @@ public partial class GameScene : Node
 
     /// <summary>Set by Main: start a loaded world (replaces this scene).</summary>
     public static Action<World> StartGameHook;
+    public static Action BackToMenuHook;
 
     int lastAutoDay = -1, monthsSeen;
     /// <summary>1.4.7 autosave: every N months (Settings) into three rotating slots.</summary>

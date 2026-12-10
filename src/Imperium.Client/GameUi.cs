@@ -51,6 +51,8 @@ public sealed class UiCtx
     /// <summary>Battle prompt answered: true = fight it yourself, false = auto-resolve.</summary>
     public Action<bool> BattleChoiceImpl;
     public Action<string> PlaySoundImpl;
+    public Action ApplyDisplayImpl;
+    public Action NamesChangedImpl;          // 2.0.2: a province, realm or person was renamed (map labels refresh)          // 2.0.2: apply Prefs.displayMode / uiScale to the window
     public Action<string> SetLangImpl;       // en | sr-Cyrl | sr-Latn: the front end re-translates every screen     // the sound board: a one-shot, or a loop on/off
     public Action<int> OpenSettlementImpl;   // the settlement scene of a province (1.1)
     /// <summary>Prisoners decided (soldiers, general).</summary>

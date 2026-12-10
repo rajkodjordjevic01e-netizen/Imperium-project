@@ -84,6 +84,7 @@ public static class ProvincePanel
     {
         var el = Col();
         var k = p.owner != null ? s.kingdoms[p.owner.Value] : null;
+        if (me != null && k?.id == me.id) el.Kids.Add(OwnActions(s, c, me, p));
         var t = C.TERRAIN[p.terrain];
         var st = p.stats;
         double housing = k != null ? Economy.housingOf(s, p, k) : 0;
@@ -169,6 +170,28 @@ public static class ProvincePanel
             }
         }
         return el;
+    }
+
+    /// <summary>2.0.2: rename and crown land, at the top of your own province's overview.</summary>
+    static UNode OwnActions(World s, UiCtx c, Kingdom me, Province p)
+    {
+        int pid = p.id, kid = me.id;
+        var row = Row(Btn("Rename", () => RenameUi.Province(c, p), "small", "Give this province a new name."));
+        if (p.id != me.capital && !me.tribal)
+        {
+            string slots = $"Crown lands: {Crown.crownLands(s, me).Count} of {Js.Str(Crown.crownSlots(s, me))} used";
+            if (Crown.isCrownLand(me, p))
+                row.Kids.Add(Btn("Remove from crown land", () => c.Act("releaseCrown", w => { var r = Crown.releaseCrown(w, w.kingdoms[kid], w.provinces[pid], null); return (r.ok, r.reason ?? r.msg); }, null), "small", "Grant it to the least loyal house: +15 loyalty for that house."));
+            else
+            {
+                var ct = Crown.canTakeCrown(s, me, p); var price = Crown.crownPrice(s, me, p);
+                string tip = price.gold != null ? $"Rule it yourself like the capital: you build, staff and tax it, full yield. Costs {Js.Str(price.gold.Value)} gold; the house that held it resents it."
+                    : $"Rule it yourself like the capital: you build, staff and tax it, full yield. Costs {Js.Str(price.piety ?? 0)} piety; the house that held it resents it.";
+                row.Kids.Add(Btn("Add to crown land", () => c.Act("takeCrown", w => { var r = Crown.takeCrown(w, w.kingdoms[kid], w.provinces[pid]); return (r.ok, r.reason ?? r.msg); }, null), "small", ct.ok ? tip : ct.reason, !ct.ok));
+            }
+            row.Kids.Add(T(slots, "small muted"));
+        }
+        return row;
     }
 
     /// <summary>side.js workTab: who runs the province (baronCard), its guild, and for the capital the work sliders.</summary>

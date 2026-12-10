@@ -152,6 +152,8 @@ public static class UiView
 
     /// <summary>Open drop-downs; panels do not rebuild while one is open (it would close under the cursor).</summary>
     public static int OpenPopups;
+    /// <summary>Sliders being dragged right now: panels and screens wait before rebuilding.</summary>
+    public static int Dragging;
 
     static Control SelectCtl(UNode n)
     {
@@ -236,7 +238,13 @@ public static class UiView
         if (n.MinW <= 0) s.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         var l = new Label { Text = n.Fmt != null ? n.Fmt(n.Value) : n.Value.ToString() };
         if (n.MinW > 0) { l.AddThemeFontSizeOverride("font_size", UiTheme.Small); l.CustomMinimumSize = new Vector2(34, 0); }
-        s.ValueChanged += v => { l.Text = n.Fmt != null ? n.Fmt(v) : v.ToString(); n.OnValue?.Invoke(v); };
+        // 2.0.2: while the handle is dragged only the label follows; the value is applied when it is let go. Applying on
+        // every step rebuilt the panel under the mouse and dropped the drag. Clicks on the bar and keys apply at once.
+        bool dragging = false;
+        s.DragStarted += () => { dragging = true; Dragging++; };
+        s.DragEnded += changed => { dragging = false; Dragging = Math.Max(0, Dragging - 1); if (changed) n.OnValue?.Invoke(s.Value); };
+        s.TreeExiting += () => { if (dragging) { dragging = false; Dragging = Math.Max(0, Dragging - 1); } };
+        s.ValueChanged += v => { l.Text = n.Fmt != null ? n.Fmt(v) : v.ToString(); if (!dragging) n.OnValue?.Invoke(v); };
         row.AddChild(s); row.AddChild(l);
         return row;
     }

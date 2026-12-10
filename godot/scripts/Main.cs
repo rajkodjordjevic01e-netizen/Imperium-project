@@ -51,6 +51,7 @@ public partial class Main : Node
         if (lang != null) { Sfx.Prefs ??= Prefs.Load(ProjectSettings.GlobalizePath("user://prefs.json")); Sfx.Prefs.lang = lang; }
         if (System.Environment.GetEnvironmentVariable("IMPERIUM_I18N_MISSING") != null) I18n.Missing = new();
         Lang.Set((Sfx.Prefs ??= Prefs.Load(ProjectSettings.GlobalizePath("user://prefs.json"))).lang);
+        if (autoShot == null || System.Environment.GetEnvironmentVariable("IMPERIUM_DISPLAY") != null) Display.Init(GetWindow(), Sfx.Prefs); else Display.InitShot(GetWindow());
         Sfx.Off = autoShot != null && System.Environment.GetEnvironmentVariable("IMPERIUM_SOUND") == null; AddChild(new Sfx()); Sfx.Hook(GetTree());
         if (savePath != null)
         {
@@ -67,6 +68,12 @@ public partial class Main : Node
         if (autoShot != null && current is ScreenHost) ShotSoon();
     }
 
+    string page = "menu";   // 2.0.2 Esc: menu = nothing, setup/load/settings = back to the menu, game = GameScene asks
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (e is InputEventKey k && k.Pressed && !k.Echo && k.Keycode == Key.Escape && page != "menu" && page != "game") { GetViewport().SetInputAsHandled(); ShowMenu(); }
+    }
+
     void Switch(Node n)
     {
         if (current != null) { RemoveChild(current); current.QueueFree(); }
@@ -76,7 +83,7 @@ public partial class Main : Node
     void ShowMenu()
     {
         // 1.4.7 menu "Continue": the newest save (autosave or manual)
-        GameAudio.MenuAmbience();
+        GameAudio.MenuAmbience(); page = "menu";
         var last = Imperium.Client.SaveStore.List(ProjectSettings.GlobalizePath("user://saves")).FirstOrDefault(x => !x.Legacy);
         Switch(new ScreenHost(() => ColC("menu",
             Title("IMPERIUM"),
@@ -85,6 +92,7 @@ public partial class Main : Node
             last != null ? Btn($"Continue: {last.Realm}{(last.Date != "" ? " · " + last.Date : "")}", () => ContinueFrom(last.Path), "primary") : null,
             Btn("New Campaign", ShowSetup, last == null ? "primary" : null),
             Btn("Load Game", ShowLoad),
+            Btn("Settings", ShowSettings),
             Btn(I18n.LANGS.First(l => l.id == I18n.Lang).name + " ⇄", () =>
             {   // 1.4.7 quick switch: English -> Српски -> Srpski
                 Sfx.Prefs.lang = I18n.Next(); Sfx.Prefs.Save(ProjectSettings.GlobalizePath("user://prefs.json")); Lang.Set(Sfx.Prefs.lang); ShowMenu();
@@ -99,8 +107,22 @@ public partial class Main : Node
         pendingLoad = w; CallDeferred(nameof(StartPending));
     }
 
+    void ShowSettings()
+    {
+        page = "settings";
+        var ctx = new UiCtx { SaveDir = ProjectSettings.GlobalizePath("user://saves"), Prefs = Sfx.Prefs };
+        ScreenHost host = null;
+        ctx.RefreshImpl = () => host?.Refresh();
+        ctx.ApplyDisplayImpl = () => Display.Apply(Sfx.Prefs);
+        ctx.SetLangImpl = id => Lang.Set(id);
+        ctx.PlaySoundImpl = id => { if (Imperium.Client.Audio.Sounds.ALL[id].loop) Sfx.Loop(id, Sfx.LoopOn(id) ? 0 : 1, 0.5); else Sfx.Play(id); };
+        host = new ScreenHost(() => Imperium.Client.Screens.SystemScreens.MenuSettings(ctx, ShowMenu));
+        Switch(host);
+    }
+
     void ShowLoad()
     {
+        page = "load";
         var ctx = new UiCtx { SaveDir = ProjectSettings.GlobalizePath("user://saves") };
         ctx.LoadGameImpl = w => { pendingLoad = w; CallDeferred(nameof(StartPending)); };
         ScreenHost host = null;
@@ -113,6 +135,7 @@ public partial class Main : Node
 
     void ShowSetup()
     {
+        page = "setup";
         ScreenHost host = null;
         var s = new SetupScreen(() => host?.Refresh(), o => StartGame(NewGame.createGame(o)), ShowMenu);
         host = new ScreenHost(s.Build);
@@ -126,7 +149,8 @@ public partial class Main : Node
     {
         // a save loaded from inside the game replaces this scene once the click that asked for it has finished
         GameScene.StartGameHook = w2 => { pendingLoad = w2; CallDeferred(nameof(StartPending)); };
-        w.simMode ??= "normal";
+        w.simMode ??= "normal"; page = "game";
+        GameScene.BackToMenuHook = () => CallDeferred(nameof(ShowMenu));
         var g = new GameScene(w, speed, autoShot, shotDays);
         Switch(g);
     }

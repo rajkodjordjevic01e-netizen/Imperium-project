@@ -9,12 +9,12 @@ The interface is in English, Serbian Cyrillic and Serbian Latin.
 IMPERIUM is inspired by the systems of browser strategy games such as Imperia Online. It copies no names, art, text,
 branding or assets from them. It is a personal project for one player and is not published anywhere.
 
-**Current release: 2.0.1 (2026-12-10).** Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
+**Current release: 2.0.2 (2026-12-10).** Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
 from is frozen at 1.4.7 on the `patch-1.4.7` branch.
 
 ## Install and play (Windows)
 
-Run `Imperium-2.0.1-Setup.exe`. It installs for the current user only (no admin prompt) into
+Build the game (below) and run `tools/installer/build.sh <version>` for an installer, or run the exported `Imperium.exe`. The installer installs for the current user only (no admin prompt) into
 `%LOCALAPPDATA%\Programs\Imperium`, adds Start Menu and desktop shortcuts, and registers an uninstaller under
 Settings > Apps. It is not code-signed, so Windows SmartScreen may ask once: choose "More info", then "Run anyway".
 The portable zip works too: unzip anywhere and run `Imperium.exe`.
@@ -46,7 +46,7 @@ test suite. `docs/PORT_PROGRESS.md` explains how the port was done and verified.
 
 | Ref | What it is |
 |---|---|
-| `main` (default) | The latest release (2.0.1). Each new release lands here. Its history also contains 1.4.7 |
+| `main` (default) | The latest release. Each new release lands here. Its history also contains 1.4.7 |
 | `port-2.0` | The working branch of the 2.0 rebuild |
 | `patch-1.4.7` | The JavaScript game 1.4.7 exactly as released (the reference for 2.0) |
 | `patch-1.1` ... `patch-1.4.6.6` | The working branch of each 1.x release |
@@ -98,6 +98,7 @@ whose findings drove the next step. Dates are UTC.
 
 | 2026-12-10 | **2.0** Godot 4 C# | The whole game rebuilt in Godot 4 and C#: day-for-day identical to 1.4.7 in parity mode over 150-year runs, about 13 ms per game day instead of 141, sim runs a few days ahead on its own thread, binary saves |
 | 2026-12-10 | **2.0.1** | The Federation Army is fully separate from its leader's armies (own cap, paid by the vault); armies over a lowered cap lose random soldiers until they fit (about 30 days, never the general); wood and iron milestones in Forestry 5/8, Mining 5/8, Smithing 5, Architecture 5; Windows installer |
+| 2026-12-10 | **2.0.2** | Display settings (windowed fullscreen, fullscreen, windowed) and an interface/HUD scale that fits any screen; Settings on the main menu; Esc returns to the menu (asks first in a campaign); rename provinces, realm, family, heir and armies; Add to / Remove from crown land in the province panel and right-click menu; province sliders can be dragged again |
 
 Full details for 1.x: `CHANGELOG.md` and `docs/RELEASE_REPORT_*.md` on the `patch-1.4.7` branch. 2.0: `docs/PORT_PROGRESS.md`.
 

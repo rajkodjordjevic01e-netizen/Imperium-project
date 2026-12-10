@@ -92,6 +92,27 @@ public static class ContextMenu
                     () => c.Act("acceptCulture", w => Culture.acceptCulture(w, Me(w), cul), $"The {cn} culture is now accepted."));
             }
             kit.Sep();
+            // 2.0.2: crown land at the top level, and renaming
+            if (p.id != me.capital && !me.tribal)
+            {
+                if (Crown.isCrownLand(me, p)) kit.Btn("Remove from crown land (grant to a house)", OK, "+15 loyalty for the least loyal house.", () => Do(c, "releaseCrown", w => Crown.releaseCrown(w, Me(w), w.provinces[pid], null)));
+                else
+                {
+                    var tc2 = Crown.canTakeCrown(s, me, p); var pr2 = Crown.crownPrice(s, me, p);
+                    kit.Btn("Add to crown land", tc2, "Rule it yourself like the capital; the house that held it resents it.",
+                        () => Do(c, "takeCrown", w => Crown.takeCrown(w, Me(w), w.provinces[pid])), pr2.gold is double g2 && g2 > 0 ? Js.Str(g2) + " gold" : Js.Str(pr2.piety ?? 0) + " piety");
+                }
+            }
+            kit.Submenu("Rename", () =>
+            {
+                kit.Add($"Province ({p.name})…", () => RenameUi.Province(c, p));
+                kit.Add("Realm…", () => RenameUi.Realm(c, me));
+                if (!string.IsNullOrEmpty(me.dynasty)) kit.Add($"Family ({me.dynasty})…", () => RenameUi.Family(c, me));
+                var heir = Chars.findHeir(s, me).heir;
+                if (heir != null && heir.dynasty == me.dynasty) kit.Add($"Heir ({heir.name})…", () => RenameUi.Person(c, heir));
+                foreach (var a in s.armies.Values().Where(a => a.owner == me.id && a.fed == null && a.warband == null && a.loc == p.id)) { var aa = a; kit.Add($"Army ({a.name})…", () => RenameUi.Army(c, aa)); }
+            });
+            kit.Sep();
             // 1.3 barons / 1.4.2 autonomy: the province's policy (focus, investment); grant crown land to a house
             if (Crown.isCrownLand(me, p)) kit.Submenu("Province policy", () => kit.Btn($"Grant to a house (leave the {Crown.crownName(me)})", OK, "+15 loyalty for the least loyal house.",
                 () => Do(c, "releaseCrown", w => Crown.releaseCrown(w, Me(w), w.provinces[pid], null))));

@@ -23,7 +23,7 @@ public partial class ScreenView : CanvasLayer
     public int Arg { get; private set; } = -1;
     public bool IsOpen => Id != null;
 
-    public bool Busy => panel.Visible && (UiView.OpenPopups > 0 || panel.GetViewport().GuiGetFocusOwner() is LineEdit le && panel.IsAncestorOf(le)
+    public bool Busy => panel.Visible && (UiView.OpenPopups > 0 || UiView.Dragging > 0 || panel.GetViewport().GuiGetFocusOwner() is LineEdit le && panel.IsAncestorOf(le)
         || (panel.GetGlobalRect().HasPoint(panel.GetViewport().GetMousePosition()) && Input.IsMouseButtonPressed(MouseButton.Left)));
 
     public override void _Ready()

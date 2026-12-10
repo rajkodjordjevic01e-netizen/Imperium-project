@@ -81,6 +81,7 @@ public static class SystemScreens
                 Check(p.battleColors != "flag", on => { p.battleColors = on ? "side" : "flag"; SavePrefs(c); c.Refresh(); }, "Battlefield colours: your troops blue, the enemy red (off: flag colours)"),
                 Field("Language", Select(I18n.LANGS.Select(l => (l.id, l.name, (string)null)), p.lang ?? "en", v => { p.lang = v; SavePrefs(c); c.SetLangImpl?.Invoke(v); })),
                 T("Language: English, Serbian Cyrillic or Serbian Latin. Names of people and places stay as they are.", "small muted")),
+            DisplaySection(c),
             SoundSection(c),
             me != null ? Section("Delegation", Check(me.autoManage, on => c.Act("autoManage", w => { w.K(w.playerId)!.autoManage = on; return (true, null); }, on ? "Advisors now run the realm." : "You rule again."),
                 "Let advisors run the realm (the AI plays your kingdom; diplomatic proposals are answered automatically)")) : null,
@@ -91,6 +92,28 @@ public static class SystemScreens
                 "Difficulty", st?.difficulty != null ? DIFFICULTY[st.difficulty]?.name ?? st.difficulty : "—", "AI aggression", "×" + Js.Str(st?.aggression ?? 1), "Save format version", Js.Str(s.version))),
             Section("About", T("Imperium is an original single-player grand strategy game. 2.0 runs as a desktop program with no network connection and no accounts.", "small")));
         return RowC("cols", left.W(520), right.W(420));
+    }
+
+    /// <summary>2.0.2: window mode and interface scale.</summary>
+    public static UNode DisplaySection(UiCtx c)
+    {
+        var p = c.Prefs;
+        return Section("Display",
+            Field("Window", Select(new[] { ("borderless", "Windowed fullscreen", "Fills the screen without a border; switches to other programs instantly."), ("fullscreen", "Fullscreen", "Takes over the screen."), ("windowed", "Windowed", "A window you can move and resize.") }, p.displayMode ?? "borderless",
+                v => { p.displayMode = v; SavePrefs(c); c.ApplyDisplayImpl?.Invoke(); c.Refresh(); })),
+            Field("Interface and HUD scale", Range(60, 160, 5, Math.Round(Math.Clamp(p.uiScale, 0.6, 1.6) * 100), v => { p.uiScale = v / 100; SavePrefs(c); c.ApplyDisplayImpl?.Invoke(); c.Refresh(); }, v => Js.Str(v) + "%")),
+            Row(Btn("Fit to screen (100%)", () => { p.uiScale = 1; SavePrefs(c); c.ApplyDisplayImpl?.Invoke(); c.Refresh(); }, "small")),
+            T("At 100% the interface fits the screen: it grows on large screens and shrinks on small ones, and wide screens show more of the map. Raise it for bigger text, lower it for more room.", "small muted"));
+    }
+    /// <summary>2.0.2: the Settings page of the main menu (display, sound, language).</summary>
+    public static UNode MenuSettings(UiCtx c, Action back)
+    {
+        var p = c.Prefs;
+        return ColC("menu", Title("Settings"),
+            RowC("cols", Col(DisplaySection(c),
+                Section("Language", Field("Language", Select(I18n.LANGS.Select(l => (l.id, l.name, (string)null)), p.lang ?? "en", v => { p.lang = v; SavePrefs(c); c.SetLangImpl?.Invoke(v); c.Refresh(); })))).W(520),
+                Col(SoundSection(c)).W(520)),
+            Row(Btn("Back", back, "primary")));
     }
 
     static bool soundBoard;

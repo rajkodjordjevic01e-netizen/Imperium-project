@@ -32,7 +32,7 @@ public static partial class Ai
     public static void organiseArmies(World state, Kingdom k, Mind mind, NumMap ad, Rng rng)
     { using var __prof = Imperium.Core.Prof.S("organiseArmies");
         var byLoc = new Dictionary<int, List<Army>>(); var order = new List<int>();
-        foreach (var a in landArmies(state, k.id)) if (a.path.Count == 0 && a.siegeOf == null) { if (!byLoc.TryGetValue(a.loc, out var l)) { byLoc[a.loc] = l = new(); order.Add(a.loc); } l.Add(a); }
+        foreach (var a in landArmies(state, k.id)) if (a.path.Count == 0 && a.siegeOf == null && a.fed == null) { if (!byLoc.TryGetValue(a.loc, out var l)) { byLoc[a.loc] = l = new(); order.Add(a.loc); } l.Add(a); }
         foreach (var loc in order)
         {
             var list = byLoc[loc];

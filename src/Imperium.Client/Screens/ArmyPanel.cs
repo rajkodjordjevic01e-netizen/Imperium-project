@@ -135,6 +135,7 @@ public static class ArmyPanel
     static UNode Composition(World s, Army a, Kingdom k, bool mine)
     {
         double total = Combat.unitCount(a.units);
+        bool fedA = a.fed != null; if (fedA) mine = false; // 2.0.1: the Federation Army is the federation's, paid by its vault
         bool away = k != null && s.provinces[a.loc].owner != k.id;
         double mult = away ? ECON.campaignUpkeepMult : 1;
         var rows = a.units.Where(kv => kv.Value > 0 && UNITS.ContainsKey(kv.Key)).OrderByDescending(kv => kv.Value).ToList();
@@ -153,6 +154,12 @@ public static class ArmyPanel
         var card = Card(H4("Composition"), tbl);
         var byCls = rows.GroupBy(kv => UNITS[kv.Key].cls ?? "infantry").Select(gp => $"{CLS_NAME.GetValueOrDefault(gp.Key, gp.Key)} {Num(gp.Sum(x => x.Value))}");
         card.Kids.Add(T($"{Num(total)} men · " + string.Join(" · ", byCls), "small muted"));
+        if (fedA)
+        {
+            var f = Armies.fedOfArmy(s, a);
+            card.Kids.Add(Kv("Federation Army", f != null ? $"{Num(total)} / {Num(Subjects.fedArmyCap(f))}" : Num(total)));
+            card.Kids.Add(T($"Paid from the federation vault ({Num(Math.Round(total * FEDERATION.upkeepPerMan))} gold per month). Its cap rises with the vault level. It never merges with, recruits into or garrisons the leader's own armies.", "small muted"));
+        }
         if (mine && k != null)
         {
             var up = Economy.unitUpkeep(s, k, a.units, mult);

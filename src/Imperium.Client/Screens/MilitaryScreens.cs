@@ -22,7 +22,7 @@ public static class MilitaryScreens
     {
         var k = s.K(s.playerId); if (k == null) return T("No realm.", "muted");
         var root = Col();
-        var armies = Armies.armiesOf(s, k.id);
+        var armies = Armies.armiesOf(s, k.id).Where(a => a.fed == null).ToList(); // 2.0.1: the Federation Army is listed on the Federation screen, outside these caps
         var tbl = Table(Th(new[] { "Army", "Location", "Men", "Strength", "Morale", "Supply", "General", "Status" }.Select(t => T(t, "muted"))));
         foreach (var a in armies)
         {

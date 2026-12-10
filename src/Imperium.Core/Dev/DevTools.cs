@@ -217,7 +217,7 @@ public static class DevTools
             if (a.units != null) foreach (var kv in a.units) if (!(kv.Value >= 0)) V("army-units", $"army {id} {kv.Key}={kv.Value}");
             var K = s.K(a.owner);
             if (a.owner >= 0 && K?.alive != true) V("army-owner-alive", $"army {id} owned by fallen realm");
-            else if (a.owner >= 0) { var cap = Armies.armyCaps(s, K).size; if (Combat.unitCount(a.units) > cap + 1) V("army-size-cap", $"{K.name} army {id} {Combat.unitCount(a.units)} men, cap {cap}"); }
+            else if (a.owner >= 0) { var cap = Armies.sizeCapOf(s, a); if (Combat.unitCount(a.units) > cap + 1) V("army-size-cap", $"{(a.fed != null ? "Federation Army of " : "")}{K.name} army {id} {Combat.unitCount(a.units)} men, cap {cap}"); }
         }
         foreach (var w in s.wars) if (w.active) foreach (var kid in w.att.Concat(w.def)) if (s.K(kid)?.alive != true) V("war-participants", $"war {w.name} has fallen participant {kid}");
         return bad;

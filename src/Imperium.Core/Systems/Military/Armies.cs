@@ -149,7 +149,7 @@ public static partial class Armies
                     {
                         var cap = armyCaps(state, k);
                         Army a = null;
-                        foreach (var x in state.armies.Values()) if (x.owner == k.id && x.loc == p.id && x.path.Count == 0 && x.task == null && !(x.siegeOf is int sg && sg != 0) && Combat.unitCount(x.units) < cap.size) { a = x; break; }
+                        foreach (var x in state.armies.Values()) if (x.owner == k.id && x.fed == null && x.warband == null && x.loc == p.id && x.path.Count == 0 && x.task == null && !(x.siegeOf is int sg && sg != 0) && Combat.unitCount(x.units) < cap.size) { a = x; break; }
                         if (a == null && fieldArmiesOf(state, k.id).Count < cap.count) a = createArmy(state, k, p.id, new NumMap());
                         double fit = a != null ? Math.Min(q.count, cap.size - Combat.unitCount(a.units)) : 0;
                         if (fit > 0)
@@ -173,6 +173,16 @@ public static partial class Armies
         double pal = Or(cap?.buildings?["palace"] ?? 0, 0), aca = Or(cap?.buildings?["academy"] ?? 0, 0);
         return new Caps { size = ARMY_CAPS.baseSize + ARMY_CAPS.perPalace * pal, count = ARMY_CAPS.baseCount + Math.Floor(aca / ARMY_CAPS.academyPer) };
     }
+    // 2.0.1: the Federation Army is a separate body from its leader's own armies. It has its own cap (vault level), is paid by
+    // the vault, and never mixes with the leader's troops (no merges, recruits, garrison transfers or prisoners in or out).
+    public static bool isFedArmy(Army a) => a?.fed != null;
+    public static Federation fedOfArmy(World state, Army a) { if (a?.fed is not int f) return null; foreach (var x in state.federations) if (x.id == f) return x; return null; }
+    /// <summary>The size cap of this army: the federation's cap for the Federation Army, otherwise its owner's Palace cap.</summary>
+    public static double sizeCapOf(World state, Army a)
+    {
+        if (a.fed != null) { var f = fedOfArmy(state, a); return f != null ? Subjects.fedArmyCap(f) : 0; }
+        var k = state.K(a.owner); return k != null ? armyCaps(state, k).size : double.PositiveInfinity;
+    }
     public static Army createArmy(World state, Kingdom k, int loc, NumMap units, string name = null)
     {
         string nm = !string.IsNullOrEmpty(name) ? name : $"{ordinal(k.armyCounter++)} Army";
@@ -180,7 +190,7 @@ public static partial class Armies
         state.armies[a.id] = a; return a;
     }
     static string ordinal(double n) => Str(n) + (n % 10 == 1 && n % 100 != 11 ? "st" : n % 10 == 2 && n % 100 != 12 ? "nd" : n % 10 == 3 && n % 100 != 13 ? "rd" : "th");
-    public static List<Army> fieldArmiesOf(World state, int kid) { var o = new List<Army>(); foreach (var a in byOwner(state, kid)) if (!(a.fed is int f && f != 0) && a.warband == null) o.Add(a); return o; }
+    public static List<Army> fieldArmiesOf(World state, int kid) { var o = new List<Army>(); foreach (var a in byOwner(state, kid)) if (a.fed == null && a.warband == null) o.Add(a); return o; }
     // ---------------------------------------------------------------- armies by owner (2.0 index)
     public static int OwnerVersion;
     public sealed class OwnerIndex { public IdMap<Army> src; public int ver, ownerVer; public Dictionary<int, List<Army>> by = new(); }
@@ -202,10 +212,11 @@ public static partial class Armies
     {
         if (into.owner != from.owner || into.loc != from.loc || into == from) return Res.No("Armies must be in the same province.");
         double n1 = Combat.unitCount(into.units), n2 = Combat.unitCount(from.units);
+        if (into.fed != from.fed) return Res.No("The Federation Army and the realm's own armies cannot be merged.");
         if (into.owner >= 0)
         {
-            var cap = armyCaps(state, state.kingdoms[into.owner]);
-            if (n1 + n2 > cap.size) return Res.No($"An army can hold at most {Str(cap.size)} men (Palace raises this).");
+            double cap = sizeCapOf(state, into);
+            if (n1 + n2 > cap) return Res.No(into.fed != null ? $"The Federation Army can hold at most {Str(cap)} men (vault level raises this)." : $"An army can hold at most {Str(cap)} men (Palace raises this).");
         }
         foreach (var kv in from.units) into.units[kv.Key] = Or(into.units[kv.Key], 0) + kv.Value;
         into.morale = (into.morale * n1 + from.morale * n2) / Math.Max(1, n1 + n2);
@@ -219,6 +230,7 @@ public static partial class Armies
     {
         foreach (var kv in units) if (Or(a.units[kv.Key], 0) < kv.Value) return new SplitRes { reason = "Not enough troops." };
         if (Combat.unitCount(units) <= 0) return new SplitRes { reason = "Select troops to split off." };
+        if (a.fed != null) return new SplitRes { reason = "The Federation Army cannot be split; it belongs to the federation." };
         var k = state.K(a.owner);
         if (k != null && fieldArmiesOf(state, k.id).Count >= armyCaps(state, k).count) return new SplitRes { reason = $"You can field at most {Str(armyCaps(state, k).count)} armies (War Academy raises this)." };
         foreach (var kv in units) a.units[kv.Key] -= kv.Value;
@@ -258,6 +270,7 @@ public static partial class Armies
     public static Res toGarrison(World state, Army a, NumMap units)
     {
         var p = state.provinces[a.loc];
+        if (a.fed != null) return Res.No("Federation troops cannot join a realm garrison.");
         if (p.owner != a.owner || p.controller != a.owner) return Res.No("Can only garrison your own controlled province.");
         double cap = Units.fortressStats(Economy.lvl(p, "fortress")).garrisonCap;
         double n = Combat.unitCount(units); double room = cap - Economy.garrisonSize(p);
@@ -272,7 +285,7 @@ public static partial class Armies
         foreach (var kv in units) if (Or(p.garrison[kv.Key], 0) < kv.Value) return new SplitRes { reason = "Not enough troops in the garrison." };
         if (p.siege != null) return new SplitRes { reason = "The garrison cannot leave during a siege." };
         var cap = armyCaps(state, k);
-        Army a = null; foreach (var x in state.armies.Values()) if (x.owner == k.id && x.loc == p.id && x.path.Count == 0) { a = x; break; }
+        Army a = null; foreach (var x in state.armies.Values()) if (x.owner == k.id && x.fed == null && x.warband == null && x.loc == p.id && x.path.Count == 0) { a = x; break; }
         if (a == null && fieldArmiesOf(state, k.id).Count >= cap.count) return new SplitRes { reason = $"You can field at most {Str(cap.count)} armies (War Academy raises this)." };
         if (a != null && Combat.unitCount(a.units) + Combat.unitCount(units) > cap.size) return new SplitRes { reason = $"An army can hold at most {Str(cap.size)} men (Palace raises this)." };
         a ??= createArmy(state, k, p.id, new NumMap());

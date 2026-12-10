@@ -66,7 +66,7 @@ public static partial class Prisoners
                 if (kv.Value - n != 0) back[t] = kv.Value - n;
             }
             var a = pr.army != null ? state.armies[pr.army.Value] : null;
-            double room = a != null && a.owner == W.id ? Math.Max(0, Armies.armyCaps(state, W).size - Combat.unitCount(a.units)) : 0;
+            double room = a != null && a.owner == W.id && a.fed == null && a.warband == null ? Math.Max(0, Armies.armyCaps(state, W).size - Combat.unitCount(a.units)) : 0; // 2.0.1: prisoners never join the Federation Army
             var capP = W.capital >= 0 && W.capital < state.provinces.Count ? state.provinces[W.capital] : null;
             foreach (var kv in join)
             {

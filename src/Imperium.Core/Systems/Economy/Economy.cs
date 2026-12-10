@@ -147,6 +147,7 @@ public static class Economy
         foreach (var a in Armies.byOwner(state, k.id))
         {
             if (a.warband != null) { foreach (var kv in a.units) s.soldiers += kv.Value; continue; }
+            if (a.fed != null) continue; // 2.0.1: the Federation Army is paid by the vault and is not the leader's own force
             bool away = state.provinces[a.loc].owner != k.id;
             var au = unitUpkeep(state, k, a.units, away ? ECON.campaignUpkeepMult : 1);
             s.armyUpkeep["gold"] += au["gold"];
@@ -227,7 +228,7 @@ public static class Economy
                 p.pop -= p.pop * SHORTAGE["starvation"] * severity * Math.Min(3, 1 + k.foodShortageDays / 60);
                 p.famine = Math.Min(1, Or(p.famine, 0) + 0.02 * severity + 0.005);
             }
-            foreach (var a in state.armies.ValuesFast()) if (a.owner == k.id) a.supply = Math.Max(0, a.supply - SHORTAGE["armySupply"] * severity);
+            foreach (var a in state.armies.ValuesFast()) if (a.owner == k.id && a.fed == null) a.supply = Math.Max(0, a.supply - SHORTAGE["armySupply"] * severity);
             thinPaidGarrisons(k, state, 1 - (1 - SHORTAGE["debtDesertKeep"]) * severity);
         }
         else
@@ -240,7 +241,7 @@ public static class Economy
             k.debtDays = Or(k.debtDays, 0) + 1;
             if (k.debtDays > SHORTAGE["debtGraceDays"])
             {
-                foreach (var a in state.armies.ValuesFast()) if (a.owner == k.id) foreach (var t in a.units.Keys()) a.units[t] = Math.Floor(a.units[t] * SHORTAGE["debtDesertKeep"]);
+                foreach (var a in state.armies.ValuesFast()) if (a.owner == k.id && a.fed == null) foreach (var t in a.units.Keys()) a.units[t] = Math.Floor(a.units[t] * SHORTAGE["debtDesertKeep"]);
                 thinPaidGarrisons(k, state, SHORTAGE["debtDesertKeep"]);
             }
         }

@@ -250,5 +250,10 @@
  "holy knight": "витезови светог реда",
  "bodyguard": "војводина пратња",
  "civil research points/day per level": "цивилних истраживачких поена дневно по нивоу",
- "Adds {0} storage for food, wood, stone and iron to the kingdom": "Додаје држави {0} складишног простора за храну, дрво, камен и гвожђе"
+ "Adds {0} storage for food, wood, stone and iron to the kingdom": "Додаје држави {0} складишног простора за храну, дрво, камен и гвожђе",
+ "The Federation Army and the realm's own armies cannot be merged.": "Савезна војска и сопствене војске државе не могу се спојити.",
+ "The Federation Army can hold at most {0} men (vault level raises this).": "Савезна војска може имати највише {0} људи (ниво ризнице то повећава).",
+ "The Federation Army cannot be split; it belongs to the federation.": "Савезна војска не може се поделити; она припада савезу.",
+ "Federation troops cannot join a realm garrison.": "Савезне трупе не могу ући у посаду државе.",
+ "Paid from the federation vault ({0} gold per month). Its cap rises with the vault level. It never merges with, recruits into or garrisons the leader's own armies.": "Плаћа се из савезне ризнице ({0} злата месечно). Њена граница расте с нивоом ризнице. Никад се не спаја са сопственим војскама вође, не прима њихове регруте и не улази у њихове посаде."
 }

@@ -304,3 +304,19 @@ public class DecisionTests
         Assert.True(Treaties.hasTreaty(w, "military_access", ai, me) || Treaties.hasTreaty(w, "military_access", me, ai));
     }
 }
+
+public class SetupChoices
+{
+    [Fact]
+    public void PlayerMayPickTheCultureInsideTheGroup()
+    {
+        foreach (var cu in Imperium.Data.C.CULTURE_IDS)
+        {
+            var g = Imperium.Data.C.CULTURES[cu].group;
+            var w = NewGame.createGame(new NewGameOptions { seed = "cu-" + cu, size = "small", numAI = 8, playerCultureGroup = g, playerCulture = cu });
+            var me = w.kingdoms[w.playerId!.Value];
+            Assert.Equal(cu, me.culture);
+            Assert.Equal(cu, w.provinces[me.capital].culture);
+        }
+    }
+}

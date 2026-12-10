@@ -6,7 +6,7 @@ public sealed class NewGameOptions
     public string seed = "imperium", size = "medium", difficulty = "normal", startingResources = "normal", startingConditions = "balanced", preset = "balanced";
     public double continents = 0, numAI = 40, aggression = 1.0, speed = 1, aiBonus = 0;
     public bool fog = true, observer = false;
-    public string playerName, playerCultureGroup, playerReligion, playerGov, rulerName, dynastyName;
+    public string playerName, playerCultureGroup, playerCulture, playerReligion, playerGov, rulerName, dynastyName;
     public Flag playerFlag;
     public Dictionary<string, bool> victory;
 }
@@ -29,7 +29,7 @@ public static partial class NewGame
             intervals = new SettingsIntervals { aiEval = null, diplomacy = 30, market = 1, events = 1 }, aiBonus = o.aiBonus, playerName = o.playerName, observer = o.observer,
         };
         void Extra(string k, object v) { if (v != null) (settings.extra ??= new())[k] = System.Text.Json.JsonSerializer.SerializeToElement(v, v.GetType(), StateJson.Options); }
-        Extra("playerCultureGroup", o.playerCultureGroup); Extra("playerReligion", o.playerReligion); Extra("playerGov", o.playerGov);
+        Extra("playerCultureGroup", o.playerCultureGroup); Extra("playerCulture", o.playerCulture); Extra("playerReligion", o.playerReligion); Extra("playerGov", o.playerGov);
         Extra("rulerName", o.rulerName); Extra("dynastyName", o.dynastyName); Extra("playerFlag", o.playerFlag);
         string seed = o.seed;
         var (map, geo, preset) = Generator.GenerateGeography(seed, settings.size, settings.preset, settings.continents);
@@ -102,6 +102,20 @@ public static partial class NewGame
         {
             int j = caps.FindIndex(c => Cultures.groupOf(c.culture) == o.playerCultureGroup);
             if (j > 0) (caps[0], caps[j]) = (caps[j], caps[0]);
+        }
+        // 2.0 (Rajko 2026-12-10): the player may pick the culture inside the group. Start in a capital of that culture when there is one;
+        // otherwise the group's start is kept and its capital takes the chosen culture. Null = 1.4.7 behaviour (no dice used either way).
+        if (o.playerCulture != null && !o.observer && CULTURES.ContainsKey(o.playerCulture))
+        {
+            int j = caps.FindIndex(c => c.culture == o.playerCulture);
+            if (j > 0) (caps[0], caps[j]) = (caps[j], caps[0]);
+            else if (j < 0)
+            {
+                if (Cultures.groupOf(caps[0].culture) != CULTURES[o.playerCulture].group)
+                { int g = caps.FindIndex(c => Cultures.groupOf(c.culture) == CULTURES[o.playerCulture].group); if (g > 0) (caps[0], caps[g]) = (caps[g], caps[0]); }
+                caps[0].culture = o.playerCulture;
+                if (caps[0].cultures != null) { caps[0].cultures.Clear(); caps[0].cultures[o.playerCulture] = 1; }
+            }
         }
         // ---- kingdoms
         var used = new HashSet<string>(); var takenFlags = new HashSet<string>();

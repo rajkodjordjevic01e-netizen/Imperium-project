@@ -41,10 +41,10 @@ public static class ArmyPanel
             "Speed", $"{Armies.armySpeed(s, a):F1} leagues/day".Replace(',', '.'),
             "Morale", RowC("nowrap", T(Js.Str(Math.Round(Math.Min(100, a.morale)))), BarV(a.morale, 100, a.morale < 40 ? "red" : "green")),
             "Supply", RowC("nowrap", T(Math.Round(a.supply * 100) + "%"), BarV(a.supply, 1, a.supply < 0.4 ? "red" : "")).Tip("Armies in hostile or barren land run out of supply and lose men to attrition.")));
-        var tbl = Grid(2, T("Unit", "muted"), T("Men", "muted"));
-        foreach (var (u, v) in a.units) if (v > 0) { tbl.Kids.Add(T((GLYPH.GetValueOrDefault(u, "") + " " + UNITS[u].name).Trim())); tbl.Kids.Add(T(Num(v))); }
-        el.Kids.Add(tbl);
+        el.Kids.Add(Composition(s, a, k, mine));
         if (!mine) { if (k != null) el.Kids.Add(KingdomCard(s, c, k)); return el; }
+        el.Kids.Add(Btn("Recruit into this army", null, "small", "Coming in 2.0 right after the parity checks: units are raised at the nearest recruiting province and march to the army (cost +3% per day of travel, up to +30%; they arrive at 80% morale).", disabled: true));
+        el.Kids.Add(GeneralCard(s, me, a));
 
         // general
         var g = a.general != null ? s.chars[a.general.Value] : null;
@@ -55,7 +55,7 @@ public static class ArmyPanel
         if (ruler != null && ruler.alive && !s.armies.Values().Any(x => x.general == me.rulerId)) cands.Add(ruler);
         foreach (var ch in cands) if (ch.id != a.general && Chars.mayCommand(s, ch, me)) opts.Add((Js.Str(ch.id), CharLabel(s, me, ch, "martial"), null));
         int aid = a.id;
-        el.Kids.Add(Field("General", Select(opts, g != null ? Js.Str(g.id) : "", v =>
+        el.Kids.Add(Field("Change general", Select(opts, g != null ? Js.Str(g.id) : "", v =>
         {
             if (v == "") c.Act("releaseGeneral", w => { var x = w.armies[aid]; if (x != null) Armies.releaseGeneral(w, x); return (true, null); }, null);
             else { int cid = int.Parse(v); c.Act("assignGeneral", w => { var x = w.armies[aid]; if (x == null) return (false, "The army is gone."); var r = Armies.assignGeneral(w, x, cid); return (r.ok, r.reason); }, "General assigned."); }
@@ -128,6 +128,60 @@ public static class ArmyPanel
     }
 
     /// <summary>common.js charLabel: name — line and loyalty · kinship · skill · traits · rival.</summary>
+    static readonly Dictionary<string, string> CLS_NAME = new() { ["infantry"] = "Infantry", ["ranged"] = "Ranged", ["cavalry"] = "Cavalry", ["siege"] = "Siege" };
+
+    /// <summary>Clean overview of the army (Rajko 2026-12-10): every unit type with men and share, totals by arm, and for your own
+    /// armies the monthly upkeep per type and in total (campaign surcharge abroad included, exactly as the treasury charges it).</summary>
+    static UNode Composition(World s, Army a, Kingdom k, bool mine)
+    {
+        double total = Combat.unitCount(a.units);
+        bool away = k != null && s.provinces[a.loc].owner != k.id;
+        double mult = away ? ECON.campaignUpkeepMult : 1;
+        var rows = a.units.Where(kv => kv.Value > 0 && UNITS.ContainsKey(kv.Key)).OrderByDescending(kv => kv.Value).ToList();
+        var head = new List<object> { T("Unit", "muted"), T("Men", "muted right"), T("Share", "muted right") };
+        if (mine) head.Add(T("Gold / month", "muted right"));
+        var tbl = Grid(mine ? 4 : 3, head.ToArray());
+        foreach (var (u, v) in rows)
+        {
+            var d = UNITS[u];
+            tbl.Kids.Add(T((GLYPH.GetValueOrDefault(u, "") + " " + d.name).Trim(), null,
+                $"{d.name}\nAttack {Js.Str(d.att)} · defence {Js.Str(d.def)} · hit points {Js.Str(d.hp)} · morale {Js.Str(d.morale)}"));
+            tbl.Kids.Add(T(Num(v), "right"));
+            tbl.Kids.Add(T(total > 0 ? Math.Round(100 * v / total) + "%" : "-", "right muted"));
+            if (mine) { var up = Economy.unitUpkeep(s, k, NumMap.Of((u, v)), mult); tbl.Kids.Add(T(Num(Math.Round(up["gold"] * 30)), "right")); }
+        }
+        var card = Card(H4("Composition"), tbl);
+        var byCls = rows.GroupBy(kv => UNITS[kv.Key].cls ?? "infantry").Select(gp => $"{CLS_NAME.GetValueOrDefault(gp.Key, gp.Key)} {Num(gp.Sum(x => x.Value))}");
+        card.Kids.Add(T($"{Num(total)} men · " + string.Join(" · ", byCls), "small muted"));
+        if (mine && k != null)
+        {
+            var up = Economy.unitUpkeep(s, k, a.units, mult);
+            card.Kids.Add(Kv("Upkeep per month", $"{Num(Math.Round(up["gold"] * 30))} gold · {Num(Math.Round(up["food"] * 30))} food" + (up["iron"] > 0 ? $" · {Num(Math.Round(up["iron"] * 30))} iron" : "")));
+            card.Kids.Add(T(away ? $"Campaigning abroad: upkeep ×{Js.Str(ECON.campaignUpkeepMult)}. Gold and iron are charged at the start of each month, food daily."
+                : "At home. Gold and iron are charged at the start of each month, food daily.", "small muted"));
+        }
+        return card;
+    }
+
+    /// <summary>The general leading the army: who they are, their command skill, experience and what their traits do in battle.</summary>
+    static UNode GeneralCard(World s, Kingdom me, Army a)
+    {
+        var g = a.general != null ? s.chars[a.general.Value] : null;
+        if (g == null) return Card(H4("General"), T("No general leads this army: it fights without a commander's morale aura, and a loss is harder to rally.", "small muted"));
+        var line = Kin.lineOf(s, me, g);
+        string house = line.kind == "house" ? $"House {line.name} · house loyalty {Js.Str(Math.Round(line.house.loyalty))}" : $"{line.name} · loyalty {Js.Str(Math.Round(g.loyalty))}";
+        var card = Card(H4("General"), T(g.name + (g.id == me.rulerId ? " (the ruler)" : ""), "gold"), T($"Age {Js.Str(Chars.age(s, g))} · {house}", "small muted"));
+        var kin = Kin.kinLabel(s, me, g); if (!string.IsNullOrEmpty(kin)) card.Kids.Add(T(kin, "small muted"));
+        card.Kids.Add(Kv("Martial", Js.Str(g.skills.Get("martial", 0)), "Command level", $"{Js.Str(Chars.charLevel(g.xp?.Get("gen", 0) ?? 0))} ({Js.Str(Math.Round(g.xp?.Get("gen", 0) ?? 0))} xp from battles)"));
+        foreach (var t in g.traits ?? new())
+        {
+            var td = TRAITS[t]; if (td == null) continue;
+            card.Kids.Add(T($"{td.name}: {td.desc}", td.general != null ? "small" : "small muted"));
+        }
+        if (Kin.isRivalOf(s, g, s.chars[me.rulerId])) card.Kids.Add(T("A rival of the ruler: watch this general's loyalty.", "small bad"));
+        return card;
+    }
+
     public static string CharLabel(World s, Kingdom k, Character c, string skill = null)
     {
         var line = Kin.lineOf(s, k, c);

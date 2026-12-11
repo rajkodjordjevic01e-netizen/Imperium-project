@@ -155,6 +155,7 @@ Full details for 1.x: `CHANGELOG.md` and `docs/RELEASE_REPORT_*.md` on the `patc
    (including elephant riders), one unique unit per culture group, armour-piercing crossbows.
 4. **1.6 Seas & Trade:** physical land trade routes and embargoes, pirates, galleons, boarding.
 5. **1.7 World & Endgame:** plague, wonders, crises (Nomad Horde from the tribes, Great Famine, Usurper), map layers,
-   victory screen.
+   victory screen. New victory conditions (Rajko, 2026-12-11), replacing the current five: (1) be the #1 Great Power
+   for 50 years, (2) be the last realm standing, (3) have your own player-founded religion in 70% of the world.
 
 The full list of approved, unbuilt features is in `DEVELOPMENT_ROADMAP.md` and `docs/FEATURES_PLANNED.md` on the `patch-1.4.7` branch.

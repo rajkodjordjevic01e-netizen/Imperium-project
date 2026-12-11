@@ -208,7 +208,7 @@ public static partial class Tribes
         if (V != null && V.alive && rng.Chance(0.3 + 0.05 * Or(V.mods?.Get("spyDef", 0) ?? 0, 0)))
         {
             CasusBelli.addClaim(state, target, by, "retribution", null, "paid tribes to raid us");
-            if (state.genVersion >= 4) CasusBelli.addIncident(state, target, by); // 2.2 Border Friction
+            if (state.genVersion >= 4) { CasusBelli.addIncident(state, target, by); History.bump(state, "friction.raids"); } // 2.2 Border Friction
             if (V.isPlayer) History.notify(state, $"Your spies learned that {state.kingdoms[by].name} paid the {t.name} to raid you.", "warning", "spy");
         }
     }

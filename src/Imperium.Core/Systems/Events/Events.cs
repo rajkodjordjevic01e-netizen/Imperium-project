@@ -135,7 +135,7 @@ public static partial class Events
             text = (s, k, d) => "Crowds demand an end to the war.",
             options = new()
             {
-                O("Promise peace soon (+happiness)", A(("diplomacy", 1)), (s, k, d, r) => { foreach (var p in provs(s, k)) p.happiness += 5; k.aiMemory.wantsPeace = s.day; if (s.genVersion >= 4) k.promisedPeace = s.day; }),
+                O("Promise peace soon (+happiness)", A(("diplomacy", 1)), (s, k, d, r) => { foreach (var p in provs(s, k)) p.happiness += 5; k.aiMemory.wantsPeace = s.day; if (s.genVersion >= 4) { k.promisedPeace = s.day; History.bump(s, "event.fix.promisePeace", 1, k); } }),
                 O("Disperse them (−stability)", A(("military", 1)), (s, k, d, r) => { k.stability = Math.Max(0, k.stability - 10); }),
             },
         },

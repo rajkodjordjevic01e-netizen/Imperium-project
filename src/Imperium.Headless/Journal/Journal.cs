@@ -28,7 +28,7 @@ public sealed class RunJournal : IJournalHook
     public Dictionary<string, Health.H> health = new(); public JsonArray flags = new();
     public double invariants, armyOverCap, landless, noAim, landChanges; public List<string> invSamples = new(), noAimWars = new();
     public HashSet<int> seenWars = new(); public Dictionary<int, double> lastGoal = new(); public Dictionary<string, (int n, string at)> streaks = new();
-    public int? firstGunpowder; public int quiet; public int?[] owners;
+    public int? firstGunpowder; public int quiet; public int vaultCapMonths; public int?[] owners;
     public double yearMs, yearMax; public int yearDays, yearMaxDay; public double totalMs; public int days;
     public Dictionary<string, string> metricErrors = new();
     readonly Stopwatch wall = Stopwatch.StartNew();
@@ -81,7 +81,8 @@ public sealed class RunJournal : IJournalHook
         if (!NOTABLE.Contains(e.type)) return;
         if (events.Count >= MAX_EVENTS) { eventsDropped++; return; }
         var realms = new JsonArray(); foreach (var kid in e.k ?? new()) { var n = kid >= 0 && kid < s.kingdoms.Count ? s.kingdoms[kid]?.name : null; if (n != null) realms.Add(n); }
-        var row = new JsonObject { ["y"] = (int)Math.Floor(s.day / 365.0), ["d"] = s.day, ["type"] = e.type, ["text"] = e.text, ["realms"] = realms };
+        var origins = new JsonArray(); foreach (var kid in e.k ?? new()) { var K = kid >= 0 && kid < s.kingdoms.Count ? s.kingdoms[kid] : null; if (K?.name != null) origins.Add(Metrics.Origin(K)); }
+        var row = new JsonObject { ["y"] = (int)Math.Floor(s.day / 365.0), ["d"] = s.day, ["type"] = e.type, ["text"] = e.text, ["realms"] = realms, ["origins"] = origins };
         if (e.type == "war" && s.wars.Count > 0) { var w = s.wars[^1]; if (w.start == s.day) { row["goal"] = w.goal; row["cb"] = w.cb?.type; string aim = null; w.aiGoal?.TryGetValue(w.attLeader, out aim); row["aim"] = aim; } }
         events.Add(row);
     }

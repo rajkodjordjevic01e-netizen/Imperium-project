@@ -90,7 +90,7 @@ public partial class GameScene : Node
         ctx.LoadGameImpl = w => StartGameHook?.Invoke(w);
         ctx.OpenFolderImpl = dir => { System.IO.Directory.CreateDirectory(dir); OS.ShellOpen(dir); };
         ctx.DecisionDone = id => { skipPending = id; decisionOpen = false; dialogs.Close(); ShowNextDecision(); };
-        ctx.ReviewImpl = () => { if (!decisionOpen && !dialogs.IsOpen) ShowNextDecision(); };
+        ctx.ReviewImpl = () => { if (!decisionOpen && !dialogs.IsOpen) ShowNextDecision(true); };
         ctx.ActImpl = (name, f) =>
         {
             runner.Post(name, w => { var (ok, msg) = f(w); if (msg != null) ctx.Toasts.Enqueue((ok, msg)); SkipNotes(w); });
@@ -447,9 +447,9 @@ public partial class GameScene : Node
 
     volatile int skipPending = -1;   // answered, until the sim has removed it
     bool decisionOpen;
-    void ShowNextDecision()
+    void ShowNextDecision(bool withDeferred = false)
     {
-        var (id, node) = runner.Invoke(w => Decisions.First(w, ctx, -1));
+        var (id, node) = runner.Invoke(w => Decisions.First(w, ctx, -1, withDeferred));
         if (id >= 0 && node != null) { decisionOpen = true; dialogs.ShowNode(node); }
     }
 

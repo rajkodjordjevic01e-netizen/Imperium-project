@@ -140,6 +140,11 @@ public static partial class Combat
             s.mor = Clamp((s.morale ?? 100) + s.gen["morale"] + M(s.mods, "morale") + M(s.mods, "holyOrderMorale") * Or(s.units["holy_knight"], 0) / Math.Max(1, unitCount(s.units)), 10, 160);
             s.start = unitCount(s.units); s.startStr = strength(s.units, s.mods);
         }
+        if (LegendaryGeneral.has(A.general) || LegendaryGeneral.has(D.general))
+        {   // 2.2.3: a Legendary General lifts his own side's morale and shakes the enemy's at battle start
+            A.mor = Clamp(A.mor * LegendaryGeneral.moraleMult(A.general, D.general), 10, 160);
+            D.mor = Clamp(D.mor * LegendaryGeneral.moraleMult(D.general, A.general), 10, 160);
+        }
         double defMult = (T.defense ?? double.NaN) * (ctx.river ? RIVER_MODS["defenseAcross"] : 1) * (ctx.pass ? 1.1 : 1);
         double wallRatio = ctx.fort != null && ctx.fort.wallMax != 0 && !double.IsNaN(ctx.fort.wallMax) ? Clamp(ctx.fort.wallHp / ctx.fort.wallMax, 0, 1) : 0;
         double fortMult = ctx.fort != null ? 1 + (ctx.fort.defBonus - 1) * (0.35 + 0.65 * wallRatio) : 1;

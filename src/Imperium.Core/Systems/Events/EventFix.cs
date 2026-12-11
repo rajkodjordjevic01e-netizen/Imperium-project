@@ -11,6 +11,7 @@ public static class EventFix
     public const double GRAIN_PREMIUM = 1.25, PEACE_PROMISE_DAYS = 365;
     public static void buyGrain(World s, Kingdom k)
     {
+        History.bump(s, "event.fix.buyGrain", 1, k); // journal only
         double want = Round(k.stats.foodUse * 20);
         var d = s.market?.goods?["food"]; if (d == null) return;
         double qty = Math.Min(want, Math.Max(0, d.stock * 0.5)); if (qty <= 0) return;
@@ -19,6 +20,7 @@ public static class EventFix
     }
     public static void silverVein(World s, Kingdom k, double share, Rng r)
     {
+        History.bump(s, "event.fix.silverVein", 1, k); // journal only
         var hills = k.provinces.Select(pid => s.provinces[pid]).Where(p => p.terrain == "mountains" || p.terrain == "hills").OrderBy(p => Coin.silverOf(s, p)).ThenBy(p => p.id).ToList();
         if (hills.Count == 0) return;
         var p = hills[0];
@@ -27,6 +29,7 @@ public static class EventFix
     }
     public static bool sellCrownLand(World s, Kingdom k)
     {
+        History.bump(s, "event.fix.sellCrownLand", 1, k); // journal only
         var lands = Crown.crownLands(s, k); if (lands.Count == 0) return false;
         var p = lands.OrderBy(x => x.pop).ThenBy(x => x.id).First();
         p.direct = false; k.modsDirty = true; k.res["gold"] += 1000;
@@ -35,6 +38,7 @@ public static class EventFix
     }
     public static void huntBandits(World s, Kingdom k)
     {
+        History.bump(s, "event.fix.huntBandits", 1, k); // journal only
         var p = k.provinces.Select(pid => s.provinces[pid]).Where(x => x.garrison.Sum() < 50 && x.happiness < 50).OrderBy(x => x.happiness).ThenBy(x => x.id).FirstOrDefault();
         if (p == null) return;
         p.devastation = Math.Max(0, p.devastation - 0.2); p.unrest = Math.Max(0, p.unrest - 20);

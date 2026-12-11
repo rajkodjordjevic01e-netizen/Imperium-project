@@ -16,14 +16,23 @@ public static class Decisions
     static readonly OMap<string> EXTRA_NAMES = new() { ["gp_tribute"] = "Great Power tribute", ["gp_enforce_peace"] = "Great Power peace" };
 
     /// <summary>The first item waiting for the player, as (id, dialog); (-1, null) when there is none.</summary>
-    public static (int id, UNode node) First(World s, UiCtx c, int skipId = -1)
+    public static (int id, UNode node) First(World s, UiCtx c, int skipId = -1, bool withDeferred = false)
     {
         if (s.playerId == null || s.pending == null) return (-1, null);
-        var p = s.pending.FirstOrDefault(x => x.id != skipId);
+        var p = s.pending.FirstOrDefault(x => x.id != skipId && (withDeferred || !Deferred.isDeferred(s, x)));
         return p == null ? (-1, null) : (p.id, Build(s, c, p));
     }
 
-    static UNode Opts(params UNode[] b) => RowC("nowrap", b);
+    static UNode Opts(params UNode[] b) => RowC("nowrap", b.Where(x => x != null).ToArray());
+    /// <summary>2.2.3: "Decide later" (30 days) on non-urgent items; a set-aside item shows its deadline and can be closed again.</summary>
+    static UNode Later(World s, UiCtx c, PendingItem p, Action done)
+    {
+        int id = p.id;
+        if (Deferred.isDeferred(s, p)) return Btn("Close", () => done(), null, $"Decide by {Util.fmtDate(p.deferUntil ?? 0)}; after that it is refused.");
+        if (!Deferred.canDefer(p) || s.genVersion < 4) return null;
+        return Btn("Decide later (30 days)", () => Answer(c, id, (w, x) => { var r = Deferred.defer(w, x.id); return (r.ok, r.ok ? r.msg : r.reason); }, done), null,
+            "Set it aside: it stops popping up and waits in Diplomacy > Review. If you have not decided within 30 days, it is refused.");
+    }
 
     /// <summary>Remove the item (by id, when the answer runs) and run f on it.</summary>
     static void Answer(UiCtx c, int id, Func<World, PendingItem, (bool ok, string msg)> f, Action done) =>
@@ -43,6 +52,7 @@ public static class Decisions
         var me = s.K(s.playerId)!; int id = p.id;
         var root = Col();
         Action done = () => c.DecisionDone?.Invoke(id);
+        if (Deferred.isDeferred(s, p)) root.Kids.Add(T($"Set aside · decide by {Util.fmtDate(p.deferUntil ?? 0)}, or it is refused.", "gold small"));
         var from = p.from is int f && f >= 0 && f < s.kingdoms.Count ? s.kingdoms[f] : null;
         UNode fromLine = from != null ? T($"From {from.name} · {Util.fmtDate(p.day)} · their opinion of you: {Js.Str(Math.Round(Relations.opinion(s, from.id, me.id)))}", "muted") : null;
 
@@ -57,6 +67,7 @@ public static class Decisions
                 var can = Houses.canAnswerDemand(s, me, hh, true); string hid = hh.id, hname = hh.name;
                 root.Kids.Add(Opts(
                     Btn("Grant it", () => Answer(c, id, (w, x) => { var h2 = Houses.houseOf(w, hid); if (h2 != null) Houses.answerDemand(w, w.K(w.playerId)!, h2, true); Drop(w, x); History.notify(w, $"You granted {hname}'s demand.", "info", "nobles"); return (true, null); }, done), "primary", can.ok ? null : can.reason, !can.ok),
+                    Later(s, c, p, done),
                     Btn("Refuse", () => Answer(c, id, (w, x) => { var h2 = Houses.houseOf(w, hid); if (h2 != null) Houses.answerDemand(w, w.K(w.playerId)!, h2, false); Drop(w, x); History.notify(w, $"You refused {hname}.", "warn", "nobles"); return (true, null); }, done))));
             }
             else root.Kids.Add(Opts(Btn("Dismiss", () => Answer(c, id, (w, x) => { Drop(w, x); return (true, null); }, done))));
@@ -108,7 +119,7 @@ public static class Decisions
             root.Kids.Add(T(detail));
             root.Kids.Add(Opts(
                 Btn("Accept", () => Answer(c, id, (w, x) => { Screens.ContextMenu.WithRng(w, rng => Actions.answerPending(w, x.id, true, rng)); return (true, null); }, done), "primary"),
-                Btn("Refuse", () => Answer(c, id, (w, x) => { Screens.ContextMenu.WithRng(w, rng => Actions.answerPending(w, x.id, false, rng)); return (true, null); }, done))));
+                Btn("Refuse", () => Answer(c, id, (w, x) => { Screens.ContextMenu.WithRng(w, rng => Actions.answerPending(w, x.id, false, rng)); return (true, null); }, done)), Later(s, c, p, done)));
         }
         else if (p.type == "call_to_arms")
         {
@@ -119,7 +130,7 @@ public static class Decisions
             if (w != null) root.Kids.Add(T($"Attackers: {string.Join(", ", w.att.Select(x => s.kingdoms[x].name))}. Defenders: {string.Join(", ", w.def.Select(x => s.kingdoms[x].name))}.", "small muted"));
             root.Kids.Add(Opts(
                 Btn("Honour the alliance and join the war", () => Answer(c, id, (w2, x) => { Screens.ContextMenu.WithRng(w2, rng => Actions.answerPending(w2, x.id, true, rng)); return (true, null); }, done), "primary"),
-                Btn("Refuse", () => Answer(c, id, (w2, x) => { Screens.ContextMenu.WithRng(w2, rng => Actions.answerPending(w2, x.id, false, rng)); return (true, null); }, done))));
+                Btn("Refuse", () => Answer(c, id, (w2, x) => { Screens.ContextMenu.WithRng(w2, rng => Actions.answerPending(w2, x.id, false, rng)); return (true, null); }, done)), Later(s, c, p, done)));
         }
         else if (p.type == "victory")
         {

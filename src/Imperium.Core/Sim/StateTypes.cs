@@ -34,6 +34,7 @@ public sealed class PendingItem
 {
     public int id; public string type; public int? war; public string side; public int? from; public double day;
     public string kind; public object data; public string house; public string text; public string victory; public string @event; public string title;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? deferUntil; // 2.2.3 "Decide later"
     [JsonExtensionData] public Dictionary<string, JsonElement> extra;
 }
 

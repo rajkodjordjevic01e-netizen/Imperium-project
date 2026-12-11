@@ -50,6 +50,18 @@ public static class Metrics
     static double TreeShare(Kingdom k) { double t = 0; if (k.techs != null) foreach (var kv in k.techs) { var d = TECHS[kv.Key]; if (d != null && !d.gp) t += kv.Value; } return t / TREE; }
     static double Tech(Kingdom k, string t) => k.techs?.Get(t, 0) ?? 0;
 
+    /// <summary>Where a realm came from (Rajko 2026-12-11): "original" = made at world start, "rebel" = made later by a
+    /// rebellion, civil war, separatists or splintering (every realm made after day 0 comes from Rebellion.newKingdom).</summary>
+    public static string Origin(Kingdom k) => k.founded <= 0 && k.rebelOf == null ? "original" : "rebel";
+    public static readonly string[] ORIGINS = { "original", "rebel" };
+    static Dictionary<string, double?> ByOrigin(Func<string, double?> f) { var d = new Dictionary<string, double?>(); foreach (var o in ORIGINS) d[o] = f(o); return d; }
+    static Dictionary<string, double?> ShareByOrigin(IEnumerable<Kingdom> alive, Func<Kingdom, double> f)
+    {
+        double tot = 0; var by = new Dictionary<string, double>(); foreach (var o in ORIGINS) by[o] = 0;
+        foreach (var k in alive) { double v = Math.Max(0, f(k)); tot += v; by[Origin(k)] += v; }
+        return ByOrigin(o => tot > 0 ? Math.Round(1000 * by[o] / tot) / 10 : 0);
+    }
+
     static void Register()
     {
         // economy
@@ -151,6 +163,26 @@ public static class Metrics
         W("peace", "ties", "2.2 peace terms that cut ties: active 10-year bans (now)", (s, c) => new Dictionary<string, double?> { ["bans"] = s.peaceBans?.Count(x => x["until"] > s.day) ?? 0 });
         W("cities", "acts", "City state gifts, trade deals, guarantees, vassalized, annexed, conquered, sieges, defence wars (cumulative)", (s, c) => new Dictionary<string, double?> { ["gifts"] = Cnt(s, "city.gifts"), ["trade"] = Cnt(s, "city.trade"), ["guarantees"] = Cnt(s, "city.guarantees"), ["vassalized"] = Cnt(s, "city.vassalized"), ["annexed"] = Cnt(s, "city.annexed"), ["conquered"] = Cnt(s, "city.conquered"), ["sieges"] = Cnt(s, "city.sieges"), ["defenceWars"] = Cnt(s, "city.defenceWars") });
         W("cities", "confederations", "Confederations (cumulative)", (s, c) => Cnt(s, "confederations"));
+        // 2.2.3 journal pass (Rajko): every 2.x feature gets its own numbers
+        W("map", "terrain", "2.0 map: passes, high-mountain map cells, owned pass provinces (now); battles in passes and across rivers (cumulative)", (s, c) => new Dictionary<string, double?> { ["passes"] = s.provinces.Count(p => p.pass), ["highMountains"] = s.map?.terr?.Count(x => x == 11) ?? 0, ["passesOwned"] = c.owned.Count(p => p.pass), ["passBattles"] = Cnt(s, "map.passBattles"), ["riverBattles"] = Cnt(s, "map.riverBattles") });
+        W("faith", "holySites", "2.1 holy sites: total, held by their own faith, held by others, unheld (now)", (s, c) => { var l = s.holySites ?? new(); return new Dictionary<string, double?> { ["all"] = l.Count, ["own"] = l.Count(h => h.holder is int hk && s.K(hk)?.alive == true && s.kingdoms[hk].religion == h.faith), ["other"] = l.Count(h => h.holder is int hk && s.K(hk)?.alive == true && s.kingdoms[hk].religion != h.faith), ["none"] = l.Count(h => h.holder == null || s.K(h.holder.Value)?.alive != true) }; });
+        W("faith", "faithsAlive", "2.1 faiths with at least one realm or city-state follower (now)", (s, c) => (double)C.RELIGION_IDS.Count(f => c.alive.Any(k => k.religion == f)));
+        W("cities", "rfi", "2.2 Remove foreign influence wars: declared, won, lost (cumulative); third parties that emptied both seats", (s, c) => new Dictionary<string, double?> { ["wars"] = Cnt(s, "city.rfiWars"), ["won"] = Cnt(s, "city.rfiWon"), ["lost"] = Cnt(s, "city.rfiLost"), ["thirdVacated"] = Cnt(s, "city.thirdVacated") });
+        W("cities", "spyActs", "2.2 city spy actions tried and caught, by action (cumulative)", (s, c) => new Dictionary<string, double?> { ["bribe"] = Cnt(s, "city.spy.bribe"), ["bribeCaught"] = Cnt(s, "city.spyCaught.bribe"), ["slander"] = Cnt(s, "city.spy.slander"), ["slanderCaught"] = Cnt(s, "city.spyCaught.slander"), ["assassinate"] = Cnt(s, "city.spy.assassinate"), ["assassinateCaught"] = Cnt(s, "city.spyCaught.assassinate") });
+        W("cities", "scale", "2.2 influence scale now: median lead of contested cities, cities by tier (0-24 / 25-49 / 50-74 / 75-99 / 100)", (s, c) => { var l = CityStates.all(s).Select(p => p.cityState).Where(Influence.contested).Select(Influence.lead).ToList(); return new Dictionary<string, double?> { ["medianLead"] = Ctx.Median(l), ["t0"] = l.Count(x => x < 25), ["t25"] = l.Count(x => x >= 25 && x < 50), ["t50"] = l.Count(x => x >= 50 && x < 75), ["t75"] = l.Count(x => x >= 75 && x < 100), ["t100"] = l.Count(x => x >= 100) }; });
+        W("cities", "embassyTiers", "2.2 embassies now by tier (1-5)", (s, c) => { var m = new Dictionary<string, double?>(); for (int i = 1; i <= 5; i++) m["t" + i] = 0; foreach (var p in CityStates.all(s)) foreach (var kv in p.cityState.embassy) if (kv.Value >= 1 && kv.Value <= 5) m["t" + (int)kv.Value] = m["t" + (int)kv.Value] + 1; return m; });
+        W("peace", "newTerms", "2.2 new peace terms used (cumulative): stop protection, stop trade, end pact, end guarantee, end access", (s, c) => { double G(string t) => s.stats?.peace?.clauses?.Get(t, 0) ?? 0; return new Dictionary<string, double?> { ["stop_protection"] = G("stop_protection"), ["stop_trade"] = G("stop_trade"), ["end_pact"] = G("end_pact"), ["end_guarantee"] = G("end_guarantee"), ["end_access"] = G("end_access") }; });
+        W("fed", "vaultSites", "2.2 vaults now: standing, in a capital (must be 0), without a site, median walls % of max", (s, c) => { var fs = s.federations ?? new(); var caps = new HashSet<int>(c.alive.Select(k => k.capital)); return new Dictionary<string, double?> { ["standing"] = fs.Count(f => f.vault?.pid != null), ["inCapital"] = fs.Count(f => f.vault?.pid is int v && caps.Contains(v)), ["noSite"] = fs.Count(f => f.vault != null && f.vault.pid == null), ["wallsPct"] = Ctx.Median(fs.Where(f => f.vault?.pid != null).Select(f => 100 * (f.vault.wallHp ?? 0) / Math.Max(1, Vaults.wallMax(s, s.provinces[f.vault.pid.Value])))) }; });
+        W("fed", "army", "2.0.1 federation armies now: armies, soldiers", (s, c) => { var l = s.armies.Values().Where(a => a.fed != null).ToList(); return new Dictionary<string, double?> { ["armies"] = l.Count, ["men"] = l.Sum(a => Combat.unitCount(a.units)) }; });
+        W("army", "overCap", "2.0.6/2.1.1 over-cap attrition: men lost from extra armies, from oversized armies, armies disbanded (cumulative)", (s, c) => new Dictionary<string, double?> { ["extraMen"] = Cnt(s, "overcap.extraMen"), ["sizeMen"] = Cnt(s, "overcap.sizeMen"), ["disbanded"] = Cnt(s, "overcap.disbanded") });
+        W("army", "reinforce", "2.0.3 recruit into army: columns sent, columns joined (cumulative)", (s, c) => new Dictionary<string, double?> { ["columns"] = Cnt(s, "reinforce.columns"), ["joined"] = Cnt(s, "reinforce.joined") });
+        W("research", "milestones", "2.0.1 wood and iron milestones: realms that reached each (now)", (s, c) => { var m = new Dictionary<string, double?>(); foreach (var ms in Milestones.ALL) m[ms.tech + ms.level] = c.alive.Count(k => (k.techs?.Get(ms.tech, 0) ?? 0) >= ms.level); return m; });
+        W("economy", "market22", "2.2 single market: realms with a stock target (now), emergency buys (cumulative)", (s, c) => new Dictionary<string, double?> { ["withTargets"] = c.alive.Count(k => k.stockDays != null && k.stockDays.Count > 0), ["emergencyBuys"] = Cnt(s, "market.emergencyBuys") });
+        W("events", "reconnected", "2.2 reconnected event choices taken (cumulative)", (s, c) => new Dictionary<string, double?> { ["buyGrain"] = Cnt(s, "event.fix.buyGrain"), ["silverVein"] = Cnt(s, "event.fix.silverVein"), ["sellCrownLand"] = Cnt(s, "event.fix.sellCrownLand"), ["huntBandits"] = Cnt(s, "event.fix.huntBandits"), ["promisePeace"] = Cnt(s, "event.fix.promisePeace") });
+        W("politics", "friction", "2.2 Border Friction from new sources: battles on a third realm's land, exposed paid raids (cumulative)", (s, c) => new Dictionary<string, double?> { ["battles"] = Cnt(s, "friction.battles"), ["raids"] = Cnt(s, "friction.raids") });
+        W("nobles", "governors", "2.2 governors now: house-named (baron provinces), crown-appointed, provinces without one", (s, c) => { double h = 0, cr = 0, none = 0; foreach (var k in c.alive) foreach (var pid in k.provinces) { var p = s.provinces[pid]; bool has = p.governor is int g && s.chars[g]?.alive == true; if (!has) none++; else if (Governors.houseRuled(s, k, p)) h++; else cr++; } return new Dictionary<string, double?> { ["house"] = h, ["crown"] = cr, ["none"] = none }; });
+        W("army", "legend", "2.2.3 Legendary Generals: now, made, lost by defeat (cumulative); longest win streak alive", (s, c) => { double now = 0, best = 0; foreach (var (_, ch) in s.chars) { if (!ch.alive) continue; if (LegendaryGeneral.has(ch)) now++; if (ch.winStreak > best) best = ch.winStreak; } return new Dictionary<string, double?> { ["now"] = now, ["made"] = Cnt(s, "legend.made"), ["lost"] = Cnt(s, "legend.lost"), ["bestStreak"] = best }; });
+        W("spies", "rosterSkill", "2.2 spies now: median skill, share at skill 5+ (%)", (s, c) => { var l = c.alive.SelectMany(k => k.spyRoster ?? new()).Select(x => x.skill).ToList(); return new Dictionary<string, double?> { ["medianSkill"] = Ctx.Median(l), ["skilled"] = l.Count > 0 ? Math.Round(1000.0 * l.Count(x => x >= 5) / l.Count) / 10 : 0 }; });
         W("faith", "realmsPerFaith", "Realms per faith", (s, c) => { var d = new Dictionary<string, double?>(); foreach (var f in C.RELIGION_IDS) d[f] = s.kingdoms.Count(k => k.alive && k.religion == f); return d; });
         W("faith", "holyWarsBy", "Holy wars declared per faith (cumulative)", (s, c) => { var d = new Dictionary<string, double?>(); foreach (var f in C.RELIGION_IDS) d[f] = Cnt(s, "holywar." + f); return d; });
         // 2.0.4 army camps
@@ -162,6 +194,18 @@ public static class Metrics
 
         // politics
         W("politics", "realmsAlive", "Realms alive", (s, c) => (double)c.alive.Count);
+        // origins (2.2.3 tooling): realms made at world start vs realms made by rebellions
+        R("origins", "origin", "Origin (original or rebel)", (s, k, c) => Origin(k));
+        W("origins", "alive", "Realms alive by origin", (s, c) => ByOrigin(o => c.alive.Count(k => Origin(k) == o)));
+        W("origins", "ever", "Realms ever existed by origin", (s, c) => ByOrigin(o => s.kingdoms.Count(k => Origin(k) == o)));
+        W("origins", "fallen", "Realms fallen by origin (cumulative)", (s, c) => ByOrigin(o => s.kingdoms.Count(k => Origin(k) == o && !k.alive)));
+        W("origins", "survival", "Share of realms of each origin still alive (%)", (s, c) => ByOrigin(o => { int n = s.kingdoms.Count(k => Origin(k) == o); return n > 0 ? Math.Round(1000.0 * c.alive.Count(k => Origin(k) == o) / n) / 10 : null; }));
+        W("origins", "landShare", "Share of owned provinces by origin (%)", (s, c) => ShareByOrigin(c.alive, k => k.provinces.Count));
+        W("origins", "popShare", "Share of population by origin (%)", (s, c) => ShareByOrigin(c.alive, k => k.provinces.Sum(pid => s.provinces[pid].pop)));
+        W("origins", "powerShare", "Share of power score by origin (%)", (s, c) => ShareByOrigin(c.alive, k => Standing.powerScore(s, k.id)));
+        W("origins", "top10", "Realms of each origin among the 10 largest", (s, c) => { var top = c.alive.OrderByDescending(k => k.provinces.Count).ThenBy(k => k.id).Take(10).ToList(); return ByOrigin(o => top.Count(k => Origin(k) == o)); });
+        W("origins", "lifespan", "Median years lived by fallen realms of each origin", (s, c) => ByOrigin(o => Ctx.Median(s.kingdoms.Where(k => !k.alive && Origin(k) == o && k.fallen > 0).Select(k => (k.fallen - Math.Max(0, k.founded)) / 365.0)) is double m ? Math.Round(m * 10) / 10 : null));
+        W("origins", "medianProvinces", "Median provinces per living realm by origin", (s, c) => ByOrigin(o => Ctx.Median(c.alive.Where(k => Origin(k) == o).Select(k => (double)k.provinces.Count))));
         W("politics", "realmsEver", "Realms ever existed", (s, c) => (double)s.kingdoms.Count);
         R("politics", "provinces", "Provinces per realm", (s, k, c) => (double)k.provinces.Count);
         W("politics", "largestShare", "Largest realm share of owned provinces (%)", (s, c) => 100.0 * Math.Max(0, c.alive.Count > 0 ? c.alive.Max(k => k.provinces.Count) : 0) / Math.Max(1, c.owned.Count));

@@ -135,3 +135,49 @@ public class Cleanup22Tests
         Assert.Equal(4500, ks[1].res["gold"] - g1, 3);
     }
 }
+
+/// <summary>2.2.3 (Rajko 2026-12-11): Legendary General, decide later, death notices, realm origins.</summary>
+public class Cleanup223Tests
+{
+    [Fact]
+    public void LegendaryGeneralNeedsFiveStraightWinsAndAnyLossRemovesIt()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "lg1", size = "small", numAI = 6, observer = true });
+        var g = w.chars.Values().First(c => c.alive);
+        for (int i = 0; i < 4; i++) LegendaryGeneral.afterBattle(w, new[] { g.id }, new int[0]);
+        Assert.False(LegendaryGeneral.has(g));
+        LegendaryGeneral.afterBattle(w, new[] { g.id }, new int[0]);
+        Assert.True(LegendaryGeneral.has(g));
+        Assert.Equal(LegendaryGeneral.ATT, Combat.generalEffects(g)["att"] - Combat.generalEffects(new Character { skills = g.skills, traits = g.traits.Where(t => t != LegendaryGeneral.TRAIT).ToList(), spec = g.spec })["att"], 6);
+        Assert.Equal(1.1, LegendaryGeneral.moraleMult(g, null), 6);
+        Assert.Equal(0.9, LegendaryGeneral.moraleMult(null, g), 6);
+        LegendaryGeneral.afterBattle(w, new int[0], new[] { g.id });
+        Assert.False(LegendaryGeneral.has(g)); Assert.Equal(0, g.winStreak);
+    }
+
+    [Fact]
+    public void DecideLaterWaitsThirtyDaysThenRefuses()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "dl1", size = "small", numAI = 6 });
+        var from = w.kingdoms.First(k => k.alive && !k.isPlayer);
+        var p = new PendingItem { id = w.nextId++, type = "proposal", kind = "nap", from = from.id, day = w.day, data = new ProposalData() };
+        w.pending.Add(p);
+        Assert.False(Deferred.canDefer(new PendingItem { type = "event" }));
+        Assert.True(Deferred.defer(w, p.id).ok);
+        Assert.True(Deferred.isDeferred(w, p));
+        Assert.False(Deferred.defer(w, p.id).ok); // once
+        Engine.runDays(w, 29); Assert.Contains(p, w.pending);
+        Engine.runDays(w, 2); Assert.DoesNotContain(p, w.pending);
+        Assert.Contains(w.notes, n => n.text.Contains("did not decide in time"));
+    }
+
+    [Fact]
+    public void DynastyDeathIsNotified()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "dn1", size = "small", numAI = 6 });
+        var me = w.K(w.playerId)!;
+        var kin = w.chars.Values().First(c => c.alive && c.dynasty == me.dynasty && c.id != me.rulerId);
+        Lifecycle.killChar(w, kin, "natural causes", new Rng("x"));
+        Assert.Contains(w.notes, n => n.type == "death" && n.text.Contains(kin.name));
+    }
+}

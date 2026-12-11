@@ -53,6 +53,7 @@ public static partial class Engine
             Espionage.espionageTick(state, D(Cadence.SYS_ESPIONAGE));
             Expansion.colonyTick(state);
             Lifecycle.processDeathQueue(state, D(Cadence.SYS_DEATHS));
+            Deferred.tick(state);
         });
         prof("market", () => Market.marketTick(state));
         prof("ai", () => AiBrain.aiDay(state, rng));

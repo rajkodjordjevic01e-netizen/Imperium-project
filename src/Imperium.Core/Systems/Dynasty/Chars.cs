@@ -25,7 +25,7 @@ public static partial class Chars
         foreach (var pid in new[] { o.father, o.mother })
         {
             var p = pid is int pi ? state.chars[pi] : null;
-            if (p != null) foreach (var t in p.traits) if (rng.Chance(0.35) && !traits.Contains(t)) traits.Add(t);
+            if (p != null) foreach (var t in p.traits) if (t != LegendaryGeneral.TRAIT && rng.Chance(0.35) && !traits.Contains(t)) traits.Add(t);
         }
         while (traits.Count < n) { var t = rng.Pick(TRAIT_IDS); if (!traits.Contains(t) && !traits.Contains(TRAITS[t].opposite)) traits.Add(t); }
         double sk() => Clamp(Round(rng.Gauss(6, 3)), 0, 20);

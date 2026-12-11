@@ -59,6 +59,29 @@ public static class Report
         ("Sieges of city states / defence wars (total)", "cities.acts.sieges|defenceWars"), ("Confederations (total)", "cities.confederations"),
         ("Realms per faith: Radiant / Covenant / Ancestors / Tide / Sun / Oak / Sky", "faith.realmsPerFaith.radiant|covenant|ancestors|tidewardens|burning_sun|thunder_oak|open_sky"),
     };
+    public static readonly (string label, string path)[] ORIGIN_NUMBERS =
+    {
+        ("Realms alive: original / rebel", "origins.alive.original|rebel"), ("Realms ever: original / rebel", "origins.ever.original|rebel"),
+        ("Realms fallen: original / rebel (total)", "origins.fallen.original|rebel"), ("Still alive, % of each origin: original / rebel", "origins.survival.original|rebel"),
+        ("Share of provinces %: original / rebel", "origins.landShare.original|rebel"), ("Share of population %: original / rebel", "origins.popShare.original|rebel"),
+        ("Share of power %: original / rebel", "origins.powerShare.original|rebel"), ("Among the 10 largest: original / rebel", "origins.top10.original|rebel"),
+        ("Median provinces per realm: original / rebel", "origins.medianProvinces.original|rebel"), ("Median years lived by fallen realms: original / rebel", "origins.lifespan.original|rebel"),
+    };
+    // 2.2.3: one table per 2.x feature, so each can be read on its own
+    public static readonly (string title, (string label, string path)[] rows)[] FEATURES =
+    {
+        ("Map: passes and high mountains (2.0)", new[] { ("Passes / owned passes", "map.terrain.passes|passesOwned"), ("High-mountain map cells (impassable)", "map.terrain.highMountains"), ("Battles in passes / across rivers (total)", "map.terrain.passBattles|riverBattles") }),
+        ("Holy sites and faiths (2.1)", new[] { ("Holy sites: all / held by own faith / by others / unheld", "faith.holySites.all|own|other|none"), ("Faiths with followers", "faith.faithsAlive"), ("Holy wars (total)", "faith.holyWars") }),
+        ("Influence scale (2.2)", new[] { ("Contested cities / at 75+ / at 100", "cities.influence.contested|loyal|complete"), ("Median lead of contested cities", "cities.scale.medianLead"), ("Cities by tier 0 / 25 / 50 / 75 / 100", "cities.scale.t0|t25|t50|t75|t100"), ("Remove foreign influence wars: declared / won / lost (total)", "cities.rfi.wars|won|lost") }),
+        ("Embassies (2.2)", new[] { ("Embassies now", "cities.influence.embassies"), ("By tier 1 / 2 / 3 / 4 / 5", "cities.embassyTiers.t1|t2|t3|t4|t5") }),
+        ("City spy actions (2.2)", new[] { ("Bribe nobility: tried / caught (total)", "cities.spyActs.bribe|bribeCaught"), ("Slander opposition: tried / caught (total)", "cities.spyActs.slander|slanderCaught"), ("Assassinate envoys: tried / caught (total)", "cities.spyActs.assassinate|assassinateCaught"), ("Third parties that emptied both seats (total)", "cities.rfi.thirdVacated") }),
+        ("Espionage (2.2)", new[] { ("Spies on rosters / median skill / % at skill 5+", "spies.acts.roster|spies.rosterSkill.medianSkill|spies.rosterSkill.skilled"), ("Spies caught (total)", "spies.acts.caught"), ("Separatist revolts / forgeries exposed (total)", "spies.acts.separatism|exposed") }),
+        ("Federation vaults and armies (2.0.1, 2.2)", new[] { ("Vaults standing / in a capital / without a site", "fed.vaultSites.standing|inCapital|noSite"), ("Median vault walls, % of max", "fed.vaultSites.wallsPct"), ("Vault sieges / vaults taken (total)", "fed.vault.sieges|taken"), ("Soldiers sent home at federation splits (total)", "fed.vault.armySplit"), ("Federation armies / soldiers now", "fed.army.armies|men") }),
+        ("New peace terms (2.2)", new[] { ("Stop protection / stop trade (total)", "peace.newTerms.stop_protection|stop_trade"), ("End pact / end guarantee / end access (total)", "peace.newTerms.end_pact|end_guarantee|end_access"), ("10-year bans in force", "peace.ties.bans") }),
+        ("Army caps and reinforcement (2.0.3-2.1.1)", new[] { ("Men lost from extra armies / oversized armies (total)", "army.overCap.extraMen|sizeMen"), ("Armies disbanded by the count cap (total)", "army.overCap.disbanded"), ("Legendary Generals now / made / lost (total) / best streak alive", "army.legend.now|made|lost|bestStreak"), ("Recruit-into-army columns sent / joined (total)", "army.reinforce.columns|joined") }),
+        ("Wood and iron milestones (2.0.1): realms reached", new[] { ("Forestry 5 / Forestry 8", "research.milestones.forestry5|forestry8"), ("Mining 5 / Mining 8", "research.milestones.mining5|mining8"), ("Smithing 5 / Architecture 5", "research.milestones.smithing5|architecture5") }),
+        ("Market, events, friction, governors (2.2)", new[] { ("Realms with a stock target / emergency buys (total)", "economy.market22.withTargets|emergencyBuys"), ("Events: grain / silver / crown land / bandits / peace promise (total)", "events.reconnected.buyGrain|silverVein|sellCrownLand|huntBandits|promisePeace"), ("Border Friction from third-land battles / exposed raids (total)", "politics.friction.battles|raids"), ("Governors: house / crown / none", "nobles.governors.house|crown|none"), ("Median honour", "politics.honour:med") }),
+    };
     public static readonly (string label, string path)[] CAMP_NUMBERS =
     {
         ("Camps made / reused (total)", "camps.made.made|reused"), ("Camps struck / destroyed (total)", "camps.made.broken|destroyed"), ("AI camp orders / player camps (total)", "camps.made.ai|player"),
@@ -152,9 +175,13 @@ public static class Report
         var steps = new[] { 10, 25, 50, 75, 100, 125, 150, 200 }.Where(y => y < last).ToList(); steps.Add(last);
         L.Add($"| Metric | {string.Join(" | ", steps.Select(y => "y" + y))} |"); L.Add($"|---|{string.Join("|", steps.Select(_ => "---"))}|");
         foreach (var (label2, p) in KEY_NUMBERS) L.Add($"| {label2} | {string.Join(" | ", steps.Select(y => F(ValueAt(RowAt(cur.yearly, y), p))))} |");
+        string Multi(JsonObject row, string p) { int bar = p.IndexOf('|'); if (bar < 0) return F(ValueAt(row, p)); int dot = p.LastIndexOf('.', bar); string b = p[..dot]; return string.Join(" / ", p[(dot + 1)..].Split('|').Select(x => F(ValueAt(row, x.Contains('.') || x.Contains(':') ? x : b + "." + x)))); }
+        L.Add(""); L.Add("## Realms by origin"); L.Add("");
+        L.Add("Original = made at world start; rebel = made later by a rebellion, civil war, separatists or splintering.");
+        L.Add(""); L.Add($"| Metric | {string.Join(" | ", steps.Select(y => "y" + y))} |"); L.Add($"|---|{string.Join("|", steps.Select(_ => "---"))}|");
+        foreach (var (label2, p) in ORIGIN_NUMBERS) L.Add($"| {label2} | {string.Join(" | ", steps.Select(y => Multi(RowAt(cur.yearly, y), p)))} |");
         L.Add(""); L.Add("## Naval activity"); L.Add("");
         L.Add($"| Metric | {string.Join(" | ", steps.Select(y => "y" + y))} |"); L.Add($"|---|{string.Join("|", steps.Select(_ => "---"))}|");
-        string Multi(JsonObject row, string p) { int bar = p.IndexOf('|'); if (bar < 0) return F(ValueAt(row, p)); int dot = p.LastIndexOf('.', bar); string b = p[..dot]; return string.Join(" / ", p[(dot + 1)..].Split('|').Select(x => F(ValueAt(row, b + "." + x)))); }
         foreach (var (label2, p) in NAVAL_NUMBERS) L.Add($"| {label2} | {string.Join(" | ", steps.Select(y => Multi(RowAt(cur.yearly, y), p)))} |");
         L.Add(""); L.Add("A port is blockaded while a hostile fleet lies in it (2.0.4); one port blockaded for one day is one port-day.");
         L.Add(""); L.Add("## Army camps"); L.Add("");
@@ -163,9 +190,17 @@ public static class Report
         L.Add(""); L.Add("## City states, confederation, faith"); L.Add("");
         L.Add($"| Metric | {string.Join(" | ", steps.Select(y => "y" + y))} |"); L.Add($"|---|{string.Join("|", steps.Select(_ => "---"))}|");
         foreach (var (label3, p) in CITY_NUMBERS) L.Add($"| {label3} | {string.Join(" | ", steps.Select(y => Multi(RowAt(cur.yearly, y), p)))} |");
+        foreach (var (title, rows) in FEATURES)
+        {
+            L.Add(""); L.Add("## " + title); L.Add("");
+            L.Add($"| Metric | {string.Join(" | ", steps.Select(y => "y" + y))} |"); L.Add($"|---|{string.Join("|", steps.Select(_ => "---"))}|");
+            foreach (var (label4, p) in rows) L.Add($"| {label4} | {string.Join(" | ", steps.Select(y => Multi(RowAt(cur.yearly, y), p)))} |");
+        }
         L.Add(""); L.Add("## Events"); L.Add("");
         string Per(string type) { var n = new List<string>(); for (int a = 0; a < last; a += 25) n.Add(cur.events.Count(e => (string)e["type"] == type && RunJournal.I(e["y"]) >= a && RunJournal.I(e["y"]) < a + 25).ToString()); return string.Join(" / ", n); }
         L.Add($"Per 25-year period: wars {Per("war")}; rebellions {Per("rebellion")}; realms fallen {Per("fall")}; treaties broken {Per("treaty_broken")}.");
+        string PerO(string type, string o) { var n = new List<string>(); for (int a = 0; a < last; a += 25) n.Add(cur.events.Count(e => (string)e["type"] == type && (string)e["origins"]?[0] == o && RunJournal.I(e["y"]) >= a && RunJournal.I(e["y"]) < a + 25).ToString()); return string.Join(" / ", n); }
+        if (cur.events.Any(e => e["origins"] != null)) L.Add($"Realms fallen per 25 years by origin: original {PerO("fall", "original")}; rebel {PerO("fall", "rebel")}.");
         var aims = cur.events.Where(e => (string)e["type"] == "war").GroupBy(e => (string)e["aim"] ?? (string)e["goal"] ?? "none").Select(g => (g.Key, g.Count())).OrderByDescending(x => x.Item2).ToList();
         L.Add(""); L.Add($"Wars by aim or goal: {(aims.Count > 0 ? string.Join(", ", aims.Select(x => $"{x.Key} {x.Item2}")) : "none")}.");
         var ec = S["eventCounts"].AsObject().Select(kv => (kv.Key, (RunJournal.D(kv.Value) ?? 0))).OrderByDescending(x => x.Item2).Take(14);

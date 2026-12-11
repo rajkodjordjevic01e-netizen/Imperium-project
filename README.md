@@ -9,7 +9,7 @@ The interface is in English, Serbian Cyrillic and Serbian Latin.
 IMPERIUM is inspired by the systems of browser strategy games such as Imperia Online. It copies no names, art, text,
 branding or assets from them. It is a personal project for one player and is not published anywhere.
 
-**Current release: 2.2.2 (2026-12-11).** Windows installer: `installer/Imperium-Setup.exe` (2.2.2) (no prerequisites; see `installer/README.md`). Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
+**Current release: 2.2.3 (2026-12-11).** Windows installer: `installer/Imperium-Setup.exe` (2.2.3) (no prerequisites; see `installer/README.md`). Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
 from is frozen at 1.4.7 on the `patch-1.4.7` branch.
 
 ## Install and play (Windows)
@@ -109,6 +109,7 @@ whose findings drove the next step. Dates are UTC.
 | 2026-12-11 | **2.2** | Cleanup: named spies with shown odds, capital spy defence, Support separatism, punitive-only CB for caught spies; city-state influence scale (−100/0/+100) with Remove foreign influence war, city spy actions (bribe, slander, assassinate envoys) and 5-tier embassies; new peace terms (stop protection, stop trade, end pact/guarantee/access, 10-year bans); federation vault as a building that can be besieged and looted; equal split on disband; single market with stock targets; event reconnects; honour drift to 50; Border Friction sources; baron + governor merge; up to 100 AI realms. Rules: `docs/CLEANUP_2_2.md` |
 | 2026-12-11 | **2.2.1** | Hotfix: the federation vault may stand in any province of the president except a capital (AI and first placement pick the strongest: fortress, inland, people); the province shows the trait "Federation Vault"; the president can move it (level-1 cost, once a year, gold kept); vaults from 2.2 saves leave capitals automatically |
 | 2026-12-11 | **2.2.2** | The federation vault can no longer be moved (2.2.1's move action removed); it stays in the province where it was built, never a capital |
+| 2026-12-11 | **2.2.3** | Legendary General (5 wins in a row: +5% attack, +10% own morale, -10% enemy morale at battle start; any defeat removes it; the AI counts it); notification when a member of your dynasty or an official you installed dies (name, post, cause); "Decide later" (30 days) on proposals, calls to arms and noble demands, refused when time runs out, reopened from Diplomacy > Review; "city sells to the leader first" dropped. Run Journal: realms tagged original or rebel with their own table, one section and metrics per 2.x feature, checks for vaults in capitals, city states with 3+ protectors and Legendary Generals without a streak; city-state wars no longer count as wars without an aim |
 
 Full details for 1.x: `CHANGELOG.md` and `docs/RELEASE_REPORT_*.md` on the `patch-1.4.7` branch. 2.0: `docs/PORT_PROGRESS.md`.
 

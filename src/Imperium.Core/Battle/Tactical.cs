@@ -89,7 +89,7 @@ public static class Tactical
             foreach (var blk in MakeBlocks(s.units, i, s.general != null))
             {
                 var u = U(blk.type);
-                double m0 = Clamp(u.morale + (side.morale0 - 100) * 0.3 + M(gen, "morale") * 0.5 + M(side.mods, "morale") * 0.5 + (u.holy ? M(side.mods, "holyOrderMorale") : 0), 20, 130);
+                double m0 = Clamp((u.morale + (side.morale0 - 100) * 0.3 + M(gen, "morale") * 0.5 + M(side.mods, "morale") * 0.5 + (u.holy ? M(side.mods, "holyOrderMorale") : 0)) * LegendaryGeneral.moraleMult(s.general, ins[1 - i].general), 20, 130);
                 blk.max = blk.men; blk.face = i == 0 ? -Math.PI / 2 : Math.PI / 2; blk.morale = blk.morale0 = m0; blk.ammo = AMMO.GetValueOrDefault(blk.type, 0);
                 b.blocks.Add(blk);
             }

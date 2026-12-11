@@ -347,13 +347,14 @@ public static partial class Armies
                 double take = Math.Min(loss, Math.Max(OVERCAP.minDaily, Math.Ceiling(Math.Max(men * OVERCAP.menShare, loss * (landed ? OVERCAP.landedShare : over ? OVERCAP.extraArmyShare : OVERCAP.excessShare)))));
                 if (landed && state.day - a.overCapLanded.Value >= OVERCAP.landedDays - 1) take = loss;
                 attrite(a, take, rng);
+                History.bump(state, over ? "overcap.extraMen" : "overcap.sizeMen", take); // journal only
                 if (k.isPlayer && !notified && isMonthStart(state.day))
                 {
                     notified = true;
                     History.notify(state, over ? $"{a.name} is melting away: the realm can field only {Str(caps.count)} armies. Merge or disband to stop the losses."
                         : $"{a.name} is losing men: it is over the army size cap of {Str(caps.size)}.", "bad", "military");
                 }
-                if (soldiersOf(a) <= 0) { releaseGeneral(state, a); state.armies.Remove(a.id); }
+                if (soldiersOf(a) <= 0) { releaseGeneral(state, a); state.armies.Remove(a.id); History.bump(state, "overcap.disbanded"); }
             }
         }
     }
@@ -643,7 +644,7 @@ public static partial class Armies
             var att = bIsDef ? sideA : sideB; var def = bIsDef ? sideB : sideA;
             // 2.2 Border Friction: a battle fought on a third realm's land is an incident against both sides
             if (state.genVersion >= 4 && p.owner is int third && third >= 0 && A.owner >= 0 && B.owner >= 0 && third != A.owner && third != B.owner && !Wars.isAtWar(state, third, A.owner) && !Wars.isAtWar(state, third, B.owner))
-            { CasusBelli.addIncident(state, third, A.owner); CasusBelli.addIncident(state, third, B.owner); }
+            { CasusBelli.addIncident(state, third, A.owner); CasusBelli.addIncident(state, third, B.owner); History.bump(state, "friction.battles"); }
             if (battle(state, p, att, def, rng) == null) return;
         }
     }
@@ -667,6 +668,8 @@ public static partial class Armies
             new Combat.Side { units = au, mods = Camps.freshMods(state, att, sideMods(state, aK)), formation = att[0].formation, general = bestGeneral(state, att), morale = avgMorale(att) },
             new Combat.Side { units = du, mods = Camps.freshMods(state, def, dK != null && dK >= 0 ? state.kingdoms[dK.Value].mods : sideMods(state, BARBARIAN)), formation = def.Count > 0 && !string.IsNullOrEmpty(def[0].formation) ? def[0].formation : "balanced", general = bestGeneral(state, def), morale = def.Count > 0 ? avgMorale(def) : 100 },
             new Combat.Ctx { terrain = p.terrain, river = river, pass = p.pass, fort = opts.fort, assault = opts.fort != null }, rng);
+        if (p.pass) History.bump(state, "map.passBattles"); // journal only
+        if (river) History.bump(state, "map.riverBattles");
         distributeSurvivors(att, au, res.attacker.survivors);
         if (opts.garrison != null)
         {
@@ -692,6 +695,7 @@ public static partial class Armies
                 if (Chars.charLevel(c.xp["gen"]) > before) c.skills["martial"] = Math.Min(25, c.skills["martial"] + 1);
                 if (losers.Contains(g) && rng.Chance(c.post?.type == "ruler" ? 0.02 : 0.05)) { killInBattle(state, c, p); g.general = null; }
             }
+        LegendaryGeneral.afterBattle(state, winners.Where(a => a.general != null).Select(a => a.general.Value), losers.Where(a => a.general != null).Select(a => a.general.Value));
         var pr = Prisoners.takePrisoners(state, res, att, def, aK, dK, rng);
         if (pr != null)
         {

@@ -61,6 +61,7 @@ public static class Market
             double got = qty, lost = 0;
             if (Wars.atWar(state, k.id) && rng != null && rng.Chance(0.15)) { lost = Round(qty * rng.Float(0.2, 0.5)); got -= lost; }
             k.res[g] += got; k.marketTrades["buy"] += qty; mk.volume += q.gold;
+            if (v4) History.bump(state, "market.emergencyBuys", 1, k);
             d.price = priceFor(mk, g);
             return new TradeResult { ok = true, gold = q.gold, qty = got, lost = lost, msg = lost != 0 ? $"Bought {Str(qty)} {g} for {Str(q.gold)} gold, but raiders seized {Str(lost)} on the road." : $"Bought {Str(qty)} {g} for {Str(q.gold)} gold." };
         }

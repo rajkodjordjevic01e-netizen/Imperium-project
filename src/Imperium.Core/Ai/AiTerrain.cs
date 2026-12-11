@@ -83,8 +83,9 @@ public static partial class Ai
         bool weDefend = p.controller == k.id || (p.controller != foeOwner && a.loc == pid && a.path.Count == 0);
         int from = a.path.Count > 1 ? a.path[^2] : a.loc;
         bool river = from != pid && crossesRiver(s, from, pid);
-        if (weDefend) return 1 - odds(fieldRatio(foe, fm, a.units, k.mods, p, false));
-        return odds(fieldRatio(a.units, k.mods, foe, fm, p, river));
+        double edge = LegendaryGeneral.edge(s, a); // 2.2.3: the AI counts its Legendary Generals
+        if (weDefend) return 1 - odds(fieldRatio(foe, fm, a.units, k.mods, p, false) / edge);
+        return odds(fieldRatio(a.units, k.mods, foe, fm, p, river) * edge);
     }
     /// <summary>Best own-held neighbour of the enemy's province where one of our armies, defending, has odds of 0.6+ against it.</summary>
     public static (Army army, int pid) holdGround(World s, Kingdom k, List<Army> arms, Army e)
@@ -97,7 +98,7 @@ public static partial class Ai
             foreach (var a in arms)
             {
                 var hops = Armies.pathHops(s, k.id, a.loc); if (hops[q.id] < 0 || hops[q.id] > 3) continue;
-                double o = 1 - odds(fieldRatio(e.units, fm, a.units, k.mods, q, n.river));
+                double o = 1 - odds(fieldRatio(e.units, fm, a.units, k.mods, q, n.river) * LegendaryGeneral.edge(s, e) / LegendaryGeneral.edge(s, a));
                 if (o > bestO) { bestO = o; best = a; bestPid = q.id; }
             }
         }

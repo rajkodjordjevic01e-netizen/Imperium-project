@@ -141,5 +141,5 @@ The Reckoner prices these terms for the AI.
 
 ## Limits known at release
 - The AI does not plan sieges against vaults on purpose. Vaults fall when armies happen to sit in the province.
-- "The city sells to the leader first" (tier 50) is not built, because city states have no market of their own.
+- 2.2.3 (Rajko): "the city sells to the leader first" is removed from the tier-50 effects for good.
 - The numAI cap is raised to 100 (the spec target is 30-50).

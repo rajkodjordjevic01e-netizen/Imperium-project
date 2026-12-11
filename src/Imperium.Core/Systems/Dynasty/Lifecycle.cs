@@ -158,6 +158,7 @@ public static partial class Lifecycle
     public static void killChar(World state, Character c, string cause, Rng rng)
     { using var __prof = Imperium.Core.Prof.S("killChar");
         if (c.alive && state.stats?.counts != null) state.stats.counts["char_died"] = Or(state.stats.counts["char_died"], 0) + 1;
+        DeathNotice.onDeath(state, c, cause, c.post);
         c.alive = false; c.died = state.day; c.deathCause = cause;
         var K = c.kingdomId != null ? state.K(c.kingdomId) : null;
         if (c.post?.type == "governor" && c.post.pid is int pp) { var p = state.provinces[pp]; if (p != null && p.governor == c.id) { p.governor = null; p.happiness = Math.Max(0, p.happiness - 5); } }
@@ -174,7 +175,7 @@ public static partial class Lifecycle
             var c = state.chars[id];
             if (c != null && state.stats?.counts != null) state.stats.counts["char_died"] = Or(state.stats.counts["char_died"], 0) + 1;
             var K = c != null && c.kingdomId != null ? state.K(c.kingdomId) : null;
-            if (K?.alive == true && K.rulerId == c.id) succession(state, K, c, rng);
+            if (K?.alive == true && K.rulerId == c.id) { DeathNotice.onDeath(state, c, c.deathCause, c.post); succession(state, K, c, rng); }
             else if (c != null) killChar(state, c, !string.IsNullOrEmpty(c.deathCause) ? c.deathCause : "battle", rng);
         }
         state.deathQueue = new List<int>();

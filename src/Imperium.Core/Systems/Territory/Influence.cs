@@ -139,6 +139,7 @@ public static class Influence
                 c.scale = att == c.seatA ? -RFI_WIN_SCALE : RFI_WIN_SCALE;
                 double g = Math.Round(c.treasury * RFI_LOOT); c.treasury -= g;
                 var A = s.kingdoms[att]; Coin.book(s, A, g); Coin.coinWorld(s).abroadIn += g;
+                History.bump(s, "city.rfiWon");
                 History.chronicle(s, "city", $"{A.name} broke the hold of {s.kingdoms[def].name} over {c.name}.", new[] { att, def }, 2);
             }
             else if (w.result?.winner == "def" && s.K(att)?.alive == true)
@@ -147,6 +148,7 @@ public static class Influence
                 c.debts.Add(new CityDebt { payer = att, payee = def, monthly = monthly, until = s.day + RFI_YEARS * DAYS_PER_YEAR });
                 c.debts.Add(new CityDebt { payer = att, payee = null, monthly = monthly, until = s.day + RFI_YEARS * DAYS_PER_YEAR });
                 c.lockUntil = s.day + RFI_YEARS * DAYS_PER_YEAR;
+                History.bump(s, "city.rfiLost");
                 History.chronicle(s, "city", $"{A.name} failed to break the influence of {s.kingdoms[def].name} over {c.name} and must pay reparations.", new[] { att, def }, 2);
             }
         }
@@ -208,6 +210,7 @@ public static class Influence
                     var gone = c.protectors.ToList(); c.protectors.Clear(); seats(c);
                     foreach (var g in gone) { c.embassy.Remove(K(g)); }
                     c.claimant[K(k.id)] = s.day + ENVOY_BAN_DAYS;
+                    History.bump(s, "city.thirdVacated");
                     History.chronicle(s, "city", $"With both foreign envoys dead, {c.name} has no protector left.", gone.ToArray(), 2);
                     return Res.Ok($"Both envoys in {c.name} are dead: its protectors are gone and you may take their place.");
                 }
@@ -216,6 +219,7 @@ public static class Influence
             return Res.Ok($"The envoy of {R.name} in {c.name} is dead.");
         }
         // caught: the spy is lost
+        History.bump(s, "city.spyCaught." + act);
         var spy = Spies.free(s, k).OrderBy(x => x.skill).ThenBy(x => x.id).FirstOrDefault(); if (spy != null) { k.spyRoster.Remove(spy); Spies.sync(s, k); }
         if (act == "bribe") { push(s, c, k.id, -5); CityStatesOpinion(s, p, k.id, -20); }
         else if (act == "slander") { push(s, c, k.id, -8); Relations.adjust(s, rival, k.id, trust: -30 / 0.6); }

@@ -19,6 +19,7 @@ public static class Health
         ["goalCompletion"] = "AI wars ended with aim met (%)", ["warGuard"] = "AI wars declared with the Home Front guard breached", ["noGoalShare"] = "AI realms with no goal for 5+ years (%)",
         ["warWithoutAim"] = "AI war declared without an aim", ["largestShare"] = "Largest realm's share of owned provinces (%)",
         ["realmsAlive"] = "Realms alive (scaled to the starting count; bands are for 41 at start)", ["quietYears"] = "Years with no war anywhere (flag only)", ["firstGunpowder"] = "First gunpowder realm (year)",
+        ["vaultInCapital"] = "Federation vault in a capital (2.2.1: never)", ["cityProtectors"] = "City state with more than 2 protectors", ["legendaryNoStreak"] = "Legendary General without 5 straight wins",
     };
     static readonly Dictionary<string, int> RANK = new() { ["green"] = 0, ["amber"] = 1, ["red"] = 2, ["info"] = -1 };
     static string Up(double v, double amber, double red) => v >= red ? "red" : v >= amber ? "amber" : "green";
@@ -76,9 +77,20 @@ public static class Health
             if (!J.seenWars.Add(w.id)) continue;
             var L = w.attLeader >= 0 && w.attLeader < s.kingdoms.Count ? s.kingdoms[w.attLeader] : null;
             if (w.goal is "civil_war" or "independence" or "private" || L == null || L.isPlayer) continue;
+            if (w.cb?.type is CityStates.DEFEND_CB or Influence.RFI_CB) continue; // 2.2.3: city-state wars carry their aim in the casus belli
             if (!(w.aiGoal != null && w.aiGoal.Count > 0)) { J.noAim++; J.noAimWars.Add($"{w.name ?? "war"} (y{J.curYear})"); }
         }
         Judge(J, "warWithoutAim", J.noAim >= 1 ? "red" : "green", J.noAim, J.noAimWars.FirstOrDefault());
+
+        // 2.2.3 rule checks for 2.x features
+        var caps = new HashSet<int>(c.alive.Select(k => k.capital));
+        var vc = (s.federations ?? new()).Where(f => f.vault?.pid is int v && caps.Contains(v)).ToList();
+        if (Vaults.on(s)) Judge(J, "vaultInCapital", vc.Count > 0 ? (J.vaultCapMonths++ >= 1 ? "red" : "amber") : "green", (double)vc.Count, vc.FirstOrDefault()?.name);
+        if (vc.Count == 0) J.vaultCapMonths = 0;
+        var cp = CityStates.all(s).Where(p => p.cityState.protectors.Count > 2).ToList();
+        Judge(J, "cityProtectors", cp.Count > 0 ? "red" : "green", (double)cp.Count, cp.FirstOrDefault()?.cityState.name);
+        var bad = new List<string>(); foreach (var (_, ch) in s.chars) if (ch.alive && ch.traits != null && ch.traits.Contains(LegendaryGeneral.TRAIT) && ch.winStreak < LegendaryGeneral.STREAK) bad.Add(ch.name);
+        Judge(J, "legendaryNoStreak", bad.Count > 0 ? "red" : "green", (double)bad.Count, bad.FirstOrDefault());
 
         int stale = 0, n = 0; var staleNames = new List<string>();
         foreach (var k in c.alive)

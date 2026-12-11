@@ -8,7 +8,7 @@
 - These rules replace the earlier Monarchy tier cuts (-25% attack and accuracy, slower reload), which made the Monarchy
   handgunner weaker than an archer.
 
-## Proposed numbers (awaiting Rajko's approval)
+## Numbers (APPROVED by Rajko 2026-12-11 09:18)
 Damage = attack x accuracy / reload (seconds), as on the battlefield.
 Tier order everywhere: Monarchy < Commonwealth < Republic, and handgunners < pistoleers < cannon.
 

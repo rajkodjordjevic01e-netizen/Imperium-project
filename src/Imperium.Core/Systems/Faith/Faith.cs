@@ -123,14 +123,14 @@ public static partial class Faith
         if (lost != 0 && k.isPlayer) History.chronicle(state, "faith", $"Without piety to sustain them, {Str(lost)} Holy Order Knights left your service.", new[] { k.id }, 1);
     }
 
-    public static void placeHolySites(World state, Rng rng)
+    public static void placeHolySites(World state, Rng rng, int perFaith = -1)
     {
         state.holySites = new List<HolySites>();
         foreach (var f in RELIGIONS.Keys())
         {
             var cands = state.provinces.Where(p => p.religion == f && !p.island).ToList();
             var picked = new List<Province>();
-            for (int i = 0; i < F.sitesPerFaith && cands.Count > 0; i++)
+            for (int i = 0; i < (perFaith >= 0 ? perFaith : F.sitesPerFaith) && cands.Count > 0; i++)
             {
                 Province best = null; double bd = -1;
                 foreach (var p in rng.Shuffle(cands.ToList()).Take(40))
@@ -200,7 +200,7 @@ public static partial class Faith
         var Tk = state.kingdoms[t];
         var r = Wars.declareWar(state, k.id, t, "conquest", new Wars.DeclareOpts { name = name ?? $"Holy War of {k.@short} on {Tk.@short}", cb = new WarsCb { type = "holy", provinces = (state.holySites ?? new()).Where(x => x.faith == k.religion && state.provinces[x.pid].owner == t).Select(x => x.pid).ToList() } });
         if (!r.ok) return r;
-        var w = r.war; w.holy = true; w.faith = k.religion; w.targetFaith = Tk.religion;
+        var w = r.war; w.holy = true; w.faith = k.religion; w.targetFaith = Tk.religion; History.bump(state, "holywar." + k.religion, 1, k);
         k.prestige += 2;
         foreach (var K in alive(state))
         {

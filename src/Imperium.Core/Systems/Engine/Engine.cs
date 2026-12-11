@@ -105,6 +105,7 @@ public static partial class Engine
         if (M(Cadence.Dom("rebellion", 0))) Rebellion.rebellionMonthly(state, D(Cadence.SYS_REBELLION));
         if (M(Cadence.Dom("events", 0))) Events.eventsMonthly(state, D(Cadence.SYS_EVENTS));
         if (M(Cadence.Dom("barbarians", 0))) { Barbarians.barbariansMonthly(state, D(Cadence.SYS_BARBARIANS)); Expansion.independentsMonthly(state, D(Cadence.SYS_INDEPENDENTS)); }
+        if (M(Cadence.Dom("citystates", 0))) { CityStates.monthly(state, D(Cadence.SYS_CITYSTATES)); CityStates.aiMonthly(state, D(Cadence.SYS_CITYSTATES, 1)); Confederation.aiMonthly(state, D(Cadence.SYS_CONFED)); } // 2.1
         if (M(Cadence.Dom("relations", 0))) Relations.driftRelations(state);
         if (M(Cadence.Dom("diplomacy", 0))) prof("diplomacyMonthly", () => DiplomacyMonthly.diplomacyMonthly(state, D(Cadence.SYS_DIPLOMACY), Cadence.Yearly(state, Cadence.Dom("diplomacy", 0))));
         if (M(Cadence.Dom("culture", 0))) { Culture.cultureMonthly(state); Ranks.ranksMonthly(state); }

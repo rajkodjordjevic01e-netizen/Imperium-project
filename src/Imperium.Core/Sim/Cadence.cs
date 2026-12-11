@@ -28,7 +28,7 @@ public static class Cadence
     // dice streams (normal mode); parity mode returns the shared stream
     public const int SYS_ECONOMY = 1, SYS_MILITARY = 2, SYS_FLEET = 3, SYS_ESPIONAGE = 4, SYS_DEATHS = 5, SYS_AITICK = 6, SYS_REVIEW = 7,
         SYS_ECON_MONTHLY = 8, SYS_LIFECYCLE = 9, SYS_NOBLES = 10, SYS_DEATHS2 = 11, SYS_REBELLION = 12, SYS_EVENTS = 13, SYS_BARBARIANS = 14,
-        SYS_INDEPENDENTS = 15, SYS_DIPLOMACY = 16, SYS_CROWN = 17, SYS_OVERCAP = 18;
+        SYS_INDEPENDENTS = 15, SYS_DIPLOMACY = 16, SYS_CROWN = 17, SYS_OVERCAP = 18, SYS_CITYSTATES = 19, SYS_CONFED = 20;
     public static Rng Dice(World s, Rng shared, int sys, int sub = 0)
     {
         if (!Normal(s) || !OwnDice || DiceSys != null && !DiceSys.Contains(sys)) return shared;

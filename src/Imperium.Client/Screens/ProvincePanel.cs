@@ -29,7 +29,7 @@ public static class ProvincePanel
         var ownerK = p.owner != null ? s.kingdoms[p.owner.Value] : null;
         bool isCap = Economy.isCapital(s, p);
         string typeLabel = p.owner != null ? (isCap ? "Capital" : p.colony ? "Colony" : "Province")
-            : p.type == "independent" ? $"Free city (level {Js.Str(p.city?.Get("level", 0) ?? 0)})" : p.type == "barbarian" ? "Barbarian camp" : "Unclaimed wilderness";
+            : p.cityState != null ? $"City state of {p.cityState.name} (level {Js.Str(p.city?.Get("level", 0) ?? 0)})" : p.type == "independent" ? $"Free city (level {Js.Str(p.city?.Get("level", 0) ?? 0)})" : p.type == "barbarian" ? "Barbarian camp" : "Unclaimed wilderness";
         root.Kids.Add(Title(p.name + (isCap ? " ♛" : "")));
         root.Kids.Add(T($"{typeLabel} · {geo}{(p.pass ? " · mountain pass" : "")}", "muted"));
         if (ownerK != null) root.Kids.Add(Row(KChip(s, p.owner), p.controller != p.owner && p.controller != null ? Row(T("occupied by", "bad small"), KChip(s, p.controller, true)) : null));
@@ -146,7 +146,17 @@ public static class ProvincePanel
         {
             el.Kids.Add(Sep());
             int pid = p.id, kid = me.id;
-            if (p.type == "independent")
+            if (p.cityState != null)
+            {
+                var cs = p.cityState;
+                el.Kids.Add(T($"City state of {cs.name}, level {Js.Str(p.city?.Get("level", 0) ?? 0)}. City Watch: {UnitsLine(p.garrison)} behind a level {Js.Str(Economy.lvl(p, "fortress"))} fortress.", "small"));
+                el.Kids.Add(T($"Opinion of you {Js.Str(Math.Round(CityStates.opinion(s, p, me.id)))} · fear of you {Js.Str(CityStates.fear(s, p, me.id))}", "small"));
+                if (cs.protectors.Count > 0) el.Kids.Add(T("Protectors: " + string.Join(", ", cs.protectors.Select(x => s.kingdoms[x].name)), "small"));
+                if (cs.overlord is int ov) el.Kids.Add(T("Overlord: " + s.kingdoms[ov].name, "small"));
+                if (cs.trade.Count > 0) el.Kids.Add(T("Trade partners: " + string.Join(", ", cs.trade.Select(x => s.kingdoms[x].name)), "small"));
+                el.Kids.Add(T("Right-click the city for gifts, trade, protection, vassalage and annexation. Attacking it means war with its protectors.", "small muted"));
+            }
+            else if (p.type == "independent")
             {
                 el.Kids.Add(T($"Free city level {Js.Str(p.city?.Get("level", 0) ?? 0)}. Defended by {UnitsLine(p.garrison)} behind a level {Js.Str(Economy.lvl(p, "fortress"))} fortress.", "small"));
                 var r = Expansion.canAnnex(s, me, p);

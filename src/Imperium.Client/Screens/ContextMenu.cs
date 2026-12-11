@@ -73,7 +73,7 @@ public static class ContextMenu
         var kit = new Kit();
         bool atWar = foreign && Wars.isAtWar(s, me.id, ownerK.id);
         string sub = hidden ? "Hidden by the fog of war" : ownerK != null ? ownerK.name + (foreign && known ? (atWar ? " · at war with you" : $" · opinion of you {Js.Str(Math.Round(Relations.opinion(s, ownerK.id, me.id)))}") : "")
-            : p.type == "independent" ? "Free city" : p.type == "barbarian" ? "Barbarians" : "Unclaimed";
+            : p.cityState != null ? $"City state of {p.cityState.name}" : p.type == "independent" ? "Free city" : p.type == "barbarian" ? "Barbarians" : "Unclaimed";
         var armies = me != null ? s.armies.Values().Where(a => a.owner == me.id && a.embarked == null && a.loc != p.id).ToList() : new List<Army>();
         // the most likely action first
         bool primary = me != null && armies.Count > 0 && p.owner != me.id && (atWar || p.type == "barbarian");
@@ -172,6 +172,7 @@ public static class ContextMenu
                         () => Do(c, "excommunicate", w => Faith.excommunicate(w, Me(w), kid), $"{ownerK.name} has been excommunicated."));
             }
         });
+        if (me != null && !hidden && p.cityState != null) kit.Submenu("City state", () => CityItems(s, c, me, p, kit), p.cityState.name);
         if (me != null && !hidden && p.owner == null && p.type == "wild")
         {
             var cc = Expansion.canColonize(s, me, p);
@@ -203,12 +204,40 @@ public static class ContextMenu
             .Tip($"Investment\nEach month the crown pays this share of the province's gold income ({Num(month)} gold/month) into its building fund. The manager buys materials with it: your wood, stone and iron are never used. Fund now: {Num(p.purse)} gold.");
     }
 
+    /// <summary>2.1 city state actions (greyed with the reason when not possible).</summary>
+    static void CityItems(World s, UiCtx c, Kingdom me, Province p, Kit kit)
+    {
+        int pid = p.id; var cs = p.cityState; string nm = cs.name;
+        kit.Note($"Opinion of you {Js.Str(Math.Round(CityStates.opinion(s, p, me.id)))} · fear of you {Js.Str(CityStates.fear(s, p, me.id))} · level {Js.Str(p.city?.Get("level", 0) ?? 0)}");
+        foreach (var g in new[] { 500.0, 1000.0, 2000.0 })
+        {
+            double gg = g;
+            kit.Btn($"Send a gift ({Num(g)} gold)", CityStates.canGift(s, me, p, g), "+1 opinion per 100 gold, at most +20 a year.", () => Do(c, "cityGift", w => CityStates.gift(w, Me(w), w.provinces[pid], gg)));
+        }
+        if (cs.trade.Contains(me.id)) kit.Note($"You trade with {nm}: +{Num(CityStates.REALM_TRADE_GOLD * (p.city?.Get("level", 0) ?? 0))} gold a month.");
+        else kit.Btn("Trade agreement", CityStates.canTrade(s, me, p), $"+{Num(CityStates.REALM_TRADE_GOLD)} gold a month per city level; +1 opinion a month (up to +30).", () => Do(c, "cityTrade", w => CityStates.trade(w, Me(w), w.provinces[pid]), $"You now trade with {nm}."));
+        if (cs.protectors.Contains(me.id)) kit.Btn("Stop protecting it", OK, "Its opinion bonus from you ends.", () => Do(c, "cityUnguard", w => CityStates.endGuarantee(w, Me(w), w.provinces[pid])));
+        else kit.Btn("Guarantee its freedom", CityStates.canGuarantee(s, me, p), "Whoever attacks it is at war with you. +0.5 prestige a month, +20 opinion.", () => Do(c, "cityGuard", w => CityStates.guarantee(w, Me(w), w.provinces[pid]), $"You protect {nm}."));
+        if (cs.overlord == me.id) kit.Btn($"Annex ({Num(CityStates.annexCost(s, me, p)["gold"])} gold)", CityStates.canAnnex(s, me, p), "The city joins your realm with its buildings and its Watch.", () => Do(c, "cityAnnex", w => CityStates.annex(w, Me(w), w.provinces[pid]), $"{nm} joins your realm."));
+        else kit.Btn("Make it a vassal", CityStates.canVassalize(s, me, p), "Needs opinion or fear 60+. It pays you 20% of its income; other protections end.", () => Do(c, "cityVassal", w => CityStates.vassalize(w, Me(w), w.provinces[pid]), $"{nm} is now your vassal."));
+        if (cs.protectors.Count > 0) kit.Note("Protectors: " + string.Join(", ", cs.protectors.Select(x => s.kingdoms[x].name)));
+        if (cs.overlord is int ov && ov != me.id) kit.Note("Overlord: " + s.kingdoms[ov].name);
+        kit.Note("To conquer it, send an army: its protectors go to war with you.");
+    }
+
     /// <summary>Diplomacy side menu: every proposal from the realm screen, with the same likely/unlikely read.</summary>
     static void DiplomacyItems(World s, UiCtx c, Kingdom me, Kingdom K, Kit kit)
     {
         int kid = K.id;
         foreach (var w in Wars.warsOf(s, me.id).Where(w => Wars.sideOf(w, kid) != null && Wars.sideOf(w, kid) != Wars.sideOf(w, me.id)))
         { int wid = w.id; kit.Add($"War & peace terms: {w.name}…", () => c.OpenScreen("war", wid), "primary"); }
+        // 2.1 confederation: the weaker realm of your culture joins you
+        if (K.culture == me.culture && !K.isPlayer)
+        {
+            var cf = Confederation.canPropose(s, me, K);
+            kit.Btn("Propose confederation", cf, cf.ok ? $"They answer at once (score {Js.Str(Math.Round(Confederation.acceptScore(s, me, K)))}, {Js.Str(Confederation.ACCEPT_AT)} needed). Their land, armies, treasury and court join you; their dynasty becomes a noble house." : "Same culture, at most 60% of your power, 90+ opinion both ways, 5 years of alliance or marriage, no war.",
+                () => Do(c, "confederate", w => Confederation.propose(w, Me(w), w.kingdoms[kid])));
+        }
         // 2.0.5 disputed home waters: buy their claim at their price, or sell yours at your price
         var dz = HomeWaters.disputedBetween(s, me.id, kid);
         if (dz.Count > 0)

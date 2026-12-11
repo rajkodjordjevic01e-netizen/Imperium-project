@@ -52,6 +52,13 @@ public static class Report
         ("Blockaded port-days (total)", "naval.blockadeDays.all"), ("Port-days: player's ports / blockaded by the player", "naval.blockadeDays.player|byPlayer"), ("Blockades begun / AI blockade orders (total)", "naval.blockadeDays.begun|aiOrders"), ("Ports blockaded now", "naval.blockadedNow"),
         ("Disputed sea tiles now / settled tiles", "naval.waters.disputed|settled"), ("Water sales / tiles sold / by AI (total)", "naval.waters.sales|tiles|ai"),
     };
+    public static readonly (string label, string path)[] CITY_NUMBERS =
+    {
+        ("City states standing / protected / vassals", "cities.now.alive|protected|vassal"), ("City trade deals now", "cities.now.trade"),
+        ("Gifts / trade deals / guarantees (total)", "cities.acts.gifts|trade|guarantees"), ("Vassalized / annexed / conquered (total)", "cities.acts.vassalized|annexed|conquered"),
+        ("Sieges of city states / defence wars (total)", "cities.acts.sieges|defenceWars"), ("Confederations (total)", "cities.confederations"),
+        ("Realms per faith: Radiant / Covenant / Ancestors / Tide / Sun / Oak / Sky", "faith.realmsPerFaith.radiant|covenant|ancestors|tidewardens|burning_sun|thunder_oak|open_sky"),
+    };
     public static readonly (string label, string path)[] CAMP_NUMBERS =
     {
         ("Camps made / reused (total)", "camps.made.made|reused"), ("Camps struck / destroyed (total)", "camps.made.broken|destroyed"), ("AI camp orders / player camps (total)", "camps.made.ai|player"),
@@ -153,6 +160,9 @@ public static class Report
         L.Add(""); L.Add("## Army camps"); L.Add("");
         L.Add($"| Metric | {string.Join(" | ", steps.Select(y => "y" + y))} |"); L.Add($"|---|{string.Join("|", steps.Select(_ => "---"))}|");
         foreach (var (label2, p) in CAMP_NUMBERS) L.Add($"| {label2} | {string.Join(" | ", steps.Select(y => Multi(RowAt(cur.yearly, y), p)))} |");
+        L.Add(""); L.Add("## City states, confederation, faith"); L.Add("");
+        L.Add($"| Metric | {string.Join(" | ", steps.Select(y => "y" + y))} |"); L.Add($"|---|{string.Join("|", steps.Select(_ => "---"))}|");
+        foreach (var (label3, p) in CITY_NUMBERS) L.Add($"| {label3} | {string.Join(" | ", steps.Select(y => Multi(RowAt(cur.yearly, y), p)))} |");
         L.Add(""); L.Add("## Events"); L.Add("");
         string Per(string type) { var n = new List<string>(); for (int a = 0; a < last; a += 25) n.Add(cur.events.Count(e => (string)e["type"] == type && RunJournal.I(e["y"]) >= a && RunJournal.I(e["y"]) < a + 25).ToString()); return string.Join(" / ", n); }
         L.Add($"Per 25-year period: wars {Per("war")}; rebellions {Per("rebellion")}; realms fallen {Per("fall")}; treaties broken {Per("treaty_broken")}.");

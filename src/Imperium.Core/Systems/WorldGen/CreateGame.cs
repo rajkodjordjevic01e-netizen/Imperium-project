@@ -188,6 +188,8 @@ public static partial class NewGame
             k.startScore = Round(scores[i] * 10) / 10;
         }
         Fleets.buildSeaGraph(state);
+        bool v21 = o.genVersion >= 4; // 2.1 (Rajko): faith per culture group, city states, no buyable free cities; the 1.4.7 generator keeps 1.4.7 rules
+        if (v21) FaithMap.assign(state, new Rng("faith:" + seed), o.playerReligion);
         // ---- independent cities, barbarians, wilderness
         var unowned = P.Where(p => p.owner == null).ToList();
         rng.Shuffle(unowned);
@@ -211,7 +213,7 @@ public static partial class NewGame
             }
         }
         var remaining = P.Where(p => p.owner == null && p.type == "wild").ToList();
-        int nCity = (int)Round(remaining.Count * Or(preset.independentShare, 0.35));
+        int nCity = v21 ? 0 : (int)Round(remaining.Count * Or(preset.independentShare, 0.35));
         foreach (var p in remaining.Take(nCity))
         {
             int level = rng.Int(1, 5);
@@ -221,6 +223,7 @@ public static partial class NewGame
             p.buildings = StartLevels(new (string, double)[] { ("farm", 1 + level), ("lumber_mill", 1 + (level >> 1)), ("quarry", 1 + (level >> 1)), ("houses", 1 + level), ("fortress", Math.Min(6, Math.Ceiling(level * 0.9))), ("market", level >= 3 ? 1 : 0) }, false);
             p.garrison = NumMap.Of(("militia", 60.0 * level), ("spearman", 50.0 * level), ("archer", 30.0 * level));
         }
+        if (v21) CityStates.place(state, new Rng("cities:" + seed), P, state.kingdoms.Count);
         // ---- royal families, techs, starting armies
         foreach (var k in state.kingdoms)
         {

@@ -276,6 +276,7 @@ public static partial class Wars
     public static void endWar(World state, War w)
     {
         HomeWaters.settleWar(state, w); // 2.0.5: a border-dispute war settles the disputed waters
+        CityStates.onWarEnded(state, w); // 2.1: a city state that still stands gets a 10-year truce with its attacker
         if (!w.active) return;
         w.active = false; w.end = state.day; warsEnded++;
         AiAnswers.warEnded(state, w, w.result?.terms ?? new PeaceTerms { type = "end" }, w.result?.winner);

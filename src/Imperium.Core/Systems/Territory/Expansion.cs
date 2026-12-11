@@ -26,6 +26,7 @@ public static partial class Expansion
         var cost = annexCost(state, k, p);
         CostRes r(string reason) => new CostRes { ok = false, reason = reason, cost = cost };
         if (p.type != "independent" || p.owner != null) return r("Only free cities can be annexed peacefully.");
+        if (p.cityState != null) return r("A city state joins only as a vassal of five years (right-click it).");
         if (p.siege != null) return r("The city is under siege.");
         bool reach = bordersProvince(state, k, p) || p.neighbors.Any(n => state.provinces[n.id].neighbors.Any(m => state.provinces[m.id].owner == k.id));
         if (!reach) return r("The city must be within two provinces of your borders.");
@@ -112,7 +113,7 @@ public static partial class Expansion
     { using var __prof = Imperium.Core.Prof.S("independentsMonthly");
         foreach (var p in state.provinces)
         {
-            if (p.type == "independent" && p.city != null)
+            if (p.type == "independent" && p.city != null && p.cityState == null)
             {
                 p.pop = Math.Min(p.pop * 1.003, 30000);
                 double L = p.city["level"];

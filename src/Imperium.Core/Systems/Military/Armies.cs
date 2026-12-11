@@ -321,6 +321,7 @@ public static partial class Armies
         foreach (var k in state.kingdoms)
         {
             if (k == null || !k.alive) continue;
+            if (k.confederationGraceUntil is double g && state.day < g) continue; // 2.1: 90 days to sort out a confederation's armies
             var field = fieldArmiesOf(state, k.id); if (field.Count == 0) continue;
             var caps = armyCaps(state, k);
             HashSet<int> extra = null;
@@ -514,7 +515,7 @@ public static partial class Armies
     public static bool canAttackProvince(World state, int kid, Province p)
     {
         if (p.type == "barbarian") return kid != BARBARIAN;
-        if (p.owner == null) return p.type == "independent";
+        if (p.owner == null) return p.type == "independent" && !CityStates.truced(state, kid, p);
         if (p.controller != p.owner && p.controller == kid) return false;
         return kid == BARBARIAN || Wars.isAtWar(state, kid, p.controller ?? p.owner.Value);
     }
@@ -798,6 +799,7 @@ public static partial class Armies
         string defName = p.owner == null ? $"the free city of {p.name}" : p.name;
         var ks = new List<int>(); if (a.owner >= 0) ks.Add(a.owner); if (p.owner is int o && o >= 0) ks.Add(o);
         History.chronicle(state, "siege", $"{(a.owner == BARBARIAN ? "Barbarians" : state.kingdoms[a.owner].name)} laid siege to {defName}.", ks, 2);
+        if (p.cityState != null) CityStates.onAttacked(state, p, a.owner); // 2.1: protectors defend their city state
     }
     public static void endSiegeFor(World state, Army a)
     {
@@ -865,6 +867,7 @@ public static partial class Armies
         var K = state.kingdoms[by];
         if (p.owner == null && p.type == "independent")
         {
+            CityStates.onCaptured(state, p, by);
             Wars.transferProvince(state, p, by, "conquest");
             p.city = null;
             History.chronicle(state, "conquest", $"{K.name} conquered the free city of {p.name}.", new[] { by }, 2);

@@ -157,6 +157,9 @@ Full details for 1.x: `CHANGELOG.md` and `docs/RELEASE_REPORT_*.md` on the `patc
 2. **Approved for later:** banking (Bank building, realm-to-realm loans), the Jade Coast culture group and faith.
 3. **1.5 Warfare:** veterancy, equipment tiers, chance-based melee, larger battlefields, supply wagons, mercenaries
    (including elephant riders), one unique unit per culture group, armour-piercing crossbows.
+   Gunpowder tiers (Monarchy < Commonwealth < Republic) per Rajko 2026-12-11: all gunpowder armour-piercing, damage
+   above archers and crossbows and below the next gunpowder unit, long reload traded for morale damage that grows
+   with proximity (+15% vs pre-gunpowder units). Proposed numbers: `docs/WARFARE_GUNPOWDER.md`.
 4. **1.6 Seas & Trade:** physical land trade routes and embargoes, pirates, galleons, boarding.
 5. **1.7 World & Endgame:** plague, wonders, crises (Nomad Horde from the tribes, Great Famine, Usurper), map layers,
    victory screen. New victory conditions (Rajko, 2026-12-11), replacing the current five: (1) be the #1 Great Power

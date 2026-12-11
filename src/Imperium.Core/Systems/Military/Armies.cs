@@ -890,7 +890,7 @@ public static partial class Armies
         double n = Combat.unitCount(a.units);
         if (n < p.pop * 0.05) { a.task = null; return; }
         double killed = Round(p.pop * Math.Min(0.15, 0.05 + n / Math.Max(1, p.pop) * 0.2) * (Economy.lvl(p, "fortress") != 0 ? 0.6 : 1));
-        p.pop -= killed; p.devastation = Math.Min(1, p.devastation + 0.3); p.happiness = Math.Max(0, p.happiness - 15); p.lastPillage = state.day;
+        p.pop -= killed; if (p.nobles > p.pop) p.nobles = p.pop; p.devastation = Math.Min(1, p.devastation + 0.3); p.happiness = Math.Max(0, p.happiness - 15); p.lastPillage = state.day;
         double carry = 0; foreach (var kv in a.units) carry += UNITS[kv.Key].carry * kv.Value;
         var loot = new NumMap();
         foreach (var r in LOOT_RES)

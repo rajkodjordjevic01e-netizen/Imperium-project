@@ -234,6 +234,7 @@ public static class Economy
             {
                 var p = state.provinces[pid];
                 p.pop -= p.pop * SHORTAGE["starvation"] * severity * Math.Min(3, 1 + k.foodShortageDays / 60);
+                if (p.nobles > p.pop) p.nobles = p.pop;   // 2.0.7: strata invariant in tiny starving provinces
                 p.famine = Math.Min(1, Or(p.famine, 0) + 0.02 * severity + 0.005);
             }
             foreach (var a in state.armies.ValuesFast()) if (a.owner == k.id && a.fed == null) a.supply = Math.Max(0, a.supply - SHORTAGE["armySupply"] * severity);

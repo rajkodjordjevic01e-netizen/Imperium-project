@@ -31,4 +31,23 @@ public class OverCapAttritionTests
         Assert.Equal((int)caps.count, Armies.fieldArmiesOf(w, k.id).Count);
         if (extras.Count > 1) Assert.Equal(200, Armies.soldiersOf(extras[0])); // older armies that fit are untouched
     }
+
+    [Fact]
+    public void AnOverCapArmyThatLandsIsGoneWithinAWeek()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "oc2", size = "small", numAI = 8, observer = true });
+        var k = w.kingdoms.First(x => x.alive);
+        foreach (var a in Armies.fieldArmiesOf(w, k.id).ToList()) w.armies.Remove(a.id);
+        var caps = Armies.armyCaps(w, k);
+        var keep = new List<Army>(); for (int i = 0; i < caps.count; i++) keep.Add(Armies.createArmy(w, k, k.capital, NumMap.Of(("spearman", 1000.0))));
+        var late = Armies.createArmy(w, k, k.capital, NumMap.Of(("spearman", 4000.0)));
+        late.embarked = 12345; // at sea: spared
+        var rng = new Rng(3);
+        for (int d = 0; d < 20; d++) { w.day++; Armies.overCapAttrition(w, rng); }
+        Assert.Equal(4000, Armies.soldiersOf(late));
+        late.embarked = null; // lands
+        for (int d = 0; d < 7; d++) { w.day++; Armies.overCapAttrition(w, rng); }
+        Assert.Null(w.armies[late.id]);
+        Assert.All(keep, a => Assert.Equal(1000, Armies.soldiersOf(a)));
+    }
 }

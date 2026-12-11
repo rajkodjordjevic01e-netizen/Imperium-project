@@ -414,5 +414,6 @@
  "+10% population growth, +10% wood, -5% tax.": "+10% прираста становништва, +10% дрвета, -5% пореза.",
  "+10% cavalry attack, +5 morale, -10% research.": "+10% напада коњице, +5 морала, -10% истраживања.",
  "Defend the free city": "Одбрана слободног града",
- "A city state joins only as a vassal of five years (right-click it).": "Град-држава се припаја тек после пет година вазалства (десни клик на њега)."
+ "A city state joins only as a vassal of five years (right-click it).": "Град-држава се припаја тек после пет година вазалства (десни клик на њега).",
+ "Same culture, at most 60% of your power, 75+ opinion both ways, no war.": "Иста култура, највише 60% твоје моћи, мишљење 75+ обострано, без рата."
 }

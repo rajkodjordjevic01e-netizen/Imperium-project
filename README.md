@@ -9,7 +9,7 @@ The interface is in English, Serbian Cyrillic and Serbian Latin.
 IMPERIUM is inspired by the systems of browser strategy games such as Imperia Online. It copies no names, art, text,
 branding or assets from them. It is a personal project for one player and is not published anywhere.
 
-**Current release: 2.1 (2026-12-11).** Windows installer: `installer/Imperium-Setup.exe` (still 2.0.6; rebuild on request) (no prerequisites; see `installer/README.md`). Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
+**Current release: 2.1.1 (2026-12-11).** Windows installer: `installer/Imperium-Setup.exe` (still 2.0.6; rebuild on request) (no prerequisites; see `installer/README.md`). Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
 from is frozen at 1.4.7 on the `patch-1.4.7` branch.
 
 ## Install and play (Windows)
@@ -105,6 +105,7 @@ whose findings drove the next step. Dates are UTC.
 | 2026-12-11 | **2.0.6** | When the army count cap drops (a building lost), the newest army beyond the cap suffers heavy attrition and is fully disbanded within 30 days |
 | 2026-12-11 | **2.0.7** | Map generator 2 "Wide Seas": maps are about 1.8x bigger with land growing with them (Large 400x268, ~750 provinces), at least 18/24/30/38 cells of ocean between continents (Small to Extreme), Balanced rolls 2-3 continents. Mountain ranges are curved ridges anywhere on the land, with foothills, fertile valleys, drier land east of the ranges and more lakes; latitude still sets the climate. New impassable High Mountains on the spine of the tallest ranges: they belong to no province, so armies, trade and supply go round them through passes (+10% defence) or by sea, and no landmass is ever cut in two. Old saves keep their maps. Design: docs/DESIGN_MAPGEN_2.md |
 | 2026-12-11 | **2.1** | City States & Faith. Buyable free cities are gone (that land is wilderness). Rare city states (about 1 per 11 realms, level 4-7, City Watch, own flag) keep an opinion of each realm and fear strong neighbours: send gifts, sign trade, guarantee them (max 2 protectors), make them vassals (opinion or fear 60) and annex after 5 years (80); attacking one means war with its protectors, then a 10-year truce if it stands. Confederation: a realm of your culture with at most 60% of your power can join you peacefully (90+ opinion both ways, 5 years of alliance or marriage; the weaker side must accept; the AI never confederates into bankruptcy). One faith per culture group: 4 new faiths (Tidewardens, Burning Sun, Thunder Oak, Open Sky), 1 holy site per faith |
+| 2026-12-11 | **2.1.1** | Confederation needs only 75+ opinion both ways (no alliance or marriage). A faith with no followers does not exist on a tile: unclaimed land whose faith no realm or city state follows has no religion (and no holy site). An army over the count cap is spared at sea but, once it lands, is gone within a week (50% a day) |
 
 Full details for 1.x: `CHANGELOG.md` and `docs/RELEASE_REPORT_*.md` on the `patch-1.4.7` branch. 2.0: `docs/PORT_PROGRESS.md`.
 

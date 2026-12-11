@@ -41,6 +41,10 @@ public class CityStateTests
         foreach (var k in w.kingdoms) Assert.Equal(w.provinces[k.capital].religion, k.religion);
         foreach (var g in w.holySites.GroupBy(h => h.faith)) Assert.Single(g);
         Assert.True(w.holySites.Count >= 3);
+        // 2.1.1: unclaimed land whose faith nobody follows has no religion
+        var followed = w.kingdoms.Where(k => k.alive).Select(k => k.religion).ToHashSet();
+        Assert.DoesNotContain(w.provinces, p => p.owner == null && p.cityState == null && p.religion != null && !followed.Contains(p.religion) && !CityStates.all(w).Any(c => c.religion == p.religion));
+        Assert.All(w.holySites, h => Assert.Contains(h.faith, followed.Concat(CityStates.all(w).Select(c => c.religion))));
     }
 
     static (World w, Province p, Kingdom k) Near()
@@ -121,9 +125,6 @@ public class CityStateTests
         Armies.createArmy(w, A, A.capital, NumMap.Of(("knight", 20000.0)));
         A.prestige += 500; w._power = null; w._cache = null;
         Assert.False(Confederation.canPropose(w, B, A).ok); // the stronger realm cannot be absorbed by the weaker
-        Treaties.addTreaty(w, "alliance", A.id, B.id);
-        Assert.False(Confederation.canPropose(w, A, B).ok); // no 5-year tie yet
-        foreach (var t in w.treaties.Where(t => t.type == "alliance")) t.start = -6 * 365;
         Relations.adjust(w, A.id, B.id, trust: 100, alignment: 100); Relations.adjust(w, B.id, A.id, trust: 100, alignment: 100);
         var r = Confederation.canPropose(w, A, B);
         if (!r.ok && r.reason.Contains("power")) Assert.Fail("EARLY " + r.reason); // power score has more than armies; the rule itself is tested below

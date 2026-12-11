@@ -235,7 +235,7 @@ public static class ContextMenu
         if (K.culture == me.culture && !K.isPlayer)
         {
             var cf = Confederation.canPropose(s, me, K);
-            kit.Btn("Propose confederation", cf, cf.ok ? $"They answer at once (score {Js.Str(Math.Round(Confederation.acceptScore(s, me, K)))}, {Js.Str(Confederation.ACCEPT_AT)} needed). Their land, armies, treasury and court join you; their dynasty becomes a noble house." : "Same culture, at most 60% of your power, 90+ opinion both ways, 5 years of alliance or marriage, no war.",
+            kit.Btn("Propose confederation", cf, cf.ok ? $"They answer at once (score {Js.Str(Math.Round(Confederation.acceptScore(s, me, K)))}, {Js.Str(Confederation.ACCEPT_AT)} needed). Their land, armies, treasury and court join you; their dynasty becomes a noble house." : "Same culture, at most 60% of your power, 75+ opinion both ways, no war.",
                 () => Do(c, "confederate", w => Confederation.propose(w, Me(w), w.kingdoms[kid])));
         }
         // 2.0.5 disputed home waters: buy their claim at their price, or sell yours at your price

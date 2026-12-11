@@ -315,7 +315,7 @@ public static partial class Armies
     // ---------------- 2.0.1 over-cap attrition (Rajko): when the caps drop (a Palace or War Academy level is lost), armies
     // that no longer fit lose soldiers every day until they do (15% of the excess a day, at least 1% of the men or 50; about 30 days at most). Random unit types, weighted by count; never the general
     // or his bodyguard. Too many field armies: the smallest extra ones melt away; when one is empty its general goes home.
-    public static class OVERCAP { public const double excessShare = 0.15, extraArmyShare = 0.2, menShare = 0.01, minDaily = 50, chunk = 10; } // fits within ~30 days
+    public static class OVERCAP { public const double excessShare = 0.15, extraArmyShare = 0.2, menShare = 0.01, minDaily = 50, chunk = 10, landedShare = 0.5, landedDays = 7; } // fits within ~30 days
     public static void overCapAttrition(World state, Rng rng)
     {
         foreach (var k in state.kingdoms)
@@ -334,12 +334,18 @@ public static partial class Armies
             bool notified = false;
             foreach (var a in field)
             {
-                if (a.embarked != null) continue;
-                double men = soldiersOf(a), loss = 0; bool over = extra != null && extra.Contains(a.id);
+                bool over = extra != null && extra.Contains(a.id);
+                if (!over) { a.overCapLanded = null; a.overCapAtSea = null; }
+                // 2.1.1 (Rajko): an over-cap army at sea is spared until it lands, then it is gone within a week (50% a day)
+                if (a.embarked != null) { if (over) a.overCapAtSea = true; continue; }
+                bool landed = over && a.overCapAtSea == true;
+                if (landed) a.overCapLanded ??= state.day;
+                double men = soldiersOf(a), loss = 0;
                 if (over) loss = men;
                 else if (men > caps.size) loss = men - caps.size;
                 if (loss <= 0) continue;
-                double take = Math.Min(loss, Math.Max(OVERCAP.minDaily, Math.Ceiling(Math.Max(men * OVERCAP.menShare, loss * (over ? OVERCAP.extraArmyShare : OVERCAP.excessShare)))));
+                double take = Math.Min(loss, Math.Max(OVERCAP.minDaily, Math.Ceiling(Math.Max(men * OVERCAP.menShare, loss * (landed ? OVERCAP.landedShare : over ? OVERCAP.extraArmyShare : OVERCAP.excessShare)))));
+                if (landed && state.day - a.overCapLanded.Value >= OVERCAP.landedDays - 1) take = loss;
                 attrite(a, take, rng);
                 if (k.isPlayer && !notified && isMonthStart(state.day))
                 {
@@ -910,4 +916,11 @@ public static partial class Armies
         History.chronicle(state, "pillage", $"{(K != null ? K.name : "Raiders")} pillaged {p.name}: {Str(killed)} villagers killed, {Str(Or(loot["gold"], 0))} gold taken.", ks, 2);
         a.task = null;
     }
+}
+
+public sealed partial class Army
+{
+    /// <summary>2.1.1: the army was over the count cap while at sea; it melts within a week of landing.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public bool? overCapAtSea;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? overCapLanded;
 }

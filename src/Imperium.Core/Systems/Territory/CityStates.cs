@@ -95,6 +95,7 @@ public static class CityStates
     // ---------------------------------------------------------------- monthly
     public static void monthly(World s, Rng rng)
     {
+        if (s.genVersion >= 4) FaithMap.stripUnfollowed(s);
         bool newYear = Math.Floor(s.day / DAYS_PER_YEAR) != Math.Floor((s.day - 30) / DAYS_PER_YEAR);
         foreach (var p in s.provinces)
         {
@@ -321,6 +322,16 @@ public static class FaithMap
     public const double BORDER_FLIP = 0.10; public const int HOLY_SITES = 1;
     /// <summary>World generation (map generator 2): each province takes its culture group's faith; 10% of provinces bordering
     /// another group take the neighbour's faith. Realms follow their capital's faith (the player's setup choice wins).</summary>
+    /// <summary>2.1.1 (Rajko): a faith with no followers does not exist on a tile; unclaimed land whose faith no realm or
+    /// city state follows has no religion.</summary>
+    public static void stripUnfollowed(World state)
+    {
+        var followed = new HashSet<string>();
+        foreach (var k in state.kingdoms) if (k.alive && k.religion != null) followed.Add(k.religion);
+        foreach (var p in state.provinces) if (p.cityState != null && p.religion != null) followed.Add(p.religion);
+        foreach (var p in state.provinces)
+            if (p.owner == null && p.cityState == null && p.religion != null && !followed.Contains(p.religion)) { p.religion = null; p.conv = 0; p.convTo = null; }
+    }
     public static void assign(World state, Rng rng, string playerReligion)
     {
         var P = state.provinces;
@@ -338,6 +349,7 @@ public static class FaithMap
             k.religion = k.id == 0 && playerReligion != null && RELIGIONS.ContainsKey(playerReligion) ? playerReligion : P[k.capital].religion;
             foreach (var pid in k.provinces) P[pid].religion = k.religion;
         }
+        stripUnfollowed(state);
         Faith.placeHolySites(state, new Rng("holy2:" + state.seed), HOLY_SITES); // Rajko: 1 holy site per religion
     }
 }

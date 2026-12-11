@@ -4,12 +4,13 @@ namespace Imperium.Sim;
 /// 2.1 Confederation (Rajko): a peaceful union of two realms of the same culture. The stronger realm proposes; the weaker
 /// must accept. Not possible when the weaker has more than 60% of the proposer's power. The AI never confederates, on either
 /// side, when the joined realm would go bankrupt (a monthly loss that empties the joined treasury within 24 months).
+/// 2.1.1 (Rajko): no alliance or marriage needed; 75 opinion both ways is enough to try.
 /// The absorbed realm's land, armies, fleets, treasury, vassals and court come over; its dynasty becomes a noble house.
 /// The player is never absorbed.
 /// </summary>
 public static class Confederation
 {
-    public const double MAX_POWER_SHARE = 0.6, OPINION = 90, TIE_YEARS = 5, COOLDOWN_YEARS = 10, ACCEPT_AT = 15, BANKRUPT_MONTHS = 24, GRACE_DAYS = 90;
+    public const double MAX_POWER_SHARE = 0.6, OPINION = 75, SCORE_BASE = 60, COOLDOWN_YEARS = 10, ACCEPT_AT = 15, BANKRUPT_MONTHS = 24, GRACE_DAYS = 90;
     public const double HOUSE_LOYALTY = 80, LEGITIMACY = 5, PRESTIGE = 10, NEIGHBOUR_TRUST = -10 / 0.6;
 
     static double tieSince(World s, int a, int b)
@@ -30,8 +31,6 @@ public static class Confederation
         if (Wars.atWar(s, k.id) || Wars.atWar(s, t.id)) return Res.No("Neither realm may be at war.");
         if (power(s, t.id) > MAX_POWER_SHARE * power(s, k.id)) return Res.No($"It has more than {Str(MAX_POWER_SHARE * 100)}% of your power.");
         foreach (var x in new[] { k, t }) if (x.lastConfederation is double d && s.day - d < COOLDOWN_YEARS * DAYS_PER_YEAR) return Res.No($"{x.name} confederated less than {Str(COOLDOWN_YEARS)} years ago.");
-        double since = tieSince(s, k.id, t.id);
-        if (!(s.day - since >= TIE_YEARS * DAYS_PER_YEAR)) return Res.No($"Needs an alliance or a royal marriage of at least {Str(TIE_YEARS)} years.");
         if (Relations.opinion(s, k.id, t.id) < OPINION || Relations.opinion(s, t.id, k.id) < OPINION) return Res.No($"Needs opinion {Str(OPINION)}+ both ways.");
         return Res.Ok();
     }
@@ -42,11 +41,11 @@ public static class Confederation
         double gold = Math.Max(0, a.res["gold"]) + Math.Max(0, b.res["gold"]);
         return net < 0 && gold + net * BANKRUPT_MONTHS < 0;
     }
-    /// <summary>The weaker realm's answer: opinion - 80, +10 no adult heir, +10 when the proposer has 3x its power, +10 allied
+    /// <summary>The weaker realm's answer: opinion - 60, +10 no adult heir, +10 when the proposer has 3x its power, +10 allied
     /// 10+ years, -20 if it is a Great Power, -15 if its ruler is ambitious or a Conqueror. Accepts at 15 or more.</summary>
     public static double acceptScore(World s, Kingdom k, Kingdom t)
     {
-        double sc = Relations.opinion(s, t.id, k.id) - 80;
+        double sc = Relations.opinion(s, t.id, k.id) - SCORE_BASE; // 2.1.1: 75 opinion is enough to try (Rajko); 75 - 60 = the 15 needed
         var h = Chars.findHeir(s, t)?.heir; if (h == null || !Chars.isAdult(s, h)) sc += 10;
         if (power(s, k.id) >= 3 * power(s, t.id)) sc += 10;
         if (s.day - tieSince(s, k.id, t.id) >= 10 * DAYS_PER_YEAR) sc += 10;

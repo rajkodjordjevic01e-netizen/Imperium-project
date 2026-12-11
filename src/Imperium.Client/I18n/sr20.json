@@ -368,5 +368,9 @@
  "Sailing cog for coastal waters. Fights best near the shore; can sail rivers but fights 5% worse there.": "Једрењак (кога) за приобалне воде. Најбоље се бори близу обале; може да плови рекама, али се тамо бори 5% слабије.",
  "Great carrack for the open ocean. Fights best far from land; too deep to sail rivers.": "Велика карака за отворени океан. Најбоље се бори далеко од копна; сувише гази да би пловила рекама.",
  "No sea route (Heavy ships cannot sail rivers).": "Нема поморског пута (тешке лађе не могу да плове рекама).",
- "Light ships fight best on rivers, Medium ships in coastal waters, Heavy ships on the open ocean. Heavy ships cannot sail rivers and Medium ships fight 5% worse on them. Soldiers aboard sinking ships drown.": "Лаки бродови се најбоље боре на рекама, средњи у приобалним водама, тешки на отвореном мору. Тешки бродови не могу на реке, а средњи се на њима боре 5% слабије. Војници на бродовима који тону се даве."
+ "Light ships fight best on rivers, Medium ships in coastal waters, Heavy ships on the open ocean. Heavy ships cannot sail rivers and Medium ships fight 5% worse on them. Soldiers aboard sinking ships drown.": "Лаки бродови се најбоље боре на рекама, средњи у приобалним водама, тешки на отвореном мору. Тешки бродови не могу на реке, а средњи се на њима боре 5% слабије. Војници на бродовима који тону се даве.",
+ "Two or three continents, balanced resources.": "Два или три континента, уравнотежена добра.",
+ "High Mountains": "Високе планине",
+ "Snow-capped peaks. Impassable: no province, army or road crosses them. Go through a pass or by sea.": "Снежни врхови. Непроходне су: ниједна покрајина, војска ни пут не прелазе преко њих. Иди кроз превој или морем.",
+ "Twice the area of Large: about 1,450 provinces. Slower on long campaigns.": "Двоструко већа од Велике: око 1.450 покрајина. Спорија у дугим походима."
 }

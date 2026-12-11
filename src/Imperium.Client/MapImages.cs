@@ -19,7 +19,7 @@ public static class MapImages
     {
         ["ocean"] = (44, 82, 108), ["lake"] = (62, 112, 140), ["plains"] = (176, 170, 104), ["fertile"] = (134, 168, 86),
         ["forest"] = (72, 112, 58), ["hills"] = (158, 136, 92), ["mountains"] = (132, 124, 114), ["steppe"] = (196, 178, 120),
-        ["tundra"] = (184, 188, 172), ["taiga"] = (66, 98, 80), ["desert"] = (222, 196, 138),
+        ["tundra"] = (184, 188, 172), ["taiga"] = (66, 98, 80), ["desert"] = (222, 196, 138), ["high_mountains"] = (226, 223, 216),
     };
 
     public sealed class Rgba
@@ -105,6 +105,11 @@ public static class MapImages
                 {
                     Tri(img, cx - 5, cy + 3, cx, cy - 5, cx + 5, cy + 3, 90, 82, 74, 0.9);
                     Tri(img, cx - 1.6, cy - 2.3, cx, cy - 5, cx + 1.6, cy - 2.3, 240, 240, 240, 0.8);
+                }
+                else if (t == "high_mountains" && (x * 5 + y * 3) % 2 == 0)
+                {
+                    Tri(img, cx - 5.5, cy + 3.5, cx, cy - 6, cx + 5.5, cy + 3.5, 118, 112, 106, 0.85);
+                    Tri(img, cx - 2.6, cy - 1.5, cx, cy - 6, cx + 2.6, cy - 1.5, 250, 250, 252, 0.95);
                 }
                 else if (t == "taiga" && (x * 3 + y * 7) % 2 == 0) Tri(img, cx - 2, cy + 2.5, cx, cy - 4.5, cx + 2, cy + 2.5, 24, 48, 36, 0.8);
                 else if (t == "forest" && (x * 3 + y * 7) % 2 == 0) Tri(img, cx - 2.5 + Rnd(), cy + 2, cx + Rnd() - 0.5, cy - 3.5, cx + 2.5, cy + 2, 38, 66, 32, 0.75);

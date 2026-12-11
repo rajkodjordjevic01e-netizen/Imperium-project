@@ -145,7 +145,7 @@ public class DiplomacyScreenTests
     [Fact]
     public void DeclareWarThenDemandAProvinceAtThePeaceTable()
     {
-        var w = NewGame.createGame(new NewGameOptions { seed = "ui5", size = "small", numAI = 8, fog = false });
+        var w = NewGame.createGame(new NewGameOptions { seed = "ui5", size = "small", numAI = 8, fog = false, genVersion = 3 }   /* scenario written on a 1.4.7 map */);
         var c = new UiCtx { Me = w.playerId };
         var toasts = new List<string>();
         c.ActImpl = (name, f) => { var (ok, msg) = f(w); if (msg != null) toasts.Add((ok ? "ok: " : "no: ") + msg); };

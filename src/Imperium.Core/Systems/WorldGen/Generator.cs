@@ -5,15 +5,16 @@ namespace Imperium.Sim;
 /// Faithful port: JS Float32Array buffers are float[] here, and every store into them rounds to float exactly as
 /// the typed array does (arithmetic stays in double, like JS). Sorts that can meet ties use the stable JsSort.
 /// </summary>
-public static class Generator
+public static partial class Generator
 {
-    public const int GEN_VERSION = 3;
-    public static readonly Dictionary<string, (int w, int h, int provCells)> WORLD_SIZES = new()
+    /// <summary>4 = map generator 2 ("Wide Seas", GeneratorV4.cs). 3 = the 1.4.7 generator, kept for parity tests.</summary>
+    public const int GEN_VERSION = 4;
+    public static readonly Dictionary<string, (int w, int h, int provCells)> WORLD_SIZES_V3 = new()
     {
         ["small"] = (180, 120, 40), ["medium"] = (240, 160, 44), ["large"] = (300, 200, 50), ["extreme"] = (424, 283, 52),
     };
-    const int OCEAN = 0, LAKE = 1, PLAINS = 2, FERTILE = 3, FOREST = 4, HILLS = 5, MOUNTAINS = 6, STEPPE = 7, TUNDRA = 8, TAIGA = 9, DESERT = 10;
-    const int NT = 11;
+    const int OCEAN = 0, LAKE = 1, PLAINS = 2, FERTILE = 3, FOREST = 4, HILLS = 5, MOUNTAINS = 6, STEPPE = 7, TUNDRA = 8, TAIGA = 9, DESERT = 10, HIGH = 11;
+    const int NT = 12;
 
     // ------------------------------------------------------------------ noise.js
     public static Func<double, double, int, double> MakeNoise(string seed)
@@ -55,13 +56,17 @@ public static class Generator
     }
 
     // ------------------------------------------------------------------ generateGeography
-    public static (WorldMap map, List<Province> provinces, Preset preset) GenerateGeography(string seed, string sizeKey, string presetName, double continentsOpt)
+    public static (WorldMap map, List<Province> provinces, Preset preset) GenerateGeography(string seed, string sizeKey, string presetName, double continentsOpt, int version = GEN_VERSION)
+        => version <= 3 ? GenerateGeographyV3(seed, sizeKey, presetName, continentsOpt) : GenerateGeographyV4(seed, sizeKey, presetName, continentsOpt);
+
+    static (WorldMap map, List<Province> provinces, Preset preset) GenerateGeographyV3(string seed, string sizeKey, string presetName, double continentsOpt)
     {
         var rng = new Rng("geo:" + seed);
         var preset = ResolvePreset(presetName, rng);
+        if (preset.id == "balanced") preset.desc = "One continent, balanced resources.";   // the 1.4.7 text, kept for parity
         int nCont = continentsOpt >= 1 && continentsOpt <= 5 ? ToInt32(continentsOpt) : Math.Max(1, Math.Min(5, ToInt32(preset.continents) == 0 ? 1 : ToInt32(preset.continents)));
         preset.continents = nCont;
-        var (w, h, provCells) = WORLD_SIZES.TryGetValue(sizeKey ?? "", out var sz) ? sz : WORLD_SIZES["medium"];
+        var (w, h, provCells) = WORLD_SIZES_V3.TryGetValue(sizeKey ?? "", out var sz) ? sz : WORLD_SIZES_V3["medium"];
         int N = w * h;
         var elev = MakeNoise("e" + seed); var moist = MakeNoise("m" + seed); var warp = MakeNoise("w" + seed);
         var centres = new List<double[]>();
@@ -202,9 +207,20 @@ public static class Generator
             int r = rng.Int(1, 2);
             for (int dy = -r; dy <= r; dy++) for (int dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + 1) { int j = Idx(x + dx, y + dy); if (terr[j] >= 2) terr[j] = LAKE; }
         }
+        var (map, provinces) = BuildProvinces(rng, w, h, provCells, terr, height, wet, temp, sea);
+        return (map, provinces, preset);
+    }
+
+    /// <summary>Shared by every generator version: rivers, provinces (seeded flood fill), province stats, landmass links, passes.
+    /// High Mountain cells (terr 11) belong to no province, so no province edge crosses them.</summary>
+    static (WorldMap map, List<Province> provinces) BuildProvinces(Rng rng, int w, int h, int provCells, byte[] terr, float[] height, float[] wet, float[] temp, double sea)
+    {
+        int N = w * h;
+        int Idx(int x, int y) => y * w + x;
+        int Nb4(int i, int[] r) { int x = i % w, y = i / w, n = 0; if (x > 0) r[n++] = i - 1; if (x < w - 1) r[n++] = i + 1; if (y > 0) r[n++] = i - w; if (y < h - 1) r[n++] = i + w; return n; }
         var (river, rivers) = MakeRivers(w, h, terr, height, wet, temp, rng);
         // ---- provinces: seeded flood fill with terrain cost
-        var land = new List<int>(); for (int i = 0; i < N; i++) if (terr[i] >= 2) land.Add(i);
+        var land = new List<int>(); for (int i = 0; i < N; i++) if (terr[i] >= 2 && terr[i] != HIGH) land.Add(i);
         double minD = Math.Sqrt(provCells) * 0.95;
         var seeds = new List<int>();
         var grid = new Dictionary<(int, int), List<int>>(); int gs = (int)Math.Ceiling(minD);
@@ -219,7 +235,7 @@ public static class Generator
         void AddSeed(int i) { int x = i % w, y = i / w; var key = (x / gs, y / gs); if (!grid.TryGetValue(key, out var l)) grid[key] = l = new List<int>(); l.Add(i); seeds.Add(i); }
         var order = rng.Shuffle(new List<int>(land));
         foreach (var i in order) if (OkSeed(i)) AddSeed(i);
-        double[] COST = { 99, 99, 1, 1, 1.4, 1.7, 3.2, 1, 1.2, 1.5, 1.3 };
+        double[] COST = { 99, 99, 1, 1, 1.4, 1.7, 3.2, 1, 1.2, 1.5, 1.3, 99 };
         double CellCost(int i) => COST[terr[i]] + (river[i] != 0 ? 1.2 : 0);
         var owner = new int[N]; Array.Fill(owner, -1);
         var dist = new float[N]; Array.Fill(dist, float.PositiveInfinity);
@@ -231,7 +247,7 @@ public static class Generator
             {
                 var (d, i, p) = heap.Pop(); if (owner[i] != -1) continue; owner[i] = p;
                 int kk = Nb4(i, nb);
-                for (int q = 0; q < kk; q++) { int n = nb[q]; if (owner[n] == -1 && terr[n] >= 2) { double nd = d + CellCost(n); if (nd < dist[n]) { dist[n] = (float)nd; heap.Push(nd, n, p); } } }
+                for (int q = 0; q < kk; q++) { int n = nb[q]; if (owner[n] == -1 && terr[n] >= 2 && terr[n] != HIGH) { double nd = d + CellCost(n); if (nd < dist[n]) { dist[n] = (float)nd; heap.Push(nd, n, p); } } }
             }
         }
         // merge small provinces into their largest neighbour
@@ -343,7 +359,7 @@ public static class Generator
             w = w, h = h, terr = terr.Select(t => (double)t).ToList(), river = river.Select(t => (double)t).ToList(), rivers = rivers,
             owner = owner.Select(o => (double)o).ToList(), height = height.Select(v => Js.Round((double)v * 1000) / 1000).ToList(), seaLevel = sea,
         };
-        return (map, provinces, preset);
+        return (map, provinces);
     }
 
     sealed class PStat
@@ -412,7 +428,7 @@ public static class Generator
             }
         }
         var acc = new float[N];
-        foreach (var i in order) { double t = temp[i]; acc[i] = (float)(Math.Max(0.05, wet[i] * 1.6 - 0.25) * (t > 0.78 ? 0.35 : t < 0.15 ? 0.6 : 1) * (terr[i] == 5 || terr[i] == 6 ? 1.4 : 1)); }
+        foreach (var i in order) { double t = temp[i]; acc[i] = (float)(Math.Max(0.05, wet[i] * 1.6 - 0.25) * (t > 0.78 ? 0.35 : t < 0.15 ? 0.6 : 1) * (terr[i] == 5 || terr[i] == 6 || terr[i] == HIGH ? 1.4 : 1)); }
         for (int k = order.Count - 1; k >= 0; k--) { int i = order[k], p = parent[i]; if (p >= 0 && terr[p] >= 2) acc[p] = (float)((double)acc[p] + acc[i]); }
         var landAcc = order.Select(i => (double)acc[i]).ToArray(); Array.Sort(landAcc); Array.Reverse(landAcc);
         int ti = (int)Math.Floor(landAcc.Length * 0.03);

@@ -60,7 +60,7 @@ public sealed class SetupScreen
                         "Your realm's own culture: its names and titles follow it.") : null,
                     Field("Government", Choice(new[] { O("", "Feudal Monarchy (default)") }.Concat(C.STARTING_GOVS.Where(g => g != "feudal_monarchy").Select(g => O(g, C.GOVERNMENTS[g].name, C.GOVERNMENTS[g].desc))), St.playerGov ?? "", v => Set(() => St.playerGov = v == "" ? null : v)),
                         "Your starting form of rule. Its usual requirements are waived at the start."),
-                    Field("World size", Choice(new[] { O("small", "Small"), O("medium", "Medium"), O("large", "Large"), O("extreme", "Extreme", "Twice the area of Large: about 1,000 provinces.") }, St.size, v => Set(() => St.size = v))),
+                    Field("World size", Choice(new[] { O("small", "Small"), O("medium", "Medium"), O("large", "Large"), O("extreme", "Extreme", "Twice the area of Large: about 1,450 provinces. Slower on long campaigns.") }, St.size, v => Set(() => St.size = v))),
                     Field("World type", Col(Choice(C.PRESETS.Select(kv => O(kv.Key, kv.Value.name, kv.Value.desc)), St.preset, v => Set(() => St.preset = v)), T(C.PRESETS[St.preset].desc, "small muted"))),
                     Field("Continents", Choice(new[] { O("0", "By world type"), O("1", "1"), O("2", "2"), O("3", "3"), O("4", "4"), O("5", "5") }, ((int)St.continents).ToString(), v => Set(() => St.continents = int.Parse(v))),
                         "Separate landmasses divided by open sea, plus scattered small islands. Crossing between continents needs a fleet.")

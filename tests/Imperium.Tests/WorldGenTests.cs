@@ -11,7 +11,7 @@ public class WorldGenTests
         string dir = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(dir, "tests", "fixtures", "p1_day0.imp"))) dir = Path.GetDirectoryName(dir)!;
         var js = BinSave.Load(File.ReadAllBytes(Path.Combine(dir, "tests", "fixtures", "p1_day0.imp")));
-        var cs = NewGame.createGame(new NewGameOptions { seed = "p1", size = "large", numAI = 40, observer = true });
+        var cs = NewGame.createGame(new NewGameOptions { seed = "p1", size = "large", numAI = 40, observer = true, genVersion = 3 });
         cs.manualBattles = false;
         Assert.Equal(JsSave.ExportBody(js), JsSave.ExportBody(cs));
     }

@@ -10,7 +10,7 @@ public class MilestoneTests
 {
     static (World w, Kingdom k, Province p) Setup()
     {
-        var w = NewGame.createGame(new NewGameOptions { seed = "ms1", size = "small", numAI = 8, observer = true });
+        var w = NewGame.createGame(new NewGameOptions { seed = "ms1", size = "small", numAI = 8, observer = true, genVersion = 3 });
         var k = w.kingdoms.First(x => x.alive); var p = w.provinces[k.capital];
         return (w, k, p);
     }

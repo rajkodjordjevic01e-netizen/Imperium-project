@@ -6,6 +6,8 @@ public sealed class NewGameOptions
     public string seed = "imperium", size = "medium", difficulty = "normal", startingResources = "normal", startingConditions = "balanced", preset = "balanced";
     public double continents = 0, numAI = 40, aggression = 1.0, speed = 1, aiBonus = 0;
     public bool fog = true, observer = false;
+    /// <summary>Map generator version: 4 = map generator 2 (default), 3 = the 1.4.7 generator (parity tests).</summary>
+    public int genVersion = Generator.GEN_VERSION;
     public string playerName, playerCultureGroup, playerCulture, playerReligion, playerGov, rulerName, dynastyName;
     public Flag playerFlag;
     public Dictionary<string, bool> victory;
@@ -32,11 +34,11 @@ public static partial class NewGame
         Extra("playerCultureGroup", o.playerCultureGroup); Extra("playerCulture", o.playerCulture); Extra("playerReligion", o.playerReligion); Extra("playerGov", o.playerGov);
         Extra("rulerName", o.rulerName); Extra("dynastyName", o.dynastyName); Extra("playerFlag", o.playerFlag);
         string seed = o.seed;
-        var (map, geo, preset) = Generator.GenerateGeography(seed, settings.size, settings.preset, settings.continents);
+        var (map, geo, preset) = Generator.GenerateGeography(seed, settings.size, settings.preset, settings.continents, o.genVersion);
         var rng = new Rng("setup:" + seed);
         var state = new World
         {
-            version = SAVE_VERSION, genesisOpen = true, calendar = "real365", claims = new(), incidents = new(), genVersion = Generator.GEN_VERSION, seed = seed, settings = settings, preset = preset,
+            version = SAVE_VERSION, genesisOpen = true, calendar = "real365", claims = new(), incidents = new(), genVersion = o.genVersion, seed = seed, settings = settings, preset = preset,
             day = 0, nextId = 1, rngState = 0, map = map, provinces = new(), kingdoms = new(), chars = new(), armies = new(), fleets = new(), wars = new(), treaties = new(), federations = new(),
             coalitions = new(), relations = new(), market = null, history = new(), notes = new(), reports = new(), intel = new(), spyMissions = new(), colonyMissions = new(),
             stats = new WorldStats { yearly = new(), counts = new() }, events = new EventsState { active = new(), cooldown = new() }, victory = new Victory { achieved = new() },

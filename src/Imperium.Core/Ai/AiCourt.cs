@@ -4,6 +4,7 @@ namespace Imperium.Sim;
 
 public static partial class Ai
 {
+    const double SEP_SCOUT = 20; // 2.2.4: unrest at which a restless region is worth arming (Support separatism pushes it toward 50)
     // ================================================================ court.js
     const double RISK_MONTHS = 36;
     static double houseYield(World state, Kingdom k, House h) { double s = 0; foreach (var p in baronies(state, h)) s += p.stats != null ? provinceYield(state, k, p) : 0; return s; }
@@ -272,7 +273,10 @@ public static partial class Ai
         double busy = k.spies + Networks.agentsAssigned(k) + k.spyMissions.Sum(m => m.spies);
         double want = Math.Min(Espionage.spyCapacity(state, k), R.Count > 0 ? 2 + R.Count * 3 : 1);
         double spyGold = SPY_COST["gold"];
-        if (busy < want && k.res["gold"] >= spyGold) o.Add(new AiOption { id = "recruit_spy", label = "Recruit a spy", worth = mind.plan?.forge == true && k.spies < 3 ? L.inc * 2 : R.Count > 0 ? L.inc * 0.15 : spyGold * 1.2, cost = spyGold, gold = spyGold, area = "intrigue", act = _ => Espionage.recruitSpy(state, k) });
+        // 2.2.4: a deep network next to a restless region needs 3 free spies for Support separatism
+        bool sepReady = Spies.on(state) && k.spies < 3 && P(mind.pers, "honour") < 1.5 && R.Any(t => Networks.netOf(k, t) >= 55 && Spies.hotRegion(state, state.kingdoms[t]) is Province hp && hp.unrest >= SEP_SCOUT);
+        if (sepReady) want = Math.Min(Espionage.spyCapacity(state, k), Math.Max(want, busy + 1));
+        if (busy < want && k.res["gold"] >= spyGold) o.Add(new AiOption { id = "recruit_spy", label = "Recruit a spy", worth = (mind.plan?.forge == true || sepReady) && k.spies < 3 ? L.inc * 2 : R.Count > 0 ? L.inc * 0.15 : spyGold * 1.2, cost = spyGold, gold = spyGold, area = "intrigue", act = _ => Espionage.recruitSpy(state, k) });
         double honourP(double n) => n * L.honour;
         var fab = Networks.NET_MISSIONS.TryGetValue("fabricate_claim", out var fb) ? fb : null;
         foreach (var t in R)
@@ -282,7 +286,18 @@ public static partial class Ai
             double stake = atWar || mind.plan?.target == t ? 1 : 0.4;
             if (!hasFreshIntel(state, k.id, t) && !k.spyMissions.Any(m => m.target == t && m.type == "scout_military") && k.spies >= 1)
                 o.Add(new AiOption { id = "scout", label = $"Scout the armies of {T.name}", worth = L.inc * 0.5 * stake, cost = 0, gold = 0, lever = true, area = "intrigue", act = _ => Espionage.sendMission(state, k, t, "scout_military", 1) });
-            if (Networks.agentsOn(k, t) < 2 && k.spies > 1 && stake >= 1 && !(mind.plan?.forge == true && Networks.netOf(k, t) >= (fab != null ? Or(fab.net, 30) : 30)))
+            // 2.2.4: a target with a restless region is worth a deep network (60) for Support separatism
+            var hotT = Spies.on(state) ? Spies.hotRegion(state, T) : null;
+            bool tooHot = Spies.on(state) && Spies.defence(state, T) - Spies.attack(state, k) >= 3; // their counter-spies would pick our agents off
+            if (tooHot && Networks.agentsOn(k, t) > 0 && !atWar)
+                o.Add(new AiOption { id = "recall_hot", label = $"Recall agents from {T.name}: its counter-spies are too strong", worth = L.inc * 0.5, cost = 0, gold = 0, lever = true, area = "intrigue", act = _ => { var r = Networks.assignAgents(state, k, t, 0); if (r.ok) Usage.aiUse(state, k, "spy_recall"); return r; } });
+            bool sepTarget = hotT != null && hotT.unrest >= SEP_SCOUT && T.provinces.Count >= 3 && (stake >= 1 || k.rival == t) && P(mind.pers, "honour") < 1.5;
+            int sepNeed = 3 - (int)k.spies;
+            if (sepTarget && Networks.netOf(k, t) >= 64 && sepNeed > 0 && Networks.agentsOn(k, t) + k.spies >= 3 && !k.spyMissions.Any(x => x.type == "separatism"))
+                o.Add(new AiOption { id = "agents_free_sep", label = $"Pull agents in {T.name} together to arm its separatists", worth = yieldOfK(T) * 0.8, cost = 0, gold = 0, lever = true, area = "intrigue", act = _ => { return Networks.assignAgents(state, k, t, Math.Max(0, Networks.agentsOn(k, t) - sepNeed)); } });
+            if (sepTarget && !tooHot && Networks.agentsOn(k, t) < 4 && k.spies >= 1 && Networks.netOf(k, t) < 64)
+                o.Add(new AiOption { id = "agents_sep", label = $"Build a network in {T.name} to arm its separatists", worth = yieldOfK(T) * 0.6, cost = 0, gold = 0, lever = true, area = "intrigue", act = _ => { var r = Networks.assignAgents(state, k, t, Math.Min(4, Networks.agentsOn(k, t) + 1)); if (r.ok) Usage.aiUse(state, k, "spy_network_separatism"); return r; } });
+            if (!tooHot && Networks.agentsOn(k, t) < 2 && k.spies > 1 && stake >= 1 && !(mind.plan?.forge == true && Networks.netOf(k, t) >= (fab != null ? Or(fab.net, 30) : 30)))
                 o.Add(new AiOption { id = "agents", label = $"Set agents on {T.name}", worth = L.inc * (mind.plan?.forge == true && mind.plan.target == t ? 3 : 0.3), cost = 0, gold = 0, lever = true, area = "intrigue", act = _ => { var r = Networks.assignAgents(state, k, t, Math.Min(2, Networks.agentsOn(k, t) + k.spies - 1)); if (r.ok) Usage.aiUse(state, k, "agents_assigned"); return r; } });
             void mission(string type, double effect, double honour = 0, bool vile = false)
             {
@@ -292,9 +307,13 @@ public static partial class Ai
                 bool net = Networks.NET_MISSIONS.ContainsKey(type);
                 if (net && !Networks.canNetMission(state, k, t, type).ok) return;
                 double p = Espionage.successChance(state, k, t, type, m.spies);
+                // 2.2.4: a caught spy now costs prestige, a fine and hands the victim a casus belli: no long shots
+                if (Spies.on(state) && p < (atWar ? 0.25 : 0.35)) return;
                 double caught = p * 0.08 + (1 - p) * 0.5;
                 double mg = Networks.NET_MISSIONS.TryGetValue(type, out var nm) && nm != null ? (nm.gold ?? 0) : 0;
-                double w = p * effect - caught * (honourP(honour) + (atWar ? 0 : L.inc * 0.5)) - mg;
+                double caughtCost = honourP(honour) + (atWar ? 0 : L.inc * 0.5);
+                if (Spies.on(state)) caughtCost += (Spies.GRAVE.Contains(type) ? Spies.CAUGHT_PRESTIGE_GRAVE : Spies.CAUGHT_PRESTIGE) * L.inc * 0.05 + Spies.FINE_PER_SKILL * 3 + (atWar ? 0 : L.inc * 0.5);
+                double w = p * effect - caught * caughtCost - mg;
                 double sp = m.spies;
                 if (w > 0) o.Add(new AiOption { id = "spy_" + type, label = $"Spy mission: {m.name} in {T.name}", worth = w, cost = mg, gold = mg, area = "intrigue", act = _ => Espionage.sendMission(state, k, t, type, sp) });
             }
@@ -311,7 +330,7 @@ public static partial class Ai
             {
                 // 2.2: separatism against a target with a restless region; assassination only by low-honour rulers against the heir of a realm they plan to fight
                 var hot = Spies.hotRegion(state, T);
-                if (hot != null && hot.unrest >= Spies.SEPARATISM_UNREST * 0.8 && stake >= 1) mission("separatism", Y * 1.5, Math.Abs(HONOR["breakSevere"]) * 0.5, true);
+                if (hot != null && hot.unrest >= SEP_SCOUT && (stake >= 1 || k.rival == t)) mission("separatism", Y * (hot.unrest >= Spies.SEPARATISM_UNREST ? 3 : 1.2), Math.Abs(HONOR["breakSevere"]) * 0.5, P(mind.pers, "honour") >= 1.5); // 2.2.4: only the most honourable refuse outright; the rest weigh the honour cost
                 if (mind.plan?.target == t && (k.honor ?? 50) < 40 && (mind.plan.type is "prepare" or "war" or "conquest")) mission("assassinate", Y * 2, 5, true);
             }
             if (atWar) mission("poison_wells", Y * 0.8, Math.Abs(HONOR["exposedPoison"]), true);

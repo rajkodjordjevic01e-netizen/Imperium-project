@@ -126,7 +126,43 @@ public static class Confederation
                 absorb(s, k, t); Usage.aiUse(s, k, "confederate");
                 break;
             }
+            if (k.alive && s.genVersion >= 4) court(s, k, rng);
         }
+    }
+    public const double COURT_MIN_OPINION = 30;
+    /// <summary>2.2.4 AI awareness: a realm courts the same-culture partner that meets every condition except opinion. It sends a
+    /// monthly gift (raising the partner's opinion of it) and warms to the partner itself, until both sides reach 75. Skips
+    /// partners that would refuse anyway (Great Powers, conquerors, ambitious rulers) and unions that would go bankrupt.</summary>
+    public static void court(World s, Kingdom k, Rng rng)
+    {
+        if (k.isPlayer || k.tribal || k.overlord != null || Wars.atWar(s, k.id)) return;
+        if (k.lastConfederation is double d0 && s.day - d0 < COOLDOWN_YEARS * DAYS_PER_YEAR) return;
+        double inc = Math.Max(0, Ai.income(k));
+        double g = Math.Clamp(inc, 500, 3000);
+        if (k.res["gold"] < g * 4) return;
+        Kingdom best = null; double bestOp = double.NegativeInfinity;
+        foreach (var t in s.kingdoms)
+        {
+            if (!t.alive || t.id == k.id || t.isPlayer || t.tribal || t.culture != k.culture) continue;
+            if (t.overlord != null && t.overlord != k.id) continue;
+            if (Wars.atWar(s, t.id) || Standing.isGreatPower(s, t.id) || t.personality == "conqueror") continue;
+            if (t.lastConfederation is double d1 && s.day - d1 < COOLDOWN_YEARS * DAYS_PER_YEAR) continue;
+            if (power(s, t.id) > MAX_POWER_SHARE * power(s, k.id)) continue;
+            if (s.chars[t.rulerId]?.traits?.Contains("ambitious") == true) continue;
+            double op = Relations.opinion(s, t.id, k.id);
+            if (op < COURT_MIN_OPINION) continue;
+            if (op >= OPINION && Relations.opinion(s, k.id, t.id) >= OPINION) continue; // already there: aiMonthly decides
+            if (wouldBankrupt(s, k, t)) continue;
+            if (op > bestOp) { bestOp = op; best = t; }
+        }
+        if (best == null) return;
+        if (bestOp < OPINION)
+        {
+            var r = Actions.propose(s, k.id, best.id, "gift", new ProposalData { gold = Math.Round(g) }, rng);
+            if (!r.ok) return;
+        }
+        Relations.adjust(s, k.id, best.id, trust: 8); // the suitor warms to the realm it courts
+        Usage.aiUse(s, k, "confed_court"); History.bump(s, "confed.court", 1, k);
     }
 }
 public sealed partial class Kingdom

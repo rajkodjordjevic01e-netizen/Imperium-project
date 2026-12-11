@@ -327,6 +327,9 @@ public static partial class Ai
         if (r?.ok != true) return null;
         var w = r.war;
         w.aiGoal = new IdMap<string> { [k.id] = aim };
+        // 2.2.4: an enemy federation's vault inside the target's land is a prize (half its gold to the captor)
+        if (Vaults.on(state) && federationOf(state, T.id) is Federation tf && Vaults.site(state, tf) is Province vp && vp.owner == T.id && tf.vault.gold > 0 && v.provinces != null && !v.provinces.Contains(vp.id))
+        { v.provinces = new List<int>(v.provinces) { vp.id }; Usage.aiUse(state, k, "vault_target"); }
         w.aiAim = new IdMap<WarsAiAim> { [k.id] = new WarsAiAim { provinces = v.provinces, value = Round(v.value), odds = Round(v.p * 100) / 100, months = Round(v.months), ex = Round(v.ex * 10) / 10, ex0 = Round(k.warExhaustion) } };
         mind.plan = new Plan { type = "war", target = T.id, worth = Round(v.value), why = $"{Str(Round(v.p * 100))}% odds; {v.provinces.Count} provinces in view.", since = state.day, war = w.id, aim = v.provinces, ex = v.ex };
         mind.stats.warsDeclared += 1;

@@ -218,6 +218,7 @@ public static class Spies
     public const double SEPARATISM_UNREST = 50, SEPARATISM_PUSH = 40;
     public static string separatism(World s, Kingdom k, Kingdom T, Rng rng)
     {
+        History.bump(s, "spy.separatismTried", 1, k); // 2.2.4 journal
         var p = hotRegion(s, T); if (p == null) return $"Our agents in {T.name} found no restless province.";
         if (p.unrest >= SEPARATISM_UNREST && T.provinces.Count >= 3)
         {

@@ -191,4 +191,25 @@ public class Cleanup223Tests
         p.buildings["harbor"] = 9; Assert.Equal(p.pop * Imperium.Data.C.ECO2.food * 0.05, Economy.fishing(w, p), 6);
         var inland = w.provinces.First(x => !x.coastal && x.owner != null); inland.buildings["harbor"] = 3; Assert.Equal(0, Economy.fishing(w, inland));
     }
+
+    [Fact]
+    public void AiCourtsAWeakerKinRealmTowardConfederation()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "cc1", size = "small", numAI = 8, observer = true });
+        var ks = w.kingdoms.Where(x => x.alive && !x.tribal && x.id >= 0).OrderByDescending(x => Confederation.power(w, x.id)).ToList();
+        var k = ks.First(); var t = ks.Last();
+        Standing.powerScores(w)[t.id] = Confederation.power(w, k.id) * 0.3; // a much weaker kin realm (month-cached scores)
+        Assert.True(Confederation.power(w, t.id) <= Confederation.MAX_POWER_SHARE * Confederation.power(w, k.id));
+        t.culture = k.culture; t.personality = "diplomat"; t.overlord = null; k.overlord = null;
+        var r = w.chars[t.rulerId]; if (r?.traits != null) r.traits = r.traits.Where(x => x != "ambitious").ToList();
+        foreach (var o in w.kingdoms) if (o.id != k.id && o.id != t.id) o.culture = "zz_none"; // only one candidate
+        Relations.adjust(w, t.id, k.id, trust: 60);
+        k.res["gold"] = 1e6;
+        double before = Relations.opinion(w, t.id, k.id), mineBefore = Relations.opinion(w, k.id, t.id);
+        Assert.InRange(before, Confederation.COURT_MIN_OPINION, Confederation.OPINION - 0.01);
+        Confederation.court(w, k, new Rng("cc"));
+        Assert.True(Relations.opinion(w, t.id, k.id) > before);
+        Assert.True(Relations.opinion(w, k.id, t.id) > mineBefore);
+        Assert.Equal(1, w.stats.counts["confed.court"]);
+    }
 }

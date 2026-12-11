@@ -122,6 +122,13 @@ public static class Influence
         var c = p.cityState; int L = leader(c).Value;
         var w = Wars.declareWar(s, k.id, L, "humiliation", new Wars.DeclareOpts { name = $"Influence over {c.name}", cb = new WarsCb { type = RFI_CB, provinces = new List<int> { p.id }, why = $"{s.kingdoms[L].name} holds {c.name} in its pocket." } });
         if (w.ok) { c.rfiAfter = s.day + RFI_COOLDOWN_YEARS * DAYS_PER_YEAR; History.bump(s, "city.rfiWars", 1, k); }
+        if (w.ok && w.war != null && !k.isPlayer)
+        {   // 2.2.4: the AI fights it with a real aim: the rival protector's provinces nearest the city (sieges raise the war score)
+            var near = s.kingdoms[L].provinces.OrderBy(q => Math.Abs(s.provinces[q].cx - p.cx) + Math.Abs(s.provinces[q].cy - p.cy)).ThenBy(q => q).Take(3).ToList();
+            w.war.aiGoal = new IdMap<string> { [k.id] = "influence" };
+            w.war.aiAim = new IdMap<WarsAiAim> { [k.id] = new WarsAiAim { provinces = near, value = Math.Round(cityYearly(p)), odds = 0.6 } };
+            if (k.mind != null) k.mind.plan = new Plan { type = "war", target = L, worth = Math.Round(cityYearly(p)), why = $"Break {s.kingdoms[L].name}'s hold over {c.name}.", since = s.day, war = w.war.id, aim = near };
+        }
         return w;
     }
     /// <summary>The war ends: a win gives the attacker a 25 lean and 15% of the city's treasury; a loss costs it reparations

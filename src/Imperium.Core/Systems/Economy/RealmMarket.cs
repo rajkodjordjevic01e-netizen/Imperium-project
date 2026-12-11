@@ -55,6 +55,18 @@ public static class RealmMarket
         if (k.stockDays.Count == 0) k.stockDays = null;
         return Res.Ok();
     }
+    /// <summary>2.2.4 AI: a realm preparing for or fighting a war keeps deep stocks of food and iron (120 days); a realm
+    /// at peace with a full treasury keeps 60 days of food against famine; otherwise the market's own judgement.</summary>
+    public static void aiStockTargets(World state, Kingdom k)
+    {
+        if (state.genVersion < 4 || k.isPlayer || k.mind == null) return;
+        string pt = k.mind.plan?.type;
+        bool war = k.mind.atWar || pt is "prepare" or "war";
+        bool rich = k.res["gold"] > Ai.income(k) * 6;
+        double food = war ? 120 : rich ? 60 : 0, iron = war ? 120 : 0;
+        if ((k.stockDays?.Get("food", 0) ?? 0) != food) { setStockTarget(state, k, "food", food); Usage.aiUse(state, k, "stock_target"); }
+        if ((k.stockDays?.Get("iron", 0) ?? 0) != iron) setStockTarget(state, k, "iron", iron);
+    }
     public const double TRANSPORT_FEE = 0.02;
     public static double tradeFee(World state, Kingdom k)
     {

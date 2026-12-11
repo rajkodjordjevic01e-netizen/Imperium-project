@@ -293,8 +293,8 @@ public static class CityStates
             {
                 if (!isCityState(p) || !inReach(s, p, k.id)) continue;
                 var c = p.cityState; if (c.truce.Get(K(k.id), 0) > s.day) continue;
-                if (canAnnex(s, k, p).ok && k.res["gold"] > annexCost(s, k, p)["gold"] * 2) { annex(s, k, p); Usage.aiUse(s, k, "city_annex"); continue; }
-                if (fear(s, p, k.id) >= VASSAL_AT && canVassalize(s, k, p).ok) { vassalize(s, k, p); Usage.aiUse(s, k, "city_vassalize"); continue; }
+                if (canAnnex(s, k, p).ok && k.res["gold"] > annexCost(s, k, p)["gold"] * (s.genVersion >= 4 ? 1.2 : 2)) { annex(s, k, p); Usage.aiUse(s, k, "city_annex"); continue; }
+                if ((s.genVersion >= 4 || fear(s, p, k.id) >= VASSAL_AT) && canVassalize(s, k, p).ok) { vassalize(s, k, p); Usage.aiUse(s, k, "city_vassalize"); continue; }
                 bool trader = k.personality == "merchant" || k.personality == "diplomat";
                 if (canTrade(s, k, p).ok) { trade(s, k, p); Usage.aiUse(s, k, "city_trade"); }
                 Influence.aiCity(s, k, p, rng);
@@ -304,6 +304,13 @@ public static class CityStates
                 // gifts: diplomats and merchants buy their way to the trade or protection threshold
                 double o = opinion(s, p, k.id);
                 double goal = !c.trade.Contains(k.id) ? TRADE_OPINION : !c.protectors.Contains(k.id) && (guards || p.religion == k.religion) ? GUARANTEE_OPINION : double.NaN;
+                // 2.2.4 AI awareness: ambitious realms buy a city's loyalty toward vassalage (60), then annexation (80)
+                if (s.genVersion >= 4 && aiAmbition(s, k, p))
+                {
+                    double tgt = c.overlord == k.id ? ANNEX_AT : VASSAL_AT;
+                    if (o < tgt) { double g = Math.Min(giftRoom(p, k.id), Math.Ceiling(tgt - o)) * GIFT_PER; if (g >= GIFT_PER && k.res["gold"] > g * 4 && canGift(s, k, p, g).ok) { gift(s, k, p, g); Usage.aiUse(s, k, "city_gift_ambition"); } }
+                    continue;
+                }
                 if (trader && !double.IsNaN(goal) && o < goal && o > goal - GIFT_YEAR_MAX)
                 {
                     double g = Math.Min(giftRoom(p, k.id), Math.Ceiling(goal - o)) * GIFT_PER;
@@ -311,6 +318,18 @@ public static class CityStates
                 }
             }
         }
+    }
+
+    /// <summary>2.2.4: who works toward owning a city state: a realm that borders it, can outmatch every protector,
+    /// is not allied to one of them and has six months of income in hand,
+    /// or that already holds it as a vassal.</summary>
+    static bool aiAmbition(World s, Kingdom k, Province p)
+    {
+        var c = p.cityState; if (c.overlord == k.id) return true; if (c.overlord != null) return false;
+        if (!p.neighbors.Any(n => s.provinces[n.id].owner == k.id)) return false;
+        double mine = Actions.militaryPower(s, k.id);
+        foreach (var pr in c.protectors) if (pr != k.id && (Actions.militaryPower(s, pr) > mine || Treaties.alliesOf(s, k.id).Contains(pr))) return false;
+        return k.res["gold"] > Ai.income(k) * 6;
     }
 
     [ModuleInitializer]

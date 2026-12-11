@@ -68,6 +68,7 @@ public static partial class Ai
         if (mind.atWar && (state.day + k.id) % 3 == 0) campaign(state, k, mind, ad, rng);
         if (mind.atWar && (state.day + k.id) % 15 == 0 && mind.knobs != null) peace(state, k, mind, ad, rng);
         if ((state.day + k.id) % 10 == 0) organiseArmies(state, k, mind, ad, rng);
+        if ((state.day + k.id) % 30 == 7) RealmMarket.aiStockTargets(state, k); // 2.2.4
         if (!mind.atWar && (state.day + k.id) % 5 == 0) defendHome(state, k);
         transportTick(state, k);
     }

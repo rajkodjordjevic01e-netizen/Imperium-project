@@ -143,3 +143,14 @@ The Reckoner prices these terms for the AI.
 - The AI does not plan sieges against vaults on purpose. Vaults fall when armies happen to sit in the province.
 - 2.2.3 (Rajko): "the city sells to the leader first" is removed from the tier-50 effects for good.
 - The numAI cap is raised to 100 (the spec target is 30-50).
+
+## 2.2.4 AI awareness pass
+
+All rules below apply to new games only (genVersion 4+); the 1.4.7 parity path is unchanged.
+
+- City states (CityStates.aiMonthly): a realm that borders a free city, outmatches every protector, is not allied to one and holds 6 months of income buys the city's opinion with gifts toward 60 (vassal), then 80 once it is its vassal (annex). Vassalizing now also happens on opinion, not only fear. Annexing needs 1.2x the cost in hand (was 2x).
+- Remove foreign influence (Influence.declareRfi): an AI attacker gets a war goal, war aims (the rival protector's 3 provinces nearest the city) and a war plan, so the war is fought instead of drifting to a score peace.
+- Federation vault (AiStrategy.declare): an enemy federation's vault province, held by the target, is added to the war aims.
+- Espionage (AiCourt): missions under 35% success (25% at war) are skipped; the expected cost of a caught spy counts the prestige loss, the fine and lost income; agents are recalled from a realm whose defence beats our attack by 3+. Support separatism: the AI builds a network of 64+ in a rival or war target with a restless region (unrest 20+), recruits spies or pulls agents back until 3 are free, then sends the mission. Only the most honourable rulers (honour weight 1.5+) refuse it outright; the rest weigh the honour cost.
+- Stocks (RealmMarket.aiStockTargets): food 120 at war or preparing one (60 when rich), iron 120 at war.
+- Confederation (Confederation.court): a realm courts the weaker kin realm (same culture, at most 60% of its power, opinion of us 30+, not a Great Power, conqueror or ambitious ruler, no bankrupt union) with a monthly gift of one month's income (500 to 3,000 gold) and warms to it itself (+8 trust), until both sides reach the 75 a union needs.

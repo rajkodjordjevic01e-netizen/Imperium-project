@@ -148,6 +148,8 @@ public static class Settlement
         }
         var baronH = p.baron != null && !p.direct && s.houses != null ? s.houses[p.baron] : null;
         if (baronH != null && k != null && p.id != k.capital) items.Add((12.2, () => Banner(g, Iso(10.6, 1.6, 0), Houses.houseColor(baronH), c2), false));
+        var vf = Vaults.fedAt(s, p.id); // 2.2: the federation vault stands here
+        if (vf != null) { double vl = vf.vault.level; bool sieged = vf.vault.siegeBy != null; items.Add((10.3 + 9.4 + 3.2, () => VaultArt(g, 10.3, 9.4, vl, sieged), false)); }
         foreach (var it in items.Where(i => i.wall)) it.f();
         foreach (var it in items.Where(i => !i.wall).OrderBy(i => i.d)) it.f();
         if (snowy) { g.fillStyle = "rgba(255,255,255,.85)"; for (int i = 0; i < 160; i++) g.fillRect(rnd() * W, rnd() * H, 2, 2); }
@@ -213,6 +215,45 @@ public static class Settlement
             }
         }
         if (lv >= 7 && !small) Banner(g, Up(Cc, ht + 4), c1, c2);
+    }
+    /// <summary>2.2 federation vault: a squat walled strongroom with a gilded dome, corner towers, treasure chests and the
+    /// federation's gold-on-blue banner; bigger and richer with the vault level, with smoke when it is under siege.</summary>
+    static void VaultArt(SvgCanvas g, double x, double y, double lv, bool sieged)
+    {
+        double w = 1.7 + Math.Min(11, lv) * 0.05, ht = 26 + lv * 1.5;
+        // outer curtain wall
+        Box(g, x - 0.35, y - 0.35, w + 0.7, w + 0.7, 9, "stone", "#2b4a7a", "#d4af37", 1, true, "flat");
+        // the strongroom
+        var A = Iso(x, y + w); var B = Iso(x + w, y + w); var C = Iso(x + w, y); var D = Iso(x, y);
+        Face(g, new[] { A, B, Up(B, ht), Up(A, ht) }, "#cfc6b2");
+        Face(g, new[] { B, C, Up(C, ht), Up(B, ht) }, "#aca28c");
+        g.strokeStyle = "rgba(58,42,24,.35)"; g.lineWidth = 0.6;
+        for (int i = 1; i < 6; i++) { g.beginPath(); var a = Up(A, ht * i / 6); var b = Up(B, ht * i / 6); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.beginPath(); a = Up(B, ht * i / 6); b = Up(C, ht * i / 6); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+        // iron-bound door
+        var mid = ((A.x + B.x) / 2, (A.y + B.y) / 2); g.fillStyle = "#3a2a18"; g.fillRect(mid.Item1 - 4, mid.Item2 - 11, 8, 11);
+        g.strokeStyle = "#6e6e6e"; g.lineWidth = 1; for (int i = 1; i < 3; i++) { g.beginPath(); g.moveTo(mid.Item1 - 4, mid.Item2 - 11 * i / 3); g.lineTo(mid.Item1 + 4, mid.Item2 - 11 * i / 3); g.stroke(); }
+        var top = new[] { Up(A, ht), Up(B, ht), Up(C, ht), Up(D, ht) };
+        Face(g, top, "#b9af98"); Battlements(g, top);
+        // gilded dome
+        double cx = (top[0].x + top[2].x) / 2, cy = (top[0].y + top[2].y) / 2, r = Math.Max(8, (B.x - A.x) * 0.42);
+        g.beginPath(); g.arc(cx, cy, r, Math.PI, 0); g.closePath(); g.fillStyle = "#d4af37"; g.fill(); g.strokeStyle = INK; g.lineWidth = 1; g.stroke();
+        g.fillStyle = "rgba(255,245,200,.6)"; g.beginPath(); g.arc(cx - r * 0.35, cy - r * 0.45, r * 0.22, 0, Math.PI * 2); g.fill();
+        // corner towers
+        foreach (var (tx, ty) in new[] { (x - 0.45, y - 0.45), (x + w + 0.05, y - 0.45), (x - 0.45, y + w + 0.05) })
+            Box(g, tx, ty, 0.42, 0.42, ht * 0.8, "stone", "#2b4a7a", "#d4af37", 1, true, "flat");
+        // chests at the door, more with the level
+        for (int i = 0; i < Math.Min(5, 1 + Math.Floor(lv / 2)); i++)
+        {
+            var (bx, by) = Iso(x + 0.2 + i * 0.32, y + w + 0.55);
+            g.fillStyle = "#7a4e22"; g.fillRect(bx - 4, by - 5, 8, 5); g.strokeStyle = INK; g.lineWidth = 0.6; g.strokeRect(bx - 4, by - 5, 8, 5);
+            g.fillStyle = "#d4af37"; g.fillRect(bx - 4, by - 6, 8, 1.5); g.fillRect(bx - 0.8, by - 4, 1.6, 2);
+        }
+        Banner(g, Up(C, ht + 2), "#2b4a7a", "#d4af37");
+        if (sieged)
+        {
+            g.fillStyle = "rgba(70,60,50,.35)";
+            for (int i = 0; i < 6; i++) { g.beginPath(); g.arc(cx - 10 + i * 5, cy - r - 8 - i * 6, 6 + i * 1.5, 0, Math.PI * 2); g.fill(); }
+        }
     }
     static void Battlements(SvgCanvas g, (double x, double y)[] top)
     {

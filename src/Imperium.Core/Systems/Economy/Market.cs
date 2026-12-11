@@ -39,18 +39,22 @@ public static class Market
         return qty > 0 ? new Quote(Math.Ceiling(total * (1 + f)), f, total / qty) : new Quote(Math.Floor(-total * (1 - f)), f, total / qty);
     }
     public sealed class TradeResult { public bool ok; public string msg; public double gold, qty, lost; }
+    public const double EMERGENCY_PREMIUM = 1.25;
     public static TradeResult trade(World state, Kingdom k, string g, double qty, Rng rng)
     {
         if (!TRADE_GOODS.Contains(g) || qty == 0 || double.IsNaN(qty)) return new TradeResult { ok = false, msg = "Invalid trade." };
         qty = Round(qty);
         var mk = state.market; var d = mk.goods[g];
+        bool v4 = state.genVersion >= 4; // 2.2 single market: manual trade is an emergency purchase at +25%, no transport cap, no manual selling
+        if (v4 && qty < 0) return new TradeResult { ok = false, msg = "Goods are sold through your realm market: set a stock target instead." };
         double used = Or(k.marketTrades["buy"], 0) + Or(k.marketTrades["sell"], 0);
         double cap = transportCap(state, k);
-        if (used + Math.Abs(qty) > cap) return new TradeResult { ok = false, msg = $"Transport capacity exceeded ({Str(Round(cap - used))} of {Str(cap)} left this month). Build markets or research Transportation." };
+        if (!v4 && used + Math.Abs(qty) > cap) return new TradeResult { ok = false, msg = $"Transport capacity exceeded ({Str(Round(cap - used))} of {Str(cap)} left this month). Build markets or research Transportation." };
         if (qty > 0)
         {
             if (qty > d.stock * 0.5) return new TradeResult { ok = false, msg = "The market does not have that much stock." };
             var q = quote(state, k, g, qty);
+            if (v4) q = new Quote(Math.Ceiling(q.gold * EMERGENCY_PREMIUM), q.fee, q.avg * EMERGENCY_PREMIUM);
             if (k.res["gold"] < q.gold) return new TradeResult { ok = false, msg = $"Not enough gold (need {Str(q.gold)})." };
             if (k.res[g] + qty > k.storage) return new TradeResult { ok = false, msg = "Not enough storage space." };
             Coin.book(state, k, -q.gold); Coin.toPool(state, q.gold); d.stock -= qty;

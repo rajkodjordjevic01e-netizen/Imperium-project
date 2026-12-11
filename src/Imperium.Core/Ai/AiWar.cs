@@ -246,6 +246,7 @@ public static partial class Ai
         add(new Clause { type = "leave_federation" });
         foreach (var co in state.coalitions) if (co.members.Contains(E.id)) add(new Clause { type = "leave_coalition", target = co.target });
         foreach (var v in Treaties.vassalsOf(state, E.id)) add(new Clause { type = "release_vassal", vassal = v });
+        foreach (var tt in PeaceTies.ALL) foreach (var x in PeaceTies.options(state, tt, E.id, w.Side(side))) add(tt == "stop_protection" ? new Clause { type = tt, province = x } : new Clause { type = tt, with = x });
         JsSort(cands, (a, b) => { double d = b.worth / b.cost - a.worth / a.cost; if (d != 0 && !double.IsNaN(d)) return d > 0 ? 1 : -1; d = b.worth - a.worth; return d > 0 ? 1 : d < 0 ? -1 : 0; });
         var o = new List<Clause>(); double spent = 0, worthSum = 0; var used = new HashSet<string>(); var kept = new Dictionary<int, double>();
         foreach (var x in cands)
@@ -253,7 +254,7 @@ public static partial class Ai
             var c = x.c;
             string key = SINGLE_KEY.Contains(c.type) ? c.type : c.province != null ? "p" + c.province : c.type + ":" + (c.with ?? c.target ?? c.vassal)?.ToString();
             if (used.Contains(key) || spent + x.cost > budget) continue;
-            if (c.province != null)
+            if (c.province != null && c.type != "stop_protection")
             {
                 int ow = state.provinces[c.province.Value].owner.Value; double n = state.kingdoms[ow].provinces.Count;
                 double kk = kept.TryGetValue(ow, out var kv) ? kv : 0; if (kk + 1 >= n) continue; kept[ow] = kk + 1;

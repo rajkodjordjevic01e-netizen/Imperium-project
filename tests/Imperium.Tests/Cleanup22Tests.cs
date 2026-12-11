@@ -1,0 +1,131 @@
+using Imperium.Core;
+using Imperium.Sim;
+using Xunit;
+
+namespace Imperium.Tests;
+
+/// <summary>2.2 Cleanup (Rajko 2026-12-11): named spies, the city-state influence scale, embassies, third-party envoy
+/// killings, new peace terms, the federation vault as a building and the equal split on disband.</summary>
+public class Cleanup22Tests
+{
+    static World New(string seed) => NewGame.createGame(new NewGameOptions { seed = seed, size = "small", numAI = 10, observer = true });
+    static (World w, Province p, Kingdom A, Kingdom B, Kingdom C) City(string seed)
+    {
+        var w = New(seed);
+        Assert.True(w.genVersion >= 4);
+        var p = w.provinces.First(x => x.cityState != null);
+        var ks = w.kingdoms.Where(k => k.alive).Take(3).ToList();
+        p.cityState.protectors.Clear(); p.cityState.protectors.Add(ks[0].id); p.cityState.protectors.Add(ks[1].id);
+        foreach (var k in ks) k.res["gold"] = 1e6;
+        Influence.monthly(w, p); // seats follow the protector list
+        return (w, p, ks[0], ks[1], ks[2]);
+    }
+
+    [Fact]
+    public void SpiesAreNamedDeterministicAndCapitalsDefendBetter()
+    {
+        var w = New("s22a"); var w2 = New("s22a");
+        var k = w.kingdoms.First(x => x.alive); var T = w.kingdoms.First(x => x.alive && x.id != k.id);
+        var r1 = Spies.roster(w, k); var r2 = Spies.roster(w2, w2.kingdoms[k.id]);
+        Assert.Equal(r1.Select(x => x.name), r2.Select(x => x.name));
+        Assert.All(r1, x => Assert.Contains(' ', x.name));
+        Assert.Equal(k.spies, r1.Count(x => x.on == null && x.mission == null));
+        var court = Spies.odds(w, k, T.id, "scout_court", 1);
+        Assert.Equal(T.capital, court.pid);
+        Assert.Equal(-Spies.CAPITAL_DEF, court.capital);
+        Assert.InRange(court.chance, 0.03, 0.95);
+    }
+
+    [Fact]
+    public void InfluenceScaleTiersAndCutOff()
+    {
+        var (w, p, A, B, _) = City("s22b"); var c = p.cityState;
+        Assert.Equal(0, c.scale);
+        Influence.push(w, c, B.id, 30);
+        Assert.Equal(B.id, Influence.leader(c)); Assert.Equal(A.id, Influence.loser(c));
+        Assert.Equal(0.10, Influence.tradeBonus(c, B.id)); Assert.Equal(0, Influence.tradeBonus(c, A.id));
+        Influence.push(w, c, B.id, 50);
+        Assert.Equal(0.30, Influence.tradeBonus(c, B.id));
+        Assert.True(Influence.barred(w, A.id, p)); Assert.False(Influence.cutOff(c, A.id));
+        Influence.push(w, c, B.id, 50);
+        Assert.Equal(100, Influence.lead(c));
+        Assert.True(Influence.cutOff(c, A.id));
+        Assert.False(Influence.canAct(w, A, p, "bribe", B.id).ok); // at 100 the loser has no way in
+        Assert.True(Influence.canRfi(w, A, p).ok || Wars.isAtWar(w, A.id, B.id));
+    }
+
+    [Fact]
+    public void EmbassyTiersFourAndFiveNeedFiftyLean()
+    {
+        var (w, p, A, B, C) = City("s22c"); var c = p.cityState;
+        Assert.False(Influence.canEmbassy(w, C, p).ok);
+        for (int t = 1; t <= 3; t++) Assert.True(Influence.buildEmbassy(w, A, p).ok);
+        Assert.False(Influence.canEmbassy(w, A, p).ok);
+        Influence.push(w, c, A.id, 50);
+        Assert.True(Influence.buildEmbassy(w, A, p).ok);
+        Assert.Equal(4, Influence.embassyTier(c, A.id));
+        // each tier guards the envoy against assassination
+        Assert.True(Influence.actChance(w, B, A.id, "assassinate", p) <= Influence.ACTS["assassinate"].chance + 0.2 - 4 * Influence.EMBASSY_GUARD + 1e-9);
+    }
+
+    [Fact]
+    public void ThirdPartyEndsProtectionOnlyAfterKillingBothEnvoys()
+    {
+        var (w, p, A, B, C) = City("s22d"); var c = p.cityState;
+        void Kill(Kingdom target)
+        {
+            for (int i = 0; i < 400; i++)
+            {
+                c.actCd.Clear();
+                while (C.spies < 1) Assert.True(Spies.recruit(w, C).ok || Grow(w, C));
+                var r = Influence.act(w, C, p, "assassinate", target.id, new Rng($"t{i}:{target.id}"));
+                if (!Influence.hasEnvoy(w, c, target.id)) return;
+            }
+            Assert.Fail("no kill in 400 tries");
+        }
+        Kill(A);
+        Assert.Equal(2, c.protectors.Count); // one kill vacates nothing
+        Kill(B);
+        Assert.Empty(c.protectors);
+        Assert.True(c.claimant.Get(C.id.ToString(), 0) > w.day);
+    }
+    static bool Grow(World w, Kingdom k) { k.spyRoster?.Clear(); Spies.sync(w, k); return Spies.recruit(w, k).ok; }
+
+    [Fact]
+    public void StopProtectionBansForTenYears()
+    {
+        var (w, p, A, B, _) = City("s22e");
+        PeaceTies.apply(w, new Clause { type = "stop_protection", province = p.id }, A, B.id);
+        Assert.DoesNotContain(A.id, p.cityState.protectors);
+        Assert.True(Influence.banned(w, p.cityState, A.id));
+        var X = w.kingdoms.First(k => k.alive && k.id != A.id && k.id != B.id);
+        PeaceTies.apply(w, new Clause { type = "end_pact", with = X.id }, A, B.id);
+        Assert.True(PeaceTies.banned(w, "defensive_pact", A.id, X.id));
+        Assert.False(PeaceTies.banned(w, "alliance", A.id, X.id));
+    }
+
+    [Fact]
+    public void VaultIsABuildingLootedHalfAndSplitEqually()
+    {
+        var w = New("s22f");
+        var ks = w.kingdoms.Where(k => k.alive).Take(4).ToList();
+        var f = Treaties.createFederation(w, ks[0].id, ks[1].id, "Test League");
+        Assert.NotNull(f);
+        Subjects.initFederation(f);
+        Vaults.ensure(w, f);
+        Assert.Equal(ks[0].capital, f.vault.pid);
+        Assert.True(f.vault.wallHp > 0);
+        f.vault.gold = 10000; f.vault.level = 3;
+        double before = ks[2].res["gold"];
+        Vaults.capture(w, f, ks[2].id, "stormed");
+        Assert.Equal(before + 5000, ks[2].res["gold"], 3);
+        Assert.Equal(0, f.vault.gold); Assert.Equal(1, f.vault.level);
+        Assert.Equal(ks[0].capital, f.vault.pid); // rebuilt in the president's capital
+
+        f.vault.gold = 9000;
+        double g0 = ks[0].res["gold"], g1 = ks[1].res["gold"];
+        Vaults.split(w, f);
+        Assert.Equal(ks[0].res["gold"] - g0, ks[1].res["gold"] - g1, 3);
+        Assert.Equal(4500, ks[1].res["gold"] - g1, 3);
+    }
+}

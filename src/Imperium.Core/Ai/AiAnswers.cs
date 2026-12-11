@@ -96,6 +96,7 @@ public static partial class AiAnswers
         double accept = 0;
         foreach (var c in PeaceTable.clausesOf(terms)) accept += Ai.clauseWorth(state, K, L, w, c, iWin);
         double margin = (K.mind.knobs.Get("peaceMargin", 0.5)) * L.inc * 0.5;
+        if (EventFix.promised(state, K)) margin += L.inc * 2; // 2.2: the crown promised its people peace
         return (accept - fightOn + margin) / Math.Max(1, L.inc) * 10;
     }
 

@@ -51,7 +51,7 @@ public static partial class Prisoners
         if (choice.soldiers == "release")
         {
             send(pr.units);
-            Standing.addHonor(state, W, HONOR["releasePrisoners"]); if (L?.alive == true) Relations.adjust(state, L.id, W.id, trust: 5, hostility: -4);
+            if (state.genVersion < 4 || pr.total >= Standing.RELEASE_HONOR_MIN) Standing.addHonor(state, W, HONOR["releasePrisoners"]); // 2.2: honour only for releasing a large host if (L?.alive == true) Relations.adjust(state, L.id, W.id, trust: 5, hostility: -4);
             o.Add($"released {Str(pr.total)} prisoners");
         }
         else if (choice.soldiers == "recruit")

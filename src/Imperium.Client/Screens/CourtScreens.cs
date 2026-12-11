@@ -284,10 +284,35 @@ public static class CourtScreens
     }
 
     // ---------------------------------------------------------------- market
+    /// <summary>2.2 single market: your realm market trades on its own; you set how many days of each good to keep, and
+    /// can make an emergency purchase at +25%.</summary>
+    static UNode MarketScreen22(World s, UiCtx c, Kingdom k)
+    {
+        var mk = s.market;
+        var root = Col(RowC("cols",
+            Section("Your realm market", Kv("Trade fee", (RealmMarket.tradeFee(s, k) * 100).ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + "%", "Gold", Num(k.res.Get("gold", 0)), "Storage", Num(k.storage))).W(420),
+            Section("How the market works", T("Your merchants trade every month on the shared world market: they buy what runs short and sell surpluses. Set a stock target to tell them how many days of a good to keep: below it they buy, well above it they sell. Without a target they follow their own judgement. In an emergency you can buy at once, at a 25% premium. Markets, Harbors, Roads, the Trade and Transportation technologies lower the fee.", "small")).W(520)));
+        var tbl = Table(Th(new[] { "Good", "Price", "World stock", "You have", "Days", "Keep", "Emergency buy", "Price history" }.Select(t => T(t, "muted"))));
+        foreach (var g in RealmMarket.GOODS)
+        {
+            var d = mk.goods[g]; double q = c.ValInt("mkt:" + g, 500); string gg = g;
+            var qb = Market.quote(s, k, g, q); double cost = Math.Ceiling(qb.gold * Market.EMERGENCY_PREMIUM);
+            double use = Math.Max(1, Math.Max(k.use?.Get(g, 0) ?? 0, RealmMarket.baseUse(k, g)));
+            double tgt = k.stockDays?.Get(g, 0) ?? 0;
+            tbl.Kids.Add(Tr(null, T(Nice(g)), T(F2(d.price)), T(Num(d.stock), "right"), T(Num(k.res.Get(g, 0)), "right"), T(Num(k.res.Get(g, 0) / use), "right", "Days your stock lasts at today's use."),
+                Select(RealmMarket.STOCK_CHOICES.Select(v => (Js.Str(v), v == 0 ? "auto" : $"{Js.Str(v)} days", (string)null)), Js.Str(tgt), v => c.Act("stockTarget", w => { var r = RealmMarket.setStockTarget(w, Me(w), gg, double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)); return (r.ok, r.reason); }, null)),
+                RowC("nowrap", Input(Js.Str(q), t => { if (int.TryParse(t, out var v) && v > 0) c.Vals["mkt:" + gg] = Js.Str(v); }, "qty", () => c.Refresh()).W(70),
+                    Btn($"Buy ({Num(cost)}g)", () => c.ActMsg("trade", w => { var r = ContextMenu.WithRng(w, rng => Market.trade(w, Me(w), gg, q, rng)); return (r.ok, r.msg); }), "small primary", $"Arrives at once; costs about {Num(cost)} gold with the fee and the 25% premium.")),
+                d.hist.Count > 1 ? Chart(d.hist.Select((v, i) => ((double)i, v))).Cl("spark") : T("—", "muted")));
+        }
+        root.Kids.Add(Section("Goods", tbl));
+        return root;
+    }
     static UNode MarketScreen(World s, UiCtx c, int _)
     {
         var k = MeK(s, c); if (k == null) return T("No realm.", "muted");
         var mk = s.market; double cap = Market.transportCap(s, k), used = k.marketTrades.Get("buy", 0) + k.marketTrades.Get("sell", 0);
+        if (s.genVersion >= 4) return MarketScreen22(s, c, k);
         var root = Col(RowC("cols",
             Section("Your trading house", Kv("Market fee", (Market.fee(s, k) * 100).ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + "%", "Transport this month", $"{Num(used)} / {Num(cap)}", "Gold", Num(k.res.Get("gold", 0)), "Storage", Num(k.storage))).W(420),
             Section("How the market works", T("All realms trade on one shared market with limited stock. Buying drains stock and raises the price; selling floods it and lowers the price. Stocks drift back toward equilibrium each month. Fees fall with Markets and the Trade technology; Markets and Transportation raise how much you can move per month. Caravans may be raided while you are at war.", "small")).W(520)));

@@ -306,8 +306,14 @@ public static partial class Ai
             mission("steal_tech", L.inc * 2, 2);
             mission("incite", Y * 0.4 * stake, 3, true);
             mission("bribe_baron", Y * 0.3 * stake, 2);
-            mission("stir_feud", Y * 0.3 * stake, 2);
-            mission("sabotage_roads", Y * 0.2 * stake, 2);
+            if (!Spies.on(state)) { mission("stir_feud", Y * 0.3 * stake, 2); mission("sabotage_roads", Y * 0.2 * stake, 2); }
+            else
+            {
+                // 2.2: separatism against a target with a restless region; assassination only by low-honour rulers against the heir of a realm they plan to fight
+                var hot = Spies.hotRegion(state, T);
+                if (hot != null && hot.unrest >= Spies.SEPARATISM_UNREST * 0.8 && stake >= 1) mission("separatism", Y * 1.5, Math.Abs(HONOR["breakSevere"]) * 0.5, true);
+                if (mind.plan?.target == t && (k.honor ?? 50) < 40 && (mind.plan.type is "prepare" or "war" or "conquest")) mission("assassinate", Y * 2, 5, true);
+            }
             if (atWar) mission("poison_wells", Y * 0.8, Math.Abs(HONOR["exposedPoison"]), true);
             if (stake >= 1 && mind.plan?.type != "develop") mission("false_intel", L.inc * 1.5, 1);
             var fed = Treaties.federationOf(state, t);

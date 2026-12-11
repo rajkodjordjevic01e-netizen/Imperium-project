@@ -35,12 +35,14 @@ public static partial class Espionage
     public static (double att, double def) spyLevels(World state, Kingdom k) => (Or(k.mods.Get("spyAtt", 0), 0), Or(k.mods.Get("spyDef", 0), 0) + Economy.lvl(state.provinces[k.capital], "spy_guild") + Math.Min(3, k.spies * 0.25));
     public static Res recruitSpy(World state, Kingdom k)
     {
+        if (Spies.on(state)) return Spies.recruit(state, k);
         if (k.spies + Networks.agentsAssigned(k) + k.spyMissions.Sum(m => m.spies) >= spyCapacity(state, k)) return Res.No($"Spy capacity reached ({Str(spyCapacity(state, k))}). Build a Spy Guild.");
         if (k.res["gold"] < SPY_COST_GOLD) return Res.No($"Requires {Str(SPY_COST_GOLD)} gold.");
         k.res["gold"] -= SPY_COST_GOLD; k.spies++; return Res.Ok();
     }
     public static double successChance(World state, Kingdom k, int target, string type, double spies)
     {
+        if (Spies.on(state)) return Spies.odds(state, k, target, type, spies).chance;
         var T = state.kingdoms[target]; var m = MISSIONS[type];
         double a = spyLevels(state, k).att, d = spyLevels(state, T).def;
         double bonus = Networks.isNetMission(type) ? Networks.netChanceBonus(state, k, target, type) : Networks.spymasterBonus(state, k);
@@ -53,12 +55,17 @@ public static partial class Espionage
         spies = Math.Max(m.spies, ToInt32(spies));
         if (target == k.id || state.K(target)?.alive != true) return Res.No("Invalid target.");
         if (k.spies < spies) return Res.No($"Needs {Str(spies)} available spies (you have {Str(k.spies)}).");
+        bool v4 = Spies.on(state);
+        if (v4) { var c = Spies.canMission(state, k, target, type); if (!c.ok) return c; }
+        else if (type == "separatism") return Res.No("Unknown mission.");
         if (Networks.isNetMission(type)) { var c = Networks.canNetMission(state, k, target, type); if (!c.ok) return c; }
         double chance = successChance(state, k, target, type, spies);
         if (Networks.isNetMission(type)) Networks.payNetMission(state, k, target, type);
-        k.spies -= spies;
+        else if (v4) Networks.spendNet(k, target, Spies.netUse(type).cost);
+        if (!v4) k.spies -= spies;
         var mission = new SpyMission { id = state.nextId++, owner = k.id, target = target, type = type, spies = spies };
         mission.done = state.day + missionDays(m, (double)state.nextId * 7919); mission.chance = chance; mission.dir = dir;
+        if (v4) { mission.spyIds = Spies.take(state, k, mission, spies); mission.pid = Spies.targetPid(state, state.kingdoms[target], type); }
         k.spyMissions.Add(mission);
         Usage.aiUse(state, k, type == "scout_military" ? "scout" : type);
         return new SendRes { ok = true, mission = mission };
@@ -109,14 +116,16 @@ public static partial class Espionage
                 if (state.day < m.done) continue;
                 k.spyMissions = k.spyMissions.Where(x => x != m).ToList();
                 var T = state.kingdoms[m.target];
-                if (!T.alive) { k.spies += m.spies; continue; }
+                bool v4 = Spies.on(state);
+                if (!T.alive) { if (v4) Spies.finish(state, k, m, false, 0, rng); else k.spies += m.spies; continue; }
                 bool success = rng.Chance(m.chance);
                 bool detected = rng.Chance(success ? 0.08 : 0.5);
                 double acc = Clamp(0.6 + 0.05 * (spyLevels(state, k).att - spyLevels(state, T).def) + Or(k.mods.Get("intelAccuracy", 0), 0), 0.3, 0.98);
                 string text = "";
+                double teamSkill = v4 ? Math.Max(1, Spies.roster(state, k).Where(x => x.mission == m.id).Select(x => x.skill).DefaultIfEmpty(1).Max()) : 1;
                 if (success)
                 {
-                    k.spies += m.spies;
+                    if (v4) Spies.finish(state, k, m, true, 0, rng); else k.spies += m.spies;
                     if (m.type.StartsWith("scout"))
                     {
                         record(state, k.id, T.id, m.type, observe(state, T, m.type, acc, rng), acc);
@@ -127,7 +136,9 @@ public static partial class Espionage
                     {
                         int fpid = T.provinces.FirstOrDefault(pid => state.provinces[pid].queue.Count > 0, -1);
                         var p = state.provinces[fpid >= 0 ? fpid : T.capital];
-                        if (p.queue.Count > 0) { p.queue.RemoveAt(0); text = $"Saboteurs destroyed a construction site in {p.name} ({T.name})."; }
+                        var roads = v4 && rng.Chance(0.3) ? T.provinces.Select(pid => state.provinces[pid]).Where(q => q.buildings["roads"] > 0).OrderByDescending(q => q.buildings["roads"]).ThenBy(q => q.id).FirstOrDefault() : null;
+                        if (roads != null) { roads.buildings["roads"] -= 1; T.modsDirty = true; text = $"Saboteurs wrecked the roads of {roads.name} ({T.name})."; }
+                        else if (p.queue.Count > 0) { p.queue.RemoveAt(0); text = $"Saboteurs destroyed a construction site in {p.name} ({T.name})."; }
                         else
                         {
                             var bs = p.buildings.Keys().Where(b => p.buildings[b] > 1).ToList();
@@ -138,6 +149,7 @@ public static partial class Espionage
                     {
                         var p = T.provinces.Select(pid => state.provinces[pid]).OrderBy(x => x.happiness).First();
                         p.unrest = Math.Min(150, p.unrest + 35); p.happiness = Math.Max(0, p.happiness - 12); text = $"Agitators stirred unrest in {p.name} ({T.name}).";
+                        if (v4 && rng.Chance(0.5)) { var hs = Houses.housesOf(state, T); if (hs.Count >= 2) { var ha = rng.Pick(hs); var hb = rng.Pick(hs.Where(x => x != ha).ToList()); PrivateWars.addGrudge(state, ha, hb, 20); text += $" They also turned {ha.name} against {hb.name}."; } }
                     }
                     else if (m.type == "steal_tech")
                     {
@@ -162,7 +174,7 @@ public static partial class Espionage
                 else
                 {
                     double lost = Math.Ceiling(m.spies * (detected ? 0.6 : 0.2));
-                    k.spies += m.spies - lost;
+                    if (v4) Spies.finish(state, k, m, false, lost, rng); else k.spies += m.spies - lost;
                     text = $"Our {MISSIONS[m.type].name.ToLowerInvariant()} mission in {T.name} failed; {Str(lost)} spies lost.";
                 }
                 if (detected)
@@ -171,6 +183,7 @@ public static partial class Espionage
                     Relations.remember(state, T.id, k.id, m.type == "assassinate" ? "assassination" : "spy_caught");
                     if (T.isPlayer) History.notify(state, $"Counter-espionage caught spies from {k.name} attempting: {MISSIONS[m.type].name}.", "warning", "spy");
                     if (k.isPlayer) text += " They were identified as ours!";
+                    if (v4) { var fine = Spies.caught(state, k, T, m.type, teamSkill, Spies.GRAVE.Contains(m.type)); if (k.isPlayer) text += fine; }
                     if (!success && m.type.StartsWith("scout") && rng.Chance(0.4))
                     {
                         record(state, k.id, T.id, m.type, observe(state, T, m.type, 0.25, rng), 0.25);

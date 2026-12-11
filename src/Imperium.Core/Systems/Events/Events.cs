@@ -20,7 +20,7 @@ public static partial class Events
             text = (s, k, d) => $"Granaries in {k.name} stand empty. People are starving in the streets.",
             options = new()
             {
-                O("Buy grain from abroad at any price", A(("economy", 1)), (s, k, d, r) => { k.res["food"] += Round(k.stats.foodUse * 20); }, (s, k, d) => A(("gold", Round(300 + k.stats.pop * 0.02)))),
+                O("Buy grain from abroad at any price", A(("economy", 1)), (s, k, d, r) => { if (s.genVersion >= 4) EventFix.buyGrain(s, k); else k.res["food"] += Round(k.stats.foodUse * 20); }, (s, k, d) => A(("gold", Round(300 + k.stats.pop * 0.02)))),
                 O("Ration food strictly (−stability)", A(("military", 1)), (s, k, d, r) => { k.stability = Math.Max(0, k.stability - 8); foreach (var p in provs(s, k)) p.famine = Math.Max(0, p.famine - 0.3); }),
                 O("Let the weak fend for themselves", A(("aggression", 1)), (s, k, d, r) => { foreach (var p in provs(s, k)) { p.pop *= 0.96; p.happiness = Math.Max(0, p.happiness - 10); } }),
             },
@@ -52,8 +52,8 @@ public static partial class Events
             text = (s, k, d) => "Miners struck a vein of gold in the highlands.",
             options = new()
             {
-                O("Crown monopoly (+gold for 5 years)", A(("economy", 1)), (s, k, d, r) => tempMod(s, k, "gold_rush", "Gold rush", A(("tax", 0.12)), 1800)),
-                O("Share with the miners (+happiness, smaller gain)", A(("diplomacy", 1)), (s, k, d, r) => tempMod(s, k, "gold_rush", "Gold rush", A(("tax", 0.05), ("happiness", 3)), 1800)),
+                O("Crown monopoly (+gold for 5 years)", A(("economy", 1)), (s, k, d, r) => { if (s.genVersion >= 4) EventFix.silverVein(s, k, 1.0, r); else tempMod(s, k, "gold_rush", "Gold rush", A(("tax", 0.12)), 1800); }),
+                O("Share with the miners (+happiness, smaller gain)", A(("diplomacy", 1)), (s, k, d, r) => { if (s.genVersion >= 4) { EventFix.silverVein(s, k, 0.5, r); tempMod(s, k, "gold_rush", "Gold rush", A(("happiness", 3)), 1800); } else tempMod(s, k, "gold_rush", "Gold rush", A(("tax", 0.05), ("happiness", 3)), 1800); }),
             },
         },
         ["conspiracy"] = new EventDef
@@ -95,7 +95,7 @@ public static partial class Events
             options = new()
             {
                 O("Debase the coinage (+gold, −stability)", A(("aggression", 1)), (s, k, d, r) => { Coin.book(s, k, 800); Coin.coinWorld(s).minted += 800; k.stability = Math.Max(0, k.stability - 12); tempMod(s, k, "debased", "Debased coinage", A(("trade", -0.15)), 720); }),
-                O("Sell crown lands to nobles (+gold, −admin capacity)", A(("economy", 1)), (s, k, d, r) => { k.res["gold"] += 1000; tempMod(s, k, "sold_lands", "Crown lands sold", A(("adminCap", -2)), 1800); }),
+                O("Sell crown lands to nobles (+gold, −admin capacity)", A(("economy", 1)), (s, k, d, r) => { if (s.genVersion >= 4 && EventFix.sellCrownLand(s, k)) return; k.res["gold"] += 1000; tempMod(s, k, "sold_lands", "Crown lands sold", A(("adminCap", -2)), 1800); }),
                 O("Raise emergency taxes", A(("military", 1)), (s, k, d, r) => { k.res["gold"] += 500; foreach (var p in provs(s, k)) p.happiness -= 10; }),
             },
         },
@@ -125,7 +125,7 @@ public static partial class Events
             text = (s, k, d) => "Bandits prey on travellers in a poorly guarded province.",
             options = new()
             {
-                O("Hunt them down (gold)", A(("military", 1)), (s, k, d, r) => { }, (s, k, d) => A(("gold", 250))),
+                O("Hunt them down (gold)", A(("military", 1)), (s, k, d, r) => { if (s.genVersion >= 4) EventFix.huntBandits(s, k); }, (s, k, d) => A(("gold", 250))),
                 O("Ignore them (devastation)", A(("economy", 1)), (s, k, d, r) => { var p = provs(s, k).FirstOrDefault(x => x.garrison.Sum() < 50); if (p != null) { p.devastation = Math.Min(1, p.devastation + 0.2); p.happiness -= 6; } }),
             },
         },
@@ -135,7 +135,7 @@ public static partial class Events
             text = (s, k, d) => "Crowds demand an end to the war.",
             options = new()
             {
-                O("Promise peace soon (+happiness)", A(("diplomacy", 1)), (s, k, d, r) => { foreach (var p in provs(s, k)) p.happiness += 5; k.aiMemory.wantsPeace = s.day; }),
+                O("Promise peace soon (+happiness)", A(("diplomacy", 1)), (s, k, d, r) => { foreach (var p in provs(s, k)) p.happiness += 5; k.aiMemory.wantsPeace = s.day; if (s.genVersion >= 4) k.promisedPeace = s.day; }),
                 O("Disperse them (−stability)", A(("military", 1)), (s, k, d, r) => { k.stability = Math.Max(0, k.stability - 10); }),
             },
         },

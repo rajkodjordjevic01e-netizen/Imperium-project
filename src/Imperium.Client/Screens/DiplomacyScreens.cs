@@ -275,6 +275,7 @@ public static class DiplomacyScreens
         ["cede"] = "Cede province", ["gold"] = "Lump-sum gold", ["reparations"] = "Reparations", ["vassalize"] = "Vassalize", ["break_alliance"] = "Break alliance",
         ["leave_federation"] = "Leave federation", ["leave_coalition"] = "Leave coalition", ["release_vassal"] = "Release vassal", ["release_province"] = "Release province",
         ["humiliate"] = "Humiliate", ["prisoners"] = "Return prisoners", ["claims"] = "Renounce claims", ["independence"] = "Independence",
+        ["stop_protection"] = "Stop protecting a city state", ["stop_trade"] = "Stop trade", ["end_pact"] = "End a pact", ["end_guarantee"] = "End a guarantee", ["end_access"] = "End military access",
     };
     sealed class PeaceForm { public string mode = "demand"; public List<Clause> clauses = new(); public string add = "cede"; public int? arg; public double gold = 1000, rep = 60, years = 5; }
 
@@ -335,6 +336,8 @@ public static class DiplomacyScreens
                 "break_alliance" => Treaties.alliesOf(s, LL.id).Where(x => !winners.Contains(x)).Select(x => (x, s.kingdoms[x].name)).ToList(),
                 "leave_coalition" => Treaties.coalitionsOf(s, LL.id).Select(x => (x.target, $"against {s.kingdoms[x.target].name}")).ToList(),
                 "release_vassal" => Treaties.vassalsOf(s, LL.id).Select(x => (x, s.kingdoms[x].name)).ToList(),
+                "stop_protection" => PeaceTies.options(s, type, LL.id, winners).Select(x => (x, s.provinces[x].cityState?.name ?? s.provinces[x].name)).ToList(),
+                "stop_trade" or "end_pact" or "end_guarantee" or "end_access" => PeaceTies.options(s, type, LL.id, winners).Select(x => (x, s.kingdoms[x].name)).ToList(),
                 _ => null,
             };
             Clause Mk()
@@ -347,7 +350,7 @@ public static class DiplomacyScreens
                 {
                     if (o.Count == 0) return null;
                     int v = pf.arg is int a && o.Any(x => x.id == a) ? a : o[0].id;
-                    return t is "cede" or "release_province" ? new Clause { type = t, province = v } : t == "break_alliance" ? new Clause { type = t, with = v } : t == "leave_coalition" ? new Clause { type = t, target = v } : new Clause { type = t, vassal = v };
+                    return t is "cede" or "release_province" or "stop_protection" ? new Clause { type = t, province = v } : t is "break_alliance" or "stop_trade" or "end_pact" or "end_guarantee" or "end_access" ? new Clause { type = t, with = v } : t == "leave_coalition" ? new Clause { type = t, target = v } : new Clause { type = t, vassal = v };
                 }
                 return new Clause { type = t };
             }
@@ -459,6 +462,20 @@ public static class DiplomacyScreens
             Row(Btn($"Recruit spy ({Js.Str(Espionage.SPY_COST_GOLD)} gold)", () => c.Act("recruitSpy", x => { var r = Espionage.recruitSpy(x, x.kingdoms[x.playerId!.Value]); return (r.ok, r.reason); }, "A new spy joins your network."),
                 "primary", null, me.spies + busy >= capN || me.res.Get("gold", 0) < Espionage.SPY_COST_GOLD)),
             T("Build a Spy Guild in your capital for more capacity; research Espionage and Counter-Espionage. Caught spies are lost and anger the target. Reports can be inaccurate, and some may even be deliberately false.", "small muted")));
+        if (Sim.Spies.on(s))
+        {
+            var ros = Sim.Spies.roster(s, me).OrderByDescending(x => x.skill).ThenBy(x => x.id).ToList();
+            var rt = Table(Th(new[] { "Spy", "Age", "Skill", "Where", "" }.Select(t => T(t, "muted"))));
+            foreach (var x in ros)
+            {
+                int xid = x.id;
+                string where = x.mission != null ? "on a mission" : x.on is int on ? "agent in " + ShortOf(s.kingdoms[on]) : "at home";
+                rt.Kids.Add(Tr(null, T(x.name, "small"), T(Js.Str(Sim.Spies.age(s, x)), "small"), T(Js.Str(x.skill), "small", $"{Js.Str(x.missions)} missions. Each success adds 1 skill (max 10); each point above 1 adds 2% success."), T(where, "small"),
+                    x.mission == null ? Btn("Dismiss", () => c.Act("spyDismiss", w => { var r = Sim.Spies.dismiss(w, w.kingdoms[w.playerId!.Value], xid); return (r.ok, r.reason); }, "Spy dismissed."), "small") : null));
+            }
+            left.Kids.Add(Section("Your spies", ros.Count > 0 ? rt : T("No spies yet.", "muted small"),
+                T("Spies are common people you hire: each has a name, an age and a skill. They retire at 60. Missions take your best free spies. A capital has 20% extra spy defence. A caught spy gives the victim a casus belli for punishment only; you lose prestige and pay a fine.", "small muted")));
+        }
         var targets = s.kingdoms.Where(k => k.alive && k.id >= 0 && k.id != me.id && me.knownKingdoms?[k.id] == true).ToList();
         int? target = c.ValInt("spy.target", preset >= 0 ? preset : -1) is int tv && targets.Any(t => t.id == tv) ? tv : targets.FirstOrDefault()?.id;
         string type = c.Val("spy.type", "scout_military"); if (Espionage.MISSIONS[type] == null) type = "scout_military";
@@ -475,12 +492,14 @@ public static class DiplomacyScreens
                 Btn("+ agent", () => c.Act("agents", x => { var k = x.kingdoms[x.playerId!.Value]; var r = Networks.assignAgents(x, k, tg, Networks.agentsOn(k, tg) + 1); return (r.ok, r.reason); }, "Agent assigned."), "small", me.spies < 1 ? "No free spies." : "Assign an agent", me.spies < 1),
                 Btn("- agent", () => c.Act("agents", x => { var k = x.kingdoms[x.playerId!.Value]; var r = Networks.assignAgents(x, k, tg, Networks.agentsOn(k, tg) - 1); return (r.ok, r.reason); }, "Agent recalled."), "small", null, ag <= 0)));
         }
-        nm.Kids.Add(Field("Mission", Select(Espionage.MISSIONS.Select(kv => (kv.Key, $"{kv.Value.name} (min {Js.Str(kv.Value.spies)} spies, {DaysText(kv.Value.days)} days{(Networks.NET_MISSIONS[kv.Key] is { } nmx ? $", network {Js.Str(nmx.net)}" : "")})", (string)null)),
+        nm.Kids.Add(Field("Mission", Select(Espionage.MISSIONS.Where(kv => Sim.Spies.on(s) ? !Sim.Spies.RETIRED.Contains(kv.Key) : kv.Key != "separatism").Select(kv => (kv.Key, $"{kv.Value.name} (min {Js.Str(kv.Value.spies)} spies, {DaysText(kv.Value.days)} days{(Networks.NET_MISSIONS[kv.Key] is { } nmx ? $", network {Js.Str(nmx.net)}" : "")})", (string)null)),
             type, v => { c.Vals["spy.type"] = v; c.Refresh(); }), m.desc));
         nm.Kids.Add(Field("Spies to send", Input(Js.Str(spies), t => { if (int.TryParse(t, out var v) && v > 0) c.Vals["spy.n"] = Js.Str(v); }, "spies", () => c.Refresh()).W(70)));
-        var netOk = target is int t1 && Networks.isNetMission(type) ? Networks.canNetMission(s, me, t1, type) : Res.Ok();
+        var netOk = target is int t1 ? (Sim.Spies.on(s) ? Sim.Spies.canMission(s, me, t1, type) : Res.Ok()) : Res.Ok();
+        if (netOk.ok && target is int t1b && Networks.isNetMission(type)) netOk = Networks.canNetMission(s, me, t1b, type);
+        string oddsTip = target is int t2 && Sim.Spies.on(s) ? Sim.Spies.oddsWhy(Sim.Spies.odds(s, me, t2, type, spies)) : null;
         string ttype = type; double tsp = spies;
-        nm.Kids.Add(RowC("nowrap", T("Estimated success: ", "small"), T(R(chance * 100) + "%", chance > 0.6 ? "good" : chance < 0.35 ? "bad" : "warn").Cl("grow"),
+        nm.Kids.Add(RowC("nowrap", T("Estimated success: ", "small"), T(R(chance * 100) + "%", chance > 0.6 ? "good" : chance < 0.35 ? "bad" : "warn", oddsTip).Cl("grow"),
             netOk.ok ? null : T(netOk.reason, "small bad"),
             Btn("Dispatch", () => c.Act("spy", x => { var r = Espionage.sendMission(x, x.kingdoms[x.playerId!.Value], target!.Value, ttype, tsp); return (r.ok, r.reason); }, "Spies dispatched."), "primary", null, target == null || me.spies < spies || !netOk.ok)));
         left.Kids.Add(nm);

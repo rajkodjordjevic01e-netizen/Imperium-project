@@ -222,7 +222,42 @@ public static class ContextMenu
         else kit.Btn("Make it a vassal", CityStates.canVassalize(s, me, p), "Needs opinion or fear 60+. It pays you 20% of its income; other protections end.", () => Do(c, "cityVassal", w => CityStates.vassalize(w, Me(w), w.provinces[pid]), $"{nm} is now your vassal."));
         if (cs.protectors.Count > 0) kit.Note("Protectors: " + string.Join(", ", cs.protectors.Select(x => s.kingdoms[x].name)));
         if (cs.overlord is int ov && ov != me.id) kit.Note("Overlord: " + s.kingdoms[ov].name);
+        if (Influence.on(s)) InfluenceItems(s, c, me, p, kit);
         kit.Note("To conquer it, send an army: its protectors go to war with you.");
+    }
+
+    /// <summary>2.2 influence scale, embassy and the city's exclusive spy actions.</summary>
+    static void InfluenceItems(World s, UiCtx c, Kingdom me, Province p, Kit kit)
+    {
+        int pid = p.id; var cs = p.cityState; string nm = cs.name;
+        if (Influence.contested(cs))
+        {
+            var lead = Influence.leader(cs); double l = Influence.lead(cs);
+            kit.Note(lead is int ld ? $"Influence: {Js.Str(Math.Round(l))} toward {s.kingdoms[ld].@short} ({Influence.tierName(l)})" : "Influence: neutral (0)");
+        }
+        bool prot = cs.protectors.Contains(me.id);
+        if (prot)
+        {
+            double t = Influence.embassyTier(cs, me.id);
+            kit.Btn(t == 0 ? $"Build an embassy ({Num(Influence.embassyCost(1))} gold)" : $"Embassy tier {Js.Str(t + 1)} ({Num(Influence.embassyCost(t + 1))} gold)", Influence.canEmbassy(s, me, p),
+                $"Vision over the city and its surroundings; each tier lowers the chance that your envoy is assassinated by {Js.Str(Influence.EMBASSY_GUARD * 100)}%. Tiers 4-5 need the city leaning 50+ your way. Upkeep {Js.Str(Influence.EMBASSY_UPKEEP)} gold a month per tier.",
+                () => Do(c, "cityEmbassy", w => Influence.buildEmbassy(w, Me(w), w.provinces[pid])));
+            var rfi = Influence.canRfi(s, me, p);
+            if (Influence.loser(cs) == me.id) kit.Btn("Declare war: Remove foreign influence", rfi, "Against the other protector and the city. No land changes hands. Win: the city leans 25 your way and you take 15% of its treasury. Lose: reparations for 5 years and the scale is locked.",
+                () => Do(c, "cityRfi", w => { var r = Influence.declareRfi(w, Me(w), w.provinces[pid]); return r.ok ? Res.Ok() : Res.No(r.reason); }));
+        }
+        foreach (var rival in cs.protectors.Where(x => x != me.id).ToList())
+        {
+            int rv = rival; var R = s.kingdoms[rv];
+            foreach (var kv in Influence.ACTS)
+            {
+                if (!prot && kv.Key != "assassinate") continue;
+                string act = kv.Key;
+                kit.Btn($"{kv.Value.name}{(prot ? "" : " of " + R.@short)}: {Js.Str(Math.Round(Influence.actChance(s, me, rv, act, p) * 100))}% ({Num(Influence.actCost(p, act))} gold)", Influence.canAct(s, me, p, act, rv),
+                    kv.Value.desc + (prot ? "" : " A realm that is not a protector ends the protection only by killing BOTH protectors' envoys within a year; then it may take a seat.") + " Needs a free spy; 6 months between uses.",
+                    () => Do(c, "citySpy", w => WithRng(w, rng => Influence.act(w, Me(w), w.provinces[pid], act, rv, rng))));
+            }
+        }
     }
 
     /// <summary>Diplomacy side menu: every proposal from the realm screen, with the same likely/unlikely read.</summary>
@@ -529,6 +564,18 @@ public static class ContextMenu
             kit.Btn("Assign an agent", Need(me.spies > 0, "No free spies (recruit more in Espionage)."), $"Builds the network by about {Js.Str(C.SPY_NET.perSpyMonth)} a month.",
                 () => Do(c, "agents", w => Networks.assignAgents(w, Me(w), kid, Networks.agentsOn(Me(w), kid) + 1), "Agent assigned."));
             if (agents > 0) kit.Btn("Recall an agent", OK, "The network will slowly fade.", () => Do(c, "agents", w => Networks.assignAgents(w, Me(w), kid, Networks.agentsOn(Me(w), kid) - 1), "Agent recalled."));
+            if (Sim.Spies.on(s))
+                foreach (var kv in Espionage.MISSIONS)
+                {
+                    if (Sim.Spies.RETIRED.Contains(kv.Key) || kv.Key == "expose_fabrication" || kv.Key == "false_intel" || kv.Key == "fabricate_claim") continue;
+                    string mt = kv.Key; double ms = kv.Value.spies;
+                    var ok = Sim.Spies.canMission(s, me, kid, mt);
+                    if (ok.ok && Networks.isNetMission(mt)) ok = Networks.canNetMission(s, me, kid, mt);
+                    if (ok.ok && me.spies < ms) ok = Res.No($"Needs {Js.Str(ms)} free spies.");
+                    var od = Sim.Spies.odds(s, me, kid, mt, ms);
+                    kit.Btn($"{kv.Value.name}: {Js.Str(Math.Round(od.chance * 100))}%", ok, kv.Value.desc + "\n" + Sim.Spies.oddsWhy(od),
+                        () => Do(c, "spy", w => Espionage.sendMission(w, Me(w), kid, mt, ms), "Spies dispatched."));
+                }
             kit.Add("Send spies on a mission…", () => c.OpenScreen("espionage", kid));
         }, $"network {Js.Str(Math.Floor(Networks.netOf(me, kid)))}");
     }

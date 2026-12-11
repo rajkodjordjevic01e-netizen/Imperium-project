@@ -28,6 +28,7 @@ public static partial class Networks
     public static double agentsAssigned(Kingdom k) { double s = 0; if (k.spyAssign != null) foreach (var kv in k.spyAssign) s += kv.Value; return s; }
     public static Res assignAgents(World state, Kingdom k, int t, double n)
     {
+        if (Spies.on(state)) return Spies.assign(state, k, t, n);
         if (t == k.id || state.K(t)?.alive != true) return Res.No("Invalid target.");
         n = Math.Max(0, ToInt32(n)); double cur = agentsOn(k, t);
         if (n - cur > k.spies) return Res.No($"Only {Str(k.spies)} free spies.");
@@ -35,6 +36,7 @@ public static partial class Networks
         if (n != 0) k.spyAssign[t] = n; else k.spyAssign.Remove(t);
         return Res.Ok();
     }
+    public static void spendNet(Kingdom k, int t, double v) { if (v > 0 && netOf(k, t) > 0) loseNet(k, t, v); }
     static void loseNet(Kingdom k, int t, double v) { k.spyNet ??= new(); k.spyNet[t] = Math.Max(0, netOf(k, t) - v); }
 
     public static void networksMonthly(World state, Rng rng)
@@ -43,7 +45,8 @@ public static partial class Networks
         {
             if (!k.alive || k.id < 0) continue;
             k.spyNet ??= new();
-            if (k.spyAssign != null) foreach (var t in k.spyAssign.Keys()) if (state.K(t)?.alive != true) { k.spies += k.spyAssign[t]; k.spyAssign.Remove(t); }
+            if (Spies.on(state)) { bool ch = false; foreach (var x in Spies.roster(state, k)) if (x.on is int xt && state.K(xt)?.alive != true) { x.on = null; ch = true; } if (ch) Spies.sync(state, k); }
+            else if (k.spyAssign != null) foreach (var t in k.spyAssign.Keys()) if (state.K(t)?.alive != true) { k.spies += k.spyAssign[t]; k.spyAssign.Remove(t); }
             double grow = SPY_NET.perSpyMonth * (1 + spymasterBonus(state, k) * 3);
             // JS: new Set([...Object.keys(spyNet), ...Object.keys(spyAssign)]): net keys ascending, then new assign keys ascending
             var keys = k.spyNet.Keys(); var seenK = new HashSet<int>(keys); if (k.spyAssign != null) foreach (var t in k.spyAssign.Keys()) if (seenK.Add(t)) keys.Add(t);
@@ -76,10 +79,12 @@ public static partial class Networks
         if (!rng.Chance(risk)) return;
         double lo = SPY_NET.caughtLoss[0], hi = SPY_NET.caughtLoss[1]; loseNet(k, T.id, lo + rng.Int(0, hi - lo));
         var fate = rng.Pick(new[] { "executed", "turned", "traded" });
-        if (fate != "traded") { k.spyAssign[T.id] = k.spyAssign[T.id] - 1; if (k.spyAssign[T.id] == 0) k.spyAssign.Remove(T.id); }
+        Spy who = null;
+        if (Spies.on(state)) who = Spies.agentCaught(state, k, T, fate, rng);
+        else if (fate != "traded") { k.spyAssign[T.id] = k.spyAssign[T.id] - 1; if (k.spyAssign[T.id] == 0) k.spyAssign.Remove(T.id); }
         if (fate == "turned") { T.spyNet ??= new(); T.spyNet[k.id] = Math.Min(100, netOf(T, k.id) + 15); }
         Relations.remember(state, T.id, k.id, "spy_caught", 0.5);
-        if (k.isPlayer) History.notify(state, $"One of your agents in {T.name} was caught and {(fate == "turned" ? "turned against you" : fate)}.", "warning", "spy");
+        if (k.isPlayer) History.notify(state, $"{(who != null ? "Your agent " + who.name : "One of your agents")} in {T.name} was caught and {(fate == "turned" ? "turned against you" : fate)}.", "warning", "spy");
         if (T.isPlayer) History.notify(state, $"Counter-espionage caught an agent of {k.name}; he was {fate}.", "info", "spy");
     }
 
@@ -152,6 +157,8 @@ public static partial class Networks
                     History.chronicle(state, "intrigue", $"{k.name} exposed claims forged by {T.name}.", new[] { k.id, T.id }, 2);
                     return $"We exposed {forged.Count} forged claim(s) of {T.name}; they are void.";
                 }
+            case "separatism":
+                return Spies.separatism(state, k, T, rng);
             case "false_intel":
                 T.falseIntel = NumMap.Of(("about", (double)k.id), ("mult", m.dir == "weak" ? 0.7 : 1.3), ("until", state.day + DAYS_PER_YEAR));
                 return $"{T.name} now believes our armies are {(m.dir == "weak" ? "weaker" : "stronger")} than they are.";

@@ -36,12 +36,31 @@ public static class RealmMarket
     public static double level(Kingdom k, string g, string daysKey, string shareKey)
     {
         double u = Math.Max(Math.Max(Or(k.use?[g] ?? 0, 0), baseUse(k, g)), 1);
-        return Math.Min(u * eco(daysKey), Or(k.storage, 1e9) * ECO2.storeShare[shareKey]);
+        double days = eco(daysKey);
+        // 2.2 single market: a stock target ("keep N days") replaces the default buy and sell thresholds for that good
+        if (k.stockDays != null && k.stockDays.Has(g) && k.stockDays[g] > 0)
+        {
+            double t = k.stockDays[g];
+            days = daysKey switch { "buyBelow" => t, "buyTo" => t * STOCK_BUY_TO, "sellAbove" => Math.Max(days, t * STOCK_SELL_ABOVE), "sellTo" => Math.Max(eco("sellTo"), t * STOCK_SELL_TO), _ => days };
+            return Math.Min(u * days, Or(k.storage, 1e9) * Math.Max(ECO2.storeShare[shareKey], daysKey.StartsWith("buy") ? 0.9 : ECO2.storeShare[shareKey]));
+        }
+        return Math.Min(u * days, Or(k.storage, 1e9) * ECO2.storeShare[shareKey]);
     }
+    public const double STOCK_BUY_TO = 1.2, STOCK_SELL_ABOVE = 1.6, STOCK_SELL_TO = 1.3;
+    public static readonly double[] STOCK_CHOICES = { 0, 30, 60, 90, 120, 180 };
+    public static Res setStockTarget(World state, Kingdom k, string g, double days)
+    {
+        if (!GOODS.Contains(g) || days < 0 || days > 365) return Res.No("Invalid target.");
+        k.stockDays ??= new NumMap(); if (days == 0) k.stockDays.Remove(g); else k.stockDays[g] = days;
+        if (k.stockDays.Count == 0) k.stockDays = null;
+        return Res.Ok();
+    }
+    public const double TRANSPORT_FEE = 0.02;
     public static double tradeFee(World state, Kingdom k)
     {
         double hb = 0, rd = 0; foreach (var pid in k.provinces) { var p = state.provinces[pid]; if (!(p.coastal && Blockade.isBlockaded(state, p))) hb = Math.Max(hb, lvlOf(p, "harbor")); rd = Math.Max(rd, lvlOf(p, "roads")); }
-        return Math.Max(ECO2.feeMin, ECO2.fee - hb * ECO2.feeHarbor - rd * ECO2.feeRoads + Or(k.mods?["marketFee"] ?? 0, 0));
+        double transport = state.genVersion >= 4 ? Or(k.mods?["transport"] ?? 0, 0) * TRANSPORT_FEE : 0; // 2.2: Transportation lowers trade fees (transport capacity is gone)
+        return Math.Max(ECO2.feeMin, ECO2.fee - hb * ECO2.feeHarbor - rd * ECO2.feeRoads + Or(k.mods?["marketFee"] ?? 0, 0) - transport);
     }
     static double bestMarket(World state, Kingdom k) { double m = 0; foreach (var pid in k.provinces) m = Math.Max(m, lvlOf(state.provinces[pid], "market")); return m; }
     public static TAX_LEVELSItem_T taxLevelOf(double i) => i >= 0 && i < TAX_LEVELS.Count && i == Math.Floor(i) ? TAX_LEVELS[(int)i] : null;
@@ -92,4 +111,9 @@ public static class RealmMarket
         double v = 0; foreach (var g in new[] { "wood", "stone", "iron" }) v += (mk.goods[g]?.price ?? BASE_PRICE[g]) / BASE_PRICE[g];
         return Clamp(v / 3, ECO2.matIndexMin, ECO2.matIndexMax);
     }
+}
+public sealed partial class Kingdom
+{
+    /// <summary>2.2: the realm market's stock targets ("keep N days of this good"), set by the player.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public NumMap stockDays;
 }

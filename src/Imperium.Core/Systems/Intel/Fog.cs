@@ -19,6 +19,7 @@ public static partial class Fog
         foreach (var f in friends) foreach (var pid in state.K(f)?.provinces ?? new List<int>()) seed(pid, 0);
         foreach (var a in Armies.byOwner(state, kid)) if (a.embarked == null) seed(a.loc, FOG.armyRadius);
         if (state.fleets != null) foreach (var f in state.fleets.ValuesFast()) if (f.owner == kid) { seed(f.loc, FOG.fleetRadius); foreach (var e in P[f.loc].seaNb ?? new()) seed(e.id, 0); }
+        if (state.genVersion >= 4) foreach (var cp in CityStates.all(state)) if (Influence.hasEmbassy(cp, kid)) seed(cp.id, 1); // 2.2: an embassy sees the city
         var intel = state.intel?[kid];
         if (intel != null) foreach (var kv in intel)
         {

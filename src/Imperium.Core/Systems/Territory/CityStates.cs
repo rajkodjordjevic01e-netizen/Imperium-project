@@ -76,9 +76,11 @@ public static class CityStates
         if (c.protectors.Contains(k.id) || c.overlord == k.id) o += PROTECTOR;
         o += c.tradeBonus.Get(K(k.id), 0);
         o += CONQUEROR_GRUDGE * (s.cityGrudge?.Get(K(k.id), 0) ?? 0);
+        o += Influence.opinionMod(c, k.id);
         return o;
     }
     public static double opinion(World s, Province p, int kid) => p.cityState?.opinion.Get(K(kid), double.NaN) is double v && !double.IsNaN(v) ? v : (s.K(kid) is Kingdom k ? baseOpinion(s, p, k) : 0);
+    public static void adjustOpinion(World s, Province p, int kid, double d) => setOpinion(p, kid, opinion(s, p, kid) + d);
     static void setOpinion(Province p, int kid, double v) => p.cityState.opinion[K(kid)] = Math.Round(Clamp(v, -100, 100) * 100) / 100;
     public static bool inReach(World s, Province p, int kid)
     {
@@ -124,7 +126,8 @@ public static class CityStates
             double income = CITY_INCOME * L * (1 + PARTNER_INCOME * c.trade.Count);
             if (c.overlord is int o2) { double t = income * TRIBUTE; income -= t; payIn(s, s.kingdoms[o2], t); }
             c.treasury += income;
-            foreach (var kid in c.trade) { var k = s.kingdoms[kid]; payIn(s, k, REALM_TRADE_GOLD * L * (1 + Or(k.mods.Get("trade", 0), 0))); c.tradeBonus[K(kid)] = Math.Min(TRADE_MAX, c.tradeBonus.Get(K(kid), 0) + TRADE_MONTH); }
+            Influence.monthly(s, p);
+            foreach (var kid in c.trade) { var k = s.kingdoms[kid]; payIn(s, k, REALM_TRADE_GOLD * L * (1 + Or(k.mods.Get("trade", 0), 0) + Influence.tradeBonus(c, kid))); c.tradeBonus[K(kid)] = Math.Min(TRADE_MAX, c.tradeBonus.Get(K(kid), 0) + TRADE_MONTH); }
             foreach (var kid in c.protectors) s.kingdoms[kid].prestige += PROTECTOR_PRESTIGE;
             // opinion drifts 5% a month toward its base (gifts and sieges fade)
             foreach (var k in s.kingdoms)
@@ -158,6 +161,7 @@ public static class CityStates
         payOut(s, k, gold); p.cityState.treasury += gold;
         p.cityState.gifts[K(k.id)] = p.cityState.gifts.Get(K(k.id), 0) + gain;
         setOpinion(p, k.id, opinion(s, p, k.id) + gain);
+        Influence.onGift(s, p, k.id, gold);
         History.bump(s, "city.gifts", 1, k);
         return Res.Ok($"{p.cityState.name} thanks you (+{Str(gain)} opinion).");
     }
@@ -169,6 +173,7 @@ public static class CityStates
         if (c.trade.Contains(k.id)) return Res.No("You already trade with it.");
         if (Or(k.techs.Get("trade", 0), 0) < 1) return Res.No("Requires the Trade technology.");
         if (opinion(s, p, k.id) < TRADE_OPINION) return Res.No("Its opinion of you must be 0 or better.");
+        if (Influence.cutOff(c, k.id)) return Res.No("It is completely loyal to your rival and will not trade with you.");
         if (c.trade.Count >= tradeSlots(p)) return Res.No($"It already has {tradeSlots(p)} trade partners.");
         if (p.siege?.by == k.id || c.truce.Get(K(k.id), 0) > s.day) return Res.No("It does not trade with an enemy.");
         return Res.Ok();
@@ -181,7 +186,9 @@ public static class CityStates
         if (c.protectors.Contains(k.id)) return Res.No("You already protect it.");
         if (c.overlord != null) return Res.No("It is a vassal: its overlord protects it.");
         if (c.protectors.Count >= 2) return Res.No("It already has two protectors.");
-        if (opinion(s, p, k.id) < GUARANTEE_OPINION) return Res.No($"Its opinion of you must be {Str(GUARANTEE_OPINION)} or better.");
+        if (Influence.banned(s, c, k.id)) return Res.No("You gave up protecting it at the peace table; you may not protect it again for 10 years.");
+        bool claimant = c.claimant.Get(K(k.id), 0) > s.day; // 2.2: the realm that emptied its seats may take one at once
+        if (!claimant && opinion(s, p, k.id) < GUARANTEE_OPINION) return Res.No($"Its opinion of you must be {Str(GUARANTEE_OPINION)} or better.");
         if (p.siege != null && p.siege.by == k.id) return Res.No("You are besieging it.");
         return Res.Ok();
     }
@@ -250,7 +257,8 @@ public static class CityStates
         {
             if (d == by || s.K(d)?.alive != true || Wars.isAtWar(s, d, by)) continue;
             var w = Wars.declareWar(s, d, by, "conquest", new Wars.DeclareOpts { name = $"Defence of {c.name}", cb = new WarsCb { type = DEFEND_CB, provinces = new List<int> { p.id }, why = $"{A.name} attacked {c.name}." } });
-            if (w.ok) History.bump(s, "city.defenceWars", 1, s.kingdoms[d]);
+            if (w.ok) { History.bump(s, "city.defenceWars", 1, s.kingdoms[d]); Influence.onDefended(s, p, d); }
+            else Influence.onRefused(s, p, d);
         }
         History.bump(s, "city.sieges", 1, A);
     }
@@ -265,6 +273,7 @@ public static class CityStates
     /// <summary>A war over a city state ends and the city still stands: the attacker gets a 10-year truce with it.</summary>
     public static void onWarEnded(World s, War w)
     {
+        Influence.onWarEnded(s, w);
         if (w.cb?.type != DEFEND_CB || w.cb.provinces == null) return;
         foreach (var pid in w.cb.provinces)
         {
@@ -288,6 +297,7 @@ public static class CityStates
                 if (fear(s, p, k.id) >= VASSAL_AT && canVassalize(s, k, p).ok) { vassalize(s, k, p); Usage.aiUse(s, k, "city_vassalize"); continue; }
                 bool trader = k.personality == "merchant" || k.personality == "diplomat";
                 if (canTrade(s, k, p).ok) { trade(s, k, p); Usage.aiUse(s, k, "city_trade"); }
+                Influence.aiCity(s, k, p, rng);
                 int? rival = k.rival;
                 bool guards = rival is int rv && (inReach(s, p, rv) || Treaties.alliesOf(s, rv).Any(x => inReach(s, p, x)));
                 if ((guards || p.religion == k.religion || (k.personality == "merchant" && c.trade.Contains(k.id))) && canGuarantee(s, k, p).ok) { guarantee(s, k, p); Usage.aiUse(s, k, "city_guarantee"); }
@@ -354,7 +364,7 @@ public static class FaithMap
     }
 }
 
-public sealed class CityState
+public sealed partial class CityState
 {
     public string name; public Flag flag; public double treasury; public double founded;
     public NumMap opinion = new(); public NumMap gifts = new(); public NumMap tradeBonus = new(); public NumMap truce = new();

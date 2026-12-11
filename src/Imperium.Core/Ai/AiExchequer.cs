@@ -601,10 +601,16 @@ public static partial class Ai
                 if (g == k.government || GOVERNMENTS[g].tribesOnly || !Government.canChangeGovernment(state, k, g).ok) continue;
                 var mods0 = k.mods; var g0 = k.government; double y0 = 0, y1 = 0;
                 foreach (var pid in k.provinces) { var p = state.provinces[pid]; if (p.stats != null) y0 += provinceYield(state, k, p); }
-                k.government = g; k.mods = Modifiers.computeMods(state, k);
+                k.government = g; k.mods = Modifiers.computeMods(state, k); var mods1 = k.mods;
                 try { foreach (var pid in k.provinces) { var p = state.provinces[pid]; if (p.stats != null) y1 += whatIf(state, k, p).yield; } }
                 finally { k.government = g0; k.mods = mods0; }
                 double w = (y1 - y0) * L.A - L.inc * 6;
+                if (state.genVersion >= 4)
+                {   // 2.2 interim (audit item 9): the AI also prices admin capacity, stability and research, not only province yield
+                    double dAdmin = mods1.Get("adminCap", 0) - mods0.Get("adminCap", 0), dStab = mods1.Get("stability", 0) - mods0.Get("stability", 0), dRes = mods1.Get("civilResearch", 0) - mods0.Get("civilResearch", 0);
+                    bool over = k.provinces.Count > Or(mods0.Get("adminCap", 0), 0);
+                    w += L.A * L.inc * (dAdmin * (over ? 0.05 : 0.015) + dStab * 0.03 + dRes * 0.5);
+                }
                 string gg = g; double gold = GOV_CHANGE.cost["gold"];
                 if (w > L.inc * 3) o.Add(new AiOption { id = "government", label = $"Reform into a {GOVERNMENTS[g].name}", worth = w, cost = gold, gold = gold, act = _ => { var r = Government.changeGovernment(state, k, gg); if (r.ok) Usage.aiUse(state, k, "government_change"); return r.ok; } });
             }

@@ -86,6 +86,13 @@ public static class ProvincePanel
         var el = Col();
         var k = p.owner != null ? s.kingdoms[p.owner.Value] : null;
         if (me != null && k?.id == me.id) el.Kids.Add(OwnActions(s, c, me, p));
+        if (Vaults.fedAt(s, p.id) is Federation vf && !Fog.fogged(s, p.id))
+        {
+            var v = vf.vault;
+            el.Kids.Add(Card(T($"Vault of the {vf.name}", "b"),
+                T($"Level {Js.Str(v.level)} · {Num(v.gold)} gold · walls {Num(v.wallHp ?? 0)} / {Num(Vaults.wallMax(s, p))} · guard {UnitsLine(v.guard ?? new NumMap())}" + (v.siegeBy is int sb ? $" · besieged by {s.kingdoms[sb].name}, {Js.Str(v.supplies ?? 0)} days of supplies" : ""), "small",
+                    "The vault is a building: it stays here even when the presidency passes on. Once enemies hold this province, it holds out behind its own walls (three times a fortress of this level, at least level 4; siege damage counts half) with a small guard, the province's fortress defence and 120 days of supplies. If it falls, the captor takes half the gold, the rest is lost, and the federation rebuilds it at level 1 in its president's capital.")));
+        }
         var t = C.TERRAIN[p.terrain];
         var st = p.stats;
         double housing = k != null ? Economy.housingOf(s, p, k) : 0;
@@ -154,6 +161,12 @@ public static class ProvincePanel
                 if (cs.protectors.Count > 0) el.Kids.Add(T("Protectors: " + string.Join(", ", cs.protectors.Select(x => s.kingdoms[x].name)), "small"));
                 if (cs.overlord is int ov) el.Kids.Add(T("Overlord: " + s.kingdoms[ov].name, "small"));
                 if (cs.trade.Count > 0) el.Kids.Add(T("Trade partners: " + string.Join(", ", cs.trade.Select(x => s.kingdoms[x].name)), "small"));
+                if (Influence.contested(cs))
+                {
+                    double l = Influence.lead(cs);
+                    el.Kids.Add(T(Influence.leader(cs) is int ld ? $"Influence: {Js.Str(Math.Round(l))} toward {s.kingdoms[ld].name}, {Influence.tierName(l)}." : "Influence: neutral.", "small",
+                        "Each protector pushes the scale every month: envoy +2, gifts up to +5, trade +1, shared faith or culture group +0.5. With nobody pushing it drifts back to 0. At 25 the leader trades +10%, at 50 +20% and the loser is liked less, at 75 +30%, the loser's armies may not pass and it may declare war to remove foreign influence, at 100 the loser loses trade, passage and envoy."));
+                }
                 el.Kids.Add(T("Right-click the city for gifts, trade, protection, vassalage and annexation. Attacking it means war with its protectors.", "small muted"));
             }
             else if (p.type == "independent")

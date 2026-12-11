@@ -25,7 +25,7 @@ public static partial class NewGame
     {
         var settings = new Settings
         {
-            continents = o.continents, fog = o.fog, seed = o.seed, size = o.size, numAI = Math.Max(5, Math.Min(60, ToInt32(o.numAI))), difficulty = o.difficulty, aggression = o.aggression,
+            continents = o.continents, fog = o.fog, seed = o.seed, size = o.size, numAI = Math.Max(5, Math.Min(100, ToInt32(o.numAI))), difficulty = o.difficulty, aggression = o.aggression,
             startingResources = o.startingResources, startingConditions = o.startingConditions, preset = o.preset, speed = o.speed,
             victory = new SettingsVictory { military = V(o, "military"), economic = V(o, "economic"), diplomatic = V(o, "diplomatic"), territorial = V(o, "territorial"), dynastic = V(o, "dynastic") },
             intervals = new SettingsIntervals { aiEval = null, diplomacy = 30, market = 1, events = 1 }, aiBonus = o.aiBonus, playerName = o.playerName, observer = o.observer,

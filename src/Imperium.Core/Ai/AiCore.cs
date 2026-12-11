@@ -545,6 +545,8 @@ public static partial class Ai
                 return sign * (L.inc * 3 + (kWins ? 0 : share * 0.5));
             }
             case "leave_coalition": return sign * L.inc * (kWins && clause.target == k.id ? 4 : 1.5);
+            case "stop_protection": case "stop_trade": case "end_pact": case "end_guarantee": case "end_access":
+                return PeaceTies.worth(state, k, L.inc, clause, kWins, kWins ? (w.att.Contains(k.id) ? w.defLeader : w.attLeader) : k.id);
             case "release_vassal":
             {
                 var V = clause.vassal != null ? state.K(clause.vassal.Value) : null; double vinc = V != null ? income(V) : 0;

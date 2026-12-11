@@ -143,6 +143,7 @@ public static partial class Subjects
     /// <summary>The host capital falls: the conqueror loots 30% of the vault. Called from transferProvince.</summary>
     public static void sackVault(World state, Province p, int? conqueror)
     {
+        if (Vaults.on(state)) return; // 2.2: the vault is its own building (Vaults)
         foreach (var f in state.federations)
         {
             if (state.K(f.leader)?.capital != p.id || f.vault == null || f.vault.gold == 0 || double.IsNaN(f.vault.gold)) continue;
@@ -156,6 +157,13 @@ public static partial class Subjects
     }
     static void splitFederation(World state, Federation f, string why)
     {
+        if (Vaults.on(state))
+        {
+            Vaults.split(state, f);
+            state.federations = state.federations.Where(x => x != f).ToList();
+            History.chronicle(state, "federation", $"The {f.name} broke apart ({why}); its vault and army were shared out equally.", f.members, 3);
+            return;
+        }
         double tot = Or(sumMap(f.vault.deposits), 1);
         {
             double paid = 0;
@@ -184,6 +192,7 @@ public static partial class Subjects
             initFederation(f);
             f.members = f.members.Where(m => state.K(m)?.alive == true).ToList();
             if (f.members.Count < 2) { splitFederation(state, f, "too few members"); continue; }
+            Vaults.monthly(state, f);
             int? elected = f.elected != null && f.elected.until > state.day && f.members.Contains(f.elected.kid) ? f.elected.kid : null;
             int? disgraced = f.disgraced != null && f.disgraced.until > state.day ? f.disgraced.kid : null;
             int pres = elected ?? f.members.Where(m => m != disgraced || f.members.Count == 1).OrderByDescending(m => Standing.powerScore(state, m)).First();

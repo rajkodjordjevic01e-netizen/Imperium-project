@@ -150,6 +150,13 @@ public partial class ArmyLayer : Node2D
                 DrawColoredPolygon(pts, new Color("#d8c08a")); DrawPolyline(new[] { pts[0], pts[1], pts[2], pts[0] }, new Color("#3a2a16"), 1.1f);
                 DrawLine(q + new Vector2(0, -r), q + new Vector2(0, r * 0.7f), new Color("#3a2a16"), 1f);
             }
+            if (m.Vault && cellPx > 3)
+            {   // 2.2 federation vault: a gold chest
+                var q = c + new Vector2(10, -7) * sc; float w = 5 * sc, h = 3.6f * sc;
+                DrawRect(new Rect2(q.X - w, q.Y - h / 2, 2 * w, h), new Color("#7a4e22")); DrawRect(new Rect2(q.X - w, q.Y - h / 2, 2 * w, h), new Color("#3a2a16"), false, 1f);
+                DrawRect(new Rect2(q.X - w, q.Y - h / 2 - 1.2f * sc, 2 * w, 1.4f * sc), new Color("#d4af37"));
+                DrawRect(new Rect2(q.X - 0.8f * sc, q.Y - 0.6f * sc, 1.6f * sc, 1.6f * sc), new Color("#d4af37"));
+            }
             if (m.Blockade)
             {   // 2.0.4 blockaded port: an anchor ring in navy blue
                 var q = c + new Vector2(9, 7) * sc; float r = 4 * sc;

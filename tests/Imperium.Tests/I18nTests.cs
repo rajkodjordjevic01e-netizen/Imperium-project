@@ -74,6 +74,7 @@ public class I18nTests
         foreach (var a in w.armies.Values()) A(a.name);
         if (w.fleets != null) foreach (var f in w.fleets.Values()) A(f.name);
         foreach (var f in w.federations) A(f.name);
+        foreach (var k in w.kingdoms) if (k.spyRoster != null) foreach (var sp in k.spyRoster) A(sp.name);
         if (w.tribes != null) foreach (var t in w.tribes) A(t.name);
         foreach (var (_, cu) in Imperium.Data.C.CULTURES) { A(cu.name); foreach (var r in cu.ranks) { A(r[1] as string); A(r[2] as string); } }
         return o;

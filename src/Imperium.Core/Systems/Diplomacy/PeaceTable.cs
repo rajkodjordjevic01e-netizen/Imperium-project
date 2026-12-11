@@ -44,7 +44,7 @@ public static partial class PeaceTable
     static readonly Dictionary<string, string> CB_TERM = new()
     {
         ["cede"] = "cede", ["gold"] = "tribute", ["reparations"] = "tribute", ["vassalize"] = "vassalize", ["humiliate"] = "humiliate", ["release_vassal"] = "release", ["release_province"] = "release",
-        ["independence"] = "independence", ["break_alliance"] = "leave", ["leave_federation"] = "leave", ["leave_coalition"] = "leave", ["prisoners"] = null, ["claims"] = null,
+        ["independence"] = "independence", ["stop_protection"] = "leave", ["stop_trade"] = "leave", ["end_pact"] = "leave", ["end_guarantee"] = "leave", ["end_access"] = "leave", ["break_alliance"] = "leave", ["leave_federation"] = "leave", ["leave_coalition"] = "leave", ["prisoners"] = null, ["claims"] = null,
     };
     public static double clauseCbMult(World state, War w, Clause clause)
     {
@@ -98,6 +98,7 @@ public static partial class PeaceTable
                     if (state.K(p.owner)?.capital == p.id) return Res.No("A capital cannot be released.");
                     return releaseRuler(state, p) != null ? Res.Ok() : Res.No("No noble house holds it: there is nobody to rule it.");
                 }
+            case "stop_protection": case "stop_trade": case "end_pact": case "end_guarantee": case "end_access": return PeaceTies.valid(state, clause, LL.id, mine);
             case "humiliate": case "prisoners": case "claims": return Res.Ok();
             case "independence": return w.goal == "independence" ? Res.Ok() : Res.No("Only in a war of independence.");
             default: return Res.No("Unknown clause.");
@@ -159,6 +160,7 @@ public static partial class PeaceTable
                 case "prisoners": parts.Add("return prisoners"); break;
                 case "claims": parts.Add("renounce claims"); break;
                 case "independence": parts.Add("independence"); break;
+                case "stop_protection": case "stop_trade": case "end_pact": case "end_guarantee": case "end_access": parts.Add(PeaceTies.describe(state, c)); break;
             }
         }
         return string.Join("; ", parts);

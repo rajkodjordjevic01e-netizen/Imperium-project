@@ -195,6 +195,7 @@ public static partial class Actions
             var terms = data.terms ?? new PeaceTerms { clauses = new List<Clause>() };
             var v = PeaceTable.termsValid(state, w, terms, !string.IsNullOrEmpty(data.terms?.winner) && data.terms.winner != Wars.sideOf(w, from)); if (!v.ok) return v;
         }
+        if (PeaceTies.banned(state, type, from, to)) return Res.No("A peace treaty forbids this for 10 years.");
         if (type == "alliance" && PeaceApply.allianceBanned(state, from, to)) return Res.No("A peace treaty forbids this alliance for 10 years.");
         if (type == "alliance" && Treaties.overlordOf(state, to) != null && Treaties.overlordOf(state, to) != from) return Res.No("They are a vassal and cannot ally.");
         if (type == "marriage") { var pair = marriageCandidates(state, from, to, data.rel); if (pair == null) return Res.No("No unmarried adults available on both sides."); }

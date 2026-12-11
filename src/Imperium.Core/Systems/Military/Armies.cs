@@ -385,7 +385,7 @@ public static partial class Armies
     public static bool canEnter(World state, int kid, Province p)
     {
         if (kid == BARBARIAN) return true;
-        if (p.owner == null) return true;
+        if (p.owner == null) return p.cityState == null || !Influence.barred(state, kid, p); // 2.2: a loyal city state bars the losing protector
         if (p.owner == kid || p.controller == kid) return true;
         int o = p.owner.Value;
         if (Wars.isAtWar(state, kid, o)) return true;
@@ -567,6 +567,7 @@ public static partial class Armies
             else if (canAttackProvince(state, a.owner, p) && (a.stance == "attack" || a.task != null)) siegeOrOccupy(state, a, p, rng);
         }
         sieges(state, rng);
+        Vaults.daily(state, rng); // 2.2: the federation vault's own siege
     }
     static bool arrive(World state, Army a, Rng rng)
     {
@@ -640,6 +641,9 @@ public static partial class Armies
             var sideB = alive.Where(x => !hostile(state, x.owner, B.owner) && hostile(state, x.owner, A.owner)).ToList();
             bool bIsDef = sideB.Any(x => x.owner == p.controller) || (!sideA.Any(x => x.owner == p.controller) && sideB.Any(x => x.path.Count == 0));
             var att = bIsDef ? sideA : sideB; var def = bIsDef ? sideB : sideA;
+            // 2.2 Border Friction: a battle fought on a third realm's land is an incident against both sides
+            if (state.genVersion >= 4 && p.owner is int third && third >= 0 && A.owner >= 0 && B.owner >= 0 && third != A.owner && third != B.owner && !Wars.isAtWar(state, third, A.owner) && !Wars.isAtWar(state, third, B.owner))
+            { CasusBelli.addIncident(state, third, A.owner); CasusBelli.addIncident(state, third, B.owner); }
             if (battle(state, p, att, def, rng) == null) return;
         }
     }

@@ -21,7 +21,7 @@ public struct ProvMark
 {
     public int Pid; public float X, Y;
     public byte Kind;          // 0 none, 1 capital, 2 own capital, 3 free city, 4 barbarian camp, 5 fortress 3+
-    public bool GreatPower, Siege, Plague, Blockade, Camp;   // 2.0.4: port blockaded; an army camp stands here
+    public bool GreatPower, Siege, Plague, Blockade, Camp, Vault;   // 2.0.4: port blockaded; an army camp stands here
     public bool HomeWater, Disputed; public float AX, AY;    // 2.0.5: the player's home waters / disputed waters, drawn at the sea anchor
     public int Fort;           // fortress level (Military mode label)
     public uint Holy;          // holy site faith colour + 1 (0 = none)
@@ -119,7 +119,7 @@ public static class MapMarks
             if (!fog)
             {
                 pm.Siege = p.siege != null; pm.Plague = p.plague != null && p.plague != 0;
-                pm.Blockade = p.coastal && Blockade.isBlockaded(s, p); pm.Camp = p.armyCamp != null;
+                pm.Blockade = p.coastal && Blockade.isBlockaded(s, p); pm.Camp = p.armyCamp != null; pm.Vault = Vaults.fedAt(s, p.id) != null; // 2.2: the federation vault
                 if (p.anchor != null && HomeWaters.isSea(p))
                 {
                     pm.AX = (float)(p.anchor[0] + 0.5); pm.AY = (float)(p.anchor[1] + 0.5);
@@ -130,7 +130,7 @@ public static class MapMarks
                 if (p.special != null) pm.Special = C.SPECIAL_RESOURCES[p.special]?.icon;
                 if (p.owner != null) pm.Fort = (int)Economy.lvl(p, "fortress");
             }
-            if (pm.Kind != 0 || pm.Siege || pm.Plague || pm.Blockade || pm.Camp || pm.Disputed || pm.HomeWater || pm.Holy != 0 || pm.Special != null || pm.Fort > 0) o.Add(pm);
+            if (pm.Kind != 0 || pm.Siege || pm.Plague || pm.Blockade || pm.Camp || pm.Vault || pm.Disputed || pm.HomeWater || pm.Holy != 0 || pm.Special != null || pm.Fort > 0) o.Add(pm);
         }
         return o.ToArray();
     }

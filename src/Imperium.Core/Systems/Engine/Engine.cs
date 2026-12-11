@@ -106,10 +106,11 @@ public static partial class Engine
         if (M(Cadence.Dom("events", 0))) Events.eventsMonthly(state, D(Cadence.SYS_EVENTS));
         if (M(Cadence.Dom("barbarians", 0))) { Barbarians.barbariansMonthly(state, D(Cadence.SYS_BARBARIANS)); Expansion.independentsMonthly(state, D(Cadence.SYS_INDEPENDENTS)); }
         if (M(Cadence.Dom("citystates", 0))) { CityStates.monthly(state, D(Cadence.SYS_CITYSTATES)); CityStates.aiMonthly(state, D(Cadence.SYS_CITYSTATES, 1)); Confederation.aiMonthly(state, D(Cadence.SYS_CONFED)); } // 2.1
+        if (M(Cadence.Dom("citystates", 0))) Spies.monthly(state); // 2.2 espionage: ageing spies, automatic forgery exposure
         if (M(Cadence.Dom("relations", 0))) Relations.driftRelations(state);
         if (M(Cadence.Dom("diplomacy", 0))) prof("diplomacyMonthly", () => DiplomacyMonthly.diplomacyMonthly(state, D(Cadence.SYS_DIPLOMACY), Cadence.Yearly(state, Cadence.Dom("diplomacy", 0))));
         if (M(Cadence.Dom("culture", 0))) { Culture.cultureMonthly(state); Ranks.ranksMonthly(state); }
-        if (M(Cadence.Dom("autonomy", 0))) { Autonomy.autonomyMonthly(state); Crown.crownMonthly(state, D(Cadence.SYS_CROWN)); foreach (var k in Live(state.kingdoms)) if (k.isPlayer && !k.autoManage) Governors.stewardMonthly(state, k); }
+        if (M(Cadence.Dom("autonomy", 0))) { Governors.houseGovernorsMonthly(state); Autonomy.autonomyMonthly(state); Crown.crownMonthly(state, D(Cadence.SYS_CROWN)); foreach (var k in Live(state.kingdoms)) if (k.isPlayer && !k.autoManage) Governors.stewardMonthly(state, k); }
         if (M(Cadence.Dom("faith", 0))) prof("faith", () => Faith.faithMonthly(state));
         if (M(Cadence.Dom("visibility", 0))) { updateVisibility(state); VictoryRules.checkVictory(state); }
     }

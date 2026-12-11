@@ -3,7 +3,7 @@ namespace Imperium.Sim;
 /// <summary>territory/rebellion.js: rebels become real kingdoms; revolts, separatism, civil wars.</summary>
 public static partial class Rebellion
 {
-    public const int MAX_KINGDOMS = 120;
+    public const int MAX_KINGDOMS = 160; // 2.2: room for 75+ realms (Rajko)
     public sealed class NewKingdomOpts { public string culture, religion, name, personality; public List<int> provinces; public Character ruler; public int? parent; public int? leaderFrom; }
     public static Kingdom newKingdom(World state, Rng rng, NewKingdomOpts o)
     {

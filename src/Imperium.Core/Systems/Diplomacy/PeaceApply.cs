@@ -47,6 +47,7 @@ public static partial class PeaceApply
                         break;
                     }
                 case "leave_federation": Treaties.leaveFederation(state, ll, "by the terms of a peace"); break;
+                case "stop_protection": case "stop_trade": case "end_pact": case "end_guarantee": case "end_access": PeaceTies.apply(state, c, LL, wl); break;
                 case "leave_coalition":
                     foreach (var co in state.coalitions) if (co.target == c.target) co.members = co.members.Where(m => m != ll).ToList();
                     History.chronicle(state, "coalition", $"By the peace, {LL.name} left the coalition against {state.K(c.target)?.name}.", new[] { ll, c.target ?? -1 }, 1);

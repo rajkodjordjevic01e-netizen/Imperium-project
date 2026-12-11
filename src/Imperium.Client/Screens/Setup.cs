@@ -66,7 +66,7 @@ public sealed class SetupScreen
                         "Separate landmasses divided by open sea, plus scattered small islands. Crossing between continents needs a fleet.")
                 ).W(430),
                 Col(
-                    Field("AI kingdoms", Range(10, 80, 1, St.numAI, v => St.numAI = v, v => $"{v:0} rivals"), "The specification target is 30–50; more kingdoms are slower. Up to 80 suits the Extreme world."),
+                    Field("AI kingdoms", Range(10, 100, 1, St.numAI, v => St.numAI = v, v => $"{v:0} rivals"), "The specification target is 30–50; more kingdoms are slower. Up to 100 suits the Extreme world."),
                     Field("AI aggression", Range(0.3, 2, 0.1, St.aggression, v => St.aggression = Math.Round(v, 1), v => $"×{v:0.0}")),
                     Field("Difficulty", Col(Choice(C.DIFFICULTY.Select(kv => O(kv.Key, kv.Value.name, kv.Value.desc)), St.difficulty, v => Set(() => St.difficulty = v)), T($"{d.name}: {d.desc}", "small muted"))),
                     Field("Starting resources", Choice(new[] { O("low", "Scarce"), O("normal", "Normal"), O("high", "Plentiful") }, St.startingResources, v => Set(() => St.startingResources = v))),

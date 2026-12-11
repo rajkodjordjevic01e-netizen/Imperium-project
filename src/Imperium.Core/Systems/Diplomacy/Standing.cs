@@ -98,6 +98,7 @@ public static class Standing
         History.chronicle(state, "great_power", $"{k.name} is no longer a Great Power.", new[] { k.id }, 2);
         state.treaties = state.treaties.Where(t => !(t.a == k.id && (t.type == "gp_tribute" || t.type == "sphere"))).ToList();
     }
+    public const double HONOR_DRIFT = 0.02, RELEASE_HONOR_MIN = 1000;
     public static void standingMonthly(World state)
     { using var __prof = Imperium.Core.Prof.S("standingMonthly");
         foreach (var k in state.kingdoms)
@@ -105,6 +106,7 @@ public static class Standing
             if (!k.alive || k.id < 0) continue;
             if (k.honor == null) k.honor = HONOR["start"];
             if (state.day - (k.lastTreatyBreak ?? -1e9) > HONOR["goodYears"] * DPY) addHonor(state, k, 1 / (HONOR["goodYears"] * 12));
+            if (state.genVersion >= 4) { double h = k.honor ?? HONOR["start"]; k.honor = h + (HONOR["start"] - h) * HONOR_DRIFT; } // 2.2: honour drifts back toward 50 (2% of the gap a month)
             bool peace = Wars.warsOf(state, k.id).Count == 0;
             addThreat(state, k, -(THREAT["decayYear"] + (peace ? THREAT["peaceDecayYear"] : 0)) / 12);
             if (isGreatPower(state, k.id)) k.prestige = Or(k.prestige, 0) + GREAT_POWER.prestigePerMonth;

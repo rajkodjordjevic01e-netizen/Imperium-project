@@ -19,7 +19,7 @@ public class OverCapAttritionTests
         big.general = gen.id; gen.post = new Post { type = "general", army = big.id };
         var extras = new List<Army>();
         for (int i = 0; i < caps.count; i++) extras.Add(Armies.createArmy(w, k, k.capital, NumMap.Of(("militia", 200 + i))));
-        // now one army too many: the smallest (militia 200) must melt away; both must fit within 30 days
+        // now one army too many: the NEWEST must be gone within 30 days; the big one must fit
         var rng = new Rng(7);
         for (int d = 0; d < 30; d++) { w.day++; Armies.overCapAttrition(w, rng); }
         Assert.True(Armies.soldiersOf(big) <= caps.size);
@@ -27,8 +27,8 @@ public class OverCapAttritionTests
         Assert.Equal(30, big.units.Get("bodyguard", 0));
         Assert.Equal(gen.id, big.general);
         Assert.True(gen.alive);
-        Assert.Null(w.armies[extras[0].id]);
+        Assert.Null(w.armies[extras[^1].id]);
         Assert.Equal((int)caps.count, Armies.fieldArmiesOf(w, k.id).Count);
-        Assert.Equal(200 + 1, Armies.soldiersOf(extras[1])); // armies that fit are untouched
+        if (extras.Count > 1) Assert.Equal(200, Armies.soldiersOf(extras[0])); // older armies that fit are untouched
     }
 }

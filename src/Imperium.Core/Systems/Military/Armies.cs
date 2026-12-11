@@ -325,9 +325,9 @@ public static partial class Armies
             var caps = armyCaps(state, k);
             HashSet<int> extra = null;
             if (field.Count > caps.count)
-            {   // keep the largest armies (ties: oldest id); the rest are extra
+            {   // 2.0.6 (Rajko): the newest armies beyond the count cap melt away and are fully disbanded within ~30 days (20%/day)
                 var order = new List<Army>(field);
-                order.Sort((x, y) => { int c = soldiersOf(y).CompareTo(soldiersOf(x)); return c != 0 ? c : x.id.CompareTo(y.id); });
+                order.Sort((x, y) => x.id.CompareTo(y.id));
                 extra = new HashSet<int>(); for (int i = (int)caps.count; i < order.Count; i++) extra.Add(order[i].id);
             }
             bool notified = false;

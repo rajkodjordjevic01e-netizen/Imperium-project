@@ -9,7 +9,7 @@ The interface is in English, Serbian Cyrillic and Serbian Latin.
 IMPERIUM is inspired by the systems of browser strategy games such as Imperia Online. It copies no names, art, text,
 branding or assets from them. It is a personal project for one player and is not published anywhere.
 
-**Current release: 2.0.5 (2026-12-11).** Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
+**Current release: 2.0.6 (2026-12-11).** Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
 from is frozen at 1.4.7 on the `patch-1.4.7` branch.
 
 ## Install and play (Windows)
@@ -102,6 +102,7 @@ whose findings drove the next step. Dates are UTC.
 | 2026-12-10 | **2.0.3** | Recruit into an army: troops train at the nearest province and march to it as a column the enemy can intercept (+3% cost per day of march, up to +30%; 80% morale on arrival; needs a supply path in enemy land; the AI uses it too). Run Journal tracks naval activity |
 | 2026-12-11 | **2.0.4** | A realm whose every province is occupied is no longer annexed outright: land changes hands only at the peace table. Sea blockades: a hostile warship in an enemy port stops its sea trade and shipyard (-25% trade income, -1 happiness a month), a blockaded besieged city starves twice as fast while an open port gets +50% siege supplies, blockades add up to 5 war score, the AI blockades the coastal cities it besieges. Army camps (right-click "Make camp": 5,000 gold, 1,500 wood, 2,000 stone, 1,000 iron; not in your capital): half supply loss, refills 0.5% a day toward full strength at half price, -10% if caught on the first day, the empty camp stands 5 days; the AI camps after costly battles. Run Journal counts blockaded port-days and camps |
 | 2026-12-11 | **2.0.5** | The AI reads the ground: its battle odds use the real combat rules (terrain defence, cavalry and archer terrain factors, river crossings x1.15, passes, hill bonuses, fortresses), its campaign plans weigh march length, siege time and winter or desert attrition (Northerners ignore winter), it waits on good ground near an enemy it cannot beat in the open and avoids attacks across rivers or into mountains. Home waters: the sea tiles touching your land (beyond them is neutral) give your fleets +10% there, on top of the ship-type bonus, in auto-resolve and manual battles; shown on the map. Tiles touching two realms are disputed: -10 opinion both ways, a "Border dispute" casus belli (the winner takes the tiles) or buy/sell them by diplomacy (from 500 gold, more for ports, capitals, rivals and trade); the AI does both. Rivers: Light and Medium ships sail them, Heavy ships cannot; Medium ships fight 5% worse on rivers |
+| 2026-12-11 | **2.0.6** | When the army count cap drops (a building lost), the newest army beyond the cap suffers heavy attrition and is fully disbanded within 30 days |
 
 Full details for 1.x: `CHANGELOG.md` and `docs/RELEASE_REPORT_*.md` on the `patch-1.4.7` branch. 2.0: `docs/PORT_PROGRESS.md`.
 

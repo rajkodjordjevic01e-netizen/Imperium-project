@@ -4,8 +4,7 @@ namespace Imperium.Sim;
 /// 2.2 The Federation Vault is a building on one tile (Rajko 2026-12-11). 2.2.1 hotfix (Rajko): it may stand in ANY province
 /// of the president except a capital, and that province carries the trait "Federation Vault". The AI (and the first
 /// placement for the player) picks the strongest non-capital province: highest fortress, then inland, then most people.
-/// The president may move it to another of its non-capital provinces (cost: a level-1 vault, once a year; gold kept). It
-/// stays there even when the presidency passes on. It is a special siege target: once enemies hold its province, the
+/// It cannot be moved (Rajko, 2.2.2). It stays there even when the presidency passes on. It is a special siege target: once enemies hold its province, the
 /// vault still holds out behind its own walls (three times the strength of a fortress of the province's level, at least 4,
 /// and siege damage counts half) with a small guard (150 + 30 per vault level) and the province's fortress defence bonus,
 /// and supplies for 120 days. When it falls, the captor loots 50% of the gold, the rest is lost (scattered into the
@@ -25,8 +24,6 @@ public static class Vaults
     public static NumMap fullGuard(Federation f) { double n = GUARD_BASE + GUARD_PER_LEVEL * Math.Max(1, f.vault.level); return NumMap.Of(("spearman", Math.Round(n * 2 / 3)), ("archer", Math.Round(n / 3))); }
 
     public const string TRAIT = "Federation Vault";
-    public const double MOVE_DAYS = 365;
-    public static double moveCost => FED.cost[0];
     /// <summary>The province trait (2.2.1): "Federation Vault" where a vault stands, otherwise null.</summary>
     public static string trait(World s, Province p) => fedAt(s, p.id) != null ? TRAIT : null;
     static bool anyCapital(World s, int pid) { foreach (var k in s.kingdoms) if (k != null && k.alive && k.capital == pid) return true; return false; }
@@ -58,29 +55,6 @@ public static class Vaults
         if (!on(s) || f.vault == null || f.vault.pid != null) return;
         var p = siteFor(s, f); if (p == null) return;
         build(s, f, p.id);
-    }
-    public static Res canMove(World s, Kingdom k, Province p)
-    {
-        var f = Treaties.federationOf(s, k.id);
-        if (!on(s) || f?.vault == null) return Res.No("You are not in a federation.");
-        if (f.leader != k.id) return Res.No("Only the federation's president can place the vault.");
-        if (f.vault.pid == p.id) return Res.No("The vault already stands here.");
-        if (anyCapital(s, p.id)) return Res.No("The vault cannot be built in a capital.");
-        if (!fits(s, k, p, f)) return Res.No("Needs a province you own and hold.");
-        if (f.vault.siegeBy != null) return Res.No("The vault is under siege.");
-        if (f.vault.moved is double mv && s.day - mv < MOVE_DAYS) return Res.No("The vault was moved less than a year ago.");
-        double cost = FED.cost[0]; if (k.res["gold"] < cost) return Res.No($"Requires {Str(cost)} gold.");
-        return Res.Ok();
-    }
-    /// <summary>The president moves the vault (2.2.1): pays a level-1 vault, keeps the gold and the level.</summary>
-    public static Res move(World s, Kingdom k, Province p)
-    {
-        var r = canMove(s, k, p); if (!r.ok) return r;
-        var f = Treaties.federationOf(s, k.id); double cost = FED.cost[0];
-        Coin.book(s, k, -cost); Coin.toPeople(s, k, cost);
-        double lvl = f.vault.level; build(s, f, p.id); f.vault.level = lvl; f.vault.moved = s.day;
-        History.bump(s, "fed.vaultMoves", 1, k);
-        return Res.Ok($"The vault of the {f.name} now stands in {p.name}.");
     }
     static void build(World s, Federation f, int pid)
     {
@@ -201,5 +175,4 @@ public sealed partial class Vault
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public NumMap guard;
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? supplies;
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public int? siegeBy;
-    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? moved;
 }

@@ -120,16 +120,6 @@ public class Cleanup22Tests
         Assert.DoesNotContain(w.kingdoms, k => k.alive && k.capital == site.id);
         Assert.Equal(Vaults.TRAIT, Vaults.trait(w, site));
         Assert.True(f.vault.wallHp > 0);
-        ks[0].res["gold"] = 1e6;
-        Assert.False(Vaults.canMove(w, ks[0], w.provinces[ks[0].capital]).ok);
-        Assert.False(Vaults.canMove(w, ks[1], site).ok); // only the president places it
-        var other = ks[0].provinces.Select(pid => w.provinces[pid]).FirstOrDefault(q => q.id != site.id && q.id != ks[0].capital);
-        if (other != null)
-        {
-            Assert.True(Vaults.move(w, ks[0], other).ok);
-            Assert.Equal(other.id, f.vault.pid); Assert.Null(Vaults.trait(w, site));
-            Assert.False(Vaults.canMove(w, ks[0], site).ok); // once a year
-        }
         f.vault.gold = 10000; f.vault.level = 3;
         double before = ks[2].res["gold"];
         Vaults.capture(w, f, ks[2].id, "stormed");

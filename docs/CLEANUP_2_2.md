@@ -107,8 +107,8 @@ The Reckoner prices these terms for the AI.
 ## Federation vault (Systems/Diplomacy/Vaults.cs)
 
 **The building**
-- 2.2.1 hotfix: the vault stands in any province of the president EXCEPT a capital; that province shows the trait "Federation Vault". The AI (and the first placement) picks the highest fortress, then an inland province, then the most people. The president may move it via the right-click menu (cost of a level-1 vault, once a year; gold and level move with it). A vault found in a capital (2.2 saves, or a capital moved onto it) moves out on the next monthly check.
-- It stays put when the presidency passes on.
+- 2.2.1 hotfix: the vault stands in any province of the president EXCEPT a capital; that province shows the trait "Federation Vault". The AI (and the first placement) picks the highest fortress, then an inland province, then the most people. A vault found in a capital (2.2 saves, or a capital moved onto it) moves out on the next monthly check.
+- 2.2.2: the vault cannot be moved; it stays put, also when the presidency passes on.
 - Its walls are 3 times those of a fortress of the province's level, at least level 4. Siege damage counts half.
 - Guard: 150 + 30 per vault level (2/3 spearmen, 1/3 archers). It keeps the province's fortress defence.
 - It holds 120 days of supplies. Its walls repair 2% a day.

@@ -104,17 +104,17 @@ public static partial class Ai
             var p = state.provinces[e.loc]; if (p.owner != k.id || !hostile(state, k.id, e.owner)) continue;
             double es = strength(e.units, new NumMap());
             var mine = landArmies(state, k.id).Where(a => a.path.Count == 0 || a.task?.type == "defend" || a.task?.type == "garrison").OrderByDescending(a => strength(a.units, k.mods)).ThenBy(a => a.id).FirstOrDefault();
-            if (mine != null && odds(strength(mine.units, k.mods) / Math.Max(1, es)) > 0.7 && mine.task?.type != "defend") orderMove(state, mine, e.loc, new ArmiesTask { type = "defend", target = e.loc });
+            if (mine != null && battleOdds(state, k, mine, e.units, e.owner, e.loc) > 0.7 && mine.task?.type != "defend") orderMove(state, mine, e.loc, new ArmiesTask { type = "defend", target = e.loc });
         }
     }
     static bool retreatIfOutmatched(World state, Kingdom k, Mind mind, Army a)
     {
         if (a.path.Count == 0 || a.task == null) return false;
         int dest = a.task.target;
-        double mine = strength(a.units, k.mods);
-        double foe = 0; foreach (var e in armiesAt(state, dest)) if (hostile(state, k.id, e.owner)) foe += enemyStr(state, e);
-        if (foe == 0) return false;
-        double p = odds(mine / foe);
+        var foeU = new NumMap(); int foeOwner = -1;
+        foreach (var e in armiesAt(state, dest)) if (hostile(state, k.id, e.owner)) { foeOwner = e.owner; foreach (var kv in e.units) foeU[kv.Key] = Or(foeU[kv.Key], 0) + kv.Value; }
+        if (unitCount(foeU) == 0) return false;
+        double p = battleOdds(state, k, a, foeU, foeOwner, dest); // 2.0.5: on that ground
         double need = 0.5 - 0.15 * (P(mind.pers, "risk") - 1);
         if (p >= need) return false;
         var hops = pathHops(state, k.id, a.loc);
@@ -136,8 +136,14 @@ public static partial class Ai
             double es = enemyStr(state, e);
             var hops0 = new Dictionary<int, int>();
             int hl(Army a) { if (!hops0.TryGetValue(a.id, out var h)) { h = pathHops(state, k.id, a.loc)[e.loc]; h = h < 0 ? 99 : h; hops0[a.id] = h; } return h; }
-            var a = arms.Where(x => !assigned.Contains(x.id) && x.task?.type != "retreat" && odds(strength(x.units, k.mods) / Math.Max(1, es)) > 0.6 && unitCount(x.units) > 200).OrderBy(x => hl(x)).ThenBy(x => x.id).FirstOrDefault();
-            if (a == null) continue;
+            var a = arms.Where(x => !assigned.Contains(x.id) && x.task?.type != "retreat" && battleOdds(state, k, x, e.units, e.owner, e.loc) > 0.6 && unitCount(x.units) > 200).OrderBy(x => hl(x)).ThenBy(x => x.id).FirstOrDefault();
+            if (a == null)
+            {
+                // 2.0.5 positioning: too weak to strike it where it stands, so wait for it on better ground next door
+                var hold = holdGround(state, k, arms.Where(x => !assigned.Contains(x.id) && x.task?.type != "retreat" && unitCount(x.units) > 200).ToList(), e);
+                if (hold.army != null) { assigned.Add(hold.army.id); if (hold.army.loc != hold.pid && (hold.army.task == null || hold.army.task.target != hold.pid)) orderMove(state, hold.army, hold.pid, new ArmiesTask { type = "defend", target = hold.pid }); History.bump(state, "ai.terrain.hold"); }
+                continue;
+            }
             assigned.Add(a.id);
             if (a.task == null || a.task.target != e.loc) orderMove(state, a, e.loc, new ArmiesTask { type = "defend", target = e.loc });
         }
@@ -158,11 +164,19 @@ public static partial class Ai
                 {
                     var p = state.provinces[pid]; if (p.controller == k.id) continue;
                     int plen = hops[pid]; if (plen < 0) continue;
-                    double defStr = strength(p.garrison, E.mods) * (1 + 0.12 * Economy.lvl(p, "fortress")) * 1.5;
-                    foreach (var x in armiesAt(state, pid)) if (x.owner == eid) defStr += strength(x.units, E.mods);
-                    double p0 = odds(myStr / Math.Max(1, defStr)); if (p0 < 0.55) continue;
+                    // 2.0.5 terrain: the field battle on this ground (terrain, river, pass, hill culture, cavalry/archer factors),
+                    // then the walls (siege rule) or starving them out, the march over this ground and seasonal attrition
+                    var field = new NumMap(); foreach (var x in armiesAt(state, pid)) if (x.owner == eid) foreach (var kv in x.units) field[kv.Key] = Or(field[kv.Key], 0) + kv.Value;
+                    bool river = plen == 1 && crossesRiver(state, a.loc, pid);
+                    double pF = unitCount(field) > 0 ? odds(fieldRatio(a.units, k.mods, field, E.mods, p, river)) : 1;
+                    double rW = Economy.garrisonSize(p) > 0 ? myStr / Math.Max(1, wallStrength(p, E.mods)) : 99;
+                    double siegeDays = rW >= 99 ? 3 : odds(rW) > 0.7 ? 12 : starveDays(state, p);
+                    double march = marchFactor(p, plen);
+                    double attr = attritionShare(state, k, p, march * 4 + siegeDays);
+                    double pS = rW >= 99 ? 1 : Math.Max(odds(rW), 0.6 * (1 - attr));
+                    double p0 = pF * pS; if (p0 < 0.55) continue;
                     double worth = (p.stats != null ? provinceYield(state, k, p) : 50) * (E.capital == pid ? 2 : 1) * (aims.Contains(pid) ? 2 : 1) * (lost.Contains(pid) ? 1.6 : 1);
-                    double score = worth * p0 / (1 + plen * 0.5) * (1 + (rng.Next() - 0.5) * ad["estErr"] * 2);
+                    double score = worth * p0 * (1 - attr) / (1 + march * 0.5 + siegeDays / 60) * (1 + (rng.Next() - 0.5) * ad["estErr"] * 2);
                     if (bestPid == null || score > bestScore) { bestPid = pid; bestScore = score; }
                 }
             }
@@ -418,6 +432,7 @@ public static partial class Ai
         if ((state.day + k.id) % 5 != 0) return;
         blockadeSieges(state, k);
         campArmies(state, k);
+        if ((state.day / 5 + k.id) % 18 == 0) buyDisputedWaters(state, k);
         foreach (var f in Fleets.fleetsOf(state, k.id))
         {
             if (f.task != null || f.path.Count > 0 || f.cargo.Count > 0) continue;
@@ -427,13 +442,32 @@ public static partial class Ai
             foreach (var g in state.fleets.Values())
             {
                 if (!Fleets.navalHostile(state, k.id, g.owner) || g.owner < 0) continue;
-                if (odds(mine / Math.Max(1, Fleets.fleetPower(state, g, null))) < 0.65) continue;
+                // 2.0.5: judge the fight where it would happen: its kind of water and whose home waters they are
+                var gp = state.provinces[g.loc]; string gw = Fleets.waterAt(gp);
+                double mineThere = Fleets.fleetPower(state, f, gw) * (HomeWaters.isHome(state, k.id, g.loc) ? 1 + HomeWaters.BONUS : 1);
+                double theirsThere = Fleets.fleetPower(state, g, gw) * (g.owner >= 0 && HomeWaters.isHome(state, g.owner, g.loc) ? 1 + HomeWaters.BONUS : 1);
+                if (odds(mineThere / Math.Max(1, theirsThere)) < 0.65) continue;
                 var Pv = state.provinces; double d = Hypot(Pv[g.loc].cx - Pv[f.loc].cx, Pv[g.loc].cy - Pv[f.loc].cy);
                 if (d < bd && d < 80) { bd = d; best = g; }
             }
             if (best != null && Fleets.shipCount(best) > 0 && Fleets.orderSail(state, f, best.loc, new FleetTask { type = "hunt", target = best.id }).ok) History.bump(state, "naval.hunts");
         }
         foreach (var f in Fleets.fleetsOf(state, k.id)) if (f.task?.type == "hunt" && f.path.Count == 0) f.task = null;
+    }
+
+    /// <summary>2.0.5 disputed waters: about every 90 days the AI offers to buy the tiles it shares with another AI realm when the
+    /// asking price is no more than what the tiles are worth to itself (its own security and trade valuation, x1.2) and it can
+    /// pay it three times over. The seller takes the deal at its own price. Rivals don't trade waters; they fight for them.</summary>
+    static void buyDisputedWaters(World state, Kingdom k)
+    {
+        foreach (var b in state.kingdoms)
+        {
+            if (b == null || !b.alive || b.id == k.id || b.isPlayer || b.mind == null) continue;
+            var z = HomeWaters.disputedBetween(state, k.id, b.id); if (z.Count == 0) continue;
+            double ask = HomeWaters.priceOf(state, b.id, k.id, z), mine = HomeWaters.priceOf(state, k.id, b.id, z);
+            if (ask > mine * 1.2 || k.res["gold"] < ask * 3) continue;
+            if (HomeWaters.aiAcceptsSale(state, b.id, k.id, ask) && HomeWaters.sell(state, b.id, k.id).ok) History.bump(state, "waters.aiBuys");
+        }
     }
 
     /// <summary>2.0.4 camps: a field army bled below 75% of its strength (a costly battle, a long siege) makes camp where it stands

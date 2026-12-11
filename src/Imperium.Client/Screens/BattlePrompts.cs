@@ -80,7 +80,7 @@ public static class BattlePrompts
         }
         return Col(
             H3($"Sea battle off {p.name}"),
-            T("Light ships fight best on rivers, Medium ships in coastal waters, Heavy ships on the open ocean. Soldiers aboard sinking ships drown.", "small muted"),
+            T("Light ships fight best on rivers, Medium ships in coastal waters, Heavy ships on the open ocean. Heavy ships cannot sail rivers and Medium ships fight 5% worse on them. Soldiers aboard sinking ships drown.", "small muted"),
             RowC("nowrap", Box("Attacker", att), Box("Defender", def)),
             T("The game is paused. Let the battle resolve itself, or take the helm yourself. Mind the wind.", "small"),
             RowC("nowrap", T("").Cl("grow"), Btn("Auto-resolve", () => c.BattleChoiceImpl?.Invoke(false)), Btn("Fight it yourself", () => c.BattleChoiceImpl?.Invoke(true), "primary")));
@@ -108,7 +108,7 @@ public static class BattlePrompts
     public static (Imperium.Battle.Naval.Battle b, int me, string title) MakeNaval(World w)
     {
         var info = Fleets.pendingNavalInfo(w); if (info == null) return (null, 0, null);
-        Imperium.Battle.Naval.SideIn In(Fleets.NavalSideInfo s) => new() { name = s.name, flag = s.flag, owner = s.owner, ships = s.ships, morale = s.morale, admiral = s.admiral };
+        Imperium.Battle.Naval.SideIn In(Fleets.NavalSideInfo s) => new() { name = s.name, flag = s.flag, owner = s.owner, ships = s.ships, morale = s.morale, admiral = s.admiral, home = s.home };
         var b = Imperium.Battle.Naval.Create(In(info.attacker), In(info.defender), new Imperium.Battle.Naval.Opts { water = info.water, seed = (w.seed ?? w.settings?.seed ?? "") + ":sea:" + Js.Str(w.day) + ":" + info.p.id, playerSide = info.playerSide });
         return (b, info.playerSide, $"Sea battle off {info.p.name}");
     }

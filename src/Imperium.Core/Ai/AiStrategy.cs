@@ -35,13 +35,19 @@ public static partial class Ai
         if (coalition != null) foreach (var m in coalition.members) if (m != k.id) mine += perceivedField(state, k.id, m) * 0.8;
         var nearT = new HashSet<int>(); foreach (var pid in k.provinces) foreach (var nb in state.provinces[pid].neighbors) nearT.Add(nb.id);
         var tmods = T.mods ?? new NumMap();
-        bool takeable(Province q) => strength(q.garrison ?? new NumMap(), tmods) < mine * 0.5; // JS closure: sees the later "mine *= 0.6 / myWars" (cands use the reduced value)
+        // 2.0.5 terrain: how much harder their ground makes each province for our army mix (defence, river-free approach, pass,
+        // hill culture, our cavalry/archers on that ground); the same multipliers the battle resolver uses
+        var myMix = realmMix(state, k); double myTot = Math.Max(1, myMix.total);
+        var tfm = new Dictionary<int, double>();
+        double tf(Province q) { if (!tfm.TryGetValue(q.id, out var v)) { v = Clamp(defenceMult(q, tmods, false) * myTot / Math.Max(1, groundValue(myMix, q, true)), 0.7, 2.5); tfm[q.id] = v; } return v; }
+        bool takeable(Province q) => strength(q.garrison ?? new NumMap(), tmods) * tf(q) < mine * 0.5; // JS closure: sees the later "mine *= 0.6 / myWars" (cands use the reduced value)
         var wanted = T.provinces.Select(pid => state.provinces[pid]).Where(q => q.stats != null && (nearT.Contains(q.id) || q.coastal) && takeable(q))
             .OrderByDescending(q => provinceYield(state, k, q)).ThenBy(q => q.id).Take(4).ToList();
         double wallsAll = Math.Max(0, Actions.militaryPower(state, t) - fieldPower(state, t)) * 2;
-        double wallsNear = 0; foreach (var q in wanted) wallsNear += strength(q.garrison ?? new NumMap(), tmods);
+        double wallsNear = 0; foreach (var q in wanted) wallsNear += strength(q.garrison ?? new NumMap(), tmods) * tf(q);
         double walls = wallsNear + Math.Max(0, wallsAll - wallsNear) / 3;
-        double theirs = (perceivedFieldBloc(state, k.id, t, none ? 0.8 : 0.5) + walls) * (1 + noise(state, "estb", k.id, t, 30) * err);
+        double ground = wanted.Count > 0 ? wanted.Average(q => tf(q)) : 1; // their armies fight us on that ground
+        double theirs = (perceivedFieldBloc(state, k.id, t, none ? 0.8 : 0.5) * ground + walls) * (1 + noise(state, "estb", k.id, t, 30) * err);
         var co = coalitionAgainst(state, k.id); if (co != null) foreach (var m in co.members) if (m != t) theirs += perceivedField(state, k.id, m) * 0.5;
         double busy = Wars.warsOf(state, t).Count(w => !(w.att.Contains(k.id) || w.def.Contains(k.id)));
         theirs /= 1 + L.knobs["opportunism"] * ad.Get("opportunism", 1) * busy;
@@ -57,7 +63,7 @@ public static partial class Ai
             {
                 bool same = q.culture == k.culture || acc.Contains(q.culture);
                 double f = lost.Contains(q.id) || (cb.provinces?.Contains(q.id) ?? false) ? 0.75 : same ? 0.6 : 0.45;
-                return (pid: q.id, v: provinceYield(state, k, q) * f * (nearT.Contains(q.id) ? 1 : 0.6));
+                return (pid: q.id, v: provinceYield(state, k, q) * f * (nearT.Contains(q.id) ? 1 : 0.6) / tf(q));
             }).OrderByDescending(x => x.v).ThenBy(x => x.pid).Take((int)Math.Min(n, Math.Max(1, T.provinces.Count - 1))).ToList();
         if (cands.Count == 0) return null;
         double glory = gloryOf(mind.pers, L.knobs);
@@ -68,6 +74,7 @@ public static partial class Ai
         double riseSum = 0; foreach (var x in cands) riseSum = riseSum + provinceYield(state, k, state.provinces[x.pid]) * L.A * 0.6 + L.inc * 2;
         gains -= rise * riseSum;
         if (Rivals.areRivals(state, k.id, t)) gains *= RIVAL["warScore"];
+        if (wanted.Count > 0) gains *= 1 - wanted.Average(q => attritionShare(state, k, q, 60)); // 2.0.5: a winter (or desert summer) campaign there bleeds the army: wait it out
         if (coalition != null) { var Dg = dangerOf(state, k, L); gains = gains * 0.5 + (Dg.Eval(0) - Dg.Eval(0, t)) * 0.8; }
         double M = 10 + 8 / Math.Max(0.5, R);
         double armyUpM = (k.stats?.armyUpkeep?["gold"] ?? 0) * 30;

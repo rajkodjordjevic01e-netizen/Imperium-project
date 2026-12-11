@@ -92,6 +92,7 @@ public static class Relations
         o += Culture.cultureOpinion(ka, kb);
         if (kb != null && (kb.honor ?? 50) < 25) o -= 10;
         o += Rivals.rivalOpinion(state, a, b);
+        o += HomeWaters.opinion(state, a, b); // 2.0.5 disputed waters
         if (state.federations?.Count > 1 && FedRules.inRivalFeds(state, a, b)) o += FED.rivalOpinion;
         if (state.gpSuspect != null && state.gpSuspect.Count > 0 && state.gpSuspect[a + ":" + b] != 0) o += GREAT_POWER.suspicion["opinion"];
         return Round(Clamp(o, -100, 100));

@@ -50,6 +50,7 @@ public static class Report
         ("Landings / on enemy soil (total)", "naval.landings.landings|invasions"), ("Armies at sea now", "naval.embarkedNow"), ("Admirals appointed (total)", "naval.admirals.all"),
         ("Fleets with an admiral", "naval.admiralsNow"), ("AI fleet hunts (total)", "naval.hunts"), ("Median ships per realm", "naval.ships:med"),
         ("Blockaded port-days (total)", "naval.blockadeDays.all"), ("Port-days: player's ports / blockaded by the player", "naval.blockadeDays.player|byPlayer"), ("Blockades begun / AI blockade orders (total)", "naval.blockadeDays.begun|aiOrders"), ("Ports blockaded now", "naval.blockadedNow"),
+        ("Disputed sea tiles now / settled tiles", "naval.waters.disputed|settled"), ("Water sales / tiles sold / by AI (total)", "naval.waters.sales|tiles|ai"),
     };
     public static readonly (string label, string path)[] CAMP_NUMBERS =
     {

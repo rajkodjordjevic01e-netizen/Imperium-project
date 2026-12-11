@@ -92,9 +92,14 @@ public static partial class Fleets
     {
         var adm = f.admiral != null ? state.chars[f.admiral.Value] : null;
         double ab = adm != null && adm.alive ? adm.skills["martial"] * NV("admiralPerMartial") : 0;
-        double p = 0; foreach (var t in SHIP_TYPES) p += Or(f.ships[t], 0) * SHIPS[t].att * (water != null && SHIPS[t].home == water ? NV("homeWaterMult") : 1);
+        double p = 0; foreach (var t in SHIP_TYPES) p += Or(f.ships[t], 0) * SHIPS[t].att * waterMult(t, water);
         return p * (1 + ab);
     }
+    /// <summary>2.0.5 (Rajko): Light and Medium ships sail rivers, Heavy ships cannot; Medium ships fight at -5% on a river.</summary>
+    public const double MEDIUM_RIVER_PENALTY = 0.05;
+    public static bool canSailRiver(string type) => type != "heavy";
+    public static double waterMult(string type, string water) =>
+        water == null ? 1 : SHIPS[type].home == water ? NV("homeWaterMult") : water == "river" && type == "medium" ? 1 - MEDIUM_RIVER_PENALTY : 1;
     public static Fleet createFleet(World state, Kingdom k, int loc, NumMap ships = null, string name = null)
     {
         state.fleets ??= new IdMap<Fleet>();
@@ -164,7 +169,7 @@ public static partial class Fleets
     public static List<int> seaPath(World state, Fleet f, int to)
     {
         var P = state.provinces; if (f.loc == to) return new List<int>();
-        bool riverOk = SHIP_TYPES.All(t => t == "light" || !(f.ships[t] > 0));
+        bool riverOk = SHIP_TYPES.All(t => canSailRiver(t) || !(f.ships[t] > 0));
         int N = P.Count; var dist = new double[N]; Array.Fill(dist, double.PositiveInfinity); var prev = new int[N]; Array.Fill(prev, -1); var done = new bool[N];
         dist[f.loc] = 0; var open = new List<int> { f.loc };
         while (open.Count > 0)
@@ -187,7 +192,7 @@ public static partial class Fleets
     {
         if (f.battleLock) return Res.No("The fleet is in battle.");
         var path = seaPath(state, f, to);
-        if (path == null) return Res.No("No sea route (only Light ships sail rivers).");
+        if (path == null) return Res.No("No sea route (Heavy ships cannot sail rivers).");
         f.path = path; f.progress = 0; f.task = task;
         return new SailRes { ok = true, days = sailDays(state, f) };
     }
@@ -277,7 +282,8 @@ public static partial class Fleets
         NSide side(List<Fleet> fl, string role) => new NSide
         {
             role = role, fleets = fl, owner = fl[0].owner, morale = avg(fl.Select(f => f.morale).ToList()) + (fl.Any(f => f.flagshipAfloat && flagshipType(f) != null) ? NV("flagshipMorale") : 0),
-            start = sumShips(fl), lost = NumMap.Of(("light", 0.0), ("medium", 0.0), ("heavy", 0.0)), flagshipSunk = false, edge = gauge == role ? 1 + NV("windEdge") : 1,
+            start = sumShips(fl), lost = NumMap.Of(("light", 0.0), ("medium", 0.0), ("heavy", 0.0)), flagshipSunk = false,
+            edge = (gauge == role ? 1 + NV("windEdge") : 1) * (fl[0].owner >= 0 && HomeWaters.isHome(state, fl[0].owner, pid) ? 1 + HomeWaters.BONUS : 1), // 2.0.5: +10% in home waters
         };
         var A = side(attFleets, "attacker"); var D = side(defFleets, "defender");
         var log = new List<NumMap>(); int rounds = 0; string winner = null;

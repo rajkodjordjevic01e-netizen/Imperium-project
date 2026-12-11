@@ -38,6 +38,7 @@ public static class CasusBelli
         var kin = B.provinces.Where(pid => { var p = state.provinces[pid]; return (p.religion == A.religion && B.religion != A.religion) || (p.culture == A.culture && B.culture != A.culture); }).ToList();
         if (kin.Count > 0) o.Add(new WarsCb { type = "liberation", provinces = kin, why = "They rule our people" });
         var co = Treaties.coalitionAgainst(state, b); if (co != null && co.members.Contains(a)) o.Add(new WarsCb { type = "coalition", provinces = new List<int>(), why = "Coalition member" });
+        if (HomeWaters.disputedBetween(state, a, b) is { Count: > 0 } dz) o.Add(new WarsCb { type = HomeWaters.CB_TYPE, provinces = new List<int>(), why = $"{dz.Count} disputed sea tile{(dz.Count > 1 ? "s" : "")}" }); // 2.0.5
         if (FedRules.inRivalFeds(state, a, b)) o.Add(new WarsCb { type = "fed_rivalry", provinces = new List<int>(), why = "Our federations are rivals" });
         if (Standing.powerScore(state, b) < Standing.powerScore(state, a) * CB_RULES.subjugationRatio) o.Add(new WarsCb { type = "subjugation", provinces = new List<int>(), why = "Far weaker than us" });
         o.Add(new WarsCb { type = "none", provinces = new List<int>(), why = "No just cause" });
@@ -45,8 +46,8 @@ public static class CasusBelli
     }
     static readonly string[] PREF_SUB = { "subjugation", "coalition", "claim", "reconquest", "retribution", "border", "liberation", "holy" };
     static readonly string[] PREF_COA = { "coalition" };
-    static readonly string[] PREF_HUM = { "retribution", "coalition", "border", "claim", "reconquest", "holy", "liberation", "subjugation" };
-    static readonly string[] PREF_DEF = { "claim", "reconquest", "coalition", "holy", "border", "liberation", "retribution", "fed_rivalry", "subjugation" };
+    static readonly string[] PREF_HUM = { "retribution", "coalition", "border", HomeWaters.CB_TYPE, "claim", "reconquest", "holy", "liberation", "subjugation" };
+    static readonly string[] PREF_DEF = { "claim", "reconquest", "coalition", "holy", "border", "liberation", "retribution", "fed_rivalry", HomeWaters.CB_TYPE, "subjugation" };
     public static WarsCb bestCasusBelli(World state, int a, int b, string goal = "conquest")
     {
         var list = casusBelli(state, a, b);

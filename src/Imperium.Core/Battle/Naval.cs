@@ -24,8 +24,8 @@ public static class Naval
     static readonly string[] TYPES = { "heavy", "medium", "light" };
     static double NV(string k) => C.NAVAL[k];
 
-    public sealed class SideIn { public string name; public Flag flag; public int owner; public NumMap ships; public double morale = 100; public double admiral; }
-    public sealed class Side { public string name; public Flag flag; public int owner; public NumMap start, lost; public double morale, admiral; public bool flagshipSunk, fled, auto; }
+    public sealed class SideIn { public string name; public Flag flag; public int owner; public NumMap ships; public double morale = 100; public double admiral; public bool home; }
+    public sealed class Side { public string name; public Flag flag; public int owner; public NumMap start, lost; public double morale, admiral; public bool flagshipSunk, fled, auto, home; }
     public sealed class Ship
     {
         public int id, side; public string type; public double n, n0, hp, hpMax, x, y, heading, reload, tackT; public int? target; public (double x, double y)? dest;
@@ -58,7 +58,7 @@ public static class Naval
             double per = Math.Max(1, Math.Ceiling(total / MAX_TOKENS));
             var flagType = TYPES.FirstOrDefault(t => G(t) > 0);
             var st = new NumMap(); foreach (var kv in S.ships) st[kv.Key] = kv.Value;
-            b.sides.Add(new Side { name = S.name, flag = S.flag, owner = S.owner, start = st, lost = NumMap.Of(("light", 0.0), ("medium", 0.0), ("heavy", 0.0)), morale = S.morale + NV("flagshipMorale"), admiral = S.admiral, auto = side != b.playerSide });
+            b.sides.Add(new Side { name = S.name, flag = S.flag, owner = S.owner, start = st, lost = NumMap.Of(("light", 0.0), ("medium", 0.0), ("heavy", 0.0)), morale = S.morale + NV("flagshipMorale"), admiral = S.admiral, auto = side != b.playerSide, home = S.home });
             var tokens = new List<(string type, double n)>();
             foreach (var t in TYPES) { double n = G(t); while (n > 0) { double k = Math.Min(per, n); tokens.Add((t, k)); n -= k; } }
             double x0 = side == 0 ? 140 : SW - 140;
@@ -147,8 +147,8 @@ public static class Naval
                 s.reload = RELOAD * (0.85 + rng.Next() * 0.3);
                 double gauge = UpwindOf(b, s, shootAt) ? 1 + WIND.gauge : 1;
                 double aim = (b.wind.level == "strong" ? 1 - WIND.strongAim : 1) * (0.75 + 0.5 * rng.Next());
-                double home = C.SHIPS[s.type].home == b.water ? NV("homeWaterMult") : 1;
-                double dmg = C.SHIPS[s.type].att * s.n * RELOAD * 0.5 * aim * gauge * home * (1 + S.admiral) * (0.6 + 0.4 * Math.Min(1.2, S.morale / 100));
+                double home = Fleets.waterMult(s.type, b.water);
+                double dmg = C.SHIPS[s.type].att * s.n * RELOAD * 0.5 * aim * gauge * home * (S.home ? 1 + HomeWaters.BONUS : 1) * (1 + S.admiral) * (0.6 + 0.4 * Math.Min(1.2, S.morale / 100));
                 Hit(b, shootAt, dmg);
                 b.fx.Add(new Fx { kind = "shot", x = s.x, y = s.y, tx = shootAt.x, ty = shootAt.y, side = s.side });
             }
@@ -157,7 +157,7 @@ public static class Naval
                 if (o.side == s.side || !Alive(o)) continue;
                 double d = Dist(o.x, o.y, s.x, s.y); if (d > RADIUS[s.type] + RADIUS[o.type]) continue;
                 double gauge = UpwindOf(b, s, o) ? 1 + WIND.gauge : 1;
-                Hit(b, o, C.SHIPS[s.type].att * s.n * dt * 1.4 * gauge);
+                Hit(b, o, C.SHIPS[s.type].att * s.n * dt * 1.4 * gauge * (b.water == "river" && s.type == "medium" ? 1 - Fleets.MEDIUM_RIVER_PENALTY : 1) * (S.home ? 1 + HomeWaters.BONUS : 1));
                 if (rng.Chance(dt * 0.5)) { b.fx.Add(new Fx { kind = "board", x = (o.x + s.x) / 2, y = (o.y + s.y) / 2 }); b.shake = 1; }
                 double dd = d == 0 ? 1 : d, ux = (s.x - o.x) / dd, uy = (s.y - o.y) / dd; s.x += ux * 10 * dt; s.y += uy * 10 * dt;
             }

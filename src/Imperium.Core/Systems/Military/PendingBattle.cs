@@ -59,7 +59,7 @@ public static partial class Armies
 
 public static partial class Fleets
 {
-    public sealed class NavalSideInfo { public int owner; public string name; public Flag flag; public NumMap ships; public double morale, admiral, troops; public string admiralName; }
+    public sealed class NavalSideInfo { public int owner; public string name; public Flag flag; public NumMap ships; public double morale, admiral, troops; public string admiralName; public bool home; }
     public sealed class PendingNavalInfo { public Province p; public string water; public List<Fleet> att, def; public NavalSideInfo attacker, defender; public int playerSide; }
 
     /// <summary>fleets.js pendingNavalInfo: both fleets as the sea battle prompt and the sea battlefield need them.</summary>
@@ -75,7 +75,7 @@ public static partial class Fleets
             return new NavalSideInfo
             {
                 owner = fl[0].owner, name = k?.name ?? "Raiders", flag = k?.flag, ships = sumShips(fl), morale = avg(fl.Select(f => f.morale).ToList()),
-                admiral = adm != null ? adm.skills["martial"] * NV("admiralPerMartial") : 0, admiralName = adm?.name, troops = fl.Sum(f => carried(state, f)),
+                admiral = adm != null ? adm.skills["martial"] * NV("admiralPerMartial") : 0, admiralName = adm?.name, troops = fl.Sum(f => carried(state, f)), home = fl[0].owner >= 0 && HomeWaters.isHome(state, fl[0].owner, p.id),
             };
         }
         return new PendingNavalInfo { p = p, water = waterAt(p), att = att, def = def, attacker = Side(att), defender = Side(def), playerSide = att.Any(f => f.owner == state.playerId) ? 0 : 1 };

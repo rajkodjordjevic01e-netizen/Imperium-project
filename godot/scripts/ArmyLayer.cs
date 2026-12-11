@@ -133,6 +133,16 @@ public partial class ArmyLayer : Node2D
             }
             else if (m.Kind == 5 && cellPx > 4.5f) DrawRect(new Rect2(c - new Vector2(3, 3), new Vector2(6, 6)), new Color(40 / 255f, 30 / 255f, 20 / 255f, 0.85f));
             if (m.Siege) { var q = c + new Vector2(8, -8) * sc; float r = 6 * sc; Cross(q, r, new Color("#ffdddd"), 2); Cross(q, r, new Color("#a01010"), 1); }
+            if ((m.Disputed || m.HomeWater) && cellPx > 2.5f)
+            {   // 2.0.5 waters: a blue wave for the player's home waters, red for disputed ones
+                var q = ToScreen(new Vector2(m.AX, m.AY)); float r = 4 * sc;
+                var col = m.Disputed ? new Color("#c0392b") : new Color("#3d7cc9");
+                for (int k = 0; k < 2; k++)
+                {
+                    var y0 = q.Y + (k - 0.5f) * 3 * sc;
+                    DrawPolyline(new[] { new Vector2(q.X - r, y0), new Vector2(q.X - r / 2, y0 - 1.5f * sc), new Vector2(q.X, y0), new Vector2(q.X + r / 2, y0 - 1.5f * sc), new Vector2(q.X + r, y0) }, col, 1.3f);
+                }
+            }
             if (m.Camp && cellPx > 3)
             {   // 2.0.4 army camp: a small tent
                 var q = c + new Vector2(-10, 6) * sc; float r = 4.5f * sc;

@@ -209,6 +209,17 @@ public static class ContextMenu
         int kid = K.id;
         foreach (var w in Wars.warsOf(s, me.id).Where(w => Wars.sideOf(w, kid) != null && Wars.sideOf(w, kid) != Wars.sideOf(w, me.id)))
         { int wid = w.id; kit.Add($"War & peace terms: {w.name}…", () => c.OpenScreen("war", wid), "primary"); }
+        // 2.0.5 disputed home waters: buy their claim at their price, or sell yours at your price
+        var dz = HomeWaters.disputedBetween(s, me.id, kid);
+        if (dz.Count > 0)
+        {
+            double buy = HomeWaters.priceOf(s, kid, me.id, dz), sell = HomeWaters.priceOf(s, me.id, kid, dz);
+            kit.Btn($"Buy the disputed waters ({dz.Count} tile{(dz.Count > 1 ? "s" : "")})", HomeWaters.canSell(s, kid, me.id), "They give up their claim: the tiles become your home waters alone and the -10 opinion from the dispute ends. Their price grows with how much the tiles guard their ports and capital, how much you threaten them, and the trade the tiles carry.",
+                () => c.ActMsg("buyWaters", w => HomeWaters.aiAcceptsSale(w, kid, w.playerId!.Value, buy) ? (HomeWaters.sell(w, kid, w.playerId!.Value) is var r && r.ok, "Agreed: the waters are yours.") : (false, "They refuse to sell.")), $"{Num(buy)} gold");
+            var sellChk = HomeWaters.canSell(s, me.id, kid);
+            kit.Btn("Sell them our claim to the disputed waters", sellChk, "You give up your claim for gold: the tiles become their home waters alone and the -10 opinion from the dispute ends.",
+                () => c.ActMsg("sellWaters", w => HomeWaters.priceOf(w, kid, w.playerId!.Value, dz) >= sell * 0.8 && !Rivals.areRivals(w, kid, w.playerId!.Value) ? (HomeWaters.sell(w, w.playerId!.Value, kid) is var r && r.ok, "They paid for the waters.") : (false, "They won't pay that much.")), $"{Num(sell)} gold");
+        }
         foreach (var (type, a) in C.ACTIONS)
         {
             if (type == "peace") continue;

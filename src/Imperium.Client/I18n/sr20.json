@@ -649,5 +649,7 @@
  "by execution": "погубљењем",
  "in childbirth": "на порођају",
  "in an accident": "у несрећи",
- "The city sells to the leader first": "Град прво продаје водећем"
+ "The city sells to the leader first": "Град прво продаје водећем",
+ "{0} is breaking up at sea: your realm may keep {1} fleets of up to {2} ships. Return to port, merge or disband.": "{0} се распада на мору: твоја држава може имати {1} флоте од највише {2} бродова. Врати се у луку, споји или распусти флоту.",
+ "Your fleets are full: {0} fleets of up to {1} ships (room for {2} more).": "Твоје флоте су пуне: {0} флоте од највише {1} бродова (места за још {2})."
 }

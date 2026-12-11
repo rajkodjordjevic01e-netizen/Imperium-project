@@ -343,6 +343,7 @@ public static partial class Armies
                 double men = soldiersOf(a), loss = 0;
                 if (over) loss = men;
                 else if (men > caps.size) loss = men - caps.size;
+                if (over && men <= 0) { releaseGeneral(state, a); state.armies.Remove(a.id); History.bump(state, "overcap.disbanded"); continue; } // 2.2.5: a general with no soldiers left is not an army
                 if (loss <= 0) continue;
                 double take = Math.Min(loss, Math.Max(OVERCAP.minDaily, Math.Ceiling(Math.Max(men * OVERCAP.menShare, loss * (landed ? OVERCAP.landedShare : over ? OVERCAP.extraArmyShare : OVERCAP.excessShare)))));
                 if (landed && state.day - a.overCapLanded.Value >= OVERCAP.landedDays - 1) take = loss;

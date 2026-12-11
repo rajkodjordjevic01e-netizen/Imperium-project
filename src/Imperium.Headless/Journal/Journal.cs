@@ -110,6 +110,7 @@ public sealed class RunJournal : IJournalHook
         foreach (var a in s.armies.Values())
         {
             if (a.warband != null || a.owner < 0 || a.raid) continue;
+            if (s.K(a.owner)?.confederationGraceUntil is double g0 && s.day < g0) continue; // 2.2.5: confederation grace
             double cap = Armies.sizeCapOf(s, a), men = Armies.soldiersOf(a);
             if (men > cap) mark(a.id, $"{(a.fed != null ? "Federation Army of " : "")}{s.K(a.owner)?.name} army {a.id} {men} men, cap {cap}");
         }
@@ -117,6 +118,7 @@ public sealed class RunJournal : IJournalHook
         {
             if (k == null || !k.alive) continue;
             int n = Armies.fieldArmiesOf(s, k.id).Count; double cap = Armies.armyCaps(s, k).count;
+            if (k.confederationGraceUntil is double g && s.day < g) continue; // 2.2.5: a confederation's 90-day grace is not a breach
             if (n > cap) mark(-1 - k.id, $"{k.name} has {n} armies, cap {cap}");
         }
         if (overSince.Count > seen.Count) foreach (var key in overSince.Keys.ToList()) if (!seen.Contains(key)) overSince.Remove(key);

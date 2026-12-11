@@ -49,7 +49,7 @@ public static class Report
         ("Ships sunk (total)", "naval.sunk.ships"), ("Flagships sunk (total)", "naval.sunk.flagships"), ("Soldiers drowned (total)", "naval.sunk.drowned"),
         ("Landings / on enemy soil (total)", "naval.landings.landings|invasions"), ("Armies at sea now", "naval.embarkedNow"), ("Admirals appointed (total)", "naval.admirals.all"),
         ("Fleets with an admiral", "naval.admiralsNow"), ("AI fleet hunts (total)", "naval.hunts"), ("Median ships per realm", "naval.ships:med"),
-        ("Blockaded port-days (total)", "naval.blockadeDays.all"), ("Port-days: player's ports / blockaded by the player", "naval.blockadeDays.player|byPlayer"), ("Blockades begun / AI blockade orders (total)", "naval.blockadeDays.begun|aiOrders"), ("Ports blockaded now", "naval.blockadedNow"),
+        ("Blockaded port-days (total)", "naval.blockadeDays.all"), ("Port-days: player's ports / blockaded by the player", "naval.blockadeDays.player|byPlayer"), ("Blockades begun / AI blockade orders (total)", "naval.blockadeDays.begun|aiOrders"), ("Ports blockaded now", "naval.blockadedNow"), ("Ships broken up over a fleet cap / fleets lost (total) / fleets over a cap now", "naval.overCap.ships|fleets|now"),
         ("Disputed sea tiles now / settled tiles", "naval.waters.disputed|settled"), ("Water sales / tiles sold / by AI (total)", "naval.waters.sales|tiles|ai"),
     };
     public static readonly (string label, string path)[] CITY_NUMBERS =

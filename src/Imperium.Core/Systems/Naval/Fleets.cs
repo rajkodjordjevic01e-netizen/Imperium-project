@@ -126,6 +126,7 @@ public static partial class Fleets
         if (Economy.lvl(p, "harbor") < S.harbor) return Res.No($"{S.name} needs Harbor level {Str(S.harbor)}.");
         if (count < 1) return Res.No("Choose how many.");
         if (!hasRes(k.res, shipCost(type, count, k))) return Res.No("Not enough resources.");
+        if (capsOn(state) && shipRoom(state, k) < count) { var fc = fleetCaps(state, k); return Res.No($"Your fleets are full: {Str(fc.count)} fleets of up to {Str(fc.size)} ships (room for {Str(shipRoom(state, k))} more)."); }
         return new BuildRes { ok = true, cost = shipCost(type, count, k), days = S.days };
     }
     public static Res buildShips(World state, Kingdom k, Province p, string type, double count = 1)

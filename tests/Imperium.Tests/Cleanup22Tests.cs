@@ -213,3 +213,45 @@ public class Cleanup223Tests
         Assert.Equal(1, w.stats.counts["confed.court"]);
     }
 }
+
+public class Cleanup225Tests
+{
+    [Fact]
+    public void FleetsOverTheCapBreakUpAtSeaWithinThirtyDays()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "fc1", size = "small", numAI = 6, observer = true });
+        var k = w.kingdoms.First(x => x.alive && x.provinces.Any(pid => w.provinces[pid].coastal));
+        foreach (var pid in k.provinces) w.provinces[pid].buildings.Remove("harbor");
+        var port = w.provinces[k.provinces.First(pid => w.provinces[pid].coastal)];
+        var caps = Fleets.fleetCaps(w, k); Assert.Equal(1, caps.count); Assert.Equal(10, caps.size);
+        var f = Fleets.createFleet(w, k, port.id, NumMap.Of(("light", 16.0)));
+        var sea = w.provinces.First(p => p.seaWater != null && p.owner != k.id);
+        f.loc = sea.id; f.path.Clear();
+        Fleets.overCapTick(w); Assert.Equal(15, Fleets.shipCount(f)); // 6 extra, 1/30 of them (rounded up) on day 1
+        for (int d = 0; d < 29; d++) Fleets.overCapTick(w);
+        Assert.Equal(10, Fleets.shipCount(f)); Assert.Null(f.overCapSeaDays);
+        var g = Fleets.createFleet(w, k, sea.id, NumMap.Of(("light", 3.0))); // a second fleet over the count cap
+        for (int d = 0; d < 30; d++) Fleets.overCapTick(w);
+        Assert.Null(w.fleets[g.id]); Assert.NotNull(w.fleets[f.id]);
+        port.buildings["harbor"] = 1; // a fleet in its own harbour loses nothing
+        var h = Fleets.createFleet(w, k, port.id, NumMap.Of(("light", 20.0)));
+        for (int d = 0; d < 40; d++) Fleets.overCapTick(w);
+        Assert.Equal(20, Fleets.shipCount(h));
+        k.res["gold"] = 1e7; k.res["wood"] = 1e7; k.res["iron"] = 1e7;
+        Assert.False(Fleets.canBuildShips(w, k, port, "light", 1).ok); // 1 x 12 ships allowed, 30 afloat
+    }
+
+    [Fact]
+    public void ExtraArmyWithOnlyItsGeneralIsDisbanded()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "oc1", size = "small", numAI = 6, observer = true });
+        var k = w.kingdoms.First(x => x.alive && Armies.fieldArmiesOf(w, x.id).Count > 0);
+        var cap = Armies.armyCaps(w, k).count;
+        var a0 = Armies.fieldArmiesOf(w, k.id)[0];
+        int added = 0; while (Armies.fieldArmiesOf(w, k.id).Count <= cap) { var a = Armies.createArmy(w, k, a0.loc, NumMap.Of(("bodyguard", 1.0))); added++; Assert.True(added < 20); }
+        var last = Armies.fieldArmiesOf(w, k.id).OrderBy(a => a.id).Last();
+        Armies.overCapAttrition(w, new Rng("oc"));
+        Assert.Null(w.armies[last.id]);
+    }
+}
+

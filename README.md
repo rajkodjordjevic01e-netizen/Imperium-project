@@ -9,7 +9,7 @@ The interface is in English, Serbian Cyrillic and Serbian Latin.
 IMPERIUM is inspired by the systems of browser strategy games such as Imperia Online. It copies no names, art, text,
 branding or assets from them. It is a personal project for one player and is not published anywhere.
 
-**Current release: 2.2.3 (2026-12-11).** Windows installer: `installer/Imperium-Setup.exe` (2.2.3) (no prerequisites; see `installer/README.md`). Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
+**Current release: 2.2.4 (2026-12-11).** Windows installer: `installer/Imperium-Setup.exe` (2.2.4) (no prerequisites; see `installer/README.md`). Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
 from is frozen at 1.4.7 on the `patch-1.4.7` branch.
 
 ## Install and play (Windows)

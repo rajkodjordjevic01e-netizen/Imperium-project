@@ -294,6 +294,15 @@ public static class ContextMenu
         int aid = a.id; var loc = s.provinces[a.loc];
         kit.Add("Select (then right-click a destination)", () => c.SelectArmy(aid));
         if (a.path.Count > 0) kit.Add("Halt", () => c.Act("halt", w => { var x = w.armies[aid]; if (x != null) { x.path.Clear(); x.progress = 0; x.task = null; } return (true, null); }, null));
+        // 2.0.4 army camps
+        if (a.camp == null)
+        {
+            var me = s.K(a.owner); bool free = me != null && Camps.freeCampAt(s, me, loc);
+            kit.Btn("Make camp", Camps.canCamp(s, a), "2 days to pitch. In camp: supply falls half as fast and the army refills toward its full strength (0.5% a day, half the recruit price). It cannot march until the camp is struck (1 day). Caught on the first day it fights at -10%.",
+                () => c.Act("makeCamp", w => { var x = w.armies[aid]; if (x == null) return (false, "The army is gone."); var r = Camps.makeCamp(w, x); return (r.ok, r.reason); }, null),
+                free ? "camp standing: free" : "5k gold · 1.5k wood · 2k stone · 1k iron");
+        }
+        else if (a.camp.stage != "break") kit.Add("Break camp (1 day)", () => c.Act("breakCamp", w => { var x = w.armies[aid]; if (x == null) return (false, "The army is gone."); var r = Camps.breakCamp(w, x); return (r.ok, r.reason); }, null));
         var others = Armies.armiesAt(s, a.loc).Where(b => b != a && b.owner == a.owner && b.path.Count == 0).Select(b => b.id).ToList();
         if (others.Count > 0) kit.Add(others.Count > 1 ? $"Merge {others.Count} other armies into it" : "Merge 1 other army into it", () => c.Act("merge", w =>
         {

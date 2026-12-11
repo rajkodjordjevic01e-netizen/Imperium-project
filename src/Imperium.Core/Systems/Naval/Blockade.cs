@@ -7,7 +7,7 @@ namespace Imperium.Sim;
 /// </summary>
 public static class Blockade
 {
-    public const double SIEGE_DRAIN = 2, OPEN_PORT_SUPPLIES = 1.5, TRADE_LOSS = 0.25, HAPPY_PER_MONTH = 1;
+    public const double SIEGE_DRAIN = 2, OPEN_PORT_SUPPLIES = 1.5, TRADE_LOSS = 0.25, HAPPY_PER_MONTH = 1, WAR_SCORE = 5;
 
     /// <summary>Blockaded ports (province id -> blockading realm), rebuilt from the fleets on demand; never saved.</summary>
     public sealed class Cache { public double day = double.NaN; public Dictionary<int, int> by = new(); }

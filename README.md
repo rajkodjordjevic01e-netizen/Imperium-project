@@ -9,7 +9,7 @@ The interface is in English, Serbian Cyrillic and Serbian Latin.
 IMPERIUM is inspired by the systems of browser strategy games such as Imperia Online. It copies no names, art, text,
 branding or assets from them. It is a personal project for one player and is not published anywhere.
 
-**Current release: 2.0.3 (2026-12-10).** Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
+**Current release: 2.0.4 (2026-12-11).** Godot 4 with C# (.NET 8) on Windows. The JavaScript game it was rebuilt
 from is frozen at 1.4.7 on the `patch-1.4.7` branch.
 
 ## Install and play (Windows)
@@ -100,6 +100,7 @@ whose findings drove the next step. Dates are UTC.
 | 2026-12-10 | **2.0.1** | The Federation Army is fully separate from its leader's armies (own cap, paid by the vault); armies over a lowered cap lose random soldiers until they fit (about 30 days, never the general); wood and iron milestones in Forestry 5/8, Mining 5/8, Smithing 5, Architecture 5; Windows installer |
 | 2026-12-10 | **2.0.2** | Display settings (windowed fullscreen, fullscreen, windowed) and an interface/HUD scale that fits any screen; Settings on the main menu; Esc returns to the menu (asks first in a campaign); rename provinces, realm, family, heir and armies; Add to / Remove from crown land in the province panel and right-click menu; province sliders can be dragged again |
 | 2026-12-10 | **2.0.3** | Recruit into an army: troops train at the nearest province and march to it as a column the enemy can intercept (+3% cost per day of march, up to +30%; 80% morale on arrival; needs a supply path in enemy land; the AI uses it too). Run Journal tracks naval activity |
+| 2026-12-11 | **2.0.4** | A realm whose every province is occupied is no longer annexed outright: land changes hands only at the peace table. Sea blockades: a hostile warship in an enemy port stops its sea trade and shipyard (-25% trade income, -1 happiness a month), a blockaded besieged city starves twice as fast while an open port gets +50% siege supplies, blockades add up to 5 war score, the AI blockades the coastal cities it besieges. Army camps (right-click "Make camp": 5,000 gold, 1,500 wood, 2,000 stone, 1,000 iron; not in your capital): half supply loss, refills 0.5% a day toward full strength at half price, -10% if caught on the first day, the empty camp stands 5 days; the AI camps after costly battles. Run Journal counts blockaded port-days and camps |
 
 Full details for 1.x: `CHANGELOG.md` and `docs/RELEASE_REPORT_*.md` on the `patch-1.4.7` branch. 2.0: `docs/PORT_PROGRESS.md`.
 

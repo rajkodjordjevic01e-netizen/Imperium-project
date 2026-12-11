@@ -133,6 +133,19 @@ public partial class ArmyLayer : Node2D
             }
             else if (m.Kind == 5 && cellPx > 4.5f) DrawRect(new Rect2(c - new Vector2(3, 3), new Vector2(6, 6)), new Color(40 / 255f, 30 / 255f, 20 / 255f, 0.85f));
             if (m.Siege) { var q = c + new Vector2(8, -8) * sc; float r = 6 * sc; Cross(q, r, new Color("#ffdddd"), 2); Cross(q, r, new Color("#a01010"), 1); }
+            if (m.Camp && cellPx > 3)
+            {   // 2.0.4 army camp: a small tent
+                var q = c + new Vector2(-10, 6) * sc; float r = 4.5f * sc;
+                var pts = new[] { q + new Vector2(0, -r), q + new Vector2(r, r * 0.7f), q + new Vector2(-r, r * 0.7f) };
+                DrawColoredPolygon(pts, new Color("#d8c08a")); DrawPolyline(new[] { pts[0], pts[1], pts[2], pts[0] }, new Color("#3a2a16"), 1.1f);
+                DrawLine(q + new Vector2(0, -r), q + new Vector2(0, r * 0.7f), new Color("#3a2a16"), 1f);
+            }
+            if (m.Blockade)
+            {   // 2.0.4 blockaded port: an anchor ring in navy blue
+                var q = c + new Vector2(9, 7) * sc; float r = 4 * sc;
+                DrawArc(q, r, 0, Mathf.Tau, 16, new Color("#e8f0ff"), 2.4f); DrawArc(q, r, 0, Mathf.Tau, 16, new Color("#1b3c78"), 1.2f);
+                DrawLine(q + new Vector2(-r, -r), q + new Vector2(r, r), new Color("#1b3c78"), 1.2f);
+            }
             if (m.Plague && cellPx > 4) DrawCircle(c + new Vector2(-9, -6) * sc, 3 * sc, new Color("#7fd04f"));
             if (m.Holy != 0 && (mode == "religion" || cellPx > 6)) Outlined(font, c + new Vector2(-10 * sc, 4 * sc), "✦", (int)(12 * sc), Rgb(m.Holy - 1), Ink);
             if (m.Special != null && (mode == "resource" || cellPx > 10)) DrawString(Emoji(), c + new Vector2(6 * sc, 8 * sc), m.Special, HorizontalAlignment.Left, -1, (int)(11 * sc));

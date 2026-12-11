@@ -59,6 +59,17 @@ public static class ArmyPanel
         if (a.path.Count > 0) status = $"Marching to {s.provinces[a.path[^1]].name} · {Js.Str(Armies.estimateDays(s, a))} days";
         else if (a.siegeOf != null) status = $"Besieging {s.provinces[a.siegeOf.Value].name}";
         else if (a.task?.type == "pillage") status = "Pillaging";
+        if (a.camp != null)
+        {
+            // 2.0.4 camps (a march order given while camped waits for the camp to be struck)
+            if (a.camp.stage == "setup") status = Camps.fresh(s, a) ? "Pitching camp (exposed: -10% if attacked)" : "Pitching camp";
+            else if (a.camp.stage == "break") status = "Striking camp";
+            else
+            {
+                double full = Math.Min(Camps.original(a), k != null ? Armies.armyCaps(s, k).size : 1e9);
+                status = n < full - 0.5 ? $"In camp · refilling toward {Num(full)}" + (Camps.rate(s, a) < 1 ? " (half rate: no supply path)" : "") : "In camp · at full strength";
+            }
+        }
         el.Kids.Add(Card(Row(T(status), a.task != null ? T($"[{a.task.type}]", "small muted") : null)));
         el.Kids.Add(Kv("Soldiers", Num(n), "Strength", Num(Combat.strength(a.units, k?.mods ?? new NumMap())),
             "Speed", $"{Armies.armySpeed(s, a):F1} leagues/day".Replace(',', '.'),

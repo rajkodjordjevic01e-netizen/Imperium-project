@@ -417,6 +417,7 @@ public static partial class Ai
         }
         if ((state.day + k.id) % 5 != 0) return;
         blockadeSieges(state, k);
+        campArmies(state, k);
         foreach (var f in Fleets.fleetsOf(state, k.id))
         {
             if (f.task != null || f.path.Count > 0 || f.cargo.Count > 0) continue;
@@ -433,6 +434,28 @@ public static partial class Ai
             if (best != null && Fleets.shipCount(best) > 0 && Fleets.orderSail(state, f, best.loc, new FleetTask { type = "hunt", target = best.id }).ok) History.bump(state, "naval.hunts");
         }
         foreach (var f in Fleets.fleetsOf(state, k.id)) if (f.task?.type == "hunt" && f.path.Count == 0) f.task = null;
+    }
+
+    /// <summary>2.0.4 camps: a field army bled below 75% of its strength (a costly battle, a long siege) makes camp where it stands
+    /// if the realm can pay twice the price (or a camp of its own is still standing there), and strikes camp once it is whole again.
+    /// Any march order strikes the camp too.</summary>
+    static void campArmies(World state, Kingdom k)
+    {
+        foreach (var a in Armies.fieldArmiesOf(state, k.id))
+        {
+            if (a.embarked != null || a.transport != null || Armies.isFedArmy(a)) continue;
+            var p = state.provinces[a.loc];
+            double now = Combat.unitCount(a.units), full = Math.Min(Camps.original(a), Armies.armyCaps(state, k).size);
+            if (a.camp != null)
+            {
+                if (Camps.up(a) && a.siegeOf == null && now >= full * 0.98) Camps.breakCamp(state, a);
+                continue;
+            }
+            if (a.path.Count > 0 || (a.task != null && a.siegeOf == null) || now >= full * 0.75) continue;
+            if (Armies.armiesAt(state, p.id).Any(b => Armies.hostile(state, k.id, b.owner))) continue;
+            if (!Camps.freeCampAt(state, k, p) && !hasRes(k.res, Camps.COST, 2)) continue;
+            if (Camps.makeCamp(state, a).ok) History.bump(state, "camps.ai");
+        }
     }
 
     /// <summary>2.0.4: while it besieges a coastal city, the AI sends an idle fleet to blockade its port (the garrison then starves twice as fast).

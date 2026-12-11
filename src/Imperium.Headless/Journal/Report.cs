@@ -51,6 +51,11 @@ public static class Report
         ("Fleets with an admiral", "naval.admiralsNow"), ("AI fleet hunts (total)", "naval.hunts"), ("Median ships per realm", "naval.ships:med"),
         ("Blockaded port-days (total)", "naval.blockadeDays.all"), ("Port-days: player's ports / blockaded by the player", "naval.blockadeDays.player|byPlayer"), ("Blockades begun / AI blockade orders (total)", "naval.blockadeDays.begun|aiOrders"), ("Ports blockaded now", "naval.blockadedNow"),
     };
+    public static readonly (string label, string path)[] CAMP_NUMBERS =
+    {
+        ("Camps made / reused (total)", "camps.made.made|reused"), ("Camps struck / destroyed (total)", "camps.made.broken|destroyed"), ("AI camp orders / player camps (total)", "camps.made.ai|player"),
+        ("Soldiers regained in camp (total)", "camps.regenMen.all"), ("Armies in camp now", "camps.now"),
+    };
     public static JsonNode ValueAt(JsonObject row, string p)
     {
         if (row == null) return null;
@@ -144,6 +149,9 @@ public static class Report
         string Multi(JsonObject row, string p) { int bar = p.IndexOf('|'); if (bar < 0) return F(ValueAt(row, p)); int dot = p.LastIndexOf('.', bar); string b = p[..dot]; return string.Join(" / ", p[(dot + 1)..].Split('|').Select(x => F(ValueAt(row, b + "." + x)))); }
         foreach (var (label2, p) in NAVAL_NUMBERS) L.Add($"| {label2} | {string.Join(" | ", steps.Select(y => Multi(RowAt(cur.yearly, y), p)))} |");
         L.Add(""); L.Add("A port is blockaded while a hostile fleet lies in it (2.0.4); one port blockaded for one day is one port-day.");
+        L.Add(""); L.Add("## Army camps"); L.Add("");
+        L.Add($"| Metric | {string.Join(" | ", steps.Select(y => "y" + y))} |"); L.Add($"|---|{string.Join("|", steps.Select(_ => "---"))}|");
+        foreach (var (label2, p) in CAMP_NUMBERS) L.Add($"| {label2} | {string.Join(" | ", steps.Select(y => Multi(RowAt(cur.yearly, y), p)))} |");
         L.Add(""); L.Add("## Events"); L.Add("");
         string Per(string type) { var n = new List<string>(); for (int a = 0; a < last; a += 25) n.Add(cur.events.Count(e => (string)e["type"] == type && RunJournal.I(e["y"]) >= a && RunJournal.I(e["y"]) < a + 25).ToString()); return string.Join(" / ", n); }
         L.Add($"Per 25-year period: wars {Per("war")}; rebellions {Per("rebellion")}; realms fallen {Per("fall")}; treaties broken {Per("treaty_broken")}.");

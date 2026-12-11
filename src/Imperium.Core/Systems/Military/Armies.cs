@@ -236,6 +236,7 @@ public static partial class Armies
         var k = state.K(a.owner);
         if (k != null && fieldArmiesOf(state, k.id).Count >= armyCaps(state, k).count) return new SplitRes { reason = $"You can field at most {Str(armyCaps(state, k).count)} armies (War Academy raises this)." };
         foreach (var kv in units) a.units[kv.Key] -= kv.Value;
+        Camps.lowerPeak(a);
         var b = createArmy(state, k, a.loc, units, name);
         b.morale = a.morale; b.supply = a.supply;
         if (Combat.unitCount(a.units) == 0) disband(state, a);
@@ -266,6 +267,7 @@ public static partial class Armies
             a.units[kv.Key] -= kv.Value;
             if (p.owner == a.owner) { double back = kv.Value * UNITS[kv.Key].pop; p.pop += back; if (Strata.isNobleUnit(kv.Key)) p.nobles = Strata.nobles(p) + back; }
         }
+        Camps.lowerPeak(a);
         if (Combat.unitCount(a.units) == 0) disband(state, a, false);
         return Res.Ok();
     }
@@ -279,6 +281,7 @@ public static partial class Armies
         if (n > room) return Res.No($"The fortress has room for {Str(room)} more men.");
         foreach (var kv in units) if (Or(a.units[kv.Key], 0) < kv.Value) return Res.No("Not enough troops.");
         foreach (var kv in units) { a.units[kv.Key] -= kv.Value; p.garrison[kv.Key] = Or(p.garrison[kv.Key], 0) + kv.Value; }
+        Camps.lowerPeak(a);
         if (Combat.unitCount(a.units) == 0) { releaseGeneral(state, a); state.armies.Remove(a.id); }
         return Res.Ok();
     }
@@ -361,6 +364,7 @@ public static partial class Armies
             a.units[pick] = a.units[pick] - n; if (a.units[pick] <= 0) a.units.Remove(pick);
             take -= n;
         }
+        Camps.lowerPeak(a);
     }
     public static double armySpeed(World state, Army a)
     {
@@ -489,6 +493,7 @@ public static partial class Armies
         if (a.loc == to) { a.path = new List<int>(); a.task = task; return new MoveRes { ok = true, days = 0 }; }
         var path = findPath(state, a.owner, a.loc, to);
         if (path == null) return new MoveRes { reason = "No route: borders closed (need war, alliance or military access), or the target is across water and needs a fleet." };
+        if (a.camp != null) Camps.breakCamp(state, a); // 2.0.4: the army strikes camp (1 day), then marches
         if (a.siegeOf != null) endSiegeFor(state, a);
         a.path = path; a.progress = 0; a.task = task;
         return new MoveRes { ok = true, days = estimateDays(state, a) };
@@ -523,7 +528,7 @@ public static partial class Armies
             if (Combat.unitCount(a.units) <= 0) { releaseGeneral(state, a); state.armies.Remove(id); continue; }
             if (a.embarked != null) { if (state.fleets?[a.embarked.Value] == null) a.embarked = null; else continue; }
             supplyTick(state, a);
-            if (a.path.Count > 0 && a.siegeOf == null)
+            if (a.path.Count > 0 && a.siegeOf == null && a.camp == null) // 2.0.4: a camped army stays put until the camp is struck
             {
                 a.progress += armySpeed(state, a);
                 while (a.path.Count > 0 && a.progress >= edgeCost(state, a.loc, a.path[0]))
@@ -577,11 +582,12 @@ public static partial class Armies
         var k = state.K(a.owner);
         double n = Combat.unitCount(a.units);
         double forage = (p.pop / 8 + Economy.effLvl(p, "farm") * 120) * (1 + Or(k?.mods.Get("supply", 0) ?? 0, 0)) * (1 - p.devastation);
+        double drain = Camps.up(a) ? Camps.SUPPLY_DRAIN : 1; // 2.0.4: supply falls half as fast in camp
         if (friendly) a.supply = Math.Min(1, a.supply + 0.05);
-        else if (n > forage) a.supply = Math.Max(0, a.supply - 0.01 * Math.Min(3, n / Math.Max(1, forage)) * warehouseSupply(state, a.owner, p));
+        else if (n > forage) a.supply = Math.Max(0, a.supply - 0.01 * Math.Min(3, n / Math.Max(1, forage)) * warehouseSupply(state, a.owner, p) * drain);
         else a.supply = Math.Min(1, a.supply + 0.01);
-        if (k != null && k.res["food"] <= 0) a.supply = Math.Max(0, a.supply - 0.02);
-        if (!friendly) a.supply = Math.Max(0, a.supply - Seasons.winterAttrition(state, p, k));
+        if (k != null && k.res["food"] <= 0) a.supply = Math.Max(0, a.supply - 0.02 * drain);
+        if (!friendly) a.supply = Math.Max(0, a.supply - Seasons.winterAttrition(state, p, k) * drain);
         if (a.supply < 0.4)
         {
             double loss = (0.4 - a.supply) * 0.01;
@@ -647,8 +653,8 @@ public static partial class Armies
         else du = sumUnits(def);
         bool river = att.Any(a => a.crossedRiver != null && state.day - a.crossedRiver.Value <= 2);
         var res = opts.result ?? Combat.resolveBattle(
-            new Combat.Side { units = au, mods = sideMods(state, aK), formation = att[0].formation, general = bestGeneral(state, att), morale = avgMorale(att) },
-            new Combat.Side { units = du, mods = dK != null && dK >= 0 ? state.kingdoms[dK.Value].mods : sideMods(state, BARBARIAN), formation = def.Count > 0 && !string.IsNullOrEmpty(def[0].formation) ? def[0].formation : "balanced", general = bestGeneral(state, def), morale = def.Count > 0 ? avgMorale(def) : 100 },
+            new Combat.Side { units = au, mods = Camps.freshMods(state, att, sideMods(state, aK)), formation = att[0].formation, general = bestGeneral(state, att), morale = avgMorale(att) },
+            new Combat.Side { units = du, mods = Camps.freshMods(state, def, dK != null && dK >= 0 ? state.kingdoms[dK.Value].mods : sideMods(state, BARBARIAN)), formation = def.Count > 0 && !string.IsNullOrEmpty(def[0].formation) ? def[0].formation : "balanced", general = bestGeneral(state, def), morale = def.Count > 0 ? avgMorale(def) : 100 },
             new Combat.Ctx { terrain = p.terrain, river = river, pass = p.pass, fort = opts.fort, assault = opts.fort != null }, rng);
         distributeSurvivors(att, au, res.attacker.survivors);
         if (opts.garrison != null)
@@ -712,6 +718,7 @@ public static partial class Armies
     }
     public static void retreat(World state, Army a)
     {
+        Camps.overrun(state, a);
         var P = state.provinces;
         int? best = null; double bd = double.PositiveInfinity;
         foreach (var n in P[a.loc].neighbors)

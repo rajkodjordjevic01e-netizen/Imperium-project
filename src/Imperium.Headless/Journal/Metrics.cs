@@ -140,6 +140,10 @@ public static class Metrics
         // 2.0.4 blockades: port-days = one port blockaded for one day
         W("naval", "blockadeDays", "Blockaded port-days, blockades begun, AI blockade orders (cumulative)", (s, c) => new Dictionary<string, double?> { ["all"] = Cnt(s, "naval.blockadeDays"), ["player"] = Cnt(s, "naval.blockadeDays.player"), ["byPlayer"] = Cnt(s, "naval.blockadeDays.byPlayer"), ["begun"] = Cnt(s, "naval.blockades"), ["aiOrders"] = Cnt(s, "naval.blockadeOrders") });
         W("naval", "blockadedNow", "Ports blockaded now", (s, c) => (double)Blockade.map(s).Count);
+        // 2.0.4 army camps
+        W("camps", "made", "Camps made, reused, struck, destroyed; AI camp orders (cumulative)", (s, c) => new Dictionary<string, double?> { ["made"] = Cnt(s, "camps.made"), ["reused"] = Cnt(s, "camps.reused"), ["broken"] = Cnt(s, "camps.broken"), ["destroyed"] = Cnt(s, "camps.destroyed"), ["ai"] = Cnt(s, "camps.ai"), ["player"] = Cnt(s, "camps.made.player") });
+        W("camps", "regenMen", "Soldiers regained in camp (cumulative)", (s, c) => new Dictionary<string, double?> { ["all"] = Cnt(s, "camps.regenMen"), ["player"] = Cnt(s, "camps.regenMen.player") });
+        W("camps", "now", "Armies in camp now", (s, c) => (double)s.armies.Values().Count(a => a.camp != null));
         R("naval", "ships", "Ships afloat", (s, k, c) => Fleets.fleetsOf(s, k.id).Sum(f => Fleets.shipCount(f)));
         R("war", "warExhaustion", "War exhaustion", (s, k, c) => k.warExhaustion);
 

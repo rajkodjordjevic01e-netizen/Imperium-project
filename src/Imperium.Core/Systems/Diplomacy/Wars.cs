@@ -177,9 +177,21 @@ public static partial class Wars
         double occScore = (D.occ / Math.Max(1, D.tot)) * 80 - (A.occ / Math.Max(1, A.tot)) * 80;
         double pts = w.points["att"] - w.points["def"]; double totalPts = w.points["att"] + w.points["def"];
         double battleScore = totalPts > 0 ? (pts / totalPts) * 30 * Math.Min(1, totalPts / 20) : 0;
+        // 2.0.4 (Rajko): blockades are worth a token amount, the share of the enemy side's ports blockaded x 5 (at most 5 each way)
+        double blk(List<int> side, List<int> enemy)
+        {
+            var bl = Blockade.map(state); double n = 0, b = 0;
+            foreach (var k in side) foreach (var pid in state.kingdoms[k].provinces)
+            {
+                var p = state.provinces[pid]; if (!p.coastal) continue;
+                n++; if (bl.TryGetValue(pid, out var by) && enemy.Contains(by)) b++;
+            }
+            return n > 0 ? b / n : 0;
+        }
+        double blockScore = (blk(w.def, w.att) - blk(w.att, w.def)) * Blockade.WAR_SCORE;
         double years = (state.day - w.start) / DPY;
-        double tick = occScore + battleScore < 10 ? -Math.Min(20, years * 6) : 0;
-        double sc = occScore + battleScore + tick;
+        double tick = occScore + battleScore + blockScore < 10 ? -Math.Min(20, years * 6) : 0;
+        double sc = occScore + battleScore + blockScore + tick;
         if (sc > 0 && Rivals.rivalOf(state, w.attLeader) == w.defLeader) sc *= RIVAL["warScore"];
         else if (sc < 0 && Rivals.rivalOf(state, w.defLeader) == w.attLeader) sc *= RIVAL["warScore"];
         w.score = Round(Clamp(sc, -100, 100));

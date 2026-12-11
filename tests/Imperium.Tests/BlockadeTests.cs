@@ -114,3 +114,28 @@ public class BlockadeTests
         throw new Exception("no AI pair found");
     }
 }
+
+public class BlockadeWarScoreTests
+{
+    [Fact]
+    public void BlockadesAddATokenToWarScore()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "bk5", size = "small", numAI = 10 });
+        var A = w.K(w.playerId)!;
+        foreach (var B in w.kingdoms.Where(k => k != null && k.alive && k.id != A.id))
+        {
+            var ports = B.provinces.Select(id => w.provinces[id]).Where(p => p.coastal).ToList();
+            if (ports.Count == 0 || !Wars.declareWar(w, A.id, B.id).ok) continue;
+            var war = w.wars.First(x => x != null && x.active && x.att.Contains(A.id) && x.def.Contains(B.id));
+            Blockade.Invalidate(w);
+            double s0 = Wars.computeWarScore(w, war);
+            foreach (var p in ports) Fleets.createFleet(w, A, p.id, NumMap.Of(("light", 1.0)));
+            Blockade.Invalidate(w);
+            double s1 = Wars.computeWarScore(w, war);
+            double allPorts = war.def.Sum(d => w.kingdoms[d].provinces.Count(pid => w.provinces[pid].coastal));
+            Assert.Equal(Math.Round(s0 + Blockade.WAR_SCORE * ports.Count / allPorts), s1, 0);
+            return;
+        }
+        throw new Exception("no coastal enemy");
+    }
+}

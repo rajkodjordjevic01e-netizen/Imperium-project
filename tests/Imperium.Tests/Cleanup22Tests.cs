@@ -113,14 +113,30 @@ public class Cleanup22Tests
         Assert.NotNull(f);
         Subjects.initFederation(f);
         Vaults.ensure(w, f);
-        Assert.Equal(ks[0].capital, f.vault.pid);
+        // 2.2.1 (Rajko): any province of the president except a capital; the province carries the trait
+        var site = Vaults.site(w, f);
+        Assert.NotNull(site);
+        Assert.Equal(ks[0].id, site.owner);
+        Assert.DoesNotContain(w.kingdoms, k => k.alive && k.capital == site.id);
+        Assert.Equal(Vaults.TRAIT, Vaults.trait(w, site));
         Assert.True(f.vault.wallHp > 0);
+        ks[0].res["gold"] = 1e6;
+        Assert.False(Vaults.canMove(w, ks[0], w.provinces[ks[0].capital]).ok);
+        Assert.False(Vaults.canMove(w, ks[1], site).ok); // only the president places it
+        var other = ks[0].provinces.Select(pid => w.provinces[pid]).FirstOrDefault(q => q.id != site.id && q.id != ks[0].capital);
+        if (other != null)
+        {
+            Assert.True(Vaults.move(w, ks[0], other).ok);
+            Assert.Equal(other.id, f.vault.pid); Assert.Null(Vaults.trait(w, site));
+            Assert.False(Vaults.canMove(w, ks[0], site).ok); // once a year
+        }
         f.vault.gold = 10000; f.vault.level = 3;
         double before = ks[2].res["gold"];
         Vaults.capture(w, f, ks[2].id, "stormed");
         Assert.Equal(before + 5000, ks[2].res["gold"], 3);
         Assert.Equal(0, f.vault.gold); Assert.Equal(1, f.vault.level);
-        Assert.Equal(ks[0].capital, f.vault.pid); // rebuilt in the president's capital
+        Assert.Equal(ks[0].id, Vaults.site(w, f).owner); // rebuilt in a province of the president
+        Assert.NotEqual(ks[0].capital, f.vault.pid);       // never a capital
 
         f.vault.gold = 9000;
         double g0 = ks[0].res["gold"], g1 = ks[1].res["gold"];

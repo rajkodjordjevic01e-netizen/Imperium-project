@@ -593,5 +593,19 @@
  "Enemies": "Непријатељи",
  "took": "заузео",
  "stormed": "јуришао на",
- "Federation vault": "Трезор федерације"
+ "Federation vault": "Трезор федерације",
+ "Trait": "Особина",
+ "Federation Vault": "Трезор федерације",
+ "This province holds a federation's vault: a fortified treasury with its own walls and guard.": "У овој покрајини је трезор федерације: утврђена ризница са сопственим зидинама и стражом.",
+ "Build the federation vault here": "Сагради трезор федерације овде",
+ "The vault may stand in any of your provinces except a capital; the province gets the trait Federation Vault. Gold and level move with it; once a year.": "Трезор може стајати у било којој вашој покрајини осим престонице; покрајина добија особину Трезор федерације. Злато и ниво се селе са њим; једном годишње.",
+ "You are not in a federation.": "Нисте у федерацији.",
+ "Only the federation's president can place the vault.": "Само председник федерације може одредити место трезора.",
+ "The vault already stands here.": "Трезор већ стоји овде.",
+ "The vault cannot be built in a capital.": "Трезор се не може саградити у престоници.",
+ "Needs a province you own and hold.": "Потребна је покрајина коју поседујете и држите.",
+ "The vault is under siege.": "Трезор је под опсадом.",
+ "The vault was moved less than a year ago.": "Трезор је премештен пре мање од годину дана.",
+ "The vault of the {0} now stands in {1}.": "Трезор {0} сада стоји у {1}.",
+ "The vault is a building: it stays here even when the presidency passes on. Once enemies hold this province, it holds out behind its own walls (three times a fortress of this level, at least level 4; siege damage counts half) with a small guard, the province's fortress defence and 120 days of supplies. If it falls, the captor takes half the gold, the rest is lost, and the federation rebuilds it at level 1 in another province of its president (never a capital).": "Трезор је грађевина: остаје овде и када председништво пређе на другог. Када непријатељ заузме ову покрајину, трезор се брани иза сопствених зидина (три пута јачих од тврђаве овог нивоа, најмање ниво 4; штета од опсаде рачуна се упола) са малом стражом, одбраном тврђаве покрајине и залихама за 120 дана. Ако падне, освајач узима половину злата, остатак је изгубљен, а федерација га поново гради на нивоу 1 у другој покрајини свог председника (никад у престоници)."
 }

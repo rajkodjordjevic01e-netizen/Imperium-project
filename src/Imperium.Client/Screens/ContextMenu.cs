@@ -103,6 +103,12 @@ public static class ContextMenu
                         () => Do(c, "takeCrown", w => Crown.takeCrown(w, Me(w), w.provinces[pid])), pr2.gold is double g2 && g2 > 0 ? Js.Str(g2) + " gold" : Js.Str(pr2.piety ?? 0) + " piety");
                 }
             }
+            if (Vaults.on(s) && Treaties.federationOf(s, me.id) is Federation vf2 && vf2.leader == me.id && vf2.vault != null && vf2.vault.pid != p.id)
+            {   // 2.2.1: the president places the vault in any non-capital province
+                var mv = Vaults.canMove(s, me, p);
+                kit.Btn("Build the federation vault here", mv, "The vault may stand in any of your provinces except a capital; the province gets the trait Federation Vault. Gold and level move with it; once a year.",
+                    () => Do(c, "moveVault", w => Vaults.move(w, Me(w), w.provinces[pid])), Js.Str(Vaults.moveCost) + " gold");
+            }
             kit.Submenu("Rename", () =>
             {
                 kit.Add($"Province ({p.name})…", () => RenameUi.Province(c, p));

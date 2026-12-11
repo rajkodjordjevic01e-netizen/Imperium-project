@@ -126,7 +126,7 @@ public static partial class Treaties
         f.cohesion = Math.Max(0, (f.cohesion ?? 70) - 10); f.contrib?.Remove(kid);
         if (f.members.Count >= 2) { var ks = new List<int> { kid }; ks.AddRange(f.members.Take(2)); History.chronicle(state, "federation", $"{state.kingdoms[kid].name} left the {f.name}{(string.IsNullOrEmpty(why) ? "" : " " + why)}.", ks, 2); }
         if (f.members.Count < 2 && Vaults.on(state)) { var all = new List<int>(f.members) { kid }; var keep = f.members; f.members = all; Vaults.split(state, f); f.members = keep; state.federations = state.federations.Where(x => x != f).ToList(); History.chronicle(state, "federation", $"The {f.name} dissolved; its vault and army were shared out equally.", new[] { kid }, 2); return; }
-        if (Vaults.on(state) && Vaults.site(state, f)?.owner == kid) { if (f.leader == kid) f.leader = f.members[0]; Vaults.relocate(state, f); }
+        if (Vaults.on(state) && Vaults.site(state, f)?.owner == kid) { if (f.leader == kid) f.leader = f.members.FirstOrDefault(m => m != kid, f.members[0]); Vaults.relocate(state, f, kid); }
         if (f.members.Count < 2) { Coin.vaultDissolved(state, f); Subjects.disbandFedArmy(state, f); state.federations = state.federations.Where(x => x != f).ToList(); History.chronicle(state, "federation", $"The {f.name} dissolved.", new[] { kid }, 2); }
         else if (f.leader == kid) f.leader = f.members[0];
     }

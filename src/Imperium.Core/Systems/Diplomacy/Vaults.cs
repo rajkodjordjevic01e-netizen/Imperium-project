@@ -1,12 +1,15 @@
 namespace Imperium.Sim;
 
 /// <summary>
-/// 2.2 The Federation Vault is a building on one tile (Rajko 2026-12-11). The first president builds it in its capital and
-/// it stays there even when the presidency passes on. It is a special siege target: once enemies hold its province, the
+/// 2.2 The Federation Vault is a building on one tile (Rajko 2026-12-11). 2.2.1 hotfix (Rajko): it may stand in ANY province
+/// of the president except a capital, and that province carries the trait "Federation Vault". The AI (and the first
+/// placement for the player) picks the strongest non-capital province: highest fortress, then inland, then most people.
+/// The president may move it to another of its non-capital provinces (cost: a level-1 vault, once a year; gold kept). It
+/// stays there even when the presidency passes on. It is a special siege target: once enemies hold its province, the
 /// vault still holds out behind its own walls (three times the strength of a fortress of the province's level, at least 4,
 /// and siege damage counts half) with a small guard (150 + 30 per vault level) and the province's fortress defence bonus,
 /// and supplies for 120 days. When it falls, the captor loots 50% of the gold, the rest is lost (scattered into the
-/// world's coin) and the federation rebuilds it at level 1 in the current president's capital. The same happens if a peace
+/// world's coin) and the federation rebuilds it at level 1 in the president's best non-capital province. The same happens if a peace
 /// hands its province to a realm outside the federation.
 /// When a federation ends (2.2 split): the vault's gold and its army are divided EQUALLY among the members; soldiers go
 /// home as people, spread evenly over every province of each member (noble units back to the nobility).
@@ -21,12 +24,63 @@ public static class Vaults
     public static double wallMax(World s, Province p) => WALL_MULT * Units.fortressStats(Math.Max(MIN_FORT, Economy.lvl(p, "fortress"))).wallHp;
     public static NumMap fullGuard(Federation f) { double n = GUARD_BASE + GUARD_PER_LEVEL * Math.Max(1, f.vault.level); return NumMap.Of(("spearman", Math.Round(n * 2 / 3)), ("archer", Math.Round(n / 3))); }
 
-    /// <summary>Places a vault that has no site yet (a new federation, or one from before 2.2) in the president's capital.</summary>
+    public const string TRAIT = "Federation Vault";
+    public const double MOVE_DAYS = 365;
+    public static double moveCost => FED.cost[0];
+    /// <summary>The province trait (2.2.1): "Federation Vault" where a vault stands, otherwise null.</summary>
+    public static string trait(World s, Province p) => fedAt(s, p.id) != null ? TRAIT : null;
+    static bool anyCapital(World s, int pid) { foreach (var k in s.kingdoms) if (k != null && k.alive && k.capital == pid) return true; return false; }
+    /// <summary>A province of k where a vault may stand: owned and held by k, not a capital, no other vault there.</summary>
+    public static bool fits(World s, Kingdom k, Province p, Federation f = null) => p.owner == k.id && p.controller == k.id && !anyCapital(s, p.id) && (fedAt(s, p.id) is not Federation o || o == f);
+    /// <summary>The AI's pick: highest fortress, then inland (no foreign neighbour), then most people.</summary>
+    public static Province bestSite(World s, Kingdom k, Federation f = null)
+    {
+        if (k?.alive != true) return null;
+        Province best = null; double bs = double.MinValue;
+        foreach (var pid in k.provinces)
+        {
+            var p = s.provinces[pid]; if (!fits(s, k, p, f)) continue;
+            bool inland = p.neighbors.All(n => s.provinces[n.id].owner is not int o || o == k.id || (f != null && f.members.Contains(o)));
+            double sc = Economy.lvl(p, "fortress") * 1e7 + (inland ? 1e6 : 0) + Math.Min(999999, p.pop);
+            if (sc > bs) { bs = sc; best = p; }
+        }
+        return best;
+    }
+    static Province siteFor(World s, Federation f, int exclude = -1)
+    {
+        var p = f.leader != exclude ? bestSite(s, s.K(f.leader), f) : null; if (p != null) return p;
+        foreach (var m in f.members) { if (m == f.leader || m == exclude) continue; p = bestSite(s, s.K(m), f); if (p != null) return p; }
+        return null;
+    }
+    /// <summary>Places a vault that has no site yet (a new federation, one from before 2.2, or after a fall).</summary>
     public static void ensure(World s, Federation f)
     {
         if (!on(s) || f.vault == null || f.vault.pid != null) return;
-        var P = s.K(f.leader); if (P?.alive != true) return;
-        build(s, f, P.capital);
+        var p = siteFor(s, f); if (p == null) return;
+        build(s, f, p.id);
+    }
+    public static Res canMove(World s, Kingdom k, Province p)
+    {
+        var f = Treaties.federationOf(s, k.id);
+        if (!on(s) || f?.vault == null) return Res.No("You are not in a federation.");
+        if (f.leader != k.id) return Res.No("Only the federation's president can place the vault.");
+        if (f.vault.pid == p.id) return Res.No("The vault already stands here.");
+        if (anyCapital(s, p.id)) return Res.No("The vault cannot be built in a capital.");
+        if (!fits(s, k, p, f)) return Res.No("Needs a province you own and hold.");
+        if (f.vault.siegeBy != null) return Res.No("The vault is under siege.");
+        if (f.vault.moved is double mv && s.day - mv < MOVE_DAYS) return Res.No("The vault was moved less than a year ago.");
+        double cost = FED.cost[0]; if (k.res["gold"] < cost) return Res.No($"Requires {Str(cost)} gold.");
+        return Res.Ok();
+    }
+    /// <summary>The president moves the vault (2.2.1): pays a level-1 vault, keeps the gold and the level.</summary>
+    public static Res move(World s, Kingdom k, Province p)
+    {
+        var r = canMove(s, k, p); if (!r.ok) return r;
+        var f = Treaties.federationOf(s, k.id); double cost = FED.cost[0];
+        Coin.book(s, k, -cost); Coin.toPeople(s, k, cost);
+        double lvl = f.vault.level; build(s, f, p.id); f.vault.level = lvl; f.vault.moved = s.day;
+        History.bump(s, "fed.vaultMoves", 1, k);
+        return Res.Ok($"The vault of the {f.name} now stands in {p.name}.");
     }
     static void build(World s, Federation f, int pid)
     {
@@ -72,7 +126,7 @@ public static class Vaults
             }
         }
     }
-    /// <summary>The vault falls to `by`: 50% loot, the rest lost, rebuilt at level 1 in the president's capital.</summary>
+    /// <summary>The vault falls to `by`: 50% loot, the rest lost, rebuilt at level 1 in the president's best non-capital province.</summary>
     public static void capture(World s, Federation f, int? by, string how)
     {
         var v = f.vault; var p = site(s, f);
@@ -85,18 +139,18 @@ public static class Vaults
         History.bump(s, "fed.vaultsTaken", 1, B);
         v.pid = null;
         var P = s.K(f.leader);
-        int home = P != null && s.provinces[P.capital].controller == P.id ? P.capital : f.members.Select(m => s.K(m)).Where(k => k?.alive == true && s.provinces[k.capital].controller == k.id).Select(k => k.capital).FirstOrDefault(-1);
-        if (home >= 0)
+        var home = siteFor(s, f);
+        if (home != null)
         {
             if (P != null) { double cost = FED.cost[0]; Coin.book(s, P, -cost); Coin.toPeople(s, P, cost); }
-            build(s, f, home);
+            build(s, f, home.id);
         }
     }
-    /// <summary>A member that hosts the vault leaves in peace: the vault moves to the president's capital, gold and all.</summary>
-    public static void relocate(World s, Federation f)
+    /// <summary>A member that hosts the vault leaves in peace: the vault moves to the president's best non-capital province, gold and all.</summary>
+    public static void relocate(World s, Federation f, int exclude = -1)
     {
-        var P = s.K(f.leader); if (P?.alive != true) return;
-        double lvl = f.vault.level; build(s, f, P.capital); f.vault.level = lvl;
+        var p = siteFor(s, f, exclude); if (p == null) { f.vault.pid = null; return; }
+        double lvl = f.vault.level; build(s, f, p.id); f.vault.level = lvl;
     }
     /// <summary>Monthly: a vault whose province a peace handed outside the federation is lost the same way.</summary>
     public static void monthly(World s, Federation f)
@@ -105,6 +159,7 @@ public static class Vaults
         ensure(s, f);
         var p = site(s, f); if (p == null) { ensure(s, f); return; }
         if (p.owner is not int o || !f.members.Contains(o)) capture(s, f, p.owner, "took");
+        else if (anyCapital(s, p.id) && f.vault.siegeBy == null) relocate(s, f); // 2.2.1: never in a capital (also moves 2.2 saves' vaults out)
     }
 
     /// <summary>2.2 split: the vault and the army are divided equally among the members.</summary>
@@ -146,4 +201,5 @@ public sealed partial class Vault
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public NumMap guard;
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? supplies;
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public int? siegeBy;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? moved;
 }

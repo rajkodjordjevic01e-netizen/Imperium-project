@@ -91,7 +91,7 @@ public static class ProvincePanel
             var v = vf.vault;
             el.Kids.Add(Card(T($"Vault of the {vf.name}", "b"),
                 T($"Level {Js.Str(v.level)} · {Num(v.gold)} gold · walls {Num(v.wallHp ?? 0)} / {Num(Vaults.wallMax(s, p))} · guard {UnitsLine(v.guard ?? new NumMap())}" + (v.siegeBy is int sb ? $" · besieged by {s.kingdoms[sb].name}, {Js.Str(v.supplies ?? 0)} days of supplies" : ""), "small",
-                    "The vault is a building: it stays here even when the presidency passes on. Once enemies hold this province, it holds out behind its own walls (three times a fortress of this level, at least level 4; siege damage counts half) with a small guard, the province's fortress defence and 120 days of supplies. If it falls, the captor takes half the gold, the rest is lost, and the federation rebuilds it at level 1 in its president's capital.")));
+                    "The vault is a building: it stays here even when the presidency passes on. Once enemies hold this province, it holds out behind its own walls (three times a fortress of this level, at least level 4; siege damage counts half) with a small guard, the province's fortress defence and 120 days of supplies. If it falls, the captor takes half the gold, the rest is lost, and the federation rebuilds it at level 1 in another province of its president (never a capital).")));
         }
         var t = C.TERRAIN[p.terrain];
         var st = p.stats;
@@ -108,6 +108,7 @@ public static class ProvincePanel
             "Culture", p.culture != null ? CultureCell(s, p, k) : T("—"),
             "Terrain", T(Nice(p.terrain), null, $"Food ×{Js.Str(t.food ?? 1)}, wood ×{Js.Str(t.wood ?? 1)}, stone ×{Js.Str(t.stone ?? 1)}, iron ×{Js.Str(t.iron ?? 1)}, housing ×{Js.Str(t.housing ?? 1)}, defence ×{Js.Str(t.defense ?? 1)}, movement cost ×{Js.Str(t.move ?? 1)}"),
             "Special resource", p.special != null ? T(C.SPECIAL_RESOURCES[p.special].name) : T("none"),
+            Vaults.trait(s, p) != null && !Fog.fogged(s, p.id) ? "Trait" : null, T(Vaults.TRAIT, "good", "This province holds a federation's vault: a fortified treasury with its own walls and guard."),
             "Fortress", T($"level {Js.Str(Economy.lvl(p, "fortress"))}"),
             "Garrison", T(Num(Economy.garrisonSize(p))),
             p.devastation > 0.01 ? "Devastation" : null, T(Math.Round(p.devastation * 100) + "%", "bad")));

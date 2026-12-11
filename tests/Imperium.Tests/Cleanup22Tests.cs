@@ -180,4 +180,15 @@ public class Cleanup223Tests
         Lifecycle.killChar(w, kin, "natural causes", new Rng("x"));
         Assert.Contains(w.notes, n => n.type == "death" && n.text.Contains(kin.name));
     }
+
+    [Fact]
+    public void HarbourFishingIsATokenAmount()
+    {
+        var w = NewGame.createGame(new NewGameOptions { seed = "fi1", size = "small", numAI = 6, observer = true });
+        var p = w.provinces.First(x => x.coastal && x.owner != null);
+        p.buildings["harbor"] = 0; Assert.Equal(0, Economy.fishing(w, p));
+        p.buildings["harbor"] = 2; Assert.Equal(p.pop * Imperium.Data.C.ECO2.food * 0.02, Economy.fishing(w, p), 6);
+        p.buildings["harbor"] = 9; Assert.Equal(p.pop * Imperium.Data.C.ECO2.food * 0.05, Economy.fishing(w, p), 6);
+        var inland = w.provinces.First(x => !x.coastal && x.owner != null); inland.buildings["harbor"] = 3; Assert.Equal(0, Economy.fishing(w, inland));
+    }
 }

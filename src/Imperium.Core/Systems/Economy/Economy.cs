@@ -6,6 +6,15 @@ public static class Economy
     public static double weariness(Kingdom k) => Math.Max(0, Or(k.warExhaustion, 0) - HAPPY["warExhaustionFree"]);
     public static double lvl(Province p, string b) => Or(p.buildings[b], 0);
     public static double effLvl(Province p, string b) => Or(p.buildings[b], 0) * Buildings.levelScale(b);
+    /// <summary>2.2.3 fishing (Rajko): a coastal province with a harbour catches a token amount of food: 1% of its own
+    /// food need per harbour level, at most 5%. A naval blockade stops it; a land siege does not.</summary>
+    public const double FISH_PER_LEVEL = 0.01, FISH_MAX = 0.05;
+    public static double fishing(World state, Province p)
+    {
+        if (!p.coastal) return 0; double L = lvl(p, "harbor"); if (L <= 0) return 0;
+        if (Blockade.isBlockaded(state, p)) return 0;
+        return p.pop * ECO2.food * Math.Min(FISH_MAX, FISH_PER_LEVEL * L);
+    }
     public static bool isCapital(World state, Province p) => p.owner != null && state.kingdoms[p.owner.Value]?.capital == p.id;
     public static Character governorOf(World state, Province p) { var c = p.governor != null ? state.chars[p.governor.Value] : null; return c != null && c.alive ? c : null; }
 
@@ -55,6 +64,7 @@ public static class Economy
         var prod = NumMap.Of(("food", 0), ("wood", 0), ("stone", 0), ("iron", 0), ("gold", 0));
         var @out = new NumMap(8); for (int si = 0; si < SECTORS.Count; si++) { var s2 = SECTORS[si]; @out[s2] = sectorOutputMemo(p, si, s2, Or(workers[s2], 0), k); }
         prod["food"] = @out["farm"] * Seasons.foodSeason(state, p) * (1 + Or(m["food"], 0)) * general;
+        if (state.genVersion >= 4) prod["food"] += fishing(state, p);
         prod["wood"] = @out["lumber_mill"] * (1 + Or(m["wood"], 0)) * general;
         prod["stone"] = @out["quarry"] * (1 + Or(m["stone"], 0)) * general;
         prod["iron"] = @out["iron_mine"] * (1 + Or(m["iron"], 0)) * general;

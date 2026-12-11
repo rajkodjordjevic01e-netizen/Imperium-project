@@ -146,7 +146,7 @@ public static class Vaults
         {
             double each = Math.Floor(g / mem.Count), paid = 0;
             foreach (var m in mem) { Coin.book(s, s.kingdoms[m], each); paid += each; }
-            Coin.toPool(s, g - paid); f.vault.gold = 0;
+            Coin.toPool(s, g - paid); if (f.vault != null) f.vault.gold = 0;
         }
         var a = Subjects.fedArmy(s, f);
         if (a != null && a.fed == f.id && mem.Count > 0)
